@@ -13,7 +13,6 @@ import {
   CARTOON_PIRATE_HERO,
   CARTOON_ROBOCAT_HERO,
 } from './cartoonArtwork';
-import { CHIBI_BRIDE_AVATAR, CHIBI_GROOM_AVATAR } from './chibiArtwork';
 
 interface CartoonSeed {
   id: string;
@@ -60,7 +59,7 @@ function buildCartoonCard(seed: CartoonSeed): WeddingCardData {
         : `Ông ${seed.groomFull.split(' ')[0]} Văn Hùng`,
       motherName: seed.isBirthday ? seed.lunarDate : 'Bà Nguyễn Thị Hạnh',
       familyAddress: seed.address,
-      avatarUrl: seed.isBirthday ? seed.heroArtwork : CHIBI_GROOM_AVATAR,
+      avatarUrl: seed.heroArtwork,
     },
     bride: {
       fullName: seed.brideFull,
@@ -71,7 +70,7 @@ function buildCartoonCard(seed: CartoonSeed): WeddingCardData {
         : `Ông ${seed.brideFull.split(' ')[0]} Minh Đức`,
       motherName: seed.isBirthday ? seed.lunarDate : 'Bà Trần Thu Hương',
       familyAddress: seed.address,
-      avatarUrl: seed.isBirthday ? seed.heroArtwork : CHIBI_BRIDE_AVATAR,
+      avatarUrl: seed.heroArtwork,
     },
     heroPhotoUrl: seed.heroArtwork,
     weddingDateDisplay: seed.dateDisplay,

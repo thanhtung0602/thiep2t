@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cake, Crown, Disc3, Heart, Music, Sparkles, Star } from 'lucide-react';
+import { Cake, Crown, Disc3, Heart, Music, Plane, Sparkles, Star } from 'lucide-react';
 import { resolveThemeStickerPack, STICKER_IMG } from '../data/themeStickerPacks';
 import { CanvasElement, WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, isBirthdayCard } from '../utils/cardDesignSystem';
@@ -1126,6 +1126,56 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
     // 3. ARCHITECTURAL ARCH / MEDITERRANEAN COUTURE HERO
     if (visualStyle === 'architectural-arch') {
+      const isOcean = card.themeId === 'ocean-azure';
+      if (isOcean) {
+        return (
+          <section
+            className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0369A1] via-[#0EA5E9] to-[#E0F2FE] px-4 pb-16 pt-16 text-center text-[#082F49] sm:px-8 sm:pt-20`}
+          >
+            <div className="relative z-10 mx-auto max-w-lg">
+              {FreeWatermark}
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/20 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-white backdrop-blur-md">
+                <Plane className="h-3.5 w-3.5" />
+                <span>WEDDING BOARDING PASS • HAN ✈ PHÚ QUỐC</span>
+              </div>
+
+              <div className="relative mx-auto mt-6 max-w-[285px] sm:max-w-[330px]">
+                <div className="overflow-hidden rounded-t-full rounded-b-3xl border-[4px] border-white bg-white p-2 shadow-[0_24px_60px_rgba(3,105,161,0.35)]">
+                  <div className="aspect-[3/3.8] overflow-hidden rounded-t-full rounded-b-2xl">
+                    <img
+                      src={card.heroPhotoUrl}
+                      alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 rounded-3xl border border-white/80 bg-white/92 px-6 py-4 shadow-xl backdrop-blur">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#0284C7]">
+                  Hành Khách Danh Dự • Save The Date
+                </p>
+                <h1
+                  className={`mt-1 font-serif font-bold text-[#082F49] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName}{' '}
+                  <span className="font-normal italic text-[#0284C7]">&amp;</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-2 text-xs font-bold text-[#0369A1] sm:text-sm">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <p className="mt-1 text-[11px] italic text-[#64748B]">
+                  ({card.lunarDateDisplay})
+                </p>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
       return (
         <section
           className={`relative ${topOffset} overflow-hidden ${tokens.sectionAltBg} px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cake, Crown, Disc3, Heart, Lock, Sparkles, Star } from 'lucide-react';
+import { Cake, Crown, Disc3, Heart, Lock, Plane, Sparkles, Star } from 'lucide-react';
+import { STICKER_IMG } from '../data/themeStickerPacks';
 import { THEME_TOKENS } from './ThemeTokens';
 import { ThemeId } from '../types/wedding';
 
@@ -11,7 +12,10 @@ interface EnvelopeOverlayProps {
   brideName: string;
   groomAvatarUrl?: string;
   brideAvatarUrl?: string;
+  heroPhotoUrl?: string;
   weddingDateDisplay: string;
+  weddingTimeDisplay?: string;
+  targetIsoDate?: string;
   themeId: ThemeId;
   isVip?: boolean;
   isBirthday?: boolean;
@@ -28,7 +32,10 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   brideName,
   groomAvatarUrl,
   brideAvatarUrl,
+  heroPhotoUrl,
   weddingDateDisplay,
+  weddingTimeDisplay = '17:00',
+  targetIsoDate,
   themeId,
   isVip = false,
   isBirthday = false,
@@ -52,6 +59,23 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
     }
     onOpen();
   };
+
+  const shortDate = (() => {
+    if (targetIsoDate) {
+      const d = new Date(targetIsoDate);
+      if (!Number.isNaN(d.getTime())) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.${d.getFullYear()}`;
+      }
+    }
+    return weddingDateDisplay;
+  })();
+
+  const coverPhoto =
+    heroPhotoUrl ||
+    groomAvatarUrl ||
+    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80';
   const tokens = THEME_TOKENS[themeId];
   const isCrimson = themeId === 'royal-crimson';
   const isMidnight = themeId === 'midnight-velvet';
@@ -63,65 +87,410 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
     isCrimson || isMidnight || themeId === 'espresso-brown' || isNoir || isY2k;
 
   const initials = `${groomName.trim().charAt(0) || 'N'} & ${brideName.trim().charAt(0) || 'A'}`;
+  const isOcean = themeId === 'ocean-azure';
+  const isGarden = themeId === 'garden-floral';
+  const isLotus = themeId === 'lotus-pastel';
+  const isEspresso = themeId === 'espresso-brown';
 
-  // FREE ENVELOPE: Clean, minimal flat 2D invitation cover
+  // OCEAN AZURE BOARDING PASS COVER (Matches the signature Boarding Pass preview for BOTH Free & VIP!)
+  if (isOcean && !isBirthday) {
+    return (
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            key="envelope-ocean-boarding"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45 } }}
+            className={`${
+              contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
+            } flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#082F49]/85 via-[#0C4A6E]/80 to-[#082F49]/90 p-4 backdrop-blur-md`}
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0, y: 18 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 1.04, opacity: 0, y: -16 }}
+              transition={{ duration: 0.4 }}
+              className="relative my-auto w-full max-w-md overflow-hidden rounded-[26px] border-2 border-[#7DD3FC]/70 bg-white text-left text-[#0C4A6E] shadow-[0_28px_80px_rgba(8,47,73,0.5)]"
+            >
+              {/* Ocean Boarding Pass Header */}
+              <div className="flex items-center justify-between bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] px-5 py-4 text-white">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-cyan-100">
+                    {isVip ? 'VIP FIRST CLASS • WEDDING BOARDING PASS' : 'WEDDING BOARDING PASS'}
+                  </p>
+                  <p className="mt-0.5 text-base font-extrabold tracking-wider sm:text-lg">
+                    HAN ✈ PHÚ QUỐC
+                  </p>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
+                  <Plane className="h-5 w-5" />
+                </div>
+              </div>
+
+              {/* Ticket Body */}
+              <div className="grid grid-cols-12 items-center gap-4 px-5 py-5">
+                <div className="col-span-7 flex flex-col justify-center">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0284C7]">
+                    Hành khách danh dự
+                  </p>
+                  <h2 className="mt-1.5 font-serif text-2xl font-bold leading-tight text-[#082F49] sm:text-3xl">
+                    {groomName} &amp; {brideName}
+                  </h2>
+
+                  <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <p className="text-[9px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        Ngày bay
+                      </p>
+                      <p className="mt-0.5 font-bold text-[#0C4A6E]">{shortDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        Cổng tiệc
+                      </p>
+                      <p className="mt-0.5 font-bold text-[#0C4A6E]">{weddingTimeDisplay}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-span-5 overflow-hidden rounded-2xl border-2 border-[#E0F2FE] bg-[#F0F9FF] shadow-md">
+                  <div className="aspect-square w-full overflow-hidden">
+                    <img
+                      src={coverPhoto}
+                      alt={`${groomName} & ${brideName}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* VIP Guest Name Plaque or PIN if enabled */}
+              {isVip && guestName && guestName.trim().length > 0 && (
+                <div className="mx-5 mb-3 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-3.5 py-2 text-center">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#0284C7]">
+                    Trân Trọng Kính Mời Riêng
+                  </p>
+                  <p className="mt-0.5 font-serif text-sm font-bold text-[#082F49]">
+                    {guestName.trim()}
+                  </p>
+                </div>
+              )}
+
+              {normalizedPasscode && (
+                <div className="mx-5 mb-3">
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${
+                      pinError ? 'border-rose-400 bg-rose-50' : 'border-[#7DD3FC] bg-[#F0F9FF]'
+                    }`}
+                  >
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" />
+                    <input
+                      type="password"
+                      value={pinInput}
+                      onChange={(e) => {
+                        setPinInput(e.target.value);
+                        if (pinError) setPinError(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleVipUnlockAttempt();
+                        }
+                      }}
+                      placeholder="Nhập mã khóa thiệp riêng tư..."
+                      className="w-full bg-transparent text-xs text-[#082F49] outline-none placeholder:text-[#64748B]"
+                    />
+                  </div>
+                  {pinError && (
+                    <p className="mt-1 text-[10px] font-semibold text-rose-500">
+                      Mã khóa chưa đúng — vui lòng kiểm tra lại.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Dashed Ticket Tear-Line + Check-in Button */}
+              <div className="relative border-t-2 border-dashed border-[#BAE6FD] bg-[#F0F9FF] px-5 py-4 text-center">
+                <span className="pointer-events-none absolute -left-3 -top-3 h-6 w-6 rounded-full bg-[#0C4A6E]/80" />
+                <span className="pointer-events-none absolute -right-3 -top-3 h-6 w-6 rounded-full bg-[#0C4A6E]/80" />
+
+                <motion.button
+                  type="button"
+                  onClick={handleVipUnlockAttempt}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0284C7] to-[#0EA5E9] py-3 text-xs font-bold text-white shadow-lg transition hover:brightness-105 sm:text-sm"
+                >
+                  <Plane className="h-4 w-4" />
+                  <span>Check-in &amp; Mở Thiệp Biển</span>
+                </motion.button>
+
+                {!isVip && (
+                  <p className="mt-2 text-[10px] text-[#64748B]">Thiệp 2T • Bản Miễn Phí</p>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+  }
+
+  // THEME-BESPOKE FREE ENVELOPE COVERS (Matches the Landing Page 11-Style Showcase!)
   if (!isVip) {
     return (
       <AnimatePresence>
         {!isOpen && (
           <motion.div
-            key="envelope-free"
+            key="envelope-free-themed"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.4 } }}
             className={`${
               contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
-            } flex items-center justify-center bg-[#1F1B18]/75 p-4 backdrop-blur-sm`}
+            } flex items-center justify-center overflow-y-auto bg-[#1F1B18]/78 p-4 backdrop-blur-md`}
           >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
-              className="w-full max-w-sm rounded-2xl border border-[#E6DDD3] bg-white p-6 text-center shadow-xl"
-            >
-              <span className="inline-block rounded-full bg-[#F3ECE7] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#6B645C]">
-                {isBirthday ? 'Thiệp Sinh Nhật Miễn Phí' : 'Thiệp Cưới Miễn Phí'}
-              </span>
-
-              <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#6B645C]">
-                {isBirthday ? 'Happy Birthday • Trân Trọng Kính Mời' : 'Trân Trọng Kính Mời'}
-              </p>
-
-              <h2 className="mt-2 font-serif text-2xl font-semibold text-[#1F1F1F] sm:text-3xl">
-                {isBirthday ? (
-                  <>
-                    {groomName}
-                    {birthdayAge && (
-                      <span className="mt-1 block text-sm font-semibold text-[#C5A059]">
-                        {birthdayAge}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {groomName} &amp; {brideName}
-                  </>
-                )}
-              </h2>
-
-              <p className="mt-2 text-xs text-[#6B645C]">{weddingDateDisplay}</p>
-
-              <div className="my-5 h-px bg-[#E6DDD3]" />
-
-              <button
-                type="button"
-                onClick={onOpen}
-                className="w-full cursor-pointer rounded-xl bg-[#1F1F1F] py-3 text-xs font-semibold text-white transition hover:bg-[#333333]"
+            {/* A. CHIBI CUTE SCRAPBOOK COVER */}
+            {isChibi && !isBirthday ? (
+              <motion.div
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.03, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-[28px] border-2 border-[#3B2F2F] bg-[#FFFBF0] p-6 text-center text-[#3B2F2F] shadow-[7px_7px_0_#3B2F2F]"
               >
-                {isBirthday ? 'Mở Thiệp Sinh Nhật' : 'Mở Thiệp Cưới'}
-              </button>
+                <div className="pointer-events-none absolute -left-3 top-3 h-4 w-16 -rotate-12 bg-[#FDE68A]/85" />
+                <div className="pointer-events-none absolute -right-3 top-3 h-4 w-16 rotate-12 bg-[#FBCFE8]/85" />
 
-              <p className="mt-3 text-[10px] text-[#9A9188]">Thiệp 2T • Bản Cơ Bản</p>
-            </motion.div>
+                <span className="inline-block rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                  ★ We&apos;re Getting Married! ★
+                </span>
+
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  <img
+                    src={groomAvatarUrl || coverPhoto}
+                    alt={groomName}
+                    className="h-16 w-16 -rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white object-cover shadow-[3px_3px_0_#3B2F2F]"
+                  />
+                  <img
+                    src={STICKER_IMG.weddingChibi}
+                    alt="Sticker Chibi 3D"
+                    className="z-10 -mx-2 h-20 w-20 object-contain drop-shadow-md"
+                  />
+                  <img
+                    src={brideAvatarUrl || coverPhoto}
+                    alt={brideName}
+                    className="h-16 w-16 rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white object-cover shadow-[3px_3px_0_#3B2F2F]"
+                  />
+                </div>
+
+                <h2 className="mt-3 font-sans text-2xl font-extrabold tracking-tight text-[#3B2F2F]">
+                  {groomName} &amp; {brideName}
+                </h2>
+                <p className="mt-1 inline-block rounded-full bg-[#FFE4E6] px-3 py-0.5 text-[11px] font-bold text-[#BE123C]">
+                  {shortDate} • Hẹn gặp bạn nhé!
+                </p>
+
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-2 border-[#3B2F2F] bg-[#FF6B8B] py-3 text-xs font-extrabold text-white shadow-[3px_3px_0_#3B2F2F] transition hover:translate-y-0.5 hover:shadow-none"
+                >
+                  <Heart className="h-3.5 w-3.5 fill-current" />
+                  <span>Bóc Sticker Mở Thiệp</span>
+                </button>
+                <p className="mt-2.5 text-[10px] text-[#7A6855]">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            ) : isGarden && !isBirthday ? (
+              /* B. GARDEN FLORAL OLIVE POSTCARD COVER */
+              <motion.div
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.03, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#C8D4BE] bg-gradient-to-b from-[#F5F8F2] to-[#E8F0E3] p-6 text-center text-[#2F3E2E] shadow-2xl"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#5F6F52]">
+                  GARDEN WEDDING INVITATION
+                </p>
+                <div className="mx-auto mt-4 flex max-w-[230px] items-center justify-center -space-x-4">
+                  <div className="w-28 -rotate-6 rounded-sm border-2 border-white bg-white p-1 pb-3 shadow-md">
+                    <div className="aspect-[3/3.6] overflow-hidden">
+                      <img src={coverPhoto} alt="Couple" className="h-full w-full object-cover" />
+                    </div>
+                  </div>
+                  <div className="w-24 translate-y-2 rotate-6 rounded-sm border-2 border-white bg-white p-1 pb-3 shadow-md">
+                    <div className="aspect-[3/3.6] overflow-hidden">
+                      <img
+                        src={brideAvatarUrl || coverPhoto}
+                        alt={brideName}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <h2 className="mt-5 font-serif italic text-2xl font-semibold text-[#2F3E2E] sm:text-3xl">
+                  {groomName} &amp; {brideName}
+                </h2>
+                <p className="mt-1 text-xs text-[#5F6F52]">{weddingDateDisplay}</p>
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="mt-5 w-full cursor-pointer rounded-full bg-[#5F6F52] py-3 text-xs font-semibold text-white shadow-md transition hover:bg-[#4A583F]"
+                >
+                  Mở Thư Mời Vườn Hoa
+                </button>
+                <p className="mt-2.5 text-[10px] text-[#7A8A6E]">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            ) : isLotus && !isBirthday ? (
+              /* C. LOTUS PASTEL EASTERN MOON GATE COVER */
+              <motion.div
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.03, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#F2CFD7] bg-gradient-to-b from-[#FFF8FA] to-[#FCEEF2] p-6 text-center text-[#5A2936] shadow-2xl"
+              >
+                <div className="pointer-events-none absolute right-3 top-4 rounded-full border border-[#D87A90]/40 bg-white/85 px-1.5 py-2 text-[8px] font-bold tracking-widest text-[#B84A66] [writing-mode:vertical-rl]">
+                  HỶ SỰ • 2027
+                </div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#C8647D]">
+                  LỄ THÀNH HÔN
+                </p>
+                <div className="mx-auto mt-4 h-28 w-28 overflow-hidden rounded-full border-2 border-[#E4A5B5] bg-white p-1 shadow-md">
+                  <img
+                    src={coverPhoto}
+                    alt={`${groomName} & ${brideName}`}
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                </div>
+                <h2 className="mt-4 font-serif text-2xl font-semibold text-[#5A2936] sm:text-3xl">
+                  {groomName} &amp; {brideName}
+                </h2>
+                <p className="mt-1 text-xs text-[#9C5266]">{weddingDateDisplay}</p>
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="mt-5 w-full cursor-pointer rounded-full bg-[#C8647D] py-3 text-xs font-semibold text-white shadow-md transition hover:bg-[#B24E67]"
+                >
+                  Mở Thiệp Sen Hồng
+                </button>
+                <p className="mt-2.5 text-[10px] text-[#A87584]">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            ) : isEspresso && !isBirthday ? (
+              /* D. ESPRESSO BROWN VINTAGE KRAFT COVER */
+              <motion.div
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.03, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-2xl border-2 border-[#C5A059]/60 bg-gradient-to-b from-[#4E3829] to-[#36251A] p-6 text-center text-[#FAF3E6] shadow-2xl"
+              >
+                <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#E8CFA0]/30" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#E8CFA0]">
+                  VINTAGE KRAFT EDITION
+                </p>
+                <div className="mx-auto mt-4 h-28 w-24 overflow-hidden rounded-t-full border-2 border-[#E8CFA0]/75 bg-[#2A1C13] p-1 shadow-lg">
+                  <img
+                    src={coverPhoto}
+                    alt={`${groomName} & ${brideName}`}
+                    className="h-full w-full rounded-t-full object-cover"
+                  />
+                </div>
+                <h2 className="mt-4 font-serif italic text-2xl font-semibold text-[#FFF7E8] sm:text-3xl">
+                  {groomName} &amp; {brideName}
+                </h2>
+                <p className="mt-1 text-xs text-[#E8CFA0]/85">{weddingDateDisplay}</p>
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="mt-5 w-full cursor-pointer rounded-full bg-[#C5A059] py-3 text-xs font-bold text-[#241604] shadow-md transition hover:bg-[#D5B26E]"
+                >
+                  Mở Phong Bì Cổ Điển
+                </button>
+                <p className="mt-2.5 text-[10px] text-[#FAF3E6]/60">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            ) : isSakura && !isBirthday ? (
+              /* E. ANIME SAKURA COVER */
+              <motion.div
+                initial={{ scale: 0.94, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.03, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#F472B6]/60 bg-gradient-to-b from-[#FFF0F6] via-[#FFF9FC] to-[#FFE2EE] p-5 text-center text-[#5B1D3B] shadow-2xl"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold">
+                  <span className="rounded-full bg-[#F472B6] px-2.5 py-0.5 text-white">
+                    ✿ Sakura Chapter
+                  </span>
+                  <span className="text-[#DB2777]">桜 • 2027</span>
+                </div>
+                <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-white shadow-md">
+                  <img
+                    src={coverPhoto}
+                    alt={`${groomName} & ${brideName}`}
+                    className="h-36 w-full object-cover"
+                  />
+                </div>
+                <h2 className="mt-4 font-serif text-2xl font-bold text-[#831843]">
+                  {groomName} ♡ {brideName}
+                </h2>
+                <p className="mt-1 text-xs text-[#BE185D]">{weddingDateDisplay}</p>
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F472B6] py-3 text-xs font-bold text-white shadow-md"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Mở Thiệp Anime Đào</span>
+                </button>
+                <p className="mt-2.5 text-[10px] text-[#9D5B79]">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            ) : (
+              /* F. MODERN IVORY ARCH / BIRTHDAY FREE COVER */
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 1.02, opacity: 0 }}
+                className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#E6D5BA] bg-[#FFFDF9] p-6 text-center text-[#2C2420] shadow-2xl"
+              >
+                <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C5A059]/30" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#A6823D]">
+                  {isBirthday ? 'Happy Birthday • Trân Trọng Kính Mời' : 'Save The Date'}
+                </p>
+
+                <div className="mx-auto mt-4 h-28 w-24 overflow-hidden rounded-t-full border-2 border-[#C5A059]/65 bg-white p-1 shadow-sm">
+                  <img
+                    src={coverPhoto}
+                    alt={groomName}
+                    className="h-full w-full rounded-t-full object-cover"
+                  />
+                </div>
+
+                <h2 className="mt-4 font-serif text-2xl font-semibold text-[#2C2420] sm:text-3xl">
+                  {isBirthday ? (
+                    <>
+                      {groomName}
+                      {birthdayAge && (
+                        <span className="mt-1 block text-sm font-semibold text-[#C5A059]">
+                          {birthdayAge}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {groomName} <span className="italic text-[#C5A059]">&amp;</span> {brideName}
+                    </>
+                  )}
+                </h2>
+
+                <p className="mt-1.5 text-xs text-[#756A61]">{weddingDateDisplay}</p>
+
+                <button
+                  type="button"
+                  onClick={onOpen}
+                  className="btn-bridal-gold mt-5 w-full cursor-pointer rounded-full py-3 text-xs font-semibold transition"
+                >
+                  {isBirthday ? 'Mở Thiệp Sinh Nhật' : 'Chạm Mở Thiệp Cưới'}
+                </button>
+
+                <p className="mt-2.5 text-[10px] text-[#9A9188]">Thiệp 2T • Bản Miễn Phí</p>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

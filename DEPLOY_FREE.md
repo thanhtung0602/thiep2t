@@ -52,5 +52,5 @@ Kiến trúc gồm 4 dịch vụ miễn phí giúp **Thiệp 2T** phục vụ h�
    - **Build output directory:** `dist`
 3. Thêm biến môi trường khi build (**Environment variables**):
    - `VITE_API_BASE_URL=https://<ten-service>.onrender.com/api/v1`
-4. Sau khi deploy, Cloudflare Pages tự động dùng `public/_redirects` để hỗ trợ toàn bộ đường dẫn `/cuoi/...`, `/create`, `/dashboard` và `public/_headers` để cache vĩnh viễn các file `/assets/*`.
+4. Sau khi deploy, Cloudflare tự động dùng `wrangler.jsonc` (`not_found_handling: "single-page-application"`) để hỗ trợ toàn bộ đường dẫn `/cuoi/...`, `/create`, `/dashboard` và `public/_headers` để cache vĩnh viễn các file `/assets/*`.
 5. Nếu dùng tên miền riêng (ví dụ `thiep2t.vn`), nhớ thêm `https://thiep2t.vn` vào `CORS_ORIGIN` trên Backend và vào mục **Authorized JavaScript origins** của Google Cloud Console.

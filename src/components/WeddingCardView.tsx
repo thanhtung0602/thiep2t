@@ -109,14 +109,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const wishes: GuestbookWish[] = getWishesBySlug(card.slug);
   const isVipCard = Boolean(card.isVip);
 
+  const resolvedTrackId =
+    !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
+  const resolvedCustomAudioUrl = isVipCard ? card.music.customAudioUrl : undefined;
+
   const handleOpenEnvelope = () => {
     if (onEnvelopeOpenChange) {
       onEnvelopeOpenChange(true);
     } else {
       setInternalEnvelopeOpen(true);
     }
-    if (isVipCard && card.music.enabled && !isPreview) {
-      musicPlayer.start(card.music.trackId, card.music.customAudioUrl);
+    if (card.music.enabled && !isPreview) {
+      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
       setIsPlayingMusic(true);
     }
   };
@@ -126,13 +130,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       musicPlayer.stop();
       setIsPlayingMusic(false);
     } else {
-      musicPlayer.start(card.music.trackId, card.music.customAudioUrl);
+      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
       setIsPlayingMusic(true);
     }
   };
 
   useEffect(() => {
+    const unsubscribe = musicPlayer.subscribe((playing) => {
+      if (!isPreview) {
+        setIsPlayingMusic(playing);
+      }
+    });
     return () => {
+      unsubscribe();
       if (!isPreview) {
         musicPlayer.stop();
       }
@@ -348,14 +358,32 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setIsGiftModalOpen(true)}
-              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white px-4 text-xs font-semibold text-[#1F1F1F] shadow-md transition hover:border-[#C5A059]"
-            >
-              <Gift className="h-3.5 w-3.5 text-[#C5A059]" />
-              <span>Mừng cưới</span>
-            </button>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white/95 p-1 shadow-md backdrop-blur-md">
+              {card.music.enabled && (
+                <button
+                  type="button"
+                  onClick={toggleMusic}
+                  title={isPlayingMusic ? 'Tắt nhạc nền' : 'Phát nhạc nền'}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 text-xs font-semibold text-[#1F1F1F] transition hover:bg-[#F3ECE7]"
+                >
+                  <Disc3
+                    className={`h-3.5 w-3.5 text-[#C5A059] ${
+                      isPlayingMusic ? 'animate-spin-slow' : ''
+                    }`}
+                  />
+                  <span>{isPlayingMusic ? 'Đang phát' : 'Bật nhạc'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsGiftModalOpen(true)}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-3.5 text-xs font-semibold text-white transition hover:bg-[#333333]"
+              >
+                <Gift className="h-3.5 w-3.5 text-[#E8CFA0]" />
+                <span>Mừng cưới</span>
+              </button>
+            </div>
           )}
         </div>
       )}

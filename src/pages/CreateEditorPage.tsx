@@ -1997,15 +1997,15 @@ export const CreateEditorPage: React.FC = () => {
 
                             {!isVip && (
                               <p className="rounded-lg border border-[#C5A059]/35 bg-white px-2.5 py-1.5 text-[10px] text-[#6B645C]">
-                                Đĩa nhạc xoay Equalizer &amp; tự phát nhạc khi mở thiệp là quyền lợi{' '}
+                                Gói Miễn phí đã bật sẵn 8 bản nhạc cưới tự phát khi mở thiệp. Nâng cấp{' '}
                                 <button
                                   type="button"
-                                  onClick={() => openVipPrompt('Nhạc nền tự phát & Đĩa nhạc VIP')}
+                                  onClick={() => openVipPrompt('Đĩa nhạc xoay Equalizer & Tải MP3 riêng')}
                                   className="cursor-pointer font-semibold text-[#8F6E2C] underline"
                                 >
                                   Gói VIP
-                                </button>
-                                . Thiệp Miễn phí sẽ ẩn trình phát nhạc.
+                                </button>{' '}
+                                để mở khóa Đĩa nhạc xoay Equalizer &amp; tải bài hát MP3 kỷ niệm riêng.
                               </p>
                             )}
 

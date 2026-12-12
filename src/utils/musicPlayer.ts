@@ -1,250 +1,444 @@
 // Romantic Wedding Music Player
 // Supports both:
-// 1) Custom audio files uploaded from user's device (MP3, WAV, M4A, OGG)
-// 2) 8 built-in Public Domain / Royalty-Free synthesized wedding melodies (100% copyright-safe)
+// 1) Custom audio files uploaded from user's device / Cloudinary / server (MP3, WAV, M4A, OGG)
+// 2) 8 built-in Public Domain / Royalty-Free polyphonic wedding piano & harp arrangements
 
-interface MelodyNote {
-  freq: number;
-  duration: number;
+interface MelodyStep {
+  melody: number; // Hz (right hand)
+  harmony?: number[]; // Hz[] (left-hand chord / bass accompaniment)
+  duration: number; // seconds
 }
 
-interface TrackPattern {
-  wave: OscillatorType;
-  harmonicWave: OscillatorType;
-  notes: MelodyNote[];
+interface TrackArrangement {
+  timbre: 'piano' | 'harp' | 'musicbox' | 'strings';
+  steps: MelodyStep[];
 }
 
-const TRACK_PATTERNS: Record<string, TrackPattern> = {
+// Note frequency reference (Hz)
+const N = {
+  D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, Cs4: 277.18, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
+  C5: 523.25, Cs5: 554.37, Db5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, Gs5: 830.61, A5: 880.0, B5: 987.77,
+};
+
+const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   // 1. Canon in D (Johann Pachelbel - Public Domain)
   'canon-ivory': {
-    wave: 'sine',
-    harmonicWave: 'triangle',
-    notes: [
-      { freq: 587.33, duration: 0.85 }, // D5
-      { freq: 440.0, duration: 0.85 },  // A4
-      { freq: 493.88, duration: 0.85 }, // B4
-      { freq: 369.99, duration: 0.85 }, // F#4
-      { freq: 392.0, duration: 0.85 },  // G4
-      { freq: 293.66, duration: 0.85 }, // D4
-      { freq: 392.0, duration: 0.85 },  // G4
-      { freq: 440.0, duration: 0.85 },  // A4
-      { freq: 659.25, duration: 0.85 }, // E5
-      { freq: 587.33, duration: 0.85 }, // D5
-      { freq: 554.37, duration: 0.85 }, // C#5
-      { freq: 440.0, duration: 0.85 },  // A4
+    timbre: 'piano',
+    steps: [
+      { melody: N.Fs5, harmony: [N.D3, N.A3, N.D4], duration: 0.9 },
+      { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.9 },
+      { melody: N.D5, harmony: [N.B3, N.D4, N.Fs4], duration: 0.9 },
+      { melody: N.Cs5, harmony: [N.Fs3, N.A3, N.Cs4], duration: 0.9 },
+      { melody: N.B4, harmony: [N.G3, N.B3, N.D4], duration: 0.9 },
+      { melody: N.A4, harmony: [N.D3, N.A3, N.D4], duration: 0.9 },
+      { melody: N.B4, harmony: [N.G3, N.B3, N.D4], duration: 0.9 },
+      { melody: N.Cs5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.9 },
+      { melody: N.D5, harmony: [N.D3, N.A3, N.Fs4], duration: 0.45 },
+      { melody: N.Fs5, duration: 0.45 },
+      { melody: N.A5, harmony: [N.A3, N.E4], duration: 0.45 },
+      { melody: N.G5, duration: 0.45 },
+      { melody: N.Fs5, harmony: [N.B3, N.D4], duration: 0.45 },
+      { melody: N.D5, duration: 0.45 },
+      { melody: N.E5, harmony: [N.Fs3, N.Cs4], duration: 0.45 },
+      { melody: N.Fs5, duration: 0.45 },
+      { melody: N.G5, harmony: [N.G3, N.B3, N.D4], duration: 0.45 },
+      { melody: N.B4, duration: 0.45 },
+      { melody: N.D5, harmony: [N.D3, N.A3], duration: 0.45 },
+      { melody: N.Fs5, duration: 0.45 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.45 },
+      { melody: N.Fs5, duration: 0.45 },
+      { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.9 },
     ],
   },
+
   // 2. Bridal Chorus - Here Comes The Bride (Richard Wagner - Public Domain)
   'bridal-chorus': {
-    wave: 'triangle',
-    harmonicWave: 'sine',
-    notes: [
-      { freq: 392.0, duration: 0.7 },  // G4
-      { freq: 523.25, duration: 0.55 }, // C5
-      { freq: 523.25, duration: 0.45 }, // C5
-      { freq: 523.25, duration: 1.0 },  // C5
-      { freq: 392.0, duration: 0.7 },  // G4
-      { freq: 587.33, duration: 0.55 }, // D5
-      { freq: 493.88, duration: 0.45 }, // B4
-      { freq: 523.25, duration: 1.0 },  // C5
-      { freq: 392.0, duration: 0.65 }, // G4
-      { freq: 523.25, duration: 0.5 },  // C5
-      { freq: 659.25, duration: 0.8 },  // E5
-      { freq: 587.33, duration: 0.9 },  // D5
+    timbre: 'piano',
+    steps: [
+      { melody: N.G4, harmony: [N.C4, N.E4], duration: 0.7 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.55 },
+      { melody: N.C5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 1.0 },
+      { melody: N.G4, harmony: [N.G3, N.B3, N.D4], duration: 0.7 },
+      { melody: N.D5, harmony: [N.G3, N.B3], duration: 0.55 },
+      { melody: N.B4, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.0 },
+      { melody: N.G4, harmony: [N.C4, N.E4], duration: 0.65 },
+      { melody: N.C5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
+      { melody: N.F5, harmony: [N.F3, N.C4], duration: 0.7 },
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 0.65 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.1 },
     ],
   },
+
   // 3. Wedding March (Felix Mendelssohn - Public Domain)
   'mendelssohn-march': {
-    wave: 'triangle',
-    harmonicWave: 'sine',
-    notes: [
-      { freq: 523.25, duration: 0.45 }, // C5
-      { freq: 523.25, duration: 0.45 }, // C5
-      { freq: 523.25, duration: 0.9 },  // C5
-      { freq: 659.25, duration: 0.65 }, // E5
-      { freq: 587.33, duration: 0.45 }, // D5
-      { freq: 523.25, duration: 0.85 }, // C5
-      { freq: 587.33, duration: 0.65 }, // D5
-      { freq: 659.25, duration: 0.65 }, // E5
-      { freq: 783.99, duration: 1.0 },  // G5
-      { freq: 659.25, duration: 0.8 },  // E5
+    timbre: 'strings',
+    steps: [
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.35 },
+      { melody: N.C5, duration: 0.35 },
+      { melody: N.C5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
+      { melody: N.E5, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
+      { melody: N.D5, duration: 0.4 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
+      { melody: N.E5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
+      { melody: N.G5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
+      { melody: N.F5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.0 },
     ],
   },
+
   // 4. Clair de Lune Nocturne (Claude Debussy - Public Domain)
   'clair-de-lune': {
-    wave: 'sine',
-    harmonicWave: 'sine',
-    notes: [
-      { freq: 698.46, duration: 1.0 }, // F5
-      { freq: 622.25, duration: 0.8 }, // Eb5
-      { freq: 554.37, duration: 0.9 }, // Db5
-      { freq: 622.25, duration: 0.8 }, // Eb5
-      { freq: 554.37, duration: 0.9 }, // Db5
-      { freq: 466.16, duration: 0.9 }, // Bb4
-      { freq: 554.37, duration: 0.85 }, // Db5
-      { freq: 415.3, duration: 1.1 },  // Ab4
+    timbre: 'harp',
+    steps: [
+      { melody: N.F5, harmony: [N.Db4, N.Ab4], duration: 0.95 },
+      { melody: N.Eb5, harmony: [N.Db4, N.Ab4], duration: 0.75 },
+      { melody: N.Db5, harmony: [N.Bb3, N.F4], duration: 0.85 },
+      { melody: N.Eb5, duration: 0.65 },
+      { melody: N.Db5, harmony: [N.Ab3, N.Eb4], duration: 0.85 },
+      { melody: N.Bb4, harmony: [N.Fs3, N.Db4], duration: 0.85 },
+      { melody: N.Db5, harmony: [N.Ab3, N.Eb4], duration: 0.8 },
+      { melody: N.Ab4, harmony: [N.Db4, N.F4], duration: 1.15 },
     ],
   },
-  // 5. Autumn Waltz (Royalty-Free Studio Acoustic)
+
+  // 5. Autumn Waltz (Royalty-Free Studio Acoustic 3/4)
   'autumn-waltz': {
-    wave: 'sine',
-    harmonicWave: 'triangle',
-    notes: [
-      { freq: 523.25, duration: 0.75 }, // C5
-      { freq: 659.25, duration: 0.75 }, // E5
-      { freq: 783.99, duration: 0.75 }, // G5
-      { freq: 659.25, duration: 0.75 }, // E5
-      { freq: 587.33, duration: 0.75 }, // D5
-      { freq: 698.46, duration: 0.75 }, // F5
-      { freq: 587.33, duration: 0.75 }, // D5
-      { freq: 493.88, duration: 0.75 }, // B4
+    timbre: 'piano',
+    steps: [
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.G5, harmony: [N.E4], duration: 0.55 },
+      { melody: N.E5, harmony: [N.G4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.A3, N.E4], duration: 0.55 },
+      { melody: N.C5, harmony: [N.E4], duration: 0.55 },
+      { melody: N.A4, harmony: [N.C4], duration: 0.55 },
+      { melody: N.C5, harmony: [N.F3, N.C4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.A3], duration: 0.55 },
+      { melody: N.E5, harmony: [N.C4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 1.1 },
     ],
   },
-  // 6. Eternal Vow (Royalty-Free Pentatonic)
+
+  // 6. Eternal Vow (Royalty-Free Pentatonic Asian Ballad)
   'eternal-vow': {
-    wave: 'sine',
-    harmonicWave: 'triangle',
-    notes: [
-      { freq: 523.25, duration: 0.9 }, // C5
-      { freq: 587.33, duration: 0.9 }, // D5
-      { freq: 659.25, duration: 0.9 }, // E5
-      { freq: 783.99, duration: 0.9 }, // G5
-      { freq: 880.0, duration: 0.9 },  // A5
-      { freq: 783.99, duration: 0.9 }, // G5
-      { freq: 659.25, duration: 0.9 }, // E5
-      { freq: 587.33, duration: 0.9 }, // D5
+    timbre: 'harp',
+    steps: [
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.75 },
+      { melody: N.D5, duration: 0.55 },
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.85 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.75 },
+      { melody: N.A5, harmony: [N.F3, N.C4], duration: 0.9 },
+      { melody: N.G5, harmony: [N.C4, N.E4], duration: 0.75 },
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.75 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.8 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 1.0 },
     ],
   },
+
   // 7. River Flows Soft Ballad (Royalty-Free Piano)
   'river-flows': {
-    wave: 'sine',
-    harmonicWave: 'triangle',
-    notes: [
-      { freq: 880.0, duration: 0.55 },  // A5
-      { freq: 830.61, duration: 0.55 }, // G#5
-      { freq: 880.0, duration: 0.55 },  // A5
-      { freq: 830.61, duration: 0.55 }, // G#5
-      { freq: 880.0, duration: 0.55 },  // A5
-      { freq: 659.25, duration: 0.65 }, // E5
-      { freq: 880.0, duration: 0.65 },  // A5
-      { freq: 587.33, duration: 0.95 }, // D5
+    timbre: 'piano',
+    steps: [
+      { melody: N.A5, harmony: [N.Fs3, N.Cs4, N.Fs4], duration: 0.45 },
+      { melody: N.Gs5, duration: 0.45 },
+      { melody: N.A5, duration: 0.45 },
+      { melody: N.Gs5, duration: 0.45 },
+      { melody: N.A5, harmony: [N.D3, N.A3, N.D4], duration: 0.45 },
+      { melody: N.E5, duration: 0.45 },
+      { melody: N.A5, harmony: [N.A3, N.E4], duration: 0.45 },
+      { melody: N.D5, harmony: [N.D3, N.A3], duration: 0.75 },
+      { melody: N.Cs5, harmony: [N.A3, N.E4], duration: 0.45 },
+      { melody: N.E5, duration: 0.45 },
+      { melody: N.A5, harmony: [N.E3, N.B3, N.E4], duration: 0.55 },
+      { melody: N.Gs5, duration: 0.8 },
     ],
   },
-  // 8. Garden Serenade (Royalty-Free Harp & Chimes)
+
+  // 8. Garden Serenade (Royalty-Free Harp & Music Box)
   'garden-serenade': {
-    wave: 'sine',
-    harmonicWave: 'sine',
-    notes: [
-      { freq: 392.0, duration: 0.65 },  // G4
-      { freq: 493.88, duration: 0.65 }, // B4
-      { freq: 587.33, duration: 0.65 }, // D5
-      { freq: 739.99, duration: 0.75 }, // F#5
-      { freq: 783.99, duration: 0.85 }, // G5
-      { freq: 659.25, duration: 0.75 }, // E5
-      { freq: 587.33, duration: 0.85 }, // D5
-      { freq: 493.88, duration: 0.95 }, // B4
+    timbre: 'musicbox',
+    steps: [
+      { melody: N.G4, harmony: [N.G3, N.D4], duration: 0.55 },
+      { melody: N.B4, duration: 0.5 },
+      { melody: N.D5, harmony: [N.G3, N.B3], duration: 0.6 },
+      { melody: N.Fs5, harmony: [N.D3, N.A3], duration: 0.65 },
+      { melody: N.G5, harmony: [N.E3, N.B3], duration: 0.8 },
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.65 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.7 },
+      { melody: N.B4, harmony: [N.D3, N.A3], duration: 0.9 },
     ],
   },
 };
 
+type PlaybackListener = (playing: boolean, trackId: string) => void;
+
 class RomanticMusicPlayer {
   private ctx: AudioContext | null = null;
+  private masterInput: GainNode | null = null;
   private timerId: number | null = null;
   private audioEl: HTMLAudioElement | null = null;
   private isPlaying = false;
   private noteIndex = 0;
   private currentTrackId = 'canon-ivory';
+  private sessionToken = 0;
+  private listeners = new Set<PlaybackListener>();
 
-  private ensureContext(): AudioContext | null {
+  private notifyListeners() {
+    for (const listener of this.listeners) {
+      try {
+        listener(this.isPlaying, this.currentTrackId);
+      } catch {
+        // Ignore subscriber errors
+      }
+    }
+  }
+
+  public subscribe(listener: PlaybackListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private ensureAudioGraph(): { ctx: AudioContext; input: GainNode } | null {
     if (typeof window === 'undefined') return null;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
+
+    if (!this.ctx || this.ctx.state === 'closed') {
+      const ctx = new AudioCtx();
+      const input = ctx.createGain();
+      input.gain.value = 0.85;
+
+      // Warm low-pass filter to remove harsh digital overtones
+      const warmth = ctx.createBiquadFilter();
+      warmth.type = 'lowpass';
+      warmth.frequency.value = 2800;
+      warmth.Q.value = 0.7;
+
+      // Subtle concert-hall echo/reverb feedback loop
+      const delay = ctx.createDelay(0.5);
+      delay.delayTime.value = 0.24;
+      const delayFilter = ctx.createBiquadFilter();
+      delayFilter.type = 'lowpass';
+      delayFilter.frequency.value = 1500;
+      const feedback = ctx.createGain();
+      feedback.gain.value = 0.28;
+      const wetGain = ctx.createGain();
+      wetGain.gain.value = 0.26;
+
+      // Dynamics compressor + clearly audible master volume
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -16;
+      compressor.ratio.value = 3;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.42;
+
+      input.connect(warmth);
+      warmth.connect(compressor);
+
+      warmth.connect(delay);
+      delay.connect(delayFilter);
+      delayFilter.connect(feedback);
+      feedback.connect(delay);
+      delayFilter.connect(wetGain);
+      wetGain.connect(compressor);
+
+      compressor.connect(master);
+      master.connect(ctx.destination);
+
+      this.ctx = ctx;
+      this.masterInput = input;
     }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-    return this.ctx;
+
+    if (!this.masterInput) return null;
+    return { ctx: this.ctx, input: this.masterInput };
   }
 
-  private playTone(freq: number, duration: number, pattern: TrackPattern) {
+  private playVoice(
+    ctx: AudioContext,
+    destination: AudioNode,
+    freq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number,
+    timbre: TrackArrangement['timbre'],
+    isAccompaniment: boolean
+  ) {
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+
+    if (timbre === 'piano') {
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 2, startTime);
+    } else if (timbre === 'harp') {
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 2, startTime);
+    } else if (timbre === 'musicbox') {
+      osc1.type = 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 3, startTime);
+    } else {
+      // strings
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 1.003, startTime); // subtle chorus warmth
+    }
+
+    const attack = timbre === 'strings' ? 0.14 : isAccompaniment ? 0.04 : 0.02;
+    const releaseTail = isAccompaniment ? duration * 1.85 : duration * 1.65;
+    const overtoneRatio = timbre === 'strings' ? 0.35 : isAccompaniment ? 0.18 : 0.28;
+
+    g1.gain.setValueAtTime(0.0001, startTime);
+    g1.gain.linearRampToValueAtTime(peakGain, startTime + attack);
+    g1.gain.exponentialRampToValueAtTime(0.0001, startTime + releaseTail);
+
+    g2.gain.setValueAtTime(0.0001, startTime);
+    g2.gain.linearRampToValueAtTime(peakGain * overtoneRatio, startTime + attack);
+    g2.gain.exponentialRampToValueAtTime(0.0001, startTime + releaseTail * 0.78);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(destination);
+    g2.connect(destination);
+
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc1.stop(startTime + releaseTail + 0.05);
+    osc2.stop(startTime + releaseTail + 0.05);
+  }
+
+  private playStep(step: MelodyStep, arrangement: TrackArrangement) {
     const ctx = this.ctx;
-    if (!ctx || !this.isPlaying) return;
+    const input = this.masterInput;
+    if (!ctx || !input || !this.isPlaying) return;
 
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const harmonic = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const harmonicGain = ctx.createGain();
+    const now = ctx.currentTime + 0.015;
+    // Right-hand melody
+    this.playVoice(ctx, input, step.melody, now, step.duration, 0.24, arrangement.timbre, false);
 
-    osc.type = pattern.wave;
-    osc.frequency.setValueAtTime(freq, now);
+    // Left-hand warm arpeggiated chord accompaniment
+    if (step.harmony && step.harmony.length > 0) {
+      step.harmony.forEach((hFreq, idx) => {
+        const arpDelay = idx * 0.055;
+        this.playVoice(
+          ctx,
+          input,
+          hFreq,
+          now + arpDelay,
+          step.duration * 1.15,
+          idx === 0 ? 0.13 : 0.09,
+          arrangement.timbre,
+          true
+        );
+      });
+    }
+  }
 
-    harmonic.type = pattern.harmonicWave;
-    harmonic.frequency.setValueAtTime(freq * 2, now);
+  private startSynthLoop(trackId: string, token: number) {
+    const resolvedTrack = TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory';
+    this.currentTrackId = resolvedTrack;
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.4);
+    const graph = this.ensureAudioGraph();
+    if (!graph) {
+      this.isPlaying = false;
+      this.notifyListeners();
+      return;
+    }
 
-    harmonicGain.gain.setValueAtTime(0.0001, now);
-    harmonicGain.gain.exponentialRampToValueAtTime(0.014, now + 0.05);
-    harmonicGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.9);
+    const begin = () => {
+      if (token !== this.sessionToken) return;
+      this.isPlaying = true;
+      this.noteIndex = 0;
+      this.notifyListeners();
 
-    osc.connect(gain);
-    harmonic.connect(harmonicGain);
-    gain.connect(ctx.destination);
-    harmonicGain.connect(ctx.destination);
+      const scheduleNext = () => {
+        if (!this.isPlaying || token !== this.sessionToken) return;
+        const arrangement =
+          TRACK_ARRANGEMENTS[this.currentTrackId] || TRACK_ARRANGEMENTS['canon-ivory'];
+        const step = arrangement.steps[this.noteIndex % arrangement.steps.length];
+        this.playStep(step, arrangement);
+        this.noteIndex += 1;
+        this.timerId = window.setTimeout(scheduleNext, step.duration * 1000);
+      };
 
-    osc.start(now);
-    harmonic.start(now);
-    osc.stop(now + duration * 1.45);
-    harmonic.stop(now + duration * 1.0);
+      scheduleNext();
+    };
+
+    if (graph.ctx.state === 'suspended') {
+      void graph.ctx
+        .resume()
+        .then(begin)
+        .catch(() => {
+          if (token === this.sessionToken) {
+            this.isPlaying = false;
+            this.notifyListeners();
+          }
+        });
+    } else {
+      begin();
+    }
   }
 
   public start(trackId = 'canon-ivory', customAudioUrl?: string) {
     this.stop();
+    const token = ++this.sessionToken;
 
     if (trackId === 'custom' && customAudioUrl) {
       try {
-        const audio = new Audio(customAudioUrl);
+        const audio = new Audio();
+        audio.src = customAudioUrl;
         audio.loop = true;
-        audio.volume = 0.7;
+        audio.preload = 'auto';
+        audio.volume = 0.78;
+        (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
         this.audioEl = audio;
-        this.isPlaying = true;
         this.currentTrackId = 'custom';
+        this.isPlaying = true;
+        this.notifyListeners();
+
+        audio.onerror = () => {
+          if (token !== this.sessionToken) return;
+          // Graceful fallback to built-in wedding piano if custom file fails to load
+          this.audioEl = null;
+          this.startSynthLoop('canon-ivory', token);
+        };
+
         void audio.play().catch(() => {
-          this.isPlaying = false;
+          if (token !== this.sessionToken) return;
+          // If browser blocked custom audio or URL invalid, fall back cleanly
+          this.audioEl = null;
+          this.startSynthLoop('canon-ivory', token);
         });
         return;
       } catch {
-        // Fallback to built-in track if custom audio fails
+        // Fall back to built-in track below
       }
     }
 
-    this.currentTrackId = TRACK_PATTERNS[trackId] ? trackId : 'canon-ivory';
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    this.isPlaying = true;
-    this.noteIndex = 0;
-
-    const scheduleNext = () => {
-      if (!this.isPlaying) return;
-      const pattern = TRACK_PATTERNS[this.currentTrackId] || TRACK_PATTERNS['canon-ivory'];
-      const note = pattern.notes[this.noteIndex % pattern.notes.length];
-      this.playTone(note.freq, note.duration, pattern);
-      this.noteIndex += 1;
-      this.timerId = window.setTimeout(scheduleNext, note.duration * 1000);
-    };
-
-    scheduleNext();
+    this.startSynthLoop(trackId, token);
   }
 
   public stop() {
+    this.sessionToken += 1;
+    const wasPlaying = this.isPlaying;
     this.isPlaying = false;
     if (this.timerId !== null) {
       window.clearTimeout(this.timerId);
@@ -252,12 +446,17 @@ class RomanticMusicPlayer {
     }
     if (this.audioEl) {
       try {
+        this.audioEl.onerror = null;
         this.audioEl.pause();
         this.audioEl.currentTime = 0;
+        this.audioEl.src = '';
       } catch {
         // Ignore cleanup errors
       }
       this.audioEl = null;
+    }
+    if (wasPlaying) {
+      this.notifyListeners();
     }
   }
 

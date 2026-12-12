@@ -985,10 +985,10 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 )}
                 <span>
                   {normalizedPasscode
-                    ? 'Mở Khóa Thiệp VIP & Phát Nhạc'
+                    ? 'Mở Khóa Thiệp VIP'
                     : isBirthday
-                      ? 'Chạm Mở Thiệp Sinh Nhật & Phát Nhạc'
-                      : 'Chạm Mở Thiệp Độc Bản & Phát Nhạc'}
+                      ? 'Chạm Mở Thiệp Sinh Nhật'
+                      : 'Chạm Mở Thiệp Độc Bản'}
                 </span>
               </motion.button>
 

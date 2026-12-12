@@ -31,6 +31,20 @@ export const SECTION_LABELS: Record<CardSectionKey, { title: string; subtitle: s
   gift: { title: 'Hộp mừng cưới VietQR', subtitle: 'Mã QR chuyển khoản 2 bên' },
 };
 
+export const BIRTHDAY_SECTION_LABELS: Record<CardSectionKey, { title: string; subtitle: string }> = {
+  countdown: { title: 'Đếm ngược Giờ Thổi Nến', subtitle: 'Đồng hồ đếm ngược tiệc sinh nhật' },
+  couple: { title: 'Nhân vật chính Sinh nhật', subtitle: 'Chủ tiệc, Cột mốc tuổi & Avatar' },
+  story: { title: 'Lời mời & Kỷ niệm', subtitle: 'Lời nhắn gửi bạn bè & người thân' },
+  events: { title: 'Thời gian, Địa điểm & Timeline', subtitle: 'Địa điểm tiệc & Lịch trình' },
+  gallery: { title: 'Album ảnh kỷ niệm', subtitle: 'Thư viện ảnh sinh nhật & Lightbox' },
+  rsvp: { title: 'Xác nhận tham dự & Lời chúc', subtitle: 'Biểu mẫu khách mời & Lưu bút' },
+  gift: { title: 'Hộp quà sinh nhật VietQR', subtitle: 'Mã QR nhận quà chúc mừng' },
+};
+
+export function getSectionLabel(key: CardSectionKey, isBirthday: boolean) {
+  return isBirthday ? BIRTHDAY_SECTION_LABELS[key] : SECTION_LABELS[key];
+}
+
 export type CardVisualStyle =
   | 'editorial-newspaper'
   | 'imperial-royal'

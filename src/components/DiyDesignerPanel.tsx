@@ -26,7 +26,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import { BlockTransform, CanvasElement, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
-import { DEFAULT_SECTION_ORDER, SECTION_LABELS } from '../utils/cardDesignSystem';
+import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSystem';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
@@ -131,6 +131,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
     });
   };
 
+  const isBirthday = customDesign?.cardType === 'birthday';
   const activeBlockId =
     selectedBlockId === 'hero' ||
     (selectedBlockId && DEFAULT_SECTION_ORDER.includes(selectedBlockId as CardSectionKey))
@@ -141,7 +142,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
     activeBlockId === 'hero'
       ? 'Ô Bìa Thiệp Chính'
       : activeBlockId
-        ? SECTION_LABELS[activeBlockId].title
+        ? getSectionLabel(activeBlockId, isBirthday).title
         : '';
 
   const currentOrder: CardSectionKey[] = (() => {
@@ -1056,7 +1057,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
 
           <div className="space-y-1.5">
             {currentOrder.map((key, idx) => {
-              const info = SECTION_LABELS[key];
+              const info = getSectionLabel(key, isBirthday);
               const isHidden = hiddenSet.has(key);
               const blockTf = getBlockTransform(key);
               return (

@@ -308,9 +308,15 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const brideShort = template.preset.bride?.shortName || prev.bride.shortName;
       const nextSlug = template.preset.slug || slugifyVietnamese(`${groomShort}-${brideShort}`);
       const tplIsVip = Boolean(template.isVip);
+      const isBdayTpl = template.category === 'birthday';
+      const nextCustomDesign = {
+        ...(template.preset.customDesign || {}),
+        cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
+      };
       return {
         ...prev,
         ...template.preset,
+        customDesign: nextCustomDesign,
         themeId: template.themeId,
         templateName: template.name,
         isVip: tplIsVip,

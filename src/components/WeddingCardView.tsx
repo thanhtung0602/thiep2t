@@ -30,10 +30,10 @@ import { useWedding } from '../context/WeddingContext';
 import { musicPlayer } from '../utils/musicPlayer';
 import {
   DEFAULT_SECTION_ORDER,
+  getSectionLabel,
   getStyleTokens,
   isBirthdayCard,
   resolveCardVisualStyle,
-  SECTION_LABELS,
 } from '../utils/cardDesignSystem';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
@@ -263,7 +263,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
       setRsvpToast(
         rsvpStatus === 'attending'
-          ? `Cảm ơn ${rsvpName.trim()}! Sự hiện diện của bạn là niềm vinh hạnh lớn của gia đình.`
+          ? isBirthday
+            ? `Cảm ơn ${rsvpName.trim()}! Rất mong được đón bạn tới chung vui bữa tiệc sinh nhật!`
+            : `Cảm ơn ${rsvpName.trim()}! Sự hiện diện của bạn là niềm vinh hạnh lớn của gia đình.`
           : `Cảm ơn ${rsvpName.trim()} đã phản hồi. Rất tiếc khi không thể đón tiếp bạn trong ngày vui!`
       );
       setRsvpName('');
@@ -290,7 +292,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       message: wishMessage.trim(),
     });
 
-    setWishToast('Lời chúc phúc của bạn đã được lưu vào sổ lưu bút!');
+    setWishToast(
+      isBirthday
+        ? 'Lời chúc sinh nhật của bạn đã được lưu vào sổ lưu bút!'
+        : 'Lời chúc phúc của bạn đã được lưu vào sổ lưu bút!'
+    );
     setWishAuthor('');
     setWishRelation('');
     setWishMessage('');
@@ -553,7 +559,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           <InteractiveSectionBlock
             key={sectionKey}
             blockId={sectionKey}
-            label={SECTION_LABELS[sectionKey].title}
+            label={getSectionLabel(sectionKey, isBirthday).title}
             transform={customDesign?.sectionTransforms?.[sectionKey]}
             controls={blockControls}
             allowReorder
@@ -742,7 +748,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                           isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
                         }`}
                       >
-                        LỊCH TRÌNH NGÀY CƯỚI
+                        {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
                       </h3>
                       <div className="mx-auto mt-3 h-px w-16 bg-[#C5A059]/70" />
                     </div>
@@ -932,7 +938,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     </h2>
                   </div>
                   <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                    Vui lòng phản hồi trước ngày cưới để hai gia đình đón tiếp bạn chu đáo nhất.
+                    {isBirthday
+                      ? 'Vui lòng xác nhận trước ngày tiệc để chủ tiệc chuẩn bị đón tiếp bạn chu đáo nhất nhé!'
+                      : 'Vui lòng phản hồi trước ngày cưới để hai gia đình đón tiếp bạn chu đáo nhất.'}
                   </p>
 
                   {rsvpToast && (
@@ -1078,7 +1086,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
                     <div>
                       <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                        Ghi chú thêm (ăn chay, đi cùng gia đình...)
+                        {isBirthday
+                          ? 'Ghi chú thêm (đi cùng bạn bè, món yêu thích...)'
+                          : 'Ghi chú thêm (ăn chay, đi cùng gia đình...)'}
                       </label>
                       <input
                         type="text"
@@ -1157,7 +1167,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       required
                       value={wishMessage}
                       onChange={(e) => setWishMessage(e.target.value)}
-                      placeholder="Viết lời chúc hạnh phúc gửi hai bạn..."
+                      placeholder={
+                        isBirthday
+                          ? `Viết lời chúc mừng sinh nhật gửi tới ${card.groom.shortName}...`
+                          : 'Viết lời chúc hạnh phúc gửi hai bạn...'
+                      }
                       className={`${fieldClass} resize-none`}
                     />
                     <button
@@ -1169,7 +1183,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       }`}
                     >
                       <Heart className="h-3.5 w-3.5" />
-                      <span>Gửi Lời Chúc Phúc</span>
+                      <span>{isBirthday ? 'Gửi Lời Chúc Sinh Nhật' : 'Gửi Lời Chúc Phúc'}</span>
                     </button>
                   </form>
 
@@ -1257,6 +1271,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
             groomShortName={card.groom.shortName}
             brideShortName={card.bride.shortName}
             themeId={card.themeId}
+            isBirthday={isBirthday}
           />
         )}
       </Suspense>

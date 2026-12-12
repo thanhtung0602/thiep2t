@@ -14,6 +14,7 @@ interface DigitalGiftModalProps {
   groomShortName: string;
   brideShortName: string;
   themeId: ThemeId;
+  isBirthday?: boolean;
 }
 
 export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
@@ -24,6 +25,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   groomShortName,
   brideShortName,
   themeId,
+  isBirthday = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'groom' | 'bride'>('groom');
   const [copied, setCopied] = useState(false);
@@ -32,7 +34,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   const [qrSaveNote, setQrSaveNote] = useState<string | null>(null);
   const tokens = THEME_TOKENS[themeId];
 
-  const currentBank = activeTab === 'groom' ? bankGroom : bankBride;
+  const currentBank = isBirthday || activeTab === 'groom' ? bankGroom : bankBride;
   const qrUrl = buildVietQrUrl(
     currentBank.bankId,
     currentBank.accountNumber,
@@ -52,8 +54,10 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
       }
       const mode = await saveQrPngBlob(
         blob,
-        `vietqr-${activeTab === 'groom' ? groomShortName : brideShortName}.png`,
-        `VietQR Mừng Cưới ${currentBank.accountHolder}`
+        `vietqr-${isBirthday || activeTab === 'groom' ? groomShortName : brideShortName}.png`,
+        isBirthday
+          ? `VietQR Quà Sinh Nhật ${currentBank.accountHolder}`
+          : `VietQR Mừng Cưới ${currentBank.accountHolder}`
       );
       setQrSaveNote(
         mode === 'shared'
@@ -105,10 +109,12 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                 </div>
                 <div>
                   <h3 className="font-serif text-lg font-semibold text-[#1F1F1F]">
-                    Hộp Mừng Cưới
+                    {isBirthday ? 'Hộp Quà Sinh Nhật' : 'Hộp Mừng Cưới'}
                   </h3>
                   <p className="text-xs text-[#6B645C]">
-                    Gửi trao yêu thương qua VietQR 24/7
+                    {isBirthday
+                      ? 'Gửi quà chúc mừng sinh nhật qua VietQR 24/7'
+                      : 'Gửi trao yêu thương qua VietQR 24/7'}
                   </p>
                 </div>
               </div>
@@ -116,47 +122,58 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                 type="button"
                 onClick={onClose}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6B645C] transition hover:bg-black/5 hover:text-[#1F1F1F]"
-                aria-label="Đóng hộp mừng cưới"
+                aria-label={isBirthday ? 'Đóng hộp quà sinh nhật' : 'Đóng hộp mừng cưới'}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Tabs */}
-            <div className="px-4 pt-4 sm:px-6 sm:pt-5">
-              <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F3ECE7] p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('groom');
-                    setImgError(false);
-                    setCopied(false);
-                  }}
-                  className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
-                    activeTab === 'groom'
-                      ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
-                      : 'text-[#6B645C] hover:text-[#1F1F1F]'
-                  }`}
+            {/* Tabs (Wedding has Groom/Bride tabs; Birthday has single recipient pill) */}
+            {isBirthday ? (
+              <div className="px-4 pt-4 text-center sm:px-6 sm:pt-5">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold ${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`}
                 >
-                  Chú Rể ({groomShortName})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('bride');
-                    setImgError(false);
-                    setCopied(false);
-                  }}
-                  className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
-                    activeTab === 'bride'
-                      ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
-                      : 'text-[#6B645C] hover:text-[#1F1F1F]'
-                  }`}
-                >
-                  Cô Dâu ({brideShortName})
-                </button>
+                  <Gift className="h-3.5 w-3.5" />
+                  <span>Gửi quà sinh nhật tới {groomShortName}</span>
+                </span>
               </div>
-            </div>
+            ) : (
+              <div className="px-4 pt-4 sm:px-6 sm:pt-5">
+                <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F3ECE7] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('groom');
+                      setImgError(false);
+                      setCopied(false);
+                    }}
+                    className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
+                      activeTab === 'groom'
+                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
+                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                    }`}
+                  >
+                    Chú Rể ({groomShortName})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('bride');
+                      setImgError(false);
+                      setCopied(false);
+                    }}
+                    className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
+                      activeTab === 'bride'
+                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
+                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                    }`}
+                  >
+                    Cô Dâu ({brideShortName})
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* QR & Bank Details */}
             <div className="p-4 text-center sm:p-6">

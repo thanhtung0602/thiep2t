@@ -77,7 +77,7 @@ import {
   TemplateCategory,
   TimelineIconType,
 } from '../types/wedding';
-import { DEFAULT_SECTION_ORDER, isBirthdayCard, SECTION_LABELS } from '../utils/cardDesignSystem';
+import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
@@ -88,6 +88,13 @@ type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vie
 const PHONE_FRAME_WIDTH = 410;
 const PHONE_FRAME_HEIGHT = 780;
 const FREE_GALLERY_LIMIT = 6;
+
+const BIRTHDAY_PARTY_TIMELINE = [
+  { id: 'bt1', time: '17:30', title: 'Đón khách & Chụp ảnh lưu niệm check-in', icon: 'camera' as const },
+  { id: 'bt2', time: '18:30', title: 'Hát chúc mừng sinh nhật, thổi nến & cắt bánh kem', icon: 'cake' as const },
+  { id: 'bt3', time: '19:15', title: 'Khai tiệc tối & Nâng ly chung vui cùng bạn bè', icon: 'utensils' as const },
+  { id: 'bt4', time: '20:15', title: 'Minigame, âm nhạc & Tặng quà kỷ niệm', icon: 'music' as const },
+];
 
 const GROOM_AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
@@ -1022,13 +1029,15 @@ export const CreateEditorPage: React.FC = () => {
     },
     {
       id: 'schedule',
-      title: '3. Thời gian & Địa điểm',
-      subtitle: 'Dương lịch, Âm lịch & Google Maps',
+      title: isDraftBirthday ? '3. Thời gian & Địa điểm Tiệc' : '3. Thời gian & Địa điểm',
+      subtitle: isDraftBirthday
+        ? 'Ngày tiệc, Dress code, Google Maps & Lịch trình'
+        : 'Dương lịch, Âm lịch & Google Maps',
       icon: Calendar,
     },
     {
       id: 'media',
-      title: '4. Album Ảnh & Nhạc nền',
+      title: isDraftBirthday ? '4. Album Ảnh Sinh nhật & Nhạc nền' : '4. Album Ảnh & Nhạc nền',
       subtitle: isVip
         ? 'Không giới hạn ảnh & mở khóa toàn bộ nhạc'
         : `Tối đa ${FREE_GALLERY_LIMIT} ảnh (Gói Cơ Bản)`,
@@ -1036,20 +1045,24 @@ export const CreateEditorPage: React.FC = () => {
     },
     {
       id: 'vietqr',
-      title: '5. Thông tin Mừng cưới (VietQR)',
-      subtitle: 'Tài khoản ngân hàng Chú rể & Cô dâu',
+      title: isDraftBirthday ? '5. Hộp Quà Sinh Nhật (VietQR)' : '5. Thông tin Mừng cưới (VietQR)',
+      subtitle: isDraftBirthday
+        ? 'Tài khoản ngân hàng nhận quà sinh nhật'
+        : 'Tài khoản ngân hàng Chú rể & Cô dâu',
       icon: Gift,
     },
     {
       id: 'guests',
-      title: '6. Quản lý Khách mời & Lời chúc',
+      title: isDraftBirthday ? '6. Khách mời & Lời chúc Sinh nhật' : '6. Quản lý Khách mời & Lời chúc',
       subtitle: `${currentRsvps.length} RSVP • ${currentWishes.length} lời chúc`,
       icon: Users,
     },
     {
       id: 'vip',
       title: '7. Đặc Quyền VIP Độc Bản 👑',
-      subtitle: 'Tên từng khách, Video Pre-Wedding, Dress Code, PIN & Hiệu ứng',
+      subtitle: isDraftBirthday
+        ? 'Tên từng khách, Video kỷ niệm, Dress Code, PIN & Hiệu ứng'
+        : 'Tên từng khách, Video Pre-Wedding, Dress Code, PIN & Hiệu ứng',
       icon: Crown,
     },
   ];
@@ -1061,10 +1074,10 @@ export const CreateEditorPage: React.FC = () => {
   const quickStepLabels: Record<AccordionSection, string> = {
     diy: '0. DIY Kéo thả',
     theme: '1. Mẫu & Màu',
-    couple: '2. Cặp đôi',
+    couple: isDraftBirthday ? '2. Chủ tiệc 🎂' : '2. Cặp đôi',
     schedule: '3. Lịch trình',
     media: '4. Ảnh & Nhạc',
-    vietqr: '5. VietQR',
+    vietqr: isDraftBirthday ? '5. Quà QR 🎁' : '5. VietQR',
     guests: '6. Khách mời',
     vip: '7. VIP 👑',
   };
@@ -1658,7 +1671,9 @@ export const CreateEditorPage: React.FC = () => {
                                 type="button"
                                 onClick={() => {
                                   const generated = slugifyVietnamese(
-                                    `${draft.groom.shortName}-${draft.bride.shortName}`
+                                    isDraftBirthday
+                                      ? `sinh-nhat-${draft.groom.shortName}`
+                                      : `${draft.groom.shortName}-${draft.bride.shortName}`
                                   );
                                   if (generated) {
                                     updateDraft({ slug: generated });
@@ -1698,11 +1713,41 @@ export const CreateEditorPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  updateCustomDesign((prev) => ({
-                                    ...prev,
-                                    cardType: 'birthday',
-                                    birthdayAge: prev.birthdayAge || 'Sweet 22',
-                                  }));
+                                  updateDraft((prev) => {
+                                    const hasWeddingEvent = prev.events.some((ev) =>
+                                      /thành hôn|vu quy|đính hôn|cưới/i.test(ev.title)
+                                    );
+                                    const nextEvents = hasWeddingEvent
+                                      ? [
+                                          {
+                                            ...prev.events[0],
+                                            title: `Tiệc Sinh Nhật ${prev.groom.shortName}`,
+                                          },
+                                        ]
+                                      : prev.events;
+                                    return {
+                                      ...prev,
+                                      events: nextEvents,
+                                      timeline: hasWeddingEvent
+                                        ? BIRTHDAY_PARTY_TIMELINE
+                                        : prev.timeline,
+                                      music:
+                                        prev.music.trackId === 'canon-ivory' ||
+                                        prev.music.trackId === 'bridal-chorus'
+                                          ? {
+                                              ...prev.music,
+                                              enabled: true,
+                                              trackId: 'happy-birthday',
+                                              trackTitle: 'Chúc Mừng Sinh Nhật (Happy Birthday Piano)',
+                                            }
+                                          : prev.music,
+                                      customDesign: {
+                                        ...(prev.customDesign || {}),
+                                        cardType: 'birthday',
+                                        birthdayAge: prev.customDesign?.birthdayAge || 'Sweet 22',
+                                      },
+                                    };
+                                  });
                                 }}
                                 className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                                   isDraftBirthday
@@ -2209,7 +2254,9 @@ export const CreateEditorPage: React.FC = () => {
                         <div className="space-y-4">
                           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             <div>
-                              <label className={labelClass}>Ngày cưới (Dương lịch)</label>
+                              <label className={labelClass}>
+                                {isDraftBirthday ? 'Ngày tổ chức sinh nhật' : 'Ngày cưới (Dương lịch)'}
+                              </label>
                               <input
                                 type="text"
                                 value={draft.weddingDateDisplay}
@@ -2220,7 +2267,9 @@ export const CreateEditorPage: React.FC = () => {
                               />
                             </div>
                             <div>
-                              <label className={labelClass}>Giờ tổ chức chính</label>
+                              <label className={labelClass}>
+                                {isDraftBirthday ? 'Giờ khai tiệc' : 'Giờ tổ chức chính'}
+                              </label>
                               <input
                                 type="text"
                                 value={draft.weddingTimeDisplay}
@@ -2233,11 +2282,18 @@ export const CreateEditorPage: React.FC = () => {
                           </div>
 
                           <div>
-                            <label className={labelClass}>Ngày Âm lịch hiển thị</label>
+                            <label className={labelClass}>
+                              {isDraftBirthday ? 'Dress code / Thông điệp ngắn' : 'Ngày Âm lịch hiển thị'}
+                            </label>
                             <input
                               type="text"
                               value={draft.lunarDateDisplay}
                               onChange={(e) => updateDraft({ lunarDateDisplay: e.target.value })}
+                              placeholder={
+                                isDraftBirthday
+                                  ? 'VD: Dress code: Trắng • Vàng Kem'
+                                  : 'VD: Tức ngày 09 Tháng Giêng...'
+                              }
                               className={inputClass}
                             />
                           </div>
@@ -2262,7 +2318,9 @@ export const CreateEditorPage: React.FC = () => {
                               >
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                   <div>
-                                    <label className={labelClass}>Tên nghi lễ</label>
+                                    <label className={labelClass}>
+                                      {isDraftBirthday ? 'Tên buổi tiệc / Hoạt động' : 'Tên nghi lễ'}
+                                    </label>
                                     <input
                                       type="text"
                                       value={ev.title}
@@ -2321,31 +2379,47 @@ export const CreateEditorPage: React.FC = () => {
                             ))}
                           </div>
 
-                          {/* Detailed Wedding Day Timeline Editor */}
+                          {/* Detailed Event Timeline Editor */}
                           <div className="space-y-2.5 border-t border-[#E6DDD3] pt-4">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <label className="text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
-                                Lịch trình ngày cưới ({timelineList.length} mốc)
+                                {isDraftBirthday
+                                  ? `Lịch trình tiệc sinh nhật (${timelineList.length} mốc)`
+                                  : `Lịch trình ngày cưới (${timelineList.length} mốc)`}
                               </label>
                               <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateDraft({ timeline: DEFAULT_WEDDING_TIMELINE })
-                                  }
-                                  className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
-                                >
-                                  Mẫu sáng
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    updateDraft({ timeline: EVENING_WEDDING_TIMELINE })
-                                  }
-                                  className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
-                                >
-                                  Mẫu tối
-                                </button>
+                                {isDraftBirthday ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateDraft({ timeline: BIRTHDAY_PARTY_TIMELINE })
+                                    }
+                                    className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                                  >
+                                    Mẫu tiệc sinh nhật 🎂
+                                  </button>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraft({ timeline: DEFAULT_WEDDING_TIMELINE })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                                    >
+                                      Mẫu sáng
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraft({ timeline: EVENING_WEDDING_TIMELINE })
+                                      }
+                                      className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                                    >
+                                      Mẫu tối
+                                    </button>
+                                  </>
+                                )}
                               </div>
                             </div>
 
@@ -2373,15 +2447,23 @@ export const CreateEditorPage: React.FC = () => {
                                       className="min-w-0 flex-1 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1.5 text-[11px] outline-none focus:border-[#C5A059]"
                                     >
                                       <option value="none">Không icon</option>
-                                      <option value="home">Gia tiên</option>
-                                      <option value="car">Đón dâu</option>
+                                      {!isDraftBirthday && <option value="home">Gia tiên</option>}
+                                      {!isDraftBirthday && <option value="car">Đón dâu</option>}
                                       <option value="camera">Đón khách / Chụp ảnh</option>
-                                      <option value="rings">Nghi thức thành hôn</option>
-                                      <option value="wine">Rót rượu &amp; Cắt bánh</option>
+                                      {!isDraftBirthday && (
+                                        <option value="rings">Nghi thức thành hôn</option>
+                                      )}
+                                      <option value="cake">
+                                        {isDraftBirthday ? 'Thổi nến & Cắt bánh kem' : 'Khoảnh khắc đặc biệt'}
+                                      </option>
+                                      <option value="wine">
+                                        {isDraftBirthday ? 'Nâng ly chúc mừng' : 'Rót rượu & Cắt bánh'}
+                                      </option>
                                       <option value="utensils">Khai tiệc</option>
-                                      <option value="heart">Chúc mừng từng bàn</option>
-                                      <option value="music">Âm nhạc / Kết thúc</option>
-                                      <option value="cake">Khoảnh khắc đặc biệt</option>
+                                      <option value="heart">
+                                        {isDraftBirthday ? 'Tặng quà & Chúc mừng' : 'Chúc mừng từng bàn'}
+                                      </option>
+                                      <option value="music">Âm nhạc / Minigame</option>
                                     </select>
                                     <button
                                       type="button"
@@ -2449,7 +2531,7 @@ export const CreateEditorPage: React.FC = () => {
                           <div>
                             <div className="mb-1.5 flex items-center justify-between">
                               <label className="text-[11px] font-medium text-[#6B645C]">
-                                Album ảnh cưới ({draft.gallery.length}
+                                {isDraftBirthday ? 'Album ảnh kỷ niệm sinh nhật' : 'Album ảnh cưới'} ({draft.gallery.length}
                                 {!isVip ? `/${FREE_GALLERY_LIMIT}` : ' — Không giới hạn VIP'})
                               </label>
                               {isVip || draft.gallery.length < FREE_GALLERY_LIMIT ? (
@@ -2676,7 +2758,9 @@ export const CreateEditorPage: React.FC = () => {
                             <div>
                               <div className="mb-2 flex items-center justify-between">
                                 <label className="text-[11px] font-semibold text-[#1F1F1F]">
-                                  Kho nhạc đám cưới không dính bản quyền ({MUSIC_TRACKS.length} bản)
+                                  {isDraftBirthday
+                                    ? `Kho nhạc nền sinh nhật & hòa tấu (${MUSIC_TRACKS.length} bản)`
+                                    : `Kho nhạc đám cưới không dính bản quyền (${MUSIC_TRACKS.length} bản)`}
                                 </label>
                                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
                                   100% An toàn bản quyền
@@ -2755,10 +2839,12 @@ export const CreateEditorPage: React.FC = () => {
                       {/* SECTION 5: VIETQR GIFT INFO */}
                       {sec.id === 'vietqr' && (
                         <div className="space-y-4">
-                          {/* Groom Bank */}
+                          {/* Primary Bank (Birthday Celebrant or Groom) */}
                           <div className="rounded-xl bg-[#FAF8F5] p-3">
                             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
-                              Tài khoản Chú Rể ({draft.groom.shortName})
+                              {isDraftBirthday
+                                ? `Tài khoản nhận quà sinh nhật (${draft.groom.shortName})`
+                                : `Tài khoản Chú Rể (${draft.groom.shortName})`}
                             </p>
                             <div className="space-y-2.5">
                               <div>
@@ -2824,7 +2910,8 @@ export const CreateEditorPage: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Bride Bank */}
+                          {/* Bride Bank (Wedding mode only — Birthday uses single recipient VietQR) */}
+                          {!isDraftBirthday && (
                           <div className="rounded-xl bg-[#FAF8F5] p-3">
                             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24]">
                               Tài khoản Cô Dâu ({draft.bride.shortName})
@@ -2892,6 +2979,7 @@ export const CreateEditorPage: React.FC = () => {
                               </div>
                             </div>
                           </div>
+                          )}
                         </div>
                       )}
 
@@ -2915,7 +3003,9 @@ export const CreateEditorPage: React.FC = () => {
                               <p className="font-serif text-lg font-semibold text-[#8B1E24]">
                                 {currentWishes.length}
                               </p>
-                              <p className="text-[10px] text-[#6B645C]">Lời chúc phúc</p>
+                              <p className="text-[10px] text-[#6B645C]">
+                                {isDraftBirthday ? 'Lời chúc sinh nhật' : 'Lời chúc phúc'}
+                              </p>
                             </div>
                           </div>
 
@@ -2968,7 +3058,14 @@ export const CreateEditorPage: React.FC = () => {
                                     </span>
                                   </div>
                                   <p className="mt-1 text-[10px] text-[#6B645C]">
-                                    {r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái'} • {r.phone}
+                                    {isDraftBirthday
+                                      ? r.side === 'groom'
+                                        ? 'Bạn bè / Đồng nghiệp'
+                                        : 'Gia đình / Người thân'
+                                      : r.side === 'groom'
+                                        ? 'Nhà Trai'
+                                        : 'Nhà Gái'}{' '}
+                                    • {r.phone}
                                   </p>
                                   {r.note && (
                                     <p className="mt-1 text-[11px] italic text-[#4A443E]">
@@ -3465,7 +3562,7 @@ export const CreateEditorPage: React.FC = () => {
                     Khối:{' '}
                     {activeMobileBlockId === 'hero'
                       ? 'Bìa Thiệp Chính'
-                      : SECTION_LABELS[activeMobileBlockId].title}
+                      : getSectionLabel(activeMobileBlockId, isDraftBirthday).title}
                   </span>
                   <button
                     type="button"
@@ -3724,8 +3821,16 @@ export const CreateEditorPage: React.FC = () => {
                   Xuất Bản Thiệp Thành Công!
                 </h2>
                 <p className="mt-1 text-xs text-[#6B645C]">
-                  Thiệp cưới của <strong>{draft.groom.shortName}</strong> &amp;{' '}
-                  <strong>{draft.bride.shortName}</strong> đã sẵn sàng chia sẻ.
+                  {isDraftBirthday ? (
+                    <>
+                      Thiệp sinh nhật của <strong>{draft.groom.shortName}</strong> đã sẵn sàng chia sẻ.
+                    </>
+                  ) : (
+                    <>
+                      Thiệp cưới của <strong>{draft.groom.shortName}</strong> &amp;{' '}
+                      <strong>{draft.bride.shortName}</strong> đã sẵn sàng chia sẻ.
+                    </>
+                  )}
                 </p>
                 {publishedSynced ? (
                   <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium text-emerald-700">

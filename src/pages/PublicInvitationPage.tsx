@@ -5,6 +5,7 @@ import { WeddingCardView } from '../components/WeddingCardView';
 import { useWedding } from '../context/WeddingContext';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { WeddingCardData } from '../types/wedding';
+import { isBirthdayCard } from '../utils/cardDesignSystem';
 
 export const PublicInvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -57,9 +58,11 @@ export const PublicInvitationPage: React.FC = () => {
 
   useEffect(() => {
     if (resolvedCard) {
-      document.title = `${resolvedCard.groom.shortName} & ${resolvedCard.bride.shortName} — Thiệp Cưới Điện Tử`;
+      document.title = isBirthdayCard(resolvedCard)
+        ? `Sinh nhật ${resolvedCard.groom.shortName} — Thiệp Sinh Nhật Điện Tử`
+        : `${resolvedCard.groom.shortName} & ${resolvedCard.bride.shortName} — Thiệp Cưới Điện Tử`;
     } else if (!loading) {
-      document.title = 'Không tìm thấy thiệp cưới — Thiệp 2T';
+      document.title = 'Không tìm thấy thiệp — Thiệp 2T';
     }
   }, [resolvedCard, loading]);
 

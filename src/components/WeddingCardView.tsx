@@ -423,15 +423,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               <div
                 className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
                   visualStyle === 'editorial-newspaper'
-                    ? 'border-2 border-[#1F1F1F] bg-white shadow-sm'
+                    ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4] text-[#1F1F1F] shadow-md'
                     : visualStyle === 'genz-y2k'
-                      ? 'border-[#FF3D9A]/50 bg-[#1B1233]/95 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-xl'
+                      ? 'border-[#FF3D9A]/55 bg-[#1B1233]/95 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-xl'
                       : visualStyle === 'chibi-kawaii'
-                        ? 'border-2 border-dashed border-[#FB7185] bg-white shadow-[6px_6px_0_rgba(244,63,94,0.16)]'
+                        ? 'border-2 border-[#3B2F2F] bg-white shadow-[6px_6px_0_#3B2F2F]'
                         : visualStyle === 'anime-manga'
                           ? 'border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]'
                           : isVipCard
-                            ? 'border-[#C5A059]/45 bg-white/90 shadow-[0_20px_50px_rgba(0,0,0,0.12)] backdrop-blur-xl'
+                            ? tokens.isDark
+                              ? 'border-[#E2C275]/55 bg-[#111827]/92 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl'
+                              : 'border-[#C5A059]/55 bg-white/95 shadow-[0_20px_50px_rgba(197,160,89,0.18)] backdrop-blur-xl'
                             : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                 } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
               >
@@ -442,7 +444,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       : undefined
                   }
                   className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
-                    visualStyle === 'genz-y2k' ? 'text-[#22D3EE]' : tokens.accentText
+                    visualStyle === 'genz-y2k'
+                      ? 'text-[#22D3EE]'
+                      : visualStyle === 'editorial-newspaper'
+                        ? 'text-[#8F6E2C]'
+                        : tokens.accentText
                   } sm:text-[11px]`}
                 >
                   {styleTokens.heroVariantLabel} • Đếm Ngược Tới Giờ G
@@ -451,7 +457,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   className={`mt-1 font-serif font-semibold ${
                     visualStyle === 'genz-y2k'
                       ? 'text-white'
-                      : isVipCard && !tokens.isDark
+                      : visualStyle === 'editorial-newspaper' ||
+                          visualStyle === 'chibi-kawaii' ||
+                          visualStyle === 'anime-manga'
                         ? 'text-[#1F1F1F]'
                         : tokens.headingColor
                   } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}

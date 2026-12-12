@@ -5,16 +5,19 @@ import { TemplateItem } from '../types/wedding';
 interface TemplateCoverPreviewProps {
   template: TemplateItem;
   compact?: boolean;
+  hideBadge?: boolean;
 }
 
 export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
   template,
   compact = false,
+  hideBadge = false,
 }) => {
   const groomName = template.preset.groom?.shortName || 'Hoàng Nam';
   const brideName = template.preset.bride?.shortName || 'Minh Anh';
   const photo = template.previewImage;
   const layout = template.coverLayout;
+  const bottomSafe = compact ? '' : 'pb-12';
 
   const renderBadge = () => {
     if (template.badge === 'Mới') {
@@ -36,7 +39,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
   return (
     <div className="relative aspect-[9/14] w-full overflow-hidden select-none">
-      {!compact && <div className="absolute right-2.5 top-2.5 z-20">{renderBadge()}</div>}
+      {!compact && !hideBadge && (
+        <div className="absolute right-2.5 top-2.5 z-20">{renderBadge()}</div>
+      )}
 
       {/* 1. Phong Bì Xanh Olive - Ảnh Đôi */}
       {layout === 'envelope-olive' && (
@@ -74,23 +79,33 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 2. Vòm Đỏ Nhung - Truyền Thống */}
+      {/* 2. Vòm Đỏ Nhung - Truyền Thống (VIP Couture) */}
       {layout === 'arch-crimson' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#4D0B0F] px-3 py-4 text-center text-[#F6E4D1]">
-          <div className="w-[82%] overflow-hidden rounded-t-full border border-[#C5A059]/50 shadow-lg">
-            <div className="aspect-[3/3.6] w-full">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#6C0E16] via-[#4F080F] to-[#320408] px-3 pt-4 ${bottomSafe || 'pb-3'} text-center text-[#FAF0DC]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-lg border border-[#E2C275]/35" />
+          <div className="pointer-events-none absolute left-3 top-3 h-3 w-3 border-l border-t border-[#F2D68A]" />
+          <div className="pointer-events-none absolute right-3 top-3 h-3 w-3 border-r border-t border-[#F2D68A]" />
+
+          <div className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#F2D68A] bg-[#8B1721] font-serif text-xs font-bold text-[#F9E5A9] shadow-md">
+            囍
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/80 bg-[#2C0407] p-1 shadow-xl">
+            <div className="aspect-[3/3.5] w-full overflow-hidden rounded-t-full">
               <img src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
           </div>
-          <div className="my-auto w-[84%] rounded border border-[#C5A059]/45 px-2 py-1.5">
-            <p className="text-[7px] uppercase tracking-[0.2em] text-[#E8CFA0]">
-              THÔNG TIN LỄ CƯỚI
+
+          <div className="relative z-10 w-[88%] border-y border-[#E2C275]/45 py-1">
+            <p className="text-[6px] font-semibold uppercase tracking-[0.26em] text-[#F2D68A]">
+              LỄ THÀNH HÔN
             </p>
-            <p className={`mt-0.5 font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
+            <p className={`mt-0.5 font-serif font-semibold text-[#FFF7E8] ${compact ? 'text-xs' : 'text-sm'}`}>
               {groomName} &amp; {brideName}
             </p>
           </div>
-          <p className="text-[7px] tracking-widest text-[#E8CFA0]/75">NHÀ TRAI • NHÀ GÁI</p>
         </div>
       )}
 
@@ -125,47 +140,54 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 4. Song Hỷ Đỏ Kem - Khung Vòm */}
+      {/* 4. Song Hỷ Đỏ Kem - Khung Vòm (VIP Couture) */}
       {layout === 'song-hy-arch' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#F5EFE6] text-center">
-          <div className="w-full rounded-b-[45%] bg-[#8D1B22] px-2 pb-4 pt-3 text-[#FAF3E6]">
-            <p className="text-[6px] uppercase tracking-[0.22em] text-[#E8CFA0]">
-              WELCOME TO OUR WEDDING
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FAF4EB] ${bottomSafe || 'pb-3'} text-center`}
+        >
+          <div className="relative w-full rounded-b-[46%] border-b-2 border-[#E2C275] bg-gradient-to-b from-[#7E121B] to-[#5D0A12] px-2 pb-5 pt-3.5 text-[#FAF3E6] shadow-md">
+            <p className="text-[6px] font-semibold uppercase tracking-[0.26em] text-[#F2D68A]">
+              SONG HỶ LÂM MÔN
             </p>
-            <div className="mt-1 flex items-center justify-center gap-2">
-              <span className="text-[8px] font-semibold uppercase">{groomName}</span>
-              <span className="font-serif text-lg font-bold leading-none text-[#FAF3E6]">囍</span>
-              <span className="text-[8px] font-semibold uppercase">{brideName}</span>
+            <div className="mt-1 flex items-center justify-center gap-1.5">
+              <span className="font-serif text-[10px] font-semibold">{groomName}</span>
+              <span className="font-serif text-base font-bold leading-none text-[#F2D68A]">囍</span>
+              <span className="font-serif text-[10px] font-semibold">{brideName}</span>
             </div>
-            <p className="mt-1 text-[6px] tracking-[0.18em] text-[#E8CFA0]/80">
-              LOVE NEVER FAILS
-            </p>
           </div>
-          <div className="-mt-2 mb-3 w-[74%] flex-1 overflow-hidden rounded-t-full border-2 border-[#8D1B22]/25 shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative -mt-4 w-[76%] flex-1 overflow-hidden rounded-t-full border-2 border-[#C5A059]/75 bg-white p-1 shadow-xl">
+            <div className="h-full w-full overflow-hidden rounded-t-full">
+              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
           </div>
         </div>
       )}
 
-      {/* 5. Đỏ Son Họa Tiết Hạc Vàng */}
+      {/* 5. Đỏ Son Họa Tiết Hạc Vàng (VIP Couture) */}
       {layout === 'heritage-gold' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#8D0C10] px-3 py-5 text-center text-[#FAF3E6]">
-          <div className="space-y-1.5">
-            <div className="font-serif text-xl font-bold text-[#F3D999]">囍</div>
-            <p className="text-[8px] font-semibold uppercase tracking-[0.22em]">{groomName}</p>
-            <p className="text-[8px] font-semibold uppercase tracking-[0.22em] text-[#F3D999]">
-              &amp; {brideName}
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#780E16] via-[#5B0810] to-[#3B0409] px-3 pt-4 ${bottomSafe || 'pb-4'} text-center text-[#FAF3E6]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E2C275]/40" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E2C275]/18 blur-2xl" />
+
+          <div className="relative z-10 space-y-0.5">
+            <div className="font-serif text-lg font-bold text-[#F5DC93]">囍</div>
+            <p className="font-serif text-[11px] font-semibold tracking-wide text-[#FFF7E8]">
+              {groomName} <span className="italic text-[#E2C275]">&amp;</span> {brideName}
             </p>
           </div>
-          <div className="relative my-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#E8CFA0]/70 bg-gradient-to-br from-[#C53030] to-[#7A090D] p-1.5 shadow-inner">
+
+          <div className="relative z-10 my-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#F2D68A] bg-[#3E050A] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
             <img
               src={photo}
               alt={template.name}
-              className="h-full w-full rounded-full object-cover opacity-90"
+              className="h-full w-full rounded-full object-cover"
             />
-            <span className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[#E8CFA0]/60" />
+            <span className="pointer-events-none absolute -inset-2 rounded-full border border-[#E2C275]/45" />
           </div>
-          <p className="text-[7px] uppercase tracking-[0.22em] text-[#E8CFA0]">
+
+          <p className="relative z-10 text-[7px] font-semibold uppercase tracking-[0.26em] text-[#F2D68A]">
             TRĂM NĂM HẠNH PHÚC
           </p>
         </div>
@@ -188,43 +210,74 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 7. Tạp Chí Polaroid - Ảnh Nghiêng */}
+      {/* 7. Tạp Chí Polaroid - Ảnh Nghiêng (VIP Couture) */}
       {layout === 'polaroid-editorial' && (
-        <div className="relative flex h-full w-full flex-col justify-between bg-[#F3EFE6] p-3 text-[#2B2722]">
-          <p className="pt-2 text-center text-[8px] font-medium uppercase tracking-[0.25em] text-[#6B645C]">
-            SAVE THE DATE
-          </p>
-          <div className="relative my-auto flex flex-col items-center gap-2">
-            <div className="aspect-[4/5] w-[62%] -translate-x-4 -rotate-6 overflow-hidden border-2 border-[#C5A059] bg-white p-0.5 shadow-md">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
-            </div>
-            <div className="aspect-square w-[46%] translate-x-6 -mt-8 rotate-6 overflow-hidden border-2 border-[#C5A059] bg-white p-0.5 shadow-md">
-              <img
-                src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
-                alt={template.name}
-                className="h-full w-full object-cover"
-              />
-            </div>
+        <div
+          className={`relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#F7F2E9] to-[#EDE5D8] px-3 pt-3 ${bottomSafe || 'pb-3'} text-[#2B2722]`}
+        >
+          <div className="flex items-center justify-between border-b border-[#C5A059]/35 pb-1.5 text-[7px] font-semibold uppercase tracking-[0.24em] text-[#8F6E2C]">
+            <span>EDITION 2027</span>
+            <span>POLAROID</span>
           </div>
-          <div className="pb-1 text-right">
-            <p className="text-[7px] uppercase tracking-widest text-[#8F6E2C]">
-              {groomName} &amp; {brideName}
-            </p>
+          <div className="relative my-auto flex flex-col items-center">
+            <div className="w-[66%] -translate-x-3 -rotate-6 rounded-[2px] border border-[#E5DEC9] bg-white p-1.5 pb-4 shadow-lg">
+              <div className="aspect-[4/4.6] overflow-hidden">
+                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              </div>
+              <p className="mt-1 text-center font-serif text-[7px] italic text-[#7B7267]">
+                {groomName} &amp; {brideName}
+              </p>
+            </div>
+            <div className="relative -mt-9 w-[48%] translate-x-6 rotate-6 rounded-[2px] border border-[#E5DEC9] bg-white p-1 pb-3 shadow-xl">
+              <div className="aspect-square overflow-hidden">
+                <img
+                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
+                  alt={template.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <span className="absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#D9B664] to-[#987222] text-white shadow">
+                <Heart className="h-2.5 w-2.5 fill-current" />
+              </span>
+            </div>
           </div>
         </div>
       )}
 
-      {/* 8. Chữ Vàng Nền Đỏ Thẫm */}
+      {/* 8. Chữ Vàng Nền Đỏ Thẫm (VIP Couture Silk & Foil Medallion) */}
       {layout === 'calligraphy-crimson' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#6D0D12] px-3 py-5 text-center text-[#E8CFA0]">
-          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E8CFA0]/25" />
-          <p className="text-[7px] uppercase tracking-[0.24em] text-[#E8CFA0]/75">LỄ THÀNH HÔN</p>
-          <div className="my-4 space-y-1">
-            <p className={`font-serif italic ${compact ? 'text-base' : 'text-xl'}`}>{groomName}</p>
-            <p className="font-serif text-sm italic">&amp;</p>
-            <p className={`font-serif italic ${compact ? 'text-base' : 'text-xl'}`}>{brideName}</p>
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#630B13] via-[#4A070D] to-[#2F0307] px-3 pt-4 ${bottomSafe || 'pb-4'} text-center text-[#F3D999]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E2C275]/45" />
+          <div className="pointer-events-none absolute inset-3.5 rounded-lg border border-[#E2C275]/20" />
+          <div className="pointer-events-none absolute left-1/2 top-1/3 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E2C275]/20 blur-2xl" />
+
+          <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
+            LỄ THÀNH HÔN
+          </p>
+
+          <div className="relative z-10 my-1.5 h-20 w-16 overflow-hidden rounded-full border-2 border-[#E2C275]/80 bg-[#2F0307] p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
           </div>
-          <span className="h-px w-10 bg-[#E8CFA0]/50" />
+
+          <div className="relative z-10 space-y-0.5">
+            <p className={`font-serif italic font-semibold text-[#FFF4DC] ${compact ? 'text-sm' : 'text-lg'}`}>
+              {groomName}
+            </p>
+            <div className="flex items-center justify-center gap-1.5">
+              <span className="h-px w-5 bg-[#E2C275]/60" />
+              <span className="font-serif text-[10px] italic text-[#F2D68A]">&amp;</span>
+              <span className="h-px w-5 bg-[#E2C275]/60" />
+            </div>
+            <p className={`font-serif italic font-semibold text-[#FFF4DC] ${compact ? 'text-sm' : 'text-lg'}`}>
+              {brideName}
+            </p>
+          </div>
         </div>
       )}
 
@@ -261,18 +314,25 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 11. Dạ Tiệc Đêm Sao - Viền Vàng */}
+      {/* 11. Dạ Tiệc Đêm Sao - Viền Vàng (VIP Art Deco Gala) */}
       {layout === 'midnight-gala' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#101726] p-3 text-center text-[#FAF5EC]">
-          <div className="flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#D4AF37]/60 px-2.5 py-4">
-            <div className="flex items-center gap-1 text-[7px] uppercase tracking-[0.2em] text-[#E5C158]">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#0F172A] via-[#0A1020] to-[#050811] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#FAF5EC]`}
+        >
+          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#E5C158]/22 blur-2xl" />
+          <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#E2C275]/65 px-2.5 py-3">
+            <div className="flex items-center gap-1 text-[7px] font-bold uppercase tracking-[0.26em] text-[#F2D68A]">
               <Sparkles className="h-2.5 w-2.5" />
-              <span>DẠ TIỆC CƯỚI</span>
+              <span>MIDNIGHT GALA</span>
             </div>
-            <div className="my-2 aspect-[4/4.5] w-[78%] overflow-hidden rounded-t-full border border-[#D4AF37]/60">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <div className="my-1.5 aspect-[4/4.6] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/75 bg-[#0A1020] p-0.5 shadow-xl">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-full object-cover"
+              />
             </div>
-            <p className={`font-serif font-semibold text-[#E5C158] ${compact ? 'text-xs' : 'text-sm'}`}>
+            <p className={`font-serif font-semibold text-[#F5DC93] ${compact ? 'text-xs' : 'text-sm'}`}>
               {groomName} &amp; {brideName}
             </p>
           </div>
@@ -488,22 +548,25 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 21. Vòng Tròn Vàng - Đỏ Rượu Vang */}
+      {/* 21. Vòng Tròn Vàng - Đỏ Rượu Vang (VIP Couture) */}
       {layout === 'golden-circle-velvet' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#5E0F17] p-3 text-center text-[#F9E7C4]">
-          <p className="pt-1 text-[7px] uppercase tracking-[0.24em] text-[#E5C158]">
-            HAPPY WEDDING
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#600E19] via-[#430811] to-[#2A040A] px-3 pt-3.5 ${bottomSafe || 'pb-3.5'} text-center text-[#F9E7C4]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E5C158]/30" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E5C158]/20 blur-2xl" />
+          <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
+            VELVET BORDEAUX
           </p>
-          <div className="relative my-auto flex aspect-square w-[74%] items-center justify-center rounded-full border-2 border-[#E5C158] p-1.5">
+          <div className="relative z-10 my-auto flex aspect-square w-[74%] items-center justify-center rounded-full border-2 border-[#F2D68A] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+            <span className="pointer-events-none absolute -inset-1.5 rounded-full border border-[#E5C158]/40" />
             <div className="h-full w-full overflow-hidden rounded-full border border-[#E5C158]/60">
               <img src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
           </div>
-          <div className="pb-1">
-            <p className={`font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
-              {groomName} &amp; {brideName}
-            </p>
-          </div>
+          <p className={`relative z-10 font-serif font-semibold text-[#FFF4DC] ${compact ? 'text-xs' : 'text-sm'}`}>
+            {groomName} &amp; {brideName}
+          </p>
         </div>
       )}
 
@@ -563,16 +626,21 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 24. Xanh Sapphire & Viền Ánh Bạc */}
+      {/* 24. Xanh Sapphire & Viền Ánh Bạc (VIP Royal Sapphire Arch) */}
       {layout === 'royal-blue-silver' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#14284B] p-3 text-center text-[#E2E8F0]">
-          <div className="flex h-full w-full flex-col items-center justify-between border border-[#94A3B8]/60 p-2.5">
-            <p className="text-[7px] uppercase tracking-[0.22em] text-[#CBD5E1]">ROYAL BLUE</p>
-            <div className="my-2 aspect-square w-[76%] rotate-45 overflow-hidden border-2 border-[#CBD5E1] shadow-md">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#132952] via-[#0D1E3F] to-[#08132A] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#E2E8F0]`}
+        >
+          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#93C5FD]/20 blur-2xl" />
+          <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#CBD5E1]/50 px-2.5 py-3">
+            <p className="text-[7px] font-bold uppercase tracking-[0.28em] text-[#E2E8F0]">
+              ✦ ROYAL SAPPHIRE ✦
+            </p>
+            <div className="my-1.5 aspect-[3/3.6] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2E8F0]/80 bg-[#08132A] p-0.5 shadow-xl">
               <img
                 src={photo}
                 alt={template.name}
-                className="h-full w-full -rotate-45 scale-125 object-cover"
+                className="h-full w-full rounded-t-full object-cover"
               />
             </div>
             <p className={`font-serif font-semibold text-white ${compact ? 'text-xs' : 'text-sm'}`}>
@@ -660,27 +728,33 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 29. Anime Bầu Trời Hoa Anh Đào */}
+      {/* 29. Anime Bầu Trời Hoa Anh Đào (VIP Shinkai Pastel) */}
       {layout === 'anime-sakura-sky' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#3B82F6] via-[#C084FC] to-[#FBCFE8] p-3 text-center text-white">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#BFDBFE] via-[#FCE7F3] to-[#FDE2EE] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#5B1D3B]`}
+        >
           <svg
             viewBox="0 0 120 40"
-            className="pointer-events-none absolute right-0 top-1 h-10 w-24 opacity-85"
+            className="pointer-events-none absolute right-0 top-1 h-10 w-24 opacity-90"
             fill="none"
           >
-            <ellipse cx="32" cy="14" rx="5" ry="2.5" fill="#FFE4F1" transform="rotate(20 32 14)" />
-            <ellipse cx="75" cy="22" rx="6" ry="3" fill="#FFF" transform="rotate(-25 75 22)" />
-            <ellipse cx="102" cy="10" rx="4" ry="2" fill="#FFE4F1" transform="rotate(35 102 10)" />
+            <ellipse cx="32" cy="14" rx="5" ry="2.5" fill="#F472B6" opacity="0.65" transform="rotate(20 32 14)" />
+            <ellipse cx="75" cy="22" rx="6" ry="3" fill="#FFFFFF" transform="rotate(-25 75 22)" />
+            <ellipse cx="102" cy="10" rx="4" ry="2" fill="#F9A8D4" transform="rotate(35 102 10)" />
           </svg>
-          <p className="relative z-10 mt-1 text-[7px] font-bold uppercase tracking-[0.22em] text-white/95 drop-shadow">
-            ANIME SAKURA • 桜
+          <p className="relative z-10 text-[7px] font-extrabold uppercase tracking-[0.24em] text-[#BE185D]">
+            SAKURA CHAPTER • 桜
           </p>
-          <div className="relative z-10 my-1.5 aspect-[4/3] w-[86%] overflow-hidden rounded-t-full border-2 border-white/80 shadow-lg">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative z-10 my-1.5 aspect-[3/3.4] w-[82%] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-full object-cover"
+            />
           </div>
-          <div className="relative z-10 mb-10 rounded-full bg-white/25 px-3 py-1 backdrop-blur-md">
-            <p className={`font-semibold text-white drop-shadow ${compact ? 'text-[11px]' : 'text-xs'}`}>
-              {groomName} &amp; {brideName}
+          <div className="relative z-10 rounded-full border border-white/90 bg-white/80 px-3 py-0.5 shadow-sm backdrop-blur-sm">
+            <p className={`font-serif font-bold text-[#831843] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} ♡ {brideName}
             </p>
           </div>
         </div>
@@ -706,18 +780,22 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 31. Gen Z Y2K Đĩa CD & Hologram */}
+      {/* 31. Gen Z Y2K Đĩa CD & Hologram (VIP Jewel Case) */}
       {layout === 'genz-y2k-cd' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#190D33] via-[#3B0764] to-[#831843] p-3 text-center text-white">
-          <div className="flex w-full items-center justify-between text-[7px] font-bold tracking-widest text-[#22D3EE]">
-            <span>★ Y2K EDITION</span>
-            <span>2027</span>
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#120726] via-[#260C4E] to-[#4A0D4E] pl-5 pr-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-white`}
+        >
+          {/* Metallic CD Jewel Case Spine */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-3 border-r border-white/25 bg-gradient-to-b from-white/25 via-white/10 to-white/25" />
+          <div className="flex w-full items-center justify-between font-mono text-[7px] font-bold tracking-widest text-[#22D3EE]">
+            <span>● REC 2027</span>
+            <span className="rounded border border-[#22D3EE]/50 px-1">CD-R</span>
           </div>
-          <div className="relative my-1 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-tr from-[#22D3EE] via-[#F472B6] to-[#A3E635] p-1 shadow-[0_0_20px_rgba(244,114,182,0.55)]">
-            <img src={photo} alt={template.name} className="h-full w-full rounded-full object-cover opacity-85" />
-            <div className="absolute h-6 w-6 rounded-full border-2 border-white bg-[#190D33]" />
+          <div className="relative my-1 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-tr from-[#22D3EE] via-[#FF3D9A] to-[#A3E635] p-1 shadow-[0_0_26px_rgba(255,61,154,0.6)]">
+            <img src={photo} alt={template.name} className="h-full w-full rounded-full object-cover" />
+            <div className="absolute h-6 w-6 rounded-full border-2 border-white/90 bg-[#120726] ring-2 ring-[#22D3EE]/60" />
           </div>
-          <div className="mb-10 w-full rounded-xl border border-[#FF3D9A]/50 bg-black/35 px-2 py-1 backdrop-blur-sm">
+          <div className="w-full rounded-xl border border-[#FF3D9A]/55 bg-black/45 px-2 py-1 backdrop-blur-sm">
             <p className={`font-bold tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} × {brideName}
             </p>
@@ -758,18 +836,25 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 33. Chibi Áo Dài Cưới Việt Nam */}
+      {/* 33. Chibi Áo Dài Cưới Việt Nam (VIP Heritage Cute) */}
       {layout === 'chibi-tea-ceremony' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#991B1B] to-[#BE123C] p-3 text-center text-[#FEF3C7]">
-          <div className="flex items-center gap-1.5 rounded-full bg-[#FACC15]/20 px-2.5 py-0.5 text-[8px] font-bold text-[#FDE047]">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#7E121B] via-[#660C14] to-[#4A070D] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#FAF0DC]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-2xl border border-[#F2D68A]/45" />
+          <div className="relative z-10 flex items-center gap-1 rounded-full border border-[#F2D68A]/60 bg-[#961923] px-2.5 py-0.5 text-[7px] font-bold uppercase tracking-wider text-[#F9E5A9]">
             <span>囍</span>
-            <span>HỶ SỰ CHIBI</span>
+            <span>ÁO DÀI CHIBI</span>
           </div>
-          <div className="my-1.5 aspect-square w-[84%] overflow-hidden rounded-full border-2 border-[#FACC15] bg-[#7F1D1D] shadow-lg">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative z-10 my-1.5 aspect-square w-[80%] overflow-hidden rounded-full border-2 border-[#F2D68A] bg-[#FFF8EC] p-1 shadow-xl">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
           </div>
-          <div className="mb-10 rounded-full border border-[#FACC15]/50 bg-[#7F1D1D]/90 px-3 py-1">
-            <p className={`font-semibold text-[#FEF08A] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+          <div className="relative z-10 rounded-full border border-[#F2D68A]/55 bg-[#4A070D]/90 px-3 py-0.5">
+            <p className={`font-serif font-semibold text-[#F9E5A9] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} ♡ {brideName}
             </p>
           </div>

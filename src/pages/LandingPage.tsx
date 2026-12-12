@@ -696,7 +696,7 @@ export const LandingPage: React.FC = () => {
                 >
                   <div className="relative overflow-hidden">
                     <div className="transition duration-500 group-hover:scale-[1.03]">
-                      <TemplateCoverPreview template={tpl} />
+                      <TemplateCoverPreview template={tpl} hideBadge />
                     </div>
 
                     <div className="absolute right-2 top-2 z-10">

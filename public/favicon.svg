@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF9" />
+      <stop offset="100%" stop-color="#F7EFE0" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC078" />
+      <stop offset="50%" stop-color="#B68D40" />
+      <stop offset="100%" stop-color="#966E24" />
+    </linearGradient>
+  </defs>
+  <!-- Main Ivory & Gold Medallion -->
+  <circle cx="31" cy="31" r="28" fill="url(#bg)" stroke="url(#gold)" stroke-width="3.2" />
+  <circle cx="31" cy="31" r="23.5" fill="none" stroke="#DFC078" stroke-width="0.9" stroke-opacity="0.7" />
+  <!-- Serif 2T Monogram -->
+  <text
+    x="31"
+    y="39"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="25"
+    font-weight="700"
+    letter-spacing="0.5"
+    fill="url(#gold)"
+  >2T</text>
+  <!-- Rose Heart Seal at Bottom-Right -->
+  <circle cx="49" cy="49" r="12" fill="#FBE3E9" stroke="#FFFFFF" stroke-width="2.5" />
+  <path
+    d="M49 54.6 C49 54.6 42.5 50.6 42.5 46.6 C42.5 44.5 44.1 43 46.0 43 C47.3 43 48.4 43.7 49 44.8 C49.6 43.7 50.7 43 52.0 43 C53.9 43 55.5 44.5 55.5 46.6 C55.5 50.6 49 54.6 49 54.6 Z"
+    fill="#C63D5E"
+  />
+</svg>

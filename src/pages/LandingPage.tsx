@@ -8,7 +8,6 @@ import {
   Crown,
   Eye,
   Gift,
-  Heart,
   Layers,
   MapPin,
   Menu,
@@ -24,12 +23,12 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
+import { InteractiveThemeShowcaseCard } from '../components/InteractiveThemeShowcaseCard';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
-import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { TemplateCategory, TemplateItem, ThemeId } from '../types/wedding';
 
@@ -91,12 +90,13 @@ export const LandingPage: React.FC = () => {
   };
 
   const heroTokens = THEME_TOKENS[heroTheme];
-  const isDarkHeroEnvelope =
-    heroTheme === 'royal-crimson' ||
-    heroTheme === 'midnight-velvet' ||
-    heroTheme === 'espresso-brown' ||
-    heroTheme === 'monochrome-noir' ||
-    heroTheme === 'genz-y2k-pop';
+  const matchedHeroTemplate =
+    FULL_TEMPLATE_CATALOG.find((tpl) => tpl.themeId === heroTheme) || FULL_TEMPLATE_CATALOG[0];
+
+  const handleQuickCreateFromHeroTheme = () => {
+    applyTemplateToDraft(matchedHeroTemplate);
+    navigate('/create');
+  };
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-luxury-paper text-[#1F1F1F]">
@@ -462,13 +462,16 @@ export const LandingPage: React.FC = () => {
                 </Link>
               </div>
 
-              {/* 8 Theme Swatch Pills */}
+              {/* Theme Swatch Pills */}
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {THEME_LIST.map((t) => (
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() => setHeroTheme(t.id)}
+                    onClick={() => {
+                      setHeroTheme(t.id);
+                      setHeroEnvelopeOpen(false);
+                    }}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       heroTheme === t.id
                         ? 'bg-[#141414] text-white shadow-sm'
@@ -484,107 +487,15 @@ export const LandingPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Interactive Card Stage */}
+              {/* Interactive Card Stage — 11 Distinct Layouts */}
               <div className="mt-5 grid grid-cols-1 items-center gap-5 rounded-2xl bg-studio-dots p-4 sm:grid-cols-12 sm:p-6">
                 <div className="sm:col-span-7">
-                  <div
-                    className={`overflow-hidden rounded-2xl border border-[#141414]/15 shadow-xl transition-colors duration-300 ${heroTokens.pageBg}`}
-                  >
-                    {!heroEnvelopeOpen ? (
-                      <div
-                        className={`flex min-h-[270px] flex-col justify-between p-5 text-center ${heroTokens.envelopeBg} ${heroTokens.envelopeText}`}
-                      >
-                        <div>
-                          <p
-                            className={`text-[9px] font-semibold uppercase tracking-[0.26em] ${
-                              isDarkHeroEnvelope ? 'text-[#E8CFA0]' : heroTokens.accentText
-                            }`}
-                          >
-                            Trân Trọng Kính Mời
-                          </p>
-                          <div className="mt-3 flex items-center justify-center -space-x-2">
-                            <img
-                              src={DEFAULT_WEDDING_CARD.groom.avatarUrl}
-                              alt="Chú rể"
-                              className="h-10 w-10 rounded-full border-2 border-[#C5A059] object-cover"
-                            />
-                            <img
-                              src={DEFAULT_WEDDING_CARD.bride.avatarUrl}
-                              alt="Cô dâu"
-                              className="h-10 w-10 rounded-full border-2 border-[#C5A059] object-cover"
-                            />
-                          </div>
-                          <h3 className="mt-2 font-serif text-2xl font-semibold">
-                            Hoàng Nam &amp; Minh Anh
-                          </h3>
-                          <p className="mt-1 text-[11px] opacity-80">
-                            {DEFAULT_WEDDING_CARD.weddingDateDisplay}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setHeroEnvelopeOpen(true)}
-                          className={`mx-auto mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full ${heroTokens.accentBg} ${heroTokens.accentBgHover} px-6 py-2.5 text-xs font-semibold ${heroTokens.buttonTextOnAccent} shadow-md transition`}
-                        >
-                          <Heart className="h-3.5 w-3.5 fill-current" />
-                          <span>Chạm Mở Phong Bì</span>
-                        </button>
-                      </div>
-                    ) : (
-                      <div className={`min-h-[270px] p-4 ${heroTokens.bodyColor}`}>
-                        <div className="relative h-32 overflow-hidden rounded-xl">
-                          <img
-                            src={DEFAULT_WEDDING_CARD.heroPhotoUrl}
-                            alt="Hero"
-                            className="h-full w-full object-cover"
-                          />
-                          <div className={`absolute inset-0 bg-gradient-to-t ${heroTokens.heroOverlay}`} />
-                          <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between text-white">
-                            <div>
-                              <p className="text-[8px] uppercase tracking-[0.2em] text-[#E8CFA0]">
-                                Lễ Thành Hôn
-                              </p>
-                              <p className="font-serif text-lg font-semibold">
-                                Hoàng Nam &amp; Minh Anh
-                              </p>
-                            </div>
-                            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] backdrop-blur-sm">
-                              14.02.2027
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className={`mt-3 rounded-xl border ${heroTokens.cardBorder} ${heroTokens.cardBg} p-3`}>
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className={`font-semibold ${heroTokens.headingColor}`}>
-                              Lịch trình: Metropole Hà Nội
-                            </span>
-                            <span className={heroTokens.accentText}>11:30</span>
-                          </div>
-                          <p className={`mt-1 text-[10px] ${heroTokens.mutedColor}`}>
-                            Kèm bản đồ Google Maps, RSVP, Sổ lưu bút &amp; VietQR
-                          </p>
-                        </div>
-
-                        <div className="mt-3 flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setHeroEnvelopeOpen(false)}
-                            className="flex-1 cursor-pointer rounded-full border border-[#E2D9CE] bg-white py-1.5 text-[11px] font-medium text-[#6B645C]"
-                          >
-                            Đóng lại
-                          </button>
-                          <Link
-                            to="/cuoi/hoang-nam-minh-anh"
-                            className={`inline-flex flex-1 items-center justify-center rounded-full ${heroTokens.accentBg} py-1.5 text-[11px] font-semibold ${heroTokens.buttonTextOnAccent}`}
-                          >
-                            Mở bản full
-                          </Link>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <InteractiveThemeShowcaseCard
+                    themeId={heroTheme}
+                    isOpen={heroEnvelopeOpen}
+                    onOpenChange={setHeroEnvelopeOpen}
+                    fullPreviewSlug={matchedHeroTemplate.slug}
+                  />
                 </div>
 
                 {/* Stage Specs Column */}
@@ -601,15 +512,19 @@ export const LandingPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-white/60 bg-white/85 p-3.5 backdrop-blur">
+                  <button
+                    type="button"
+                    onClick={handleQuickCreateFromHeroTheme}
+                    className="group block w-full cursor-pointer rounded-2xl border border-white/60 bg-white/90 p-3.5 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md"
+                  >
                     <div className="flex items-center justify-between text-xs font-semibold text-[#141414]">
                       <span>Tạo nhanh từ mẫu này</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#C5A059]" />
+                      <ArrowUpRight className="h-4 w-4 text-[#C5A059] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                     <p className="mt-1 text-[11px] text-[#6B645C]">
-                      Mọi màu sắc, ảnh đại diện, lịch trình đều chỉnh sửa trực tiếp không cần biết code.
+                      Áp dụng ngay bố cục &amp; màu sắc {heroTokens.shortLabel} vào Studio để chỉnh sửa trực tiếp.
                     </p>
-                  </div>
+                  </button>
                 </div>
               </div>
             </div>

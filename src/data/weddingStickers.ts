@@ -1,0 +1,393 @@
+export type StickerCategory = 'all' | 'royal' | 'floral' | 'cute' | 'birthday';
+
+export interface WeddingStickerAsset {
+  id: string; // e.g. 'sticker:wax-song-hy'
+  label: string;
+  category: Exclude<StickerCategory, 'all'>;
+  dataUri: string;
+}
+
+function toSvgUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
+}
+
+export const WEDDING_STICKER_PACK: WeddingStickerAsset[] = [
+  // === 1. TRUYỀN THỐNG & HOÀNG GIA (ROYAL) ===
+  {
+    id: 'sticker:wax-song-hy',
+    label: 'Dấu sáp Song Hỷ',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <radialGradient id="ws" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#D92638"/><stop offset="65%" stop-color="#8F111D"/><stop offset="100%" stop-color="#580810"/>
+          </radialGradient>
+        </defs>
+        <path d="M60 6 C78 4 94 14 106 28 C116 42 116 64 108 82 C98 102 78 114 56 114 C34 114 14 100 8 78 C2 58 10 34 24 20 C36 10 46 7 60 6 Z" fill="url(#ws)"/>
+        <circle cx="60" cy="60" r="42" fill="none" stroke="#F4D58D" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <circle cx="60" cy="60" r="35" fill="none" stroke="#F4D58D" stroke-width="1.5"/>
+        <text x="60" y="74" text-anchor="middle" font-family="serif" font-size="42" font-weight="bold" fill="#FCE6A6">囍</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:gold-rings',
+    label: 'Nhẫn cưới Vàng Gold',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF2B2"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#8C6214"/>
+          </linearGradient>
+        </defs>
+        <circle cx="46" cy="70" r="28" fill="none" stroke="url(#gr)" stroke-width="8"/>
+        <circle cx="76" cy="70" r="28" fill="none" stroke="url(#gr)" stroke-width="8"/>
+        <polygon points="46,24 58,36 46,46 34,36" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+        <polygon points="46,24 52,36 46,46 40,36" fill="#FFFFFF" opacity="0.8"/>
+        <text x="86" y="34" font-size="18" fill="#FDE047">✦</text>
+        <text x="20" y="38" font-size="14" fill="#FDE047">✦</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:royal-lantern',
+    label: 'Lồng đèn Đỏ Hỷ',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <line x1="60" y1="6" x2="60" y2="20" stroke="#D4AF37" stroke-width="3"/>
+        <rect x="44" y="18" width="32" height="8" rx="3" fill="#D4AF37"/>
+        <ellipse cx="60" cy="54" rx="34" ry="30" fill="#B91C1C" stroke="#F4D58D" stroke-width="2.5"/>
+        <ellipse cx="60" cy="54" rx="18" ry="30" fill="none" stroke="#F4D58D" stroke-width="1.5" opacity="0.7"/>
+        <text x="60" y="63" text-anchor="middle" font-family="serif" font-size="24" font-weight="bold" fill="#FEF08A">囍</text>
+        <rect x="44" y="82" width="32" height="8" rx="3" fill="#D4AF37"/>
+        <line x1="54" y1="90" x2="52" y2="112" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+        <line x1="60" y1="90" x2="60" y2="115" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        <line x1="66" y1="90" x2="68" y2="112" stroke="#DC2626" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:gold-crest',
+    label: 'Huy hiệu Hoa Sen Vàng',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="48" fill="#5B0B12" stroke="#E2C275" stroke-width="3"/>
+        <circle cx="60" cy="60" r="41" fill="none" stroke="#E2C275" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M60 28 C70 44 70 62 60 76 C50 62 50 44 60 28 Z" fill="#F5DC93"/>
+        <path d="M60 76 C40 68 30 52 34 38 C46 44 56 58 60 76 Z" fill="#E2C275"/>
+        <path d="M60 76 C80 68 90 52 86 38 C74 44 64 58 60 76 Z" fill="#E2C275"/>
+        <path d="M32 82 Q60 94 88 82" fill="none" stroke="#F5DC93" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:red-ribbon',
+    label: 'Nơ lụa Đỏ Vàng',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M60 54 C38 24 10 34 16 58 C22 76 46 66 60 58 Z" fill="#BE123C" stroke="#F4D58D" stroke-width="2.5"/>
+        <path d="M60 54 C82 24 110 34 104 58 C98 76 74 66 60 58 Z" fill="#BE123C" stroke="#F4D58D" stroke-width="2.5"/>
+        <path d="M56 60 L34 104 L48 96 L58 66 Z" fill="#9F1239"/>
+        <path d="M64 60 L86 104 L72 96 L62 66 Z" fill="#9F1239"/>
+        <circle cx="60" cy="56" r="10" fill="#E2C275" stroke="#8F6E2C" stroke-width="2"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:double-heart-gold',
+    label: 'Đôi tim Ánh Kim',
+    category: 'royal',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M48 86 C22 66 16 44 28 32 C38 22 50 28 54 38 C58 28 70 22 80 32 C92 44 86 66 60 86 Z" fill="#C5A059" opacity="0.28"/>
+        <path d="M54 88 C28 68 22 46 34 34 C44 24 54 32 58 40 C62 32 72 24 82 34 C94 46 88 68 62 88 Z" fill="none" stroke="#D4AF37" stroke-width="4.5"/>
+        <path d="M68 94 C48 78 44 62 52 52 C60 44 68 50 71 56 C74 50 82 44 90 52 C98 62 94 78 74 94 Z" fill="#E11D48" stroke="#FCE6A6" stroke-width="2.5"/>
+      </svg>
+    `),
+  },
+
+  // === 2. HOA LÁ & LÃNG MẠN (FLORAL) ===
+  {
+    id: 'sticker:wax-heart-gold',
+    label: 'Dấu sáp Tim Vàng',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <radialGradient id="wg" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FCE6A6"/><stop offset="60%" stop-color="#C59B3F"/><stop offset="100%" stop-color="#8A6519"/>
+          </radialGradient>
+        </defs>
+        <path d="M60 10 C82 8 102 22 108 44 C114 66 106 94 84 106 C62 116 32 110 18 90 C6 72 8 42 22 24 C34 12 46 11 60 10 Z" fill="url(#wg)"/>
+        <circle cx="60" cy="60" r="38" fill="none" stroke="#FFF8DC" stroke-width="2" opacity="0.7"/>
+        <path d="M60 80 C42 66 36 52 44 43 C50 37 57 41 60 47 C63 41 70 37 76 43 C84 52 78 66 60 80 Z" fill="#FFF8DC"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:olive-branch',
+    label: 'Nhành lá Olive',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M22 100 Q54 64 96 20" fill="none" stroke="#5F6F52" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="44" cy="70" rx="16" ry="7" transform="rotate(-55 44 70)" fill="#84A98C"/>
+        <ellipse cx="64" cy="76" rx="16" ry="7" transform="rotate(15 64 76)" fill="#5F6F52"/>
+        <ellipse cx="62" cy="48" rx="16" ry="7" transform="rotate(-55 62 48)" fill="#A3B18A"/>
+        <ellipse cx="82" cy="54" rx="15" ry="7" transform="rotate(12 82 54)" fill="#84A98C"/>
+        <ellipse cx="84" cy="30" rx="13" ry="6" transform="rotate(-40 84 30)" fill="#5F6F52"/>
+        <circle cx="52" cy="64" r="4" fill="#D4AF37"/><circle cx="74" cy="42" r="4" fill="#D4AF37"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:sakura-branch',
+    label: 'Hoa Anh Đào Sakura',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M14 96 Q52 72 104 28" fill="none" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+        <g transform="translate(46,66)">
+          <circle cx="0" cy="-12" r="9" fill="#FBCFE8"/><circle cx="11" cy="-3" r="9" fill="#F9A8D4"/>
+          <circle cx="7" cy="10" r="9" fill="#FBCFE8"/><circle cx="-7" cy="10" r="9" fill="#F9A8D4"/>
+          <circle cx="-11" cy="-3" r="9" fill="#FBCFE8"/><circle cx="0" cy="0" r="5" fill="#FDE047"/>
+        </g>
+        <g transform="translate(82,38) scale(0.8)">
+          <circle cx="0" cy="-12" r="9" fill="#FCE7F3"/><circle cx="11" cy="-3" r="9" fill="#F472B6"/>
+          <circle cx="7" cy="10" r="9" fill="#FCE7F3"/><circle cx="-7" cy="10" r="9" fill="#F472B6"/>
+          <circle cx="-11" cy="-3" r="9" fill="#FCE7F3"/><circle cx="0" cy="0" r="5" fill="#FACC15"/>
+        </g>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:champagne-toast',
+    label: 'Ly Champagne Chúc Mừng',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <g transform="rotate(-14 48 62)">
+          <path d="M34 24 L56 24 L52 62 C50 70 40 70 38 62 Z" fill="#FEF08A" stroke="#C5A059" stroke-width="2.5"/>
+          <line x1="45" y1="68" x2="45" y2="96" stroke="#C5A059" stroke-width="3"/>
+          <line x1="34" y1="96" x2="56" y2="96" stroke="#C5A059" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g transform="rotate(14 72 62)">
+          <path d="M64 24 L86 24 L82 62 C80 70 70 70 68 62 Z" fill="#FDE047" stroke="#C5A059" stroke-width="2.5"/>
+          <line x1="75" y1="68" x2="75" y2="96" stroke="#C5A059" stroke-width="3"/>
+          <line x1="64" y1="96" x2="86" y2="96" stroke="#C5A059" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <text x="53" y="24" font-size="18" fill="#F59E0B">✦</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:rose-bouquet',
+    label: 'Bó hoa Hồng Phấn',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M36 62 L60 108 L84 62 Z" fill="#F5EFE6" stroke="#C5A059" stroke-width="2.5"/>
+        <circle cx="44" cy="52" r="14" fill="#FDA4AF" stroke="#E11D48" stroke-width="2"/>
+        <circle cx="76" cy="52" r="14" fill="#F9A8D4" stroke="#DB2777" stroke-width="2"/>
+        <circle cx="60" cy="40" r="16" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>
+        <circle cx="60" cy="58" r="13" fill="#FFE4E6" stroke="#F43F5E" stroke-width="2"/>
+        <path d="M48 80 Q60 88 72 80" fill="none" stroke="#C5A059" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:white-dove',
+    label: 'Bồ câu Thư Tình',
+    category: 'floral',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M22 72 C34 46 58 40 78 52 C88 40 98 34 106 38 C98 48 94 56 96 68 C82 86 48 90 22 72 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5"/>
+        <path d="M44 54 C36 28 54 16 70 36 C60 44 52 50 44 54 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2.5"/>
+        <circle cx="94" cy="46" r="2.5" fill="#1E293B"/>
+        <rect x="86" y="64" width="24" height="16" rx="2" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2"/>
+        <polyline points="86,64 98,74 110,64" fill="none" stroke="#F43F5E" stroke-width="2"/>
+      </svg>
+    `),
+  },
+
+  // === 3. CHIBI, CUTE & GEN Z (CUTE) ===
+  {
+    id: 'sticker:washi-hearts',
+    label: 'Băng dính Washi Tim',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <g transform="rotate(-14 60 60)">
+          <rect x="10" y="42" width="100" height="36" rx="3" fill="#FBCFE8" opacity="0.92" stroke="#F472B6" stroke-width="2" stroke-dasharray="4 2"/>
+          <text x="26" y="67" font-size="20" fill="#E11D48">♥</text>
+          <text x="53" y="67" font-size="20" fill="#FFFFFF">♥</text>
+          <text x="80" y="67" font-size="20" fill="#E11D48">♥</text>
+        </g>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:love-stamp',
+    label: 'Tem thư Love Mail',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect x="16" y="22" width="88" height="76" rx="6" fill="#FFFDF7" stroke="#E11D48" stroke-width="3" stroke-dasharray="6 4"/>
+        <rect x="24" y="30" width="72" height="60" rx="3" fill="#FFF1F2"/>
+        <text x="60" y="62" text-anchor="middle" font-size="28" fill="#E11D48">♥</text>
+        <text x="60" y="80" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="900" fill="#9F1239">LOVE MAIL</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:chot-don-badge',
+    label: 'Nhãn Chốt Đơn!',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80">
+        <rect x="8" y="14" width="124" height="52" rx="26" fill="#FEF08A" stroke="#3B2F2F" stroke-width="4"/>
+        <text x="70" y="46" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="900" fill="#BE123C">CHỐT ĐƠN! ♥</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:y2k-cd',
+    label: 'Đĩa CD Y2K',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#F472B6"/><stop offset="100%" stop-color="#A3E635"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="48" fill="url(#cdg)" stroke="#FFFFFF" stroke-width="3"/>
+        <path d="M60 12 L78 52 L60 60 Z" fill="#FFFFFF" opacity="0.45"/>
+        <path d="M60 108 L42 68 L60 60 Z" fill="#FFFFFF" opacity="0.45"/>
+        <circle cx="60" cy="60" r="16" fill="#140A29" stroke="#FFFFFF" stroke-width="3"/>
+        <circle cx="60" cy="60" r="6" fill="#FFFFFF"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:neon-stars',
+    label: 'Sao Lấp Lánh Neon',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M60 12 L70 46 L104 56 L70 66 L60 100 L50 66 L16 56 L50 46 Z" fill="#FF3D9A" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M92 14 L96 26 L108 30 L96 34 L92 46 L88 34 L76 30 L88 26 Z" fill="#22D3EE"/>
+        <path d="M26 78 L30 88 L40 92 L30 96 L26 106 L22 96 L12 92 L22 88 Z" fill="#FDE047"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:yes-i-do',
+    label: 'Bong bóng Yes I Do',
+    category: 'cute',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 90">
+        <path d="M20 16 H120 A12 12 0 0 1 132 28 V56 A12 12 0 0 1 120 68 H52 L32 82 L36 68 H20 A12 12 0 0 1 8 56 V28 A12 12 0 0 1 20 16 Z" fill="#FFFFFF" stroke="#EC4899" stroke-width="4"/>
+        <text x="70" y="48" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="900" fill="#DB2777">YES, I DO!</text>
+      </svg>
+    `),
+  },
+
+  // === 4. SINH NHẬT & TIỆC TÙNG (BIRTHDAY) ===
+  {
+    id: 'sticker:bday-cake',
+    label: 'Bánh kem Sinh nhật',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect x="44" y="18" width="6" height="18" rx="2" fill="#38BDF8"/>
+        <rect x="57" y="14" width="6" height="22" rx="2" fill="#F472B6"/>
+        <rect x="70" y="18" width="6" height="18" rx="2" fill="#FACC15"/>
+        <circle cx="47" cy="14" r="4" fill="#FB923C"/><circle cx="60" cy="10" r="4" fill="#FACC15"/><circle cx="73" cy="14" r="4" fill="#FB923C"/>
+        <rect x="28" y="36" width="64" height="28" rx="8" fill="#FFF1F7" stroke="#EC4899" stroke-width="2.5"/>
+        <rect x="18" y="64" width="84" height="34" rx="10" fill="#FEF08A" stroke="#D97706" stroke-width="2.5"/>
+        <ellipse cx="60" cy="100" rx="50" ry="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:pastel-balloons',
+    label: 'Chùm Bóng bay Pastel',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <line x1="42" y1="74" x2="60" y2="110" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="78" y1="74" x2="60" y2="110" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="60" y1="64" x2="60" y2="110" stroke="#94A3B8" stroke-width="2"/>
+        <ellipse cx="38" cy="48" rx="20" ry="26" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2"/>
+        <ellipse cx="82" cy="48" rx="20" ry="26" fill="#FDE047" stroke="#FFFFFF" stroke-width="2"/>
+        <ellipse cx="60" cy="38" rx="22" ry="28" fill="#F472B6" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:gold-crown',
+    label: 'Vương miện Vàng',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <polygon points="18,84 14,36 42,58 60,24 78,58 106,36 102,84" fill="#FACC15" stroke="#A16207" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="18" y="84" width="84" height="12" rx="4" fill="#EAB308" stroke="#A16207" stroke-width="3"/>
+        <circle cx="60" cy="22" r="6" fill="#F43F5E"/><circle cx="14" cy="34" r="5" fill="#38BDF8"/><circle cx="106" cy="34" r="5" fill="#38BDF8"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:gift-box',
+    label: 'Hộp quà Nơ Hồng',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect x="24" y="48" width="72" height="56" rx="8" fill="#FDA4AF" stroke="#BE123C" stroke-width="3"/>
+        <rect x="18" y="34" width="84" height="18" rx="6" fill="#FB7185" stroke="#BE123C" stroke-width="3"/>
+        <rect x="52" y="34" width="16" height="70" fill="#FEF08A"/>
+        <circle cx="48" cy="26" r="10" fill="none" stroke="#FACC15" stroke-width="5"/>
+        <circle cx="72" cy="26" r="10" fill="none" stroke="#FACC15" stroke-width="5"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:party-flags',
+    label: 'Cờ dây Lễ hội',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80">
+        <path d="M6 16 Q70 46 134 16" fill="none" stroke="#64748B" stroke-width="3"/>
+        <polygon points="16,22 38,30 22,52" fill="#F43F5E"/>
+        <polygon points="44,32 68,36 54,60" fill="#FACC15"/>
+        <polygon points="72,36 96,32 86,60" fill="#38BDF8"/>
+        <polygon points="102,30 124,22 118,52" fill="#A855F7"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:happy-bday-ribbon',
+    label: 'Ruy băng Happy Bday',
+    category: 'birthday',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 75">
+        <rect x="8" y="14" width="134" height="46" rx="23" fill="#EC4899" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="75" y="43" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="900" fill="#FFFFFF">HAPPY BIRTHDAY</text>
+      </svg>
+    `),
+  },
+];
+
+const STICKER_MAP = new Map<string, WeddingStickerAsset>(
+  WEDDING_STICKER_PACK.map((item) => [item.id, item])
+);
+
+export function getWeddingStickerById(id?: string): WeddingStickerAsset | undefined {
+  if (!id) return undefined;
+  return STICKER_MAP.get(id);
+}

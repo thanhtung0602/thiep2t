@@ -1,0 +1,319 @@
+import React from 'react';
+import { Cake, Crown, Sparkles, Star } from 'lucide-react';
+import { CardVisualStyle } from '../utils/cardDesignSystem';
+import { ThemeVisualTokens } from './ThemeTokens';
+
+interface StyleSectionHeaderProps {
+  visualStyle: CardVisualStyle;
+  tokens: ThemeVisualTokens;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  isMobileFrame?: boolean;
+  customAccentColor?: string;
+  sectionIndex?: string;
+}
+
+export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
+  visualStyle,
+  tokens,
+  eyebrow,
+  title,
+  subtitle,
+  isMobileFrame = false,
+  customAccentColor,
+  sectionIndex = '02',
+}) => {
+  const accentStyle = customAccentColor ? { color: customAccentColor } : undefined;
+  const headingSize = isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl';
+
+  // 1. EDITORIAL NEWSPAPER — Broadsheet masthead with double black horizontal rules
+  if (visualStyle === 'editorial-newspaper') {
+    return (
+      <div className="mb-2 text-center">
+        <div className="flex items-center justify-between border-t-2 border-b border-current/75 py-1 text-[9px] font-bold uppercase tracking-[0.24em] opacity-80">
+          <span>SECTION {sectionIndex}</span>
+          <span>{eyebrow}</span>
+          <span>2027</span>
+        </div>
+        <h2
+          className={`mt-3 font-serif font-black uppercase tracking-tight ${tokens.headingColor} ${headingSize}`}
+        >
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-1.5 text-xs italic ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 2. IMPERIAL ROYAL — Song Hy Gold Filigree Divider
+  if (visualStyle === 'imperial-royal') {
+    return (
+      <div className="text-center">
+        <div className="mb-2 flex items-center justify-center gap-2.5 text-[#C5A059]">
+          <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#C5A059]" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#C5A059] bg-[#8B1E24] font-serif text-xs font-bold text-[#F9E5A9] shadow-xs">
+            囍
+          </span>
+          <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#C5A059]" />
+        </div>
+        <p
+          style={accentStyle}
+          className={`text-[10px] font-bold uppercase tracking-[0.3em] ${tokens.accentText}`}
+        >
+          {eyebrow}
+        </p>
+        <h2 className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-2 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 3. BOTANICAL GARDEN — Delicate SVG Olive Leaf Sprig Crown
+  if (visualStyle === 'botanical-garden') {
+    return (
+      <div className="text-center">
+        <svg viewBox="0 0 120 26" className="mx-auto mb-1.5 h-6 w-28" fill="none">
+          <path d="M12 16 Q60 6 108 16" stroke="#7A8F6B" strokeWidth="1.5" strokeLinecap="round" />
+          <ellipse cx="44" cy="11" rx="8" ry="3.2" transform="rotate(-22 44 11)" fill="#84A98C" />
+          <ellipse cx="76" cy="11" rx="8" ry="3.2" transform="rotate(22 76 11)" fill="#84A98C" />
+          <circle cx="60" cy="11" r="3" fill="#C5A059" />
+        </svg>
+        <p
+          style={accentStyle}
+          className={`text-[10px] font-semibold uppercase tracking-[0.26em] ${tokens.accentText}`}
+        >
+          {eyebrow}
+        </p>
+        <h2 className={`mt-1.5 font-serif italic font-semibold ${tokens.headingColor} ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 4. CHIBI KAWAII & BIRTHDAY PARTY — Playful Tactile Sticker Pill
+  if (visualStyle === 'chibi-kawaii' || visualStyle === 'birthday-party') {
+    const isBdayStyle = visualStyle === 'birthday-party';
+    return (
+      <div className="text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#3B2F2F] shadow-[3px_3px_0_#3B2F2F]">
+          {isBdayStyle ? <Cake className="h-3 w-3 text-[#E11D48]" /> : <Sparkles className="h-3 w-3 text-[#E11D48]" />}
+          <span>{eyebrow}</span>
+        </span>
+        <h2 className={`mt-3 font-sans font-extrabold tracking-tight ${tokens.headingColor} ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 5. ANIME & MANGA — Chapter Ribbon Tag
+  if (visualStyle === 'anime-manga') {
+    return (
+      <div className="text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#4C1D42] bg-white px-3 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#DB2777] shadow-[3px_3px_0_#EC4899]">
+          <span>CHAPTER {sectionIndex}</span>
+          <span>•</span>
+          <span>{eyebrow}</span>
+        </span>
+        <h2 className={`mt-3 font-serif font-bold ${tokens.headingColor} ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 6. GEN Z Y2K — Cyber HUD Header
+  if (visualStyle === 'genz-y2k') {
+    return (
+      <div className="text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/55 bg-[#22D3EE]/12 px-3.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#22D3EE]">
+          <span>[ {sectionIndex} // {eyebrow} ]</span>
+        </span>
+        <h2 className={`mt-2.5 font-sans font-black tracking-tight text-[#FDF4FF] ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className="mt-1.5 text-xs text-[#C4B5FD]">{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 7. GALA CINEMA & BIRTHDAY LUXURY — Art Deco Starlight Diamond
+  if (visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') {
+    return (
+      <div className="text-center">
+        <div className="mb-2 flex items-center justify-center gap-2.5 text-[#E5C158]">
+          <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E5C158]" />
+          {visualStyle === 'birthday-luxury' ? (
+            <Crown className="h-3.5 w-3.5" />
+          ) : (
+            <Star className="h-3 w-3 fill-current" />
+          )}
+          <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E5C158]" />
+        </div>
+        <p
+          style={accentStyle}
+          className={`text-[10px] font-bold uppercase tracking-[0.3em] ${tokens.accentText}`}
+        >
+          {eyebrow}
+        </p>
+        <h2 className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${headingSize}`}>
+          {title}
+        </h2>
+        {subtitle && <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+      </div>
+    );
+  }
+
+  // 8. ARCHITECTURAL ARCH — Minimalist Champagne Hairline
+  return (
+    <div className="text-center">
+      <p
+        style={accentStyle}
+        className={`text-[10px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}
+      >
+        {eyebrow}
+      </p>
+      <h2 className={`mt-2 font-serif italic font-semibold ${tokens.headingColor} ${headingSize}`}>
+        {title}
+      </h2>
+      <div className="mx-auto mt-3 flex items-center justify-center gap-2">
+        <span className="h-px w-8 bg-[#C5A059]/60" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-[#C5A059]" />
+        <span className="h-px w-8 bg-[#C5A059]/60" />
+      </div>
+      {subtitle && <p className={`mt-2 text-xs ${tokens.mutedColor}`}>{subtitle}</p>}
+    </div>
+  );
+};
+
+interface StyleCardDecorProps {
+  visualStyle: CardVisualStyle;
+  variant?: 'story' | 'family' | 'gift';
+}
+
+/**
+ * Built-in decorative stickers & architectural accents placed inside body cards
+ * so each wedding/birthday style looks genuinely distinct and crafted.
+ */
+export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
+  visualStyle,
+  variant = 'story',
+}) => {
+  if (visualStyle === 'imperial-royal') {
+    return (
+      <>
+        <span className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 border-l-2 border-t-2 border-[#C5A059]/75" />
+        <span className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 border-r-2 border-t-2 border-[#C5A059]/75" />
+        <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-4 w-4 border-b-2 border-l-2 border-[#C5A059]/75" />
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-4 w-4 border-b-2 border-r-2 border-[#C5A059]/75" />
+        {variant === 'story' && (
+          <span className="pointer-events-none absolute right-5 top-3 select-none font-serif text-6xl font-bold text-[#8B1E24]/[0.07]">
+            囍
+          </span>
+        )}
+      </>
+    );
+  }
+
+  if (visualStyle === 'botanical-garden') {
+    return (
+      <>
+        <svg
+          viewBox="0 0 80 80"
+          className="pointer-events-none absolute -left-1 -top-1 h-14 w-14 opacity-35"
+          fill="none"
+        >
+          <path d="M4 4 C28 8 44 24 50 52 C28 42 12 24 4 4 Z" fill="#5F6F52" />
+          <path d="M12 40 C28 38 42 48 52 66 C34 64 20 54 12 40 Z" fill="#84A98C" />
+        </svg>
+        <svg
+          viewBox="0 0 80 80"
+          className="pointer-events-none absolute -bottom-1 -right-1 h-14 w-14 rotate-180 opacity-30"
+          fill="none"
+        >
+          <path d="M4 4 C28 8 44 24 50 52 C28 42 12 24 4 4 Z" fill="#C5A059" />
+        </svg>
+      </>
+    );
+  }
+
+  if (visualStyle === 'chibi-kawaii' || visualStyle === 'birthday-party') {
+    return (
+      <>
+        <span className="pointer-events-none absolute -left-3 -top-2 h-4 w-14 -rotate-12 rounded-sm bg-[#FDA4AF]/75" />
+        <span className="pointer-events-none absolute -right-3 -top-2 h-4 w-14 rotate-12 bg-[#FDE047]/80" />
+      </>
+    );
+  }
+
+  if (visualStyle === 'anime-manga') {
+    return (
+      <svg
+        viewBox="0 0 120 40"
+        className="pointer-events-none absolute right-2 top-2 h-8 w-24 opacity-70"
+        fill="none"
+      >
+        <ellipse cx="26" cy="16" rx="6" ry="3" fill="#F9A8D4" transform="rotate(24 26 16)" />
+        <ellipse cx="66" cy="12" rx="5" ry="2.5" fill="#F472B6" transform="rotate(-18 66 12)" />
+        <ellipse cx="98" cy="22" rx="6" ry="3" fill="#FBCFE8" transform="rotate(32 98 22)" />
+      </svg>
+    );
+  }
+
+  if (visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') {
+    return (
+      <>
+        <span className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 border-l border-t border-[#E5C158]/70" />
+        <span className="pointer-events-none absolute right-3 top-3 h-3.5 w-3.5 border-r border-t border-[#E5C158]/70" />
+        <span className="pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 border-b border-l border-[#E5C158]/70" />
+        <span className="pointer-events-none absolute bottom-3 right-3 h-3.5 w-3.5 border-b border-r border-[#E5C158]/70" />
+      </>
+    );
+  }
+
+  if (visualStyle === 'genz-y2k') {
+    return (
+      <>
+        <span className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#22D3EE]" />
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#FF3D9A]" />
+      </>
+    );
+  }
+
+  return null;
+};
+
+export function getStyleSurfaceClass(
+  visualStyle: CardVisualStyle,
+  tokens: ThemeVisualTokens
+): string {
+  switch (visualStyle) {
+    case 'editorial-newspaper':
+      return 'rounded-none border-2 border-[#111111] bg-[#FAF8F4] text-[#111111] shadow-none';
+    case 'imperial-royal':
+      return 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/55 bg-[#FFFDF9] shadow-[0_14px_34px_-14px_rgba(139,30,36,0.22)]';
+    case 'botanical-garden':
+      return 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7] shadow-[0_12px_28px_-14px_rgba(95,111,82,0.22)]';
+    case 'chibi-kawaii':
+    case 'birthday-party':
+      return 'rounded-[26px] border-2 border-[#3B2F2F] bg-white shadow-[5px_5px_0_#3B2F2F]';
+    case 'anime-manga':
+      return 'rounded-2xl border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]';
+    case 'genz-y2k':
+      return 'rounded-2xl border border-[#FF3D9A]/55 bg-[#1B1035]/95 text-[#FDF4FF] shadow-[0_0_24px_rgba(255,61,154,0.2)]';
+    case 'gala-cinema':
+    case 'birthday-luxury':
+      return tokens.isDark
+        ? 'rounded-2xl border border-[#E2C275]/45 bg-[#12192A]/90 shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-md'
+        : 'rounded-2xl border border-[#C5A059]/45 bg-white/95 shadow-[0_14px_35px_-14px_rgba(197,160,89,0.28)]';
+    default:
+      return `rounded-t-[42px] rounded-b-3xl border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm`;
+  }
+}

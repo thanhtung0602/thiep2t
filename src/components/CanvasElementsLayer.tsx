@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { GripHorizontal, Maximize2, Minus, Pencil, Plus, Type, X } from 'lucide-react';
 import { CanvasElement } from '../types/wedding';
+import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
@@ -317,11 +318,24 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               </>
             )}
 
-            {el.kind === 'sticker' && (
-              <span className="inline-block text-4xl leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.28)]">
-                {el.content}
-              </span>
-            )}
+            {el.kind === 'sticker' && (() => {
+              const svgSticker = getWeddingStickerById(el.content);
+              if (svgSticker) {
+                return (
+                  <img
+                    src={svgSticker.dataUri}
+                    alt={svgSticker.label}
+                    draggable={false}
+                    className="h-20 w-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]"
+                  />
+                );
+              }
+              return (
+                <span className="inline-block text-4xl leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.28)]">
+                  {el.content}
+                </span>
+              );
+            })()}
 
             {el.kind === 'text' &&
               (isEditing ? (

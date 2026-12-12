@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BlockTransform, CanvasElement, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, SECTION_LABELS } from '../utils/cardDesignSystem';
+import { StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
 
@@ -77,6 +78,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
   onEnsurePreviewVisible,
 }) => {
   const [subTab, setSubTab] = useState<'canvas' | 'layout' | 'style'>('canvas');
+  const [stickerCat, setStickerCat] = useState<StickerCategory>('all');
   const [newText, setNewText] = useState('');
   const [newTextFont, setNewTextFont] = useState<CardFontId>('dancing-script');
   const [draggedSection, setDraggedSection] = useState<CardSectionKey | null>(null);
@@ -478,16 +480,78 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             </div>
           </div>
 
-          {/* Stickers Grid */}
+          {/* Bespoke SVG Stickers Library */}
           <div>
             <label className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#1F1F1F]">
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
-                <span>Kho Sticker kéo thả ({STICKER_PRESETS.length})</span>
+                <span>Kho Sticker Thiết Kế ({WEDDING_STICKER_PACK.length} mẫu)</span>
               </span>
               <span className="text-[10px] font-normal text-[#6B645C]">Kéo hoặc bấm để thêm</span>
             </label>
-            <div className="grid grid-cols-6 gap-1.5">
+
+            <div className="no-scrollbar mb-2 flex gap-1 overflow-x-auto pb-0.5">
+              {(
+                [
+                  { id: 'all', label: 'Tất cả' },
+                  { id: 'royal', label: 'Truyền thống' },
+                  { id: 'floral', label: 'Hoa lá & Sáp' },
+                  { id: 'cute', label: 'Cute • Gen Z' },
+                  { id: 'birthday', label: 'Sinh nhật' },
+                ] as { id: StickerCategory; label: string }[]
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setStickerCat(cat.id)}
+                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                    stickerCat === cat.id
+                      ? 'bg-[#1F1F1F] text-[#F5DFA9]'
+                      : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid max-h-52 grid-cols-4 gap-1.5 overflow-y-auto pr-0.5">
+              {WEDDING_STICKER_PACK.filter(
+                (st) => stickerCat === 'all' || st.category === stickerCat
+              ).map((sticker) => {
+                const payload: Omit<CanvasElement, 'id' | 'x' | 'y'> = {
+                  kind: 'sticker',
+                  content: sticker.id,
+                  scale: 1,
+                  rotation: 0,
+                };
+                return (
+                  <button
+                    key={sticker.id}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => handlePaletteDragStart(e, payload)}
+                    onClick={() => addCanvasElement(payload)}
+                    className="group flex flex-col items-center justify-center rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-1.5 transition hover:-translate-y-0.5 hover:border-[#C5A059] hover:bg-white hover:shadow-sm active:cursor-grabbing cursor-grab"
+                    title={`Kéo hoặc bấm để thêm: ${sticker.label}`}
+                  >
+                    <img
+                      src={sticker.dataUri}
+                      alt={sticker.label}
+                      draggable={false}
+                      className="h-11 w-11 object-contain transition group-hover:scale-110"
+                    />
+                    <span className="mt-0.5 w-full truncate text-center text-[9px] font-medium text-[#6B645C]">
+                      {sticker.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Mini Emoji Strip */}
+            <div className="mt-2 flex items-center gap-1 overflow-x-auto pb-0.5">
+              <span className="shrink-0 text-[9px] font-medium text-[#9A9188]">Icon nhanh:</span>
               {STICKER_PRESETS.map((emoji) => {
                 const payload: Omit<CanvasElement, 'id' | 'x' | 'y'> = {
                   kind: 'sticker',
@@ -502,7 +566,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                     draggable
                     onDragStart={(e) => handlePaletteDragStart(e, payload)}
                     onClick={() => addCanvasElement(payload)}
-                    className="flex aspect-square cursor-grab items-center justify-center rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] text-xl transition hover:scale-105 hover:border-[#C5A059] hover:bg-white active:cursor-grabbing"
+                    className="flex h-7 w-7 shrink-0 cursor-grab items-center justify-center rounded-lg border border-[#E6DDD3] bg-white text-sm transition hover:border-[#C5A059]"
                     title="Kéo thả lên bìa thiệp"
                   >
                     {emoji}

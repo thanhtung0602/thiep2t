@@ -41,6 +41,11 @@ import {
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
+import {
+  getStyleSurfaceClass,
+  StyleCardDecor,
+  StyleSectionHeader,
+} from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
 import { DigitalGiftModal } from './DigitalGiftModal';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
@@ -116,6 +121,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const isVipCard = Boolean(card.isVip);
   const isBirthday = isBirthdayCard(card);
   const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
+  const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
 
   const resolvedTrackId =
     !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
@@ -497,28 +503,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
               >
                 <div className="mx-auto max-w-2xl text-center">
-                  <p
-                    style={
-                      customDesign?.customAccentColor
-                        ? { color: customDesign.customAccentColor }
-                        : undefined
-                    }
-                    className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${tokens.accentText}`}
-                  >
-                    Nhân Vật Chính Của Bữa Tiệc
-                  </p>
-                  <h2
-                    className={`mt-2 font-serif font-semibold ${tokens.headingColor} ${
-                      isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
-                    }`}
-                  >
-                    Happy Birthday {card.groom.shortName}
-                  </h2>
-                  <div className="mx-auto mt-3 h-px w-20 bg-[#C5A059]" />
+                  <StyleSectionHeader
+                    visualStyle={visualStyle}
+                    tokens={tokens}
+                    eyebrow="Nhân Vật Chính Của Bữa Tiệc"
+                    title={`Happy Birthday ${card.groom.shortName}`}
+                    isMobileFrame={isMobileFrame}
+                    customAccentColor={customDesign?.customAccentColor}
+                    sectionIndex="01"
+                  />
 
                   <div
-                    className={`mx-auto mt-7 max-w-md ${styleTokens.familyCardClass} border ${tokens.cardBorder} ${tokens.cardBg} p-6 text-center shadow-md`}
+                    className={`relative mx-auto mt-7 max-w-md overflow-hidden ${styleSurfaceClass} p-6 text-center`}
                   >
+                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
                     <div className="mx-auto inline-block rounded-full border-2 border-[#C5A059] p-1 shadow-md">
                       <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white">
                         <img
@@ -565,24 +563,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
             >
               <div className="mx-auto max-w-4xl">
                 <div className="text-center">
-                  <p
-                    style={
-                      customDesign?.customAccentColor
-                        ? { color: customDesign.customAccentColor }
-                        : undefined
-                    }
-                    className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${tokens.accentText}`}
-                  >
-                    Trân Trọng Báo Tin
-                  </p>
-                  <h2
-                    className={`mt-2 font-serif font-semibold ${tokens.headingColor} ${
-                      isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
-                    }`}
-                  >
-                    Lễ Thành Hôn &amp; Lễ Vu Quy
-                  </h2>
-                  <div className="mx-auto mt-3 h-px w-20 bg-[#C5A059]" />
+                  <StyleSectionHeader
+                    visualStyle={visualStyle}
+                    tokens={tokens}
+                    eyebrow="Trân Trọng Báo Tin"
+                    title="Lễ Thành Hôn & Lễ Vu Quy"
+                    isMobileFrame={isMobileFrame}
+                    customAccentColor={customDesign?.customAccentColor}
+                    sectionIndex="01"
+                  />
 
                   {isVipCard && (
                     <div className="mt-7 flex items-center justify-center gap-3 sm:gap-5">
@@ -643,8 +632,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
                 <div className={`mt-8 grid ${twoColClass} gap-5 sm:mt-10 sm:gap-6`}>
                   <div
-                    className={`${styleTokens.familyCardClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} text-center shadow-sm`}
+                    className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
                   >
+                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
                     <span
                       className={`inline-block ${styleTokens.badgePillClass} ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[11px] font-semibold`}
                     >
@@ -652,7 +642,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         ? 'Team Chú Rể 💙'
                         : visualStyle === 'anime-manga'
                           ? 'Nam Chính • Nhà Trai'
-                          : 'Nhà Trai'}
+                          : visualStyle === 'editorial-newspaper'
+                            ? 'GROOM PROFILE'
+                            : 'Nhà Trai'}
                     </span>
                     {isVipCard ? (
                       <div className="mx-auto mt-4 inline-block rounded-full border border-dashed border-[#C5A059]/60 p-1">
@@ -690,8 +682,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   </div>
 
                   <div
-                    className={`${styleTokens.familyCardClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} text-center shadow-sm`}
+                    className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
                   >
+                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
                     <span
                       className={`inline-block ${styleTokens.badgePillClass} ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[11px] font-semibold`}
                     >
@@ -699,7 +692,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         ? 'Team Cô Dâu 💖'
                         : visualStyle === 'anime-manga'
                           ? 'Nữ Chính • Nhà Gái'
-                          : 'Nhà Gái'}
+                          : visualStyle === 'editorial-newspaper'
+                            ? 'BRIDE PROFILE'
+                            : 'Nhà Gái'}
                     </span>
                     {isVipCard ? (
                       <div className="mx-auto mt-4 inline-block rounded-full border border-dashed border-[#C5A059]/60 p-1">
@@ -746,23 +741,63 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
             <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-10 pt-2'}>
               <div className="mx-auto max-w-4xl">
                 <div
-                  className={`relative overflow-hidden ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} text-center shadow-sm`}
+                  className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} ${
+                    visualStyle === 'editorial-newspaper' ? 'text-left' : 'text-center'
+                  }`}
                 >
-                  {isVipCard && (
-                    <span className="pointer-events-none select-none font-serif text-6xl leading-none text-[#C5A059]/25">
-                      “
-                    </span>
+                  <StyleCardDecor visualStyle={visualStyle} variant="story" />
+                  {visualStyle === 'editorial-newspaper' ? (
+                    <>
+                      <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#404040]">
+                        <span>FEATURE STORY</span>
+                        <span>BY {card.groom.shortName.toUpperCase()} &amp; {card.bride.shortName.toUpperCase()}</span>
+                      </div>
+                      <h3
+                        className={`mt-4 font-serif font-black tracking-tight text-[#111111] ${
+                          isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                        }`}
+                      >
+                        {card.loveStoryTitle}
+                      </h3>
+                      <p className="mt-3 text-xs leading-relaxed text-[#333333] first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none sm:columns-2 sm:gap-6 sm:text-sm">
+                        {card.loveStoryText}
+                      </p>
+                    </>
+                  ) : visualStyle === 'genz-y2k' ? (
+                    <>
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#22D3EE]">
+                        &gt; LOVE_STORY.TXT // UNLOCKED
+                      </p>
+                      <h3
+                        className={`mt-2 font-sans font-black text-[#FDF4FF] ${
+                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
+                        }`}
+                      >
+                        {card.loveStoryTitle}
+                      </h3>
+                      <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-[#E2D9F3] sm:text-sm">
+                        {card.loveStoryText}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      {isVipCard && (
+                        <span className="pointer-events-none select-none font-serif text-6xl leading-none text-[#C5A059]/30">
+                          “
+                        </span>
+                      )}
+                      <h3
+                        className={`${isVipCard ? '-mt-4' : ''} font-serif font-semibold ${tokens.headingColor} ${
+                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
+                        }`}
+                      >
+                        {card.loveStoryTitle}
+                      </h3>
+                      <p className={`mx-auto mt-3 max-w-2xl text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
+                        {card.loveStoryText}
+                      </p>
+                    </>
                   )}
-                  <h3
-                    className={`${isVipCard ? '-mt-4' : ''} font-serif font-semibold ${tokens.headingColor} ${
-                      isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                    }`}
-                  >
-                    {card.loveStoryTitle}
-                  </h3>
-                  <p className={`mx-auto mt-3 max-w-2xl text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
-                    {card.loveStoryText}
-                  </p>
                 </div>
               </div>
             </section>
@@ -773,25 +808,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           return wrapInteractive(
             <section className={sectionPadClass}>
               <div className="mx-auto max-w-5xl">
-                <div className="text-center">
-                  <p
-                    style={
-                      customDesign?.customAccentColor
-                        ? { color: customDesign.customAccentColor }
-                        : undefined
-                    }
-                    className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${tokens.accentText}`}
-                  >
-                    Lịch Trình Hôn Lễ
-                  </p>
-                  <h2
-                    className={`mt-2 font-serif font-semibold ${tokens.headingColor} ${
-                      isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
-                    }`}
-                  >
-                    Thời Gian &amp; Địa Điểm
-                  </h2>
-                </div>
+                <StyleSectionHeader
+                  visualStyle={visualStyle}
+                  tokens={tokens}
+                  eyebrow={isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Hôn Lễ'}
+                  title="Thời Gian & Địa Điểm"
+                  isMobileFrame={isMobileFrame}
+                  customAccentColor={customDesign?.customAccentColor}
+                  sectionIndex="02"
+                />
 
                 <div className={`mt-8 grid ${threeColClass} gap-4 sm:mt-10 sm:gap-5`}>
                   {card.events.map((ev, idx) => (
@@ -801,8 +826,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.2 }}
                       transition={{ duration: 0.45, delay: idx * 0.08 }}
-                      className={`flex flex-col justify-between ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm transition hover:shadow-md`}
+                      className={`relative flex flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
                     >
+                      <StyleCardDecor visualStyle={visualStyle} variant="family" />
                       <div>
                         <div className="flex items-center justify-between">
                           <span
@@ -950,28 +976,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
             >
               <div className="mx-auto max-w-5xl">
-                <div className="text-center">
-                  <p
-                    style={
-                      customDesign?.customAccentColor
-                        ? { color: customDesign.customAccentColor }
-                        : undefined
-                    }
-                    className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${tokens.accentText}`}
-                  >
-                    Khoảnh Khắc Hạnh Phúc
-                  </p>
-                  <h2
-                    className={`mt-2 font-serif font-semibold ${tokens.headingColor} ${
-                      isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
-                    }`}
-                  >
-                    {isBirthday ? 'Khoảnh Khắc Đáng Nhớ' : 'Album Ảnh Cưới'}
-                  </h2>
-                  <p className={`mt-2 text-xs ${tokens.mutedColor}`}>
-                    Chạm vào từng bức ảnh để xem kích thước đầy đủ
-                  </p>
-                </div>
+                <StyleSectionHeader
+                  visualStyle={visualStyle}
+                  tokens={tokens}
+                  eyebrow="Khoảnh Khắc Hạnh Phúc"
+                  title={isBirthday ? 'Khoảnh Khắc Đáng Nhớ' : 'Album Ảnh Cưới'}
+                  subtitle="Chạm vào từng bức ảnh để xem kích thước đầy đủ"
+                  isMobileFrame={isMobileFrame}
+                  customAccentColor={customDesign?.customAccentColor}
+                  sectionIndex="03"
+                />
 
                 <div className={`mt-7 grid ${galleryGridClass}`}>
                   {card.gallery.map((photoUrl, idx) => {
@@ -979,10 +993,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       (visualStyle === 'imperial-royal' || visualStyle === 'architectural-arch') &&
                       idx % 2 === 1;
                     const polaroidTilt =
-                      visualStyle === 'editorial-newspaper'
+                      visualStyle === 'editorial-newspaper' || visualStyle === 'botanical-garden'
                         ? idx % 2 === 0
-                          ? '-rotate-1 bg-white p-2 pb-5 shadow-md'
-                          : 'rotate-1 bg-white p-2 pb-5 shadow-md'
+                          ? '-rotate-2 bg-white p-2 pb-6 shadow-lg'
+                          : 'rotate-2 bg-white p-2 pb-6 shadow-lg'
                         : '';
                     const specialFrame =
                       visualStyle === 'anime-manga'
@@ -1284,10 +1298,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
             >
               <div
-                className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${
+                className={`relative mx-auto max-w-2xl overflow-hidden ${styleSurfaceClass} ${
                   isMobileFrame ? 'p-5' : 'p-6 sm:p-8'
-                } text-center shadow-sm`}
+                } text-center`}
               >
+                <StyleCardDecor visualStyle={visualStyle} variant="gift" />
                 <div
                   className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${tokens.badgeBg} ${tokens.accentText}`}
                 >

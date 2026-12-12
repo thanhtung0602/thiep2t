@@ -1,0 +1,2813 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Calendar,
+  Check,
+  ChevronDown,
+  Copy,
+  Crown,
+  Download,
+  ExternalLink,
+  Eye,
+  Gift,
+  Heart,
+  Image as ImageIcon,
+  LayoutTemplate,
+  Loader2,
+  Lock,
+  Monitor,
+  Move,
+  Music,
+  Palette,
+  Play,
+  Plus,
+  QrCode,
+  RotateCcw,
+  Share2,
+  Smartphone,
+  Sparkles,
+  Square,
+  Trash2,
+  Upload,
+  Users,
+  Wand2,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AuthModal } from '../components/AuthModal';
+import { BrandLogo } from '../components/BrandLogo';
+import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
+import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
+import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
+import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
+import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
+import { VipUpgradeModal } from '../components/VipUpgradeModal';
+import { WeddingCardView } from '../components/WeddingCardView';
+import { useAuth } from '../context/AuthContext';
+import { useWedding } from '../context/WeddingContext';
+import {
+  DEFAULT_WEDDING_TIMELINE,
+  EVENING_WEDDING_TIMELINE,
+  MUSIC_TRACKS,
+  VIETNAM_BANKS,
+} from '../data/sampleData';
+import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import {
+  BlockTransform,
+  CanvasElement,
+  CardSectionKey,
+  CustomDesignConfig,
+  TemplateCategory,
+  TimelineIconType,
+} from '../types/wedding';
+import { DEFAULT_SECTION_ORDER } from '../utils/cardDesignSystem';
+import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
+import { musicPlayer } from '../utils/musicPlayer';
+import { slugifyVietnamese } from '../utils/slugify';
+
+type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests';
+
+const PHONE_FRAME_WIDTH = 410;
+const PHONE_FRAME_HEIGHT = 780;
+const FREE_GALLERY_LIMIT = 6;
+
+const GROOM_AVATAR_PRESETS = [
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+];
+
+const BRIDE_AVATAR_PRESETS = [
+  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+];
+
+export const CreateEditorPage: React.FC = () => {
+  const {
+    isVip,
+    draft,
+    updateDraft,
+    applyTemplateToDraft,
+    publishDraft,
+    resetDraft,
+    syncCardFeedback,
+    uploadMediaFile,
+    getRsvpsBySlug,
+    getWishesBySlug,
+  } = useWedding();
+  const { user, isAuthenticated } = useAuth();
+  const [searchParams] = useSearchParams();
+
+  const [openSection, setOpenSection] = useState<AccordionSection>(
+    searchParams.get('mode') === 'diy' ? 'diy' : 'theme'
+  );
+  const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(
+    searchParams.get('mode') === 'diy'
+  );
+  const [previewZoom, setPreviewZoom] = useState<number>(1);
+  const [templateFilter, setTemplateFilter] = useState<TemplateCategory>('all');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
+  const [previewTierOverride, setPreviewTierOverride] = useState<'free' | 'vip' | null>(null);
+  const [mobileEditorTab, setMobileEditorTab] = useState<'edit' | 'preview'>('edit');
+  const [previewEnvelopeOpen, setPreviewEnvelopeOpen] = useState(true);
+  const [newGalleryUrl, setNewGalleryUrl] = useState('');
+  const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
+  const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
+  const [uploadErrorNote, setUploadErrorNote] = useState<string | null>(null);
+
+  // VIP Upgrade Modal state
+  const [vipModalOpen, setVipModalOpen] = useState(false);
+  const [vipHighlight, setVipHighlight] = useState<string | undefined>(undefined);
+
+  // Auto-fit scale for desktop mobile-frame preview
+  const previewStageRef = useRef<HTMLDivElement | null>(null);
+  const [phoneScale, setPhoneScale] = useState(1);
+
+  // Publish modal state
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState('');
+  const [publishedSlug, setPublishedSlug] = useState('');
+  const [publishedSynced, setPublishedSynced] = useState(true);
+  const [modalSlugInput, setModalSlugInput] = useState('');
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [slugSaving, setSlugSaving] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const qrWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const openVipPrompt = (featureName?: string) => {
+    setVipHighlight(featureName);
+    setVipModalOpen(true);
+  };
+
+  useEffect(() => {
+    return () => {
+      musicPlayer.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (draft.isPublished && draft.slug) {
+      void syncCardFeedback(draft.slug);
+    }
+  }, [draft.isPublished, draft.slug, syncCardFeedback]);
+
+  useEffect(() => {
+    const el = previewStageRef.current;
+    if (!el) return;
+
+    const computeScale = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const availW = rect.width - 32;
+      const availH = rect.height - 76;
+      const nextScale = Math.min(
+        1,
+        availW / PHONE_FRAME_WIDTH,
+        availH / PHONE_FRAME_HEIGHT
+      );
+      setPhoneScale(Math.max(0.55, Number(nextScale.toFixed(3))));
+    };
+
+    computeScale();
+    const observer = new ResizeObserver(computeScale);
+    observer.observe(el);
+    window.addEventListener('resize', computeScale);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', computeScale);
+    };
+  }, [previewDevice, mobileEditorTab]);
+
+  const toggleSection = (sec: AccordionSection) => {
+    setOpenSection((prev) => (prev === sec ? prev : sec));
+    if (sec === 'diy') {
+      setBlockEditEnabled(true);
+    }
+  };
+
+  const handlePublish = async (overrideSlug?: string) => {
+    if (isPublishing) return;
+
+    const currentVipRestriction = !isVip
+      ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
+      : null;
+
+    if (currentVipRestriction) {
+      setPublishError(
+        isAuthenticated
+          ? `Tài khoản Thường không thể xuất bản ${currentVipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) hoặc đổi sang mẫu thiệp Miễn phí.`
+          : `Bạn đang chọn ${currentVipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`
+      );
+      openVipPrompt(`Xuất bản ${currentVipRestriction}`);
+      return;
+    }
+
+    setPublishError(null);
+    setIsPublishing(true);
+    try {
+      const targetSlug =
+        typeof overrideSlug === 'string' && overrideSlug.trim().length > 0
+          ? overrideSlug.trim()
+          : undefined;
+      const result = await publishDraft(targetSlug, targetSlug ? { strictSlug: true } : undefined);
+      const url = `${window.location.origin}/cuoi/${result.slug}`;
+      setPublishedSlug(result.slug);
+      setPublishedSynced(Boolean(result.savedToServer));
+      setModalSlugInput(result.slug);
+      setPublishedUrl(url);
+      setPublishModalOpen(true);
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể xuất bản thiệp lúc này. Vui lòng thử lại.';
+      setPublishError(message);
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  const handleUpdatePublishedSlug = async () => {
+    const cleaned = slugifyVietnamese(modalSlugInput);
+    if (!cleaned) {
+      setPublishError('Đường dẫn (slug) không hợp lệ. Vui lòng nhập chữ cái hoặc số.');
+      return;
+    }
+    if (cleaned === publishedSlug) return;
+    setPublishError(null);
+    setSlugSaving(true);
+    try {
+      const result = await publishDraft(cleaned, { strictSlug: true });
+      const url = `${window.location.origin}/cuoi/${result.slug}`;
+      setPublishedSlug(result.slug);
+      setPublishedSynced(Boolean(result.savedToServer));
+      setModalSlugInput(result.slug);
+      setPublishedUrl(url);
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể cập nhật đường dẫn. Slug này có thể đã được sử dụng.';
+      setPublishError(message);
+    } finally {
+      setSlugSaving(false);
+    }
+  };
+
+  const handleDownloadQrSvg = () => {
+    const svg = qrWrapRef.current?.querySelector('svg');
+    if (!svg) return;
+    const serializer = new XMLSerializer();
+    const source = serializer.serializeToString(svg);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `qr-thiep-cuoi-${publishedSlug || 'online'}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyPublishedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(publishedUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
+
+  const handleFileUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    onResult: (url: string) => void
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setUploadErrorNote(null);
+    try {
+      const uploadedUrl = await uploadMediaFile(file);
+      onResult(uploadedUrl);
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Không thể tải tệp lên máy chủ. Vui lòng thử lại.';
+      setUploadErrorNote(msg);
+      window.setTimeout(() => setUploadErrorNote(null), 6000);
+    }
+  };
+
+  const handleAddGalleryUrl = () => {
+    if (!isVip && draft.gallery.length >= FREE_GALLERY_LIMIT) {
+      openVipPrompt('Không giới hạn ảnh Album cưới');
+      return;
+    }
+    const trimmed = newGalleryUrl.trim();
+    if (!trimmed) return;
+    updateDraft((prev) => ({
+      ...prev,
+      gallery: [...prev.gallery, trimmed],
+    }));
+    setNewGalleryUrl('');
+  };
+
+  const handleRemoveGalleryIndex = (index: number) => {
+    updateDraft((prev) => ({
+      ...prev,
+      gallery: prev.gallery.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleEventChange = (
+    eventId: string,
+    field: 'title' | 'time' | 'date' | 'lunarDate' | 'venueName' | 'address' | 'mapUrl',
+    value: string
+  ) => {
+    updateDraft((prev) => ({
+      ...prev,
+      events: prev.events.map((ev) => (ev.id === eventId ? { ...ev, [field]: value } : ev)),
+    }));
+  };
+
+  const timelineList =
+    draft.timeline && draft.timeline.length > 0 ? draft.timeline : DEFAULT_WEDDING_TIMELINE;
+
+  const handleTimelineChange = (
+    itemId: string,
+    field: 'time' | 'title' | 'icon',
+    value: string
+  ) => {
+    updateDraft((prev) => {
+      const base =
+        prev.timeline && prev.timeline.length > 0 ? prev.timeline : DEFAULT_WEDDING_TIMELINE;
+      return {
+        ...prev,
+        timeline: base.map((item) =>
+          item.id === itemId
+            ? {
+                ...item,
+                [field]: field === 'icon' ? (value as TimelineIconType) : value,
+              }
+            : item
+        ),
+      };
+    });
+  };
+
+  const handleAddTimelineItem = () => {
+    updateDraft((prev) => {
+      const base =
+        prev.timeline && prev.timeline.length > 0 ? prev.timeline : DEFAULT_WEDDING_TIMELINE;
+      return {
+        ...prev,
+        timeline: [
+          ...base,
+          {
+            id: `tl-${Date.now()}`,
+            time: '19:00',
+            title: 'Hoạt động tiếp theo',
+            icon: 'heart',
+          },
+        ],
+      };
+    });
+  };
+
+  const handleRemoveTimelineItem = (itemId: string) => {
+    updateDraft((prev) => {
+      const base =
+        prev.timeline && prev.timeline.length > 0 ? prev.timeline : DEFAULT_WEDDING_TIMELINE;
+      return {
+        ...prev,
+        timeline: base.filter((item) => item.id !== itemId),
+      };
+    });
+  };
+
+  const handlePlayTrackPreview = (trackId: string, customAudioUrl?: string) => {
+    if (previewingTrackId === trackId) {
+      musicPlayer.stop();
+      setPreviewingTrackId(null);
+      return;
+    }
+    musicPlayer.start(trackId, customAudioUrl);
+    setPreviewingTrackId(trackId);
+  };
+
+  const handleAudioFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    if (!isVip) {
+      openVipPrompt('Tải nhạc nền MP3 riêng từ thiết bị');
+      return;
+    }
+
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    try {
+      const audioUrl = await uploadMediaFile(file);
+      updateDraft((prev) => ({
+        ...prev,
+        music: {
+          enabled: true,
+          trackId: 'custom',
+          trackTitle: cleanName,
+          customAudioUrl: audioUrl,
+          customFileName: file.name,
+        },
+      }));
+      setAudioUploadNote(`Đã tải lên "${file.name}" và tự động phát thử.`);
+      musicPlayer.start('custom', audioUrl);
+      setPreviewingTrackId('custom');
+      window.setTimeout(() => setAudioUploadNote(null), 5000);
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Không thể tải tệp nhạc lên máy chủ. Vui lòng thử lại.';
+      setUploadErrorNote(msg);
+      window.setTimeout(() => setUploadErrorNote(null), 6000);
+    }
+  };
+
+  const handleRemoveCustomAudio = () => {
+    if (previewingTrackId === 'custom') {
+      musicPlayer.stop();
+      setPreviewingTrackId(null);
+    }
+    const defaultTrack = MUSIC_TRACKS[0];
+    updateDraft((prev) => ({
+      ...prev,
+      music: {
+        ...prev.music,
+        trackId: defaultTrack.id,
+        trackTitle: defaultTrack.title,
+        customAudioUrl: undefined,
+        customFileName: undefined,
+      },
+    }));
+  };
+
+  const currentRsvps = getRsvpsBySlug(draft.slug);
+  const currentWishes = getWishesBySlug(draft.slug);
+  const attendingRsvps = currentRsvps.filter((r) => r.status === 'attending');
+  const totalGuestsCount = attendingRsvps.reduce((sum, r) => sum + r.guestCount, 0);
+
+  const handleExportCsv = () => {
+    if (!isVip) {
+      openVipPrompt('Xuất danh sách khách mời RSVP (.CSV / Excel)');
+      return;
+    }
+
+    const headers = [
+      'Họ và tên',
+      'Số điện thoại',
+      'Trạng thái',
+      'Số người',
+      'Khách của',
+      'Ghi chú',
+      'Thời gian gửi',
+    ];
+    const csvSafeCell = (raw: string): string => {
+      const str = String(raw ?? '');
+      const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return neutralized.replace(/"/g, '""');
+    };
+
+    const rows = currentRsvps.map((r) => [
+      csvSafeCell(r.guestName),
+      csvSafeCell(r.phone),
+      r.status === 'attending' ? 'Sẽ tham dự' : 'Không tham dự',
+      String(r.guestCount),
+      r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái',
+      csvSafeCell(r.note),
+      csvSafeCell(new Date(r.createdAt).toLocaleString('vi-VN')),
+    ]);
+
+    const csvContent =
+      '\uFEFF' +
+      [headers, ...rows]
+        .map((row) => row.map((cell) => `"${cell}"`).join(','))
+        .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `khach-moi-${draft.slug || 'thiep-cuoi'}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const effectivePreviewVip =
+    previewTierOverride !== null ? previewTierOverride === 'vip' : isVip;
+
+  const previewCard = {
+    ...draft,
+    isVip: effectivePreviewVip,
+    hideBranding: effectivePreviewVip ? Boolean(draft.hideBranding || previewTierOverride === 'vip') : false,
+    gallery: effectivePreviewVip ? draft.gallery : draft.gallery.slice(0, FREE_GALLERY_LIMIT),
+  };
+
+  const selectedTemplateObj = FULL_TEMPLATE_CATALOG.find((t) => t.name === draft.templateName);
+  const vipPublishReason = !isVip
+    ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
+    : null;
+  const usingVipTemplateOnFree = !isVip && (Boolean(selectedTemplateObj?.isVip) || Boolean(vipPublishReason));
+
+  const updateCustomDesign = (updater: (prev: CustomDesignConfig) => CustomDesignConfig) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: updater(prev.customDesign || {}),
+    }));
+  };
+
+  const handleUploadCanvasStickerImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    void handleFileUpload(e, (url) => {
+      const id = `diy-img-${Date.now()}`;
+      const newEl: CanvasElement = {
+        id,
+        kind: 'image',
+        content: url,
+        x: 50,
+        y: 28,
+        scale: 1,
+        rotation: 0,
+      };
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: [...(prev.canvasElements || []), newEl],
+      }));
+      setSelectedCanvasId(id);
+    });
+  };
+
+  const canvasOverlay: HeroCanvasOverlayProps = {
+    interactive: previewEnvelopeOpen,
+    selectedId: selectedCanvasId,
+    onSelect: (id) => {
+      setSelectedCanvasId(id);
+      if (id) setOpenSection('diy');
+    },
+    onMoveElement: (id, x, y) => {
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: (prev.canvasElements || []).map((el) =>
+          el.id === id ? { ...el, x, y } : el
+        ),
+      }));
+    },
+    onResizeElement: (id, scale) => {
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: (prev.canvasElements || []).map((el) =>
+          el.id === id ? { ...el, scale } : el
+        ),
+      }));
+    },
+    onUpdateElement: (id, patch) => {
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: (prev.canvasElements || []).map((el) =>
+          el.id === id ? { ...el, ...patch } : el
+        ),
+      }));
+    },
+    onDropNewElement: (payload, x, y) => {
+      const id = `diy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const nextEl: CanvasElement = { ...payload, id, x, y };
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: [...(prev.canvasElements || []), nextEl],
+      }));
+      setSelectedCanvasId(id);
+      setOpenSection('diy');
+    },
+    onDeleteElement: (id) => {
+      updateCustomDesign((prev) => ({
+        ...prev,
+        canvasElements: (prev.canvasElements || []).filter((el) => el.id !== id),
+      }));
+      if (selectedCanvasId === id) setSelectedCanvasId(null);
+    },
+  };
+
+  const blockControls: InteractiveBlockControls = {
+    enabled: blockEditEnabled && previewEnvelopeOpen,
+    selectedBlockId,
+    onSelectBlock: (blockId) => {
+      setSelectedBlockId(blockId);
+      if (blockId) {
+        setSelectedCanvasId(null);
+        setOpenSection('diy');
+      }
+    },
+    onUpdateTransform: (blockId: 'hero' | CardSectionKey, next: BlockTransform) => {
+      updateCustomDesign((prev) => {
+        if (blockId === 'hero') {
+          return { ...prev, heroTransform: next };
+        }
+        return {
+          ...prev,
+          sectionTransforms: {
+            ...(prev.sectionTransforms || {}),
+            [blockId]: next,
+          },
+        };
+      });
+    },
+    onResetTransform: (blockId: 'hero' | CardSectionKey) => {
+      updateCustomDesign((prev) => {
+        if (blockId === 'hero') {
+          return { ...prev, heroTransform: undefined };
+        }
+        const nextMap = { ...(prev.sectionTransforms || {}) };
+        delete nextMap[blockId];
+        return { ...prev, sectionTransforms: nextMap };
+      });
+    },
+    onReorderSection: (sourceKey: CardSectionKey, targetKey: CardSectionKey) => {
+      updateCustomDesign((prev) => {
+        const current = [
+          ...(prev.sectionOrder || []).filter((k) => DEFAULT_SECTION_ORDER.includes(k)),
+          ...DEFAULT_SECTION_ORDER.filter((k) => !(prev.sectionOrder || []).includes(k)),
+        ];
+        const fromIdx = current.indexOf(sourceKey);
+        const toIdx = current.indexOf(targetKey);
+        if (fromIdx === -1 || toIdx === -1) return prev;
+        const [moved] = current.splice(fromIdx, 1);
+        current.splice(toIdx, 0, moved);
+        return { ...prev, sectionOrder: current };
+      });
+    },
+  };
+
+  const accordionItems: {
+    id: AccordionSection;
+    title: string;
+    subtitle: string;
+    icon: React.FC<{ className?: string }>;
+  }[] = [
+    {
+      id: 'diy',
+      title: '0. Tự Thiết Kế & Kéo Thả (DIY)',
+      subtitle: 'Kéo thả sticker, chữ tự do, xếp lại khối & đổi màu/font',
+      icon: Wand2,
+    },
+    {
+      id: 'theme',
+      title: '1. Giao diện, Phong cách & Mẫu thiệp',
+      subtitle: `${THEME_LIST.length} phong cách màu sắc & ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới`,
+      icon: Palette,
+    },
+    {
+      id: 'couple',
+      title: '2. Thông tin Cặp đôi & Gia đình',
+      subtitle: 'Cô dâu, Chú rể, Nhà Trai / Nhà Gái',
+      icon: Heart,
+    },
+    {
+      id: 'schedule',
+      title: '3. Thời gian & Địa điểm',
+      subtitle: 'Dương lịch, Âm lịch & Google Maps',
+      icon: Calendar,
+    },
+    {
+      id: 'media',
+      title: '4. Album Ảnh & Nhạc nền',
+      subtitle: isVip
+        ? 'Không giới hạn ảnh & mở khóa toàn bộ nhạc'
+        : `Tối đa ${FREE_GALLERY_LIMIT} ảnh (Gói Cơ Bản)`,
+      icon: ImageIcon,
+    },
+    {
+      id: 'vietqr',
+      title: '5. Thông tin Mừng cưới (VietQR)',
+      subtitle: 'Tài khoản ngân hàng Chú rể & Cô dâu',
+      icon: Gift,
+    },
+    {
+      id: 'guests',
+      title: '6. Quản lý Khách mời & Lời chúc',
+      subtitle: `${currentRsvps.length} RSVP • ${currentWishes.length} lời chúc`,
+      icon: Users,
+    },
+  ];
+
+  const inputClass =
+    'w-full min-w-0 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 text-xs text-[#1F1F1F] outline-none transition focus:border-[#C5A059] focus:bg-white focus:ring-2 focus:ring-[#C5A059]/20';
+  const labelClass = 'mb-1 block text-[11px] font-medium text-[#6B645C]';
+
+  const quickStepLabels: Record<AccordionSection, string> = {
+    diy: '0. DIY Kéo thả',
+    theme: '1. Mẫu & Màu',
+    couple: '2. Cặp đôi',
+    schedule: '3. Lịch trình',
+    media: '4. Ảnh & Nhạc',
+    vietqr: '5. VietQR',
+    guests: '6. Khách mời',
+  };
+
+  return (
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#FAF8F5] text-[#1F1F1F]">
+      {/* TOP WORKSPACE BAR */}
+      <header className="glass-panel z-30 flex shrink-0 items-center justify-between gap-2 border-b border-[#E6DDD3] px-3 py-2.5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <Link
+            to="/"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F] sm:h-9 sm:w-9"
+            title="Về trang chủ"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div className="hidden sm:block">
+            <BrandLogo compact />
+          </div>
+          <div className="hidden h-5 w-px bg-[#E6DDD3] sm:block" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="truncate font-serif text-sm font-semibold text-[#1F1F1F] sm:text-base">
+                {draft.groom.shortName} &amp; {draft.bride.shortName}
+              </span>
+              <span className="hidden shrink-0 rounded-full border border-[#C5A059]/30 bg-[#FAF3E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#8F6E2C] md:inline-block">
+                {THEME_TOKENS[draft.themeId].shortLabel}
+              </span>
+            </div>
+            <p className="hidden items-center gap-1.5 text-[11px] text-[#6B645C] sm:flex">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span>Tự động lưu bản nháp • Thay đổi hiển thị tức thì</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Center Device & Tier Compare Toggle (Desktop only) */}
+        <div className="hidden items-center gap-2 lg:flex">
+          <div className="flex items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] p-1">
+            <button
+              type="button"
+              onClick={() => setPreviewDevice('mobile')}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                previewDevice === 'mobile'
+                  ? 'bg-[#1F1F1F] text-white shadow-sm'
+                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>390px</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewDevice('desktop')}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                previewDevice === 'desktop'
+                  ? 'bg-[#1F1F1F] text-white shadow-sm'
+                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <Monitor className="h-3.5 w-3.5" />
+              <span>Máy tính</span>
+            </button>
+          </div>
+
+          {/* Instant Free vs VIP Preview Switch */}
+          <div
+            className="flex items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#FAF8F5] p-1"
+            title="So sánh trực tiếp giao diện Thiệp Free và Thiệp VIP"
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewTierOverride('free')}
+              className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                !effectivePreviewVip
+                  ? 'bg-white text-[#1F1F1F] shadow-sm'
+                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+              }`}
+            >
+              Thiệp Free
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewTierOverride('vip')}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                effectivePreviewVip
+                  ? 'bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
+                  : 'text-[#8F6E2C] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <Crown className="h-3 w-3" />
+              <span>Thiệp VIP</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right Actions + VIP Status */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {isAuthenticated && user ? (
+            <Link
+              to="/dashboard"
+              className="hidden items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059] md:inline-flex"
+              title="Quản lý thiệp & tài khoản"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1F1F1F] text-[10px] font-bold text-[#E8CFA0]">
+                {user.fullName.charAt(0).toUpperCase()}
+              </span>
+              <span className="max-w-[90px] truncate">{user.fullName}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                  isVip ? 'bg-[#1F1F1F] text-[#E8CFA0]' : 'bg-[#EFEAE4] text-[#6B645C]'
+                }`}
+              >
+                {isVip ? 'VIP' : 'Thường'}
+              </span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059] md:inline-flex"
+            >
+              <span>Đăng nhập</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => openVipPrompt()}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-xs ${
+              isVip
+                ? 'border border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
+                : 'border border-[#C5A059]/60 bg-[#F3ECE7] text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
+            }`}
+          >
+            <Crown className="h-3.5 w-3.5 shrink-0" />
+            <span>{isVip ? 'Gói VIP' : 'Nâng cấp VIP'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPreviewEnvelopeOpen((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#1F1F1F] transition hover:border-[#C5A059] sm:px-3.5 sm:py-2 sm:text-xs"
+            title="Xem thử hiệu ứng phong bì mở thiệp"
+          >
+            <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
+            <span className="hidden xl:inline">
+              {previewEnvelopeOpen ? 'Xem phong bì' : 'Ẩn phong bì'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={resetDraft}
+            className="hidden cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-white p-2 text-xs text-[#6B645C] transition hover:text-[#1F1F1F] sm:inline-flex"
+            title="Khôi phục dữ liệu mẫu"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePublish()}
+            disabled={isPublishing}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 sm:px-5 sm:text-sm ${
+              vipPublishReason
+                ? 'border border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0] hover:bg-[#2C2824]'
+                : 'bg-[#C5A059] text-white hover:bg-[#A6823D]'
+            }`}
+          >
+            {isPublishing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : vipPublishReason ? (
+              <Crown className="h-3.5 w-3.5 text-[#C5A059]" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {isPublishing
+                ? 'Đang xuất bản...'
+                : vipPublishReason
+                  ? 'Xuất bản (VIP)'
+                  : 'Xuất bản'}
+            </span>
+          </button>
+        </div>
+      </header>
+
+      {publishError && !publishModalOpen && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{publishError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPublishError(null)}
+            className="cursor-pointer rounded-full p-1 hover:bg-rose-100"
+            aria-label="Đóng thông báo lỗi"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Tab Switcher + Free/VIP Compare (< lg) */}
+      <div className="flex shrink-0 items-center gap-2 border-b border-[#E6DDD3] bg-white px-2.5 py-1.5 lg:hidden">
+        <div className="grid flex-1 grid-cols-2 rounded-full bg-[#FAF8F5] p-0.5">
+          <button
+            type="button"
+            onClick={() => setMobileEditorTab('edit')}
+            className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
+              mobileEditorTab === 'edit' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B645C]'
+            }`}
+          >
+            Chỉnh sửa
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileEditorTab('preview')}
+            className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
+              mobileEditorTab === 'preview' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B645C]'
+            }`}
+          >
+            Xem trước
+          </button>
+        </div>
+
+        <div className="flex shrink-0 items-center rounded-full border border-[#C5A059]/45 bg-[#FAF8F5] p-0.5">
+          <button
+            type="button"
+            onClick={() => setPreviewTierOverride('free')}
+            className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+              !effectivePreviewVip ? 'bg-white text-[#1F1F1F] shadow-sm' : 'text-[#6B645C]'
+            }`}
+          >
+            Free
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewTierOverride('vip')}
+            className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+              effectivePreviewVip ? 'bg-[#1F1F1F] text-[#E8CFA0]' : 'text-[#8F6E2C]'
+            }`}
+          >
+            VIP
+          </button>
+        </div>
+      </div>
+
+      {/* MAIN SPLIT-SCREEN WORKSPACE */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[470px_1fr]">
+        {/* LEFT PANEL: ACCORDION FORM EDITOR */}
+        <aside
+          className={`${
+            mobileEditorTab === 'edit' ? 'block' : 'hidden'
+          } h-full overflow-y-auto border-r border-[#E6DDD3] bg-white px-3.5 pb-6 pt-2.5 sm:px-5 lg:block`}
+        >
+          {/* Sticky Quick-Jump Step Pills */}
+          <div className="no-scrollbar sticky top-0 z-20 -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto border-b border-[#F3ECE7] bg-white/95 px-1 pb-2.5 pt-1 backdrop-blur-md">
+            {accordionItems.map((sec) => {
+              const Icon = sec.icon;
+              const isActive = openSection === sec.id;
+              return (
+                <button
+                  key={`pill-${sec.id}`}
+                  type="button"
+                  onClick={() => setOpenSection(sec.id)}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    isActive
+                      ? 'border-[#C5A059] bg-[#1F1F1F] text-[#F5DFA9] shadow-xs'
+                      : 'border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059]/60 hover:text-[#1F1F1F]'
+                  }`}
+                >
+                  <Icon className="h-3 w-3" />
+                  <span>{quickStepLabels[sec.id]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-3 pb-10">
+            {accordionItems.map((sec) => {
+              const isOpen = openSection === sec.id;
+              const Icon = sec.icon;
+              return (
+                <div
+                  key={sec.id}
+                  className={`overflow-hidden rounded-2xl border transition ${
+                    isOpen
+                      ? 'border-[#C5A059]/75 bg-white shadow-[0_10px_28px_-14px_rgba(197,160,89,0.35)] ring-1 ring-[#C5A059]/15'
+                      : 'border-[#E6DDD3] bg-[#FAF8F5]/70 hover:border-[#D7C9B8]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(sec.id)}
+                    className="flex w-full cursor-pointer items-center justify-between px-3.5 py-3 text-left sm:px-4 sm:py-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          isOpen ? 'bg-[#C5A059] text-white' : 'bg-[#F3ECE7] text-[#8F6E2C]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-xs font-semibold text-[#1F1F1F] sm:text-sm">
+                          {sec.title}
+                        </h3>
+                        <p className="truncate text-[11px] text-[#6B645C]">{sec.subtitle}</p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#6B645C] transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div className="border-t border-[#F3ECE7] px-3.5 pb-5 pt-4 sm:px-4">
+                      {/* SECTION 0: DIY DRAG & DROP CUSTOM DESIGNER */}
+                      {sec.id === 'diy' && (
+                        <DiyDesignerPanel
+                          customDesign={draft.customDesign}
+                          selectedCanvasId={selectedCanvasId}
+                          onSelectCanvasId={setSelectedCanvasId}
+                          selectedBlockId={selectedBlockId}
+                          onSelectBlockId={setSelectedBlockId}
+                          blockEditEnabled={blockEditEnabled}
+                          onToggleBlockEdit={() => setBlockEditEnabled((v) => !v)}
+                          onChangeCustomDesign={updateCustomDesign}
+                          onUploadImageSticker={handleUploadCanvasStickerImage}
+                          onEnsurePreviewVisible={() => setPreviewEnvelopeOpen(true)}
+                        />
+                      )}
+
+                      {/* SECTION 1: THEME, TEMPLATE PICKER, BRANDING REMOVAL & SLUG */}
+                      {sec.id === 'theme' && (
+                        <div className="space-y-5">
+                          {/* Hide Branding VIP Toggle */}
+                          <div className="rounded-xl border border-[#C5A059]/35 bg-[#FAF8F5] p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold text-[#1F1F1F]">
+                                    Xóa logo "Thiệp 2T" ở chân thiệp
+                                  </span>
+                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                    <Crown className="h-2.5 w-2.5" /> VIP
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-[10px] text-[#6B645C]">
+                                  {isVip
+                                    ? 'Bật để thiệp hiển thị thuần tên cặp đôi, không chữ ký nền tảng'
+                                    : 'Nâng cấp VIP (99k) để gỡ bỏ chữ ký thương hiệu'}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!isVip) {
+                                    openVipPrompt('Xóa logo thương hiệu "Thiệp 2T"');
+                                    return;
+                                  }
+                                  updateDraft({ hideBranding: !draft.hideBranding });
+                                }}
+                                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition ${
+                                  isVip && draft.hideBranding ? 'bg-[#C5A059]' : 'bg-[#D1C9C0]'
+                                }`}
+                                aria-label="Bật tắt xóa logo"
+                              >
+                                <span
+                                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
+                                    isVip && draft.hideBranding ? 'left-5.5' : 'left-0.5'
+                                  }`}
+                                />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* 6 Phong cách giao diện */}
+                          <div>
+                            <label className={labelClass}>
+                              Chọn phong cách màu sắc ({THEME_LIST.length} phong cách)
+                            </label>
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              {THEME_LIST.map((t) => {
+                                const selected = draft.themeId === t.id;
+                                const themeRequiresVip = isVipOnlyTheme(t.id);
+                                return (
+                                  <button
+                                    key={t.id}
+                                    type="button"
+                                    onClick={() =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        themeId: t.id,
+                                        templateName: t.label,
+                                        isVip: isVip ? true : themeRequiresVip,
+                                        hideBranding: isVip ? prev.hideBranding : false,
+                                      }))
+                                    }
+                                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
+                                      selected
+                                        ? 'border-[#C5A059] bg-[#FAF8F5] ring-2 ring-[#C5A059]/20'
+                                        : 'border-[#E6DDD3] bg-white hover:border-[#C5A059]/50'
+                                    }`}
+                                  >
+                                    <div className="flex min-w-0 items-center gap-2.5">
+                                      <div className="flex shrink-0 -space-x-1.5">
+                                        <span
+                                          className="h-5 w-5 rounded-full border border-black/15"
+                                          style={{ backgroundColor: t.swatchPrimary }}
+                                        />
+                                        <span
+                                          className="h-5 w-5 rounded-full border border-white"
+                                          style={{ backgroundColor: t.swatchAccent }}
+                                        />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-1.5">
+                                          <p className="truncate text-xs font-semibold text-[#1F1F1F]">
+                                            {t.shortLabel}
+                                          </p>
+                                          {themeRequiresVip && (
+                                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8px] font-bold text-white">
+                                              <Crown className="h-2 w-2" /> VIP
+                                            </span>
+                                          )}
+                                        </div>
+                                        <p className="truncate text-[10px] text-[#6B645C]">
+                                          {t.label}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    {selected && (
+                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Chọn nhanh từ toàn bộ mẫu thiệp */}
+                          <div>
+                            <div className="mb-1.5 flex items-center justify-between">
+                              <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6B645C]">
+                                <LayoutTemplate className="h-3.5 w-3.5 text-[#C5A059]" />
+                                <span>Áp dụng nhanh mẫu thiệp ({FULL_TEMPLATE_CATALOG.length} mẫu)</span>
+                              </label>
+                            </div>
+                            <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
+                              {(
+                                [
+                                  { id: 'all', label: 'Tất cả' },
+                                  { id: 'genz-anime', label: 'Chibi • Anime • Gen Z' },
+                                  { id: 'modern', label: 'Hiện đại' },
+                                  { id: 'traditional', label: 'Truyền thống' },
+                                  { id: 'floral', label: 'Sân vườn' },
+                                  { id: 'luxury-dark', label: 'Dạ tiệc' },
+                                  { id: 'destination', label: 'Biển' },
+                                ] as { id: TemplateCategory; label: string }[]
+                              ).map((cat) => (
+                                <button
+                                  key={cat.id}
+                                  type="button"
+                                  onClick={() => setTemplateFilter(cat.id)}
+                                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                                    templateFilter === cat.id
+                                      ? 'bg-[#1F1F1F] text-white'
+                                      : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059]'
+                                  }`}
+                                >
+                                  {cat.label}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="grid max-h-80 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
+                              {(templateFilter === 'all'
+                                ? FULL_TEMPLATE_CATALOG
+                                : FULL_TEMPLATE_CATALOG.filter((t) => t.category === templateFilter)
+                              ).map((tpl) => {
+                                const isCurrent = draft.templateName === tpl.name;
+                                return (
+                                  <button
+                                    key={tpl.id}
+                                    type="button"
+                                    onClick={() => applyTemplateToDraft(tpl)}
+                                    className={`group relative flex flex-col cursor-pointer overflow-hidden rounded-xl border bg-white text-left transition ${
+                                      isCurrent
+                                        ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
+                                        : 'border-[#E6DDD3] hover:border-[#C5A059]'
+                                    }`}
+                                  >
+                                    <div className="relative w-full overflow-hidden">
+                                      <TemplateCoverPreview template={tpl} compact />
+                                      {tpl.isVip && (
+                                        <span className="absolute right-1.5 top-1.5 z-20 inline-flex items-center gap-0.5 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8px] font-bold text-white shadow">
+                                          <Crown className="h-2 w-2" /> {isVip ? 'Mở' : 'VIP'}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="border-t border-[#F3ECE7] bg-white px-2 py-1.5">
+                                      <p className="truncate text-[10px] font-semibold text-[#1F1F1F]">
+                                        {tpl.name}
+                                      </p>
+                                      <p className="truncate text-[9px] text-[#6B645C]">
+                                        {tpl.tags.join(' • ')}
+                                      </p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {usingVipTemplateOnFree && (
+                              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#C5A059]/50 bg-[#FFFBF2] px-3 py-2 text-[11px]">
+                                <span className="text-[#5E5243]">
+                                  Bạn đang thiết kế thử mẫu <strong className="text-[#1F1F1F]">VIP</strong>. Tài khoản
+                                  Thường chưa thể xuất bản mẫu này — vui lòng nâng cấp VIP (99k) hoặc chọn mẫu Miễn phí.
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => openVipPrompt(`Xuất bản mẫu ${draft.templateName}`)}
+                                  className="shrink-0 cursor-pointer rounded-full bg-[#C5A059] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#A6823D]"
+                                >
+                                  Mở khóa VIP
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className={labelClass}>
+                              Đường dẫn thiệp cá nhân hóa (/cuoi/...)
+                            </label>
+                            <div className="flex items-center overflow-hidden rounded-xl border border-[#E6DDD3] bg-[#FAF8F5]">
+                              <span className="shrink-0 border-r border-[#E6DDD3] bg-[#F3ECE7] px-3 py-2 text-[11px] font-medium text-[#6B645C]">
+                                /cuoi/
+                              </span>
+                              <input
+                                type="text"
+                                value={draft.slug}
+                                onChange={(e) =>
+                                  updateDraft({
+                                    slug: e.target.value,
+                                  })
+                                }
+                                onBlur={(e) => {
+                                  const cleaned = slugifyVietnamese(e.target.value);
+                                  if (cleaned) {
+                                    updateDraft({ slug: cleaned });
+                                  }
+                                }}
+                                placeholder="hoang-nam-minh-anh"
+                                className="w-full min-w-0 bg-transparent px-3 py-2 text-xs font-medium text-[#1F1F1F] outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const generated = slugifyVietnamese(
+                                    `${draft.groom.shortName}-${draft.bride.shortName}`
+                                  );
+                                  if (generated) {
+                                    updateDraft({ slug: generated });
+                                  }
+                                }}
+                                className="mr-1.5 shrink-0 cursor-pointer rounded-lg border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C] hover:border-[#C5A059]"
+                              >
+                                Tạo theo tên
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 2: COUPLE & FAMILY */}
+                      {sec.id === 'couple' && (
+                        <div className="space-y-4">
+                          {/* Groom Info & Avatar */}
+                          <div className="rounded-xl bg-[#FAF8F5] p-3">
+                            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
+                              Thông tin Chú Rể &amp; Nhà Trai
+                            </p>
+
+                            {/* Groom Avatar Picker */}
+                            <div className="mb-3 rounded-xl border border-[#E6DDD3] bg-white p-2.5">
+                              <div className="flex items-center gap-3">
+                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#C5A059]">
+                                  <img
+                                    src={draft.groom.avatarUrl}
+                                    alt="Ảnh đại diện Chú rể"
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-semibold text-[#1F1F1F]">
+                                      Ảnh đại diện Chú rể
+                                    </span>
+                                    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#F3ECE7] px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C] hover:bg-[#E6DDD3]">
+                                      <Upload className="h-3 w-3" />
+                                      <span>Tải từ máy</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) =>
+                                          handleFileUpload(e, (url) =>
+                                            updateDraft((prev) => ({
+                                              ...prev,
+                                              groom: { ...prev.groom, avatarUrl: url },
+                                            }))
+                                          )
+                                        }
+                                      />
+                                    </label>
+                                  </div>
+                                  <input
+                                    type="url"
+                                    value={draft.groom.avatarUrl}
+                                    onChange={(e) =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, avatarUrl: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="Dán link ảnh đại diện chú rể..."
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+                              <div className="mt-2 flex items-center gap-1.5">
+                                <span className="text-[10px] text-[#6B645C]">Chọn nhanh:</span>
+                                {GROOM_AVATAR_PRESETS.map((av, idx) => (
+                                  <button
+                                    key={av}
+                                    type="button"
+                                    onClick={() =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, avatarUrl: av },
+                                      }))
+                                    }
+                                    className={`h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 transition ${
+                                      draft.groom.avatarUrl === av
+                                        ? 'border-[#C5A059] scale-110'
+                                        : 'border-transparent opacity-75 hover:opacity-100'
+                                    }`}
+                                    title={`Mẫu chú rể ${idx + 1}`}
+                                  >
+                                    <img src={av} alt="" className="h-full w-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <div>
+                                <label className={labelClass}>Họ tên Chú rể</label>
+                                <input
+                                  type="text"
+                                  value={draft.groom.fullName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      groom: { ...prev.groom, fullName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Tên hiển thị ngắn</label>
+                                <input
+                                  type="text"
+                                  value={draft.groom.shortName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      groom: { ...prev.groom, shortName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Họ tên Bố Chú rể</label>
+                                <input
+                                  type="text"
+                                  value={draft.groom.fatherName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      groom: { ...prev.groom, fatherName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Họ tên Mẹ Chú rể</label>
+                                <input
+                                  type="text"
+                                  value={draft.groom.motherName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      groom: { ...prev.groom, motherName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                            </div>
+                            <div className="mt-2.5">
+                              <label className={labelClass}>Địa chỉ Nhà Trai</label>
+                              <input
+                                type="text"
+                                value={draft.groom.familyAddress}
+                                onChange={(e) =>
+                                  updateDraft((prev) => ({
+                                    ...prev,
+                                    groom: { ...prev.groom, familyAddress: e.target.value },
+                                  }))
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="rounded-xl bg-[#FAF8F5] p-3">
+                            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24]">
+                              Thông tin Cô Dâu &amp; Nhà Gái
+                            </p>
+
+                            {/* Bride Avatar Picker */}
+                            <div className="mb-3 rounded-xl border border-[#E6DDD3] bg-white p-2.5">
+                              <div className="flex items-center gap-3">
+                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#C5A059]">
+                                  <img
+                                    src={draft.bride.avatarUrl}
+                                    alt="Ảnh đại diện Cô dâu"
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-semibold text-[#1F1F1F]">
+                                      Ảnh đại diện Cô dâu
+                                    </span>
+                                    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#F3ECE7] px-2.5 py-1 text-[10px] font-semibold text-[#8B1E24] hover:bg-[#E6DDD3]">
+                                      <Upload className="h-3 w-3" />
+                                      <span>Tải từ máy</span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) =>
+                                          handleFileUpload(e, (url) =>
+                                            updateDraft((prev) => ({
+                                              ...prev,
+                                              bride: { ...prev.bride, avatarUrl: url },
+                                            }))
+                                          )
+                                        }
+                                      />
+                                    </label>
+                                  </div>
+                                  <input
+                                    type="url"
+                                    value={draft.bride.avatarUrl}
+                                    onChange={(e) =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        bride: { ...prev.bride, avatarUrl: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="Dán link ảnh đại diện cô dâu..."
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+                              <div className="mt-2 flex items-center gap-1.5">
+                                <span className="text-[10px] text-[#6B645C]">Chọn nhanh:</span>
+                                {BRIDE_AVATAR_PRESETS.map((av, idx) => (
+                                  <button
+                                    key={av}
+                                    type="button"
+                                    onClick={() =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        bride: { ...prev.bride, avatarUrl: av },
+                                      }))
+                                    }
+                                    className={`h-7 w-7 cursor-pointer overflow-hidden rounded-full border-2 transition ${
+                                      draft.bride.avatarUrl === av
+                                        ? 'border-[#C5A059] scale-110'
+                                        : 'border-transparent opacity-75 hover:opacity-100'
+                                    }`}
+                                    title={`Mẫu cô dâu ${idx + 1}`}
+                                  >
+                                    <img src={av} alt="" className="h-full w-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <div>
+                                <label className={labelClass}>Họ tên Cô dâu</label>
+                                <input
+                                  type="text"
+                                  value={draft.bride.fullName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bride: { ...prev.bride, fullName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Tên hiển thị ngắn</label>
+                                <input
+                                  type="text"
+                                  value={draft.bride.shortName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bride: { ...prev.bride, shortName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Họ tên Bố Cô dâu</label>
+                                <input
+                                  type="text"
+                                  value={draft.bride.fatherName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bride: { ...prev.bride, fatherName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Họ tên Mẹ Cô dâu</label>
+                                <input
+                                  type="text"
+                                  value={draft.bride.motherName}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bride: { ...prev.bride, motherName: e.target.value },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                            </div>
+                            <div className="mt-2.5">
+                              <label className={labelClass}>Địa chỉ Nhà Gái</label>
+                              <input
+                                type="text"
+                                value={draft.bride.familyAddress}
+                                onChange={(e) =>
+                                  updateDraft((prev) => ({
+                                    ...prev,
+                                    bride: { ...prev.bride, familyAddress: e.target.value },
+                                  }))
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className={labelClass}>Tiêu đề câu chuyện tình yêu</label>
+                            <input
+                              type="text"
+                              value={draft.loveStoryTitle}
+                              onChange={(e) => updateDraft({ loveStoryTitle: e.target.value })}
+                              className={inputClass}
+                            />
+                          </div>
+                          <div>
+                            <label className={labelClass}>Lời ngỏ / Câu chuyện tình yêu</label>
+                            <textarea
+                              rows={3}
+                              value={draft.loveStoryText}
+                              onChange={(e) => updateDraft({ loveStoryText: e.target.value })}
+                              className={`${inputClass} resize-none`}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 3: SCHEDULE & VENUES */}
+                      {sec.id === 'schedule' && (
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div>
+                              <label className={labelClass}>Ngày cưới (Dương lịch)</label>
+                              <input
+                                type="text"
+                                value={draft.weddingDateDisplay}
+                                onChange={(e) =>
+                                  updateDraft({ weddingDateDisplay: e.target.value })
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                            <div>
+                              <label className={labelClass}>Giờ tổ chức chính</label>
+                              <input
+                                type="text"
+                                value={draft.weddingTimeDisplay}
+                                onChange={(e) =>
+                                  updateDraft({ weddingTimeDisplay: e.target.value })
+                                }
+                                className={inputClass}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className={labelClass}>Ngày Âm lịch hiển thị</label>
+                            <input
+                              type="text"
+                              value={draft.lunarDateDisplay}
+                              onChange={(e) => updateDraft({ lunarDateDisplay: e.target.value })}
+                              className={inputClass}
+                            />
+                          </div>
+
+                          <div>
+                            <label className={labelClass}>Mốc đếm ngược (ISO Date)</label>
+                            <input
+                              type="datetime-local"
+                              value={draft.targetIsoDate.slice(0, 16)}
+                              onChange={(e) =>
+                                updateDraft({ targetIsoDate: `${e.target.value}:00+07:00` })
+                              }
+                              className={inputClass}
+                            />
+                          </div>
+
+                          <div className="space-y-3 pt-1">
+                            {draft.events.map((ev) => (
+                              <div
+                                key={ev.id}
+                                className="space-y-2 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-3"
+                              >
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                  <div>
+                                    <label className={labelClass}>Tên nghi lễ</label>
+                                    <input
+                                      type="text"
+                                      value={ev.title}
+                                      onChange={(e) =>
+                                        handleEventChange(ev.id, 'title', e.target.value)
+                                      }
+                                      className={inputClass}
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className={labelClass}>Giờ</label>
+                                    <input
+                                      type="text"
+                                      value={ev.time}
+                                      onChange={(e) =>
+                                        handleEventChange(ev.id, 'time', e.target.value)
+                                      }
+                                      className={inputClass}
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Tên địa điểm</label>
+                                  <input
+                                    type="text"
+                                    value={ev.venueName}
+                                    onChange={(e) =>
+                                      handleEventChange(ev.id, 'venueName', e.target.value)
+                                    }
+                                    className={inputClass}
+                                  />
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Địa chỉ chi tiết</label>
+                                  <input
+                                    type="text"
+                                    value={ev.address}
+                                    onChange={(e) =>
+                                      handleEventChange(ev.id, 'address', e.target.value)
+                                    }
+                                    className={inputClass}
+                                  />
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Link Google Maps</label>
+                                  <input
+                                    type="url"
+                                    value={ev.mapUrl}
+                                    onChange={(e) =>
+                                      handleEventChange(ev.id, 'mapUrl', e.target.value)
+                                    }
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Detailed Wedding Day Timeline Editor */}
+                          <div className="space-y-2.5 border-t border-[#E6DDD3] pt-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
+                                Lịch trình ngày cưới ({timelineList.length} mốc)
+                              </label>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateDraft({ timeline: DEFAULT_WEDDING_TIMELINE })
+                                  }
+                                  className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                                >
+                                  Mẫu sáng
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateDraft({ timeline: EVENING_WEDDING_TIMELINE })
+                                  }
+                                  className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1 text-[10px] font-medium text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                                >
+                                  Mẫu tối
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                              {timelineList.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className="space-y-1.5 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-2.5"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      type="text"
+                                      value={item.time}
+                                      onChange={(e) =>
+                                        handleTimelineChange(item.id, 'time', e.target.value)
+                                      }
+                                      placeholder="18:30"
+                                      className="w-20 shrink-0 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1.5 text-center text-xs font-semibold outline-none focus:border-[#C5A059]"
+                                    />
+                                    <select
+                                      value={item.icon || 'none'}
+                                      onChange={(e) =>
+                                        handleTimelineChange(item.id, 'icon', e.target.value)
+                                      }
+                                      className="min-w-0 flex-1 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1.5 text-[11px] outline-none focus:border-[#C5A059]"
+                                    >
+                                      <option value="none">Không icon</option>
+                                      <option value="home">Gia tiên</option>
+                                      <option value="car">Đón dâu</option>
+                                      <option value="camera">Đón khách / Chụp ảnh</option>
+                                      <option value="rings">Nghi thức thành hôn</option>
+                                      <option value="wine">Rót rượu &amp; Cắt bánh</option>
+                                      <option value="utensils">Khai tiệc</option>
+                                      <option value="heart">Chúc mừng từng bàn</option>
+                                      <option value="music">Âm nhạc / Kết thúc</option>
+                                      <option value="cake">Khoảnh khắc đặc biệt</option>
+                                    </select>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveTimelineItem(item.id)}
+                                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#6B645C] hover:bg-red-50 hover:text-[#8B1E24]"
+                                      title="Xóa mốc lịch trình"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={item.title}
+                                    onChange={(e) =>
+                                      handleTimelineChange(item.id, 'title', e.target.value)
+                                    }
+                                    placeholder="Nội dung hoạt động..."
+                                    className="w-full rounded-lg border border-[#E6DDD3] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#C5A059]"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={handleAddTimelineItem}
+                              className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#C5A059] bg-white py-2 text-xs font-semibold text-[#8F6E2C] transition hover:bg-[#F3ECE7]"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>Thêm mốc lịch trình</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 4: PHOTOS & MUSIC (VIP LIMITS) */}
+                      {sec.id === 'media' && (
+                        <div className="space-y-4">
+                          <div>
+                            <label className={labelClass}>Ảnh bìa chính (URL hoặc tải từ máy)</label>
+                            <div className="flex gap-2">
+                              <input
+                                type="url"
+                                value={draft.heroPhotoUrl}
+                                onChange={(e) => updateDraft({ heroPhotoUrl: e.target.value })}
+                                className={inputClass}
+                              />
+                              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#C5A059] bg-[#FAF8F5] px-3 py-2 text-[11px] font-semibold text-[#8F6E2C] hover:bg-[#F3ECE7]">
+                                <Upload className="h-3.5 w-3.5" />
+                                <span>Tải ảnh</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) =>
+                                    handleFileUpload(e, (url) =>
+                                      updateDraft({ heroPhotoUrl: url })
+                                    )
+                                  }
+                                />
+                              </label>
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="mb-1.5 flex items-center justify-between">
+                              <label className="text-[11px] font-medium text-[#6B645C]">
+                                Album ảnh cưới ({draft.gallery.length}
+                                {!isVip ? `/${FREE_GALLERY_LIMIT}` : ' — Không giới hạn VIP'})
+                              </label>
+                              {isVip || draft.gallery.length < FREE_GALLERY_LIMIT ? (
+                                <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#C5A059] hover:underline">
+                                  <Upload className="h-3 w-3" />
+                                  <span>Tải thêm từ máy</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleFileUpload(e, (url) => {
+                                        if (!isVip && draft.gallery.length >= FREE_GALLERY_LIMIT) {
+                                          openVipPrompt('Không giới hạn ảnh Album cưới');
+                                          return;
+                                        }
+                                        updateDraft((prev) => ({
+                                          ...prev,
+                                          gallery:
+                                            !isVip && prev.gallery.length >= FREE_GALLERY_LIMIT
+                                              ? prev.gallery
+                                              : [...prev.gallery, url],
+                                        }));
+                                      })
+                                    }
+                                  />
+                                </label>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openVipPrompt('Không giới hạn ảnh Album cưới')}
+                                  className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#C5A059] hover:underline"
+                                >
+                                  <Crown className="h-3 w-3" /> Mở thêm ảnh (VIP)
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-2">
+                              {draft.gallery.map((url, idx) => (
+                                <div
+                                  key={`${url.slice(0, 24)}-${idx}`}
+                                  className="group relative aspect-square overflow-hidden rounded-xl border border-[#E6DDD3]"
+                                >
+                                  <img
+                                    src={url}
+                                    alt={`Gallery ${idx + 1}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveGalleryIndex(idx)}
+                                    className="absolute right-1 top-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white opacity-90 transition hover:bg-[#8B1E24]"
+                                    aria-label="Xóa ảnh"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+
+                            {!isVip && draft.gallery.length > FREE_GALLERY_LIMIT && (
+                              <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] text-amber-800">
+                                Tài khoản Thường chỉ hiển thị {FREE_GALLERY_LIMIT} ảnh đầu tiên khi
+                                xuất bản (hiện có {draft.gallery.length} ảnh).
+                              </p>
+                            )}
+
+                            <div className="mt-2.5 flex gap-2">
+                              <input
+                                type="url"
+                                value={newGalleryUrl}
+                                onChange={(e) => setNewGalleryUrl(e.target.value)}
+                                placeholder="Dán thêm link ảnh (Unsplash, Google Photos...)"
+                                className={inputClass}
+                              />
+                              <button
+                                type="button"
+                                onClick={handleAddGalleryUrl}
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#1F1F1F] px-3 py-2 text-[11px] font-semibold text-white"
+                              >
+                                <Plus className="h-3.5 w-3.5" /> Thêm
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Music Upload & Royalty-Free Library */}
+                          <div className="space-y-3 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <Music className="h-4 w-4 shrink-0 text-[#C5A059]" />
+                                <div>
+                                  <span className="text-xs font-semibold text-[#1F1F1F]">
+                                    Bật nhạc nền khi mở thiệp
+                                  </span>
+                                  {!isVip && (
+                                    <span className="ml-1.5 rounded-full bg-[#C5A059]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#8F6E2C]">
+                                      VIP
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateDraft((prev) => ({
+                                    ...prev,
+                                    music: { ...prev.music, enabled: !prev.music.enabled },
+                                  }))
+                                }
+                                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition ${
+                                  draft.music.enabled ? 'bg-[#C5A059]' : 'bg-[#D1C9C0]'
+                                }`}
+                                aria-label="Bật tắt nhạc nền"
+                              >
+                                <span
+                                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
+                                    draft.music.enabled ? 'left-5.5' : 'left-0.5'
+                                  }`}
+                                />
+                              </button>
+                            </div>
+
+                            {!isVip && (
+                              <p className="rounded-lg border border-[#C5A059]/35 bg-white px-2.5 py-1.5 text-[10px] text-[#6B645C]">
+                                Đĩa nhạc xoay Equalizer &amp; tự phát nhạc khi mở thiệp là quyền lợi{' '}
+                                <button
+                                  type="button"
+                                  onClick={() => openVipPrompt('Nhạc nền tự phát & Đĩa nhạc VIP')}
+                                  className="cursor-pointer font-semibold text-[#8F6E2C] underline"
+                                >
+                                  Gói VIP
+                                </button>
+                                . Thiệp Miễn phí sẽ ẩn trình phát nhạc.
+                              </p>
+                            )}
+
+                            {/* Upload Music from Device */}
+                            <div className="rounded-xl border border-dashed border-[#C5A059]/60 bg-white p-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="text-[11px] font-semibold text-[#1F1F1F]">
+                                    Tải nhạc nền từ máy (MP3, WAV, M4A)
+                                  </p>
+                                  <p className="text-[10px] text-[#6B645C]">
+                                    {isVip
+                                      ? 'Dùng bài hát kỷ niệm riêng của hai bạn'
+                                      : 'Nâng cấp VIP để tải lên file nhạc kỷ niệm riêng'}
+                                  </p>
+                                </div>
+                                {isVip ? (
+                                  <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#333333]">
+                                    <Upload className="h-3 w-3 text-[#C5A059]" />
+                                    <span>Chọn file nhạc</span>
+                                    <input
+                                      type="file"
+                                      accept="audio/*,.mp3,.wav,.m4a,.ogg"
+                                      className="hidden"
+                                      onChange={handleAudioFileUpload}
+                                    />
+                                  </label>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => openVipPrompt('Tải nhạc nền MP3 riêng từ thiết bị')}
+                                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#C5A059] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#A6823D]"
+                                  >
+                                    <Lock className="h-3 w-3" />
+                                    <span>Mở khóa VIP</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              {audioUploadNote && (
+                                <p className="mt-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-medium text-emerald-700">
+                                  {audioUploadNote}
+                                </p>
+                              )}
+
+                              {draft.music.customAudioUrl && (
+                                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-[#C5A059]/40 bg-[#FAF8F5] px-2.5 py-2">
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[11px] font-semibold text-[#1F1F1F]">
+                                      {draft.music.customFileName || draft.music.trackTitle}
+                                    </p>
+                                    <p className="text-[10px] text-[#8F6E2C]">
+                                      {draft.music.trackId === 'custom'
+                                        ? 'Đang chọn làm nhạc nền'
+                                        : 'File nhạc từ máy'}
+                                    </p>
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handlePlayTrackPreview('custom', draft.music.customAudioUrl)
+                                      }
+                                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C]"
+                                    >
+                                      {previewingTrackId === 'custom' ? (
+                                        <>
+                                          <Square className="h-2.5 w-2.5 fill-current" /> Dừng
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Play className="h-2.5 w-2.5 fill-current" /> Nghe
+                                        </>
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={handleRemoveCustomAudio}
+                                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#6B645C] hover:bg-red-50 hover:text-[#8B1E24]"
+                                      title="Xóa file nhạc"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Royalty-Free Wedding Music Library */}
+                            <div>
+                              <div className="mb-2 flex items-center justify-between">
+                                <label className="text-[11px] font-semibold text-[#1F1F1F]">
+                                  Kho nhạc đám cưới không dính bản quyền ({MUSIC_TRACKS.length} bản)
+                                </label>
+                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
+                                  100% An toàn bản quyền
+                                </span>
+                              </div>
+
+                              <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+                                {MUSIC_TRACKS.map((track) => {
+                                  const isSelected = draft.music.trackId === track.id;
+                                  const isThisPlaying = previewingTrackId === track.id;
+                                  return (
+                                    <div
+                                      key={track.id}
+                                      className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 transition ${
+                                        isSelected
+                                          ? 'border-[#C5A059] bg-white ring-1 ring-[#C5A059]/30'
+                                          : 'border-[#E6DDD3] bg-white/80 hover:border-[#C5A059]/50'
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          updateDraft((prev) => ({
+                                            ...prev,
+                                            music: {
+                                              ...prev.music,
+                                              enabled: true,
+                                              trackId: track.id,
+                                              trackTitle: track.title,
+                                            },
+                                          }));
+                                        }}
+                                        className="min-w-0 flex-1 cursor-pointer text-left"
+                                      >
+                                        <div className="flex items-center gap-1.5">
+                                          <span className="truncate text-[11px] font-semibold text-[#1F1F1F]">
+                                            {track.title}
+                                          </span>
+                                          {isSelected && (
+                                            <Check className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                                          )}
+                                        </div>
+                                        <p className="mt-0.5 truncate text-[10px] text-[#6B645C]">
+                                          {track.artist} • {track.mood}
+                                        </p>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handlePlayTrackPreview(track.id)}
+                                        className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                                          isThisPlaying
+                                            ? 'bg-[#C5A059] text-white'
+                                            : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059]'
+                                        }`}
+                                      >
+                                        {isThisPlaying ? (
+                                          <>
+                                            <Square className="h-2.5 w-2.5 fill-current" /> Dừng
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Play className="h-2.5 w-2.5 fill-current" /> Nghe
+                                          </>
+                                        )}
+                                      </button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 5: VIETQR GIFT INFO */}
+                      {sec.id === 'vietqr' && (
+                        <div className="space-y-4">
+                          {/* Groom Bank */}
+                          <div className="rounded-xl bg-[#FAF8F5] p-3">
+                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
+                              Tài khoản Chú Rể ({draft.groom.shortName})
+                            </p>
+                            <div className="space-y-2.5">
+                              <div>
+                                <label className={labelClass}>Ngân hàng</label>
+                                <select
+                                  value={draft.bankGroom.bankId}
+                                  onChange={(e) => {
+                                    const found = VIETNAM_BANKS.find(
+                                      (b) => b.id === e.target.value
+                                    );
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankGroom: {
+                                        ...prev.bankGroom,
+                                        bankId: e.target.value,
+                                        bankName: found?.shortName || e.target.value,
+                                      },
+                                    }));
+                                  }}
+                                  className={inputClass}
+                                >
+                                  {VIETNAM_BANKS.map((b) => (
+                                    <option key={b.id} value={b.id}>
+                                      {b.shortName} ({b.id})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div>
+                                <label className={labelClass}>Số tài khoản</label>
+                                <input
+                                  type="text"
+                                  value={draft.bankGroom.accountNumber}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankGroom: {
+                                        ...prev.bankGroom,
+                                        accountNumber: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Tên chủ tài khoản (Không dấu)</label>
+                                <input
+                                  type="text"
+                                  value={draft.bankGroom.accountHolder}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankGroom: {
+                                        ...prev.bankGroom,
+                                        accountHolder: e.target.value.toUpperCase(),
+                                      },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Bride Bank */}
+                          <div className="rounded-xl bg-[#FAF8F5] p-3">
+                            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24]">
+                              Tài khoản Cô Dâu ({draft.bride.shortName})
+                            </p>
+                            <div className="space-y-2.5">
+                              <div>
+                                <label className={labelClass}>Ngân hàng</label>
+                                <select
+                                  value={draft.bankBride.bankId}
+                                  onChange={(e) => {
+                                    const found = VIETNAM_BANKS.find(
+                                      (b) => b.id === e.target.value
+                                    );
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankBride: {
+                                        ...prev.bankBride,
+                                        bankId: e.target.value,
+                                        bankName: found?.shortName || e.target.value,
+                                      },
+                                    }));
+                                  }}
+                                  className={inputClass}
+                                >
+                                  {VIETNAM_BANKS.map((b) => (
+                                    <option key={b.id} value={b.id}>
+                                      {b.shortName} ({b.id})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div>
+                                <label className={labelClass}>Số tài khoản</label>
+                                <input
+                                  type="text"
+                                  value={draft.bankBride.accountNumber}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankBride: {
+                                        ...prev.bankBride,
+                                        accountNumber: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelClass}>Tên chủ tài khoản (Không dấu)</label>
+                                <input
+                                  type="text"
+                                  value={draft.bankBride.accountHolder}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bankBride: {
+                                        ...prev.bankBride,
+                                        accountHolder: e.target.value.toUpperCase(),
+                                      },
+                                    }))
+                                  }
+                                  className={inputClass}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* SECTION 6: GUESTS RSVP & CSV EXPORT (VIP FEATURE) */}
+                      {sec.id === 'guests' && (
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="rounded-xl bg-[#FAF8F5] p-2.5">
+                              <p className="font-serif text-lg font-semibold text-[#1F1F1F]">
+                                {attendingRsvps.length}
+                              </p>
+                              <p className="text-[10px] text-[#6B645C]">Sẽ tham dự</p>
+                            </div>
+                            <div className="rounded-xl bg-[#FAF8F5] p-2.5">
+                              <p className="font-serif text-lg font-semibold text-[#C5A059]">
+                                {totalGuestsCount}
+                              </p>
+                              <p className="text-[10px] text-[#6B645C]">Tổng số khách</p>
+                            </div>
+                            <div className="rounded-xl bg-[#FAF8F5] p-2.5">
+                              <p className="font-serif text-lg font-semibold text-[#8B1E24]">
+                                {currentWishes.length}
+                              </p>
+                              <p className="text-[10px] text-[#6B645C]">Lời chúc phúc</p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={handleExportCsv}
+                            className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
+                              isVip
+                                ? 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
+                                : 'border border-[#C5A059] bg-[#F3ECE7] text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
+                            }`}
+                          >
+                            {isVip ? (
+                              <Download className="h-3.5 w-3.5 text-[#C5A059]" />
+                            ) : (
+                              <Lock className="h-3.5 w-3.5" />
+                            )}
+                            <span>
+                              {isVip
+                                ? 'Xuất danh sách khách mời (.CSV / Excel)'
+                                : 'Xuất file Excel/CSV khách mời (VIP)'}
+                            </span>
+                          </button>
+
+                          <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
+                            {currentRsvps.length === 0 ? (
+                              <p className="py-4 text-center text-xs text-[#6B645C]">
+                                Chưa có khách mời xác nhận cho thiệp này.
+                              </p>
+                            ) : (
+                              currentRsvps.map((r) => (
+                                <div
+                                  key={r.id}
+                                  className="rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-2.5 text-xs"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-semibold text-[#1F1F1F]">
+                                      {r.guestName}
+                                    </span>
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                        r.status === 'attending'
+                                          ? 'bg-emerald-100 text-emerald-700'
+                                          : 'bg-neutral-200 text-neutral-700'
+                                      }`}
+                                    >
+                                      {r.status === 'attending'
+                                        ? `${r.guestCount} khách`
+                                        : 'Bận'}
+                                    </span>
+                                  </div>
+                                  <p className="mt-1 text-[10px] text-[#6B645C]">
+                                    {r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái'} • {r.phone}
+                                  </p>
+                                  {r.note && (
+                                    <p className="mt-1 text-[11px] italic text-[#4A443E]">
+                                      “{r.note}”
+                                    </p>
+                                  )}
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* RIGHT PANEL: REAL-TIME LIVE PREVIEW (WITH ZOOM & INTERACTIVE BLOCK EDITING) */}
+        <main
+          ref={previewStageRef}
+          className={`${
+            mobileEditorTab === 'preview' ? 'flex' : 'hidden'
+          } h-full min-h-0 flex-col items-center justify-between overflow-hidden bg-studio-dots lg:flex lg:p-3`}
+        >
+          {/* Canvas Zoom + Built-in Block Drag/Resize Toolbar */}
+          <div className="z-20 flex w-full max-w-5xl shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E6DDD3] bg-white/90 px-3 py-1.5 backdrop-blur lg:mb-2 lg:rounded-full lg:border lg:px-4">
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewEnvelopeOpen(true);
+                setBlockEditEnabled((v) => !v);
+              }}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                blockEditEnabled
+                  ? 'bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
+                  : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+              }`}
+            >
+              <Move className="h-3 w-3" />
+              <span>
+                {blockEditEnabled ? 'Đang bật Kéo & Zoom các ô' : 'Bật Kéo thả & Zoom các ô'}
+              </span>
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              <span className="hidden text-[10px] font-medium text-[#6B645C] sm:inline">
+                Thu phóng khung:
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 10) / 10))
+                }
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#1F1F1F] hover:border-[#C5A059]"
+                title="Thu nhỏ thiệp"
+              >
+                <ZoomOut className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(1)}
+                className="min-w-[46px] cursor-pointer rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2 py-1 text-[11px] font-semibold tabular-nums text-[#1F1F1F] hover:border-[#C5A059]"
+                title="Đặt lại 100%"
+              >
+                {Math.round(previewZoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewZoom((z) => Math.min(1.5, Math.round((z + 0.1) * 10) / 10))
+                }
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#1F1F1F] hover:border-[#C5A059]"
+                title="Phóng to thiệp"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale */}
+          <div className="min-h-0 flex-1 w-full overflow-auto lg:hidden">
+            <div
+              style={
+                previewZoom !== 1
+                  ? { transform: `scale(${previewZoom})`, transformOrigin: 'top center' }
+                  : undefined
+              }
+              className="mx-auto min-h-full w-full max-w-[440px] shadow-md transition-transform"
+            >
+              <WeddingCardView
+                card={previewCard}
+                isPreview
+                isMobileFrame
+                envelopeOpenExternal={previewEnvelopeOpen}
+                onEnvelopeOpenChange={setPreviewEnvelopeOpen}
+                canvasOverlay={canvasOverlay}
+                blockControls={blockControls}
+              />
+            </div>
+          </div>
+
+          {/* On Desktop (>= lg), show zoomed mobile bezel or Desktop browser frame */}
+          <div className="hidden min-h-0 flex-1 w-full items-center justify-center overflow-auto lg:flex">
+            {previewDevice === 'mobile' ? (
+              <div
+                style={{
+                  width: PHONE_FRAME_WIDTH * phoneScale * previewZoom,
+                  height: PHONE_FRAME_HEIGHT * phoneScale * previewZoom,
+                }}
+                className="relative my-auto shrink-0 transition-all duration-150"
+              >
+                <div
+                  style={{
+                    width: PHONE_FRAME_WIDTH,
+                    height: PHONE_FRAME_HEIGHT,
+                    transform: `scale(${phoneScale * previewZoom})`,
+                    transformOrigin: 'top left',
+                  }}
+                  className="flex flex-col rounded-[46px] border-[10px] border-[#1F1F1F] bg-[#1F1F1F] shadow-[0_30px_80px_-15px_rgba(0,0,0,0.35)]"
+                >
+                  <div className="mx-auto mb-1.5 mt-1 h-4 w-28 shrink-0 rounded-full bg-[#2E2E2E]" />
+                  <div className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden rounded-[34px] bg-[#FAF8F5]">
+                    <WeddingCardView
+                      card={previewCard}
+                      isPreview
+                      isMobileFrame
+                      envelopeOpenExternal={previewEnvelopeOpen}
+                      onEnvelopeOpenChange={setPreviewEnvelopeOpen}
+                      canvasOverlay={canvasOverlay}
+                      blockControls={blockControls}
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Desktop Browser Frame */
+              <div
+                style={
+                  previewZoom !== 1
+                    ? {
+                        transform: `scale(${previewZoom})`,
+                        transformOrigin: 'top center',
+                      }
+                    : undefined
+                }
+                className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#D8CEC3] bg-white shadow-2xl transition-transform duration-150"
+              >
+                <div className="flex shrink-0 items-center justify-between border-b border-[#E6DDD3] bg-[#FAF8F5] px-4 py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#E57373]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#FFD54F]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#81C784]" />
+                  </div>
+                  <div className="rounded-full border border-[#E6DDD3] bg-white px-4 py-1 text-[11px] text-[#6B645C]">
+                    thiep2t.vn/cuoi/{draft.slug || 'hoang-nam-minh-anh'}
+                  </div>
+                  <div className="text-[11px] font-semibold text-[#C5A059]">
+                    {isVip ? 'VIP' : 'Cơ Bản'}
+                  </div>
+                </div>
+                <div className="relative min-h-0 flex-1 overflow-y-auto">
+                  <WeddingCardView
+                    card={previewCard}
+                    isPreview
+                    envelopeOpenExternal={previewEnvelopeOpen}
+                    onEnvelopeOpenChange={setPreviewEnvelopeOpen}
+                    canvasOverlay={canvasOverlay}
+                    blockControls={blockControls}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* VIP UPGRADE MODAL */}
+      <VipUpgradeModal
+        isOpen={vipModalOpen}
+        onClose={() => setVipModalOpen(false)}
+        highlightFeature={vipHighlight}
+        onActivated={() => {
+          setPublishError(null);
+          setPreviewTierOverride(null);
+        }}
+      />
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
+
+      {/* PUBLISH SUCCESS MODAL WITH SHARE LINK & QR CODE */}
+      <AnimatePresence>
+        {publishModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            onClick={() => setPublishModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 16 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 16 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/35 bg-[#FAF8F5] p-6 shadow-2xl sm:p-7"
+            >
+              <button
+                type="button"
+                onClick={() => setPublishModalOpen(false)}
+                className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6B645C] hover:bg-black/5"
+                aria-label="Đóng"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                  <Sparkles className="h-6 w-6" />
+                </div>
+                <div className="mt-3 flex justify-center">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
+                      isVip
+                        ? 'bg-[#1F1F1F] text-[#E8CFA0]'
+                        : 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                    }`}
+                  >
+                    {isVip ? (
+                      <>
+                        <Crown className="h-3 w-3" />
+                        <span>Phiên bản VIP Độc Bản</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-3 w-3" />
+                        <span>Bản Miễn phí • Không cần đăng nhập</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+                <h2 className="mt-2.5 font-serif text-2xl font-semibold text-[#1F1F1F]">
+                  Xuất Bản Thiệp Thành Công!
+                </h2>
+                <p className="mt-1 text-xs text-[#6B645C]">
+                  Thiệp cưới của <strong>{draft.groom.shortName}</strong> &amp;{' '}
+                  <strong>{draft.bride.shortName}</strong> đã sẵn sàng chia sẻ.
+                </p>
+                {publishedSynced ? (
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                    <Check className="h-3 w-3" /> Đã lưu lên máy chủ • Mở được trên mọi thiết bị
+                  </p>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10px] text-amber-800">
+                    Đang lưu cục bộ trên trình duyệt này (chưa kết nối máy chủ API). Hãy chạy{' '}
+                    <code className="font-semibold">npm run dev</code> để link công khai hoạt động
+                    trên mọi thiết bị.
+                  </p>
+                )}
+              </div>
+
+              {publishError && (
+                <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{publishError}</span>
+                </div>
+              )}
+
+              {!isVip && (
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#C5A059]/45 bg-[#1F1F1F] p-3 text-xs text-white">
+                  <div>
+                    <p className="font-semibold text-[#E8CFA0]">
+                      Nâng cấp VIP (xóa logo &amp; nhạc nền)
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-white/75">
+                      {isAuthenticated
+                        ? 'Tài khoản của bạn đã sẵn sàng kích hoạt VIP.'
+                        : 'Thiệp miễn phí không cần đăng nhập. Muốn lên VIP cần đăng nhập.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublishModalOpen(false);
+                      openVipPrompt('Xóa logo & mở khóa nhạc nền');
+                    }}
+                    className="shrink-0 cursor-pointer rounded-full bg-[#C5A059] px-3 py-1.5 text-[11px] font-semibold text-[#1F1F1F] hover:bg-[#D9B876]"
+                  >
+                    {isAuthenticated ? 'Lên VIP' : 'Đăng nhập VIP'}
+                  </button>
+                </div>
+              )}
+
+              {/* QR Code */}
+              <div className="mt-4 flex flex-col items-center rounded-2xl border border-[#E6DDD3] bg-white p-5">
+                <div ref={qrWrapRef} className="rounded-xl bg-white p-1">
+                  <QRCodeSVG
+                    value={publishedUrl}
+                    size={160}
+                    bgColor="#FFFFFF"
+                    fgColor="#1F1F1F"
+                    level="M"
+                  />
+                </div>
+                <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#6B645C]">
+                  <QrCode className="h-3.5 w-3.5 text-[#C5A059]" />
+                  <span>Khách mời quét mã QR để mở thiệp ngay</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadQrSvg}
+                  className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059]"
+                >
+                  <Download className="h-3 w-3 text-[#C5A059]" />
+                  <span>Tải mã QR (.SVG)</span>
+                </button>
+              </div>
+
+              {/* Custom Slug & Shareable Link Copy */}
+              <div className="mt-4 space-y-2.5">
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6B645C]">
+                    Tùy chỉnh đường dẫn ngắn (slug)
+                  </label>
+                  <div className="flex items-center gap-1.5 rounded-xl border border-[#E6DDD3] bg-white p-1.5 pl-3">
+                    <span className="shrink-0 text-[11px] text-[#8E847A]">/cuoi/</span>
+                    <input
+                      type="text"
+                      value={modalSlugInput}
+                      onChange={(e) => setModalSlugInput(e.target.value)}
+                      placeholder="minh-duc-ha-vy"
+                      className="min-w-0 flex-1 bg-transparent text-xs font-medium text-[#1F1F1F] outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleUpdatePublishedSlug}
+                      disabled={
+                        slugSaving ||
+                        !modalSlugInput.trim() ||
+                        slugifyVietnamese(modalSlugInput) === publishedSlug
+                      }
+                      className="shrink-0 cursor-pointer rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {slugSaving ? 'Đang lưu...' : 'Lưu link'}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-[#6B645C]">
+                    Đường dẫn chia sẻ thiệp cưới
+                  </label>
+                  <div className="flex items-center gap-2 rounded-xl border border-[#E6DDD3] bg-white p-1.5 pl-3">
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#1F1F1F]">
+                      {publishedUrl}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyPublishedUrl}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                        copiedLink
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
+                      }`}
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" /> Đã chép
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" /> Sao chép
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPublishModalOpen(false)}
+                  className="cursor-pointer rounded-full border border-[#E6DDD3] bg-white py-2.5 text-xs font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+                >
+                  Tiếp tục sửa
+                </button>
+                <Link
+                  to={`/cuoi/${publishedSlug}`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#C5A059] py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#A6823D]"
+                >
+                  <span>Mở thiệp ngay</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {uploadErrorNote && (
+        <div className="fixed bottom-5 left-1/2 z-[120] flex max-w-md -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 shadow-lg">
+          <span>{uploadErrorNote}</span>
+          <button
+            type="button"
+            onClick={() => setUploadErrorNote(null)}
+            className="shrink-0 font-bold text-red-500 hover:text-red-800"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,703 @@
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  DEFAULT_WEDDING_CARD,
+  INITIAL_GUESTBOOK_WISHES,
+  INITIAL_RSVPS,
+} from '../data/sampleData';
+import { ALL_SEED_CARDS } from '../data/templateCatalog';
+import { apiClient, ApiError, getStoredJwt } from '../services/apiClient';
+import {
+  GuestbookWish,
+  PlanTier,
+  RsvpSubmission,
+  TemplateItem,
+  WeddingCardData,
+} from '../types/wedding';
+import { slugifyVietnamese } from '../utils/slugify';
+import { getCardVipRestriction } from '../utils/vipRules';
+import { useAuth } from './AuthContext';
+
+const STORAGE_KEYS = {
+  CARDS: 'cuoi_online_cards_v2',
+  DRAFT: 'cuoi_online_draft_v2',
+  RSVPS: 'cuoi_online_rsvps_v2',
+  WISHES: 'cuoi_online_wishes_v2',
+  PLAN: 'cuoi_online_plan_v2',
+};
+
+const SEED_CARDS: Record<string, WeddingCardData> = ALL_SEED_CARDS;
+
+function loadFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardData {
+  if (!raw) return DEFAULT_WEDDING_CARD;
+  return {
+    ...DEFAULT_WEDDING_CARD,
+    ...raw,
+    groom: {
+      ...DEFAULT_WEDDING_CARD.groom,
+      ...(raw.groom || {}),
+    },
+    bride: {
+      ...DEFAULT_WEDDING_CARD.bride,
+      ...(raw.bride || {}),
+    },
+    music: {
+      ...DEFAULT_WEDDING_CARD.music,
+      ...(raw.music || {}),
+    },
+    bankGroom: {
+      ...DEFAULT_WEDDING_CARD.bankGroom,
+      ...(raw.bankGroom || {}),
+    },
+    bankBride: {
+      ...DEFAULT_WEDDING_CARD.bankBride,
+      ...(raw.bankBride || {}),
+    },
+    events:
+      Array.isArray(raw.events) && raw.events.length > 0
+        ? raw.events
+        : DEFAULT_WEDDING_CARD.events,
+    timeline:
+      Array.isArray(raw.timeline) && raw.timeline.length > 0
+        ? raw.timeline
+        : DEFAULT_WEDDING_CARD.timeline,
+    gallery: Array.isArray(raw.gallery) ? raw.gallery : DEFAULT_WEDDING_CARD.gallery,
+    customDesign: raw.customDesign
+      ? {
+          ...raw.customDesign,
+          canvasElements: Array.isArray(raw.customDesign.canvasElements)
+            ? raw.customDesign.canvasElements
+            : undefined,
+          sectionOrder: Array.isArray(raw.customDesign.sectionOrder)
+            ? raw.customDesign.sectionOrder
+            : undefined,
+          hiddenSections: Array.isArray(raw.customDesign.hiddenSections)
+            ? raw.customDesign.hiddenSections
+            : undefined,
+          heroTransform: raw.customDesign.heroTransform,
+          sectionTransforms: raw.customDesign.sectionTransforms,
+        }
+      : undefined,
+  };
+}
+
+export interface PublishDraftResult extends WeddingCardData {
+  savedToServer?: boolean;
+}
+
+interface WeddingContextValue {
+  planTier: PlanTier;
+  isVip: boolean;
+  activateVipPlan: (verifiedPaidAt?: string | null) => Promise<void>;
+  switchPlanTier: (tier: PlanTier) => Promise<void>;
+  cards: Record<string, WeddingCardData>;
+  draft: WeddingCardData;
+  rsvps: RsvpSubmission[];
+  wishes: GuestbookWish[];
+  updateDraft: (updater: Partial<WeddingCardData> | ((prev: WeddingCardData) => WeddingCardData)) => void;
+  applyTemplateToDraft: (template: TemplateItem) => void;
+  resetDraft: () => void;
+  publishDraft: (
+    customSlug?: string,
+    options?: { strictSlug?: boolean }
+  ) => Promise<PublishDraftResult>;
+  getCardBySlug: (slug: string) => WeddingCardData | undefined;
+  loadPublicCard: (slug: string) => Promise<WeddingCardData | undefined>;
+  syncCardFeedback: (slug: string) => Promise<void>;
+  uploadMediaFile: (file: File) => Promise<string>;
+  submitRsvp: (payload: Omit<RsvpSubmission, 'id' | 'createdAt'>) => Promise<RsvpSubmission>;
+  submitWish: (payload: Omit<GuestbookWish, 'id' | 'createdAt'>) => Promise<GuestbookWish>;
+  getRsvpsBySlug: (slug: string) => RsvpSubmission[];
+  getWishesBySlug: (slug: string) => GuestbookWish[];
+}
+
+const WeddingContext = createContext<WeddingContextValue | undefined>(undefined);
+
+export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isAuthenticated, setUserPlanTier } = useAuth();
+
+  const [planTier, setPlanTier] = useState<PlanTier>(() =>
+    loadFromStorage<PlanTier>(STORAGE_KEYS.PLAN, 'free')
+  );
+
+  const [cards, setCards] = useState<Record<string, WeddingCardData>>(() => {
+    const stored = loadFromStorage<Record<string, WeddingCardData>>(STORAGE_KEYS.CARDS, {});
+    return { ...SEED_CARDS, ...stored };
+  });
+
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
+
+  const [draft, setDraft] = useState<WeddingCardData>(() =>
+    normalizeCardData(loadFromStorage<WeddingCardData>(STORAGE_KEYS.DRAFT, DEFAULT_WEDDING_CARD))
+  );
+
+  const [rsvps, setRsvps] = useState<RsvpSubmission[]>(() =>
+    loadFromStorage<RsvpSubmission[]>(STORAGE_KEYS.RSVPS, INITIAL_RSVPS)
+  );
+
+  const [wishes, setWishes] = useState<GuestbookWish[]>(() =>
+    loadFromStorage<GuestbookWish[]>(STORAGE_KEYS.WISHES, INITIAL_GUESTBOOK_WISHES)
+  );
+
+  // Sync planTier strictly with authenticated user:
+  // Guest / unauthenticated users are ALWAYS on 'free' tier.
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      setPlanTier('free');
+      return;
+    }
+    setPlanTier(user.planTier === 'vip' ? 'vip' : 'free');
+  }, [isAuthenticated, user]);
+
+  // Hydrate saved cards from backend API ONLY when authenticated; reset private cards on logout
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      setCards({ ...SEED_CARDS });
+      return;
+    }
+
+    let active = true;
+    apiClient
+      .listUserCards()
+      .then((list) => {
+        if (!active || !Array.isArray(list)) return;
+        setCards(() => {
+          const next = { ...SEED_CARDS };
+          for (const item of list) {
+            next[item.slug] = item;
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Backend offline -> keep current cards gracefully
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, user?.id]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PLAN, JSON.stringify(planTier));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [planTier]);
+
+  useEffect(() => {
+    try {
+      const userCustomCards: Record<string, WeddingCardData> = {};
+      for (const [slug, card] of Object.entries(cards)) {
+        if (SEED_CARDS[slug] !== card) {
+          userCustomCards[slug] = card;
+        }
+      }
+      localStorage.setItem(STORAGE_KEYS.CARDS, JSON.stringify(userCustomCards));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [cards]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [draft]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.RSVPS, JSON.stringify(rsvps));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [rsvps]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.WISHES, JSON.stringify(wishes));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [wishes]);
+
+  const activateVipPlan = useCallback(
+    async (verifiedPaidAt?: string | null) => {
+      if (!isAuthenticated || !user) {
+        throw new Error('Vui lòng đăng nhập tài khoản trước khi nâng cấp Gói VIP.');
+      }
+
+      let activatedTimestamp = verifiedPaidAt || new Date().toISOString();
+      if (!verifiedPaidAt) {
+        const order = await apiClient.createVipOrder(draft.slug);
+        const confirmed = await apiClient.confirmVipOrder(order.id, draft.slug);
+        if (confirmed.status !== 'paid' && confirmed.planTier !== 'vip') {
+          throw new Error(
+            confirmed.message ||
+              'Hệ thống chưa nhận được giao dịch chuyển khoản. Vui lòng hoàn tất chuyển khoản trước khi xác nhận.'
+          );
+        }
+        activatedTimestamp = confirmed.vipActivatedAt || confirmed.paidAt || activatedTimestamp;
+      }
+
+      setPlanTier('vip');
+      setUserPlanTier('vip', activatedTimestamp);
+      setDraft((prev) => ({
+        ...prev,
+        isVip: true,
+        hideBranding: true,
+        updatedAt: new Date().toISOString(),
+      }));
+    },
+    [isAuthenticated, user, draft.slug, setUserPlanTier]
+  );
+
+  const switchPlanTier = useCallback(
+    async (tier: PlanTier) => {
+      if (tier === 'vip') {
+        await activateVipPlan();
+        return;
+      }
+
+      setPlanTier('free');
+      if (user) {
+        setUserPlanTier('free');
+      }
+      setDraft((prev) => ({
+        ...prev,
+        isVip: false,
+        hideBranding: false,
+        updatedAt: new Date().toISOString(),
+      }));
+
+      try {
+        await apiClient.downgradePlan(draft.slug);
+      } catch {
+        // Offline downgrade tolerated in local state
+      }
+    },
+    [activateVipPlan, user, draft.slug, setUserPlanTier]
+  );
+
+  const updateDraft = useCallback(
+    (updater: Partial<WeddingCardData> | ((prev: WeddingCardData) => WeddingCardData)) => {
+      setDraft((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+        return { ...next, updatedAt: new Date().toISOString() };
+      });
+    },
+    []
+  );
+
+  const applyTemplateToDraft = useCallback((template: TemplateItem) => {
+    setDraft((prev) => {
+      const groomShort = template.preset.groom?.shortName || prev.groom.shortName;
+      const brideShort = template.preset.bride?.shortName || prev.bride.shortName;
+      const nextSlug = template.preset.slug || slugifyVietnamese(`${groomShort}-${brideShort}`);
+      const tplIsVip = Boolean(template.isVip);
+      return {
+        ...prev,
+        ...template.preset,
+        themeId: template.themeId,
+        templateName: template.name,
+        isVip: tplIsVip,
+        hideBranding: tplIsVip ? Boolean(template.preset.hideBranding ?? true) : false,
+        slug: nextSlug,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+  }, []);
+
+  const resetDraft = useCallback(() => {
+    setDraft(DEFAULT_WEDDING_CARD);
+  }, []);
+
+  // Free cards publish immediately without login!
+  // VIP cards require an authenticated VIP user.
+  const publishDraft = useCallback(
+    async (
+      customSlug?: string,
+      options?: { strictSlug?: boolean }
+    ): Promise<PublishDraftResult> => {
+      const normalizedDraft = normalizeCardData(draft);
+      const coupleSlug = slugifyVietnamese(
+        `${normalizedDraft.groom.shortName}-${normalizedDraft.bride.shortName}`
+      );
+      const changedDefaultNames =
+        normalizedDraft.slug === DEFAULT_WEDDING_CARD.slug &&
+        (normalizedDraft.groom.shortName.trim() !== DEFAULT_WEDDING_CARD.groom.shortName ||
+          normalizedDraft.bride.shortName.trim() !== DEFAULT_WEDDING_CARD.bride.shortName);
+
+      const preferredInput =
+        customSlug ||
+        (changedDefaultNames ? coupleSlug : normalizedDraft.slug) ||
+        coupleSlug;
+
+      const baseSlug = slugifyVietnamese(preferredInput) || `thiep-cuoi-${Date.now()}`;
+      const isVipUser = Boolean(isAuthenticated && planTier === 'vip');
+      const vipRestriction = getCardVipRestriction(normalizedDraft);
+
+      if (vipRestriction && !isVipUser) {
+        throw new Error(
+          isAuthenticated
+            ? `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản hoặc chọn mẫu thiệp Miễn phí.`
+            : `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`
+        );
+      }
+
+      const buildPayload = (slugValue: string): WeddingCardData => ({
+        ...normalizedDraft,
+        slug: slugValue,
+        isVip: isVipUser,
+        hideBranding: isVipUser ? Boolean(normalizedDraft.hideBranding) : false,
+        gallery: isVipUser ? normalizedDraft.gallery : normalizedDraft.gallery.slice(0, 6),
+        isPublished: true,
+        updatedAt: new Date().toISOString(),
+      });
+
+      let publishedCard = buildPayload(baseSlug);
+      let savedToServer = false;
+
+      try {
+        publishedCard = await apiClient.upsertCard(publishedCard);
+        savedToServer = true;
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409 && !options?.strictSlug) {
+          const uniqueSlug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+          try {
+            publishedCard = await apiClient.upsertCard(buildPayload(uniqueSlug));
+            savedToServer = true;
+          } catch (retryErr) {
+            if (retryErr instanceof ApiError && retryErr.status >= 400 && retryErr.status < 500) {
+              throw new Error(retryErr.message);
+            }
+          }
+        } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          throw new Error(err.message);
+        }
+        // Keep local copy if backend server is offline (5xx / network error)
+      }
+
+      setDraft(publishedCard);
+      setCards((prev) => ({
+        ...prev,
+        [publishedCard.slug]: publishedCard,
+      }));
+
+      return { ...publishedCard, savedToServer };
+    },
+    [draft, isAuthenticated, planTier]
+  );
+
+  const getCardBySlug = useCallback(
+    (slug: string): WeddingCardData | undefined => {
+      return cards[slug];
+    },
+    [cards]
+  );
+
+  const syncCardFeedback = useCallback(async (slug: string): Promise<void> => {
+    if (!slug) return;
+    try {
+      const [remoteRsvps, remoteWishes] = await Promise.all([
+        apiClient.listRsvpsForCard(slug).catch(() => null),
+        apiClient.listWishesForCard(slug).catch(() => null),
+      ]);
+
+      if (Array.isArray(remoteRsvps) && remoteRsvps.length > 0) {
+        setRsvps((prev) => {
+          const others = prev.filter((r) => r.slug !== slug);
+          return [...remoteRsvps, ...others];
+        });
+      }
+
+      if (Array.isArray(remoteWishes) && remoteWishes.length > 0) {
+        setWishes((prev) => {
+          const others = prev.filter((w) => w.slug !== slug);
+          return [...remoteWishes, ...others];
+        });
+      }
+    } catch {
+      // Ignore transient network errors
+    }
+  }, []);
+
+  const loadPublicCard = useCallback(async (slug: string): Promise<WeddingCardData | undefined> => {
+    try {
+      const [remoteCard, remoteRsvps, remoteWishes] = await Promise.all([
+        apiClient.getPublicCardBySlug(slug).catch(() => null),
+        apiClient.listRsvpsForCard(slug).catch(() => []),
+        apiClient.listWishesForCard(slug).catch(() => []),
+      ]);
+
+      if (remoteRsvps.length > 0) {
+        setRsvps((prev) => {
+          const others = prev.filter((r) => r.slug !== slug);
+          return [...remoteRsvps, ...others];
+        });
+      }
+
+      if (remoteWishes.length > 0) {
+        setWishes((prev) => {
+          const others = prev.filter((w) => w.slug !== slug);
+          return [...remoteWishes, ...others];
+        });
+      }
+
+      if (remoteCard) {
+        setCards((prev) => ({ ...prev, [slug]: remoteCard }));
+        return remoteCard;
+      }
+    } catch {
+      // Fallback to local state
+    }
+    return cardsRef.current[slug];
+  }, []);
+
+  const optimizeImageForUpload = useCallback(
+    (
+      file: File,
+      options: { maxDim: number; quality: number }
+    ): Promise<{ dataUrl: string; fileName: string }> => {
+      const readRawDataUrl = () =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              resolve(reader.result);
+            } else {
+              reject(new Error('Không thể đọc tệp'));
+            }
+          };
+          reader.onerror = () => reject(new Error('Lỗi đọc tệp'));
+          reader.readAsDataURL(file);
+        });
+
+      return (async () => {
+        if (!file.type.startsWith('image/')) {
+          throw new Error('Chỉ hỗ trợ tối ưu hóa tệp hình ảnh.');
+        }
+
+        // Preserve animated GIFs and vector SVGs without rasterizing
+        if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+          return { dataUrl: await readRawDataUrl(), fileName: file.name };
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const imageEl = new Image();
+            imageEl.onload = () => resolve(imageEl);
+            imageEl.onerror = () => reject(new Error('Tệp ảnh không hợp lệ.'));
+            imageEl.src = objectUrl;
+          });
+
+          const srcW = img.width || 1;
+          const srcH = img.height || 1;
+          const scale = Math.min(1, options.maxDim / Math.max(srcW, srcH));
+          const targetW = Math.max(1, Math.round(srcW * scale));
+          const targetH = Math.max(1, Math.round(srcH * scale));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            return { dataUrl: await readRawDataUrl(), fileName: file.name };
+          }
+
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          let compressedUrl = canvas.toDataURL('image/webp', options.quality);
+          let nextExt = '.webp';
+          if (!compressedUrl.startsWith('data:image/webp')) {
+            compressedUrl = canvas.toDataURL('image/jpeg', options.quality);
+            nextExt = '.jpg';
+          }
+
+          const needsResize = scale < 1;
+          if (!needsResize && file.size <= 350 * 1024) {
+            const rawUrl = await readRawDataUrl();
+            if (rawUrl.length <= compressedUrl.length) {
+              return { dataUrl: rawUrl, fileName: file.name };
+            }
+          }
+
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+          return { dataUrl: compressedUrl, fileName: `${baseName}${nextExt}` };
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      })();
+    },
+    []
+  );
+
+  const uploadMediaFile = useCallback(
+    async (file: File): Promise<string> => {
+      const hasJwt = Boolean(getStoredJwt());
+
+      if (!hasJwt) {
+        if (!file.type.startsWith('image/')) {
+          throw new Error('Vui lòng đăng nhập tài khoản trước khi tải nhạc nền lên máy chủ.');
+        }
+        const guestOptimized = await optimizeImageForUpload(file, { maxDim: 1200, quality: 0.82 });
+        return guestOptimized.dataUrl;
+      }
+
+      let preparedName = file.name;
+      let preparedDataUrl: string;
+
+      if (file.type.startsWith('image/')) {
+        const optimized = await optimizeImageForUpload(file, { maxDim: 1600, quality: 0.84 });
+        preparedName = optimized.fileName;
+        preparedDataUrl = optimized.dataUrl;
+      } else {
+        preparedDataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              resolve(reader.result);
+            } else {
+              reject(new Error('Không thể đọc tệp'));
+            }
+          };
+          reader.onerror = () => reject(new Error('Lỗi đọc tệp'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      try {
+        const uploaded = await apiClient.uploadMedia(preparedName, preparedDataUrl);
+        return uploaded.publicUrl;
+      } catch (err) {
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          throw new Error(err.message);
+        }
+        if (file.type.startsWith('image/') && preparedDataUrl.length <= 2 * 1024 * 1024) {
+          return preparedDataUrl;
+        }
+        throw new Error('Không thể tải tệp lên máy chủ. Vui lòng thử lại.');
+      }
+    },
+    [optimizeImageForUpload]
+  );
+
+  const submitRsvp = useCallback(
+    async (payload: Omit<RsvpSubmission, 'id' | 'createdAt'>): Promise<RsvpSubmission> => {
+      let entry: RsvpSubmission;
+      try {
+        entry = await apiClient.submitRsvp(payload);
+      } catch (err) {
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          throw new Error(err.message);
+        }
+        const targetCard = cardsRef.current[payload.slug];
+        const currentCount = rsvps.filter((item) => item.slug === payload.slug).length;
+        if (!targetCard?.isVip && currentCount >= 50) {
+          throw new Error(
+            'Thiệp Miễn phí đã đạt giới hạn 50 lượt xác nhận RSVP. Chủ thiệp vui lòng nâng cấp VIP.'
+          );
+        }
+        entry = {
+          ...payload,
+          id: `rsvp-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+        };
+      }
+      setRsvps((prev) => [entry, ...prev]);
+      return entry;
+    },
+    [rsvps]
+  );
+
+  const submitWish = useCallback(
+    async (payload: Omit<GuestbookWish, 'id' | 'createdAt'>): Promise<GuestbookWish> => {
+      let entry: GuestbookWish;
+      try {
+        entry = await apiClient.submitWish(payload);
+      } catch {
+        entry = {
+          ...payload,
+          id: `wish-${Date.now()}`,
+          createdAt: new Date().toISOString(),
+        };
+      }
+      setWishes((prev) => [entry, ...prev]);
+      return entry;
+    },
+    []
+  );
+
+  const getRsvpsBySlug = useCallback(
+    (slug: string) => {
+      const matched = rsvps.filter((item) => item.slug === slug);
+      if (matched.length === 0 && SEED_CARDS[slug]) {
+        return INITIAL_RSVPS;
+      }
+      return matched;
+    },
+    [rsvps]
+  );
+
+  const getWishesBySlug = useCallback(
+    (slug: string) => {
+      const matched = wishes.filter((item) => item.slug === slug);
+      if (matched.length === 0 && SEED_CARDS[slug]) {
+        return INITIAL_GUESTBOOK_WISHES;
+      }
+      return matched;
+    },
+    [wishes]
+  );
+
+  return (
+    <WeddingContext.Provider
+      value={{
+        planTier,
+        isVip: Boolean(isAuthenticated && planTier === 'vip'),
+        activateVipPlan,
+        switchPlanTier,
+        cards,
+        draft,
+        rsvps,
+        wishes,
+        updateDraft,
+        applyTemplateToDraft,
+        resetDraft,
+        publishDraft,
+        getCardBySlug,
+        loadPublicCard,
+        syncCardFeedback,
+        uploadMediaFile,
+        submitRsvp,
+        submitWish,
+        getRsvpsBySlug,
+        getWishesBySlug,
+      }}
+    >
+      {children}
+    </WeddingContext.Provider>
+  );
+};
+
+export function useWedding(): WeddingContextValue {
+  const ctx = useContext(WeddingContext);
+  if (!ctx) {
+    throw new Error('useWedding must be used within a WeddingProvider');
+  }
+  return ctx;
+}

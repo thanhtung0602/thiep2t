@@ -1,0 +1,241 @@
+export type ThemeId =
+  | 'modern-ivory'
+  | 'royal-crimson'
+  | 'garden-floral'
+  | 'midnight-velvet'
+  | 'ocean-azure'
+  | 'lotus-pastel'
+  | 'espresso-brown'
+  | 'monochrome-noir'
+  | 'anime-sakura'
+  | 'chibi-pastel'
+  | 'genz-y2k-pop';
+
+export type TemplateCategory =
+  | 'all'
+  | 'genz-anime'
+  | 'modern'
+  | 'traditional'
+  | 'floral'
+  | 'luxury-dark'
+  | 'destination';
+
+export type PlanTier = 'free' | 'vip';
+
+export type TimelineIconType =
+  | 'none'
+  | 'home'
+  | 'car'
+  | 'rings'
+  | 'camera'
+  | 'wine'
+  | 'cake'
+  | 'utensils'
+  | 'music'
+  | 'heart';
+
+export interface WeddingTimelineItem {
+  id: string;
+  time: string;
+  title: string;
+  icon?: TimelineIconType;
+}
+
+export interface PersonFamilyInfo {
+  fullName: string;
+  shortName: string;
+  roleTitle: string;
+  fatherName: string;
+  motherName: string;
+  familyAddress: string;
+  avatarUrl: string;
+}
+
+export interface WeddingEvent {
+  id: string;
+  title: string;
+  time: string;
+  date: string;
+  lunarDate: string;
+  venueName: string;
+  address: string;
+  mapUrl: string;
+}
+
+export interface BankAccountInfo {
+  bankId: string;
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
+export interface MusicConfig {
+  enabled: boolean;
+  trackId: string;
+  trackTitle: string;
+  customAudioUrl?: string;
+  customFileName?: string;
+}
+
+export type CardSectionKey =
+  | 'countdown'
+  | 'couple'
+  | 'story'
+  | 'events'
+  | 'gallery'
+  | 'rsvp'
+  | 'gift';
+
+export type CardFontId =
+  | 'playfair'
+  | 'cormorant'
+  | 'lora'
+  | 'dancing-script'
+  | 'great-vibes'
+  | 'pacifico'
+  | 'be-vietnam'
+  | 'montserrat';
+
+export interface CanvasElement {
+  id: string;
+  kind: 'text' | 'sticker' | 'image';
+  content: string;
+  x: number; // 0..100 percentage of hero canvas width
+  y: number; // 0..100 percentage of hero canvas height
+  scale: number; // 0.5..2.5
+  rotation: number; // -180..180 deg
+  color?: string;
+  bgColor?: string;
+  transparentBg?: boolean;
+  fontStyle?: 'serif' | 'sans' | 'handwriting';
+  fontFamily?: CardFontId;
+  fontWeight?: 'normal' | 'bold';
+  italic?: boolean;
+}
+
+export interface BlockTransform {
+  scale: number; // 0.65..1.35
+  offsetX: number; // px horizontal offset
+  offsetY: number; // px vertical offset
+}
+
+export interface CustomDesignConfig {
+  fontStyle?: 'serif' | 'sans' | 'handwriting';
+  fontFamily?: CardFontId;
+  fontScope?: 'headings' | 'all';
+  fontSizeScale?: number;
+  cardRadius?: 'default' | 'sharp' | 'soft' | 'playful';
+  customBgColor?: string;
+  customAccentColor?: string;
+  sectionOrder?: CardSectionKey[];
+  hiddenSections?: CardSectionKey[];
+  canvasElements?: CanvasElement[];
+  heroTransform?: BlockTransform;
+  sectionTransforms?: Partial<Record<CardSectionKey, BlockTransform>>;
+}
+
+export interface WeddingCardData {
+  slug: string;
+  themeId: ThemeId;
+  templateName: string;
+  isVip?: boolean;
+  hideBranding?: boolean;
+  groom: PersonFamilyInfo;
+  bride: PersonFamilyInfo;
+  heroPhotoUrl: string;
+  weddingDateDisplay: string;
+  weddingTimeDisplay: string;
+  lunarDateDisplay: string;
+  targetIsoDate: string;
+  loveStoryTitle: string;
+  loveStoryText: string;
+  events: WeddingEvent[];
+  timeline?: WeddingTimelineItem[];
+  gallery: string[];
+  music: MusicConfig;
+  bankGroom: BankAccountInfo;
+  bankBride: BankAccountInfo;
+  customDesign?: CustomDesignConfig;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export interface RsvpSubmission {
+  id: string;
+  slug: string;
+  guestName: string;
+  phone: string;
+  status: 'attending' | 'declined';
+  guestCount: number;
+  side: 'groom' | 'bride';
+  note: string;
+  createdAt: string;
+}
+
+export interface GuestbookWish {
+  id: string;
+  slug: string;
+  authorName: string;
+  relationship: string;
+  message: string;
+  createdAt: string;
+}
+
+export type TemplateCoverLayout =
+  | 'envelope-olive'
+  | 'arch-crimson'
+  | 'minimal-lily'
+  | 'song-hy-arch'
+  | 'heritage-gold'
+  | 'arch-ivory'
+  | 'polaroid-editorial'
+  | 'calligraphy-crimson'
+  | 'sage-lotus'
+  | 'calligraphy-emerald'
+  | 'midnight-gala'
+  | 'santorini-arch'
+  | 'newspaper-vogue'
+  | 'wax-seal-kraft'
+  | 'window-frame-cream'
+  | 'terracotta-boho'
+  | 'lavender-blush'
+  | 'double-happiness-ivory'
+  | 'split-vertical-noir'
+  | 'ribbon-champagne'
+  | 'golden-circle-velvet'
+  | 'tropical-palm'
+  | 'film-strip-retro'
+  | 'royal-blue-silver'
+  | 'peach-blossom-tet'
+  | 'coffee-espresso'
+  | 'glass-blur-modern'
+  | 'chibi-couple-sticker'
+  | 'anime-sakura-sky'
+  | 'manga-panel-story'
+  | 'genz-y2k-cd'
+  | 'genz-ig-story'
+  | 'chibi-tea-ceremony'
+  | 'webtoon-pastel-chat'
+  | 'genz-vinyl-playlist';
+
+export interface TemplateItem {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string;
+  category: Exclude<TemplateCategory, 'all'>;
+  categoryLabel: string;
+  tags: string[];
+  coverLayout: TemplateCoverLayout;
+  themeId: ThemeId;
+  previewImage: string;
+  badge?: string;
+  isVip?: boolean;
+  preset: Partial<WeddingCardData>;
+}
+
+export interface BankOption {
+  id: string;
+  name: string;
+  shortName: string;
+}

@@ -1,0 +1,884 @@
+import './env.ts';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const DB_PATH = path.resolve(process.env.SQLITE_DB_PATH || path.join(__dirname, 'cuoi_online.db'));
+export const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || path.join(__dirname, 'uploads'));
+export const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
+export const DB_DRIVER: 'postgres' | 'sqlite' = DATABASE_URL ? 'postgres' : 'sqlite';
+
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+type SqlParam = string | number | null;
+
+export interface DbExecutor {
+  get<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T | undefined>;
+  all<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T[]>;
+  run(sql: string, ...params: SqlParam[]): Promise<void>;
+}
+
+function toPgSql(sql: string): string {
+  let out = '';
+  let paramIndex = 1;
+  let inSingleQuote = false;
+  for (let i = 0; i < sql.length; i += 1) {
+    const ch = sql[i];
+    if (ch === "'") {
+      if (inSingleQuote && sql[i + 1] === "'") {
+        out += "''";
+        i += 1;
+        continue;
+      }
+      inSingleQuote = !inSingleQuote;
+      out += ch;
+      continue;
+    }
+    if (ch === '?' && !inSingleQuote) {
+      out += `$${paramIndex}`;
+      paramIndex += 1;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+let pgPool: pg.Pool | null = null;
+let sqliteDb: DatabaseSync | null = null;
+let sqliteTxChain: Promise<unknown> = Promise.resolve();
+
+if (DB_DRIVER === 'postgres') {
+  const requiresSsl =
+    process.env.DATABASE_SSL === 'true' ||
+    (process.env.DATABASE_SSL !== 'false' &&
+      /sslmode=(require|verify-ca|verify-full)|neon\.tech|supabase\.co/i.test(DATABASE_URL));
+
+  pgPool = new pg.Pool({
+    connectionString: DATABASE_URL,
+    max: Number(process.env.PG_POOL_MAX || 20),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+    ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
+  });
+} else {
+  sqliteDb = new DatabaseSync(DB_PATH);
+  sqliteDb.exec(`
+    PRAGMA foreign_keys = ON;
+    PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = NORMAL;
+    PRAGMA busy_timeout = 5000;
+  `);
+}
+
+function makePgExecutor(client: pg.Pool | pg.PoolClient): DbExecutor {
+  return {
+    async get<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T | undefined> {
+      const res = await client.query(toPgSql(sql), params);
+      return (res.rows[0] as T | undefined) ?? undefined;
+    },
+    async all<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T[]> {
+      const res = await client.query(toPgSql(sql), params);
+      return res.rows as T[];
+    },
+    async run(sql: string, ...params: SqlParam[]): Promise<void> {
+      await client.query(toPgSql(sql), params);
+    },
+  };
+}
+
+function makeSqliteExecutor(db: DatabaseSync): DbExecutor {
+  return {
+    async get<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T | undefined> {
+      const row = db.prepare(sql).get(...params) as T | undefined;
+      return row ?? undefined;
+    },
+    async all<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T[]> {
+      return db.prepare(sql).all(...params) as T[];
+    },
+    async run(sql: string, ...params: SqlParam[]): Promise<void> {
+      db.prepare(sql).run(...params);
+    },
+  };
+}
+
+const defaultExecutor: DbExecutor =
+  DB_DRIVER === 'postgres' ? makePgExecutor(pgPool!) : makeSqliteExecutor(sqliteDb!);
+
+export function dbGet<T = Record<string, unknown>>(
+  sql: string,
+  ...params: SqlParam[]
+): Promise<T | undefined> {
+  return defaultExecutor.get<T>(sql, ...params);
+}
+
+export function dbAll<T = Record<string, unknown>>(
+  sql: string,
+  ...params: SqlParam[]
+): Promise<T[]> {
+  return defaultExecutor.all<T>(sql, ...params);
+}
+
+export function dbRun(sql: string, ...params: SqlParam[]): Promise<void> {
+  return defaultExecutor.run(sql, ...params);
+}
+
+export async function withTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
+  if (DB_DRIVER === 'postgres') {
+    const client = await pgPool!.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await fn(makePgExecutor(client));
+      await client.query('COMMIT');
+      return result;
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  const runSerialized = async () => {
+    const db = sqliteDb!;
+    db.exec('BEGIN');
+    try {
+      const result = await fn(makeSqliteExecutor(db));
+      db.exec('COMMIT');
+      return result;
+    } catch (err) {
+      try {
+        db.exec('ROLLBACK');
+      } catch {
+        // Ignore rollback failure
+      }
+      throw err;
+    }
+  };
+
+  const next = sqliteTxChain.then(runSerialized, runSerialized);
+  sqliteTxChain = next.catch(() => undefined);
+  return next;
+}
+
+const CORE_SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT,
+    password_hash TEXT,
+    auth_provider TEXT NOT NULL DEFAULT 'email',
+    google_sub TEXT,
+    avatar_url TEXT,
+    plan_tier TEXT NOT NULL DEFAULT 'free',
+    vip_activated_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS wedding_cards (
+    id TEXT PRIMARY KEY,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    slug TEXT UNIQUE NOT NULL,
+    theme_id TEXT NOT NULL DEFAULT 'modern-ivory',
+    template_name TEXT NOT NULL,
+    is_vip INTEGER NOT NULL DEFAULT 0,
+    hide_branding INTEGER NOT NULL DEFAULT 0,
+    is_published INTEGER NOT NULL DEFAULT 0,
+    published_at TEXT,
+    edit_secret TEXT,
+
+    groom_full_name TEXT NOT NULL,
+    groom_short_name TEXT NOT NULL,
+    groom_role_title TEXT NOT NULL,
+    groom_father_name TEXT NOT NULL,
+    groom_mother_name TEXT NOT NULL,
+    groom_family_address TEXT NOT NULL,
+    groom_avatar_url TEXT NOT NULL,
+
+    bride_full_name TEXT NOT NULL,
+    bride_short_name TEXT NOT NULL,
+    bride_role_title TEXT NOT NULL,
+    bride_father_name TEXT NOT NULL,
+    bride_mother_name TEXT NOT NULL,
+    bride_family_address TEXT NOT NULL,
+    bride_avatar_url TEXT NOT NULL,
+
+    hero_photo_url TEXT NOT NULL,
+    wedding_date_display TEXT NOT NULL,
+    wedding_time_display TEXT NOT NULL,
+    lunar_date_display TEXT NOT NULL,
+    target_iso_date TEXT NOT NULL,
+    love_story_title TEXT NOT NULL,
+    love_story_text TEXT NOT NULL,
+
+    music_enabled INTEGER NOT NULL DEFAULT 1,
+    music_track_id TEXT NOT NULL DEFAULT 'canon-ivory',
+    music_track_title TEXT NOT NULL,
+    custom_audio_url TEXT,
+    custom_file_name TEXT,
+    custom_design_json TEXT,
+
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS wedding_events (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    event_time TEXT NOT NULL,
+    event_date_display TEXT NOT NULL,
+    lunar_date_display TEXT NOT NULL,
+    venue_name TEXT NOT NULL,
+    address TEXT NOT NULL,
+    map_url TEXT NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS wedding_timeline_items (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    time_label TEXT NOT NULL,
+    title TEXT NOT NULL,
+    icon TEXT NOT NULL DEFAULT 'none',
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS wedding_photos (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS wedding_bank_accounts (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    side TEXT NOT NULL,
+    bank_id TEXT NOT NULL,
+    bank_name TEXT NOT NULL,
+    account_number TEXT NOT NULL,
+    account_holder TEXT NOT NULL,
+    UNIQUE(card_id, side)
+  )`,
+  `CREATE TABLE IF NOT EXISTS rsvp_submissions (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL,
+    guest_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    status TEXT NOT NULL,
+    guest_count INTEGER NOT NULL DEFAULT 1,
+    side TEXT NOT NULL,
+    note TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS guestbook_wishes (
+    id TEXT PRIMARY KEY,
+    card_id TEXT NOT NULL REFERENCES wedding_cards(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL,
+    author_name TEXT NOT NULL,
+    relationship TEXT NOT NULL,
+    message TEXT NOT NULL,
+    is_approved INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS vip_orders (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    card_id TEXT REFERENCES wedding_cards(id) ON DELETE SET NULL,
+    amount_vnd INTEGER NOT NULL DEFAULT 99000,
+    transfer_content TEXT UNIQUE NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    paid_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS media_uploads (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    file_path TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_cards_user_updated ON wedding_cards(user_id, updated_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_slug_created ON rsvp_submissions(slug, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id)`,
+];
+
+const MIGRATION_ALTERS = [
+  'ALTER TABLE wedding_cards ADD COLUMN custom_design_json TEXT',
+  'ALTER TABLE wedding_cards ADD COLUMN edit_secret TEXT',
+  'ALTER TABLE users ADD COLUMN google_sub TEXT',
+  'ALTER TABLE users ADD COLUMN avatar_url TEXT',
+];
+
+export interface CardRecordPayload {
+  slug: string;
+  themeId: string;
+  templateName: string;
+  isVip?: boolean;
+  hideBranding?: boolean;
+  groom: {
+    fullName: string;
+    shortName: string;
+    roleTitle: string;
+    fatherName: string;
+    motherName: string;
+    familyAddress: string;
+    avatarUrl: string;
+  };
+  bride: {
+    fullName: string;
+    shortName: string;
+    roleTitle: string;
+    fatherName: string;
+    motherName: string;
+    familyAddress: string;
+    avatarUrl: string;
+  };
+  heroPhotoUrl: string;
+  weddingDateDisplay: string;
+  weddingTimeDisplay: string;
+  lunarDateDisplay: string;
+  targetIsoDate: string;
+  loveStoryTitle: string;
+  loveStoryText: string;
+  events: Array<{
+    id: string;
+    title: string;
+    time: string;
+    date: string;
+    lunarDate: string;
+    venueName: string;
+    address: string;
+    mapUrl: string;
+  }>;
+  timeline?: Array<{
+    id: string;
+    time: string;
+    title: string;
+    icon?: string;
+  }>;
+  gallery: string[];
+  music: {
+    enabled: boolean;
+    trackId: string;
+    trackTitle: string;
+    customAudioUrl?: string;
+    customFileName?: string;
+  };
+  bankGroom: {
+    bankId: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
+  };
+  bankBride: {
+    bankId: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
+  };
+  customDesign?: Record<string, unknown>;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export async function getFullCardBySlug(slug: string): Promise<CardRecordPayload | null> {
+  const row = await dbGet<Record<string, unknown>>(
+    'SELECT * FROM wedding_cards WHERE slug = ? LIMIT 1',
+    slug
+  );
+  if (!row) return null;
+  return hydrateCardRow(row);
+}
+
+export async function hydrateCardRow(row: Record<string, unknown>): Promise<CardRecordPayload> {
+  const cardId = String(row.id);
+
+  const [events, timeline, photos, banks] = await Promise.all([
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_events WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_timeline_items WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<{ image_url: string }>(
+      'SELECT image_url FROM wedding_photos WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_bank_accounts WHERE card_id = ?',
+      cardId
+    ),
+  ]);
+
+  const groomBank = banks.find((b) => b.side === 'groom');
+  const brideBank = banks.find((b) => b.side === 'bride');
+
+  return {
+    slug: String(row.slug),
+    themeId: String(row.theme_id),
+    templateName: String(row.template_name),
+    isVip: Boolean(row.is_vip),
+    hideBranding: Boolean(row.hide_branding),
+    groom: {
+      fullName: String(row.groom_full_name),
+      shortName: String(row.groom_short_name),
+      roleTitle: String(row.groom_role_title),
+      fatherName: String(row.groom_father_name),
+      motherName: String(row.groom_mother_name),
+      familyAddress: String(row.groom_family_address),
+      avatarUrl: String(row.groom_avatar_url),
+    },
+    bride: {
+      fullName: String(row.bride_full_name),
+      shortName: String(row.bride_short_name),
+      roleTitle: String(row.bride_role_title),
+      fatherName: String(row.bride_father_name),
+      motherName: String(row.bride_mother_name),
+      familyAddress: String(row.bride_family_address),
+      avatarUrl: String(row.bride_avatar_url),
+    },
+    heroPhotoUrl: String(row.hero_photo_url),
+    weddingDateDisplay: String(row.wedding_date_display),
+    weddingTimeDisplay: String(row.wedding_time_display),
+    lunarDateDisplay: String(row.lunar_date_display),
+    targetIsoDate: String(row.target_iso_date),
+    loveStoryTitle: String(row.love_story_title),
+    loveStoryText: String(row.love_story_text),
+    events: events.map((ev) => ({
+      id: String(ev.id),
+      title: String(ev.title),
+      time: String(ev.event_time),
+      date: String(ev.event_date_display),
+      lunarDate: String(ev.lunar_date_display),
+      venueName: String(ev.venue_name),
+      address: String(ev.address),
+      mapUrl: String(ev.map_url),
+    })),
+    timeline: timeline.map((tl) => ({
+      id: String(tl.id),
+      time: String(tl.time_label),
+      title: String(tl.title),
+      icon: String(tl.icon),
+    })),
+    gallery: photos.map((p) => p.image_url),
+    music: {
+      enabled: Boolean(row.music_enabled),
+      trackId: String(row.music_track_id),
+      trackTitle: String(row.music_track_title),
+      customAudioUrl: row.custom_audio_url ? String(row.custom_audio_url) : undefined,
+      customFileName: row.custom_file_name ? String(row.custom_file_name) : undefined,
+    },
+    bankGroom: {
+      bankId: groomBank ? String(groomBank.bank_id) : 'VCB',
+      bankName: groomBank ? String(groomBank.bank_name) : 'Vietcombank',
+      accountNumber: groomBank ? String(groomBank.account_number) : '',
+      accountHolder: groomBank ? String(groomBank.account_holder) : '',
+    },
+    bankBride: {
+      bankId: brideBank ? String(brideBank.bank_id) : 'TCB',
+      bankName: brideBank ? String(brideBank.bank_name) : 'Techcombank',
+      accountNumber: brideBank ? String(brideBank.account_number) : '',
+      accountHolder: brideBank ? String(brideBank.account_holder) : '',
+    },
+    customDesign: (() => {
+      if (!row.custom_design_json || typeof row.custom_design_json !== 'string') return undefined;
+      try {
+        return JSON.parse(row.custom_design_json) as Record<string, unknown>;
+      } catch {
+        return undefined;
+      }
+    })(),
+    isPublished: Boolean(row.is_published),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+export async function upsertFullCard(
+  card: CardRecordPayload,
+  userId: string | null,
+  enforceVip: boolean
+): Promise<CardRecordPayload> {
+  const s = (val: unknown, fallback = ''): string =>
+    typeof val === 'string' ? val : val == null ? fallback : String(val);
+
+  const now = new Date().toISOString();
+  const safeSlug = s(card.slug).trim();
+  const existing = await dbGet<{ id: string; user_id: string | null }>(
+    'SELECT id, user_id FROM wedding_cards WHERE slug = ? LIMIT 1',
+    safeSlug
+  );
+
+  const cardId = existing?.id || crypto.randomUUID();
+  const effectiveUserId = existing?.user_id || userId || null;
+  const effectiveIsVip = Boolean(enforceVip);
+  const effectiveHideBranding = effectiveIsVip ? Boolean(card.hideBranding) : false;
+  const effectiveGallery = (effectiveIsVip ? (card.gallery || []) : (card.gallery || []).slice(0, 6))
+    .filter((u): u is string => typeof u === 'string' && u.length > 0);
+  const music = card.music ?? {
+    enabled: false,
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+  };
+
+  const customDesignJson = card.customDesign ? JSON.stringify(card.customDesign) : null;
+
+  await withTransaction(async (tx) => {
+    if (existing) {
+      await tx.run(
+        `UPDATE wedding_cards SET
+          user_id = ?,
+          theme_id = ?, template_name = ?, is_vip = ?, hide_branding = ?, is_published = ?,
+          published_at = COALESCE(published_at, ?),
+          groom_full_name = ?, groom_short_name = ?, groom_role_title = ?,
+          groom_father_name = ?, groom_mother_name = ?, groom_family_address = ?, groom_avatar_url = ?,
+          bride_full_name = ?, bride_short_name = ?, bride_role_title = ?,
+          bride_father_name = ?, bride_mother_name = ?, bride_family_address = ?, bride_avatar_url = ?,
+          hero_photo_url = ?, wedding_date_display = ?, wedding_time_display = ?,
+          lunar_date_display = ?, target_iso_date = ?, love_story_title = ?, love_story_text = ?,
+          music_enabled = ?, music_track_id = ?, music_track_title = ?,
+          custom_audio_url = ?, custom_file_name = ?, custom_design_json = ?, updated_at = ?
+        WHERE id = ?`,
+        effectiveUserId,
+        s(card.themeId, 'modern-ivory'),
+        s(card.templateName, 'Hoa Rum Trắng - Kem Ngà'),
+        effectiveIsVip ? 1 : 0,
+        effectiveHideBranding ? 1 : 0,
+        card.isPublished ? 1 : 0,
+        card.isPublished ? now : null,
+        s(card.groom?.fullName, 'Chú Rể'),
+        s(card.groom?.shortName, 'Chú Rể'),
+        s(card.groom?.roleTitle, 'Trưởng Nam'),
+        s(card.groom?.fatherName),
+        s(card.groom?.motherName),
+        s(card.groom?.familyAddress),
+        s(card.groom?.avatarUrl),
+        s(card.bride?.fullName, 'Cô Dâu'),
+        s(card.bride?.shortName, 'Cô Dâu'),
+        s(card.bride?.roleTitle, 'Út Nữ'),
+        s(card.bride?.fatherName),
+        s(card.bride?.motherName),
+        s(card.bride?.familyAddress),
+        s(card.bride?.avatarUrl),
+        s(card.heroPhotoUrl),
+        s(card.weddingDateDisplay),
+        s(card.weddingTimeDisplay, '11:00'),
+        s(card.lunarDateDisplay),
+        s(card.targetIsoDate, '2027-02-14T11:00:00+07:00'),
+        s(card.loveStoryTitle, 'Chuyện Tình Của Chúng Mình'),
+        s(card.loveStoryText),
+        music.enabled ? 1 : 0,
+        s(music.trackId, 'canon-ivory'),
+        s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
+        music.customAudioUrl ?? null,
+        music.customFileName ?? null,
+        customDesignJson,
+        now,
+        cardId
+      );
+    } else {
+      await tx.run(
+        `INSERT INTO wedding_cards (
+          id, user_id, slug, theme_id, template_name, is_vip, hide_branding, is_published, published_at,
+          groom_full_name, groom_short_name, groom_role_title, groom_father_name, groom_mother_name, groom_family_address, groom_avatar_url,
+          bride_full_name, bride_short_name, bride_role_title, bride_father_name, bride_mother_name, bride_family_address, bride_avatar_url,
+          hero_photo_url, wedding_date_display, wedding_time_display, lunar_date_display, target_iso_date,
+          love_story_title, love_story_text, music_enabled, music_track_id, music_track_title,
+          custom_audio_url, custom_file_name, custom_design_json, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        cardId,
+        effectiveUserId,
+        safeSlug,
+        s(card.themeId, 'modern-ivory'),
+        s(card.templateName, 'Hoa Rum Trắng - Kem Ngà'),
+        effectiveIsVip ? 1 : 0,
+        effectiveHideBranding ? 1 : 0,
+        card.isPublished ? 1 : 0,
+        card.isPublished ? now : null,
+        s(card.groom?.fullName, 'Chú Rể'),
+        s(card.groom?.shortName, 'Chú Rể'),
+        s(card.groom?.roleTitle, 'Trưởng Nam'),
+        s(card.groom?.fatherName),
+        s(card.groom?.motherName),
+        s(card.groom?.familyAddress),
+        s(card.groom?.avatarUrl),
+        s(card.bride?.fullName, 'Cô Dâu'),
+        s(card.bride?.shortName, 'Cô Dâu'),
+        s(card.bride?.roleTitle, 'Út Nữ'),
+        s(card.bride?.fatherName),
+        s(card.bride?.motherName),
+        s(card.bride?.familyAddress),
+        s(card.bride?.avatarUrl),
+        s(card.heroPhotoUrl),
+        s(card.weddingDateDisplay),
+        s(card.weddingTimeDisplay, '11:00'),
+        s(card.lunarDateDisplay),
+        s(card.targetIsoDate, '2027-02-14T11:00:00+07:00'),
+        s(card.loveStoryTitle, 'Chuyện Tình Của Chúng Mình'),
+        s(card.loveStoryText),
+        music.enabled ? 1 : 0,
+        s(music.trackId, 'canon-ivory'),
+        s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
+        music.customAudioUrl ?? null,
+        music.customFileName ?? null,
+        customDesignJson,
+        now,
+        now
+      );
+    }
+
+    await tx.run('DELETE FROM wedding_events WHERE card_id = ?', cardId);
+    for (let idx = 0; idx < (card.events || []).length; idx += 1) {
+      const ev = card.events[idx];
+      await tx.run(
+        `INSERT INTO wedding_events (id, card_id, title, event_time, event_date_display, lunar_date_display, venue_name, address, map_url, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        cardId,
+        s(ev.title, 'Lễ Cưới'),
+        s(ev.time, '11:00'),
+        s(ev.date),
+        s(ev.lunarDate),
+        s(ev.venueName),
+        s(ev.address),
+        s(ev.mapUrl),
+        idx
+      );
+    }
+
+    await tx.run('DELETE FROM wedding_timeline_items WHERE card_id = ?', cardId);
+    for (let idx = 0; idx < (card.timeline || []).length; idx += 1) {
+      const tl = card.timeline![idx];
+      await tx.run(
+        `INSERT INTO wedding_timeline_items (id, card_id, time_label, title, icon, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        cardId,
+        s(tl.time),
+        s(tl.title),
+        s(tl.icon, 'none'),
+        idx
+      );
+    }
+
+    await tx.run('DELETE FROM wedding_photos WHERE card_id = ?', cardId);
+    for (let idx = 0; idx < effectiveGallery.length; idx += 1) {
+      await tx.run(
+        `INSERT INTO wedding_photos (id, card_id, image_url, sort_order)
+         VALUES (?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        cardId,
+        effectiveGallery[idx],
+        idx
+      );
+    }
+
+    await tx.run('DELETE FROM wedding_bank_accounts WHERE card_id = ?', cardId);
+    if (card.bankGroom) {
+      await tx.run(
+        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        cardId,
+        'groom',
+        s(card.bankGroom.bankId, 'VCB'),
+        s(card.bankGroom.bankName, 'Vietcombank'),
+        s(card.bankGroom.accountNumber),
+        s(card.bankGroom.accountHolder)
+      );
+    }
+    if (card.bankBride) {
+      await tx.run(
+        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        cardId,
+        'bride',
+        s(card.bankBride.bankId, 'TCB'),
+        s(card.bankBride.bankName, 'Techcombank'),
+        s(card.bankBride.accountNumber),
+        s(card.bankBride.accountHolder)
+      );
+    }
+  });
+
+  const saved = await getFullCardBySlug(safeSlug);
+  return saved!;
+}
+
+export async function seedInitialDatabase(): Promise<void> {
+  const countRow = await dbGet<{ cnt: number | string }>('SELECT COUNT(*) AS cnt FROM wedding_cards');
+  if (Number(countRow?.cnt || 0) > 0) return;
+
+  const defaultCard: CardRecordPayload = {
+    slug: 'hoang-nam-minh-anh',
+    themeId: 'modern-ivory',
+    templateName: 'Hoa Rum Trắng - Kem Ngà',
+    isVip: false,
+    hideBranding: false,
+    groom: {
+      fullName: 'Nguyễn Hoàng Nam',
+      shortName: 'Hoàng Nam',
+      roleTitle: 'Trưởng Nam',
+      fatherName: 'Ông Nguyễn Văn Hùng',
+      motherName: 'Bà Trần Thị Lan Hương',
+      familyAddress: 'Số 28 Phố Phan Đình Phùng, Ba Đình, Hà Nội',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    },
+    bride: {
+      fullName: 'Phạm Minh Anh',
+      shortName: 'Minh Anh',
+      roleTitle: 'Thứ Nữ',
+      fatherName: 'Ông Phạm Quốc Tuấn',
+      motherName: 'Bà Lê Thu Hà',
+      familyAddress: 'Số 14 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    },
+    heroPhotoUrl:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
+    weddingDateDisplay: 'Chủ Nhật, 14 Tháng 02, 2027',
+    weddingTimeDisplay: '11:00',
+    lunarDateDisplay: 'Tức ngày 09 Tháng Giêng năm Đinh Mùi',
+    targetIsoDate: '2027-02-14T11:00:00+07:00',
+    loveStoryTitle: 'Từ Một Chiều Thu Hà Nội',
+    loveStoryText:
+      'Gặp nhau giữa một buổi chiều tháng Mười đầy nắng bên hồ Tây, một lời chào tình cờ đã mở ra hành trình bốn năm đồng hành, sẻ chia từng niềm vui giản dị.',
+    events: [
+      {
+        id: 'vu-quy',
+        title: 'Lễ Vu Quy',
+        time: '08:30',
+        date: 'Chủ Nhật, 14/02/2027',
+        lunarDate: '09/01 Âm lịch',
+        venueName: 'Tư gia Nhà Gái',
+        address: 'Số 14 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
+        mapUrl: 'https://maps.google.com/?q=14+Ly+Thuong+Kiet+Hoan+Kiem+Ha+Noi',
+      },
+      {
+        id: 'thanh-hon',
+        title: 'Lễ Thành Hôn',
+        time: '10:00',
+        date: 'Chủ Nhật, 14/02/2027',
+        lunarDate: '09/01 Âm lịch',
+        venueName: 'Tư gia Nhà Trai',
+        address: 'Số 28 Phố Phan Đình Phùng, Ba Đình, Hà Nội',
+        mapUrl: 'https://maps.google.com/?q=28+Phan+Dinh+Phung+Ba+Dinh+Ha+Noi',
+      },
+      {
+        id: 'tiec-cuoi',
+        title: 'Tiệc Cưới Chung Vui',
+        time: '11:30',
+        date: 'Chủ Nhật, 14/02/2027',
+        lunarDate: '09/01 Âm lịch',
+        venueName: 'Khách sạn Sofitel Legend Metropole Hà Nội',
+        address: 'Số 15 Phố Ngô Quyền, Hoàn Kiếm, Hà Nội',
+        mapUrl: 'https://maps.google.com/?q=Sofitel+Legend+Metropole+Hanoi',
+      },
+    ],
+    timeline: [
+      { id: 'tl-1', time: '08:00', title: 'Lễ gia tiên tại nhà gái', icon: 'home' },
+      { id: 'tl-2', time: '09:30', title: 'Đón dâu', icon: 'car' },
+      { id: 'tl-3', time: '10:15', title: 'Lễ gia tiên tại nhà trai', icon: 'home' },
+      { id: 'tl-4', time: '11:00', title: 'Đón khách & chụp ảnh lưu niệm', icon: 'camera' },
+      { id: 'tl-5', time: '11:30', title: 'Nghi thức thành hôn', icon: 'rings' },
+      { id: 'tl-6', time: '11:45', title: 'Rót rượu giao bôi và cắt bánh', icon: 'wine' },
+      { id: 'tl-7', time: '12:00', title: 'Khai tiệc', icon: 'utensils' },
+      { id: 'tl-8', time: '12:45', title: 'Cô dâu chú rể chúc mừng từng bàn', icon: 'heart' },
+      { id: 'tl-9', time: '14:00', title: 'Kết thúc tiệc', icon: 'music' },
+    ],
+    gallery: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+    ],
+    music: {
+      enabled: true,
+      trackId: 'canon-ivory',
+      trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    },
+    bankGroom: {
+      bankId: 'VCB',
+      bankName: 'Vietcombank',
+      accountNumber: '1029384756',
+      accountHolder: 'NGUYEN HOANG NAM',
+    },
+    bankBride: {
+      bankId: 'TCB',
+      bankName: 'Techcombank',
+      accountNumber: '19034567891234',
+      accountHolder: 'PHAM MINH ANH',
+    },
+    isPublished: true,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await upsertFullCard(defaultCard, null, false);
+
+  const cardRow = await dbGet<{ id: string }>(
+    'SELECT id FROM wedding_cards WHERE slug = ?',
+    'hoang-nam-minh-anh'
+  );
+  if (!cardRow) return;
+
+  await dbRun(
+    `INSERT INTO rsvp_submissions (id, card_id, slug, guest_name, phone, status, guest_count, side, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    crypto.randomUUID(),
+    cardRow.id,
+    'hoang-nam-minh-anh',
+    'Trần Ngọc Huyền',
+    '0912345678',
+    'attending',
+    2,
+    'bride',
+    'Mình đi cùng anh xã, có mặt đúng giờ ạ!',
+    '2026-11-28T14:32:00+07:00'
+  );
+
+  await dbRun(
+    `INSERT INTO guestbook_wishes (id, card_id, slug, author_name, relationship, message, is_approved, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+    crypto.randomUUID(),
+    cardRow.id,
+    'hoang-nam-minh-anh',
+    'Ngọc Huyền & Minh Đức',
+    'Bạn thân đại học',
+    'Chúc hai bạn trăm năm hạnh phúc, luôn giữ mãi nụ cười rạng rỡ như ngày đầu bên nhau nhé!',
+    '2026-11-28T14:30:00+07:00'
+  );
+}
+
+export async function initDatabase(): Promise<void> {
+  for (const stmt of CORE_SCHEMA_STATEMENTS) {
+    await dbRun(stmt);
+  }
+  for (const alter of MIGRATION_ALTERS) {
+    try {
+      await dbRun(alter);
+    } catch {
+      // Column already exists
+    }
+  }
+  try {
+    await dbRun(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL'
+    );
+  } catch {
+    // Index already exists
+  }
+  await seedInitialDatabase();
+}

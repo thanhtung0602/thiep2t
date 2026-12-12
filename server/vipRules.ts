@@ -1,0 +1,72 @@
+import type { CardRecordPayload } from './db.ts';
+
+export const VIP_ONLY_THEME_IDS = new Set<string>([
+  'royal-crimson',
+  'midnight-velvet',
+  'monochrome-noir',
+  'genz-y2k-pop',
+]);
+
+export const VIP_TEMPLATE_NAMES = new Set<string>(
+  [
+    // Gen Z / Anime / Chibi VIP templates
+    'Anime Bầu Trời Hoa Anh Đào',
+    'Gen Z Y2K Đĩa CD & Hologram',
+    'Chibi Áo Dài Cưới Việt Nam',
+    'Webtoon Tình Đầu Khung Chat',
+    // Core 12 VIP templates (+ legacy aliases)
+    'Vòm Đỏ Nhung - Truyền Thống',
+    'Song Hỷ Đỏ Kem - Khung Vòm',
+    'Đỏ Son Họa Tiết Hạc Vàng',
+    'Tạp Chí Polaroid - Ảnh Nghiêng',
+    'Tạp Chí Ảnh Polaroid - Kem',
+    'Chữ Vàng Nền Đỏ Thẫm',
+    'Chữ Vàng Nền Đỏ - Tối Giản',
+    'Dạ Tiệc Đêm Sao - Viền Vàng',
+    // Extra 15 VIP templates
+    'Báo Cưới Đen Trắng - Cổ Điển',
+    'Chữ Hỷ Lớn Nền Kem - Tối Giản',
+    'Chia Đôi Dọc Đen & Kem',
+    'Nơ Lụa Champagne & Ngọc Trai',
+    'Vòng Tròn Vàng - Đỏ Rượu Vang',
+    'Xanh Sapphire & Viền Ánh Bạc',
+    'Nâu Cà Phê Trầm - Khung Vuông',
+    // VIP-only theme labels when selected directly from theme picker
+    'Truyền thống Đỏ Nhung & Vàng Son',
+    'Dạ tiệc Đêm Sao & Vàng Kim',
+    'Tạp Chí Đen Trắng Hiện Đại',
+    'Gen Z Y2K Neon & Hologram',
+  ].map((name) => name.trim().toLowerCase())
+);
+
+export function isVipTemplateName(templateName?: string | null): boolean {
+  if (!templateName || typeof templateName !== 'string') return false;
+  return VIP_TEMPLATE_NAMES.has(templateName.trim().toLowerCase());
+}
+
+export function isVipOnlyThemeId(themeId?: string | null): boolean {
+  if (!themeId || typeof themeId !== 'string') return false;
+  return VIP_ONLY_THEME_IDS.has(themeId.trim());
+}
+
+export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): string | null {
+  if (isVipTemplateName(payload.templateName)) {
+    return `mẫu thiệp VIP "${payload.templateName?.trim()}"`;
+  }
+  if (isVipOnlyThemeId(payload.themeId)) {
+    return 'phong cách giao diện VIP';
+  }
+  if (Boolean(payload.isVip)) {
+    return 'chế độ thiệp VIP Độc Bản';
+  }
+  if (Boolean(payload.hideBranding)) {
+    return 'tính năng xóa logo thương hiệu';
+  }
+  if (Boolean(payload.music?.customAudioUrl) || payload.music?.trackId === 'custom') {
+    return 'nhạc nền MP3 tải lên riêng';
+  }
+  if (Array.isArray(payload.gallery) && payload.gallery.length > 6) {
+    return 'album hơn 6 ảnh cưới';
+  }
+  return null;
+}

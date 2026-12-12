@@ -1,0 +1,300 @@
+import { AuthProviderType, UserAccount } from '../types/auth';
+import { GuestbookWish, PlanTier, RsvpSubmission, WeddingCardData } from '../types/wedding';
+
+export interface VipOrderRecord {
+  id: string;
+  userId: string;
+  cardId?: string;
+  amountVnd: number;
+  transferContent: string;
+  status: 'pending' | 'paid' | 'expired' | 'refunded';
+  bankId?: string;
+  bankName?: string;
+  accountNumber?: string;
+  accountHolder?: string;
+  qrImageUrl?: string;
+  autoVerifyMode?: 'bank-api' | 'instant';
+  expiresAt?: string;
+  createdAt: string;
+  paidAt?: string;
+}
+
+export interface BillingStatusResponse {
+  planTier: PlanTier;
+  vipActivatedAt: string | null;
+  merchantBank: {
+    bankId: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolder: string;
+    amountVnd: number;
+  };
+  orders: VipOrderRecord[];
+  user: AuthApiUser;
+}
+
+export interface MediaUploadResponse {
+  publicUrl: string;
+  fileName: string;
+}
+
+export interface AuthApiUser extends UserAccount {
+  planTier?: PlanTier;
+}
+
+const JWT_STORAGE_KEY = 'cuoi_online_jwt';
+const CARD_EDIT_TOKENS_KEY = 'cuoi_online_card_edit_tokens';
+
+function readCardEditTokens(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CARD_EDIT_TOKENS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getCardEditToken(slug: string): string | null {
+  return readCardEditTokens()[slug] || null;
+}
+
+export function setCardEditToken(slug: string, token: string) {
+  try {
+    const map = readCardEditTokens();
+    map[slug] = token;
+    localStorage.setItem(CARD_EDIT_TOKENS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getStoredJwt(): string | null {
+  try {
+    return localStorage.getItem(JWT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredJwt(token: string | null) {
+  try {
+    if (token) {
+      localStorage.setItem(JWT_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(JWT_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function normalizeApiBaseUrl(raw?: string): string {
+  const trimmed = (raw || '/api/v1').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api/v1';
+  if (/^https?:\/\//i.test(trimmed) && !trimmed.endsWith('/api/v1')) {
+    return `${trimmed}/api/v1`;
+  }
+  return trimmed;
+}
+
+export class RestWeddingApiClient {
+  private baseUrl: string;
+
+  constructor(baseUrl = import.meta.env.VITE_API_BASE_URL) {
+    this.baseUrl = normalizeApiBaseUrl(baseUrl);
+  }
+
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const token = getStoredJwt();
+    const res = await fetch(`${this.baseUrl}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init?.headers || {}),
+      },
+    });
+
+    if (!res.ok) {
+      let message = `HTTP ${res.status}`;
+      try {
+        const body = (await res.json()) as { error?: string };
+        if (body.error) message = body.error;
+      } catch {
+        const text = await res.text().catch(() => '');
+        if (text) message = text;
+      }
+      throw new ApiError(res.status, message);
+    }
+
+    return (await res.json()) as T;
+  }
+
+  healthCheck() {
+    return this.request<{ ok: boolean; db: string; timestamp: string }>('/health');
+  }
+
+  login(identifier: string, password: string) {
+    return this.request<{ user: AuthApiUser; token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+  }
+
+  register(payload: { fullName: string; email: string; phone: string; password: string }) {
+    return this.request<{ user: AuthApiUser; token: string }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getAuthProviders() {
+    return this.request<{
+      google: { enabled: boolean; clientId: string | null };
+    }>('/auth/providers');
+  }
+
+  googleLogin(credential: string) {
+    return this.request<{ user: AuthApiUser; token: string }>('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    });
+  }
+
+  oauthLogin(provider: Exclude<AuthProviderType, 'email'>) {
+    return this.request<{ user: AuthApiUser; token: string }>('/auth/oauth', {
+      method: 'POST',
+      body: JSON.stringify({ provider }),
+    });
+  }
+
+  getMe() {
+    return this.request<{ user: AuthApiUser }>('/auth/me');
+  }
+
+  updateProfile(patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>) {
+    return this.request<{ user: AuthApiUser }>('/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+  }
+
+  getPublicCardBySlug(slug: string) {
+    const editToken = getCardEditToken(slug);
+    return this.request<WeddingCardData>(`/cards/public/${encodeURIComponent(slug)}`, {
+      headers: editToken ? { 'X-Card-Edit-Token': editToken } : undefined,
+    });
+  }
+
+  listUserCards() {
+    return this.request<WeddingCardData[]>('/cards/mine');
+  }
+
+  async upsertCard(card: WeddingCardData): Promise<WeddingCardData> {
+    const existingEditToken = getCardEditToken(card.slug);
+    const saved = await this.request<WeddingCardData & { editToken?: string }>(
+      `/cards/${encodeURIComponent(card.slug)}`,
+      {
+        method: 'PUT',
+        headers: existingEditToken ? { 'X-Card-Edit-Token': existingEditToken } : undefined,
+        body: JSON.stringify(card),
+      }
+    );
+
+    if (saved.editToken) {
+      setCardEditToken(saved.slug, saved.editToken);
+    }
+
+    const { editToken: _discarded, ...cleanCard } = saved;
+    return cleanCard;
+  }
+
+  listRsvpsForCard(slug: string) {
+    const editToken = getCardEditToken(slug);
+    return this.request<RsvpSubmission[]>(`/cards/${encodeURIComponent(slug)}/rsvps`, {
+      headers: editToken ? { 'X-Card-Edit-Token': editToken } : undefined,
+    });
+  }
+
+  submitRsvp(payload: Omit<RsvpSubmission, 'id' | 'createdAt'>) {
+    return this.request<RsvpSubmission>(`/cards/${encodeURIComponent(payload.slug)}/rsvps`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  listWishesForCard(slug: string) {
+    return this.request<GuestbookWish[]>(`/cards/${encodeURIComponent(slug)}/wishes`);
+  }
+
+  submitWish(payload: Omit<GuestbookWish, 'id' | 'createdAt'>) {
+    return this.request<GuestbookWish>(`/cards/${encodeURIComponent(payload.slug)}/wishes`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getBillingStatus() {
+    return this.request<BillingStatusResponse>('/billing/status');
+  }
+
+  createVipOrder(cardSlug?: string) {
+    return this.request<VipOrderRecord>('/billing/vip-orders', {
+      method: 'POST',
+      body: JSON.stringify({ cardSlug }),
+    });
+  }
+
+  getVipOrderStatus(orderId: string, cardSlug?: string) {
+    const query = cardSlug ? `?cardSlug=${encodeURIComponent(cardSlug)}` : '';
+    return this.request<
+      VipOrderRecord & {
+        planTier: PlanTier;
+        vipActivatedAt?: string | null;
+        user?: AuthApiUser;
+      }
+    >(`/billing/vip-orders/${encodeURIComponent(orderId)}/status${query}`);
+  }
+
+  confirmVipOrder(orderId: string, cardSlug?: string) {
+    return this.request<{
+      id: string;
+      status: 'pending' | 'paid' | 'expired' | 'refunded';
+      planTier: PlanTier;
+      paidAt?: string;
+      vipActivatedAt?: string | null;
+      user?: AuthApiUser;
+      message?: string;
+    }>(
+      `/billing/vip-orders/${encodeURIComponent(orderId)}/confirm`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ cardSlug }),
+      }
+    );
+  }
+
+  downgradePlan(cardSlug?: string) {
+    return this.request<{ planTier: PlanTier; user?: AuthApiUser }>('/billing/downgrade', {
+      method: 'POST',
+      body: JSON.stringify({ cardSlug }),
+    });
+  }
+
+  uploadMedia(fileName: string, dataUrl: string) {
+    return this.request<MediaUploadResponse>('/media/upload', {
+      method: 'POST',
+      body: JSON.stringify({ fileName, dataUrl }),
+    });
+  }
+}
+
+export const apiClient = new RestWeddingApiClient();

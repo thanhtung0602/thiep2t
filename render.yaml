@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: thiep2t-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server/index.ts
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: 1
+      - key: PG_POOL_MAX
+        value: 10
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: thiep2t
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: SEPAY_API_TOKEN
+        sync: false
+      - key: CASSO_API_KEY
+        sync: false
+      - key: VIETQR_WEBHOOK_SECRET
+        sync: false

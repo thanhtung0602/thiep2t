@@ -1,0 +1,253 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  apiClient,
+  ApiError,
+  AuthApiUser,
+  getStoredJwt,
+  setStoredJwt,
+} from '../services/apiClient';
+import { AuthProviderType, AuthResult, RegisterPayload, UserAccount } from '../types/auth';
+
+const LEGACY_LOCAL_USERS_KEY = 'cuoi_online_users_v1';
+const SESSION_STORAGE_KEY = 'cuoi_online_session_v1';
+
+function loadSessionUser(): AuthApiUser | null {
+  if (!getStoredJwt()) {
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as AuthApiUser;
+    if (
+      saved &&
+      (saved.id === 'user-demo-01' || saved.email?.toLowerCase() === 'demo@cuoionline.vn')
+    ) {
+      return null;
+    }
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+interface AuthContextValue {
+  user: AuthApiUser | null;
+  isAuthenticated: boolean;
+  login: (identifier: string, password: string) => Promise<AuthResult>;
+  register: (payload: RegisterPayload) => Promise<AuthResult>;
+  loginWithGoogleCredential: (credential: string) => Promise<AuthResult>;
+  loginWithProvider: (provider: Exclude<AuthProviderType, 'email'>) => Promise<UserAccount>;
+  logout: () => void;
+  updateProfile: (patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>) => void;
+  setUserPlanTier: (tier: 'free' | 'vip', vipActivatedAt?: string | null) => void;
+  refreshUser: () => Promise<AuthApiUser | null>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<AuthApiUser | null>(() => loadSessionUser());
+
+  // Wipe any legacy insecure localStorage password records from prior versions & hydrate JWT session
+  useEffect(() => {
+    try {
+      localStorage.removeItem(LEGACY_LOCAL_USERS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+
+    const token = getStoredJwt();
+    if (!token) {
+      setUser(null);
+      return;
+    }
+
+    let active = true;
+    apiClient
+      .getMe()
+      .then((res) => {
+        if (active && res.user) {
+          setUser(res.user);
+        }
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          setStoredJwt(null);
+          if (active) setUser(null);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (user && getStoredJwt()) {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [user]);
+
+  const login = useCallback(async (identifier: string, password: string): Promise<AuthResult> => {
+    const normalized = identifier.trim().toLowerCase();
+    if (!normalized || !password) {
+      return { ok: false, error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' };
+    }
+
+    try {
+      const res = await apiClient.login(identifier, password);
+      setStoredJwt(res.token);
+      setUser(res.user);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return { ok: false, error: err.message };
+      }
+      return {
+        ok: false,
+        error: 'Không thể kết nối máy chủ xác thực. Vui lòng thử lại sau.',
+      };
+    }
+  }, []);
+
+  const register = useCallback(async (payload: RegisterPayload): Promise<AuthResult> => {
+    const fullName = payload.fullName.trim();
+    const email = payload.email.trim().toLowerCase();
+
+    if (!fullName) {
+      return { ok: false, error: 'Vui lòng nhập họ và tên của bạn.' };
+    }
+    if (!email || !email.includes('@')) {
+      return { ok: false, error: 'Địa chỉ Email chưa hợp lệ.' };
+    }
+    if (payload.password.length < 6) {
+      return { ok: false, error: 'Mật khẩu cần tối thiểu 6 ký tự.' };
+    }
+
+    try {
+      const res = await apiClient.register(payload);
+      setStoredJwt(res.token);
+      setUser(res.user);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return { ok: false, error: err.message };
+      }
+      return {
+        ok: false,
+        error: 'Không thể kết nối máy chủ đăng ký. Vui lòng thử lại sau.',
+      };
+    }
+  }, []);
+
+  const loginWithGoogleCredential = useCallback(async (credential: string): Promise<AuthResult> => {
+    try {
+      const res = await apiClient.googleLogin(credential);
+      setStoredJwt(res.token);
+      setUser(res.user);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return { ok: false, error: err.message };
+      }
+      return {
+        ok: false,
+        error: 'Không thể kết nối máy chủ xác thực Google. Vui lòng thử lại.',
+      };
+    }
+  }, []);
+
+  const loginWithProvider = useCallback(
+    async (provider: Exclude<AuthProviderType, 'email'>): Promise<UserAccount> => {
+      const res = await apiClient.oauthLogin(provider);
+      setStoredJwt(res.token);
+      setUser(res.user);
+      return res.user;
+    },
+    []
+  );
+
+  const logout = useCallback(() => {
+    setStoredJwt(null);
+    setUser(null);
+  }, []);
+
+  const updateProfile = useCallback(
+    (patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>) => {
+      if (!getStoredJwt()) return;
+      void apiClient
+        .updateProfile(patch)
+        .then((res) => {
+          if (res.user) {
+            setUser(res.user);
+          }
+        })
+        .catch(() => undefined);
+    },
+    []
+  );
+
+  const setUserPlanTier = useCallback((tier: 'free' | 'vip', vipActivatedAt?: string | null) => {
+    setUser((prev) => {
+      if (!prev) return null;
+      const nextActivated =
+        tier === 'vip'
+          ? vipActivatedAt ?? prev.vipActivatedAt ?? new Date().toISOString()
+          : prev.vipActivatedAt ?? null;
+      return { ...prev, planTier: tier, vipActivatedAt: nextActivated };
+    });
+  }, []);
+
+  const refreshUser = useCallback(async (): Promise<AuthApiUser | null> => {
+    if (!getStoredJwt()) return null;
+    try {
+      const res = await apiClient.getMe();
+      if (res.user) {
+        setUser(res.user);
+        return res.user;
+      }
+    } catch {
+      // Ignore network errors during refresh
+    }
+    return null;
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        login,
+        register,
+        loginWithGoogleCredential,
+        loginWithProvider,
+        logout,
+        updateProfile,
+        setUserPlanTier,
+        refreshUser,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
+}

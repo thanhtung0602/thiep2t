@@ -1,0 +1,1767 @@
+import './env.ts';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import cors from 'cors';
+import express from 'express';
+import {
+  getAuthClaimsFromRequest,
+  hashPassword,
+  signJwt,
+  verifyGoogleIdToken,
+  verifyPassword,
+} from './auth.ts';
+import {
+  DB_DRIVER,
+  dbAll,
+  dbGet,
+  dbRun,
+  getFullCardBySlug,
+  hydrateCardRow,
+  initDatabase,
+  UPLOADS_DIR,
+  upsertFullCard,
+} from './db.ts';
+import type { CardRecordPayload } from './db.ts';
+import { isCloudinaryConfigured, uploadBufferToCloudinary } from './cloudinaryStorage.ts';
+import { isR2Configured, uploadBufferToR2 } from './r2Storage.ts';
+import { getPayloadVipRestriction } from './vipRules.ts';
+
+const app = express();
+const PORT = Number(process.env.PORT || 3001);
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+const TRUST_PROXY_RAW = (process.env.TRUST_PROXY || '1').trim();
+const TRUST_PROXY_VALUE: number | string | boolean =
+  TRUST_PROXY_RAW === 'true'
+    ? true
+    : TRUST_PROXY_RAW === 'false'
+      ? false
+      : /^\d+$/.test(TRUST_PROXY_RAW)
+        ? Number(TRUST_PROXY_RAW)
+        : TRUST_PROXY_RAW;
+const TRUST_CLOUDFLARE_IP = process.env.CLOUDFLARE_PROXY === 'true';
+
+app.disable('x-powered-by');
+app.set('trust proxy', TRUST_PROXY_VALUE);
+
+function getClientIp(req: express.Request): string {
+  if (TRUST_CLOUDFLARE_IP) {
+    const cfHeader = req.headers['cf-connecting-ip'];
+    const cfIp = Array.isArray(cfHeader) ? cfHeader[0] : cfHeader;
+    if (typeof cfIp === 'string') {
+      const trimmed = cfIp.trim();
+      if (trimmed.length > 0 && trimmed.length <= 64 && /^[0-9a-fA-F:.]+$/.test(trimmed)) {
+        return trimmed;
+      }
+    }
+  }
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+const APP_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://accounts.google.com/gsi/client",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "connect-src 'self' https://accounts.google.com/gsi/",
+  "frame-src 'self' https://accounts.google.com/gsi/",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+].join('; ');
+
+// Security headers (including CSP, Permissions-Policy & conditional HSTS over HTTPS)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Content-Security-Policy', APP_CSP);
+  if (IS_PRODUCTION && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+const rawCorsOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const isLocalhostOrigin = (origin: string) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(origin);
+
+const allowedOrigins = IS_PRODUCTION
+  ? rawCorsOrigins.filter((origin) => !isLocalhostOrigin(origin))
+  : rawCorsOrigins;
+
+app.use(
+  cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : !IS_PRODUCTION,
+    exposedHeaders: ['X-Card-Edit-Token'],
+  })
+);
+const defaultJsonParser = express.json({ limit: '2mb' });
+const uploadJsonParser = express.json({ limit: '15mb' });
+app.use((req, res, next) => {
+  if (req.path === '/api/v1/media/upload') {
+    uploadJsonParser(req, res, next);
+    return;
+  }
+  defaultJsonParser(req, res, next);
+});
+app.use(
+  '/uploads',
+  express.static(UPLOADS_DIR, {
+    maxAge: '365d',
+    immutable: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'none'; style-src 'none'; script-src 'none'"
+      );
+    },
+  })
+);
+
+class BoundedTtlCache<T> {
+  private readonly store = new Map<string, { value: T; expiresAt: number }>();
+  private readonly ttlMs: number;
+  private readonly maxEntries: number;
+
+  constructor(ttlMs: number, maxEntries = 500) {
+    this.ttlMs = ttlMs;
+    this.maxEntries = maxEntries;
+  }
+
+  get(key: string): T | null {
+    const entry = this.store.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt <= Date.now()) {
+      this.store.delete(key);
+      return null;
+    }
+    return entry.value;
+  }
+
+  set(key: string, value: T): void {
+    const now = Date.now();
+    if (this.store.size >= this.maxEntries) {
+      for (const [k, v] of this.store.entries()) {
+        if (v.expiresAt <= now) this.store.delete(k);
+      }
+      if (this.store.size >= this.maxEntries) {
+        const oldestKey = this.store.keys().next().value;
+        if (oldestKey !== undefined) this.store.delete(oldestKey);
+      }
+    }
+    this.store.set(key, { value, expiresAt: now + this.ttlMs });
+  }
+
+  delete(key: string): void {
+    this.store.delete(key);
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
+}
+
+const publicCardCache = new BoundedTtlCache<Awaited<ReturnType<typeof getFullCardBySlug>>>(
+  30_000,
+  500
+);
+const publicWishesCache = new BoundedTtlCache<
+  {
+    id: string;
+    slug: string;
+    authorName: string;
+    relationship: string;
+    message: string;
+    createdAt: string;
+  }[]
+>(15_000, 500);
+
+function createRateLimiter(options: {
+  windowMs: number;
+  max: number;
+  message: string;
+  keyFn?: (req: express.Request) => string;
+}) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+
+  const checkKey = (key: string): boolean => {
+    const now = Date.now();
+    if (hits.size > 5000) {
+      for (const [k, v] of hits.entries()) {
+        if (v.resetAt <= now) hits.delete(k);
+      }
+    }
+
+    const current = hits.get(key);
+    if (!current || current.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + options.windowMs });
+      return true;
+    }
+
+    if (current.count >= options.max) {
+      return false;
+    }
+
+    current.count += 1;
+    return true;
+  };
+
+  const middleware = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const key = options.keyFn ? options.keyFn(req) : getClientIp(req);
+    if (!checkKey(key)) {
+      res.status(429).json({ error: options.message });
+      return;
+    }
+    next();
+  };
+
+  return Object.assign(middleware, { checkKey });
+}
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: 'Bạn thao tác đăng nhập/đăng ký quá nhanh. Vui lòng thử lại sau ít phút.',
+});
+const publicSubmitLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 30,
+  message: 'Bạn gửi quá nhiều yêu cầu liên tiếp. Vui lòng thử lại sau ít phút.',
+});
+const uploadIpLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 30,
+  message: 'Bạn tải lên quá nhiều tệp trong thời gian ngắn. Vui lòng thử lại sau.',
+});
+const uploadAccountLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+  message: 'Tài khoản của bạn tải lên quá nhiều tệp liên tiếp. Vui lòng thử lại sau ít phút.',
+});
+const billingLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 40,
+  message: 'Bạn thao tác thanh toán quá nhanh. Vui lòng chờ giây lát rồi thử lại.',
+});
+const billingStatusLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 150,
+  message: 'Hệ thống đang kiểm tra giao dịch. Vui lòng đợi vài giây.',
+});
+const cardWriteLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 25,
+  message: 'Bạn lưu/xuất bản thiệp quá nhanh. Vui lòng thử lại sau ít phút.',
+});
+
+function sanitizeCardUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (
+    /^data:(image\/(png|jpeg|jpg|webp|gif)|audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|m4a|aac|ogg));base64,[A-Za-z0-9+/=]+$/i.test(
+      trimmed
+    )
+  ) {
+    return trimmed;
+  }
+  return '';
+}
+
+function sanitizeCssHexColor(val: unknown): string | undefined {
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(trimmed) ? trimmed : undefined;
+}
+
+function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload {
+  const rawCustom = payload.customDesign as Record<string, unknown> | undefined;
+  let cleanCustomDesign = rawCustom;
+  if (rawCustom && typeof rawCustom === 'object') {
+    const rawElements = Array.isArray(rawCustom.canvasElements)
+      ? (rawCustom.canvasElements as Array<Record<string, unknown>>)
+      : undefined;
+    const cleanElements = rawElements
+      ? rawElements
+          .slice(0, 30)
+          .map((el) => {
+            const kind = el.kind === 'image' || el.kind === 'sticker' ? el.kind : 'text';
+            const rawContent = typeof el.content === 'string' ? el.content : '';
+            const content =
+              kind === 'image' ? sanitizeCardUrl(rawContent) : rawContent.slice(0, 160);
+            if (!content) return null;
+            const clampNum = (v: unknown, min: number, max: number, fallback: number) => {
+              const n = Number(v);
+              return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+            };
+            return {
+              ...el,
+              kind,
+              content,
+              x: clampNum(el.x, 0, 100, 50),
+              y: clampNum(el.y, 0, 100, 30),
+              scale: clampNum(el.scale, 0.4, 3, 1),
+              rotation: clampNum(el.rotation, -180, 180, 0),
+              color: sanitizeCssHexColor(el.color),
+              bgColor: sanitizeCssHexColor(el.bgColor),
+            };
+          })
+          .filter(Boolean)
+      : undefined;
+
+    cleanCustomDesign = {
+      ...rawCustom,
+      customBgColor: sanitizeCssHexColor(rawCustom.customBgColor) ?? '',
+      customAccentColor: sanitizeCssHexColor(rawCustom.customAccentColor) ?? '',
+      ...(cleanElements !== undefined ? { canvasElements: cleanElements } : {}),
+    };
+  }
+
+  return {
+    ...payload,
+    heroPhotoUrl: sanitizeCardUrl(payload.heroPhotoUrl),
+    groom: {
+      ...payload.groom,
+      avatarUrl: sanitizeCardUrl(payload.groom?.avatarUrl),
+    },
+    bride: {
+      ...payload.bride,
+      avatarUrl: sanitizeCardUrl(payload.bride?.avatarUrl),
+    },
+    gallery: Array.isArray(payload.gallery)
+      ? payload.gallery.map(sanitizeCardUrl).filter(Boolean)
+      : [],
+    events: Array.isArray(payload.events)
+      ? payload.events.map((ev) => ({
+          ...ev,
+          mapUrl: sanitizeCardUrl(ev?.mapUrl) || '#',
+        }))
+      : [],
+    music: payload.music
+      ? {
+          ...payload.music,
+          customAudioUrl: payload.music.customAudioUrl
+            ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
+            : undefined,
+        }
+      : payload.music,
+    customDesign: cleanCustomDesign,
+  };
+}
+
+function tokensEqualConstantTime(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+interface DbUserRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  password_hash: string | null;
+  auth_provider: 'email' | 'google' | 'zalo';
+  google_sub?: string | null;
+  avatar_url?: string | null;
+  plan_tier: 'free' | 'vip';
+  vip_activated_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+function getGoogleClientId(): string {
+  return (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+}
+
+const VIP_MERCHANT_BANK = {
+  bankId: 'MB',
+  bankName: 'MB Bank (Ngân hàng Quân Đội)',
+  accountNumber: '0969856119',
+  accountHolder: 'LE THANH TUNG',
+  amountVnd: 99000,
+};
+
+const VIP_ORDER_TTL_MS = 15 * 60 * 1000;
+
+function buildMerchantVietQrUrl(
+  transferContent: string,
+  amountVnd = VIP_MERCHANT_BANK.amountVnd
+): string {
+  const params = new URLSearchParams({
+    amount: String(amountVnd),
+    addInfo: transferContent,
+    accountName: VIP_MERCHANT_BANK.accountHolder,
+  });
+  return `https://img.vietqr.io/image/${VIP_MERCHANT_BANK.bankId}-${VIP_MERCHANT_BANK.accountNumber}-compact2.png?${params.toString()}`;
+}
+
+interface DbVipOrderRow {
+  id: string;
+  user_id: string;
+  card_id: string | null;
+  amount_vnd: number;
+  transfer_content: string;
+  status: 'pending' | 'paid' | 'expired' | 'refunded';
+  paid_at: string | null;
+  created_at: string;
+}
+
+function serializeVipOrder(row: DbVipOrderRow) {
+  const createdMs = new Date(row.created_at).getTime();
+  const expiresAt = new Date(
+    (Number.isFinite(createdMs) ? createdMs : Date.now()) + VIP_ORDER_TTL_MS
+  ).toISOString();
+  const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
+  return {
+    id: row.id,
+    userId: row.user_id,
+    cardId: row.card_id || undefined,
+    amountVnd: row.amount_vnd,
+    transferContent: row.transfer_content,
+    status: row.status,
+    bankId: VIP_MERCHANT_BANK.bankId,
+    bankName: VIP_MERCHANT_BANK.bankName,
+    accountNumber: VIP_MERCHANT_BANK.accountNumber,
+    accountHolder: VIP_MERCHANT_BANK.accountHolder,
+    qrImageUrl: buildMerchantVietQrUrl(row.transfer_content, row.amount_vnd),
+    autoVerifyMode: IS_PRODUCTION || hasBankApi ? ('bank-api' as const) : ('instant' as const),
+    expiresAt,
+    createdAt: row.created_at,
+    paidAt: row.paid_at || undefined,
+  };
+}
+
+function toPublicUser(row: DbUserRow) {
+  return {
+    id: row.id,
+    fullName: row.full_name,
+    email: row.email,
+    phone: row.phone || 'Chưa cập nhật',
+    provider: row.auth_provider,
+    avatarUrl: row.avatar_url || null,
+    planTier: row.plan_tier,
+    vipActivatedAt: row.vip_activated_at || null,
+    createdAt: row.created_at,
+  };
+}
+
+async function unlockVipForUser(userId: string, orderId: string, cardSlug?: string) {
+  const now = new Date().toISOString();
+  await dbRun(
+    "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status = 'pending'",
+    now,
+    orderId,
+    userId
+  );
+  await dbRun(
+    "UPDATE users SET plan_tier = 'vip', vip_activated_at = COALESCE(vip_activated_at, ?), updated_at = ? WHERE id = ?",
+    now,
+    now,
+    userId
+  );
+  await dbRun(
+    'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE user_id = ?',
+    userId
+  );
+
+  if (cardSlug) {
+    await dbRun(
+      'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE slug = ? AND user_id = ?',
+      cardSlug,
+      userId
+    );
+  }
+  publicCardCache.clear();
+  return now;
+}
+
+const lastBankFeedPollByOrder = new Map<string, number>();
+
+async function tryAutoVerifyOrderFromBankFeed(
+  order: DbVipOrderRow,
+  cardSlug?: string
+): Promise<boolean> {
+  if (order.status === 'paid') return true;
+  if (order.status !== 'pending') return false;
+
+  const now = Date.now();
+  const lastPoll = lastBankFeedPollByOrder.get(order.id) || 0;
+  if (now - lastPoll < 3000) {
+    return false;
+  }
+  if (lastBankFeedPollByOrder.size > 2000) {
+    lastBankFeedPollByOrder.clear();
+  }
+  lastBankFeedPollByOrder.set(order.id, now);
+
+  const sepayToken = process.env.SEPAY_API_TOKEN;
+  if (sepayToken) {
+    try {
+      const url = `https://my.sepay.vn/userapi/transactions/list?account_number=${encodeURIComponent(
+        VIP_MERCHANT_BANK.accountNumber
+      )}&limit=20`;
+      const resp = await fetch(url, {
+        headers: { Authorization: `Bearer ${sepayToken}` },
+      });
+      if (resp.ok) {
+        const data = (await resp.json()) as {
+          transactions?: Array<{
+            amount_in?: string | number;
+            transaction_content?: string;
+            content?: string;
+          }>;
+        };
+        const targetCode = order.transfer_content.toUpperCase();
+        const matched = (data.transactions || []).find((tx) => {
+          const amountIn = Number(tx.amount_in || 0);
+          const content = String(tx.transaction_content || tx.content || '').toUpperCase();
+          return amountIn >= order.amount_vnd && content.includes(targetCode);
+        });
+        if (matched) {
+          await unlockVipForUser(order.user_id, order.id, cardSlug);
+          return true;
+        }
+      } else if (resp.status === 401 || resp.status === 403) {
+        console.warn(`[Thiep 2T Billing] SePay API auth error (${resp.status}). Kiểm tra lại SEPAY_API_TOKEN.`);
+      }
+    } catch {
+      // Bank feed temporarily unreachable; continue polling gracefully
+    }
+  }
+
+  const cassoKey = process.env.CASSO_API_KEY;
+  if (cassoKey) {
+    try {
+      const resp = await fetch(
+        'https://oauth.casso.vn/v2/transactions?page=1&pageSize=20&sort=DESC',
+        {
+          headers: { Authorization: `Apikey ${cassoKey}` },
+        }
+      );
+      if (resp.ok) {
+        const data = (await resp.json()) as {
+          data?: {
+            records?: Array<{
+              amount?: number;
+              description?: string;
+            }>;
+          };
+        };
+        const targetCode = order.transfer_content.toUpperCase();
+        const matched = (data.data?.records || []).find((tx) => {
+          const amount = Number(tx.amount || 0);
+          const desc = String(tx.description || '').toUpperCase();
+          return amount >= order.amount_vnd && desc.includes(targetCode);
+        });
+        if (matched) {
+          await unlockVipForUser(order.user_id, order.id, cardSlug);
+          return true;
+        }
+      } else if (resp.status === 401 || resp.status === 403) {
+        console.warn(`[Thiep 2T Billing] SePay API auth error (${resp.status}). Kiểm tra lại SEPAY_API_TOKEN.`);
+      }
+    } catch {
+      // Bank feed temporarily unreachable
+    }
+  }
+
+  return false;
+}
+
+async function getAuthenticatedUser(req: express.Request): Promise<DbUserRow | null> {
+  const claims = getAuthClaimsFromRequest(req);
+  if (!claims) return null;
+  const row = await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', claims.sub);
+  return row || null;
+}
+
+// ----------------------------------------------------------------------------
+// HEALTH CHECK
+// ----------------------------------------------------------------------------
+app.get('/api/v1/health', async (_req, res) => {
+  await dbGet('SELECT 1 AS ok');
+  const storageMode = isCloudinaryConfigured()
+    ? 'cloudinary'
+    : isR2Configured()
+      ? 'cloudflare-r2'
+      : 'local-disk';
+  res.json({
+    ok: true,
+    service: 'thiep-2t-api',
+    db: DB_DRIVER,
+    storage: storageMode,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ----------------------------------------------------------------------------
+// AUTHENTICATION ROUTES
+// ----------------------------------------------------------------------------
+app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
+  const { fullName, email, phone, password } = req.body as {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+    password?: string;
+  };
+
+  const cleanName = (fullName || '').trim().slice(0, 100);
+  const cleanEmail = (email || '').trim().toLowerCase().slice(0, 160);
+  const cleanPhone = (phone || '').trim().slice(0, 30);
+
+  if (!cleanName) {
+    res.status(400).json({ error: 'Vui lòng nhập họ và tên của bạn.' });
+    return;
+  }
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    res.status(400).json({ error: 'Địa chỉ Email chưa hợp lệ.' });
+    return;
+  }
+  if (!password || password.length < 6 || password.length > 128) {
+    res.status(400).json({ error: 'Mật khẩu cần từ 6 đến 128 ký tự.' });
+    return;
+  }
+
+  const existing = cleanPhone
+    ? await dbGet<{ id: string }>(
+        'SELECT id FROM users WHERE lower(email) = ? OR phone = ? LIMIT 1',
+        cleanEmail,
+        cleanPhone
+      )
+    : await dbGet<{ id: string }>(
+        'SELECT id FROM users WHERE lower(email) = ? LIMIT 1',
+        cleanEmail
+      );
+
+  if (existing) {
+    res.status(409).json({ error: 'Email hoặc Số điện thoại này đã được đăng ký trước đó.' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  const passwordHash = hashPassword(password);
+
+  await dbRun(
+    `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, plan_tier, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'email', 'free', ?, ?)`,
+    id,
+    cleanName,
+    cleanEmail,
+    cleanPhone || null,
+    passwordHash,
+    now,
+    now
+  );
+
+  const created = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', id))!;
+  const token = signJwt(created.id, created.email);
+  res.status(201).json({ user: toPublicUser(created), token });
+});
+
+app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
+  const { identifier, password } = req.body as { identifier?: string; password?: string };
+  const normalized = (identifier || '').trim().toLowerCase();
+
+  if (!normalized || !password) {
+    res.status(400).json({ error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' });
+    return;
+  }
+
+  const row = await dbGet<DbUserRow>(
+    "SELECT * FROM users WHERE lower(email) = ? OR replace(coalesce(phone, ''), ' ', '') = ? LIMIT 1",
+    normalized,
+    normalized.replace(/\s+/g, '')
+  );
+
+  if (!row || !row.password_hash) {
+    res.status(401).json({ error: 'Không tìm thấy tài khoản với Email hoặc SĐT này.' });
+    return;
+  }
+
+  if (!verifyPassword(password, row.password_hash)) {
+    res.status(401).json({ error: 'Mật khẩu chưa chính xác. Vui lòng thử lại.' });
+    return;
+  }
+
+  const token = signJwt(row.id, row.email);
+  res.json({ user: toPublicUser(row), token });
+});
+
+app.get('/api/v1/auth/providers', (_req, res) => {
+  const googleClientId = getGoogleClientId();
+  res.json({
+    google: {
+      enabled: Boolean(googleClientId),
+      clientId: googleClientId || null,
+    },
+  });
+});
+
+app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
+  const googleClientId = getGoogleClientId();
+  if (!googleClientId) {
+    res.status(503).json({
+      error:
+        'Đăng nhập Google chưa được cấu hình GOOGLE_CLIENT_ID trên máy chủ. Vui lòng dùng Email/Mật khẩu hoặc cấu hình Google OAuth Client ID.',
+    });
+    return;
+  }
+
+  const { credential } = (req.body || {}) as { credential?: string };
+  if (!credential || typeof credential !== 'string') {
+    res.status(400).json({ error: 'Thiếu mã xác thực Google (credential).' });
+    return;
+  }
+
+  let claims;
+  try {
+    claims = await verifyGoogleIdToken(credential, googleClientId);
+  } catch (err) {
+    res.status(401).json({
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Xác thực tài khoản Google không thành công. Vui lòng thử lại.',
+    });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  let row = await dbGet<DbUserRow>(
+    'SELECT * FROM users WHERE google_sub = ? OR lower(email) = ? LIMIT 1',
+    claims.sub,
+    claims.email
+  );
+
+  if (row) {
+    await dbRun(
+      "UPDATE users SET google_sub = COALESCE(google_sub, ?), avatar_url = COALESCE(?, avatar_url), full_name = CASE WHEN trim(full_name) = '' THEN ? ELSE full_name END, updated_at = ? WHERE id = ?",
+      claims.sub,
+      claims.avatarUrl,
+      claims.fullName,
+      now,
+      row.id
+    );
+    row = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', row.id))!;
+  } else {
+    const id = crypto.randomUUID();
+    await dbRun(
+      `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, google_sub, avatar_url, plan_tier, created_at, updated_at)
+       VALUES (?, ?, ?, NULL, NULL, 'google', ?, ?, 'free', ?, ?)`,
+      id,
+      claims.fullName,
+      claims.email,
+      claims.sub,
+      claims.avatarUrl,
+      now,
+      now
+    );
+    row = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', id))!;
+  }
+
+  const token = signJwt(row.id, row.email);
+  res.json({ user: toPublicUser(row), token });
+});
+
+app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
+  if (process.env.ENABLE_MOCK_OAUTH !== 'true') {
+    res.status(501).json({
+      error:
+        'Đăng nhập nhanh qua Google/Zalo chưa được kích hoạt OAuth2 chính thức. Vui lòng sử dụng Email và Mật khẩu để đảm bảo an toàn tài khoản.',
+    });
+    return;
+  }
+
+  const { provider } = req.body as { provider?: 'google' | 'zalo' };
+  if (provider !== 'google' && provider !== 'zalo') {
+    res.status(400).json({ error: 'Nhà cung cấp đăng nhập không hợp lệ.' });
+    return;
+  }
+
+  const email =
+    provider === 'google' ? 'minhanh.wedding@gmail.com' : 'hoangnam.zalo@thiep2t.vn';
+  const fullName = provider === 'google' ? 'Phạm Minh Anh' : 'Nguyễn Hoàng Nam';
+  const phone = provider === 'google' ? '0988123456' : '0912345678';
+
+  let row = await dbGet<DbUserRow>('SELECT * FROM users WHERE lower(email) = ? LIMIT 1', email);
+
+  if (!row) {
+    const now = new Date().toISOString();
+    const id = crypto.randomUUID();
+    await dbRun(
+      `INSERT INTO users (id, full_name, email, phone, auth_provider, plan_tier, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'free', ?, ?)`,
+      id,
+      fullName,
+      email,
+      phone,
+      provider,
+      now,
+      now
+    );
+    row = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', id))!;
+  }
+
+  const token = signJwt(row.id, row.email);
+  res.json({ user: toPublicUser(row), token });
+});
+
+app.get('/api/v1/auth/me', async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' });
+    return;
+  }
+  res.json({ user: toPublicUser(user) });
+});
+
+app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Chưa đăng nhập.' });
+    return;
+  }
+  const { fullName, phone } = req.body as { fullName?: string; phone?: string };
+  const nextName = (fullName || user.full_name).trim().slice(0, 100);
+  const nextPhone = (phone !== undefined ? phone : user.phone || '').trim().slice(0, 30);
+  const now = new Date().toISOString();
+
+  await dbRun(
+    'UPDATE users SET full_name = ?, phone = ?, updated_at = ? WHERE id = ?',
+    nextName,
+    nextPhone || null,
+    now,
+    user.id
+  );
+  const updated = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', user.id))!;
+  res.json({ user: toPublicUser(updated) });
+});
+
+// ----------------------------------------------------------------------------
+// WEDDING CARDS ROUTES
+// ----------------------------------------------------------------------------
+app.get('/api/v1/cards/public/:slug', async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const cacheKey = slug.toLowerCase();
+  const cached = publicCardCache.get(cacheKey);
+  if (cached && cached.isPublished) {
+    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
+    res.json(cached);
+    return;
+  }
+
+  const card = await getFullCardBySlug(slug);
+  if (!card) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới này.' });
+    return;
+  }
+
+  if (!card.isPublished) {
+    const user = await getAuthenticatedUser(req);
+    const ownerRow = await dbGet<{ user_id: string | null; edit_secret: string | null }>(
+      'SELECT user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1',
+      slug
+    );
+    const headerToken = String(req.headers['x-card-edit-token'] || '');
+    const isUserOwner = Boolean(user && ownerRow?.user_id && ownerRow.user_id === user.id);
+    const isGuestOwner = Boolean(
+      ownerRow?.edit_secret &&
+        headerToken &&
+        tokensEqualConstantTime(headerToken, ownerRow.edit_secret)
+    );
+    if (!isUserOwner && !isGuestOwner) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).json({ error: 'Thiệp cưới này chưa được xuất bản công khai.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json(card);
+    return;
+  }
+
+  publicCardCache.set(cacheKey, card);
+  res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
+  res.json(card);
+});
+
+app.get('/api/v1/cards/mine', async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập để xem danh sách thiệp của bạn.' });
+    return;
+  }
+
+  const rows = await dbAll<Record<string, unknown>>(
+    'SELECT * FROM wedding_cards WHERE user_id = ? ORDER BY updated_at DESC',
+    user.id
+  );
+
+  const hydrated = await Promise.all(rows.map(hydrateCardRow));
+  res.json(hydrated);
+});
+
+const RESERVED_DEMO_SLUGS = new Set<string>(['hoang-nam-minh-anh']);
+
+app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  const rawPayload = req.body as CardRecordPayload;
+  if (!rawPayload || !rawPayload.groom || !rawPayload.bride) {
+    res.status(400).json({ error: 'Thiếu dữ liệu thiệp cưới.' });
+    return;
+  }
+
+  const slug = String(req.params.slug || '').trim();
+  if (!slug || !/^[a-zA-Z0-9-_]{1,80}$/.test(slug)) {
+    res.status(400).json({
+      error:
+        'Đường dẫn thiệp chỉ được dùng chữ cái không dấu, số, dấu gạch ngang (-) hoặc gạch dưới (_).',
+    });
+    return;
+  }
+
+  if (RESERVED_DEMO_SLUGS.has(slug.toLowerCase())) {
+    res.status(409).json({
+      error: 'Đường dẫn mẫu mặc định không thể bị ghi đè. Vui lòng dùng đường dẫn riêng cho thiệp của bạn.',
+    });
+    return;
+  }
+
+  const existingOwner = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1', slug);
+
+  if (existingOwner) {
+    if (existingOwner.user_id) {
+      if (!user || existingOwner.user_id !== user.id) {
+        res.status(409).json({
+          error:
+            'Đường dẫn thiệp này đã được tài khoản khác sử dụng. Vui lòng chọn tên đường dẫn khác.',
+        });
+        return;
+      }
+    } else if (existingOwner.edit_secret) {
+      const providedToken = String(req.headers['x-card-edit-token'] || '');
+      if (
+        !providedToken ||
+        !tokensEqualConstantTime(providedToken, existingOwner.edit_secret)
+      ) {
+        res.status(409).json({
+          error: 'Đường dẫn thiệp này đã có người sử dụng. Vui lòng chọn tên đường dẫn khác.',
+        });
+        return;
+      }
+    }
+  }
+
+  // Enforce per-account card count limit when creating a new card
+  if (!existingOwner && user) {
+    const countRow = await dbGet<{ cnt: number | string }>(
+      'SELECT COUNT(*) AS cnt FROM wedding_cards WHERE user_id = ?',
+      user.id
+    );
+    const maxCards = user.plan_tier === 'vip' ? 100 : 10;
+    if (Number(countRow?.cnt || 0) >= maxCards) {
+      res.status(403).json({
+        error: `Tài khoản đã đạt giới hạn tối đa ${maxCards} thiệp cưới.`,
+      });
+      return;
+    }
+  }
+
+  // Only authenticated VIP users can publish VIP cards/templates/features; Free cards do not require login.
+  const isVipUser = Boolean(user && user.plan_tier === 'vip');
+  const vipRestriction = getPayloadVipRestriction(rawPayload);
+  if (vipRestriction && !isVipUser) {
+    if (!user) {
+      res.status(401).json({
+        error: `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
+      });
+      return;
+    }
+    res.status(403).json({
+      error: `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
+    });
+    return;
+  }
+
+  const sanitized = sanitizeCardPayloadUrls(rawPayload);
+  if (sanitized.customDesign) {
+    const customSize = Buffer.byteLength(JSON.stringify(sanitized.customDesign), 'utf8');
+    if (customSize > 64 * 1024) {
+      res.status(400).json({ error: 'Dữ liệu tùy chỉnh bố cục vượt quá giới hạn 64 KB.' });
+      return;
+    }
+  }
+
+  const cleanPayload: CardRecordPayload = {
+    ...sanitized,
+    events: Array.isArray(sanitized.events) ? sanitized.events.slice(0, 10) : [],
+    timeline: Array.isArray(sanitized.timeline) ? sanitized.timeline.slice(0, 30) : [],
+    gallery: Array.isArray(sanitized.gallery)
+      ? sanitized.gallery.slice(0, isVipUser ? 30 : 6)
+      : [],
+  };
+
+  const saved = await upsertFullCard(
+    { ...cleanPayload, slug, isPublished: true },
+    user?.id || null,
+    isVipUser
+  );
+
+  const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
+  await dbRun('UPDATE wedding_cards SET edit_secret = ? WHERE slug = ?', editSecret, slug);
+  publicCardCache.delete(slug.toLowerCase());
+
+  res.setHeader('X-Card-Edit-Token', editSecret);
+  res.json({ ...saved, editToken: editSecret });
+});
+
+// ----------------------------------------------------------------------------
+// RSVP & GUESTBOOK ROUTES
+// ----------------------------------------------------------------------------
+app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1', slug);
+
+  if (!cardRow) {
+    res.json([]);
+    return;
+  }
+
+  const user = await getAuthenticatedUser(req);
+  const headerToken = String(req.headers['x-card-edit-token'] || '');
+  const isOwner = Boolean(
+    (user && cardRow.user_id && cardRow.user_id === user.id) ||
+      (cardRow.edit_secret &&
+        headerToken &&
+        tokensEqualConstantTime(headerToken, cardRow.edit_secret))
+  );
+
+  if (!isOwner) {
+    res.status(403).json({ error: 'Bạn không có quyền xem danh sách xác nhận tham dự.' });
+    return;
+  }
+
+  const rows = await dbAll<Record<string, unknown>>(
+    'SELECT * FROM rsvp_submissions WHERE slug = ? ORDER BY created_at DESC',
+    slug
+  );
+
+  res.json(
+    rows.map((r) => ({
+      id: String(r.id),
+      slug: String(r.slug),
+      guestName: String(r.guest_name),
+      phone: String(r.phone),
+      status: r.status === 'declined' ? 'declined' : 'attending',
+      guestCount: Number(r.guest_count),
+      side: r.side === 'bride' ? 'bride' : 'groom',
+      note: String(r.note),
+      createdAt: String(r.created_at),
+    }))
+  );
+});
+
+app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const { guestName, phone, status, guestCount, side, note } = req.body as {
+    guestName?: string;
+    phone?: string;
+    status?: 'attending' | 'declined';
+    guestCount?: number;
+    side?: 'groom' | 'bride';
+    note?: string;
+  };
+
+  if (!guestName || !guestName.trim()) {
+    res.status(400).json({ error: 'Vui lòng nhập họ tên khách mời.' });
+    return;
+  }
+
+  const cardRow = await dbGet<{ id: string; is_vip: number; is_published: number }>(
+    'SELECT id, is_vip, is_published FROM wedding_cards WHERE slug = ? LIMIT 1',
+    slug
+  );
+
+  if (!cardRow || Number(cardRow.is_published) === 0) {
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới để gửi xác nhận.' });
+    return;
+  }
+
+  if (Number(cardRow.is_vip) === 0) {
+    const countRow = await dbGet<{ cnt: number | string }>(
+      'SELECT COUNT(*) AS cnt FROM rsvp_submissions WHERE slug = ?',
+      slug
+    );
+    if (Number(countRow?.cnt || 0) >= 50) {
+      res.status(403).json({
+        error:
+          'Thiệp Miễn phí đã đạt giới hạn tối đa 50 lượt xác nhận RSVP. Chủ thiệp vui lòng nâng cấp Gói VIP để nhận không giới hạn.',
+      });
+      return;
+    }
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const cleanStatus = status === 'declined' ? 'declined' : 'attending';
+  const cleanCount =
+    cleanStatus === 'attending' ? Math.max(1, Math.min(10, Number(guestCount || 1))) : 0;
+  const cleanSide = side === 'bride' ? 'bride' : 'groom';
+
+  await dbRun(
+    `INSERT INTO rsvp_submissions (id, card_id, slug, guest_name, phone, status, guest_count, side, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    cardRow.id,
+    slug,
+    guestName.trim().slice(0, 100),
+    (phone || 'Chưa cung cấp').trim().slice(0, 30),
+    cleanStatus,
+    cleanCount,
+    cleanSide,
+    (note || '').trim().slice(0, 500),
+    createdAt
+  );
+
+  res.status(201).json({
+    id,
+    slug,
+    guestName: guestName.trim().slice(0, 100),
+    phone: (phone || 'Chưa cung cấp').trim().slice(0, 30),
+    status: cleanStatus,
+    guestCount: cleanCount,
+    side: cleanSide,
+    note: (note || '').trim().slice(0, 500),
+    createdAt,
+  });
+});
+
+app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const cacheKey = slug.toLowerCase();
+  const cached = publicWishesCache.get(cacheKey);
+  if (cached) {
+    res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
+    res.json(cached);
+    return;
+  }
+
+  const rows = await dbAll<Record<string, unknown>>(
+    'SELECT * FROM guestbook_wishes WHERE slug = ? AND is_approved = 1 ORDER BY created_at DESC',
+    slug
+  );
+
+  const items = rows.map((w) => ({
+    id: String(w.id),
+    slug: String(w.slug),
+    authorName: String(w.author_name),
+    relationship: String(w.relationship),
+    message: String(w.message),
+    createdAt: String(w.created_at),
+  }));
+
+  publicWishesCache.set(cacheKey, items);
+  res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
+  res.json(items);
+});
+
+app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const { authorName, relationship, message } = req.body as {
+    authorName?: string;
+    relationship?: string;
+    message?: string;
+  };
+
+  if (!authorName?.trim() || !message?.trim()) {
+    res.status(400).json({ error: 'Vui lòng nhập tên và lời chúc.' });
+    return;
+  }
+
+  const cardRow = await dbGet<{ id: string; is_published: number }>(
+    'SELECT id, is_published FROM wedding_cards WHERE slug = ? LIMIT 1',
+    slug
+  );
+
+  if (!cardRow || Number(cardRow.is_published) === 0) {
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới.' });
+    return;
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const rel = (relationship || 'Khách mời thân thiết').trim().slice(0, 80);
+
+  await dbRun(
+    `INSERT INTO guestbook_wishes (id, card_id, slug, author_name, relationship, message, is_approved, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+    id,
+    cardRow.id,
+    slug,
+    authorName.trim().slice(0, 100),
+    rel,
+    message.trim().slice(0, 1000),
+    createdAt
+  );
+  publicWishesCache.delete(slug.toLowerCase());
+
+  res.status(201).json({
+    id,
+    slug,
+    authorName: authorName.trim().slice(0, 100),
+    relationship: rel,
+    message: message.trim().slice(0, 1000),
+    createdAt,
+  });
+});
+
+// ----------------------------------------------------------------------------
+// VIP ORDERS, VIETQR (MB BANK 0969856119 - LE THANH TUNG) & BILLING ROUTES
+// ----------------------------------------------------------------------------
+app.get('/api/v1/billing/status', async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập để xem thông tin gói tài khoản.' });
+    return;
+  }
+
+  const rows = await dbAll<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 10',
+    user.id
+  );
+
+  res.json({
+    planTier: user.plan_tier,
+    vipActivatedAt: user.vip_activated_at || null,
+    merchantBank: VIP_MERCHANT_BANK,
+    orders: rows.map(serializeVipOrder),
+    user: toPublicUser(user),
+  });
+});
+
+app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập tài khoản trước khi nâng cấp Gói VIP.' });
+    return;
+  }
+
+  if (user.plan_tier === 'vip') {
+    res.status(409).json({
+      error: 'Tài khoản của bạn đã kích hoạt Gói VIP Trọn Đời rồi, không cần thanh toán lại.',
+    });
+    return;
+  }
+
+  const { cardSlug } = (req.body || {}) as { cardSlug?: string };
+  const cardRow = cardSlug
+    ? await dbGet<{ id: string }>('SELECT id FROM wedding_cards WHERE slug = ? LIMIT 1', cardSlug)
+    : undefined;
+
+  const existingPending = await dbGet<DbVipOrderRow>(
+    "SELECT * FROM vip_orders WHERE user_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
+    user.id
+  );
+
+  if (existingPending) {
+    const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
+    if (
+      Number.isFinite(ageMs) &&
+      ageMs < VIP_ORDER_TTL_MS &&
+      existingPending.amount_vnd === VIP_MERCHANT_BANK.amountVnd
+    ) {
+      res.status(200).json(serializeVipOrder(existingPending));
+      return;
+    }
+    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", existingPending.id);
+  }
+
+  const id = crypto.randomUUID();
+  const code = `VIP${id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+  const createdAt = new Date().toISOString();
+
+  await dbRun(
+    `INSERT INTO vip_orders (id, user_id, card_id, amount_vnd, transfer_content, status, created_at)
+     VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+    id,
+    user.id,
+    cardRow?.id || null,
+    VIP_MERCHANT_BANK.amountVnd,
+    code,
+    createdAt
+  );
+
+  const created = (await dbGet<DbVipOrderRow>('SELECT * FROM vip_orders WHERE id = ? LIMIT 1', id))!;
+  res.status(201).json(serializeVipOrder(created));
+});
+
+app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập tài khoản.' });
+    return;
+  }
+
+  const orderId = String(req.params.orderId || '');
+  const order = await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? AND user_id = ? LIMIT 1',
+    orderId,
+    user.id
+  );
+
+  if (!order) {
+    res.status(404).json({ error: 'Không tìm thấy mã đơn thanh toán VIP.' });
+    return;
+  }
+
+  const cardSlug = typeof req.query.cardSlug === 'string' ? req.query.cardSlug : undefined;
+
+  if (order.status === 'pending') {
+    const ageMs = Date.now() - new Date(order.created_at).getTime();
+    if (Number.isFinite(ageMs) && ageMs >= VIP_ORDER_TTL_MS) {
+      await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", order.id);
+    } else {
+      await tryAutoVerifyOrderFromBankFeed(order, cardSlug);
+    }
+  }
+
+  const freshOrder = (await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+    order.id
+  ))!;
+  const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
+
+  res.json({
+    ...serializeVipOrder(freshOrder),
+    planTier: freshUser.plan_tier,
+    vipActivatedAt: freshUser.vip_activated_at || null,
+    user: toPublicUser(freshUser),
+  });
+});
+
+// Webhook endpoint for real-time bank transaction auto-confirmation (SePay / Casso / MB)
+app.post('/api/v1/billing/webhook/vietqr', async (req, res) => {
+  const webhookSecret = process.env.VIETQR_WEBHOOK_SECRET;
+  if (IS_PRODUCTION && !webhookSecret) {
+    res.status(503).json({
+      error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET trên môi trường production.',
+    });
+    return;
+  }
+
+  if (webhookSecret) {
+    const authHeader = String(req.headers.authorization || '');
+    const customSecret = String(req.headers['x-webhook-secret'] || '');
+    const matches =
+      tokensEqualConstantTime(authHeader, `Apikey ${webhookSecret}`) ||
+      tokensEqualConstantTime(authHeader, `Bearer ${webhookSecret}`) ||
+      tokensEqualConstantTime(customSecret, webhookSecret);
+    if (!matches) {
+      res.status(401).json({ error: 'Webhook secret không hợp lệ.' });
+      return;
+    }
+  }
+
+  const body = req.body as Record<string, unknown>;
+  const rawRecords = Array.isArray(body?.data)
+    ? (body.data as Array<Record<string, unknown>>)
+    : [body];
+
+  const matchedOrders: string[] = [];
+
+  for (const record of rawRecords) {
+    if (record.transferType && String(record.transferType).toLowerCase() !== 'in') {
+      continue;
+    }
+    const content = String(
+      record.content || record.transaction_content || record.description || ''
+    ).toUpperCase();
+    const amount = Number(record.transferAmount ?? record.amount_in ?? record.amount ?? 0);
+    const codeMatch = content.match(/VIP[A-Z0-9]{6}/);
+    if (!codeMatch) continue;
+
+    const order = await dbGet<DbVipOrderRow>(
+      'SELECT * FROM vip_orders WHERE upper(transfer_content) = ? LIMIT 1',
+      codeMatch[0]
+    );
+
+    if (!order || order.status !== 'pending') continue;
+    if (amount >= order.amount_vnd) {
+      await unlockVipForUser(order.user_id, order.id);
+      matchedOrders.push(order.id);
+    }
+  }
+
+  res.json({ ok: true, matchedOrders });
+});
+
+app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập tài khoản để kích hoạt Gói VIP.' });
+    return;
+  }
+
+  const orderId = String(req.params.orderId || '');
+  const order = await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? AND user_id = ? LIMIT 1',
+    orderId,
+    user.id
+  );
+
+  if (!order) {
+    res.status(404).json({ error: 'Không tìm thấy đơn hàng VIP cho tài khoản này.' });
+    return;
+  }
+
+  if (order.status === 'expired') {
+    res.status(410).json({
+      error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
+    });
+    return;
+  }
+
+  const orderAgeMs = Date.now() - new Date(order.created_at).getTime();
+  if (order.status === 'pending' && Number.isFinite(orderAgeMs) && orderAgeMs >= VIP_ORDER_TTL_MS) {
+    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", order.id);
+    res.status(410).json({
+      error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
+    });
+    return;
+  }
+
+  const { cardSlug } = (req.body || {}) as { cardSlug?: string };
+  const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
+  const allowDemoConfirm = !IS_PRODUCTION || process.env.ALLOW_DEMO_VIP_CONFIRM === 'true';
+
+  if (order.status !== 'paid') {
+    if (hasBankApi) {
+      const found = await tryAutoVerifyOrderFromBankFeed(order, cardSlug);
+      if (!found) {
+        res.status(202).json({
+          id: order.id,
+          status: 'pending',
+          planTier: user.plan_tier,
+          message:
+            'Hệ thống chưa nhận được giao dịch chuyển khoản vào MB Bank 0969856119. Vui lòng chờ vài giây hoặc kiểm tra đúng nội dung chuyển khoản.',
+        });
+        return;
+      }
+    } else if (allowDemoConfirm) {
+      await unlockVipForUser(user.id, order.id, cardSlug);
+    } else {
+      res.status(202).json({
+        id: order.id,
+        status: 'pending',
+        planTier: user.plan_tier,
+        message:
+          'Giao dịch đang chờ webhook ngân hàng MB Bank 0969856119 xác nhận tự động. Vui lòng đợi ít giây sau khi chuyển khoản.',
+      });
+      return;
+    }
+  }
+
+  const updatedOrder = (await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+    order.id
+  ))!;
+  const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
+
+  res.json({
+    ...serializeVipOrder(updatedOrder),
+    planTier: freshUser.plan_tier,
+    vipActivatedAt: freshUser.vip_activated_at || null,
+    user: toPublicUser(freshUser),
+  });
+});
+
+app.post('/api/v1/billing/downgrade', billingLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập.' });
+    return;
+  }
+
+  if (IS_PRODUCTION) {
+    res.status(403).json({
+      error: 'Tài khoản VIP trọn đời trên môi trường chính thức không thể tự hạ cấp.',
+    });
+    return;
+  }
+
+  const { cardSlug } = (req.body || {}) as { cardSlug?: string };
+  const now = new Date().toISOString();
+
+  await dbRun("UPDATE users SET plan_tier = 'free', updated_at = ? WHERE id = ?", now, user.id);
+  await dbRun('UPDATE wedding_cards SET is_vip = 0, hide_branding = 0 WHERE user_id = ?', user.id);
+
+  if (cardSlug) {
+    await dbRun(
+      'UPDATE wedding_cards SET is_vip = 0, hide_branding = 0 WHERE slug = ? AND user_id = ?',
+      cardSlug,
+      user.id
+    );
+  }
+  publicCardCache.clear();
+
+  const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
+  res.json({ planTier: 'free', user: toPublicUser(freshUser) });
+});
+
+// ----------------------------------------------------------------------------
+// MEDIA UPLOAD ROUTE (Authenticated JWT + Per-Account/IP Rate Limit + Quota)
+// ----------------------------------------------------------------------------
+const ALLOWED_MEDIA_MIME_EXT: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/wav': '.wav',
+  'audio/x-wav': '.wav',
+  'audio/wave': '.wav',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/m4a': '.m4a',
+  'audio/aac': '.m4a',
+  'audio/ogg': '.ogg',
+};
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB per file
+const FREE_STORAGE_QUOTA_BYTES = 50 * 1024 * 1024; // 50 MB total per Free account
+const VIP_STORAGE_QUOTA_BYTES = 250 * 1024 * 1024; // 250 MB total per VIP account
+
+function matchesMediaMagicBytes(buf: Buffer, ext: string): boolean {
+  if (buf.length < 4) return false;
+  switch (ext) {
+    case '.jpg':
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    case '.png':
+      return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    case '.gif':
+      return buf.subarray(0, 4).toString('ascii') === 'GIF8';
+    case '.webp':
+      return (
+        buf.length >= 12 &&
+        buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buf.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    case '.mp3':
+      return (
+        buf.subarray(0, 3).toString('ascii') === 'ID3' ||
+        (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0)
+      );
+    case '.wav':
+      return (
+        buf.length >= 12 &&
+        buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buf.subarray(8, 12).toString('ascii') === 'WAVE'
+      );
+    case '.ogg':
+      return buf.subarray(0, 4).toString('ascii') === 'OggS';
+    case '.m4a':
+      return buf.length >= 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+    default:
+      return false;
+  }
+}
+
+app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({
+      error: 'Vui lòng đăng nhập tài khoản để tải ảnh hoặc nhạc lên máy chủ.',
+    });
+    return;
+  }
+
+  if (!uploadAccountLimiter.checkKey(`user:${user.id}`)) {
+    res.status(429).json({
+      error: 'Tài khoản của bạn tải lên quá nhiều tệp liên tiếp. Vui lòng thử lại sau ít phút.',
+    });
+    return;
+  }
+
+  const { fileName, dataUrl } = req.body as { fileName?: string; dataUrl?: string };
+  if (!fileName || !dataUrl || !dataUrl.startsWith('data:')) {
+    res.status(400).json({ error: 'Dữ liệu file tải lên không hợp lệ.' });
+    return;
+  }
+
+  const match = dataUrl.match(/^data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=\r\n]+)$/);
+  if (!match) {
+    res.status(400).json({ error: 'Định dạng base64 không hợp lệ.' });
+    return;
+  }
+
+  const mimeType = match[1].toLowerCase();
+  const safeExt = ALLOWED_MEDIA_MIME_EXT[mimeType];
+  if (!safeExt) {
+    res.status(400).json({
+      error:
+        'Định dạng tệp không được hỗ trợ. Chỉ chấp nhận ảnh (JPG, PNG, WEBP, GIF) hoặc nhạc (MP3, WAV, M4A, OGG).',
+    });
+    return;
+  }
+
+  if (mimeType.startsWith('audio/') && user.plan_tier !== 'vip') {
+    res.status(403).json({
+      error: 'Tính năng tải nhạc nền MP3 riêng chỉ dành cho Tài khoản VIP.',
+    });
+    return;
+  }
+
+  const buffer = Buffer.from(match[2], 'base64');
+  if (buffer.length === 0 || buffer.length > MAX_UPLOAD_BYTES) {
+    res.status(400).json({
+      error: 'Dung lượng tệp vượt quá giới hạn tối đa 10 MB.',
+    });
+    return;
+  }
+
+  if (!matchesMediaMagicBytes(buffer, safeExt)) {
+    res.status(400).json({
+      error: 'Nội dung tệp không khớp với định dạng ảnh hoặc nhạc hợp lệ.',
+    });
+    return;
+  }
+
+  const usageRow = await dbGet<{ total: number | string }>(
+    'SELECT COALESCE(SUM(size_bytes), 0) AS total FROM media_uploads WHERE user_id = ?',
+    user.id
+  );
+  const currentUsage = Number(usageRow?.total || 0);
+  const quotaBytes =
+    user.plan_tier === 'vip' ? VIP_STORAGE_QUOTA_BYTES : FREE_STORAGE_QUOTA_BYTES;
+  if (currentUsage + buffer.length > quotaBytes) {
+    const quotaMb = Math.round(quotaBytes / (1024 * 1024));
+    res.status(413).json({
+      error: `Tài khoản đã vượt giới hạn dung lượng lưu trữ (${quotaMb} MB). Vui lòng nâng cấp VIP hoặc chọn ảnh nhẹ hơn.`,
+    });
+    return;
+  }
+
+  const origExt = path.extname(fileName);
+  const safeBase = path
+    .basename(fileName, origExt)
+    .replace(/[^a-zA-Z0-9-_]/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  const mediaBaseId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${safeBase || 'media'}`;
+  const finalName = `${mediaBaseId}${safeExt}`;
+  let publicUrl = `/uploads/${finalName}`;
+  let storedPath = finalName;
+
+  if (isCloudinaryConfigured()) {
+    publicUrl = await uploadBufferToCloudinary({
+      publicId: mediaBaseId,
+      fileName: finalName,
+      body: buffer,
+      contentType: mimeType,
+    });
+    storedPath = publicUrl;
+  } else if (isR2Configured()) {
+    publicUrl = await uploadBufferToR2({
+      key: `uploads/${finalName}`,
+      body: buffer,
+      contentType: mimeType,
+    });
+    storedPath = publicUrl;
+  } else {
+    const outPath = path.join(UPLOADS_DIR, finalName);
+    fs.writeFileSync(outPath, buffer);
+  }
+
+  await dbRun(
+    `INSERT INTO media_uploads (id, user_id, file_path, mime_type, size_bytes, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    crypto.randomUUID(),
+    user.id,
+    storedPath,
+    mimeType,
+    buffer.length,
+    new Date().toISOString()
+  );
+
+  res.status(201).json({
+    publicUrl,
+    fileName,
+  });
+});
+
+// Global error fallback to avoid leaking internal stack traces
+app.use(
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction
+  ) => {
+    console.error('[Thiep2T API Error]', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Đã xảy ra lỗi hệ thống nội bộ. Vui lòng thử lại sau.' });
+    }
+  }
+);
+
+// Serve built frontend in production
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+if (IS_PRODUCTION && fs.existsSync(DIST_DIR)) {
+  app.use(
+    express.static(DIST_DIR, {
+      maxAge: '365d',
+      immutable: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    })
+  );
+  app.get('/{*splat}', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  });
+}
+
+async function bootstrap() {
+  await initDatabase();
+  app.listen(PORT, HOST, () => {
+    console.log(`[Thiep 2T API] (${DB_DRIVER}) running at http://${HOST}:${PORT}`);
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('[Thiep 2T API] Fatal startup error:', err);
+  process.exit(1);
+});

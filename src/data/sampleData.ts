@@ -1,0 +1,758 @@
+import {
+  BankOption,
+  GuestbookWish,
+  RsvpSubmission,
+  TemplateItem,
+  WeddingCardData,
+  WeddingTimelineItem,
+} from '../types/wedding';
+
+export const DEFAULT_WEDDING_TIMELINE: WeddingTimelineItem[] = [
+  { id: 'tl-1', time: '08:00', title: 'Lễ gia tiên tại nhà gái', icon: 'home' },
+  { id: 'tl-2', time: '09:30', title: 'Đón dâu', icon: 'car' },
+  { id: 'tl-3', time: '10:15', title: 'Lễ gia tiên tại nhà trai', icon: 'home' },
+  { id: 'tl-4', time: '11:00', title: 'Đón khách & chụp ảnh lưu niệm', icon: 'camera' },
+  { id: 'tl-5', time: '11:30', title: 'Nghi thức thành hôn', icon: 'rings' },
+  { id: 'tl-6', time: '11:45', title: 'Rót rượu giao bôi và cắt bánh', icon: 'wine' },
+  { id: 'tl-7', time: '12:00', title: 'Khai tiệc', icon: 'utensils' },
+  { id: 'tl-8', time: '12:45', title: 'Cô dâu chú rể chúc mừng từng bàn', icon: 'heart' },
+  { id: 'tl-9', time: '14:00', title: 'Kết thúc tiệc', icon: 'music' },
+];
+
+export const EVENING_WEDDING_TIMELINE: WeddingTimelineItem[] = [
+  { id: 'et-1', time: '14:30', title: 'Lễ gia tiên tại nhà gái', icon: 'home' },
+  { id: 'et-2', time: '16:00', title: 'Đón dâu', icon: 'car' },
+  { id: 'et-3', time: '17:30', title: 'Lễ gia tiên tại nhà trai', icon: 'home' },
+  { id: 'et-4', time: '18:30', title: 'Đón khách', icon: 'camera' },
+  { id: 'et-5', time: '19:00', title: 'Nghi thức thành hôn', icon: 'rings' },
+  { id: 'et-6', time: '19:30', title: 'Rót rượu giao bôi và cắt bánh', icon: 'wine' },
+  { id: 'et-7', time: '20:00', title: 'Khai tiệc', icon: 'utensils' },
+  { id: 'et-8', time: '21:00', title: 'Cô dâu chú rể chúc mừng từng bàn', icon: 'heart' },
+  { id: 'et-9', time: '22:30', title: 'Kết thúc tiệc', icon: 'music' },
+];
+
+export const VIETNAM_BANKS: BankOption[] = [
+  { id: 'VCB', name: 'Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)', shortName: 'Vietcombank' },
+  { id: 'TCB', name: 'Ngân hàng TMCP Kỹ thương Việt Nam (Techcombank)', shortName: 'Techcombank' },
+  { id: 'MB', name: 'Ngân hàng TMCP Quân đội (MB Bank)', shortName: 'MB Bank' },
+  { id: 'BIDV', name: 'Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)', shortName: 'BIDV' },
+  { id: 'ACB', name: 'Ngân hàng TMCP Á Châu (ACB)', shortName: 'ACB' },
+  { id: 'TPB', name: 'Ngân hàng TMCP Tiên Phong (TPBank)', shortName: 'TPBank' },
+  { id: 'VPB', name: 'Ngân hàng TMCP Việt Nam Thịnh Vượng (VPBank)', shortName: 'VPBank' },
+  { id: 'ICB', name: 'Ngân hàng TMCP Công Thương Việt Nam (VietinBank)', shortName: 'VietinBank' },
+];
+
+export interface RoyaltyFreeTrack {
+  id: string;
+  title: string;
+  artist: string;
+  mood: string;
+  license: string;
+}
+
+export const MUSIC_TRACKS: RoyaltyFreeTrack[] = [
+  {
+    id: 'canon-ivory',
+    title: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    artist: 'Johann Pachelbel',
+    mood: 'Cổ điển & Sang trọng',
+    license: 'Public Domain • Không bản quyền',
+  },
+  {
+    id: 'bridal-chorus',
+    title: 'Bước Chân Vào Lễ Đường (Bridal Chorus)',
+    artist: 'Richard Wagner',
+    mood: 'Trang nghiêm & Hạnh phúc',
+    license: 'Public Domain • Không bản quyền',
+  },
+  {
+    id: 'mendelssohn-march',
+    title: 'Khúc Khải Hoàn Hôn Lễ (Wedding March)',
+    artist: 'Felix Mendelssohn',
+    mood: 'Rộn ràng & Hân hoan',
+    license: 'Public Domain • Không bản quyền',
+  },
+  {
+    id: 'clair-de-lune',
+    title: 'Ánh Trăng Lãng Mạn (Clair de Lune)',
+    artist: 'Claude Debussy',
+    mood: 'Dạ tiệc & Sâu lắng',
+    license: 'Public Domain • Không bản quyền',
+  },
+  {
+    id: 'autumn-waltz',
+    title: 'Bản Giao Hưởng Mùa Thu (Acoustic Waltz)',
+    artist: 'Thiệp 2T Studio',
+    mood: 'Dịu dàng & Thơ mộng',
+    license: 'Royalty-Free • Miễn phí bản quyền',
+  },
+  {
+    id: 'eternal-vow',
+    title: 'Lời Hứa Trăm Năm (Ngũ Cung Nhẹ Nhàng)',
+    artist: 'Hòa tấu Á Đông',
+    mood: 'Truyền thống Việt',
+    license: 'Royalty-Free • Miễn phí bản quyền',
+  },
+  {
+    id: 'river-flows',
+    title: 'Dòng Chảy Tình Yêu (Soft Ballad Piano)',
+    artist: 'Thiệp 2T Studio',
+    mood: 'Ngọt ngào & Hiện đại',
+    license: 'Royalty-Free • Miễn phí bản quyền',
+  },
+  {
+    id: 'garden-serenade',
+    title: 'Khúc Dạo Đầu Vườn Hồng (Harp & Chimes)',
+    artist: 'Botanical Acoustic',
+    mood: 'Tiệc sân vườn',
+    license: 'Royalty-Free • Miễn phí bản quyền',
+  },
+];
+
+export const DEFAULT_WEDDING_CARD: WeddingCardData = {
+  slug: 'hoang-nam-minh-anh',
+  themeId: 'modern-ivory',
+  templateName: 'Thanh Âm Ánh Kim',
+  groom: {
+    fullName: 'Nguyễn Hoàng Nam',
+    shortName: 'Hoàng Nam',
+    roleTitle: 'Trưởng Nam',
+    fatherName: 'Ông Nguyễn Văn Hùng',
+    motherName: 'Bà Trần Thị Lan Hương',
+    familyAddress: 'Số 28 Phố Phan Đình Phùng, Ba Đình, Hà Nội',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+  },
+  bride: {
+    fullName: 'Phạm Minh Anh',
+    shortName: 'Minh Anh',
+    roleTitle: 'Thứ Nữ',
+    fatherName: 'Ông Phạm Quốc Tuấn',
+    motherName: 'Bà Lê Thu Hà',
+    familyAddress: 'Số 14 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
+  weddingDateDisplay: 'Chủ Nhật, 14 Tháng 02, 2027',
+  weddingTimeDisplay: '11:00',
+  lunarDateDisplay: 'Tức ngày 09 Tháng Giêng năm Đinh Mùi',
+  targetIsoDate: '2027-02-14T11:00:00+07:00',
+  loveStoryTitle: 'Từ Một Chiều Thu Hà Nội',
+  loveStoryText:
+    'Gặp nhau giữa một buổi chiều tháng Mười đầy nắng bên hồ Tây, một lời chào tình cờ đã mở ra hành trình bốn năm đồng hành, sẻ chia từng niềm vui giản dị. Hôm nay, chúng mình trân trọng kính mời những người thương yêu nhất đến chứng kiến khoảnh khắc hai gia đình chính thức nên duyên, viết tiếp chương mới mang tên Hạnh Phúc.',
+  events: [
+    {
+      id: 'vu-quy',
+      title: 'Lễ Vu Quy',
+      time: '08:30',
+      date: 'Chủ Nhật, 14/02/2027',
+      lunarDate: '09/01 Âm lịch',
+      venueName: 'Tư gia Nhà Gái',
+      address: 'Số 14 Phố Lý Thường Kiệt, Quận Hoàn Kiếm, Hà Nội',
+      mapUrl: 'https://maps.google.com/?q=14+Ly+Thuong+Kiet+Hoan+Kiem+Ha+Noi',
+    },
+    {
+      id: 'thanh-hon',
+      title: 'Lễ Thành Hôn',
+      time: '10:00',
+      date: 'Chủ Nhật, 14/02/2027',
+      lunarDate: '09/01 Âm lịch',
+      venueName: 'Tư gia Nhà Trai',
+      address: 'Số 28 Phố Phan Đình Phùng, Quận Ba Đình, Hà Nội',
+      mapUrl: 'https://maps.google.com/?q=28+Phan+Dinh+Phung+Ba+Dinh+Ha+Noi',
+    },
+    {
+      id: 'tiec-cuoi',
+      title: 'Tiệc Cưới Chung Vui',
+      time: '11:30',
+      date: 'Chủ Nhật, 14/02/2027',
+      lunarDate: '09/01 Âm lịch',
+      venueName: 'Khách sạn Sofitel Legend Metropole Hà Nội',
+      address: 'Số 15 Phố Ngô Quyền, Quận Hoàn Kiếm, Hà Nội',
+      mapUrl: 'https://maps.google.com/?q=Sofitel+Legend+Metropole+Hanoi',
+    },
+  ],
+  timeline: DEFAULT_WEDDING_TIMELINE,
+  gallery: [
+    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+  ],
+  music: {
+    enabled: true,
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+  },
+  bankGroom: {
+    bankId: 'VCB',
+    bankName: 'Vietcombank',
+    accountNumber: '1029384756',
+    accountHolder: 'NGUYEN HOANG NAM',
+  },
+  bankBride: {
+    bankId: 'TCB',
+    bankName: 'Techcombank',
+    accountNumber: '19034567891234',
+    accountHolder: 'PHAM MINH ANH',
+  },
+  isPublished: true,
+  updatedAt: '2026-12-01T10:00:00+07:00',
+};
+
+export const ROYAL_CRIMSON_SAMPLE: WeddingCardData = {
+  ...DEFAULT_WEDDING_CARD,
+  slug: 'gia-bao-thanh-truc',
+  themeId: 'royal-crimson',
+  templateName: 'Song Hỷ Hoàng Gia',
+  groom: {
+    ...DEFAULT_WEDDING_CARD.groom,
+    fullName: 'Trần Gia Bảo',
+    shortName: 'Gia Bảo',
+    fatherName: 'Ông Trần Minh Đức',
+    motherName: 'Bà Ngô Thị Bích Ngọc',
+    familyAddress: 'Số 45 Phố Hàng Đào, Hoàn Kiếm, Hà Nội',
+  },
+  bride: {
+    ...DEFAULT_WEDDING_CARD.bride,
+    fullName: 'Đặng Thanh Trúc',
+    shortName: 'Thanh Trúc',
+    fatherName: 'Ông Đặng Văn Khoa',
+    motherName: 'Bà Vũ Minh Phương',
+    familyAddress: 'Số 82 Phố Nguyễn Du, Hai Bà Trưng, Hà Nội',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=85',
+  music: {
+    enabled: true,
+    trackId: 'eternal-vow',
+    trackTitle: 'Lời Hứa Trăm Năm (Ngũ Cung Nhẹ Nhàng)',
+  },
+  bankGroom: {
+    bankId: 'BIDV',
+    bankName: 'BIDV',
+    accountNumber: '21510002839401',
+    accountHolder: 'TRAN GIA BAO',
+  },
+  bankBride: {
+    bankId: 'VCB',
+    bankName: 'Vietcombank',
+    accountNumber: '0011004291827',
+    accountHolder: 'DANG THANH TRUC',
+  },
+};
+
+export const GARDEN_FLORAL_SAMPLE: WeddingCardData = {
+  ...DEFAULT_WEDDING_CARD,
+  slug: 'duc-anh-thao-vy',
+  themeId: 'garden-floral',
+  templateName: 'Vườn Hồng Ban Mai',
+  groom: {
+    ...DEFAULT_WEDDING_CARD.groom,
+    fullName: 'Lê Đức Anh',
+    shortName: 'Đức Anh',
+    fatherName: 'Ông Lê Quang Vinh',
+    motherName: 'Bà Hoàng Kim Oanh',
+    familyAddress: 'Số 19 Đường Trần Phú, Đà Lạt, Lâm Đồng',
+  },
+  bride: {
+    ...DEFAULT_WEDDING_CARD.bride,
+    fullName: 'Nguyễn Thảo Vy',
+    shortName: 'Thảo Vy',
+    fatherName: 'Ông Nguyễn Mạnh Cường',
+    motherName: 'Bà Đỗ Thanh Tâm',
+    familyAddress: 'Số 68 Đường Nguyễn Văn Trỗi, Phú Nhuận, TP.HCM',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=85',
+  weddingDateDisplay: 'Thứ Bảy, 20 Tháng 03, 2027',
+  weddingTimeDisplay: '16:30',
+  lunarDateDisplay: 'Tức ngày 13 Tháng Hai năm Đinh Mùi',
+  targetIsoDate: '2027-03-20T16:30:00+07:00',
+  loveStoryTitle: 'Nắng Sớm Giữa Đồi Thông Đà Lạt',
+  events: [
+    {
+      id: 'vu-quy',
+      title: 'Lễ Gia Tiên',
+      time: '09:00',
+      date: 'Thứ Bảy, 20/03/2027',
+      lunarDate: '13/02 Âm lịch',
+      venueName: 'Tư gia Nhà Gái',
+      address: 'Số 68 Đường Nguyễn Văn Trỗi, Phú Nhuận, TP.HCM',
+      mapUrl: 'https://maps.google.com/?q=68+Nguyen+Van+Troi+Phu+Nhuan+TPHCM',
+    },
+    {
+      id: 'thanh-hon',
+      title: 'Lễ Thề Nguyện Ngoài Trời',
+      time: '16:30',
+      date: 'Thứ Bảy, 20/03/2027',
+      lunarDate: '13/02 Âm lịch',
+      venueName: 'Ana Mandara Villas Dalat',
+      address: 'Đường Lê Lai, Phường 5, Thành phố Đà Lạt',
+      mapUrl: 'https://maps.google.com/?q=Ana+Mandara+Villas+Dalat',
+    },
+    {
+      id: 'tiec-cuoi',
+      title: 'Tiệc Tối Sân Vườn',
+      time: '18:00',
+      date: 'Thứ Bảy, 20/03/2027',
+      lunarDate: '13/02 Âm lịch',
+      venueName: 'Sảnh Vườn Hoa Hồng — Ana Mandara',
+      address: 'Đường Lê Lai, Phường 5, Thành phố Đà Lạt',
+      mapUrl: 'https://maps.google.com/?q=Ana+Mandara+Villas+Dalat',
+    },
+  ],
+  music: {
+    enabled: true,
+    trackId: 'autumn-waltz',
+    trackTitle: 'Bản Giao Hưởng Mùa Thu (Acoustic Waltz)',
+  },
+};
+
+export const MIDNIGHT_VELVET_SAMPLE: WeddingCardData = {
+  ...DEFAULT_WEDDING_CARD,
+  slug: 'minh-khoi-khanh-linh',
+  themeId: 'midnight-velvet',
+  templateName: 'Dạ Tiệc Đêm Sao',
+  groom: {
+    ...DEFAULT_WEDDING_CARD.groom,
+    fullName: 'Vũ Minh Khôi',
+    shortName: 'Minh Khôi',
+    fatherName: 'Ông Vũ Hải Long',
+    motherName: 'Bà Nguyễn Thị Mai Anh',
+    familyAddress: 'Thảo Điền, Thành phố Thủ Đức, TP.HCM',
+  },
+  bride: {
+    ...DEFAULT_WEDDING_CARD.bride,
+    fullName: 'Trịnh Khánh Linh',
+    shortName: 'Khánh Linh',
+    fatherName: 'Ông Trịnh Quốc Bảo',
+    motherName: 'Bà Phạm Ngọc Bích',
+    familyAddress: 'Quận 1, Thành phố Hồ Chí Minh',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=85',
+  weddingDateDisplay: 'Thứ Bảy, 10 Tháng 04, 2027',
+  weddingTimeDisplay: '18:30',
+  lunarDateDisplay: 'Tức ngày 04 Tháng Ba năm Đinh Mùi',
+  targetIsoDate: '2027-04-10T18:30:00+07:00',
+  loveStoryTitle: 'Ánh Đèn Thành Phố & Lời Hẹn Ước',
+  events: [
+    {
+      id: 'vu-quy',
+      title: 'Lễ Vu Quy',
+      time: '09:00',
+      date: 'Thứ Bảy, 10/04/2027',
+      lunarDate: '04/03 Âm lịch',
+      venueName: 'Tư gia Nhà Gái',
+      address: 'Phường Bến Nghé, Quận 1, TP.HCM',
+      mapUrl: 'https://maps.google.com/?q=Ben+Nghe+Quan+1+TPHCM',
+    },
+    {
+      id: 'thanh-hon',
+      title: 'Đón Khách & Cocktail',
+      time: '18:00',
+      date: 'Thứ Bảy, 10/04/2027',
+      lunarDate: '04/03 Âm lịch',
+      venueName: 'Sảnh Grand Ballroom — Park Hyatt Saigon',
+      address: 'Số 2 Công Trường Lam Sơn, Quận 1, TP.HCM',
+      mapUrl: 'https://maps.google.com/?q=Park+Hyatt+Saigon',
+    },
+    {
+      id: 'tiec-cuoi',
+      title: 'Dạ Tiệc Chính Thức',
+      time: '19:00',
+      date: 'Thứ Bảy, 10/04/2027',
+      lunarDate: '04/03 Âm lịch',
+      venueName: 'Park Hyatt Saigon',
+      address: 'Số 2 Công Trường Lam Sơn, Quận 1, TP.HCM',
+      mapUrl: 'https://maps.google.com/?q=Park+Hyatt+Saigon',
+    },
+  ],
+  timeline: EVENING_WEDDING_TIMELINE,
+};
+
+export const OCEAN_AZURE_SAMPLE: WeddingCardData = {
+  ...DEFAULT_WEDDING_CARD,
+  slug: 'quoc-huy-bao-ngoc',
+  themeId: 'ocean-azure',
+  templateName: 'Biển Xanh Santorini',
+  groom: {
+    ...DEFAULT_WEDDING_CARD.groom,
+    fullName: 'Đỗ Quốc Huy',
+    shortName: 'Quốc Huy',
+    fatherName: 'Ông Đỗ Hoàng Sơn',
+    motherName: 'Bà Lê Thị Kim Chi',
+    familyAddress: 'Sơn Trà, Thành phố Đà Nẵng',
+  },
+  bride: {
+    ...DEFAULT_WEDDING_CARD.bride,
+    fullName: 'Hoàng Bảo Ngọc',
+    shortName: 'Bảo Ngọc',
+    fatherName: 'Ông Hoàng Anh Tuấn',
+    motherName: 'Bà Trần Minh Nguyệt',
+    familyAddress: 'Hải Châu, Thành phố Đà Nẵng',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1400&q=85',
+  weddingDateDisplay: 'Chủ Nhật, 02 Tháng 05, 2027',
+  weddingTimeDisplay: '17:00',
+  lunarDateDisplay: 'Tức ngày 26 Tháng Ba năm Đinh Mùi',
+  targetIsoDate: '2027-05-02T17:00:00+07:00',
+  loveStoryTitle: 'Trước Biển Xanh & Hoàng Hôn Mỹ Khê',
+  events: [
+    {
+      id: 'vu-quy',
+      title: 'Lễ Vu Quy',
+      time: '08:30',
+      date: 'Chủ Nhật, 02/05/2027',
+      lunarDate: '26/03 Âm lịch',
+      venueName: 'Tư gia Nhà Gái',
+      address: 'Đường Bạch Đằng, Hải Châu, Đà Nẵng',
+      mapUrl: 'https://maps.google.com/?q=Bach+Dang+Hai+Chau+Da+Nang',
+    },
+    {
+      id: 'thanh-hon',
+      title: 'Lễ Trao Nhẫn Bãi Biển',
+      time: '17:00',
+      date: 'Chủ Nhật, 02/05/2027',
+      lunarDate: '26/03 Âm lịch',
+      venueName: 'InterContinental Danang Sun Peninsula',
+      address: 'Bãi Bắc, Bán đảo Sơn Trà, Đà Nẵng',
+      mapUrl: 'https://maps.google.com/?q=InterContinental+Danang',
+    },
+    {
+      id: 'tiec-cuoi',
+      title: 'Tiệc Hải Sản Hoàng Hôn',
+      time: '18:30',
+      date: 'Chủ Nhật, 02/05/2027',
+      lunarDate: '26/03 Âm lịch',
+      venueName: 'Bãi Biển Citron — InterContinental',
+      address: 'Bãi Bắc, Bán đảo Sơn Trà, Đà Nẵng',
+      mapUrl: 'https://maps.google.com/?q=InterContinental+Danang',
+    },
+  ],
+};
+
+export const LOTUS_PASTEL_SAMPLE: WeddingCardData = {
+  ...DEFAULT_WEDDING_CARD,
+  slug: 'tuan-anh-ngoc-mai',
+  themeId: 'lotus-pastel',
+  templateName: 'Sen Hồng Tơ Lụa',
+  groom: {
+    ...DEFAULT_WEDDING_CARD.groom,
+    fullName: 'Phan Tuấn Anh',
+    shortName: 'Tuấn Anh',
+    fatherName: 'Ông Phan Văn Bình',
+    motherName: 'Bà Nguyễn Thị Hồng Nhung',
+    familyAddress: 'Phường Phú Hội, Thành phố Huế',
+  },
+  bride: {
+    ...DEFAULT_WEDDING_CARD.bride,
+    fullName: 'Tôn Nữ Ngọc Mai',
+    shortName: 'Ngọc Mai',
+    fatherName: 'Ông Tôn Thất Minh',
+    motherName: 'Bà Hồ Thị Thanh Thủy',
+    familyAddress: 'Đường Lê Lợi, Thành phố Huế',
+  },
+  heroPhotoUrl:
+    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1400&q=85',
+  weddingDateDisplay: 'Chủ Nhật, 23 Tháng 05, 2027',
+  weddingTimeDisplay: '11:00',
+  lunarDateDisplay: 'Tức ngày 18 Tháng Tư năm Đinh Mùi',
+  targetIsoDate: '2027-05-23T11:00:00+07:00',
+  loveStoryTitle: 'Sắc Sen Dịu Dàng Bên Dòng Hương Giang',
+};
+
+export const TEMPLATE_CATALOG: TemplateItem[] = [
+  {
+    id: 'tpl-envelope-olive',
+    slug: 'duc-anh-thao-vy',
+    name: 'Phong Bì Xanh Olive - Ảnh Đôi',
+    subtitle: 'Phong bì xanh olive mở sáp kèm hai khung ảnh đôi tối giản',
+    category: 'floral',
+    categoryLabel: 'Sân vườn / Floral',
+    tags: ['Hiện đại', 'Phong bì 3D'],
+    coverLayout: 'envelope-olive',
+    themeId: 'garden-floral',
+    previewImage:
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+    badge: 'Mới',
+    isVip: false,
+    preset: {
+      ...GARDEN_FLORAL_SAMPLE,
+      templateName: 'Phong Bì Xanh Olive - Ảnh Đôi',
+    },
+  },
+  {
+    id: 'tpl-arch-crimson',
+    slug: 'gia-bao-thanh-truc',
+    name: 'Vòm Đỏ Nhung - Truyền Thống',
+    subtitle: 'Nền đỏ nhung trầm kết hợp khung vòm ảnh cô dâu chú rể cổ điển',
+    category: 'traditional',
+    categoryLabel: 'Truyền thống Đỏ Vàng',
+    tags: ['Cổ điển', 'Đỏ nhung'],
+    coverLayout: 'arch-crimson',
+    themeId: 'royal-crimson',
+    previewImage:
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+    badge: 'VIP',
+    isVip: true,
+    preset: {
+      ...ROYAL_CRIMSON_SAMPLE,
+      templateName: 'Vòm Đỏ Nhung - Truyền Thống',
+    },
+  },
+  {
+    id: 'tpl-minimal-lily',
+    slug: 'hoang-nam-minh-anh',
+    name: 'Hoa Trắng Tối Giản - Kem Ngà',
+    subtitle: 'Nền giấy kem ngà điểm hoa trắng nhẹ nhàng, chữ ký cặp đôi tinh gọn',
+    category: 'modern',
+    categoryLabel: 'Hiện đại Tối giản',
+    tags: ['Tối giản', 'Hoa trắng'],
+    coverLayout: 'minimal-lily',
+    themeId: 'modern-ivory',
+    previewImage:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+    badge: 'Mới',
+    isVip: false,
+    preset: {
+      ...DEFAULT_WEDDING_CARD,
+      templateName: 'Hoa Trắng Tối Giản - Kem Ngà',
+    },
+  },
+  {
+    id: 'tpl-song-hy-arch',
+    slug: 'gia-bao-thanh-truc',
+    name: 'Song Hỷ Đỏ Kem - Khung Vòm',
+    subtitle: 'Bố cục chữ Song Hỷ đỏ son trên nền kem, ảnh cưới khung vòm nổi bật',
+    category: 'traditional',
+    categoryLabel: 'Truyền thống Đỏ Vàng',
+    tags: ['Truyền thống', 'Song Hỷ'],
+    coverLayout: 'song-hy-arch',
+    themeId: 'royal-crimson',
+    previewImage:
+      'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=80',
+    badge: 'VIP',
+    isVip: true,
+    preset: {
+      ...ROYAL_CRIMSON_SAMPLE,
+      templateName: 'Song Hỷ Đỏ Kem - Khung Vòm',
+      heroPhotoUrl:
+        'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1400&q=85',
+    },
+  },
+  {
+    id: 'tpl-heritage-gold',
+    slug: 'gia-bao-thanh-truc',
+    name: 'Đỏ Son Họa Tiết Ánh Kim',
+    subtitle: 'Thiệp đỏ son truyền thống với chữ Song Hỷ và họa tiết hạc ánh kim',
+    category: 'traditional',
+    categoryLabel: 'Truyền thống Đỏ Vàng',
+    tags: ['Cổ điển', 'Ánh kim'],
+    coverLayout: 'heritage-gold',
+    themeId: 'royal-crimson',
+    previewImage:
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+    badge: 'VIP',
+    isVip: true,
+    preset: {
+      ...ROYAL_CRIMSON_SAMPLE,
+      templateName: 'Đỏ Son Họa Tiết Ánh Kim',
+    },
+  },
+  {
+    id: 'tpl-arch-ivory',
+    slug: 'hoang-nam-minh-anh',
+    name: 'Khung Vòm Viền Vàng - Kem Ngà',
+    subtitle: 'Bìa khung vòm nét mảnh ánh kim kèm lá xanh thanh lịch',
+    category: 'modern',
+    categoryLabel: 'Hiện đại Tối giản',
+    tags: ['Tối giản', 'Viền vàng'],
+    coverLayout: 'arch-ivory',
+    themeId: 'modern-ivory',
+    previewImage:
+      'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80',
+    isVip: false,
+    preset: {
+      ...DEFAULT_WEDDING_CARD,
+      templateName: 'Khung Vòm Viền Vàng - Kem Ngà',
+      heroPhotoUrl:
+        'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1400&q=85',
+    },
+  },
+  {
+    id: 'tpl-polaroid-editorial',
+    slug: 'hoang-nam-minh-anh',
+    name: 'Tạp Chí Ảnh Polaroid - Kem',
+    subtitle: 'Bố cục 2 ảnh nghiêng viền vàng trên nền kem kiểu tạp chí hiện đại',
+    category: 'modern',
+    categoryLabel: 'Hiện đại Tối giản',
+    tags: ['Tạp chí', 'Ảnh đôi'],
+    coverLayout: 'polaroid-editorial',
+    themeId: 'modern-ivory',
+    previewImage:
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+    badge: 'Mới',
+    isVip: true,
+    preset: {
+      ...DEFAULT_WEDDING_CARD,
+      templateName: 'Tạp Chí Ảnh Polaroid - Kem',
+    },
+  },
+  {
+    id: 'tpl-calligraphy-crimson',
+    slug: 'gia-bao-thanh-truc',
+    name: 'Chữ Vàng Nền Đỏ - Tối Giản',
+    subtitle: 'Bìa thiệp đỏ thẫm tập trung chữ ký tên cặp đôi ánh kim sang trọng',
+    category: 'traditional',
+    categoryLabel: 'Truyền thống Đỏ Vàng',
+    tags: ['Sang trọng', 'Đỏ thẫm'],
+    coverLayout: 'calligraphy-crimson',
+    themeId: 'royal-crimson',
+    previewImage:
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+    isVip: true,
+    preset: {
+      ...ROYAL_CRIMSON_SAMPLE,
+      templateName: 'Chữ Vàng Nền Đỏ - Tối Giản',
+    },
+  },
+  {
+    id: 'tpl-sage-lotus',
+    slug: 'tuan-anh-ngoc-mai',
+    name: 'Khung Xanh Ngọc & Hoa Sen',
+    subtitle: 'Tông xanh pastel kết hợp hoa sen hồng phấn dịu nhẹ và ảnh cưới rõ nét',
+    category: 'floral',
+    categoryLabel: 'Sân vườn / Floral',
+    tags: ['Hoa sen', 'Pastel'],
+    coverLayout: 'sage-lotus',
+    themeId: 'lotus-pastel',
+    previewImage:
+      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+    isVip: false,
+    preset: {
+      ...LOTUS_PASTEL_SAMPLE,
+      templateName: 'Khung Xanh Ngọc & Hoa Sen',
+      heroPhotoUrl:
+        'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1400&q=85',
+    },
+  },
+  {
+    id: 'tpl-calligraphy-emerald',
+    slug: 'duc-anh-thao-vy',
+    name: 'Chữ Vàng Nền Xanh Rêu Đậm',
+    subtitle: 'Nền xanh rêu cổ điển tôn bật chữ tên cô dâu chú rể ánh vàng kim',
+    category: 'floral',
+    categoryLabel: 'Sân vườn / Floral',
+    tags: ['Cổ điển', 'Xanh rêu'],
+    coverLayout: 'calligraphy-emerald',
+    themeId: 'garden-floral',
+    previewImage:
+      'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=80',
+    isVip: false,
+    preset: {
+      ...GARDEN_FLORAL_SAMPLE,
+      templateName: 'Chữ Vàng Nền Xanh Rêu Đậm',
+    },
+  },
+  {
+    id: 'tpl-midnight-gala',
+    slug: 'minh-khoi-khanh-linh',
+    name: 'Dạ Tiệc Đêm Sao - Viền Vàng',
+    subtitle: 'Nền xanh đêm tối sang trọng viền khung vàng cho tiệc cưới buổi tối',
+    category: 'luxury-dark',
+    categoryLabel: 'Dạ tiệc Sang trọng',
+    tags: ['Dạ tiệc', 'Đêm sao'],
+    coverLayout: 'midnight-gala',
+    themeId: 'midnight-velvet',
+    previewImage:
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+    badge: 'VIP',
+    isVip: true,
+    preset: {
+      ...MIDNIGHT_VELVET_SAMPLE,
+      templateName: 'Dạ Tiệc Đêm Sao - Viền Vàng',
+    },
+  },
+  {
+    id: 'tpl-santorini-arch',
+    slug: 'quoc-huy-bao-ngoc',
+    name: 'Biển Xanh Khung Vòm Trắng',
+    subtitle: 'Sắc xanh đại dương kết hợp khung cửa vòm trắng cho tiệc cưới ngoài trời',
+    category: 'destination',
+    categoryLabel: 'Biển & Du lịch',
+    tags: ['Biển xanh', 'Khung vòm'],
+    coverLayout: 'santorini-arch',
+    themeId: 'ocean-azure',
+    previewImage:
+      'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80',
+    isVip: false,
+    preset: {
+      ...OCEAN_AZURE_SAMPLE,
+      templateName: 'Biển Xanh Khung Vòm Trắng',
+      heroPhotoUrl:
+        'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1400&q=85',
+    },
+  },
+];
+
+export const INITIAL_GUESTBOOK_WISHES: GuestbookWish[] = [
+  {
+    id: 'wish-1',
+    slug: 'hoang-nam-minh-anh',
+    authorName: 'Ngọc Huyền & Minh Đức',
+    relationship: 'Bạn thân đại học',
+    message:
+      'Chúc hai bạn trăm năm hạnh phúc, luôn giữ mãi nụ cười rạng rỡ như ngày đầu bên nhau nhé! Hẹn gặp trong ngày vui trọng đại!',
+    createdAt: '2026-11-28T14:30:00+07:00',
+  },
+  {
+    id: 'wish-2',
+    slug: 'hoang-nam-minh-anh',
+    authorName: 'Cô Lan & Chú Hùng (Phòng Tài Chính)',
+    relationship: 'Đồng nghiệp Cô dâu',
+    message:
+      'Chúc mừng hai cháu chính thức về chung một nhà. Chúc cuộc sống hôn nhân luôn ngập tràn tiếng cười, bình an và viên mãn.',
+    createdAt: '2026-11-29T09:15:00+07:00',
+  },
+  {
+    id: 'wish-3',
+    slug: 'hoang-nam-minh-anh',
+    authorName: 'Tuấn Kiệt',
+    relationship: 'Bạn thân Chú rể',
+    message:
+      'Cuối cùng cũng tới ngày anh bạn tôi lên xe hoa! Chúc hai vợ chồng sớm có tin vui, hạnh phúc trọn đời bên nhau.',
+    createdAt: '2026-12-01T19:45:00+07:00',
+  },
+];
+
+export const INITIAL_RSVPS: RsvpSubmission[] = [
+  {
+    id: 'rsvp-1',
+    slug: 'hoang-nam-minh-anh',
+    guestName: 'Trần Ngọc Huyền',
+    phone: '0912345678',
+    status: 'attending',
+    guestCount: 2,
+    side: 'bride',
+    note: 'Mình đi cùng anh xã, có mặt đúng giờ ạ!',
+    createdAt: '2026-11-28T14:32:00+07:00',
+  },
+  {
+    id: 'rsvp-2',
+    slug: 'hoang-nam-minh-anh',
+    guestName: 'Lê Tuấn Kiệt',
+    phone: '0987654321',
+    status: 'attending',
+    guestCount: 1,
+    side: 'groom',
+    note: 'Chắc chắn có mặt nâng ly cùng chú rể!',
+    createdAt: '2026-12-01T19:47:00+07:00',
+  },
+];

@@ -1,0 +1,430 @@
+import { TemplateItem, WeddingCardData } from '../types/wedding';
+import {
+  ANIME_SAKURA_HERO,
+  CHIBI_AODAI_BRIDE,
+  CHIBI_AODAI_GROOM,
+  CHIBI_AODAI_HERO,
+  CHIBI_BRIDE_AVATAR,
+  CHIBI_COUPLE_HERO,
+  CHIBI_GROOM_AVATAR,
+  MANGA_LOVE_HERO,
+  Y2K_GENZ_HERO,
+} from './chibiArtwork';
+import { DEFAULT_WEDDING_CARD, DEFAULT_WEDDING_TIMELINE, EVENING_WEDDING_TIMELINE } from './sampleData';
+
+interface GenZCoupleSeed {
+  slug: string;
+  templateName: string;
+  themeId: 'anime-sakura' | 'chibi-pastel' | 'genz-y2k-pop' | 'royal-crimson' | 'lotus-pastel';
+  groomFull: string;
+  groomShort: string;
+  brideFull: string;
+  brideShort: string;
+  groomAvatar: string;
+  brideAvatar: string;
+  heroPhotoUrl: string;
+  dateDisplay: string;
+  timeDisplay: string;
+  lunarDisplay: string;
+  isoDate: string;
+  storyTitle: string;
+  storyText: string;
+  venueName: string;
+  venueAddress: string;
+  mapQuery: string;
+  isEvening?: boolean;
+  isVip?: boolean;
+}
+
+function buildGenZPreset(seed: GenZCoupleSeed): WeddingCardData {
+  return {
+    ...DEFAULT_WEDDING_CARD,
+    slug: seed.slug,
+    themeId: seed.themeId,
+    templateName: seed.templateName,
+    isVip: Boolean(seed.isVip),
+    hideBranding: Boolean(seed.isVip),
+    groom: {
+      fullName: seed.groomFull,
+      shortName: seed.groomShort,
+      roleTitle: 'Chú Rể Gen Z',
+      fatherName: `Ông ${seed.groomFull.split(' ')[0]} Văn Minh`,
+      motherName: 'Bà Nguyễn Thị Mai',
+      familyAddress: seed.venueAddress,
+      avatarUrl: seed.groomAvatar,
+    },
+    bride: {
+      fullName: seed.brideFull,
+      shortName: seed.brideShort,
+      roleTitle: 'Cô Dâu Đáng Yêu',
+      fatherName: `Ông ${seed.brideFull.split(' ')[0]} Quốc Hùng`,
+      motherName: 'Bà Trần Thu Thảo',
+      familyAddress: seed.venueAddress,
+      avatarUrl: seed.brideAvatar,
+    },
+    heroPhotoUrl: seed.heroPhotoUrl,
+    weddingDateDisplay: seed.dateDisplay,
+    weddingTimeDisplay: seed.timeDisplay,
+    lunarDateDisplay: seed.lunarDisplay,
+    targetIsoDate: seed.isoDate,
+    loveStoryTitle: seed.storyTitle,
+    loveStoryText: seed.storyText,
+    timeline: seed.isEvening ? EVENING_WEDDING_TIMELINE : DEFAULT_WEDDING_TIMELINE,
+    gallery: [seed.heroPhotoUrl, seed.groomAvatar, seed.brideAvatar, CHIBI_COUPLE_HERO, ANIME_SAKURA_HERO],
+    events: [
+      {
+        id: 'ceremony-genz',
+        title: seed.isEvening ? 'Tiệc Tối & After Party' : 'Lễ Thành Hôn & Tiệc Cưới',
+        time: seed.timeDisplay,
+        date: seed.dateDisplay,
+        lunarDate: seed.lunarDisplay,
+        venueName: seed.venueName,
+        address: seed.venueAddress,
+        mapUrl: `https://maps.google.com/?q=${encodeURIComponent(seed.mapQuery)}`,
+      },
+    ],
+    bankGroom: {
+      bankId: 'MB',
+      bankName: 'MB Bank',
+      accountNumber: '0969856119',
+      accountHolder: seed.groomFull.toUpperCase(),
+    },
+    bankBride: {
+      bankId: 'TCB',
+      bankName: 'Techcombank',
+      accountNumber: '190388899999',
+      accountHolder: seed.brideFull.toUpperCase(),
+    },
+    isPublished: true,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+const CHIBI_COUPLE_PRESET = buildGenZPreset({
+  slug: 'minh-nhat-tra-my-chibi',
+  templateName: 'Chibi Cặp Đôi & Sticker Trái Tim',
+  themeId: 'chibi-pastel',
+  groomFull: 'Trần Minh Nhật',
+  groomShort: 'Minh Nhật',
+  brideFull: 'Lê Trà My',
+  brideShort: 'Trà My',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: CHIBI_COUPLE_HERO,
+  dateDisplay: 'Chủ Nhật, 24 Tháng 01, 2027',
+  timeDisplay: '11:30',
+  lunarDisplay: '17 Tháng Chạp năm Bính Ngọ',
+  isoDate: '2027-01-24T11:30:00+07:00',
+  storyTitle: 'Chốt Đơn Hạnh Phúc Từ Cái Nhìn Đầu Tiên',
+  storyText:
+    'Từ hai người bạn chung team chạy deadline năm nhất, cùng nhau đi qua hàng trăm ly trà sữa, cuối cùng tụi mình quyết định “về chung một nhà” bằng tấm thiệp Chibi siêu dễ thương này!',
+  venueName: 'Trống Đồng Palace Cảnh Hồ',
+  venueAddress: '173B Trường Chinh, Thanh Xuân, Hà Nội',
+  mapQuery: '173B Truong Chinh Ha Noi',
+  isVip: false,
+});
+
+const ANIME_SAKURA_PRESET = buildGenZPreset({
+  slug: 'khanh-hung-yuri-anime',
+  templateName: 'Anime Bầu Trời Hoa Anh Đào',
+  themeId: 'anime-sakura',
+  groomFull: 'Nguyễn Khánh Hưng',
+  groomShort: 'Khánh Hưng',
+  brideFull: 'Phạm Linh Chi',
+  brideShort: 'Linh Chi',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: ANIME_SAKURA_HERO,
+  dateDisplay: 'Thứ Bảy, 13 Tháng 03, 2027',
+  timeDisplay: '18:00',
+  lunarDisplay: '05 Tháng 02 Âm lịch',
+  isoDate: '2027-03-13T18:00:00+07:00',
+  storyTitle: 'Dưới Bầu Trời Hoa Anh Đào Năm Ấy',
+  storyText:
+    'Cả hai cùng mê phim Makoto Shinkai và những bản nhạc OST du dương. Tụi mình hẹn gặp bạn trong buổi tiệc ánh đèn lung linh như một thước phim Anime ngoài đời thực.',
+  venueName: 'Gem Center Rooftop Garden',
+  venueAddress: '08 Nguyễn Bỉnh Khiêm, Quận 1, TP. Hồ Chí Minh',
+  mapQuery: '8 Nguyen Binh Khiem Quan 1',
+  isEvening: true,
+  isVip: true,
+});
+
+const MANGA_PANEL_PRESET = buildGenZPreset({
+  slug: 'anh-khoa-bao-chau-manga',
+  templateName: 'Truyện Tranh Manga 3 Khung',
+  themeId: 'anime-sakura',
+  groomFull: 'Vũ Anh Khoa',
+  groomShort: 'Anh Khoa',
+  brideFull: 'Đặng Bảo Châu',
+  brideShort: 'Bảo Châu',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: MANGA_LOVE_HERO,
+  dateDisplay: 'Chủ Nhật, 04 Tháng 04, 2027',
+  timeDisplay: '11:00',
+  lunarDisplay: '27 Tháng 02 Âm lịch',
+  isoDate: '2027-04-04T11:00:00+07:00',
+  storyTitle: 'Chapter Cuối Của Độc Thân — Tập 1 Hôn Nhân!',
+  storyText:
+    'Gặp nhau tại lễ hội truyện tranh, cùng tranh quyển Manga bản giới hạn cuối cùng trên kệ. Không ngờ đó lại là mở đầu cho bộ truyện dài kỳ hạnh phúc nhất cuộc đời tụi mình.',
+  venueName: 'The Reverie Saigon Hall',
+  venueAddress: '22-36 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
+  mapQuery: '22 Nguyen Hue Quan 1',
+  isVip: false,
+});
+
+const Y2K_HOLOGRAM_PRESET = buildGenZPreset({
+  slug: 'hoang-son-mie-y2k',
+  templateName: 'Gen Z Y2K Đĩa CD & Hologram',
+  themeId: 'genz-y2k-pop',
+  groomFull: 'Trịnh Hoàng Sơn',
+  groomShort: 'Hoàng Sơn',
+  brideFull: 'Ngô Thảo My (Mie)',
+  brideShort: 'Thảo My',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: Y2K_GENZ_HERO,
+  dateDisplay: 'Thứ Bảy, 08 Tháng 05, 2027',
+  timeDisplay: '19:00',
+  lunarDisplay: '03 Tháng 04 Âm lịch',
+  isoDate: '2027-05-08T19:00:00+07:00',
+  storyTitle: 'Track #01: Forever Y2K Couple Edition',
+  storyText:
+    'Lên đồ thật cháy và sẵn sàng quẩy hết mình cùng tụi mình trong đêm tiệc cưới đậm chất Y2K Neon! Không khí âm nhạc, photobooth và nụ cười đang chờ đón bạn.',
+  venueName: 'Lotte Hotel Sky Ballroom',
+  venueAddress: '54 Liễu Giai, Ba Đình, Hà Nội',
+  mapQuery: '54 Lieu Giai Ba Dinh Ha Noi',
+  isEvening: true,
+  isVip: true,
+});
+
+const IG_STORY_PRESET = buildGenZPreset({
+  slug: 'tuan-kiet-nhu-quynh-story',
+  templateName: 'Gen Z Story Check-in & Tim Bay',
+  themeId: 'chibi-pastel',
+  groomFull: 'Lý Tuấn Kiệt',
+  groomShort: 'Tuấn Kiệt',
+  brideFull: 'Bùi Như Quỳnh',
+  brideShort: 'Như Quỳnh',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: CHIBI_COUPLE_HERO,
+  dateDisplay: 'Chủ Nhật, 23 Tháng 05, 2027',
+  timeDisplay: '11:30',
+  lunarDisplay: '18 Tháng 04 Âm lịch',
+  isoDate: '2027-05-23T11:30:00+07:00',
+  storyTitle: 'Chính Thức Thả Tim & Về Chung Nhà',
+  storyText:
+    'Hôm nay không cần filter, không cần cap sâu sắc, chỉ cần bạn đến chung vui và bấm “Sẽ tham dự” để tụi mình chuẩn bị chỗ ngồi đẹp nhất nhé!',
+  venueName: 'White Palace Phạm Văn Đồng',
+  venueAddress: '108 Phạm Văn Đồng, Thủ Đức, TP. Hồ Chí Minh',
+  mapQuery: '108 Pham Van Dong Thu Duc',
+  isVip: false,
+});
+
+const CHIBI_AODAI_PRESET = buildGenZPreset({
+  slug: 'quoc-dat-ngoc-han-chibi-aodai',
+  templateName: 'Chibi Áo Dài Cưới Việt Nam',
+  themeId: 'royal-crimson',
+  groomFull: 'Phan Quốc Đạt',
+  groomShort: 'Quốc Đạt',
+  brideFull: 'Trần Ngọc Hân',
+  brideShort: 'Ngọc Hân',
+  groomAvatar: CHIBI_AODAI_GROOM,
+  brideAvatar: CHIBI_AODAI_BRIDE,
+  heroPhotoUrl: CHIBI_AODAI_HERO,
+  dateDisplay: 'Chủ Nhật, 06 Tháng 06, 2027',
+  timeDisplay: '10:30',
+  lunarDisplay: '02 Tháng 05 Âm lịch',
+  isoDate: '2027-06-06T10:30:00+07:00',
+  storyTitle: 'Truyền Thống Rực Rỡ Phiên Bản Chibi Siêu Cưng',
+  storyText:
+    'Vẫn giữ trọn nghi lễ Gia Tiên, Áo Dài khăn đóng Việt Nam nhưng mang nét vẽ Chibi hiện đại, tươi trẻ và tràn đầy tiếng cười cho ngày trọng đại.',
+  venueName: 'Almaz Convention Center',
+  venueAddress: 'Vinhomes Riverside, Long Biên, Hà Nội',
+  mapQuery: 'Almaz Convention Center Ha Noi',
+  isVip: true,
+});
+
+const WEBTOON_CHAT_PRESET = buildGenZPreset({
+  slug: 'minh-tri-ha-an-webtoon',
+  templateName: 'Webtoon Tình Đầu Khung Chat',
+  themeId: 'lotus-pastel',
+  groomFull: 'Đoàn Minh Trí',
+  groomShort: 'Minh Trí',
+  brideFull: 'Hồ Hạ An',
+  brideShort: 'Hạ An',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: CHIBI_COUPLE_HERO,
+  dateDisplay: 'Thứ Bảy, 19 Tháng 06, 2027',
+  timeDisplay: '17:30',
+  lunarDisplay: '15 Tháng 05 Âm lịch',
+  isoDate: '2027-06-19T17:30:00+07:00',
+  storyTitle: '“Ê Cậu Gì Ơi, Tháng Này Đi Ăn Cưới Nhé!”',
+  storyText:
+    'Một tin nhắn làm quen vu vơ 4 năm trước giờ đã thành tin nhắn mời cưới chính thức. Cảm ơn những người bạn đã theo dõi bộ Webtoon thanh xuân của tụi mình.',
+  venueName: 'Pavilion Convention Center',
+  venueAddress: 'Hoàng Văn Thụ, Tân Bình, TP. Hồ Chí Minh',
+  mapQuery: 'Hoang Van Thu Tan Binh',
+  isEvening: true,
+  isVip: true,
+});
+
+const GENZ_VINYL_PRESET = buildGenZPreset({
+  slug: 'duc-anh-phuong-linh-playlist',
+  templateName: 'Gen Z Playlist Tình Yêu & Cassette',
+  themeId: 'anime-sakura',
+  groomFull: 'Hoàng Đức Anh',
+  groomShort: 'Đức Anh',
+  brideFull: 'Võ Phương Linh',
+  brideShort: 'Phương Linh',
+  groomAvatar: CHIBI_GROOM_AVATAR,
+  brideAvatar: CHIBI_BRIDE_AVATAR,
+  heroPhotoUrl: ANIME_SAKURA_HERO,
+  dateDisplay: 'Chủ Nhật, 27 Tháng 06, 2027',
+  timeDisplay: '11:30',
+  lunarDisplay: '23 Tháng 05 Âm lịch',
+  isoDate: '2027-06-27T11:30:00+07:00',
+  storyTitle: 'Now Playing: Giai Điệu Ngày Chung Đôi',
+  storyText:
+    'Tụi mình quen nhau qua một playlist nhạc Indie chia sẻ lúc nửa đêm. Hãy nhấn Play và đến cùng tụi mình viết tiếp đoạn điệp khúc ngọt ngào nhất!',
+  venueName: 'Pullman Danang Beach Resort',
+  venueAddress: '101 Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng',
+  mapQuery: 'Pullman Danang Beach Resort',
+  isVip: false,
+});
+
+export const GENZ_TEMPLATE_ITEMS: TemplateItem[] = [
+  {
+    id: 'tpl-chibi-couple-sticker',
+    slug: CHIBI_COUPLE_PRESET.slug,
+    name: 'Chibi Cặp Đôi & Sticker Trái Tim',
+    subtitle: 'Nhân vật Chibi vẽ tay đáng yêu kèm sticker kẹo ngọt Pastel',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Chibi', 'Sticker Cute', 'Pastel'],
+    coverLayout: 'chibi-couple-sticker',
+    themeId: 'chibi-pastel',
+    previewImage: CHIBI_COUPLE_HERO,
+    badge: 'Mới',
+    isVip: false,
+    preset: CHIBI_COUPLE_PRESET,
+  },
+  {
+    id: 'tpl-anime-sakura-sky',
+    slug: ANIME_SAKURA_PRESET.slug,
+    name: 'Anime Bầu Trời Hoa Anh Đào',
+    subtitle: 'Hoàng hôn tím hồng chuẩn phim Anime & cánh hoa anh đào rơi',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Anime', 'Hoa Anh Đào', 'Shinkai'],
+    coverLayout: 'anime-sakura-sky',
+    themeId: 'anime-sakura',
+    previewImage: ANIME_SAKURA_HERO,
+    badge: 'Mới',
+    isVip: true,
+    preset: ANIME_SAKURA_PRESET,
+  },
+  {
+    id: 'tpl-manga-panel-story',
+    slug: MANGA_PANEL_PRESET.slug,
+    name: 'Truyện Tranh Manga 3 Khung',
+    subtitle: 'Khung truyện Manga Nhật Bản cá tính với lời thoại tình yêu',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Manga', 'Truyện tranh', 'Otaku'],
+    coverLayout: 'manga-panel-story',
+    themeId: 'anime-sakura',
+    previewImage: MANGA_LOVE_HERO,
+    badge: 'Mới',
+    isVip: false,
+    preset: MANGA_PANEL_PRESET,
+  },
+  {
+    id: 'tpl-genz-y2k-cd',
+    slug: Y2K_HOLOGRAM_PRESET.slug,
+    name: 'Gen Z Y2K Đĩa CD & Hologram',
+    subtitle: 'Đĩa CD phản quang Hologram & lưới Cyber Neon cực cháy',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Gen Z', 'Y2K Neon', 'Hologram'],
+    coverLayout: 'genz-y2k-cd',
+    themeId: 'genz-y2k-pop',
+    previewImage: Y2K_GENZ_HERO,
+    badge: 'Mới',
+    isVip: true,
+    preset: Y2K_HOLOGRAM_PRESET,
+  },
+  {
+    id: 'tpl-genz-ig-story',
+    slug: IG_STORY_PRESET.slug,
+    name: 'Gen Z Story Check-in & Tim Bay',
+    subtitle: 'Giao diện Story mạng xã hội check-in ngày cưới siêu bắt trend',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Gen Z', 'Social Story', 'Trendy'],
+    coverLayout: 'genz-ig-story',
+    themeId: 'chibi-pastel',
+    previewImage: CHIBI_COUPLE_HERO,
+    badge: 'Mới',
+    isVip: false,
+    preset: IG_STORY_PRESET,
+  },
+  {
+    id: 'tpl-chibi-tea-ceremony',
+    slug: CHIBI_AODAI_PRESET.slug,
+    name: 'Chibi Áo Dài Cưới Việt Nam',
+    subtitle: 'Chú rể & Cô dâu Chibi mặc Áo Dài Đỏ khăn đóng truyền thống',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Chibi Áo Dài', 'Song Hỷ', 'Dễ thương'],
+    coverLayout: 'chibi-tea-ceremony',
+    themeId: 'royal-crimson',
+    previewImage: CHIBI_AODAI_HERO,
+    badge: 'Mới',
+    isVip: true,
+    preset: CHIBI_AODAI_PRESET,
+  },
+  {
+    id: 'tpl-webtoon-pastel-chat',
+    slug: WEBTOON_CHAT_PRESET.slug,
+    name: 'Webtoon Tình Đầu Khung Chat',
+    subtitle: 'Bong bóng chat Webtoon Hàn Quốc kèm ảnh cặp đôi Chibi Pastel',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Webtoon', 'Khung chat', 'Hàn Quốc'],
+    coverLayout: 'webtoon-pastel-chat',
+    themeId: 'lotus-pastel',
+    previewImage: CHIBI_COUPLE_HERO,
+    badge: 'Mới',
+    isVip: true,
+    preset: WEBTOON_CHAT_PRESET,
+  },
+  {
+    id: 'tpl-genz-vinyl-playlist',
+    slug: GENZ_VINYL_PRESET.slug,
+    name: 'Gen Z Playlist Tình Yêu & Cassette',
+    subtitle: 'Trình phát nhạc tình yêu Neon Pastel dành cho couple mê nhạc',
+    category: 'genz-anime',
+    categoryLabel: 'Chibi • Anime • Gen Z',
+    tags: ['Gen Z', 'Playlist', 'Pastel'],
+    coverLayout: 'genz-vinyl-playlist',
+    themeId: 'anime-sakura',
+    previewImage: ANIME_SAKURA_HERO,
+    badge: 'Mới',
+    isVip: false,
+    preset: GENZ_VINYL_PRESET,
+  },
+];
+
+export const GENZ_CARDS_BY_SLUG: Record<string, WeddingCardData> = {
+  [CHIBI_COUPLE_PRESET.slug]: CHIBI_COUPLE_PRESET,
+  [ANIME_SAKURA_PRESET.slug]: ANIME_SAKURA_PRESET,
+  [MANGA_PANEL_PRESET.slug]: MANGA_PANEL_PRESET,
+  [Y2K_HOLOGRAM_PRESET.slug]: Y2K_HOLOGRAM_PRESET,
+  [IG_STORY_PRESET.slug]: IG_STORY_PRESET,
+  [CHIBI_AODAI_PRESET.slug]: CHIBI_AODAI_PRESET,
+  [WEBTOON_CHAT_PRESET.slug]: WEBTOON_CHAT_PRESET,
+  [GENZ_VINYL_PRESET.slug]: GENZ_VINYL_PRESET,
+};

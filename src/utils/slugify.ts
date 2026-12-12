@@ -1,0 +1,61 @@
+export function slugifyVietnamese(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+}
+
+export function buildVietQrUrl(
+  bankId: string,
+  accountNumber: string,
+  accountHolder?: string,
+  amount?: number,
+  addInfo?: string
+): string {
+  const cleanAcc = accountNumber.replace(/\s+/g, '');
+  const base = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(cleanAcc)}-compact2.png`;
+  const params = new URLSearchParams();
+  if (amount && amount > 0) {
+    params.set('amount', String(Math.round(amount)));
+  }
+  params.set('addInfo', addInfo || 'Mung cuoi tram nam hanh phuc');
+  if (accountHolder) {
+    params.set('accountName', accountHolder);
+  }
+  return `${base}?${params.toString()}`;
+}
+
+export function formatRelativeDateVi(isoString: string): string {
+  try {
+    const date = new Date(isoString);
+    return date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return 'Vừa xong';
+  }
+}
+
+export function sanitizeExternalUrl(raw?: string | null): string {
+  if (!raw || typeof raw !== 'string') return '#';
+  const trimmed = raw.trim();
+  if (!trimmed) return '#';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    // Reject malformed or dangerous URLs (e.g. javascript:, data:)
+  }
+  return '#';
+}

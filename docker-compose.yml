@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thiep2t
+      POSTGRES_USER: thiep2t
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD in your environment}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thiep2t -d thiep2t"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://thiep2t:${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD in your environment}@postgres:5432/thiep2t
+      UPLOADS_DIR: /app/server/uploads
+    volumes:
+      - uploads_data:/app/server/uploads
+    expose:
+      - "3001"
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD in your environment}
+    volumes:
+      - backups_data:/backups
+      - uploads_data:/uploads:ro
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        while true; do
+          STAMP=$$(date +%Y-%m-%d_%H-%M-%S);
+          pg_dump -h postgres -U thiep2t -d thiep2t -F c -f "/backups/pg_thiep2t_$$STAMP.dump" && \
+          tar -czf "/backups/uploads_$$STAMP.tar.gz" -C / uploads && \
+          find /backups -type f -mtime +14 -delete;
+          sleep 86400;
+        done
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pg_data:
+  uploads_data:
+  backups_data:
+  caddy_data:
+  caddy_config:

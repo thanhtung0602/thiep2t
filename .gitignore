@@ -1,0 +1,14 @@
+node_modules
+dist
+server/*.db
+server/*.db-wal
+server/*.db-shm
+server/.jwt_secret
+server/uploads/*
+!server/uploads/.gitkeep
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+backups/
+.DS_Store

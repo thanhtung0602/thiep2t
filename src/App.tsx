@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -21,6 +21,16 @@ const PublicInvitationPage = lazy(() =>
   import('./pages/PublicInvitationPage').then((m) => ({ default: m.PublicInvitationPage }))
 );
 
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pathname]);
+  return null;
+};
+
 const PageLoadingFallback: React.FC = () => (
   <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center">
     <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#C5A059] border-t-transparent" />
@@ -34,6 +44,7 @@ export const App: React.FC = () => {
       <AuthProvider>
         <WeddingProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Suspense fallback={<PageLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<LandingPage />} />

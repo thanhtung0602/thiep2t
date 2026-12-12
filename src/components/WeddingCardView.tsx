@@ -117,6 +117,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const [floatingHearts, setFloatingHearts] = useState<FloatingHeartItem[]>([]);
   const [heartCount, setHeartCount] = useState(0);
   const heartIdRef = useRef(1);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll();
   const smoothScrollProgress = useSpring(scrollYProgress, {
@@ -179,12 +180,43 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
   const resolvedCustomAudioUrl = isVipCard ? card.music.customAudioUrl : undefined;
 
+  const scrollCardToTop = () => {
+    if (isPreview) {
+      const scroller = rootRef.current?.closest('.overflow-y-auto, .overflow-auto');
+      if (scroller) {
+        scroller.scrollTop = 0;
+      }
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
+  // Keep live card locked at very top while Envelope Overlay is closed so opening always reveals the Hero cover
+  useEffect(() => {
+    if (isPreview) return;
+    if (!isEnvelopeOpen) {
+      scrollCardToTop();
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+    scrollCardToTop();
+    const rafId = window.requestAnimationFrame(scrollCardToTop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isPreview, isEnvelopeOpen]);
+
   const handleOpenEnvelope = () => {
+    scrollCardToTop();
     if (onEnvelopeOpenChange) {
       onEnvelopeOpenChange(true);
     } else {
       setInternalEnvelopeOpen(true);
     }
+    window.requestAnimationFrame(scrollCardToTop);
     if (card.music.enabled && !isPreview && !userMutedRef.current) {
       musicPlayer.unlockAudioContext();
       if (!musicPlayer.getPlayingState()) {
@@ -365,6 +397,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
   return (
     <div
+      ref={rootRef}
       data-diy-font={customFontScope}
       style={
         {

@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import {
+  AlignCenterHorizontal,
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
+  Copy,
   Eye,
   EyeOff,
+  FlipHorizontal2,
   GripVertical,
   ImagePlus,
   Layers,
+  Lock,
   Maximize2,
   Minus,
   Move,
@@ -17,6 +23,7 @@ import {
   Sticker,
   Trash2,
   Type,
+  Unlock,
 } from 'lucide-react';
 import { BlockTransform, CanvasElement, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, SECTION_LABELS } from '../utils/cardDesignSystem';
@@ -189,6 +196,36 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
     if (selectedCanvasId === id) {
       onSelectCanvasId(null);
     }
+  };
+
+  const duplicateSelectedElement = () => {
+    if (!selectedElement) return;
+    const id = `diy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const cloned: CanvasElement = {
+      ...selectedElement,
+      id,
+      x: Math.min(92, Math.round((selectedElement.x + 5) * 10) / 10),
+      y: Math.min(92, Math.round((selectedElement.y + 5) * 10) / 10),
+      locked: false,
+    };
+    onChangeCustomDesign((prev) => ({
+      ...prev,
+      canvasElements: [...(prev.canvasElements || []), cloned],
+    }));
+    onSelectCanvasId(id);
+  };
+
+  const moveSelectedElementLayer = (delta: -1 | 1) => {
+    if (!selectedElement) return;
+    onChangeCustomDesign((prev) => {
+      const list = [...(prev.canvasElements || [])];
+      const idx = list.findIndex((el) => el.id === selectedElement.id);
+      const nextIdx = idx + delta;
+      if (idx === -1 || nextIdx < 0 || nextIdx >= list.length) return prev;
+      const [moved] = list.splice(idx, 1);
+      list.splice(nextIdx, 0, moved);
+      return { ...prev, canvasElements: list };
+    });
   };
 
   const moveSectionOrder = (index: number, delta: -1 | 1) => {
@@ -725,9 +762,9 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   </div>
                   <input
                     type="range"
-                    min="0.5"
-                    max="2.2"
-                    step="0.1"
+                    min="0.45"
+                    max="2.5"
+                    step="0.05"
                     value={selectedElement.scale}
                     onChange={(e) => updateSelectedElement({ scale: Number(e.target.value) })}
                     className="w-full accent-[#C5A059]"
@@ -740,13 +777,159 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   </div>
                   <input
                     type="range"
-                    min="-45"
-                    max="45"
+                    min="-180"
+                    max="180"
                     step="1"
                     value={selectedElement.rotation}
                     onChange={(e) => updateSelectedElement({ rotation: Number(e.target.value) })}
                     className="w-full accent-[#C5A059]"
                   />
+                </div>
+              </div>
+
+              {/* Opacity Slider */}
+              <div>
+                <div className="flex justify-between text-[10px] text-[#6B645C]">
+                  <span>Độ rõ nét (Opacity)</span>
+                  <span>{Math.round((selectedElement.opacity ?? 1) * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0.2"
+                  max="1"
+                  step="0.05"
+                  value={selectedElement.opacity ?? 1}
+                  onChange={(e) => updateSelectedElement({ opacity: Number(e.target.value) })}
+                  className="w-full accent-[#C5A059]"
+                />
+              </div>
+
+              {/* Pro Studio Actions: Center, Flip, Duplicate, Layer Z-Order, Lock & Fine Nudge */}
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6DDD3] pt-2">
+                <button
+                  type="button"
+                  onClick={() => updateSelectedElement({ x: 50 })}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1 text-[10px] font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+                  title="Căn giữa ngang"
+                >
+                  <AlignCenterHorizontal className="h-3 w-3 text-[#C5A059]" /> Căn giữa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSelectedElement({ flipX: !selectedElement.flipX })}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold ${
+                    selectedElement.flipX
+                      ? 'border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0]'
+                      : 'border-[#E6DDD3] bg-white text-[#1F1F1F] hover:border-[#C5A059]'
+                  }`}
+                  title="Lật ngang"
+                >
+                  <FlipHorizontal2 className="h-3 w-3" /> Lật
+                </button>
+                <button
+                  type="button"
+                  onClick={duplicateSelectedElement}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1 text-[10px] font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+                  title="Nhân bản"
+                >
+                  <Copy className="h-3 w-3 text-[#C5A059]" /> Nhân bản
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSelectedElementLayer(1)}
+                  className="inline-flex cursor-pointer items-center gap-0.5 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1 text-[10px] font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+                  title="Đưa lên lớp trên"
+                >
+                  <ArrowUp className="h-3 w-3" /> Lớp trên
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSelectedElementLayer(-1)}
+                  className="inline-flex cursor-pointer items-center gap-0.5 rounded-lg border border-[#E6DDD3] bg-white px-2 py-1 text-[10px] font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+                  title="Đưa xuống lớp dưới"
+                >
+                  <ArrowDown className="h-3 w-3" /> Lớp dưới
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSelectedElement({ locked: !selectedElement.locked })}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold ${
+                    selectedElement.locked
+                      ? 'border-amber-400 bg-amber-100 text-amber-900'
+                      : 'border-[#E6DDD3] bg-white text-[#1F1F1F] hover:border-[#C5A059]'
+                  }`}
+                  title="Khóa / Mở khóa vị trí"
+                >
+                  {selectedElement.locked ? (
+                    <>
+                      <Unlock className="h-3 w-3" /> Đã khóa
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3 w-3" /> Khóa
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* 4-Way Micro Nudge Controls */}
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E6DDD3] bg-white px-2.5 py-1.5">
+                <span className="text-[10px] font-medium text-[#6B645C]">
+                  Dịch tinh chỉnh ({selectedElement.x}%, {selectedElement.y}%)
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={selectedElement.locked}
+                    onClick={() =>
+                      updateSelectedElement({
+                        x: Math.max(4, Math.round((selectedElement.x - 1.5) * 10) / 10),
+                      })
+                    }
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059] disabled:opacity-40"
+                    title="Sang trái"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedElement.locked}
+                    onClick={() =>
+                      updateSelectedElement({
+                        y: Math.max(4, Math.round((selectedElement.y - 1.5) * 10) / 10),
+                      })
+                    }
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059] disabled:opacity-40"
+                    title="Lên trên"
+                  >
+                    <ArrowUp className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedElement.locked}
+                    onClick={() =>
+                      updateSelectedElement({
+                        y: Math.min(96, Math.round((selectedElement.y + 1.5) * 10) / 10),
+                      })
+                    }
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059] disabled:opacity-40"
+                    title="Xuống dưới"
+                  >
+                    <ArrowDown className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedElement.locked}
+                    onClick={() =>
+                      updateSelectedElement({
+                        x: Math.min(96, Math.round((selectedElement.x + 1.5) * 10) / 10),
+                      })
+                    }
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059] disabled:opacity-40"
+                    title="Sang phải"
+                  >
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
                 </div>
               </div>
             </div>

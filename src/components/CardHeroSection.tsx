@@ -16,6 +16,7 @@ export interface HeroCanvasOverlayProps {
   onMoveElement?: (id: string, x: number, y: number) => void;
   onResizeElement?: (id: string, scale: number) => void;
   onUpdateElement?: (id: string, patch: Partial<CanvasElement>) => void;
+  onDuplicateElement?: (id: string) => void;
   onDropNewElement?: (
     payload: Omit<CanvasElement, 'id' | 'x' | 'y'>,
     x: number,
@@ -1631,6 +1632,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
         onMoveElement={canvasOverlay?.onMoveElement}
         onResizeElement={canvasOverlay?.onResizeElement}
         onUpdateElement={canvasOverlay?.onUpdateElement}
+        onDuplicateElement={canvasOverlay?.onDuplicateElement}
         onDropNewElement={canvasOverlay?.onDropNewElement}
         onDeleteElement={canvasOverlay?.onDeleteElement}
       />

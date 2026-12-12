@@ -1,5 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { GripHorizontal, Maximize2, Minus, Pencil, Plus, Type, X } from 'lucide-react';
+import {
+  Copy,
+  FlipHorizontal2,
+  GripHorizontal,
+  Lock,
+  Maximize2,
+  Minus,
+  Pencil,
+  Plus,
+  RotateCw,
+  Type,
+  Unlock,
+  X,
+} from 'lucide-react';
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
@@ -15,6 +28,7 @@ interface CanvasElementsLayerProps {
   onMoveElement?: (id: string, x: number, y: number) => void;
   onResizeElement?: (id: string, scale: number) => void;
   onUpdateElement?: (id: string, patch: Partial<CanvasElement>) => void;
+  onDuplicateElement?: (id: string) => void;
   onDropNewElement?: (
     payload: Omit<CanvasElement, 'id' | 'x' | 'y'>,
     x: number,
@@ -23,17 +37,29 @@ interface CanvasElementsLayerProps {
   onDeleteElement?: (id: string) => void;
 }
 
-function clampPercent(val: number, min = 6, max = 94): number {
+function clampPercent(val: number, min = 4, max = 96): number {
   return Math.max(min, Math.min(max, Math.round(val * 10) / 10));
 }
 
-function clampScale(val: number, min = 0.5, max = 2.5): number {
+function clampScale(val: number, min = 0.45, max = 2.6): number {
   return Math.max(min, Math.min(max, Math.round(val * 100) / 100));
+}
+
+function snapAngle(deg: number): number {
+  const normalized = ((deg + 180) % 360 + 360) % 360 - 180;
+  const targets = [0, 45, -45, 90, -90, 180, -180];
+  for (const t of targets) {
+    if (Math.abs(normalized - t) <= 4) {
+      return t === -180 ? 180 : t;
+    }
+  }
+  return Math.round(normalized);
 }
 
 const LONG_PRESS_RING_DELAY_MS = 200;
 const LONG_PRESS_ACTIVATE_MS = 1000;
 const MOVE_CANCEL_THRESHOLD_PX = 12;
+const MAGNETIC_SNAP_THRESHOLD = 1.8;
 
 export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   elements = [],
@@ -44,12 +70,18 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   onMoveElement,
   onResizeElement,
   onUpdateElement,
+  onDuplicateElement,
   onDropNewElement,
   onDeleteElement,
 }) => {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const [dragOverCanvas, setDragOverCanvas] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [rotatingInfo, setRotatingInfo] = useState<{ id: string; angle: number } | null>(null);
+  const [snapGuides, setSnapGuides] = useState<{ xCenter: boolean; yCenter: boolean }>({
+    xCenter: false,
+    yCenter: false,
+  });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState('');
   const [holdIndicator, setHoldIndicator] = useState<{ x: number; y: number } | null>(null);
@@ -95,6 +127,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   };
 
   const startElementDrag = (el: CanvasElement, startClientX: number, startClientY: number) => {
+    if (el.locked) return;
     const rect = layerRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
 
@@ -107,11 +140,22 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const handleMove = (moveEvt: PointerEvent) => {
       const dxPct = ((moveEvt.clientX - startClientX) / rect.width) * 100;
       const dyPct = ((moveEvt.clientY - startClientY) / rect.height) * 100;
-      onMoveElement?.(el.id, clampPercent(el.x + dxPct), clampPercent(el.y + dyPct));
+      let nextX = clampPercent(el.x + dxPct);
+      let nextY = clampPercent(el.y + dyPct);
+
+      // Canva-style magnetic center snap
+      const snapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
+      const snapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
+      if (snapX) nextX = 50;
+      if (snapY) nextY = 50;
+
+      setSnapGuides({ xCenter: snapX, yCenter: snapY });
+      onMoveElement?.(el.id, nextX, nextY);
     };
 
     const handleEnd = () => {
       setDraggingId(null);
+      setSnapGuides({ xCenter: false, yCenter: false });
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
@@ -130,6 +174,11 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     const isSelected = selectedId === el.id;
     const isTouch = e.pointerType === 'touch';
+
+    if (el.locked) {
+      onSelect?.(el.id);
+      return;
+    }
 
     // Desktop mouse OR already-selected touch element: start dragging immediately
     if (!isTouch || isSelected) {
@@ -202,7 +251,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   };
 
   const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
-    if (!interactive) return;
+    if (!interactive || el.locked) return;
     e.stopPropagation();
     e.preventDefault();
     const startX = e.clientX;
@@ -219,6 +268,48 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     };
 
     const handleEnd = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handleRotatePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
+    if (!interactive || el.locked) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const rect = layerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+
+    const centerX = rect.left + (el.x / 100) * rect.width;
+    const centerY = rect.top + (el.y / 100) * rect.height;
+    const startPointerAngle =
+      (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
+    const baseRotation = el.rotation || 0;
+
+    setRotatingInfo({ id: el.id, angle: baseRotation });
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const handleMove = (moveEvt: PointerEvent) => {
+      const currentAngle =
+        (Math.atan2(moveEvt.clientY - centerY, moveEvt.clientX - centerX) * 180) / Math.PI;
+      const nextAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
+      setRotatingInfo({ id: el.id, angle: nextAngle });
+      onUpdateElement?.(el.id, { rotation: nextAngle });
+    };
+
+    const handleEnd = () => {
+      setRotatingInfo(null);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
@@ -267,7 +358,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   };
 
   const startInlineEdit = (el: CanvasElement) => {
-    if (!interactive || el.kind !== 'text') return;
+    if (!interactive || el.kind !== 'text' || el.locked) return;
     setEditingId(el.id);
     setEditingValue(el.content);
   };
@@ -298,6 +389,18 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         dragOverCanvas ? 'pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10' : ''
       }`}
     >
+      {/* Smart Magnetic Alignment Guides (Canva-style) */}
+      {interactive && snapGuides.xCenter && (
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-40 w-px -translate-x-1/2 border-l-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]">
+          <span className="absolute left-2 top-3 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2 py-0.5 text-[9px] font-bold text-[#F5DFA9] shadow">
+            Căn giữa ngang
+          </span>
+        </div>
+      )}
+      {interactive && snapGuides.yCenter && (
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-px -translate-y-1/2 border-t-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]" />
+      )}
+
       {holdIndicator && (
         <div
           style={{ left: holdIndicator.x, top: holdIndicator.y }}
@@ -337,11 +440,15 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         </div>
       )}
 
-      {elements.map((el) => {
+      {elements.map((el, layerIdx) => {
         const isSelected = interactive && selectedId === el.id;
         const isEditing = interactive && editingId === el.id;
         const isDraggingThis = draggingId === el.id;
+        const isRotatingThis = rotatingInfo?.id === el.id;
         const placeToolbarBelow = el.y < 24;
+        const resolvedOpacity =
+          typeof el.opacity === 'number' ? Math.max(0.2, Math.min(1, el.opacity)) : 1;
+
         return (
           <div
             key={el.id}
@@ -354,7 +461,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               handleElementPointerDown(e, el);
             }}
             onDoubleClick={(e) => {
-              if (el.kind === 'text' && interactive) {
+              if (el.kind === 'text' && interactive && !el.locked) {
                 e.stopPropagation();
                 startInlineEdit(el);
               }
@@ -366,23 +473,34 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             style={{
               left: `${el.x}%`,
               top: `${el.y}%`,
+              zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction: isSelected || isDraggingThis ? 'none' : 'pan-y',
+              touchAction: (isSelected && !el.locked) || isDraggingThis ? 'none' : 'pan-y',
             }}
             className={`group absolute select-none ${
               interactive
-                ? isEditing
-                  ? 'pointer-events-auto cursor-text'
-                  : 'pointer-events-auto cursor-grab active:cursor-grabbing'
+                ? el.locked
+                  ? 'pointer-events-auto cursor-default'
+                  : isEditing
+                    ? 'pointer-events-auto cursor-text'
+                    : 'pointer-events-auto cursor-grab active:cursor-grabbing'
                 : 'pointer-events-none'
             } ${
               isSelected
-                ? 'z-30 rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
+                ? el.locked
+                  ? 'rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent'
+                  : 'rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
                 : interactive
                   ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#C5A059]/80'
                   : ''
             }`}
           >
+            {isRotatingThis && (
+              <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-full bg-[#C5A059] px-2 py-0.5 text-[10px] font-bold text-[#141414] shadow">
+                {rotatingInfo.angle}°
+              </div>
+            )}
+
             {isSelected && (
               <>
                 <div
@@ -391,180 +509,261 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                   }`}
                 >
                   <GripHorizontal className="h-3 w-3 text-[#E8CFA0]" />
-                  {el.kind === 'text' && onUpdateElement && (
+
+                  {el.locked ? (
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUpdateElement?.(el.id, { locked: false });
+                      }}
+                      className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-amber-400 px-2.5 text-[9px] font-bold text-[#141414]"
+                      title="Mở khóa để kéo & sửa"
+                    >
+                      <Unlock className="h-2.5 w-2.5" /> Mở khóa
+                    </button>
+                  ) : (
                     <>
+                      {el.kind === 'text' && onUpdateElement && (
+                        <>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startInlineEdit(el);
+                            }}
+                            className="flex h-6 items-center gap-0.5 rounded-full bg-white/15 px-2 text-[9px] hover:bg-white/30 sm:h-5"
+                            title="Sửa chữ trực tiếp"
+                          >
+                            <Pencil className="h-2.5 w-2.5" /> Sửa
+                          </button>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              cycleElementFont(el);
+                            }}
+                            className="flex h-6 items-center gap-0.5 rounded-full bg-white/15 px-2 text-[9px] text-[#E8CFA0] hover:bg-white/30 sm:h-5"
+                            title="Đổi nhanh phông chữ"
+                          >
+                            <Type className="h-2.5 w-2.5" /> Font
+                          </button>
+                        </>
+                      )}
+
+                      {el.kind !== 'text' && onUpdateElement && (
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateElement(el.id, { flipX: !el.flipX });
+                          }}
+                          className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full sm:h-5 sm:w-5 ${
+                            el.flipX
+                              ? 'bg-[#C5A059] text-[#141414]'
+                              : 'bg-white/15 text-white hover:bg-white/30'
+                          }`}
+                          title="Lật ngang"
+                        >
+                          <FlipHorizontal2 className="h-3 w-3" />
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          startInlineEdit(el);
+                          onResizeElement?.(el.id, clampScale(el.scale - 0.15));
                         }}
-                        className="flex h-6 items-center gap-0.5 rounded-full bg-white/15 px-2 text-[9px] hover:bg-white/30 sm:h-5"
-                        title="Sửa chữ trực tiếp"
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/30 sm:h-5 sm:w-5"
+                        title="Thu nhỏ"
                       >
-                        <Pencil className="h-2.5 w-2.5" /> Sửa
+                        <Minus className="h-3 w-3" />
                       </button>
+                      <span className="px-0.5 tabular-nums text-[9px] text-[#E8CFA0]">
+                        {Math.round(el.scale * 100)}%
+                      </span>
                       <button
                         type="button"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          cycleElementFont(el);
+                          onResizeElement?.(el.id, clampScale(el.scale + 0.15));
                         }}
-                        className="flex h-6 items-center gap-0.5 rounded-full bg-white/15 px-2 text-[9px] text-[#E8CFA0] hover:bg-white/30 sm:h-5"
-                        title="Đổi nhanh phông chữ"
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/30 sm:h-5 sm:w-5"
+                        title="Phóng to"
                       >
-                        <Type className="h-2.5 w-2.5" /> Font
+                        <Plus className="h-3 w-3" />
                       </button>
+
+                      {onDuplicateElement && (
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDuplicateElement(el.id);
+                          }}
+                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 text-[#E8CFA0] hover:bg-white/30 sm:h-5 sm:w-5"
+                          title="Nhân bản phần tử"
+                        >
+                          <Copy className="h-2.5 w-2.5" />
+                        </button>
+                      )}
+
+                      {onUpdateElement && (
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateElement(el.id, { locked: true });
+                          }}
+                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white/85 hover:bg-white/30 sm:h-5 sm:w-5"
+                          title="Khóa vị trí"
+                        >
+                          <Lock className="h-2.5 w-2.5" />
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          onUpdateElement(el.id, { transparentBg: !el.transparentBg });
+                          onDeleteElement?.(el.id);
                         }}
-                        className="hidden h-5 items-center rounded-full bg-white/15 px-1.5 text-[8px] hover:bg-white/30 sm:flex"
-                        title="Bật/tắt nền chữ"
+                        className="ml-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white hover:bg-rose-600 sm:h-5 sm:w-5"
+                        aria-label="Xóa phần tử"
                       >
-                        {el.transparentBg ? 'Có nền' : 'Trong suốt'}
+                        <X className="h-3 w-3" />
                       </button>
                     </>
                   )}
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onResizeElement?.(el.id, clampScale(el.scale - 0.15));
-                    }}
-                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/30 sm:h-5 sm:w-5"
-                    title="Thu nhỏ"
-                  >
-                    <Minus className="h-3 w-3" />
-                  </button>
-                  <span className="px-0.5 tabular-nums text-[9px] text-[#E8CFA0]">
-                    {Math.round(el.scale * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onResizeElement?.(el.id, clampScale(el.scale + 0.15));
-                    }}
-                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/30 sm:h-5 sm:w-5"
-                    title="Phóng to"
-                  >
-                    <Plus className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteElement?.(el.id);
-                    }}
-                    className="ml-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white hover:bg-rose-600 sm:h-5 sm:w-5"
-                    aria-label="Xóa phần tử"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
                 </div>
 
-                {/* Bottom-Right Corner Drag-to-Resize Handle (Thumb-friendly) */}
-                <button
-                  type="button"
-                  onPointerDown={(e) => handleResizePointerDown(e, el)}
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ touchAction: 'none' }}
-                  title="Kéo góc để phóng to / thu nhỏ"
-                  className="pointer-events-auto absolute -bottom-3 -right-3 flex h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-[#C5A059] text-white shadow-lg sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
-                >
-                  <Maximize2 className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
-                </button>
+                {/* Bottom-Left Direct Drag-to-Rotate Handle */}
+                {!el.locked && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => handleRotatePointerDown(e, el)}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ touchAction: 'none' }}
+                    title="Kéo xoay góc tự do"
+                    className="pointer-events-auto absolute -bottom-3 -left-3 flex h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-white bg-[#1F1F1F] text-[#E8CFA0] shadow-lg active:cursor-grabbing sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
+                  >
+                    <RotateCw className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
+                  </button>
+                )}
+
+                {/* Bottom-Right Corner Drag-to-Resize Handle */}
+                {!el.locked && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => handleResizePointerDown(e, el)}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ touchAction: 'none' }}
+                    title="Kéo góc để phóng to / thu nhỏ"
+                    className="pointer-events-auto absolute -bottom-3 -right-3 flex h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-[#C5A059] text-white shadow-lg sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
+                  </button>
+                )}
               </>
             )}
 
-            {el.kind === 'sticker' && (() => {
-              const svgSticker = getWeddingStickerById(el.content);
-              if (svgSticker) {
-                const isWideBadge = svgSticker.category === 'genz';
-                return (
-                  <img
-                    src={svgSticker.dataUri}
-                    alt={svgSticker.label}
-                    draggable={false}
-                    className={`${
-                      isWideBadge ? 'h-14 w-36' : 'h-20 w-20'
-                    } object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]`}
+            <div
+              style={{
+                opacity: resolvedOpacity,
+                transform: el.flipX ? 'scaleX(-1)' : undefined,
+              }}
+            >
+              {el.kind === 'sticker' &&
+                (() => {
+                  const svgSticker = getWeddingStickerById(el.content);
+                  if (svgSticker) {
+                    const isWideBadge = svgSticker.category === 'genz';
+                    return (
+                      <img
+                        src={svgSticker.dataUri}
+                        alt={svgSticker.label}
+                        draggable={false}
+                        className={`${
+                          isWideBadge ? 'h-14 w-36' : 'h-20 w-20'
+                        } object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]`}
+                      />
+                    );
+                  }
+                  return (
+                    <span className="inline-block text-4xl leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.28)]">
+                      {el.content}
+                    </span>
+                  );
+                })()}
+
+              {el.kind === 'text' &&
+                (isEditing ? (
+                  <input
+                    type="text"
+                    autoFocus
+                    value={editingValue}
+                    onChange={(e) => setEditingValue(e.target.value)}
+                    onBlur={() => commitInlineEdit(el.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        commitInlineEdit(el.id);
+                      } else if (e.key === 'Escape') {
+                        setEditingId(null);
+                      }
+                    }}
+                    style={{
+                      color: el.color || '#1F1F1F',
+                      backgroundColor: el.transparentBg
+                        ? 'rgba(255,255,255,0.85)'
+                        : el.bgColor || 'rgba(255,255,255,0.95)',
+                      fontWeight: el.fontWeight || 'bold',
+                      fontStyle: el.italic ? 'italic' : 'normal',
+                      ...getFontStyle(el),
+                    }}
+                    className="min-w-[140px] rounded-full border-2 border-[#C5A059] px-3.5 py-1 text-center text-sm outline-none shadow-lg"
                   />
-                );
-              }
-              return (
-                <span className="inline-block text-4xl leading-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.28)]">
-                  {el.content}
-                </span>
-              );
-            })()}
+                ) : (
+                  <div
+                    style={{
+                      color: el.color || '#1F1F1F',
+                      backgroundColor: el.transparentBg
+                        ? 'transparent'
+                        : el.bgColor || 'rgba(255,255,255,0.9)',
+                      fontWeight: el.fontWeight || 'bold',
+                      fontStyle: el.italic ? 'italic' : 'normal',
+                      textShadow: el.transparentBg ? '0 2px 10px rgba(0,0,0,0.42)' : undefined,
+                      ...getFontStyle(el),
+                    }}
+                    className={`whitespace-nowrap px-3.5 py-1 text-sm ${
+                      el.transparentBg ? '' : 'rounded-full shadow-md backdrop-blur-sm'
+                    }`}
+                  >
+                    {el.content}
+                  </div>
+                ))}
 
-            {el.kind === 'text' &&
-              (isEditing ? (
-                <input
-                  type="text"
-                  autoFocus
-                  value={editingValue}
-                  onChange={(e) => setEditingValue(e.target.value)}
-                  onBlur={() => commitInlineEdit(el.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      commitInlineEdit(el.id);
-                    } else if (e.key === 'Escape') {
-                      setEditingId(null);
-                    }
-                  }}
-                  style={{
-                    color: el.color || '#1F1F1F',
-                    backgroundColor: el.transparentBg
-                      ? 'rgba(255,255,255,0.85)'
-                      : el.bgColor || 'rgba(255,255,255,0.95)',
-                    fontWeight: el.fontWeight || 'bold',
-                    fontStyle: el.italic ? 'italic' : 'normal',
-                    ...getFontStyle(el),
-                  }}
-                  className="min-w-[140px] rounded-full border-2 border-[#C5A059] px-3.5 py-1 text-center text-sm outline-none shadow-lg"
-                />
-              ) : (
-                <div
-                  style={{
-                    color: el.color || '#1F1F1F',
-                    backgroundColor: el.transparentBg
-                      ? 'transparent'
-                      : el.bgColor || 'rgba(255,255,255,0.9)',
-                    fontWeight: el.fontWeight || 'bold',
-                    fontStyle: el.italic ? 'italic' : 'normal',
-                    textShadow: el.transparentBg ? '0 2px 10px rgba(0,0,0,0.42)' : undefined,
-                    ...getFontStyle(el),
-                  }}
-                  className={`whitespace-nowrap px-3.5 py-1 text-sm ${
-                    el.transparentBg ? '' : 'rounded-full shadow-md backdrop-blur-sm'
-                  }`}
-                >
-                  {el.content}
+              {el.kind === 'image' && (
+                <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-xl">
+                  <img
+                    src={el.content}
+                    alt="Sticker ảnh"
+                    draggable={false}
+                    className="h-full w-full rounded-xl object-cover"
+                  />
                 </div>
-              ))}
-
-            {el.kind === 'image' && (
-              <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-xl">
-                <img
-                  src={el.content}
-                  alt="Sticker ảnh"
-                  draggable={false}
-                  className="h-full w-full rounded-xl object-cover"
-                />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         );
       })}

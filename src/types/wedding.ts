@@ -112,6 +112,9 @@ export interface CanvasElement {
   fontFamily?: CardFontId;
   fontWeight?: 'normal' | 'bold';
   italic?: boolean;
+  opacity?: number; // 0.2..1
+  flipX?: boolean;
+  locked?: boolean;
 }
 
 export interface BlockTransform {

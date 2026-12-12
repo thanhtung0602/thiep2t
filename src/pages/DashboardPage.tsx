@@ -296,7 +296,7 @@ export const DashboardPage: React.FC = () => {
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {(isVip
                   ? [
-                      { label: 'Mẫu thiệp & Phong bì 3D', value: 'Mở khóa 35+ mẫu + sáp vàng', unlocked: true },
+                      { label: 'Mẫu thiệp & Phong bì 3D', value: 'Mở khóa 50+ mẫu + sáp vàng', unlocked: true },
                       { label: 'Album ảnh cưới HD', value: 'Không giới hạn số ảnh', unlocked: true },
                       { label: 'Xác nhận RSVP & Excel', value: 'Không giới hạn + Xuất CSV', unlocked: true },
                       { label: 'Nhạc MP3 & Xóa logo', value: 'Đã mở khóa toàn bộ', unlocked: true },
@@ -342,7 +342,7 @@ export const DashboardPage: React.FC = () => {
               </div>
               <p className="mt-3 text-xs leading-relaxed text-white/80">
                 {isVip
-                  ? 'Tài khoản của bạn đã mở khóa toàn bộ đặc quyền VIP trọn đời: 35+ mẫu thiết kế độc bản (kể cả Chibi/Anime VIP), xóa logo thương hiệu, nhạc MP3 & RSVP không giới hạn.'
+                  ? 'Tài khoản của bạn đã mở khóa toàn bộ đặc quyền VIP trọn đời: 50+ mẫu thiết kế độc bản, xóa logo thương hiệu, nhạc MP3 & RSVP không giới hạn.'
                   : 'Thanh toán qua VietQR MB Bank (99.000đ) để hệ thống tự động xác nhận giao dịch và mở khóa Tài khoản VIP trọn đời.'}
               </p>
 

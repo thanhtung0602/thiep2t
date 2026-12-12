@@ -446,7 +446,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                   <>
                     <ul className="mt-5 space-y-2.5 text-xs text-white/90 sm:text-sm">
                       {[
-                        'Cá nhân hóa tên từng khách mời (?khach=...) & tạo link Zalo hàng loạt',
+                        'Cá nhân hóa tên từng khách mời & tạo link Zalo hàng loạt',
                         'Nhúng Video Pre-Wedding YouTube HD & Bảng màu Dress Code khách mời',
                         'Chọn 5 hiệu ứng rơi độc quyền VIP + Khóa thiệp riêng tư bằng Mã PIN',
                         'Xóa hoàn toàn logo Thiệp 2T, tải nhạc MP3 riêng & mở khóa 50+ mẫu VIP',

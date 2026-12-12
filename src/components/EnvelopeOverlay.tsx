@@ -24,6 +24,7 @@ interface EnvelopeOverlayProps {
   guestName?: string;
   vipPasscode?: string;
   heroFrame?: string;
+  venueAddress?: string;
 }
 
 export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
@@ -45,6 +46,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   guestName,
   vipPasscode,
   heroFrame,
+  venueAddress,
 }) => {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -95,6 +97,14 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   const isEspresso = themeId === 'espresso-brown';
   const isPirateWanted = heroFrame === 'pirate-wanted';
   const isCharacterFrame = Boolean(heroFrame && heroFrame !== 'none');
+  const oceanRouteLabel = (() => {
+    const addr = (venueAddress || '').toLowerCase();
+    if (addr.includes('hạ long')) return 'HAN ✈ HẠ LONG';
+    if (addr.includes('đà nẵng')) return 'HAN ✈ ĐÀ NẴNG';
+    if (addr.includes('nha trang')) return 'SGN ✈ NHA TRANG';
+    if (addr.includes('vũng tàu')) return 'SGN ✈ VŨNG TÀU';
+    return 'HAN ✈ PHÚ QUỐC';
+  })();
 
   // DEDICATED PIRATE WANTED BOUNTY POSTER ENVELOPE (100% separate from Ocean Blue Boarding Pass!)
   if (isPirateWanted && !isBirthday) {
@@ -253,7 +263,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                     {isVip ? 'VIP FIRST CLASS • WEDDING BOARDING PASS' : 'WEDDING BOARDING PASS'}
                   </p>
                   <p className="mt-0.5 text-base font-extrabold tracking-wider sm:text-lg">
-                    HAN ✈ PHÚ QUỐC
+                    {oceanRouteLabel}
                   </p>
                 </div>
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm sm:h-10 sm:w-10">

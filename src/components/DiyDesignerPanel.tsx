@@ -791,7 +791,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               {/* Opacity Slider */}
               <div>
                 <div className="flex justify-between text-[10px] text-[#6B645C]">
-                  <span>Độ rõ nét (Opacity)</span>
+                  <span>Độ rõ nét</span>
                   <span>{Math.round((selectedElement.opacity ?? 1) * 100)}%</span>
                 </div>
                 <input

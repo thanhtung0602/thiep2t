@@ -453,6 +453,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         guestName={effectiveGuestName}
         vipPasscode={vipPasscode}
         heroFrame={stickerPack?.heroFrame}
+        venueAddress={card.events[0]?.address}
       />
 
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
@@ -878,7 +879,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         <Crown className="h-3 w-3" />
                         <span>{isBirthday ? 'Video Kỷ Niệm Sinh Nhật VIP' : 'Phim Pre-Wedding Độc Bản VIP'}</span>
                       </span>
-                      <span className="text-white/60">HD CINEMA</span>
+                      <span className="text-white/60">VIDEO KỶ NIỆM</span>
                     </div>
                     <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
                       <iframe

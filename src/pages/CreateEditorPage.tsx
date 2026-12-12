@@ -309,7 +309,7 @@ export const CreateEditorPage: React.FC = () => {
   const handleUpdatePublishedSlug = async () => {
     const cleaned = slugifyVietnamese(modalSlugInput);
     if (!cleaned) {
-      setPublishError('Đường dẫn (slug) không hợp lệ. Vui lòng nhập chữ cái hoặc số.');
+      setPublishError('Đường dẫn thiệp không hợp lệ. Vui lòng chỉ nhập chữ cái hoặc số.');
       return;
     }
     if (cleaned === publishedSlug) return;
@@ -326,7 +326,7 @@ export const CreateEditorPage: React.FC = () => {
       const message =
         err instanceof Error && err.message
           ? err.message
-          : 'Không thể cập nhật đường dẫn. Slug này có thể đã được sử dụng.';
+          : 'Không thể cập nhật đường dẫn. Đường dẫn này có thể đã có người sử dụng.';
       setPublishError(message);
     } finally {
       setSlugSaving(false);
@@ -1129,7 +1129,7 @@ export const CreateEditorPage: React.FC = () => {
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
-              <span>390px</span>
+              <span>Điện thoại</span>
             </button>
             <button
               type="button"
@@ -2299,7 +2299,7 @@ export const CreateEditorPage: React.FC = () => {
                           </div>
 
                           <div>
-                            <label className={labelClass}>Mốc đếm ngược (ISO Date)</label>
+                            <label className={labelClass}>Ngày &amp; giờ đếm ngược</label>
                             <input
                               type="datetime-local"
                               value={draft.targetIsoDate.slice(0, 16)}
@@ -2503,7 +2503,7 @@ export const CreateEditorPage: React.FC = () => {
                       {sec.id === 'media' && (
                         <div className="space-y-4">
                           <div>
-                            <label className={labelClass}>Ảnh bìa chính (URL hoặc tải từ máy)</label>
+                            <label className={labelClass}>Ảnh bìa chính (tải từ máy hoặc dán link)</label>
                             <div className="flex gap-2">
                               <input
                                 type="url"
@@ -2605,7 +2605,7 @@ export const CreateEditorPage: React.FC = () => {
                                 type="url"
                                 value={newGalleryUrl}
                                 onChange={(e) => setNewGalleryUrl(e.target.value)}
-                                placeholder="Dán thêm link ảnh (Unsplash, Google Photos...)"
+                                placeholder="Dán thêm link ảnh từ internet..."
                                 className={inputClass}
                               />
                               <button
@@ -2657,7 +2657,7 @@ export const CreateEditorPage: React.FC = () => {
 
                             {!isVip && (
                               <p className="rounded-lg border border-[#C5A059]/35 bg-white px-2.5 py-1.5 text-[10px] text-[#6B645C]">
-                                Gói Miễn phí đã bật sẵn 8 bản nhạc cưới tự phát khi mở thiệp. Nâng cấp{' '}
+                                Gói Miễn phí đã mở sẵn kho nhạc hòa tấu tự phát khi mở thiệp. Nâng cấp{' '}
                                 <button
                                   type="button"
                                   onClick={() => openVipPrompt('Đĩa nhạc xoay Equalizer & Tải MP3 riêng')}
@@ -3838,9 +3838,7 @@ export const CreateEditorPage: React.FC = () => {
                   </p>
                 ) : (
                   <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10px] text-amber-800">
-                    Đang lưu cục bộ trên trình duyệt này (chưa kết nối máy chủ API). Hãy chạy{' '}
-                    <code className="font-semibold">npm run dev</code> để link công khai hoạt động
-                    trên mọi thiết bị.
+                    Đang tạm lưu trên thiết bị này do kết nối mạng chưa ổn định. Vui lòng bấm Xuất bản lại sau vài giây để link mở được trên mọi thiết bị.
                   </p>
                 )}
               </div>
@@ -3927,7 +3925,7 @@ export const CreateEditorPage: React.FC = () => {
               <div className="mt-4 space-y-2.5">
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-[#6B645C]">
-                    Tùy chỉnh đường dẫn ngắn (slug)
+                    Tùy chỉnh đường dẫn thiệp
                   </label>
                   <div className="flex items-center gap-1.5 rounded-xl border border-[#E6DDD3] bg-white p-1.5 pl-3">
                     <span className="shrink-0 text-[11px] text-[#8E847A]">/cuoi/</span>

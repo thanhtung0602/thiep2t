@@ -444,26 +444,15 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
         )}
 
         {showGoogleSetupHint && !googleClientId && (
-          <div className="rounded-xl border border-[#C5A059]/45 bg-[#FFFBF2] px-3.5 py-3 text-[11px] leading-relaxed text-[#5E5243]">
-            <p className="font-semibold text-[#1F1F1F]">
-              Đăng nhập Google cần cấu hình <code className="rounded bg-[#F3ECE7] px-1">GOOGLE_CLIENT_ID</code>
-            </p>
-            <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-              <li>Tạo OAuth 2.0 Client ID (Web application) tại Google Cloud Console.</li>
-              <li>
-                Thêm địa chỉ web của bạn (vd <code className="rounded bg-[#F3ECE7] px-1">{typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173'}</code>) vào <strong>Authorized JavaScript origins</strong>.
-              </li>
-              <li>
-                Điền <code className="rounded bg-[#F3ECE7] px-1">GOOGLE_CLIENT_ID=...</code> vào file <code className="rounded bg-[#F3ECE7] px-1">.env</code> và khởi động lại server.
-              </li>
-            </ol>
+          <div className="rounded-xl border border-[#C5A059]/45 bg-[#FFFBF2] px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-[#5E5243]">
+            Đăng nhập bằng Google hiện đang tạm bảo trì. Bạn vui lòng đăng nhập bằng Email và Mật khẩu nhé!
           </div>
         )}
       </div>
 
       {/* Security note */}
       <p className="mt-4 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-[#6B645C]">
-        Mỗi tài khoản được xác thực độc lập bằng Email/Mật khẩu hoặc Google OAuth để bảo vệ thiệp cưới và trạng thái VIP.
+        Tài khoản của bạn được bảo mật bằng Email/Mật khẩu hoặc Google để lưu giữ thiệp và quyền lợi VIP trọn đời.
       </p>
     </div>
   );

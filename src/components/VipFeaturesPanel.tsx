@@ -168,8 +168,8 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
                 >
                   <div className="min-w-0">
                     <p className="truncate text-[11px] font-semibold text-[#1F1F1F]">{guest}</p>
-                    <p className="truncate font-mono text-[9px] text-[#8E847A]">
-                      ?khach={encodeURIComponent(guest)}
+                    <p className="truncate text-[9px] text-[#8E847A]">
+                      Link mời cá nhân hóa riêng
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">

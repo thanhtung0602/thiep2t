@@ -164,7 +164,7 @@ const GENZ_SLANG_SEEDS: GenZSlangSeed[] = [
       'Bản tin thời sự chấn động “10 điểm không có nhưng — Cưới luôn khỏi nghĩ” cực bắt trend',
     tags: ['Gen Z', 'Tin nóng', 'Hài hước'],
     coverLayout: 'genz-breaking-news',
-    themeId: 'anime-sakura',
+    themeId: 'modern-ivory',
     groomFull: 'Lê Minh Khang',
     groomShort: 'Minh Khang',
     groomRole: 'Nam Chính Tới Công Chuyện',

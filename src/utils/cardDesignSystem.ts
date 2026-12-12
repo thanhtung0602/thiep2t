@@ -127,7 +127,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
 
   // Viral Gen Z Slang & Trend Templates
   'genz-het-e-bill': 'chibi-kawaii',
-  'genz-breaking-news': 'anime-manga',
+  'genz-breaking-news': 'editorial-newspaper',
   'genz-meme-groupchat': 'chibi-kawaii',
   'genz-concert-slay': 'genz-y2k',
 };

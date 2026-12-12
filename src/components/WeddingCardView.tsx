@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_WEDDING_TIMELINE } from '../data/sampleData';
+import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { resolveThemeStickerPack } from '../data/themeStickerPacks';
 import { CardSectionKey, GuestbookWish, TimelineIconType, WeddingCardData } from '../types/wedding';
 import { useWedding } from '../context/WeddingContext';
@@ -453,6 +454,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         guestName={effectiveGuestName}
         vipPasscode={vipPasscode}
         heroFrame={stickerPack?.heroFrame}
+        coverLayout={
+          FULL_TEMPLATE_CATALOG.find((tpl) => tpl.name === card.templateName)?.coverLayout
+        }
         venueAddress={card.events[0]?.address}
       />
 

@@ -23,6 +23,7 @@ interface EnvelopeOverlayProps {
   contained?: boolean;
   guestName?: string;
   vipPasscode?: string;
+  heroFrame?: string;
 }
 
 export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
@@ -43,6 +44,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   contained = false,
   guestName,
   vipPasscode,
+  heroFrame,
 }) => {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -91,9 +93,141 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   const isGarden = themeId === 'garden-floral';
   const isLotus = themeId === 'lotus-pastel';
   const isEspresso = themeId === 'espresso-brown';
+  const isPirateWanted = heroFrame === 'pirate-wanted';
+  const isCharacterFrame = Boolean(heroFrame && heroFrame !== 'none');
+
+  // DEDICATED PIRATE WANTED BOUNTY POSTER ENVELOPE (100% separate from Ocean Blue Boarding Pass!)
+  if (isPirateWanted && !isBirthday) {
+    return (
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.div
+            key="envelope-pirate-wanted"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45 } }}
+            className={`${
+              contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
+            } flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#2A1405]/88 via-[#451A03]/84 to-[#1F0E03]/92 p-3 backdrop-blur-md sm:p-4`}
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0, y: 18 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 1.04, opacity: 0, y: -16 }}
+              transition={{ duration: 0.4 }}
+              className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[22px] border-[4px] border-[#78350F] bg-gradient-to-b from-[#F6E3BC] via-[#ECD09B] to-[#DFBC7B] p-4 text-center text-[#451A03] shadow-[0_28px_80px_rgba(30,12,2,0.65)] sm:p-5"
+            >
+              <div className="pointer-events-none absolute inset-2 rounded-[14px] border border-dashed border-[#78350F]/45" />
+
+              <div className="relative z-10">
+                <div className="border-y-[3px] border-double border-[#78350F] py-1.5">
+                  <p className="font-serif text-3xl font-black tracking-[0.26em] text-[#78350F] sm:text-4xl">
+                    WANTED
+                  </p>
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.24em] text-[#9A3412]">
+                    HAPPILY EVER AFTER • DEAD OR ALIVE IN LOVE
+                  </p>
+                </div>
+
+                {/* Couple Photo framed with persistent Straw Hat & Pirate Medallion */}
+                <div className="relative mx-auto mt-5 max-w-[235px] sm:max-w-[260px]">
+                  <div className="border-[3px] border-[#78350F] bg-[#FFFDF7] p-1.5 shadow-[0_14px_30px_rgba(69,26,3,0.3)]">
+                    <div className="aspect-[4/3.2] overflow-hidden border border-[#78350F]/45">
+                      <img
+                        src={coverPhoto}
+                        alt={`${groomName} & ${brideName}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                  <img
+                    src={STICKER_IMG.pirateHat}
+                    alt="Mũ Rơm Hải Tặc"
+                    className="pointer-events-none absolute -left-5 -top-6 z-20 h-18 w-18 -rotate-12 object-contain drop-shadow-[0_10px_14px_rgba(69,26,3,0.4)] sm:h-20 sm:w-20"
+                  />
+                  <div className="pointer-events-none absolute -bottom-4 -right-4 z-20 h-15 w-15 overflow-hidden rounded-full border-2 border-white bg-[#78350F] p-0.5 shadow-xl ring-2 ring-[#78350F] sm:h-16 sm:w-16">
+                    <img
+                      src={STICKER_IMG.pirateMedallion}
+                      alt="Huy hiệu Hải Tặc"
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  </div>
+                </div>
+
+                <h2 className="mt-6 font-serif text-2xl font-black uppercase tracking-wide text-[#451A03] sm:text-3xl">
+                  {groomName} <span className="text-[#B45309]">&amp;</span> {brideName}
+                </h2>
+                <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border-2 border-[#78350F] bg-[#FFFBEB]/90 px-3.5 py-0.5 text-[11px] font-black tracking-widest text-[#9A3412]">
+                  <span>⚓ BOUNTY: ∞ LOVE</span>
+                </div>
+                <p className="mt-2 text-xs font-bold text-[#78350F]">
+                  {shortDate} • {weddingTimeDisplay}
+                </p>
+
+                {isVip && guestName && guestName.trim().length > 0 && (
+                  <div className="mt-3 rounded-xl border border-[#78350F]/45 bg-[#FFFBEB]/85 px-3 py-2">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#9A3412]">
+                      Thư Mời Riêng Đồng Đội
+                    </p>
+                    <p className="mt-0.5 font-serif text-sm font-bold text-[#451A03]">
+                      {guestName.trim()}
+                    </p>
+                  </div>
+                )}
+
+                {normalizedPasscode && (
+                  <div className="mt-3">
+                    <div
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${
+                        pinError
+                          ? 'border-rose-500 bg-rose-50'
+                          : 'border-[#78350F]/55 bg-[#FFFDF7]'
+                      }`}
+                    >
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-[#9A3412]" />
+                      <input
+                        type="password"
+                        value={pinInput}
+                        onChange={(e) => {
+                          setPinInput(e.target.value);
+                          if (pinError) setPinError(false);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleVipUnlockAttempt();
+                          }
+                        }}
+                        placeholder="Nhập mã khóa kho báu..."
+                        className="w-full bg-transparent text-xs text-[#451A03] outline-none placeholder:text-[#78350F]/60"
+                      />
+                    </div>
+                    {pinError && (
+                      <p className="mt-1 text-[10px] font-semibold text-rose-600">
+                        Mã khóa chưa đúng — vui lòng kiểm tra lại.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <motion.button
+                  type="button"
+                  onClick={handleVipUnlockAttempt}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#FEF08A]/70 bg-gradient-to-r from-[#78350F] via-[#9A3412] to-[#78350F] py-3 text-xs font-extrabold uppercase tracking-wider text-[#FEF9C3] shadow-lg transition hover:brightness-110 sm:text-sm"
+                >
+                  <span>⚓ Mở Thiệp Hải Tặc &amp; Ra Khơi</span>
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
+  }
 
   // OCEAN AZURE BOARDING PASS COVER (Matches the signature Boarding Pass preview for BOTH Free & VIP!)
-  if (isOcean && !isBirthday) {
+  if (isOcean && !isBirthday && !isCharacterFrame) {
     return (
       <AnimatePresence>
         {!isOpen && (

@@ -409,6 +409,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         contained={isPreview}
         guestName={effectiveGuestName}
         vipPasscode={vipPasscode}
+        heroFrame={stickerPack?.heroFrame}
       />
 
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}

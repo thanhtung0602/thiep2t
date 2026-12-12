@@ -202,7 +202,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     categoryLabel: 'Chibi • Anime • Gen Z',
     tags: ['Anime', 'Mũ rơm', 'Wanted'],
     coverLayout: 'cartoon-pirate-wanted',
-    themeId: 'ocean-azure',
+    themeId: 'espresso-brown',
     groomFull: 'Lê Hải Đăng',
     groomShort: 'Hải Đăng',
     brideFull: 'Phạm Thảo Nguyên',

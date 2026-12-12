@@ -1,13 +1,32 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { AuthPage } from './pages/AuthPage';
-import { CreateEditorPage } from './pages/CreateEditorPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { LandingPage } from './pages/LandingPage';
-import { PublicInvitationPage } from './pages/PublicInvitationPage';
+
+// Route-level code splitting so each page downloads only what it needs
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const AuthPage = lazy(() =>
+  import('./pages/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const CreateEditorPage = lazy(() =>
+  import('./pages/CreateEditorPage').then((m) => ({ default: m.CreateEditorPage }))
+);
+const PublicInvitationPage = lazy(() =>
+  import('./pages/PublicInvitationPage').then((m) => ({ default: m.PublicInvitationPage }))
+);
+
+const PageLoadingFallback: React.FC = () => (
+  <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center">
+    <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#C5A059] border-t-transparent" />
+    <p className="mt-3 text-xs font-medium text-[#756A61]">Đang tải Thiệp 2T...</p>
+  </div>
+);
 
 export const App: React.FC = () => {
   return (
@@ -15,14 +34,16 @@ export const App: React.FC = () => {
       <AuthProvider>
         <WeddingProvider>
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/auth" element={<AuthPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/create" element={<CreateEditorPage />} />
-              <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<PageLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/auth" element={<AuthPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/create" element={<CreateEditorPage />} />
+                <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </WeddingProvider>
       </AuthProvider>

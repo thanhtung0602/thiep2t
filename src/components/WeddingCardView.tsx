@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
   Camera,
@@ -54,11 +54,14 @@ import {
   StyleSectionHeader,
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
-import { DigitalGiftModal } from './DigitalGiftModal';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { THEME_TOKENS } from './ThemeTokens';
+
+const DigitalGiftModal = lazy(() =>
+  import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
+);
 
 interface WeddingCardViewProps {
   card: WeddingCardData;
@@ -889,6 +892,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         <img
                           src={photoUrl}
                           alt={`Ảnh cưới ${idx + 1}`}
+                          loading="lazy"
+                          decoding="async"
                           className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
                             visualStyle === 'chibi-kawaii' ? 'rounded-2xl' : ''
                           }`}
@@ -1240,16 +1245,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         )}
       </footer>
 
-      {/* Digital Gift Modal */}
-      <DigitalGiftModal
-        isOpen={isGiftModalOpen}
-        onClose={() => setIsGiftModalOpen(false)}
-        bankGroom={card.bankGroom}
-        bankBride={card.bankBride}
-        groomShortName={card.groom.shortName}
-        brideShortName={card.bride.shortName}
-        themeId={card.themeId}
-      />
+      {/* Digital Gift Modal (lazy-loaded on click) */}
+      <Suspense fallback={null}>
+        {isGiftModalOpen && (
+          <DigitalGiftModal
+            isOpen={isGiftModalOpen}
+            onClose={() => setIsGiftModalOpen(false)}
+            bankGroom={card.bankGroom}
+            bankBride={card.bankBride}
+            groomShortName={card.groom.shortName}
+            brideShortName={card.bride.shortName}
+            themeId={card.themeId}
+          />
+        )}
+      </Suspense>
 
       {/* Photo Lightbox */}
       <AnimatePresence>

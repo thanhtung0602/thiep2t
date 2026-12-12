@@ -9,14 +9,19 @@ interface TemplateCoverPreviewProps {
   hideBadge?: boolean;
 }
 
-export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
+function optimizeThumbUrl(url: string): string {
+  if (!url || !url.includes('images.unsplash.com')) return url;
+  return url.replace(/([?&])w=\d+/g, '$1w=480').replace(/([?&])q=\d+/g, '$1q=72');
+}
+
+export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.memo(({
   template,
   compact = false,
   hideBadge = false,
 }) => {
   const groomName = template.preset.groom?.shortName || 'Hoàng Nam';
   const brideName = template.preset.bride?.shortName || 'Minh Anh';
-  const photo = template.previewImage;
+  const photo = optimizeThumbUrl(template.previewImage);
   const layout = template.coverLayout;
   const bottomSafe = compact ? '' : 'pb-12';
 
@@ -53,10 +58,10 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <div className="relative mt-2 flex w-full max-w-[82%] flex-col items-center">
             <div className="relative z-10 flex w-full justify-center -space-x-3">
               <div className="aspect-[3/4] w-[48%] -rotate-6 overflow-hidden border-2 border-white bg-white shadow-md">
-                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
               </div>
               <div className="aspect-[3/4] w-[48%] translate-y-2 rotate-6 overflow-hidden border-2 border-white bg-white shadow-md">
-                <img
+                <img loading="lazy" decoding="async"
                   src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
                   alt={template.name}
                   className="h-full w-full object-cover"
@@ -95,7 +100,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
           <div className="relative z-10 my-1.5 w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/80 bg-[#2C0407] p-1 shadow-xl">
             <div className="aspect-[3/3.5] w-full overflow-hidden rounded-t-full">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
           </div>
 
@@ -158,7 +163,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
           <div className="relative -mt-4 w-[76%] flex-1 overflow-hidden rounded-t-full border-2 border-[#C5A059]/75 bg-white p-1 shadow-xl">
             <div className="h-full w-full overflow-hidden rounded-t-full">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
           </div>
         </div>
@@ -180,7 +185,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
 
           <div className="relative z-10 my-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#F2D68A] bg-[#3E050A] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-full object-cover"
@@ -200,7 +205,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <div className="flex h-full w-full flex-col items-center justify-between rounded-t-full border border-[#C5A059]/70 px-3 py-5">
             <p className="text-[7px] uppercase tracking-[0.22em] text-[#8F6E2C]">THE WEDDING OF</p>
             <div className="my-2 h-20 w-20 overflow-hidden rounded-full border border-[#C5A059]/60">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <div>
               <p className={`font-serif italic ${compact ? 'text-sm' : 'text-lg'}`}>{groomName}</p>
@@ -223,7 +228,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <div className="relative my-auto flex flex-col items-center">
             <div className="w-[66%] -translate-x-3 -rotate-6 rounded-[2px] border border-[#E5DEC9] bg-white p-1.5 pb-4 shadow-lg">
               <div className="aspect-[4/4.6] overflow-hidden">
-                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
               </div>
               <p className="mt-1 text-center font-serif text-[7px] italic text-[#7B7267]">
                 {groomName} &amp; {brideName}
@@ -231,7 +236,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </div>
             <div className="relative -mt-9 w-[48%] translate-x-6 rotate-6 rounded-[2px] border border-[#E5DEC9] bg-white p-1 pb-3 shadow-xl">
               <div className="aspect-square overflow-hidden">
-                <img
+                <img loading="lazy" decoding="async"
                   src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
                   alt={template.name}
                   className="h-full w-full object-cover"
@@ -259,7 +264,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
 
           <div className="relative z-10 my-1.5 h-20 w-16 overflow-hidden rounded-full border-2 border-[#E2C275]/80 bg-[#2F0307] p-0.5 shadow-lg">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-full object-cover"
@@ -294,7 +299,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </p>
           </div>
           <div className="mt-3 w-[88%] flex-1 overflow-hidden rounded-t-[28px] border-2 border-white bg-white shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
         </div>
       )}
@@ -327,7 +332,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               <span>MIDNIGHT GALA</span>
             </div>
             <div className="my-1.5 aspect-[4/4.6] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/75 bg-[#0A1020] p-0.5 shadow-xl">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full object-cover"
@@ -347,7 +352,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             SAVE THE DATE
           </p>
           <div className="my-2 w-[80%] flex-1 overflow-hidden rounded-t-full border-4 border-white shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
           <p className={`pb-1 font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
             {groomName} &amp; {brideName}
@@ -367,7 +372,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </p>
           </div>
           <div className="my-2 flex-1 overflow-hidden border border-[#111111]">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full object-cover grayscale contrast-115"
@@ -390,7 +395,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </p>
             <div className="relative w-[80%] rotate-2 overflow-hidden border-2 border-white shadow">
               <div className="aspect-square w-full">
-                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
               </div>
             </div>
             <div className="relative -mt-4 flex h-7 w-7 items-center justify-center rounded-full bg-[#9E1C20] text-[#F6E4D1] shadow-md ring-2 ring-[#9E1C20]/30">
@@ -409,24 +414,24 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="text-[7px] uppercase tracking-[0.22em] text-[#8F6E2C]">FOUR SEASONS</p>
           <div className="my-2 grid w-full flex-1 grid-cols-2 grid-rows-2 gap-1.5">
             <div className="overflow-hidden rounded-tl-full border border-[#C5A059]/40">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <div className="overflow-hidden rounded-tr-full border border-[#C5A059]/40">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-bl-lg border border-[#C5A059]/40">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-br-lg border border-[#C5A059]/40">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80"
                 alt={template.name}
                 className="h-full w-full object-cover"
@@ -446,7 +451,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <span>BOHO SUNSET</span>
           </div>
           <div className="my-2 w-[84%] flex-1 overflow-hidden rounded-t-full border-2 border-[#F4DEC9]/75 shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
           <div className="w-full rounded-xl bg-[#9F4830] px-2 py-1.5">
             <p className={`font-serif italic ${compact ? 'text-xs' : 'text-sm'}`}>
@@ -463,7 +468,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             TRÂN TRỌNG KÍNH MỜI
           </p>
           <div className="my-2 aspect-[3/4] w-[72%] overflow-hidden rounded-full border-2 border-[#B39DC7] bg-white p-1 shadow-sm">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-full object-cover"
@@ -498,7 +503,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </p>
           </div>
           <div className="relative z-10 h-14 w-14 overflow-hidden rounded-full border-2 border-[#9B1C23]/45 bg-white p-0.5 shadow-sm">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-full object-cover"
@@ -524,7 +529,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <p className="text-[6px] uppercase tracking-widest text-white/60">LỄ CƯỚI</p>
           </div>
           <div className="h-full w-full overflow-hidden">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
         </div>
       )}
@@ -545,7 +550,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </p>
           </div>
           <div className="my-1.5 w-[78%] flex-1 overflow-hidden rounded-2xl border-2 border-[#E6D6B8] bg-white p-1 shadow-sm">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-xl object-cover"
@@ -570,7 +575,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <div className="relative z-10 my-auto flex aspect-square w-[74%] items-center justify-center rounded-full border-2 border-[#F2D68A] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
             <span className="pointer-events-none absolute -inset-1.5 rounded-full border border-[#E5C158]/40" />
             <div className="h-full w-full overflow-hidden rounded-full border border-[#E5C158]/60">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
           </div>
           <p className={`relative z-10 font-serif font-semibold text-[#FFF4DC] ${compact ? 'text-xs' : 'text-sm'}`}>
@@ -595,7 +600,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             TROPICAL RESORT
           </p>
           <div className="relative z-10 my-1.5 w-[84%] flex-1 overflow-hidden rounded-2xl shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
           <p className={`relative z-10 font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
             {groomName} &amp; {brideName}
@@ -621,10 +626,10 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="text-[7px] uppercase tracking-[0.22em] text-[#E8CFA0]">KODAK • 35MM</p>
           <div className="my-1.5 flex flex-1 flex-col gap-1.5">
             <div className="flex-1 overflow-hidden rounded-sm border border-white/20">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <div className="flex-1 overflow-hidden rounded-sm border border-white/20">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80"
                 alt={template.name}
                 className="h-full w-full object-cover"
@@ -648,7 +653,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               ✦ ROYAL SAPPHIRE ✦
             </p>
             <div className="my-1.5 aspect-[3/3.6] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2E8F0]/80 bg-[#08132A] p-0.5 shadow-xl">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full object-cover"
@@ -677,7 +682,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             XUÂN HỶ SỰ
           </p>
           <div className="my-2 aspect-[3/4] w-[72%] overflow-hidden rounded-[48%] border-2 border-[#E49BAE] shadow-sm">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
           <p className={`font-serif italic ${compact ? 'text-xs' : 'text-sm'}`}>
             {groomName} &amp; {brideName}
@@ -693,7 +698,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               LỊCH TRÌNH &amp; LỄ CƯỚI
             </p>
             <div className="my-2 aspect-square w-[82%] overflow-hidden border-2 border-[#FAF5EE]/80 shadow-md">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <p className={`font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
               {groomName} &amp; {brideName}
@@ -705,7 +710,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
       {/* 27. Kính Mờ Toàn Cảnh - Hiện Đại */}
       {layout === 'glass-blur-modern' && (
         <div className="relative flex h-full w-full flex-col justify-end overflow-hidden bg-[#1F2937]">
-          <img
+          <img loading="lazy" decoding="async"
             src={photo}
             alt={template.name}
             className="absolute inset-0 h-full w-full object-cover"
@@ -730,9 +735,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </span>
           <div className="relative my-1.5 w-[88%]">
             <div className="aspect-[4/3.6] overflow-hidden rounded-2xl border-2 border-dashed border-[#FB7185] bg-white p-1 shadow-sm">
-              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
               alt="Sticker Chibi 3D Cặp Đôi"
               className="pointer-events-none absolute -bottom-3 -right-2.5 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.24)]"
@@ -756,13 +761,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
           <div className="relative z-10 my-1.5 w-[82%]">
             <div className="aspect-[3/3.4] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.magicMoon}
               alt="Sticker Trăng Hoa Anh Đào"
               className="pointer-events-none absolute -right-3 -top-3 h-13 w-13 object-contain drop-shadow-[0_6px_12px_rgba(236,72,153,0.35)]"
@@ -786,8 +791,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </span>
           </div>
           <div className="relative flex-1 overflow-hidden border-2 border-[#1F1F1F] bg-[#FFF1F5]">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
-            <img
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.pirateHat}
               alt="Sticker Anime"
               className="pointer-events-none absolute bottom-1 right-1 h-12 w-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)]"
@@ -813,7 +818,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <span className="rounded border border-[#22D3EE]/50 px-1">CD-R</span>
           </div>
           <div className="relative my-1 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-tr from-[#22D3EE] via-[#FF3D9A] to-[#A3E635] p-1 shadow-[0_0_26px_rgba(255,61,154,0.6)]">
-            <img src={photo} alt={template.name} className="h-full w-full rounded-full object-cover" />
+            <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-full object-cover" />
             <div className="absolute h-6 w-6 rounded-full border-2 border-white/90 bg-[#120726] ring-2 ring-[#22D3EE]/60" />
           </div>
           <div className="w-full rounded-xl border border-[#FF3D9A]/55 bg-black/45 px-2 py-1 backdrop-blur-sm">
@@ -835,7 +840,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               <div className="h-5 w-5 overflow-hidden rounded-full border border-[#F43F5E]">
-                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
               </div>
               <span className="truncate text-[8px] font-bold">
                 @{groomName.toLowerCase().replace(/\s+/g, '')} ❤️
@@ -845,12 +850,12 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
           <div className="relative my-1.5 flex-1">
             <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-white shadow-md">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
             <span className="absolute bottom-2 left-2 whitespace-nowrap rounded-full bg-white/92 px-2 py-0.5 text-[7px] font-bold text-[#E11D48] shadow">
               📍 Hôm nay tụi mình cưới!
             </span>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.robocat}
               alt="Sticker Mèo Máy"
               className="pointer-events-none absolute -bottom-2 -right-2 h-13 w-13 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.26)]"
@@ -876,13 +881,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
           <div className="relative z-10 my-1.5 w-[80%]">
             <div className="aspect-square overflow-hidden rounded-full border-2 border-[#F2D68A] bg-[#FFF8EC] p-1 shadow-xl">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-full object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
               alt="Sticker Chibi 3D Áo Dài Cưới"
               className="pointer-events-none absolute -bottom-3 -right-3 h-16 w-16 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
@@ -909,9 +914,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
           <div className="relative my-1.5 flex-1">
             <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#F9A8D4] bg-white p-0.5 shadow-sm">
-              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.electricMascot}
               alt="Sticker Cặp Đôi Dễ Thương"
               className="pointer-events-none absolute -bottom-2.5 -right-2 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.24)]"
@@ -931,9 +936,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
           <div className="relative mx-auto w-[78%]">
             <div className="aspect-square overflow-hidden rounded-2xl border-2 border-white shadow-lg">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.magicMoon}
               alt="Sticker Trăng Hoa Anh Đào"
               className="pointer-events-none absolute -right-3 -top-3 h-12 w-12 object-contain drop-shadow-[0_5px_10px_rgba(147,51,234,0.3)]"
@@ -966,7 +971,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </span>
 
           <div className="relative z-10 my-1.5 aspect-[3/3.4] w-[78%] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-t-full object-cover"
@@ -997,7 +1002,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </span>
 
           <div className="relative z-10 my-1.5 aspect-square w-[82%] overflow-hidden rounded-3xl border-2 border-[#3B2F2F] bg-white p-1 shadow-[3px_3px_0_#3B2F2F]">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-2xl object-cover"
@@ -1022,7 +1027,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
 
           <div className="my-1.5 aspect-[3/3.6] w-[78%] overflow-hidden rounded-t-[60px] rounded-b-2xl border-2 border-white bg-white p-0.5 shadow-md">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-t-[56px] rounded-b-xl object-cover"
@@ -1052,7 +1057,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               <span>BIRTHDAY GALA</span>
             </div>
             <div className="my-1.5 aspect-[3/3.4] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/80 bg-[#090D18] p-0.5 shadow-xl">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full object-cover"
@@ -1080,7 +1085,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             PEARL BIRTHDAY COUTURE
           </p>
           <div className="relative z-10 my-1.5 aspect-[3/3.5] w-[76%] overflow-hidden rounded-full border-2 border-[#D4AF37]/80 bg-white p-1 shadow-xl">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-full object-cover"
@@ -1110,7 +1115,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </span>
           </div>
           <div className="relative z-10 my-1.5 aspect-square w-[78%] overflow-hidden rounded-2xl border-2 border-[#FF3D9A] p-0.5 shadow-[0_0_24px_rgba(255,61,154,0.55)]">
-            <img
+            <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-xl object-cover"
@@ -1134,18 +1139,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </span>
           <div className="relative z-10 my-1.5 w-[82%]">
             <div className="aspect-[4/4.2] overflow-hidden rounded-t-full rounded-b-2xl border-[3px] border-[#F472B6] bg-white p-0.5 shadow-lg">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full rounded-b-xl object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.robocat}
               alt="Sticker Mèo Máy"
               className="pointer-events-none absolute -bottom-3 -left-3 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
             />
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.robocatDoor}
               alt="Sticker Cánh Cửa Thần Kỳ"
               className="pointer-events-none absolute -right-3 -top-2 h-12 w-12 object-contain drop-shadow-[0_5px_8px_rgba(0,0,0,0.22)]"
@@ -1175,15 +1180,15 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
           <div className="relative z-10 my-1.5 w-[88%]">
             <div className="aspect-[4/3.4] overflow-hidden border-2 border-[#78350F] bg-white shadow-md">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.pirateHat}
               alt="Sticker Mũ Rơm"
               className="pointer-events-none absolute -left-3 -top-3 h-12 w-12 -rotate-12 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.3)]"
             />
             <div className="pointer-events-none absolute -bottom-2.5 -right-2 h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-[#78350F] shadow-md">
-              <img
+              <img loading="lazy" decoding="async"
                 src={STICKER_IMG.pirateMedallion}
                 alt="Huy hiệu Hải Tặc"
                 className="h-full w-full object-cover"
@@ -1212,13 +1217,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
           <div className="relative z-10 my-1.5 w-[82%]">
             <div className="aspect-[4/4] overflow-hidden rounded-t-full border-2 border-[#A7F3D0]/80 bg-[#064E3B] p-0.5 shadow-xl">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-t-full object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.forestSpirit}
               alt="Sticker Thần Rừng"
               className="pointer-events-none absolute -bottom-3 -left-3 h-14 w-14 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)]"
@@ -1241,13 +1246,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </p>
           <div className="relative z-10 my-1.5 w-[82%]">
             <div className="aspect-[4/4] overflow-hidden rounded-2xl border-2 border-[#FEF08A]/80 bg-[#1E1B4B] p-0.5 shadow-lg">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-xl object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.magicMoon}
               alt="Sticker Trăng Khuyết Sakura"
               className="pointer-events-none absolute -right-3 -top-3 h-14 w-14 object-contain drop-shadow-[0_6px_14px_rgba(253,224,71,0.45)]"
@@ -1271,13 +1276,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
           <div className="relative z-10 my-1.5 w-[86%]">
             <div className="aspect-[4/3.6] overflow-hidden rounded-xl border-2 border-[#78350F] bg-white p-0.5 shadow-md">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-lg object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.electricMascot}
               alt="Sticker Cặp Đôi Điện Quang"
               className="pointer-events-none absolute -bottom-3 -right-2.5 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
@@ -1301,13 +1306,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </span>
           <div className="relative z-10 my-1.5 w-[84%]">
             <div className="aspect-[4/3.8] overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-lg">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-xl object-cover"
               />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.bdayRobocat}
               alt="Sticker Mèo Máy Bánh Kem"
               className="pointer-events-none absolute -bottom-3 -right-3 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.26)]"
@@ -1338,12 +1343,12 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
             <div className="relative my-1.5 flex-1">
               <div className="h-full w-full overflow-hidden rounded-lg border-2 border-[#1F1F1F]">
-                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
               </div>
               <span className="absolute -left-1.5 -top-1.5 -rotate-6 rounded-full border border-[#1F1F1F] bg-[#FEF08A] px-2 py-0.5 text-[6px] font-black text-[#1F1F1F] shadow-xs">
                 KHÔNG ĐỔI TRẢ ✅
               </span>
-              <img
+              <img loading="lazy" decoding="async"
                 src={STICKER_IMG.electricMascot}
                 alt="Sticker Gen Z"
                 className="pointer-events-none absolute -bottom-2 -right-2 h-12 w-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.24)]"
@@ -1378,9 +1383,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
           <div className="relative z-10 my-1.5 flex-1">
             <div className="h-full w-full overflow-hidden rounded-xl border-2 border-[#FACC15] shadow-lg">
-              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
             </div>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.robocat}
               alt="Phóng viên Mèo Máy"
               className="pointer-events-none absolute -bottom-2 -right-2 h-12 w-12 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]"
@@ -1419,12 +1424,12 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
           <div className="relative z-10 my-1.5 flex-1">
             <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#1F1F1F] bg-white p-0.5 shadow-[4px_4px_0_#EC4899]">
-              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
             </div>
             <span className="absolute -bottom-1.5 left-1.5 -rotate-2 rounded-full border border-[#1F1F1F] bg-[#F472B6] px-2 py-0.5 text-[6px] font-black text-white shadow-xs">
               Không đi là giận á! 😤💖
             </span>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
               alt="Sticker Chibi 3D"
               className="pointer-events-none absolute -bottom-2 -right-2 h-13 w-13 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
@@ -1455,7 +1460,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
           <div className="relative z-10 my-1.5 w-[88%] flex-1">
             <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#FF3D9A] p-0.5 shadow-[0_0_22px_rgba(255,61,154,0.55)]">
-              <img
+              <img loading="lazy" decoding="async"
                 src={photo}
                 alt={template.name}
                 className="h-full w-full rounded-xl object-cover"
@@ -1464,7 +1469,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#FF3D9A] to-[#22D3EE] px-2.5 py-0.5 text-[6px] font-black uppercase tracking-wider text-white shadow">
               SLAY TỪ LỄ ĐƯỜNG TỚI BÀN TIỆC 🪩
             </span>
-            <img
+            <img loading="lazy" decoding="async"
               src={STICKER_IMG.magicMoon}
               alt="Sticker Neon Moon"
               className="pointer-events-none absolute -right-2.5 -top-2.5 h-11 w-11 object-contain drop-shadow-[0_4px_10px_rgba(34,211,238,0.45)]"
@@ -1483,4 +1488,4 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
       )}
     </div>
   );
-};
+});

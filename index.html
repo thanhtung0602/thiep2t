@@ -17,12 +17,33 @@
       content="50+ mẫu thiệp cưới & sinh nhật tinh khôi, Gen Z, hoạt hình 3D. Cá nhân hóa tên khách mời, RSVP tự động & VietQR 24/7."
     />
     <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" />
+
+    <!-- Preconnect critical origins for faster TLS handshake -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://thiep2t-api.onrender.com" />
+    <link rel="dns-prefetch" href="https://img.vietqr.io" />
+
+    <!-- Core UI fonts (lean weights only for fast FCP) -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Decorative DIY card fonts loaded non-blocking so initial page render is instant -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Lora:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@400;600;700&family=Pacifico&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Lora:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@400;600;700&family=Pacifico&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="bg-white text-[#2C2420] antialiased selection:bg-[#C5A059]/20 selection:text-[#2C2420]">
     <div id="root"></div>

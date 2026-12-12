@@ -77,7 +77,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             <StyleCardDecor visualStyle={visualStyle} variant="family" />
 
             {stickerPack?.bodySticker && (
-              <img
+              <img loading="lazy" decoding="async"
                 src={stickerPack.bodySticker}
                 alt={stickerPack.label}
                 className="pointer-events-none absolute -right-4 -top-7 z-20 h-20 w-20 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.25)] sm:h-24 sm:w-24"
@@ -87,7 +87,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             <div className="mx-auto flex flex-col items-center">
               <div className="inline-block rounded-3xl border-2 border-[#C5A059] bg-white p-1.5 shadow-lg">
                 <div className="h-28 w-28 overflow-hidden rounded-2xl">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={card.groom.avatarUrl}
                     alt={card.groom.fullName}
                     className="h-full w-full object-cover"
@@ -156,7 +156,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             {/* Groom Press Column */}
             <div className="flex items-start gap-4 p-5 sm:p-6">
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
-                <img
+                <img loading="lazy" decoding="async"
                   src={card.groom.avatarUrl}
                   alt={card.groom.fullName}
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
@@ -184,7 +184,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             {/* Bride Press Column */}
             <div className="flex flex-row-reverse items-start gap-4 p-5 sm:p-6">
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
-                <img
+                <img loading="lazy" decoding="async"
                   src={card.bride.avatarUrl}
                   alt={card.bride.fullName}
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
@@ -260,7 +260,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 }`}
               >
                 <div className="relative aspect-[4/3.5] w-full overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={person.avatarUrl}
                     alt={person.fullName}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
@@ -358,7 +358,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               <div className="flex items-center gap-4">
                 <div className="relative h-20 w-20 shrink-0 -rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#3B2F2F] sm:h-24 sm:w-24">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={card.groom.avatarUrl}
                     alt={card.groom.fullName}
                     className="h-full w-full rounded-xl object-cover"
@@ -389,7 +389,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             <div className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}>
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               {stickerPack?.bodySticker && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={stickerPack.bodySticker}
                   alt={stickerPack.label}
                   className="pointer-events-none absolute -bottom-5 -right-4 z-20 h-20 w-20 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.24)] sm:h-24 sm:w-24"
@@ -397,7 +397,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               )}
               <div className="flex items-center gap-4">
                 <div className="relative h-20 w-20 shrink-0 rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#EC4899] sm:h-24 sm:w-24">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={card.bride.avatarUrl}
                     alt={card.bride.fullName}
                     className="h-full w-full rounded-xl object-cover"
@@ -483,7 +483,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 </span>
                 <div className="mx-auto mt-4 inline-block rounded-t-full border-2 border-[#C5A059] bg-[#FAF3E6] p-1.5 shadow-md">
                   <div className="h-24 w-20 overflow-hidden rounded-t-full">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={person.avatarUrl}
                       alt={person.fullName}
                       className="h-full w-full object-cover"
@@ -542,7 +542,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 className={`mx-auto w-36 ${tilt} border border-[#E5DEC9] bg-white p-2 pb-5 shadow-lg transition hover:rotate-0`}
               >
                 <div className="aspect-[3/3.4] overflow-hidden">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={person.avatarUrl}
                     alt={person.fullName}
                     className="h-full w-full object-cover"
@@ -654,7 +654,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
             <div className="relative mt-6 sm:mt-0">
               <div className="rotate-2 rounded-2xl border-2 border-[#3B2F2F] bg-white p-2 shadow-[5px_5px_0_rgba(0,0,0,0.16)]">
                 <div className="aspect-[4/3] overflow-hidden rounded-xl">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={secondaryPhoto}
                     alt={card.loveStoryTitle}
                     className="h-full w-full object-cover"
@@ -662,7 +662,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
                 </div>
               </div>
               {stickerPack?.primarySticker && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={stickerPack.primarySticker}
                   alt={stickerPack.label}
                   className="pointer-events-none absolute -bottom-5 -left-5 z-20 h-20 w-20 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] sm:h-24 sm:w-24"
@@ -681,7 +681,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
             <div className="relative mx-auto w-full max-w-[240px]">
               <div className="overflow-hidden rounded-t-full rounded-b-2xl border-2 border-[#C5A059]/60 bg-white p-1.5 shadow-lg">
                 <div className="aspect-[3/3.6] overflow-hidden rounded-t-full rounded-b-xl">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={secondaryPhoto}
                     alt={card.loveStoryTitle}
                     className="h-full w-full object-cover"
@@ -689,7 +689,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
                 </div>
               </div>
               {stickerPack?.bodySticker && (
-                <img
+                <img loading="lazy" decoding="async"
                   src={stickerPack.bodySticker}
                   alt={stickerPack.label}
                   className="pointer-events-none absolute -bottom-4 -right-4 h-20 w-20 object-contain drop-shadow-lg"
@@ -992,7 +992,7 @@ export const CardGiftBanner: React.FC<{
         <StyleCardDecor visualStyle={visualStyle} variant="gift" />
 
         {stickerSrc ? (
-          <img
+          <img loading="lazy" decoding="async"
             src={stickerSrc}
             alt={stickerPack?.label || 'Sticker Quà Mừng'}
             className="mx-auto -mt-12 h-24 w-24 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"

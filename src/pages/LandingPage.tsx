@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -22,16 +22,29 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
 import { InteractiveThemeShowcaseCard } from '../components/InteractiveThemeShowcaseCard';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
-import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { apiClient } from '../services/apiClient';
 import { TemplateCategory, TemplateItem, ThemeId } from '../types/wedding';
+
+const AuthModal = lazy(() =>
+  import('../components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const VipUpgradeModal = lazy(() =>
+  import('../components/VipUpgradeModal').then((m) => ({ default: m.VipUpgradeModal }))
+);
+
+let studioPrefetched = false;
+function prefetchStudioRoute() {
+  if (studioPrefetched) return;
+  studioPrefetched = true;
+  void import('./CreateEditorPage');
+}
 
 const CATEGORY_TABS: { id: TemplateCategory; label: string }[] = [
   { id: 'all', label: `Tất cả (${FULL_TEMPLATE_CATALOG.length})` },
@@ -84,8 +97,16 @@ export const LandingPage: React.FC = () => {
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [visibleTemplateCount, setVisibleTemplateCount] = useState(15);
+
+  // Quietly wake Render backend on idle so Login/Publish responds fast when clicked
+  useEffect(() => {
+    apiClient.warmUp();
+  }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const isFilteredView =
+    selectedCategory !== 'all' || tierFilter !== 'all' || normalizedQuery.length > 0;
   const filteredTemplates = FULL_TEMPLATE_CATALOG.filter((tpl) => {
     if (selectedCategory !== 'all' && tpl.category !== selectedCategory) return false;
     if (tierFilter === 'vip' && !tpl.isVip) return false;
@@ -97,6 +118,10 @@ export const LandingPage: React.FC = () => {
     }
     return true;
   });
+  const displayedTemplates = isFilteredView
+    ? filteredTemplates
+    : filteredTemplates.slice(0, visibleTemplateCount);
+  const remainingTemplatesCount = Math.max(0, filteredTemplates.length - displayedTemplates.length);
 
   const freeTemplateCount = FULL_TEMPLATE_CATALOG.filter((tpl) => !tpl.isVip).length;
   const vipTemplateCount = FULL_TEMPLATE_CATALOG.length - freeTemplateCount;
@@ -397,6 +422,8 @@ export const LandingPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
                 <Link
                   to="/create"
+                  onMouseEnter={prefetchStudioRoute}
+                  onFocus={prefetchStudioRoute}
                   className="btn-bridal-gold col-span-2 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 sm:col-span-1 sm:flex-none"
                 >
                   <Wand2 className="h-4 w-4 text-white" />
@@ -427,8 +454,10 @@ export const LandingPage: React.FC = () => {
               <div className="luxury-card-shadow relative overflow-hidden rounded-[28px] border border-[#EFE6DA] bg-white p-3">
                 <div className="relative h-full min-h-[260px] overflow-hidden rounded-[22px]">
                   <img
-                    src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85"
+                    src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80"
                     alt="Khoảnh khắc cưới tinh khôi"
+                    fetchPriority="high"
+                    decoding="async"
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent" />
@@ -742,15 +771,11 @@ export const LandingPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-              {filteredTemplates.map((tpl) => (
-                <motion.div
+            <>
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+              {displayedTemplates.map((tpl) => (
+                <div
                   key={tpl.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.35 }}
                   className="luxury-card-shadow luxury-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[#EFE6DA] bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/75"
                 >
                   <div className="relative overflow-hidden">
@@ -802,15 +827,37 @@ export const LandingPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleUseTemplate(tpl)}
+                      onMouseEnter={prefetchStudioRoute}
                       className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-1 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition hover:brightness-105 sm:rounded-xl sm:text-[11px]"
                     >
                       <Wand2 className="h-3 w-3 shrink-0 text-white" />
                       <span>Dùng mẫu</span>
                     </button>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
+
+            {remainingTemplatesCount > 0 && (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setVisibleTemplateCount((c) => c + 15)}
+                  className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition"
+                >
+                  <Sparkles className="h-4 w-4 text-white" />
+                  <span>Xem thêm 15 mẫu ({remainingTemplatesCount} mẫu còn lại)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleTemplateCount(FULL_TEMPLATE_CATALOG.length)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D8BE84] bg-white px-5 py-3 text-xs font-semibold text-[#9A7432] transition hover:bg-[#FFFBF2]"
+                >
+                  <span>Hiển thị tất cả {FULL_TEMPLATE_CATALOG.length} mẫu</span>
+                </button>
+              </div>
+            )}
+            </>
           )}
         </div>
       </section>
@@ -1079,17 +1126,22 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      <VipUpgradeModal
-        isOpen={vipModalOpen}
-        onClose={() => setVipModalOpen(false)}
-        onActivated={() => navigate('/create')}
-      />
-
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        initialMode={authModalMode}
-      />
+      <Suspense fallback={null}>
+        {vipModalOpen && (
+          <VipUpgradeModal
+            isOpen={vipModalOpen}
+            onClose={() => setVipModalOpen(false)}
+            onActivated={() => navigate('/create')}
+          />
+        )}
+        {authModalOpen && (
+          <AuthModal
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            initialMode={authModalMode}
+          />
+        )}
+      </Suspense>
 
       {/* BRIDAL WHITE SILK FOOTER */}
       <footer className="border-t border-[#EFE6DA] bg-[#FDFCFB] py-12">

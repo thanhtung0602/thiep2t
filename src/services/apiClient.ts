@@ -107,9 +107,36 @@ function normalizeApiBaseUrl(raw?: string): string {
 
 export class RestWeddingApiClient {
   private baseUrl: string;
+  private warmedUp = false;
 
   constructor(baseUrl = import.meta.env.VITE_API_BASE_URL) {
     this.baseUrl = normalizeApiBaseUrl(baseUrl);
+  }
+
+  /**
+   * Fires a single silent background health ping so Render Free wakes up
+   * while the visitor is browsing templates (mitigates cold-start latency).
+   */
+  warmUp() {
+    if (this.warmedUp || typeof window === 'undefined') return;
+    this.warmedUp = true;
+    const trigger = () => {
+      void fetch(`${this.baseUrl}/health`, {
+        method: 'GET',
+        mode: 'cors',
+        priority: 'low',
+      } as RequestInit).catch(() => {
+        // Ignore background warm-up errors
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      w.requestIdleCallback(trigger, { timeout: 2000 });
+    } else {
+      window.setTimeout(trigger, 1200);
+    }
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {

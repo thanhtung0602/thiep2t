@@ -1,4 +1,4 @@
-export type StickerCategory = 'all' | 'cartoon' | 'royal' | 'floral' | 'cute' | 'birthday';
+export type StickerCategory = 'all' | 'genz' | 'cartoon' | 'royal' | 'floral' | 'cute' | 'birthday';
 
 export interface WeddingStickerAsset {
   id: string; // e.g. 'sticker:wax-song-hy'
@@ -12,7 +12,127 @@ function toSvgUri(svg: string): string {
 }
 
 export const WEDDING_STICKER_PACK: WeddingStickerAsset[] = [
-  // === 0. HOẠT HÌNH 3D • ANIME • CHIBI CAO CẤP (DIE-CUT WEBP) ===
+  // === 0A. CÂU NÓI GEN Z BẮT TREND (SPEECH BUBBLES & BADGES) ===
+  {
+    id: 'sticker:genz-het-e',
+    label: 'Hết ế rồi mấy ní!',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84">
+        <rect x="6" y="10" width="184" height="58" rx="29" fill="#FEF08A" stroke="#1F1F1F" stroke-width="4.5"/>
+        <rect x="10" y="14" width="184" height="58" rx="29" fill="none" stroke="#1F1F1F" stroke-width="2" opacity="0.25"/>
+        <text x="98" y="46" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="900" fill="#E11D48">HẾT Ế RỒI MẤY NÍ! 💍</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-khong-doi-tra',
+    label: 'Chốt đơn không đổi trả',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 86">
+        <rect x="6" y="10" width="198" height="64" rx="14" fill="#FFFFFF" stroke="#1F1F1F" stroke-width="4"/>
+        <rect x="13" y="17" width="184" height="50" rx="9" fill="#FFF1F2" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="105" y="40" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="900" fill="#BE123C">CHỐT ĐƠN TRỌN ĐỜI ✅</text>
+        <text x="105" y="57" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="800" fill="#1F1F1F">KHÔNG HOÀN • KHÔNG ĐỔI TRẢ</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-10-diem',
+    label: '10 điểm không có nhưng',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 84">
+        <rect x="6" y="12" width="198" height="58" rx="29" fill="#EC4899" stroke="#1F1F1F" stroke-width="4"/>
+        <text x="105" y="47" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="900" fill="#FFFFFF">10 ĐIỂM KHÔNG CÓ NHƯNG 💯</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-toi-cong-chuyen',
+    label: 'Tới công chuyện!',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 84">
+        <path d="M18 14 H172 A12 12 0 0 1 184 26 V52 A12 12 0 0 1 172 64 H62 L40 78 L44 64 H18 A12 12 0 0 1 6 52 V26 A12 12 0 0 1 18 14 Z" fill="#FACC15" stroke="#1F1F1F" stroke-width="4"/>
+        <text x="95" y="45" text-anchor="middle" font-family="sans-serif" font-size="15.5" font-weight="900" fill="#1F1F1F">TỚI CÔNG CHUYỆN! 🎉</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-over-hop',
+    label: 'Over hợp • Over yêu',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84">
+        <defs>
+          <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF3D9A"/><stop offset="100%" stop-color="#7C3AED"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="12" width="188" height="58" rx="29" fill="url(#og)" stroke="#FFFFFF" stroke-width="3.5"/>
+        <text x="100" y="47" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="900" fill="#FEF08A">OVER HỢP • OVER YÊU ✨</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-slay',
+    label: 'Slay tới nóc!',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 84">
+        <rect x="6" y="12" width="178" height="58" rx="16" fill="#140A29" stroke="#22D3EE" stroke-width="4"/>
+        <text x="95" y="47" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="900" fill="#A3E635">SLAY TỚI NÓC! 🪩</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-sit-rit',
+    label: 'Sít rịt: Tui cưới nha',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 86">
+        <path d="M18 12 H187 A12 12 0 0 1 199 24 V52 A12 12 0 0 1 187 64 H140 L156 78 L124 64 H18 A12 12 0 0 1 6 52 V24 A12 12 0 0 1 18 12 Z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="4"/>
+        <text x="102" y="44" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="900" fill="#5B21B6">SÍT RỊT: TUI CƯỚI NHA 🤫</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-mang-bung-doi',
+    label: 'Mang bụng đói tới nha',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 84">
+        <rect x="6" y="12" width="198" height="58" rx="29" fill="#DCFCE7" stroke="#15803D" stroke-width="4"/>
+        <text x="105" y="47" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="900" fill="#166534">MANG BỤNG ĐÓI TỚI NHA! 🍽️</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-khong-di-gian',
+    label: 'Không đi là giận á!',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84">
+        <rect x="6" y="12" width="188" height="58" rx="29" fill="#FFE4E6" stroke="#E11D48" stroke-width="4"/>
+        <text x="100" y="47" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="900" fill="#BE123C">KHÔNG ĐI LÀ GIẬN Á! 😤💖</text>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:genz-khong-say-khong-ve',
+    label: 'Không say không về',
+    category: 'genz',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 84">
+        <rect x="6" y="12" width="188" height="58" rx="29" fill="#FEF3C7" stroke="#B45309" stroke-width="4"/>
+        <text x="100" y="47" text-anchor="middle" font-family="sans-serif" font-size="14.5" font-weight="900" fill="#92400E">KHÔNG SAY KHÔNG VỀ 🥂</text>
+      </svg>
+    `),
+  },
+
+  // === 0B. HOẠT HÌNH 3D • ANIME • CHIBI CAO CẤP (DIE-CUT WEBP) ===
   {
     id: 'sticker:3d-robocat',
     label: 'Mèo Máy Trái Tim',

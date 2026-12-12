@@ -110,6 +110,12 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'cartoon-magic-moon': 'anime-manga',
   'cartoon-electric-cute': 'chibi-kawaii',
   'cartoon-birthday-party': 'birthday-party',
+
+  // Viral Gen Z Slang & Trend Templates
+  'genz-het-e-bill': 'chibi-kawaii',
+  'genz-breaking-news': 'anime-manga',
+  'genz-meme-groupchat': 'chibi-kawaii',
+  'genz-concert-slay': 'genz-y2k',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

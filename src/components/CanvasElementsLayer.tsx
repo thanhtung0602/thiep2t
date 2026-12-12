@@ -321,12 +321,15 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             {el.kind === 'sticker' && (() => {
               const svgSticker = getWeddingStickerById(el.content);
               if (svgSticker) {
+                const isWideBadge = svgSticker.category === 'genz';
                 return (
                   <img
                     src={svgSticker.dataUri}
                     alt={svgSticker.label}
                     draggable={false}
-                    className="h-20 w-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]"
+                    className={`${
+                      isWideBadge ? 'h-14 w-36' : 'h-20 w-20'
+                    } object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]`}
                   />
                 );
               }

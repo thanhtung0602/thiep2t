@@ -493,6 +493,315 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
       );
     }
 
+    // === VIRAL GEN Z SLANG HEROES ===
+
+    // G. HÓA ĐƠN CHỐT ĐƠN TÌNH YÊU (Hết ế rồi mấy ní!)
+    if (heroFrame === 'genz-bill') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FEF9C3] via-[#FFFDF7] to-[#FFE4E6] px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
+        >
+          <div className="relative z-10 mx-auto max-w-md">
+            {FreeWatermark}
+
+            {/* Authentic Thermal Receipt Card */}
+            <div className="relative rounded-3xl border-[3px] border-[#1F1F1F] bg-white p-4 text-left shadow-[8px_8px_0_#1F1F1F] sm:p-5">
+              {/* Top Floating Gen Z Slang Pill */}
+              <div className="mx-auto -mt-8 mb-3 flex justify-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1F1F1F] bg-[#FEF08A] px-4 py-1 text-[11px] font-black uppercase tracking-wider text-[#1F1F1F] shadow-[3px_3px_0_#1F1F1F]">
+                  🧾 HẾT Ế RỒI MẤY NÍ ƠI! 💍
+                </span>
+              </div>
+
+              <div className="border-b-2 border-dashed border-[#1F1F1F]/35 pb-2.5 text-center font-mono">
+                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#E11D48]">
+                  HÓA ĐƠN CHỐT ĐƠN TRỌN ĐỜI #2027
+                </p>
+                <p className="mt-0.5 text-[10px] font-bold text-[#525252]">
+                  CHÍNH SÁCH: KHÔNG HOÀN • KHÔNG ĐỔI TRẢ ✅
+                </p>
+              </div>
+
+              {/* Couple Photo Inside Receipt */}
+              <div className="relative mt-4">
+                <div className="aspect-[4/3.2] overflow-hidden rounded-2xl border-2 border-[#1F1F1F]">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span className="absolute -left-2 -top-2.5 -rotate-6 rounded-full border-2 border-[#1F1F1F] bg-[#FB7185] px-3 py-0.5 text-[10px] font-black text-white shadow">
+                  10 ĐIỂM KHÔNG CÓ NHƯNG 💯
+                </span>
+                <motion.img
+                  src={STICKER_IMG.electricMascot}
+                  alt="Sticker Chốt Đơn"
+                  animate={{ y: [0, -5, 0], rotate: [2, -2, 2] }}
+                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-7 -right-5 z-20 h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)] sm:h-28 sm:w-28"
+                />
+              </div>
+
+              {/* Receipt Line Items */}
+              <div className="mt-5 space-y-1.5 border-y-2 border-dashed border-[#1F1F1F]/30 py-3 font-mono text-[11px]">
+                <div className="flex justify-between gap-2">
+                  <span className="font-bold">1x Chú Rể ({card.groom.shortName})</span>
+                  <span className="font-black text-[#E11D48]">OVER HỢP</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="font-bold">1x Cô Dâu ({card.bride.shortName})</span>
+                  <span className="font-black text-[#E11D48]">OVER YÊU</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="font-bold">∞x Mâm Cỗ Chờ Mấy Ní</span>
+                  <span className="font-black text-[#059669]">0Đ (MANG BỤNG ĐÓI)</span>
+                </div>
+              </div>
+
+              <div className="mt-3 text-center">
+                <h1
+                  className={`font-sans font-black tracking-tight text-[#1F1F1F] ${
+                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#E11D48]">♥</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-1.5 text-xs font-extrabold text-[#BE123C]">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <p className="mt-1 font-mono text-[10px] font-semibold text-[#525252]">
+                  {card.lunarDateDisplay}
+                </p>
+                {/* Fake Receipt Barcode */}
+                <div className="mx-auto mt-3 flex h-7 max-w-[200px] items-stretch justify-center gap-[2px] opacity-80">
+                  {[2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2].map((w, i) => (
+                    <span
+                      key={i}
+                      style={{ width: `${w * 2}px` }}
+                      className="h-full bg-[#1F1F1F]"
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // H. TIN NÓNG HẾT Ế 24H (BREAKING NEWS BROADCAST)
+    if (heroFrame === 'genz-news') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0F172A] via-[#1E1B4B] to-[#312E81] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+        >
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+
+            {/* Live TV Broadcast Header */}
+            <div className="flex items-center justify-between rounded-t-2xl border-2 border-b-0 border-[#FACC15] bg-[#DC2626] px-4 py-2 text-left">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-white">
+                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#FEF08A]" />
+                LIVE • CHUYỂN ĐỘNG 24H CƯỚI
+              </span>
+              <span className="rounded bg-[#FACC15] px-2 py-0.5 text-[10px] font-black text-[#111]">
+                TIN KHẨN CẤP
+              </span>
+            </div>
+
+            {/* Broadcast Photo Monitor */}
+            <div className="relative border-x-2 border-[#FACC15] bg-[#0B1120] p-2.5">
+              <div className="relative aspect-[4/3.1] overflow-hidden rounded-xl border border-white/20">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute left-3 top-3 rounded-lg bg-black/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#FACC15] backdrop-blur">
+                  💯 10 ĐIỂM KHÔNG CÓ NHƯNG
+                </span>
+              </div>
+
+              <motion.img
+                src={STICKER_IMG.robocat}
+                alt="Phóng viên Mèo Máy"
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className="pointer-events-none absolute -bottom-7 -right-5 z-20 h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)] sm:h-28 sm:w-28"
+              />
+            </div>
+
+            {/* Lower-Third Breaking News Chyron */}
+            <div className="overflow-hidden rounded-b-2xl border-2 border-t-0 border-[#FACC15] bg-white text-left text-[#111111] shadow-2xl">
+              <div className="bg-[#FACC15] px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                ⚡ CHẤN ĐỘNG: CẶP ĐÔI CHÍNH THỨC HẾT Ế — TỚI CÔNG CHUYỆN!
+              </div>
+              <div className="p-4">
+                <h1
+                  className={`font-sans font-black tracking-tight text-[#0F172A] ${
+                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#DC2626]">&amp;</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-1.5 text-xs font-extrabold text-[#DC2626] sm:text-sm">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <p className="mt-1 text-[11px] font-semibold text-[#475569]">
+                  “Không đi ăn cưới là giận tới kiếp sau luôn nha mấy ní! 😤💖”
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // I. HỘI BẠN THÂN GROUP CHAT & SÍT RỊT ĐÁM CƯỚI (VIP)
+    if (heroFrame === 'genz-groupchat') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EDE9FE] via-[#FDF2F8] to-[#FEF9C3] px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
+        >
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+
+            {/* Messenger / Zalo Group Chat Box */}
+            <div className="rounded-3xl border-[3px] border-[#1F1F1F] bg-white p-4 text-left shadow-[7px_7px_0_#EC4899]">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+                <div>
+                  <p className="text-xs font-black text-[#7C3AED]">
+                    💬 Hội Ăn Cưới Không Trượt Phát Nào (99+)
+                  </p>
+                  <p className="text-[10px] font-medium text-[#6B7280]">Đang hoạt động • Sít rịt cực căng</p>
+                </div>
+                <span className="rounded-full bg-[#FEF08A] px-2.5 py-0.5 text-[10px] font-black text-[#1F1F1F]">
+                  VIP 🔥
+                </span>
+              </div>
+
+              <div className="mt-3 space-y-2 text-xs">
+                <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-[#F3F4F6] px-3.5 py-2 font-semibold text-[#1F1F1F]">
+                  Ê mấy ní, <strong>sít rịt</strong> tháng này tụi tui chính thức cưới nha 🤫💍
+                </div>
+                <div className="ml-auto max-w-[82%] rounded-2xl rounded-tr-sm bg-[#EC4899] px-3.5 py-2 font-bold text-white shadow-xs">
+                  Thiệt hông bà?! 10 điểm không có nhưng — Chốt lịch liền tay! 🔥
+                </div>
+                <div className="max-w-[88%] rounded-2xl rounded-tl-sm bg-[#FEF3C7] px-3.5 py-2 font-bold text-[#92400E]">
+                  Cứu tui với... sắp làm vợ/chồng người ta rồi! Không đi là giận tới kiếp sau nha 😤💖
+                </div>
+              </div>
+
+              {/* Couple Photo with Pinned 3D Chibi Sticker */}
+              <div className="relative mt-4">
+                <div className="aspect-[4/3.1] overflow-hidden rounded-2xl border-2 border-[#1F1F1F]">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <motion.img
+                  src={STICKER_IMG.weddingChibi}
+                  alt="Sticker Chibi 3D"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-7 -right-5 z-20 h-26 w-26 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] sm:h-30 sm:w-30"
+                />
+              </div>
+
+              <div className="mt-5 text-center">
+                <h1
+                  className={`font-sans font-black tracking-tight text-[#1F1F1F] ${
+                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#EC4899]">♡</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-1.5 inline-block rounded-full border-2 border-[#1F1F1F] bg-[#FEF08A] px-4 py-1 text-xs font-extrabold text-[#1F1F1F]">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#6B7280]">{card.lunarDateDisplay}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // J. WORLD TOUR & SLAY TỚI NÓC (VIP GEN Z CONCERT PASS)
+    if (heroFrame === 'genz-tour') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-br from-[#0B041A] via-[#26074D] to-[#6B126E] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+        >
+          <div className="pointer-events-none absolute -left-16 top-16 h-60 w-60 rounded-full bg-[#22D3EE]/25 blur-[90px]" />
+          <div className="pointer-events-none absolute -right-16 bottom-12 h-60 w-60 rounded-full bg-[#FF3D9A]/35 blur-[90px]" />
+
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#22D3EE]/70 bg-[#22D3EE]/15 px-4 py-1 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-[#A3E635] backdrop-blur">
+              <span>★ THE HẾT Ế WORLD TOUR 2027 ★</span>
+            </div>
+
+            <div className="relative mt-6 rounded-[30px] border-2 border-[#FF3D9A] bg-[#120726]/90 p-3.5 shadow-[0_0_45px_rgba(255,61,154,0.4)] backdrop-blur-md">
+              <div className="flex items-center justify-between px-1 pb-2.5 font-mono text-[10px] font-bold text-[#22D3EE]">
+                <span>VIP ALL ACCESS PASS</span>
+                <span className="rounded bg-[#FF3D9A] px-2 py-0.5 text-white">OVER HỢP ✨</span>
+              </div>
+
+              <div className="relative">
+                <div className="aspect-[4/3.2] overflow-hidden rounded-2xl border border-white/25">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE] px-4 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-lg">
+                  🪩 SLAY TỪ LỄ ĐƯỜNG TỚI BÀN TIỆC
+                </span>
+                <motion.img
+                  src={STICKER_IMG.magicMoon}
+                  alt="Sticker Neon Moon"
+                  animate={{ y: [0, -6, 0], rotate: [-5, 5, -5] }}
+                  transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -right-6 -top-7 z-20 h-22 w-22 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.5)] sm:h-26 sm:w-26"
+                />
+              </div>
+
+              <div className="mt-7 pb-1">
+                <h1
+                  className={`font-sans font-black tracking-tight text-[#FDF4FF] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#FF3D9A]">×</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-2 font-mono text-xs font-bold tracking-widest text-[#22D3EE] sm:text-sm">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="rounded-full border border-[#FDE047]/60 bg-[#FDE047]/15 px-3 py-0.5 text-[10px] font-bold text-[#FDE047]">
+                    🥂 Không say không về!
+                  </span>
+                  <span className="rounded-full border border-[#FF3D9A]/60 bg-[#FF3D9A]/15 px-3 py-0.5 text-[10px] font-bold text-[#FF9CE3]">
+                    🔥 Tới công chuyện!
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     // BIRTHDAY PARTY HERO (Pastel / Kids / Garden Birthday)
     if (isBday && (visualStyle === 'birthday-party' || !isVipCard)) {
       return (

@@ -236,6 +236,19 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             sectionIndex="01"
           />
 
+          {stickerPack?.genzQuotes && stickerPack.genzQuotes.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {stickerPack.genzQuotes.map((quote, qIdx) => (
+                <span
+                  key={qIdx}
+                  className="inline-block rounded-full border border-[#22D3EE]/70 bg-[#140A29]/90 px-3.5 py-1 text-[11px] font-bold text-[#FDE047] shadow-[0_0_16px_rgba(255,61,154,0.28)]"
+                >
+                  “{quote}”
+                </span>
+              ))}
+            </div>
+          )}
+
           <div className={`mt-8 grid ${twoColClass} gap-5 sm:gap-6`}>
             {people.map(({ key, sideLabel, person }) => (
               <div
@@ -316,6 +329,19 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             customAccentColor={customDesign?.customAccentColor}
             sectionIndex="01"
           />
+
+          {stickerPack?.genzQuotes && stickerPack.genzQuotes.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {stickerPack.genzQuotes.map((quote, qIdx) => (
+                <span
+                  key={qIdx}
+                  className="inline-block rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-3.5 py-1 text-[11px] font-extrabold text-[#1F1F1F] shadow-[2px_2px_0_#3B2F2F]"
+                >
+                  “{quote}”
+                </span>
+              ))}
+            </div>
+          )}
 
           <div className={`relative mt-9 grid ${twoColClass} gap-6`}>
             {/* Floating Center Heart Connector (Desktop) */}
@@ -987,9 +1013,11 @@ export const CardGiftBanner: React.FC<{
           {isBirthday ? 'Gửi Quà Sinh Nhật (VietQR)' : 'Hộp Mừng Cưới Điện Tử'}
         </h2>
         <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
-          {isBirthday
-            ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà sinh nhật tới ${card.groom.shortName} qua mã VietQR bên dưới.`
-            : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
+          {stickerPack?.genzGiftNote
+            ? stickerPack.genzGiftNote
+            : isBirthday
+              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà sinh nhật tới ${card.groom.shortName} qua mã VietQR bên dưới.`
+              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
         </p>
         <button
           type="button"

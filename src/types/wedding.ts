@@ -231,7 +231,11 @@ export type TemplateCoverLayout =
   | 'cartoon-forest-spirit'
   | 'cartoon-magic-moon'
   | 'cartoon-electric-cute'
-  | 'cartoon-birthday-party';
+  | 'cartoon-birthday-party'
+  | 'genz-het-e-bill'
+  | 'genz-breaking-news'
+  | 'genz-meme-groupchat'
+  | 'genz-concert-slay';
 
 export interface TemplateItem {
   id: string;

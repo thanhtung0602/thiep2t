@@ -1320,6 +1320,167 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
         </div>
       )}
+
+      {/* 48. Thiệp Gen Z Hóa Đơn Chốt Đơn (Hết Ế Rồi Mấy Ní!) */}
+      {layout === 'genz-het-e-bill' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFF7D6] via-[#FFFDF7] to-[#FFE4E6] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-center text-[#1F1F1F]`}
+        >
+          <div className="relative z-10 flex h-full w-full flex-col justify-between rounded-xl border-2 border-dashed border-[#1F1F1F] bg-white px-2.5 py-2 shadow-[4px_4px_0_#1F1F1F]">
+            <div className="border-b border-dashed border-[#1F1F1F]/40 pb-1 font-mono">
+              <p className="text-[7px] font-black uppercase tracking-widest text-[#E11D48]">
+                🧾 HÓA ĐƠN CHỐT ĐƠN #2027
+              </p>
+              <p className="mt-0.5 text-[7px] font-bold text-[#1F1F1F]">
+                “HẾT Ế RỒI MẤY NÍ ƠI! 💍”
+              </p>
+            </div>
+
+            <div className="relative my-1.5 flex-1">
+              <div className="h-full w-full overflow-hidden rounded-lg border-2 border-[#1F1F1F]">
+                <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+              </div>
+              <span className="absolute -left-1.5 -top-1.5 -rotate-6 rounded-full border border-[#1F1F1F] bg-[#FEF08A] px-2 py-0.5 text-[6px] font-black text-[#1F1F1F] shadow-xs">
+                KHÔNG ĐỔI TRẢ ✅
+              </span>
+              <img
+                src={STICKER_IMG.electricMascot}
+                alt="Sticker Gen Z"
+                className="pointer-events-none absolute -bottom-2 -right-2 h-12 w-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.24)]"
+              />
+            </div>
+
+            <div className="border-t border-dashed border-[#1F1F1F]/40 pt-1">
+              <p className={`font-extrabold text-[#1F1F1F] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+                {groomName} ♥ {brideName}
+              </p>
+              <p className="font-mono text-[6px] font-bold text-[#6B645C]">
+                GIÁ VÉ: CHỈ CẦN MANG BỤNG ĐÓI 🍽️
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 49. Thiệp Gen Z Tin Nóng Hết Ế (Breaking News) */}
+      {layout === 'genz-breaking-news' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#0F172A] via-[#1E1B4B] to-[#312E81] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-white`}
+        >
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 rounded bg-[#DC2626] px-2 py-0.5 text-[7px] font-black uppercase tracking-wider text-white shadow">
+              ● LIVE • TIN NÓNG
+            </span>
+            <span className="rounded bg-[#FACC15] px-1.5 py-0.5 text-[6px] font-black text-[#111]">
+              10/10 KHÔNG NHƯNG
+            </span>
+          </div>
+
+          <div className="relative z-10 my-1.5 flex-1">
+            <div className="h-full w-full overflow-hidden rounded-xl border-2 border-[#FACC15] shadow-lg">
+              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
+            <img
+              src={STICKER_IMG.robocat}
+              alt="Phóng viên Mèo Máy"
+              className="pointer-events-none absolute -bottom-2 -right-2 h-12 w-12 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]"
+            />
+          </div>
+
+          <div className="relative z-10 overflow-hidden rounded-lg border border-white/25 bg-[#DC2626] text-left shadow-md">
+            <div className="bg-[#FACC15] px-2 py-0.5 text-[6px] font-black uppercase tracking-wider text-[#111]">
+              ⚡ CHẤN ĐỘNG: CHÍNH THỨC HẾT Ế!
+            </div>
+            <div className="px-2 py-1">
+              <p className={`truncate font-black text-white ${compact ? 'text-[10px]' : 'text-xs'}`}>
+                {groomName} &amp; {brideName}
+              </p>
+              <p className="truncate text-[6px] font-semibold text-white/90">
+                Tới công chuyện luôn mấy bạn ơi! 🎉
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 50. Thiệp Gen Z Hội Bạn Thân & Sít Rịt Đám Cưới (VIP) */}
+      {layout === 'genz-meme-groupchat' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#EDE9FE] via-[#FDF2F8] to-[#FEF9C3] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-[#1F1F1F]`}
+        >
+          <div className="relative z-10 rounded-xl border-2 border-[#1F1F1F] bg-white px-2 py-1 text-left shadow-[2px_2px_0_#1F1F1F]">
+            <p className="truncate text-[6px] font-black uppercase text-[#7C3AED]">
+              💬 Hội Ăn Cưới Không Trượt Phát Nào (99+)
+            </p>
+            <p className="mt-0.5 text-[7px] font-bold text-[#1F1F1F]">
+              “Ê mấy ní, sít rịt tháng này tui cưới nha 🤫”
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 flex-1">
+            <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#1F1F1F] bg-white p-0.5 shadow-[4px_4px_0_#EC4899]">
+              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+            </div>
+            <span className="absolute -bottom-1.5 left-1.5 -rotate-2 rounded-full border border-[#1F1F1F] bg-[#F472B6] px-2 py-0.5 text-[6px] font-black text-white shadow-xs">
+              Không đi là giận á! 😤💖
+            </span>
+            <img
+              src={STICKER_IMG.weddingChibi}
+              alt="Sticker Chibi 3D"
+              className="pointer-events-none absolute -bottom-2 -right-2 h-13 w-13 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
+            />
+          </div>
+
+          <div className="relative z-10 rounded-full border-2 border-[#1F1F1F] bg-[#FEF08A] px-2.5 py-0.5 text-center shadow-[2px_2px_0_#1F1F1F]">
+            <p className={`font-black text-[#1F1F1F] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} ♡ {brideName}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 51. Thiệp Gen Z World Tour & Slay Tới Nóc (VIP) */}
+      {layout === 'genz-concert-slay' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#0F0524] via-[#2E0854] to-[#701A75] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-center text-white`}
+        >
+          <div className="pointer-events-none absolute -left-6 top-8 h-24 w-24 rounded-full bg-[#22D3EE]/30 blur-xl" />
+          <div className="pointer-events-none absolute -right-6 bottom-12 h-24 w-24 rounded-full bg-[#FF3D9A]/35 blur-xl" />
+
+          <div className="relative z-10 w-full">
+            <span className="inline-block rounded-full border border-[#22D3EE]/70 bg-[#22D3EE]/15 px-2.5 py-0.5 font-mono text-[6px] font-black uppercase tracking-[0.2em] text-[#A3E635]">
+              ★ THE HẾT Ế WORLD TOUR ★
+            </span>
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[88%] flex-1">
+            <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#FF3D9A] p-0.5 shadow-[0_0_22px_rgba(255,61,154,0.55)]">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
+            <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#FF3D9A] to-[#22D3EE] px-2.5 py-0.5 text-[6px] font-black uppercase tracking-wider text-white shadow">
+              SLAY TỪ LỄ ĐƯỜNG TỚI BÀN TIỆC 🪩
+            </span>
+            <img
+              src={STICKER_IMG.magicMoon}
+              alt="Sticker Neon Moon"
+              className="pointer-events-none absolute -right-2.5 -top-2.5 h-11 w-11 object-contain drop-shadow-[0_4px_10px_rgba(34,211,238,0.45)]"
+            />
+          </div>
+
+          <div className="relative z-10 mt-1 w-full rounded-xl border border-[#22D3EE]/50 bg-black/50 px-2 py-1 backdrop-blur">
+            <p className={`font-black tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} × {brideName}
+            </p>
+            <p className="font-mono text-[6px] font-bold text-[#22D3EE]">
+              VIP PASS • KHÔNG SAY KHÔNG VỀ 🥂
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

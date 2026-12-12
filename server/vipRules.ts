@@ -14,6 +14,8 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Gen Z Y2K Đĩa CD & Hologram',
     'Chibi Áo Dài Cưới Việt Nam',
     'Webtoon Tình Đầu Khung Chat',
+    'Thiệp Gen Z Hội Bạn Thân & Sít Rịt Đám Cưới',
+    'Thiệp Gen Z World Tour & Slay Tới Nóc',
     // Core 12 VIP templates (+ legacy aliases)
     'Vòm Đỏ Nhung - Truyền Thống',
     'Song Hỷ Đỏ Kem - Khung Vòm',

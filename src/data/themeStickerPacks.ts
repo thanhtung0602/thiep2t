@@ -9,7 +9,11 @@ export type HeroCharacterFrame =
   | 'forest-spirit'
   | 'magic-moon'
   | 'electric-card'
-  | 'cartoon-birthday';
+  | 'cartoon-birthday'
+  | 'genz-bill'
+  | 'genz-news'
+  | 'genz-groupchat'
+  | 'genz-tour';
 
 export interface ThemeStickerPack {
   id: string;
@@ -27,6 +31,10 @@ export interface ThemeStickerPack {
   giftSticker?: string;
   /** Short playful caption pill matching the theme */
   accentBadge?: string;
+  /** Signature Gen Z catchphrases shown across Hero & Body sections */
+  genzQuotes?: string[];
+  /** Fun Gen Z note for the VietQR Gift section */
+  genzGiftNote?: string;
 }
 
 export const STICKER_IMG = {
@@ -173,6 +181,71 @@ const COVER_LAYOUT_STICKER_PACKS: Partial<Record<TemplateCoverLayout, ThemeStick
     bodySticker: STICKER_IMG.magicMoon,
     giftSticker: STICKER_IMG.electricMascot,
     accentBadge: '♪ Now Playing Love',
+    genzQuotes: ['10 điểm không có nhưng 💯', 'Over hợp • Over yêu ✨'],
+  },
+  'genz-het-e-bill': {
+    id: 'pack-genz-bill',
+    label: 'Hóa Đơn Chốt Đơn Hết Ế',
+    heroFrame: 'genz-bill',
+    primarySticker: STICKER_IMG.electricMascot,
+    bodySticker: STICKER_IMG.electricMascot,
+    giftSticker: STICKER_IMG.robocat,
+    accentBadge: '🧾 Hết ế rồi mấy ní ơi!',
+    genzQuotes: [
+      'Hết ế rồi mấy ní ơi! 💍',
+      'Chốt đơn — Không hoàn, không đổi trả! ✅',
+      'Báo giá mâm cỗ: Chỉ cần mang bụng đói! 🍽️',
+    ],
+    genzGiftNote:
+      'Đi ăn cỗ nhớ mang bụng đói & outfit thật slay! Lỡ bận không tới được thì “ting ting” nhẹ qua VietQR bên dưới nha mấy ní 💸💖',
+  },
+  'genz-breaking-news': {
+    id: 'pack-genz-news',
+    label: 'Tin Nóng Hết Ế 24h',
+    heroFrame: 'genz-news',
+    primarySticker: STICKER_IMG.robocat,
+    bodySticker: STICKER_IMG.robocat,
+    giftSticker: STICKER_IMG.electricMascot,
+    accentBadge: '📺 TIN KHẨN: CHÍNH THỨC HẾT Ế!',
+    genzQuotes: [
+      '10 điểm không có nhưng — Cưới luôn! 💯',
+      'Tới công chuyện luôn mấy bạn ơi! 🎉',
+      'Không đi là giận tới kiếp sau đó nha! 😤💖',
+    ],
+    genzGiftNote:
+      'Bản tin tài chính: Cổng nhận phong bì điện tử VietQR đã mở 24/7 cho hội bạn phương xa — gửi lời chúc siêu có tâm nha! 🎙️💸',
+  },
+  'genz-meme-groupchat': {
+    id: 'pack-genz-groupchat',
+    label: 'Sít Rịt Hội Bạn Thân',
+    heroFrame: 'genz-groupchat',
+    primarySticker: STICKER_IMG.weddingChibi,
+    bodySticker: STICKER_IMG.weddingChibi,
+    giftSticker: STICKER_IMG.robocatDoor,
+    accentBadge: '🤫 Sít rịt: Tháng này tui cưới!',
+    genzQuotes: [
+      'Sít rịt: Tháng này tui cưới nha mấy ní! 🤫',
+      'Cứu tui với... sắp làm vợ/chồng người ta rồi! 🥹',
+      'Deadline cuối: Có mặt đúng giờ chụp ảnh check-in! 📸',
+    ],
+    genzGiftNote:
+      'Hội bạn thân ơi, đừng quên chốt lịch RSVP kẻo mất chỗ đẹp! Bạn nào ở xa cứ bắn VietQR cho đỡ nhớ nhau nha 🥹💌',
+  },
+  'genz-concert-slay': {
+    id: 'pack-genz-tour',
+    label: 'World Tour Slay Tới Nóc',
+    heroFrame: 'genz-tour',
+    primarySticker: STICKER_IMG.magicMoon,
+    bodySticker: STICKER_IMG.magicMoon,
+    giftSticker: STICKER_IMG.electricMascot,
+    accentBadge: '🪩 SLAY TỪ LỄ ĐƯỜNG TỚI BÀN TIỆC',
+    genzQuotes: [
+      'Slay từ lễ đường tới bàn tiệc! 🪩',
+      'Over hợp — Over yêu — Chốt lịch cưới! ✨',
+      'Không say không về — Quẩy tới nóc! 🥂',
+    ],
+    genzGiftNote:
+      'VIP All-Access Gift Box! Gửi lời chúc cháy máy & quà mừng cưới tới cặp đôi qua VietQR bên dưới nha các chiến hữu 🪩🥂',
   },
 };
 

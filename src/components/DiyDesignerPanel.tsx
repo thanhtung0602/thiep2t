@@ -40,10 +40,15 @@ interface DiyDesignerPanelProps {
 const STICKER_PRESETS = ['💍', '囍', '🌸', '💖', '✨', '🥂', '🎀', '💌', '🕊️', '🎂', '🌷', '🪩'];
 
 const QUICK_TEXT_PRESETS = [
+  'Hết ế rồi mấy ní ơi! 💍',
+  'Chốt đơn — Không đổi trả ✅',
+  '10 điểm không có nhưng 💯',
+  'Tới công chuyện luôn! 🎉',
+  'Over hợp • Over yêu ✨',
+  'Sít rịt: Tháng này tui cưới 🤫',
+  'Không đi là giận tới kiếp sau! 😤💖',
+  'Slay từ lễ đường tới bàn tiệc 🪩',
   'Save The Date',
-  'Happy Wedding 💍',
-  'Chốt đơn trọn đời!',
-  'Trân Trọng Kính Mời',
   'Mãi Bên Nhau Nhé 💖',
 ];
 
@@ -494,6 +499,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
+                  { id: 'genz', label: 'Câu nói Gen Z 🔥' },
                   { id: 'cartoon', label: 'Hoạt hình 3D • Anime' },
                   { id: 'royal', label: 'Truyền thống' },
                   { id: 'floral', label: 'Hoa lá & Sáp' },

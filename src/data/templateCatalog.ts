@@ -1,6 +1,7 @@
 import { TemplateItem, WeddingCardData } from '../types/wedding';
 import { buildCardPreset, EXTRA_CARDS_BY_SLUG, EXTRA_TEMPLATE_ITEMS } from './extraTemplates';
 import { GENZ_CARDS_BY_SLUG, GENZ_TEMPLATE_ITEMS } from './extraTemplatesGenZ';
+import { GENZ_SLANG_CARDS_BY_SLUG, GENZ_SLANG_TEMPLATE_ITEMS } from './genzSlangTemplates';
 import { BIRTHDAY_CARDS_BY_SLUG, BIRTHDAY_TEMPLATE_ITEMS } from './birthdayTemplates';
 import { CARTOON_CARDS_BY_SLUG, CARTOON_TEMPLATE_ITEMS } from './cartoonTemplates';
 import {
@@ -407,6 +408,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
 ];
 
 export const FULL_TEMPLATE_CATALOG: TemplateItem[] = [
+  ...GENZ_SLANG_TEMPLATE_ITEMS,
   ...CARTOON_TEMPLATE_ITEMS,
   ...BIRTHDAY_TEMPLATE_ITEMS,
   ...GENZ_TEMPLATE_ITEMS,
@@ -415,6 +417,7 @@ export const FULL_TEMPLATE_CATALOG: TemplateItem[] = [
 ];
 
 export const ALL_SEED_CARDS: Record<string, WeddingCardData> = {
+  ...GENZ_SLANG_CARDS_BY_SLUG,
   ...CARTOON_CARDS_BY_SLUG,
   ...BIRTHDAY_CARDS_BY_SLUG,
   [DEFAULT_WEDDING_CARD.slug]: DEFAULT_WEDDING_CARD,

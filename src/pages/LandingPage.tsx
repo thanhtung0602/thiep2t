@@ -8,6 +8,7 @@ import {
   Crown,
   Eye,
   Gift,
+  Heart,
   Layers,
   MapPin,
   Menu,
@@ -101,34 +102,34 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-luxury-paper text-[#1F1F1F]">
-      {/* 1. MODERN ARCHITECTURAL TOP BAR */}
-      <header className="sticky top-0 z-40 border-b border-[#1F1F1F]/10 bg-[#FAF8F5]/85 backdrop-blur-xl">
+    <div className="min-h-screen overflow-x-hidden bg-luxury-paper text-[#2C2420]">
+      {/* 1. PURE BRIDAL WHITE GLASS HEADER */}
+      <header className="sticky top-0 z-40 border-b border-[#EFE6DA] bg-white/92 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <BrandLogo />
 
-          <nav className="hidden items-center gap-1 rounded-full border border-[#E2D9CE] bg-white/80 p-1 text-xs font-medium text-[#6B645C] backdrop-blur md:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-[#EFE6DA] bg-[#FDFBF8] p-1 text-xs font-medium text-[#756A61] md:flex">
             <a
               href="#mau-thiep"
-              className="rounded-full px-3.5 py-1.5 transition hover:bg-[#FAF8F5] hover:text-[#1F1F1F]"
+              className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#2C2420] hover:shadow-2xs"
             >
               Lookbook {FULL_TEMPLATE_CATALOG.length} Mẫu
             </a>
             <a
               href="#tinh-nang"
-              className="rounded-full px-3.5 py-1.5 transition hover:bg-[#FAF8F5] hover:text-[#1F1F1F]"
+              className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#2C2420] hover:shadow-2xs"
             >
               Trải nghiệm
             </a>
             <a
               href="#bang-gia"
-              className="rounded-full px-3.5 py-1.5 transition hover:bg-[#FAF8F5] hover:text-[#1F1F1F]"
+              className="rounded-full px-3.5 py-1.5 transition hover:bg-white hover:text-[#2C2420] hover:shadow-2xs"
             >
               Bảng giá
             </a>
             <Link
               to="/cuoi/hoang-nam-minh-anh"
-              className="rounded-full px-3.5 py-1.5 font-semibold text-[#8F6E2C] transition hover:bg-[#FAF8F5]"
+              className="rounded-full px-3.5 py-1.5 font-semibold text-[#A6823D] transition hover:bg-white hover:shadow-2xs"
             >
               Thiệp mẫu Live
             </Link>
@@ -140,29 +141,29 @@ export const LandingPage: React.FC = () => {
               onClick={() => setVipModalOpen(true)}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                 isVip
-                  ? 'bg-[#141414] text-[#E8CFA0]'
-                  : 'border border-[#C5A059]/60 bg-white text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
+                  ? 'border border-[#D8BE84] bg-[#FFFBF2] text-[#9A7432]'
+                  : 'border border-[#D8BE84] bg-white text-[#9A7432] hover:bg-[#FFFBF2]'
               }`}
             >
-              <Crown className="h-3.5 w-3.5" />
-              <span>{isVip ? 'VIP' : 'Nâng cấp VIP'}</span>
+              <Crown className="h-3.5 w-3.5 text-[#C5A059]" />
+              <span>{isVip ? 'VIP Độc Bản' : 'Nâng cấp VIP'}</span>
             </button>
 
             {isAuthenticated && user ? (
               <div className="flex items-center gap-1.5">
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#E2D9CE] bg-white px-3 py-1.5 text-xs font-semibold text-[#1F1F1F] transition hover:border-[#1F1F1F]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#EFE6DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#2C2420] transition hover:border-[#C5A059]"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#141414] text-[10px] font-bold text-[#E8CFA0]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FBF4E4] text-[10px] font-bold text-[#9A7432] ring-1 ring-[#D8BE84]">
                     {user.fullName.charAt(0).toUpperCase()}
                   </span>
                   <span className="max-w-[100px] truncate">{user.fullName}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
                       isVip
-                        ? 'bg-[#141414] text-[#E8CFA0]'
-                        : 'bg-[#F3ECE7] text-[#6B645C]'
+                        ? 'bg-[#C5A059] text-white'
+                        : 'bg-[#F8F3EC] text-[#756A61]'
                     }`}
                   >
                     {isVip ? 'VIP' : 'Thường'}
@@ -171,7 +172,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={logout}
-                  className="cursor-pointer rounded-full border border-[#E2D9CE] bg-white px-3 py-2 text-xs font-medium text-[#6B645C] hover:border-red-300 hover:text-[#8B1E24]"
+                  className="cursor-pointer rounded-full border border-[#EFE6DA] bg-white px-3 py-2 text-xs font-medium text-[#756A61] hover:border-rose-200 hover:text-rose-700"
                 >
                   Thoát
                 </button>
@@ -184,7 +185,7 @@ export const LandingPage: React.FC = () => {
                     setAuthModalMode('login');
                     setAuthModalOpen(true);
                   }}
-                  className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold text-[#1F1F1F] transition hover:bg-black/5"
+                  className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold text-[#2C2420] transition hover:bg-[#FDF8F2]"
                 >
                   Đăng nhập
                 </button>
@@ -194,7 +195,7 @@ export const LandingPage: React.FC = () => {
                     setAuthModalMode('register');
                     setAuthModalOpen(true);
                   }}
-                  className="cursor-pointer rounded-full border border-[#E2D9CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1F1F] transition hover:border-[#1F1F1F]"
+                  className="cursor-pointer rounded-full border border-[#EFE6DA] bg-white px-3.5 py-2 text-xs font-semibold text-[#2C2420] transition hover:border-[#C5A059]"
                 >
                   Đăng ký
                 </button>
@@ -203,17 +204,17 @@ export const LandingPage: React.FC = () => {
 
             <Link
               to="/create"
-              className="inline-flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2 text-xs font-semibold text-[#FAF8F5] shadow-sm transition hover:bg-[#2A2A2A]"
+              className="btn-bridal-gold inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition"
             >
               <span>Mở Studio</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#E8CFA0]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-white" />
             </Link>
           </div>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2D9CE] bg-white text-[#1F1F1F] md:hidden"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#EFE6DA] bg-white text-[#2C2420] md:hidden"
             aria-label="Mở menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -222,33 +223,33 @@ export const LandingPage: React.FC = () => {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#E2D9CE] bg-[#FAF8F5] px-4 py-4 md:hidden">
+          <div className="border-t border-[#EFE6DA] bg-white px-4 py-4 md:hidden">
             <div className="flex flex-col gap-2.5 text-sm font-medium">
               <a
                 href="#mau-thiep"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-[#1F1F1F] hover:bg-white"
+                className="rounded-xl px-3 py-2 text-[#2C2420] hover:bg-[#FDFBF8]"
               >
                 Lookbook {FULL_TEMPLATE_CATALOG.length} mẫu thiệp
               </a>
               <a
                 href="#tinh-nang"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-[#1F1F1F] hover:bg-white"
+                className="rounded-xl px-3 py-2 text-[#2C2420] hover:bg-[#FDFBF8]"
               >
                 Trải nghiệm Studio
               </a>
               <a
                 href="#bang-gia"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-[#1F1F1F] hover:bg-white"
+                className="rounded-xl px-3 py-2 text-[#2C2420] hover:bg-[#FDFBF8]"
               >
                 Bảng giá
               </a>
               <Link
                 to="/cuoi/hoang-nam-minh-anh"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2 text-[#8F6E2C] hover:bg-white"
+                className="rounded-xl px-3 py-2 text-[#9A7432] hover:bg-[#FDFBF8]"
               >
                 Xem thiệp mẫu Live
               </Link>
@@ -257,7 +258,7 @@ export const LandingPage: React.FC = () => {
                   <Link
                     to="/dashboard"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-full border border-[#E2D9CE] bg-white py-2.5 text-xs font-semibold text-[#1F1F1F]"
+                    className="inline-flex items-center justify-center rounded-full border border-[#EFE6DA] bg-white py-2.5 text-xs font-semibold text-[#2C2420]"
                   >
                     Thiệp của tôi
                   </Link>
@@ -267,7 +268,7 @@ export const LandingPage: React.FC = () => {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="cursor-pointer rounded-full border border-red-200 bg-white py-2.5 text-xs font-semibold text-[#8B1E24]"
+                    className="cursor-pointer rounded-full border border-rose-200 bg-white py-2.5 text-xs font-semibold text-rose-700"
                   >
                     Đăng xuất
                   </button>
@@ -277,14 +278,14 @@ export const LandingPage: React.FC = () => {
                   <Link
                     to="/auth?mode=login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-full border border-[#E2D9CE] bg-white py-2.5 text-xs font-semibold text-[#1F1F1F]"
+                    className="inline-flex items-center justify-center rounded-full border border-[#EFE6DA] bg-white py-2.5 text-xs font-semibold text-[#2C2420]"
                   >
                     Đăng nhập
                   </Link>
                   <Link
                     to="/auth?mode=register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-full border border-[#C5A059] bg-white py-2.5 text-xs font-semibold text-[#8F6E2C]"
+                    className="inline-flex items-center justify-center rounded-full border border-[#D8BE84] bg-[#FFFBF2] py-2.5 text-xs font-semibold text-[#9A7432]"
                   >
                     Đăng ký
                   </Link>
@@ -293,31 +294,50 @@ export const LandingPage: React.FC = () => {
               <Link
                 to="/create"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#141414] py-3 text-sm font-semibold text-white"
+                className="btn-bridal-gold mt-1 inline-flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold"
               >
                 <span>Bắt đầu thiết kế ngay</span>
-                <ArrowUpRight className="h-4 w-4 text-[#E8CFA0]" />
+                <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
         )}
       </header>
 
-      {/* 2. AVANT-GARDE EDITORIAL HERO + INTERACTIVE BENTO STAGE */}
-      <section className="relative pb-16 pt-8 sm:pt-14 lg:pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Editorial Meta Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F1F1F]/12 pb-4 text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B645C]">
-            <span className="inline-flex items-center gap-2 text-[#1F1F1F]">
-              <span className="h-2 w-2 rounded-full bg-[#C5A059]" />
-              ATELIER THIỆP CƯỚI ĐIỆN TỬ • EDITION 2027
+      {/* 2. PURE BRIDAL WHITE COUTURE HERO + INTERACTIVE STAGE */}
+      <section className="relative overflow-hidden bg-white pb-16 pt-8 sm:pt-14 lg:pb-24">
+        {/* Whisper-soft Bridal Floral Corner Silhouettes */}
+        <svg
+          viewBox="0 0 220 220"
+          className="pointer-events-none absolute -left-8 -top-6 h-56 w-56 opacity-[0.14]"
+          fill="none"
+        >
+          <path d="M18 18C76 28 118 70 132 136C80 116 38 78 18 18Z" fill="#C5A059" />
+          <path d="M40 110C86 105 122 132 150 182C100 176 62 152 40 110Z" fill="#E6B8C2" />
+          <circle cx="94" cy="76" r="10" fill="#F4D5DC" />
+        </svg>
+        <svg
+          viewBox="0 0 220 220"
+          className="pointer-events-none absolute -right-8 top-4 h-56 w-56 -scale-x-100 opacity-[0.12]"
+          fill="none"
+        >
+          <path d="M18 18C76 28 118 70 132 136C80 116 38 78 18 18Z" fill="#C5A059" />
+          <path d="M40 110C86 105 122 132 150 182C100 176 62 152 40 110Z" fill="#E6B8C2" />
+        </svg>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Romantic Bridal Crest Meta Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE6DA] pb-4 text-[11px] font-medium uppercase tracking-[0.22em] text-[#8E8176]">
+            <span className="inline-flex items-center gap-2 text-[#9A7432]">
+              <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
+              BRIDAL WEDDING ATELIER • BỘ SƯU TẬP 2027
             </span>
             <span className="hidden sm:inline">
-              {FULL_TEMPLATE_CATALOG.length} THIẾT KẾ ĐỘC BẢN • CHIBI / ANIME / GEN Z
+              {FULL_TEMPLATE_CATALOG.length} THIẾT KẾ CƯỚI &amp; SINH NHẬT • SANG TRỌNG • GEN Z
             </span>
           </div>
 
-          {/* Monumental Typography + Action Bar */}
+          {/* Monumental Bridal Serif Typography + Action Bar */}
           <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -325,11 +345,15 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.6 }}
               className="lg:col-span-8"
             >
-              <h1 className="font-serif text-4xl font-semibold leading-[1.06] tracking-tight text-[#141414] sm:text-6xl lg:text-[4.25rem]">
-                Thiệp Cưới{' '}
-                <span className="italic font-normal text-[#A6823D]">Độc Bản</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2DCE0] bg-[#FFF8F9] px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B06374]">
+                <Sparkles className="h-3 w-3 text-[#C5A059]" />
+                <span>Thiết kế tinh khôi cho ngày chung đôi</span>
+              </span>
+              <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#2C2420] sm:text-6xl lg:text-[4.15rem]">
+                Gửi Trọn Lời Hẹn Ước
                 <br />
-                Cho Thế Hệ Trẻ Tinh Tế.
+                Trong Tấm Thiệp{' '}
+                <span className="font-normal italic text-[#B68D40]">Tinh Khôi.</span>
               </h1>
             </motion.div>
 
@@ -339,29 +363,28 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="space-y-5 lg:col-span-4"
             >
-              <p className="text-sm leading-relaxed text-[#5C554E]">
-                Không còn những mẫu thiệp rập khuôn. Tự do phối {THEME_LIST.length} phong cách nghệ
-                thuật (từ Sang Trọng Truyền Thống đến Chibi, Anime, Gen Z), nhạc nền MP3, RSVP &amp;
-                VietQR chỉ trong 3 phút.
+              <p className="text-sm leading-relaxed text-[#6E635B]">
+                Tự tay tạo thiệp cưới điện tử mang dấu ấn riêng từ {THEME_LIST.length} phong cách nghệ
+                thuật — kèm phong bì 3D, nhạc hôn lễ du dương, RSVP tự động &amp; VietQR chỉ trong 3 phút.
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   to="/create"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#141414] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#2A2A2A] sm:flex-none"
+                  className="btn-bridal-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 sm:flex-none"
                 >
-                  <Wand2 className="h-4 w-4 text-[#E8CFA0]" />
+                  <Wand2 className="h-4 w-4 text-white" />
                   <span>Tạo thiệp miễn phí</span>
                 </Link>
                 <Link
                   to="/create?mode=diy"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#C5A059] bg-[#FFF9EC] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#8F6E2C] transition hover:bg-[#C5A059] hover:text-white sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#D8BE84] bg-[#FFFDF9] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#9A7432] transition hover:bg-[#FFF8EC] sm:flex-none"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Tự thiết kế kéo thả</span>
+                  <Sparkles className="h-4 w-4 text-[#C5A059]" />
+                  <span>Kéo thả DIY</span>
                 </Link>
                 <Link
                   to="/cuoi/hoang-nam-minh-anh"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#141414]/20 bg-white px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#141414] transition hover:border-[#141414] sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EFE6DA] bg-white px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#2C2420] transition hover:border-[#C5A059] sm:flex-none"
                 >
                   <Eye className="h-4 w-4 text-[#C5A059]" />
                   <span>Xem mẫu Live</span>
@@ -370,94 +393,99 @@ export const LandingPage: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* MODERN INTERACTIVE BENTO SHOWCASE STAGE */}
-          <div className="mt-10 grid grid-cols-1 gap-4 lg:mt-12 lg:grid-cols-12">
-            {/* Left Bento (5 cols): Editorial Photography + Live RSVP & Countdown Tiles */}
+          {/* PURE WHITE BRIDAL BENTO SHOWCASE STAGE */}
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-12">
+            {/* Left Bento (5 cols): Luminous White-Silk Bridal Portrait Card + Mini Features */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-              <div className="relative overflow-hidden rounded-3xl border border-[#1F1F1F]/10 bg-[#141414] p-6 text-white shadow-xl">
-                <img
-                  src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1000&q=80"
-                  alt="Editorial Couple"
-                  className="absolute inset-0 h-full w-full object-cover opacity-55"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
-                <div className="relative z-10 flex h-full min-h-[250px] flex-col justify-between">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full border border-white/25 bg-black/30 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest backdrop-blur-md">
-                      Trải nghiệm tức thì
-                    </span>
-                    <span className="font-serif text-lg italic text-[#E8CFA0]">No. 01</span>
-                  </div>
-                  <div>
-                    <p className="font-serif text-2xl font-semibold leading-snug">
-                      Mở Link Trên Zalo &amp; Messenger Siêu Nhanh
-                    </p>
-                    <p className="mt-1.5 text-xs text-white/80">
-                      Tự động co giãn hoàn hảo trên mọi kích thước màn hình điện thoại &amp; máy tính.
-                    </p>
+              <div className="luxury-card-shadow relative overflow-hidden rounded-[28px] border border-[#EFE6DA] bg-white p-3">
+                <div className="relative h-full min-h-[260px] overflow-hidden rounded-[22px]">
+                  <img
+                    src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85"
+                    alt="Khoảnh khắc cưới tinh khôi"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent" />
+                  <div className="relative z-10 flex h-full min-h-[260px] flex-col justify-between p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#9A7432] shadow-sm backdrop-blur-md">
+                        <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
+                        <span>Trải nghiệm tinh tế</span>
+                      </span>
+                      <span className="rounded-full bg-white/85 px-2.5 py-0.5 font-serif text-sm italic text-[#9A7432] shadow-xs backdrop-blur">
+                        No. 01
+                      </span>
+                    </div>
+                    <div className="rounded-2xl border border-[#EFE6DA] bg-white/92 p-4 shadow-sm backdrop-blur-md">
+                      <p className="font-serif text-xl font-semibold leading-snug text-[#2C2420]">
+                        Gửi Link Thiệp Cưới Qua Zalo &amp; Messenger Siêu Nhanh
+                      </p>
+                      <p className="mt-1 text-xs text-[#6E635B]">
+                        Hiển thị chuẩn đẹp mọi dòng điện thoại, cá nhân hóa tên từng vị khách mời.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 {/* Mini Bento: Audio Equalizer */}
-                <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-white p-5 shadow-sm">
+                <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F3ECE7] text-[#8F6E2C]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#F3E9D8] bg-[#FFFBF2] text-[#B68D40]">
                       <Music className="h-4 w-4" />
                     </div>
                     <div className="flex h-5 items-end gap-1">
                       <span className="h-4 w-1 rounded-full bg-[#C5A059] animate-eq-1" />
-                      <span className="h-5 w-1 rounded-full bg-[#141414] animate-eq-2" />
+                      <span className="h-5 w-1 rounded-full bg-[#E6B8C2] animate-eq-2" />
                       <span className="h-3 w-1 rounded-full bg-[#C5A059] animate-eq-3" />
                     </div>
                   </div>
                   <div className="mt-4">
-                    <p className="font-serif text-lg font-semibold text-[#141414]">
-                      8+ Nhạc Nền
+                    <p className="font-serif text-lg font-semibold text-[#2C2420]">
+                      9+ Nhạc Hôn Lễ
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#6B645C]">
-                      Kho nhạc không bản quyền &amp; tải MP3 riêng
+                    <p className="mt-0.5 text-[11px] text-[#756A61]">
+                      Hòa tấu Piano du dương &amp; tải MP3 riêng
                     </p>
                   </div>
                 </div>
 
                 {/* Mini Bento: VietQR */}
-                <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-[#F3ECE7]/70 p-5 shadow-sm">
+                <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#F5E1E5] bg-gradient-to-br from-white to-[#FFF8F9] p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-white text-[#8B1E24] shadow-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#F5DCE1] bg-white text-[#B84A62] shadow-2xs">
                       <QrCode className="h-4 w-4" />
                     </div>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#141414]">
+                    <span className="rounded-full border border-[#F2DCE0] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#B06374]">
                       24/7
                     </span>
                   </div>
                   <div className="mt-4">
-                    <p className="font-serif text-lg font-semibold text-[#141414]">
+                    <p className="font-serif text-lg font-semibold text-[#2C2420]">
                       VietQR Kép
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#6B645C]">
-                      Tách riêng mừng cưới Chú rể &amp; Cô dâu
+                    <p className="mt-0.5 text-[11px] text-[#756A61]">
+                      Tách riêng hộp mừng cưới Chú rể &amp; Cô dâu
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right Bento (7 cols): Live Interactive Theme & Envelope Studio Stage */}
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E2D9CE] bg-white p-5 shadow-sm sm:p-7 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0EAE2] pb-4">
+            {/* Right Bento (7 cols): Pure White Interactive Theme & Envelope Stage */}
+            <div className="luxury-card-shadow flex flex-col justify-between overflow-hidden rounded-[28px] border border-[#EFE6DA] bg-white p-5 sm:p-7 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F4EDE4] pb-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A6823D]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#B68D40]">
                     Bản Xem Thử Tương Tác
                   </p>
-                  <h2 className="font-serif text-xl font-semibold text-[#141414]">
+                  <h2 className="font-serif text-xl font-semibold text-[#2C2420]">
                     Chuyển Đổi {THEME_LIST.length} Phong Cách Tức Thì
                   </h2>
                 </div>
                 <Link
                   to="/create"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#141414] underline-offset-4 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A7432] underline-offset-4 hover:underline"
                 >
                   <span>Tùy biến toàn bộ trong Studio</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -476,12 +504,12 @@ export const LandingPage: React.FC = () => {
                     }}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       heroTheme === t.id
-                        ? 'bg-[#141414] text-white shadow-sm'
-                        : 'border border-[#E2D9CE] bg-[#FAF8F5] text-[#6B645C] hover:border-[#141414] hover:text-[#141414]'
+                        ? 'bg-[#C5A059] text-white shadow-sm'
+                        : 'border border-[#EFE6DA] bg-[#FDFBF8] text-[#756A61] hover:border-[#C5A059] hover:text-[#2C2420]'
                     }`}
                   >
                     <span
-                      className="h-2.5 w-2.5 rounded-full border border-black/20"
+                      className="h-2.5 w-2.5 rounded-full border border-black/15"
                       style={{ backgroundColor: t.swatchPrimary }}
                     />
                     <span>{t.shortLabel}</span>
@@ -489,8 +517,8 @@ export const LandingPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Interactive Card Stage — 11 Distinct Layouts */}
-              <div className="mt-5 grid grid-cols-1 items-center gap-5 rounded-2xl bg-studio-dots p-4 sm:grid-cols-12 sm:p-6">
+              {/* Interactive Card Stage — Pure Pearl White Canvas */}
+              <div className="mt-5 grid grid-cols-1 items-center gap-5 rounded-2xl border border-[#F3ECE2] bg-studio-dots p-4 sm:grid-cols-12 sm:p-6">
                 <div className="sm:col-span-7">
                   <InteractiveThemeShowcaseCard
                     themeId={heroTheme}
@@ -502,14 +530,14 @@ export const LandingPage: React.FC = () => {
 
                 {/* Stage Specs Column */}
                 <div className="space-y-3 sm:col-span-5">
-                  <div className="rounded-2xl border border-white/60 bg-white/85 p-3.5 backdrop-blur">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8F6E2C]">
+                  <div className="rounded-2xl border border-[#EFE6DA] bg-white p-3.5 shadow-2xs">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#B68D40]">
                       Phong cách đang chọn
                     </p>
-                    <p className="mt-1 font-serif text-base font-semibold text-[#141414]">
+                    <p className="mt-1 font-serif text-base font-semibold text-[#2C2420]">
                       {heroTokens.label}
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6B645C]">
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#756A61]">
                       {heroTokens.description}
                     </p>
                   </div>
@@ -517,13 +545,13 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleQuickCreateFromHeroTheme}
-                    className="group block w-full cursor-pointer rounded-2xl border border-white/60 bg-white/90 p-3.5 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md"
+                    className="group block w-full cursor-pointer rounded-2xl border border-[#E6D3B0] bg-[#FFFDF8] p-3.5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md"
                   >
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#141414]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#9A7432]">
                       <span>Tạo nhanh từ mẫu này</span>
                       <ArrowUpRight className="h-4 w-4 text-[#C5A059] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
-                    <p className="mt-1 text-[11px] text-[#6B645C]">
+                    <p className="mt-1 text-[11px] text-[#756A61]">
                       Áp dụng ngay bố cục &amp; màu sắc {heroTokens.shortLabel} vào Studio để chỉnh sửa trực tiếp.
                     </p>
                   </button>
@@ -534,30 +562,31 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* EDITORIAL MARQUEE TICKER */}
-      <div className="overflow-hidden border-y border-[#1F1F1F]/12 bg-[#141414] py-3.5 text-[#FAF8F5]">
+      {/* BRIDAL CHAMPAGNE SILK RIBBON MARQUEE */}
+      <div className="overflow-hidden border-y border-[#EFE2CC] bg-gradient-to-r from-[#FFFFFF] via-[#FDF8EE] to-[#FFFFFF] py-3.5 text-[#9A7432]">
         <div className="animate-marquee items-center gap-8 text-[11px] font-semibold uppercase tracking-[0.24em]">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
             <span key={`${text}-${idx}`} className="inline-flex items-center gap-8">
               <span>{text}</span>
-              <Sparkles className="h-3 w-3 text-[#E8CFA0]" />
+              <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
             </span>
           ))}
         </div>
       </div>
 
-      {/* 3. LOOKBOOK GALLERY */}
-      <section id="mau-thiep" className="py-16 sm:py-24">
+      {/* 3. LOOKBOOK GALLERY ON PURE WHITE */}
+      <section id="mau-thiep" className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 border-b border-[#E2D9CE] pb-7 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#EFE6DA] pb-7 lg:flex-row lg:items-end">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A6823D]">
-                01 / Bộ Sưu Tập Độc Bản
+              <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#B68D40]">
+                <Heart className="h-3 w-3 fill-[#F0C4CE] text-[#C5A059]" />
+                <span>01 / Bộ Sưu Tập Độc Bản</span>
               </span>
-              <h2 className="mt-2 font-serif text-3xl font-semibold text-[#141414] sm:text-5xl">
+              <h2 className="mt-2 font-serif text-3xl font-semibold text-[#2C2420] sm:text-5xl">
                 {FULL_TEMPLATE_CATALOG.length} Thiết Kế Bìa Thiệp Khác Biệt
               </h2>
-              <p className="mt-2.5 max-w-2xl text-sm text-[#6B645C]">
+              <p className="mt-2.5 max-w-2xl text-sm text-[#756A61]">
                 Mỗi mẫu là một bố cục bìa riêng biệt: từ Thiệp cưới Song Hỷ, Báo cưới cổ điển, Chibi
                 Anime Gen Z cho tới bộ sưu tập Thiệp Sinh Nhật lung linh kèm nhạc Happy Birthday.
               </p>
@@ -566,34 +595,34 @@ export const LandingPage: React.FC = () => {
             <div className="flex w-full flex-col gap-3 lg:w-auto lg:items-end">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 sm:w-56 sm:flex-none">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A9188]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A89B8E]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm tên mẫu, phong cách..."
-                    className="w-full rounded-full border border-[#E2D9CE] bg-white py-1.5 pl-8 pr-8 text-xs text-[#141414] placeholder:text-[#9A9188] focus:border-[#C5A059] focus:outline-none"
+                    className="w-full rounded-full border border-[#EFE6DA] bg-[#FDFBF8] py-1.5 pl-8 pr-8 text-xs text-[#2C2420] placeholder:text-[#A89B8E] focus:border-[#C5A059] focus:bg-white focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Xóa từ khóa"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#9A9188] hover:text-[#141414]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#A89B8E] hover:text-[#2C2420]"
                     >
                       <X className="h-3 w-3" />
                     </button>
                   )}
                 </div>
 
-                <div className="inline-flex items-center rounded-full border border-[#E2D9CE] bg-white p-0.5 shadow-2xs">
+                <div className="inline-flex items-center rounded-full border border-[#EFE6DA] bg-[#FDFBF8] p-0.5 shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setTierFilter('all')}
                     className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       tierFilter === 'all'
-                        ? 'bg-[#141414] text-white'
-                        : 'text-[#6B645C] hover:text-[#141414]'
+                        ? 'bg-[#C5A059] text-white shadow-xs'
+                        : 'text-[#756A61] hover:text-[#2C2420]'
                     }`}
                   >
                     Tất cả
@@ -603,8 +632,8 @@ export const LandingPage: React.FC = () => {
                     onClick={() => setTierFilter('free')}
                     className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       tierFilter === 'free'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-[#6B645C] hover:text-emerald-700'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-[#756A61] hover:text-emerald-700'
                     }`}
                   >
                     Miễn phí ({freeTemplateCount})
@@ -614,8 +643,8 @@ export const LandingPage: React.FC = () => {
                     onClick={() => setTierFilter('vip')}
                     className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                       tierFilter === 'vip'
-                        ? 'bg-[#C5A059] text-white'
-                        : 'text-[#8F6E2C] hover:text-[#141414]'
+                        ? 'bg-[#B68D40] text-white shadow-xs'
+                        : 'text-[#9A7432] hover:text-[#2C2420]'
                     }`}
                   >
                     <Crown className="h-3 w-3" />
@@ -632,8 +661,8 @@ export const LandingPage: React.FC = () => {
                     onClick={() => setSelectedCategory(tab.id)}
                     className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                       selectedCategory === tab.id
-                        ? 'bg-[#141414] text-white shadow-sm'
-                        : 'border border-[#E2D9CE] bg-white text-[#6B645C] hover:border-[#141414] hover:text-[#141414]'
+                        ? 'bg-[#C5A059] text-white shadow-sm'
+                        : 'border border-[#EFE6DA] bg-white text-[#756A61] hover:border-[#C5A059] hover:text-[#9A7432]'
                     }`}
                   >
                     {tab.label}
@@ -643,9 +672,9 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between text-xs text-[#6B645C]">
+          <div className="mt-4 flex items-center justify-between text-xs text-[#756A61]">
             <span>
-              Đang hiển thị <strong className="text-[#141414]">{filteredTemplates.length}</strong> /{' '}
+              Đang hiển thị <strong className="text-[#2C2420]">{filteredTemplates.length}</strong> /{' '}
               {FULL_TEMPLATE_CATALOG.length} mẫu thiệp
             </span>
             {(selectedCategory !== 'all' || tierFilter !== 'all' || searchQuery) && (
@@ -656,7 +685,7 @@ export const LandingPage: React.FC = () => {
                   setTierFilter('all');
                   setSearchQuery('');
                 }}
-                className="cursor-pointer font-medium text-[#A6823D] hover:underline"
+                className="cursor-pointer font-medium text-[#B68D40] hover:underline"
               >
                 Đặt lại bộ lọc
               </button>
@@ -664,12 +693,12 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {filteredTemplates.length === 0 ? (
-            <div className="mt-8 rounded-3xl border border-dashed border-[#DFD5CA] bg-white/80 p-10 text-center">
+            <div className="mt-8 rounded-3xl border border-dashed border-[#E6D8C5] bg-[#FDFBF8] p-10 text-center">
               <Sparkles className="mx-auto h-8 w-8 text-[#C5A059]" />
-              <h3 className="mt-3 font-serif text-xl font-semibold text-[#141414]">
+              <h3 className="mt-3 font-serif text-xl font-semibold text-[#2C2420]">
                 Không tìm thấy mẫu thiệp phù hợp
               </h3>
-              <p className="mt-1 text-xs text-[#6B645C]">
+              <p className="mt-1 text-xs text-[#756A61]">
                 Thử đổi từ khóa tìm kiếm hoặc chọn lại danh mục miễn phí / VIP bên trên.
               </p>
               <button
@@ -679,7 +708,7 @@ export const LandingPage: React.FC = () => {
                   setTierFilter('all');
                   setSearchQuery('');
                 }}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#141414] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#2F2F2F]"
+                className="btn-bridal-gold mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold transition"
               >
                 Xem toàn bộ {FULL_TEMPLATE_CATALOG.length} mẫu
               </button>
@@ -694,7 +723,7 @@ export const LandingPage: React.FC = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.35 }}
-                  className="luxury-card-shadow luxury-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[#E2D9CE] bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/60"
+                  className="luxury-card-shadow luxury-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[#EFE6DA] bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/75"
                 >
                   <div className="relative overflow-hidden">
                     <div className="transition duration-500 group-hover:scale-[1.03]">
@@ -703,18 +732,18 @@ export const LandingPage: React.FC = () => {
 
                     <div className="absolute right-2 top-2 z-10">
                       {tpl.isVip ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C5A059]/70 bg-[#141414]/88 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-sm backdrop-blur-md">
-                          <Crown className="h-2.5 w-2.5 text-[#E8CFA0]" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E5C989] bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                          <Crown className="h-2.5 w-2.5" />
                           VIP
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full border border-emerald-200/90 bg-white/92 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-md">
+                        <span className="inline-flex items-center rounded-full border border-emerald-200/90 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-md">
                           Miễn phí
                         </span>
                       )}
                     </div>
 
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
 
                     <div className="absolute inset-x-2.5 bottom-2.5 z-10">
                       <h3 className="truncate text-xs font-semibold text-white drop-shadow-sm sm:text-[13px]">
@@ -724,7 +753,7 @@ export const LandingPage: React.FC = () => {
                         {tpl.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded border border-white/25 bg-black/40 px-1.5 py-0.5 text-[9px] font-medium text-white/95 backdrop-blur-sm"
+                            className="rounded border border-white/25 bg-black/35 px-1.5 py-0.5 text-[9px] font-medium text-white/95 backdrop-blur-sm"
                           >
                             {tag}
                           </span>
@@ -733,10 +762,10 @@ export const LandingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1.5 border-t border-[#F3ECE7] bg-white p-2">
+                  <div className="grid grid-cols-2 gap-1.5 border-t border-[#F6EFE7] bg-white p-2">
                     <Link
                       to={`/cuoi/${tpl.slug}`}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#E2D9CE] bg-[#FAF8F5] py-1.5 text-[11px] font-semibold text-[#141414] transition hover:border-[#C5A059]"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#EFE6DA] bg-[#FDFBF8] py-1.5 text-[11px] font-semibold text-[#2C2420] transition hover:border-[#C5A059] hover:bg-white"
                     >
                       <Eye className="h-3 w-3 text-[#C5A059]" />
                       <span>Xem thử</span>
@@ -745,9 +774,9 @@ export const LandingPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleUseTemplate(tpl)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#141414] py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#2F2F2F]"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#B0873B] py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:brightness-105"
                     >
-                      <Wand2 className="h-3 w-3 text-[#E8CFA0]" />
+                      <Wand2 className="h-3 w-3 text-white" />
                       <span>Dùng mẫu</span>
                     </button>
                   </div>
@@ -758,41 +787,45 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. MODERN BENTO CAPABILITIES & WORKFLOW */}
-      <section id="tinh-nang" className="border-t border-[#E2D9CE] bg-[#F3ECE7]/55 py-16 sm:py-24">
+      {/* 4. BRIDAL WHITE SILK BENTO CAPABILITIES */}
+      <section
+        id="tinh-nang"
+        className="border-t border-[#EFE6DA] bg-gradient-to-b from-[#FDFBF8] via-[#FFFFFF] to-[#FDFBF8] py-16 sm:py-24"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A6823D]">
-              02 / Trải Nghiệm Khác Biệt
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#B68D40]">
+              <Heart className="h-3 w-3 fill-[#F0C4CE] text-[#C5A059]" />
+              <span>02 / Trải Nghiệm Khác Biệt</span>
             </span>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#141414] sm:text-5xl">
-              Mọi Công Cụ Trong Một Studio Trực Quan
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#2C2420] sm:text-5xl">
+              Mọi Công Cụ Trong Một Studio Tinh Tế
             </h2>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-12">
             {/* Bento 1: No-code Live Split Editor */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-white p-7 shadow-sm md:col-span-7">
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-7 md:col-span-7">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3ECE7] px-3 py-1 text-[11px] font-semibold text-[#8F6E2C]">
-                    <Layers className="h-3.5 w-3.5" /> Trình chỉnh sửa trực tiếp
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE6DA] bg-[#FFFBF2] px-3 py-1 text-[11px] font-semibold text-[#9A7432]">
+                    <Layers className="h-3.5 w-3.5 text-[#C5A059]" /> Trình chỉnh sửa trực tiếp
                   </span>
                   <span className="font-serif text-2xl text-[#C5A059]/45">01</span>
                 </div>
-                <h3 className="mt-5 font-serif text-2xl font-semibold text-[#141414]">
+                <h3 className="mt-5 font-serif text-2xl font-semibold text-[#2C2420]">
                   Nhập Thông Tin &amp; Xem Trước Tức Thì
                 </h3>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#6B645C]">
-                  Chỉnh sửa tên hai họ, ảnh đại diện Cô dâu / Chú rể, album ảnh và xuất bản đường dẫn cá nhân hóa cùng mã QR chỉ trong 3 phút.
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#756A61]">
+                  Chỉnh sửa tên hai họ, ảnh đại diện Cô dâu / Chú rể, kéo thả sticker 3D, chọn hiệu ứng rơi và xuất bản đường dẫn cá nhân hóa chỉ trong 3 phút.
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
-                {['Ảnh đại diện cặp đôi', 'Tải MP3 từ máy', 'Khung 390px tự co giãn', 'QR Code tức thì'].map(
+                {['Cá nhân hóa tên khách', 'Tải MP3 từ máy', 'Video Pre-Wedding', 'QR Code tức thì'].map(
                   (chip) => (
                     <span
                       key={chip}
-                      className="rounded-full border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-1 text-xs font-medium text-[#141414]"
+                      className="rounded-full border border-[#EFE6DA] bg-[#FDFBF8] px-3 py-1 text-xs font-medium text-[#2C2420]"
                     >
                       {chip}
                     </span>
@@ -801,75 +834,75 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Bento 2: Timeline */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#141414] bg-[#141414] p-7 text-white shadow-xl md:col-span-5">
+            {/* Bento 2: Luminous Champagne Silk Wedding Timeline Card */}
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#E6D2AE] bg-gradient-to-br from-[#FFFFFF] via-[#FFFBF2] to-[#FFF5F7] p-7 text-[#2C2420] md:col-span-5">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#E8CFA0]">
-                    <Clock className="h-3.5 w-3.5" /> Lịch trình ngày cưới
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6D2AE] bg-white px-3 py-1 text-[11px] font-semibold text-[#9A7432]">
+                    <Clock className="h-3.5 w-3.5 text-[#C5A059]" /> Lịch trình ngày cưới
                   </span>
-                  <span className="font-serif text-2xl text-white/25">02</span>
+                  <span className="font-serif text-2xl text-[#C5A059]/45">02</span>
                 </div>
-                <h3 className="mt-5 font-serif text-2xl font-semibold">
+                <h3 className="mt-5 font-serif text-2xl font-semibold text-[#2C2420]">
                   Timeline Chi Tiết Từng Mốc Giờ
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-white/75">
-                  Hiển thị rõ giờ đón dâu, làm lễ gia tiên, cắt bánh, khai tiệc kèm chỉ đường Google Maps.
+                <p className="mt-2 text-xs leading-relaxed text-[#756A61]">
+                  Hiển thị rõ giờ đón dâu, làm lễ gia tiên, cắt bánh, khai tiệc kèm Dress Code &amp; chỉ đường Google Maps.
                 </p>
               </div>
-              <div className="mt-5 space-y-2 border-l border-[#C5A059]/50 pl-4 text-xs">
+              <div className="mt-5 space-y-2.5 border-l-2 border-[#D8BE84] pl-4 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#E8CFA0]">18:30</span>
-                  <span className="text-white/90">Đón khách &amp; chụp ảnh</span>
+                  <span className="font-semibold text-[#B68D40]">18:30</span>
+                  <span className="text-[#2C2420]">Đón khách &amp; chụp ảnh lưu niệm</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#E8CFA0]">19:00</span>
-                  <span className="text-white/90">Nghi thức thành hôn</span>
+                  <span className="font-semibold text-[#B68D40]">19:00</span>
+                  <span className="text-[#2C2420]">Nghi thức thành hôn &amp; trao nhẫn</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#E8CFA0]">19:30</span>
-                  <span className="text-white/90">Rót rượu giao bôi &amp; Khai tiệc</span>
+                  <span className="font-semibold text-[#B68D40]">19:30</span>
+                  <span className="text-[#2C2420]">Rót rượu giao bôi &amp; Khai tiệc</span>
                 </div>
               </div>
             </div>
 
             {/* Bento 3: RSVP & Guestbook */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-white p-7 shadow-sm md:col-span-5">
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#F5E1E5] bg-gradient-to-br from-white to-[#FFF9FA] p-7 md:col-span-5">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F3ECE7] text-[#8B1E24]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#F5DCE1] bg-white text-[#B84A62] shadow-2xs">
                   <Users className="h-5 w-5" />
                 </div>
-                <h3 className="mt-4 font-serif text-xl font-semibold text-[#141414]">
+                <h3 className="mt-4 font-serif text-xl font-semibold text-[#2C2420]">
                   RSVP &amp; Sổ Lưu Bút Trực Tuyến
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#6B645C]">
+                <p className="mt-2 text-xs leading-relaxed text-[#756A61]">
                   Thống kê khách mời Nhà Trai / Nhà Gái tham dự chính xác, xuất file Excel/CSV một chạm.
                 </p>
               </div>
             </div>
 
             {/* Bento 4: VietQR & Maps */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-white p-7 shadow-sm md:col-span-7">
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-7 md:col-span-7">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F3ECE7] text-[#8F6E2C]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#F3E9D8] bg-[#FFFBF2] text-[#B68D40]">
                     <Gift className="h-5 w-5" />
                   </div>
-                  <h4 className="mt-4 font-serif text-xl font-semibold text-[#141414]">
+                  <h4 className="mt-4 font-serif text-xl font-semibold text-[#2C2420]">
                     Hộp Mừng Cưới VietQR
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#6B645C]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#756A61]">
                     Tự động sinh mã VietQR chuẩn cho cả tài khoản Chú rể và Cô dâu.
                   </p>
                 </div>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F3ECE7] text-[#141414]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EFE6DA] bg-[#FDFBF8] text-[#9A7432]">
                     <MapPin className="h-5 w-5" />
                   </div>
-                  <h4 className="mt-4 font-serif text-xl font-semibold text-[#141414]">
+                  <h4 className="mt-4 font-serif text-xl font-semibold text-[#2C2420]">
                     Bản Đồ Google Maps
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#6B645C]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#756A61]">
                     Phân tách địa điểm Lễ Vu Quy, Lễ Thành Hôn và Tiệc Cưới rõ ràng.
                   </p>
                 </div>
@@ -879,45 +912,50 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. PRICING SECTION */}
-      <section id="bang-gia" className="py-16 sm:py-24">
+      {/* 5. PRICING SECTION — PURE WHITE & BRIDAL CHAMPAGNE COUTURE */}
+      <section id="bang-gia" className="bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A6823D]">
+            <div className="mb-2 flex items-center justify-center gap-2.5 text-[#C5A059]">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#C5A059]" />
+              <Heart className="h-3.5 w-3.5 fill-[#F0C4CE] text-[#C5A059]" />
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#C5A059]" />
+            </div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#B68D40]">
               03 / Chi Phí Minh Bạch
             </span>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#141414] sm:text-5xl">
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#2C2420] sm:text-5xl">
               Thanh Toán Một Lần — Dùng Trọn Đời
             </h2>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-            {/* Free Plan */}
-            <div className="flex flex-col justify-between rounded-3xl border border-[#E2D9CE] bg-white p-8 shadow-sm">
+            {/* Free Plan — Pure White Pearl */}
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-8">
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-2xl font-semibold text-[#141414]">
+                  <h3 className="font-serif text-2xl font-semibold text-[#2C2420]">
                     Gói Cơ Bản
                   </h3>
-                  <span className="rounded-full bg-[#FAF8F5] px-3 py-1 text-xs font-semibold text-[#6B645C]">
+                  <span className="rounded-full border border-[#EFE6DA] bg-[#FDFBF8] px-3 py-1 text-xs font-semibold text-[#756A61]">
                     Trải nghiệm
                   </span>
                 </div>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="font-serif text-4xl font-semibold text-[#141414]">
+                  <span className="font-serif text-4xl font-semibold text-[#2C2420]">
                     Miễn phí
                   </span>
-                  <span className="text-xs text-[#6B645C]">/ 0đ trọn đời</span>
+                  <span className="text-xs text-[#756A61]">/ 0đ trọn đời</span>
                 </div>
-                <p className="mt-2 text-xs text-[#6B645C]">
+                <p className="mt-2 text-xs text-[#756A61]">
                   Đầy đủ tính năng cốt lõi để tạo và gửi thiệp cưới đẹp mắt cho bạn bè.
                 </p>
 
-                <ul className="mt-6 space-y-3 text-sm text-[#2D2A26]">
+                <ul className="mt-6 space-y-3 text-sm text-[#4A413A]">
                   {[
                     'Phong bì mở thiệp 2D phẳng tối giản (không sáp vàng 3D)',
                     'Bố cục tiêu chuẩn — Lịch trình dạng danh sách đơn giản',
-                    'Không phát nhạc nền tự động & tối đa 6 ảnh album',
+                    'Kho nhạc hòa tấu có sẵn & tối đa 6 ảnh album cưới',
                     'Hộp mừng cưới VietQR & xác nhận RSVP cơ bản (50 lượt)',
                     'Hiển thị chữ ký "Bản Miễn Phí — Thiệp 2T"',
                   ].map((line) => (
@@ -932,13 +970,13 @@ export const LandingPage: React.FC = () => {
               <div className="mt-8 space-y-2.5">
                 <Link
                   to="/create"
-                  className="inline-flex w-full items-center justify-center rounded-full border border-[#141414] py-3.5 text-sm font-semibold text-[#141414] transition hover:bg-[#141414] hover:text-white"
+                  className="inline-flex w-full items-center justify-center rounded-full border border-[#D8BE84] bg-white py-3.5 text-sm font-semibold text-[#9A7432] transition hover:bg-[#FFFBF2]"
                 >
                   Bắt đầu miễn phí
                 </Link>
                 <Link
                   to="/cuoi/hoang-nam-minh-anh?tier=free"
-                  className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#6B645C] underline-offset-4 hover:text-[#141414] hover:underline"
+                  className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#756A61] underline-offset-4 hover:text-[#2C2420] hover:underline"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>Xem thử giao diện Thiệp Free</span>
@@ -946,25 +984,28 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* VIP Plan */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#C5A059] bg-[#141414] p-8 text-[#FAF8F5] shadow-2xl">
-              <div className="absolute right-6 top-6 inline-flex items-center gap-1 rounded-full bg-[#C5A059] px-3 py-1 text-[11px] font-semibold text-[#141414]">
+            {/* VIP Plan — Luminous Bridal White & Champagne Couture Card */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#D4AF5F] bg-gradient-to-b from-[#FFFFFF] via-[#FFFDF7] to-[#FAF1E0] p-8 text-[#2C2420] shadow-[0_24px_60px_-18px_rgba(197,160,89,0.38)]">
+              <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#E5CFA0]/55" />
+              <div className="absolute right-6 top-6 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-3.5 py-1 text-[11px] font-semibold text-white shadow-sm">
                 <Crown className="h-3.5 w-3.5" /> Khuyên dùng
               </div>
 
-              <div>
-                <h3 className="font-serif text-2xl font-semibold text-white">Gói VIP</h3>
+              <div className="relative z-10">
+                <h3 className="font-serif text-2xl font-semibold text-[#2C2420]">
+                  Gói VIP Độc Bản
+                </h3>
                 <div className="mt-4 flex items-baseline gap-2">
-                  <span className="font-serif text-4xl font-semibold text-[#E8CFA0]">
+                  <span className="font-serif text-4xl font-semibold text-[#A67E33]">
                     99.000đ
                   </span>
-                  <span className="text-xs text-white/65 line-through">350.000đ</span>
+                  <span className="text-xs text-[#9C9084] line-through">350.000đ</span>
                 </div>
-                <p className="mt-2 text-xs text-white/75">
-                  Khác biệt hoàn toàn về thẩm mỹ, chuyển động &amp; quyền lợi không giới hạn.
+                <p className="mt-2 text-xs text-[#6E635B]">
+                  Khác biệt hoàn toàn về thẩm mỹ cưới sang trọng, cá nhân hóa từng khách mời &amp; quyền lợi không giới hạn.
                 </p>
 
-                <ul className="mt-6 space-y-3 text-sm text-white/90">
+                <ul className="mt-6 space-y-3 text-sm text-[#3B322C]">
                   {[
                     'Cá nhân hóa tên từng khách mời trên phong bì 3D & tạo link Zalo hàng loạt',
                     'Nhúng Video Pre-Wedding / Kỷ niệm HD & Bảng màu Dress Code sang trọng',
@@ -973,14 +1014,14 @@ export const LandingPage: React.FC = () => {
                     'Mở khóa toàn bộ 50+ mẫu VIP, không giới hạn ảnh HD, RSVP & xuất Excel',
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E8CFA0]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#B68D40]" />
                       <span>{line}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-8 space-y-2.5">
+              <div className="relative z-10 mt-8 space-y-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -990,14 +1031,14 @@ export const LandingPage: React.FC = () => {
                       setVipModalOpen(true);
                     }
                   }}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#C5A059] py-3.5 text-sm font-semibold text-[#141414] shadow-lg transition hover:bg-[#D5B26E]"
+                  className="btn-bridal-gold inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold transition"
                 >
                   <Sparkles className="h-4 w-4" />
-                  <span>{isVip ? 'Tạo thiệp VIP ngay (Đã mở khóa)' : 'Tạo thiệp VIP ngay'}</span>
+                  <span>{isVip ? 'Tạo thiệp VIP ngay (Đã mở khóa)' : 'Nâng cấp VIP ngay — 99.000đ'}</span>
                 </button>
                 <Link
                   to="/cuoi/hoang-nam-minh-anh?tier=vip&khach=Anh+Tu%E1%BA%A5n+%26+Gia+%C4%90%C3%ACnh"
-                  className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#E8CFA0] underline-offset-4 hover:underline"
+                  className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#9A7432] underline-offset-4 hover:underline"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>Xem thử giao diện Thiệp VIP</span>
@@ -1020,26 +1061,26 @@ export const LandingPage: React.FC = () => {
         initialMode={authModalMode}
       />
 
-      {/* FOOTER */}
-      <footer className="border-t border-[#E2D9CE] bg-white py-12">
+      {/* BRIDAL WHITE SILK FOOTER */}
+      <footer className="border-t border-[#EFE6DA] bg-[#FDFCFB] py-12">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <div>
             <BrandLogo />
-            <p className="mt-2 text-xs text-[#6B645C]">
-              Atelier thiết kế thiệp cưới điện tử độc bản tại Việt Nam.
+            <p className="mt-2 text-xs text-[#756A61]">
+              Atelier thiết kế thiệp cưới điện tử tinh khôi &amp; độc bản tại Việt Nam.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#6B645C]">
-            <a href="#mau-thiep" className="hover:text-[#141414]">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#756A61]">
+            <a href="#mau-thiep" className="transition hover:text-[#9A7432]">
               Lookbook {FULL_TEMPLATE_CATALOG.length} mẫu
             </a>
-            <Link to="/create" className="hover:text-[#141414]">
+            <Link to="/create" className="transition hover:text-[#9A7432]">
               Studio thiết kế
             </Link>
-            <Link to="/cuoi/hoang-nam-minh-anh" className="hover:text-[#141414]">
+            <Link to="/cuoi/hoang-nam-minh-anh" className="transition hover:text-[#9A7432]">
               Thiệp mẫu Hoàng Nam &amp; Minh Anh
             </Link>
-            <span className="inline-flex items-center gap-1 text-[#8B1E24]">
+            <span className="inline-flex items-center gap-1 font-medium text-[#B84A62]">
               <MessageCircleHeart className="h-3.5 w-3.5" /> Hỗ trợ Zalo 24/7
             </span>
           </div>

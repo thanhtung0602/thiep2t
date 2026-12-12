@@ -156,9 +156,9 @@ export const DashboardPage: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <Link
               to="/create"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#333333]"
+              className="btn-bridal-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition"
             >
-              <Plus className="h-3.5 w-3.5 text-[#C5A059]" />
+              <Plus className="h-3.5 w-3.5 text-white" />
               <span>Tạo / Sửa thiệp</span>
             </Link>
             <button

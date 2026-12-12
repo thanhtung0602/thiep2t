@@ -736,9 +736,9 @@ export const CreateEditorPage: React.FC = () => {
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#FAF8F5] text-[#1F1F1F]">
-      {/* TOP WORKSPACE BAR */}
-      <header className="glass-panel z-30 flex shrink-0 items-center justify-between gap-2 border-b border-[#E6DDD3] px-3 py-2.5 sm:px-6">
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-white text-[#2C2420]">
+      {/* TOP WORKSPACE BAR — Pure Bridal White */}
+      <header className="glass-panel z-30 flex shrink-0 items-center justify-between gap-2 border-b border-[#EFE6DA] px-3 py-2.5 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Link
             to="/"
@@ -771,14 +771,14 @@ export const CreateEditorPage: React.FC = () => {
 
         {/* Center Device & Tier Compare Toggle (Desktop only) */}
         <div className="hidden items-center gap-2 lg:flex">
-          <div className="flex items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[#EFE6DA] bg-[#FDFBF8] p-1">
             <button
               type="button"
               onClick={() => setPreviewDevice('mobile')}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 previewDevice === 'mobile'
-                  ? 'bg-[#1F1F1F] text-white shadow-sm'
-                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                  ? 'bg-[#C5A059] text-white shadow-sm'
+                  : 'text-[#756A61] hover:text-[#2C2420]'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -789,8 +789,8 @@ export const CreateEditorPage: React.FC = () => {
               onClick={() => setPreviewDevice('desktop')}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 previewDevice === 'desktop'
-                  ? 'bg-[#1F1F1F] text-white shadow-sm'
-                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                  ? 'bg-[#C5A059] text-white shadow-sm'
+                  : 'text-[#756A61] hover:text-[#2C2420]'
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
@@ -800,7 +800,7 @@ export const CreateEditorPage: React.FC = () => {
 
           {/* Instant Free vs VIP Preview Switch */}
           <div
-            className="flex items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#FAF8F5] p-1"
+            className="flex items-center gap-1 rounded-full border border-[#E6D3B0] bg-[#FFFDF8] p-1"
             title="So sánh trực tiếp giao diện Thiệp Free và Thiệp VIP"
           >
             <button
@@ -808,8 +808,8 @@ export const CreateEditorPage: React.FC = () => {
               onClick={() => setPreviewTierOverride('free')}
               className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                 !effectivePreviewVip
-                  ? 'bg-white text-[#1F1F1F] shadow-sm'
-                  : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                  ? 'bg-white text-[#2C2420] shadow-sm'
+                  : 'text-[#756A61] hover:text-[#2C2420]'
               }`}
             >
               Thiệp Free
@@ -819,8 +819,8 @@ export const CreateEditorPage: React.FC = () => {
               onClick={() => setPreviewTierOverride('vip')}
               className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                 effectivePreviewVip
-                  ? 'bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
-                  : 'text-[#8F6E2C] hover:text-[#1F1F1F]'
+                  ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-sm'
+                  : 'text-[#9A7432] hover:text-[#2C2420]'
               }`}
             >
               <Crown className="h-3 w-3" />
@@ -899,8 +899,8 @@ export const CreateEditorPage: React.FC = () => {
             disabled={isPublishing}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 sm:px-5 sm:text-sm ${
               vipPublishReason
-                ? 'border border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0] hover:bg-[#2C2824]'
-                : 'bg-[#C5A059] text-white hover:bg-[#A6823D]'
+                ? 'border border-[#C5A059] bg-[#FFFBF2] text-[#9A7432] hover:bg-[#FAF0DC]'
+                : 'btn-bridal-gold'
             }`}
           >
             {isPublishing ? (

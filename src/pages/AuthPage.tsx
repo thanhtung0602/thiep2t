@@ -21,56 +21,60 @@ export const AuthPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-luxury-paper text-[#1F1F1F]">
       <div className="mx-auto grid min-h-screen max-w-7xl grid-cols-1 lg:grid-cols-12">
-        {/* Left Editorial Showcase (Desktop) */}
-        <div className="relative hidden overflow-hidden bg-[#1F1F1F] text-[#FAF8F5] lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
-          <img
-            src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80"
-            alt="Ảnh cưới Thiệp 2T"
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1F1F] via-[#1F1F1F]/65 to-[#1F1F1F]/80" />
+        {/* Left Bridal White Editorial Showcase (Desktop) */}
+        <div className="relative hidden overflow-hidden border-r border-[#EFE6DA] bg-gradient-to-br from-[#FFFFFF] via-[#FFFDF9] to-[#FFF5F7] text-[#2C2420] lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-12">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#F6DDE2]/45 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 -left-10 h-64 w-64 rounded-full bg-[#EBD5A7]/35 blur-3xl" />
 
           <div className="relative z-10 flex items-center justify-between">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+              className="inline-flex items-center gap-2 rounded-full border border-[#EFE6DA] bg-white px-4 py-2 text-xs font-medium text-[#2C2420] shadow-2xs transition hover:border-[#C5A059]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5 text-[#C5A059]" />
               <span>Về trang chủ</span>
             </Link>
-            <span className="font-serif text-lg font-semibold text-[#E8CFA0]">
-              Thiệp 2T
-            </span>
+            <BrandLogo />
           </div>
 
-          <div className="relative z-10 my-auto max-w-md py-12">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#C5A059]/20 px-3.5 py-1 text-xs font-semibold text-[#E8CFA0]">
-              <Sparkles className="h-3.5 w-3.5" />
+          <div className="relative z-10 my-auto max-w-md py-8">
+            <div className="mb-6 overflow-hidden rounded-t-[110px] rounded-b-3xl border-2 border-[#E8D5B0] bg-white p-2 shadow-[0_18px_45px_rgba(197,160,89,0.2)]">
+              <div className="aspect-[16/9] overflow-hidden rounded-t-[100px] rounded-b-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85"
+                  alt="Ảnh cưới Thiệp 2T"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F2DCE0] bg-[#FFF8F9] px-3.5 py-1 text-xs font-semibold text-[#B06374]">
+              <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
               <span>Dành cho Cô dâu &amp; Chú rể</span>
             </div>
-            <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight text-white">
+            <h1 className="mt-3 font-serif text-3xl font-semibold leading-tight text-[#2C2420] xl:text-4xl">
               Lưu Giữ Thiệp Cưới &amp; Quản Lý Khách Mời Trong Một Nơi
             </h1>
-            <p className="mt-4 text-sm leading-relaxed text-white/80">
-              Đăng nhập để quản lý nhiều mẫu thiệp, theo dõi danh sách xác nhận tham dự (RSVP) theo thời gian thực và xuất file Excel chỉ với 1 chạm.
+            <p className="mt-3 text-sm leading-relaxed text-[#6E635B]">
+              Đăng nhập để tạo link mời cá nhân hóa theo tên từng khách, theo dõi danh sách xác nhận tham dự (RSVP) và xuất file Excel chỉ với 1 chạm.
             </p>
 
-            <ul className="mt-7 space-y-3 text-sm text-white/90">
+            <ul className="mt-5 space-y-2.5 text-sm text-[#3B322C]">
               {[
                 'Đồng bộ thiệp cưới đã tạo trên mọi thiết bị',
                 'Theo dõi tổng số khách tham dự Nhà Trai / Nhà Gái',
                 'Quản lý lời chúc phúc trong Sổ lưu bút trọn đời',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 shrink-0 text-[#E8CFA0]" />
+                  <Check className="h-4 w-4 shrink-0 text-[#C5A059]" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <p className="relative z-10 text-xs text-white/55">
-            © 2027 Thiệp 2T — Nền tảng thiệp cưới điện tử cao cấp Việt Nam
+          <p className="relative z-10 text-xs text-[#8E8176]">
+            © 2027 Thiệp 2T — Bridal Wedding Atelier Việt Nam
           </p>
         </div>
 

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   Copy,
   Crown,
+  Download,
   Film,
   Lock,
   MessageSquareText,
@@ -15,6 +16,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { CustomDesignConfig, WeddingCardData } from '../types/wedding';
 import { isBirthdayCard } from '../utils/cardDesignSystem';
+import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
 import {
   buildPersonalizedGuestUrl,
   buildZaloInviteMessage,
@@ -46,6 +48,8 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
     'Anh Tuấn & Chị Mai\nGia đình Bác Hùng\nHội bạn đại học thân thiết'
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [downloadingVipQr, setDownloadingVipQr] = useState(false);
+  const vipQrRef = useRef<HTMLDivElement | null>(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://thiep2t.id.vn';
   const baseShareUrl = `${origin}/cuoi/${card.slug}`;
@@ -448,7 +452,10 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
 
         {/* Printable QR Mini Card */}
         <div className="flex items-center gap-3 rounded-xl border border-[#C5A059]/35 bg-white p-2.5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E6DDD3] bg-white p-1">
+          <div
+            ref={vipQrRef}
+            className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E6DDD3] bg-white p-1"
+          >
             <QRCodeSVG value={baseShareUrl} size={56} level="M" />
           </div>
           <div className="min-w-0 flex-1">
@@ -457,27 +464,59 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
               <span>Mã QR đặt bàn lễ tân / Chia sẻ nhanh</span>
             </p>
             <p className="mt-0.5 truncate font-mono text-[9px] text-[#6B645C]">{baseShareUrl}</p>
-            <button
-              type="button"
-              onClick={() => {
-                if (!isVip) {
-                  onOpenVipUpgrade('Sao chép link & mã QR thiệp mời VIP');
-                  return;
-                }
-                void copyText('qr-base-url', baseShareUrl);
-              }}
-              className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-3 py-1 text-[10px] font-semibold text-[#F2D68A] hover:bg-[#333]"
-            >
-              {copiedKey === 'qr-base-url' ? (
-                <>
-                  <Check className="h-3 w-3 text-emerald-400" /> Đã chép link QR
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3 w-3" /> Sao chép link thiệp
-                </>
-              )}
-            </button>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isVip) {
+                    onOpenVipUpgrade('Sao chép link & mã QR thiệp mời VIP');
+                    return;
+                  }
+                  void copyText('qr-base-url', baseShareUrl);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-3 py-1 text-[10px] font-semibold text-[#F2D68A] hover:bg-[#333]"
+              >
+                {copiedKey === 'qr-base-url' ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-400" /> Đã chép link
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" /> Chép link
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={downloadingVipQr}
+                onClick={async () => {
+                  if (!isVip) {
+                    onOpenVipUpgrade('Tải ảnh mã QR đặt bàn lễ tân (.PNG)');
+                    return;
+                  }
+                  const svg = vipQrRef.current?.querySelector('svg');
+                  if (!svg) return;
+                  setDownloadingVipQr(true);
+                  try {
+                    const { blob } = await renderQrSvgToPng(svg, {
+                      title: `${card.groom.shortName} & ${card.bride.shortName}`,
+                      subtitle: baseShareUrl.replace(/^https?:\/\//, ''),
+                    });
+                    await saveQrPngBlob(
+                      blob,
+                      `qr-thiep-vip-${card.slug}.png`,
+                      `Mã QR Thiệp ${card.groom.shortName} & ${card.bride.shortName}`
+                    );
+                  } finally {
+                    setDownloadingVipQr(false);
+                  }
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C5A059]/60 bg-[#FFFBF2] px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white disabled:opacity-60"
+              >
+                <Download className="h-3 w-3" />
+                <span>{downloadingVipQr ? 'Đang lưu...' : 'Tải ảnh (.PNG)'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

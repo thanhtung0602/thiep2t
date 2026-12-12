@@ -8,6 +8,7 @@ import {
   Clock,
   Copy,
   Crown,
+  Download,
   Loader2,
   Lock,
   LogIn,
@@ -20,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { apiClient, ApiError, VipOrderRecord } from '../services/apiClient';
+import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../utils/qrImageDownload';
 import { AuthFormPanel } from './AuthFormPanel';
 
 interface VipUpgradeModalProps {
@@ -59,6 +61,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
   const [verifying, setVerifying] = useState(false);
   const [justVerified, setJustVerified] = useState(false);
   const [qrImgError, setQrImgError] = useState(false);
+  const [downloadingQr, setDownloadingQr] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -203,6 +206,30 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
       }
     } finally {
       setVerifying(false);
+    }
+  };
+
+  const handleDownloadOrderQr = async () => {
+    if (!activeQrUrl || downloadingQr) return;
+    setDownloadingQr(true);
+    try {
+      const blob = await fetchImageUrlToPngBlob(activeQrUrl);
+      if (blob) {
+        const mode = await saveQrPngBlob(
+          blob,
+          `vietqr-vip-${bankInfo.transferContent || 'thiep2t'}.png`,
+          'Mã VietQR Nâng Cấp VIP Thiệp 2T'
+        );
+        setStatusNote(
+          mode === 'shared'
+            ? 'Chọn "Lưu hình ảnh" để lưu mã VietQR vào Thư viện ảnh rồi mở app ngân hàng quét nhé!'
+            : 'Đã tải ảnh mã VietQR (.PNG) về máy!'
+        );
+      } else {
+        setStatusNote('Hãy nhấn giữ trực tiếp vào ảnh VietQR -> Lưu hình ảnh.');
+      }
+    } finally {
+      setDownloadingQr(false);
     }
   };
 
@@ -509,6 +536,21 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                                 </div>
                               )}
                             </div>
+                            {!qrImgError && activeQrUrl && (
+                              <button
+                                type="button"
+                                disabled={downloadingQr}
+                                onClick={() => void handleDownloadOrderQr()}
+                                className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C5A059]/60 bg-[#FFFBF2] px-3 py-1 text-[11px] font-semibold text-[#8F6E2C] transition hover:bg-[#C5A059] hover:text-white disabled:opacity-60"
+                              >
+                                {downloadingQr ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Download className="h-3 w-3" />
+                                )}
+                                <span>{downloadingQr ? 'Đang tải...' : 'Tải ảnh QR (.PNG)'}</span>
+                              </button>
+                            )}
                           </div>
 
                           <div className="space-y-2 text-xs sm:col-span-7">

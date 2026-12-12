@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Gift, QrCode, X } from 'lucide-react';
+import { Check, Copy, Download, Gift, Loader2, QrCode, X } from 'lucide-react';
 import { BankAccountInfo, ThemeId } from '../types/wedding';
+import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../utils/qrImageDownload';
 import { buildVietQrUrl } from '../utils/slugify';
 import { THEME_TOKENS } from './ThemeTokens';
 
@@ -27,6 +28,8 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   const [activeTab, setActiveTab] = useState<'groom' | 'bride'>('groom');
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
+  const [qrSaveNote, setQrSaveNote] = useState<string | null>(null);
   const tokens = THEME_TOKENS[themeId];
 
   const currentBank = activeTab === 'groom' ? bankGroom : bankBride;
@@ -35,6 +38,33 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
     currentBank.accountNumber,
     currentBank.accountHolder
   );
+
+  const handleDownloadVietQr = async () => {
+    if (savingQr || imgError || !qrUrl) return;
+    setSavingQr(true);
+    setQrSaveNote(null);
+    try {
+      const blob = await fetchImageUrlToPngBlob(qrUrl);
+      if (!blob) {
+        setQrSaveNote('Hãy nhấn giữ trực tiếp vào ảnh mã QR -> Lưu hình ảnh.');
+        window.setTimeout(() => setQrSaveNote(null), 4000);
+        return;
+      }
+      const mode = await saveQrPngBlob(
+        blob,
+        `vietqr-${activeTab === 'groom' ? groomShortName : brideShortName}.png`,
+        `VietQR Mừng Cưới ${currentBank.accountHolder}`
+      );
+      setQrSaveNote(
+        mode === 'shared'
+          ? 'Chọn "Lưu hình ảnh" để lưu vào Thư viện ảnh!'
+          : 'Đã tải ảnh VietQR (.PNG) vào máy!'
+      );
+      window.setTimeout(() => setQrSaveNote(null), 3500);
+    } finally {
+      setSavingQr(false);
+    }
+  };
 
   const handleCopyAccount = async () => {
     try {
@@ -148,6 +178,27 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                   </div>
                 )}
               </div>
+
+              {!imgError && currentBank.accountNumber && (
+                <div className="mt-3 flex flex-col items-center">
+                  <button
+                    type="button"
+                    disabled={savingQr}
+                    onClick={() => void handleDownloadVietQr()}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C5A059]/60 bg-white px-4 py-1.5 text-xs font-semibold text-[#8F6E2C] shadow-2xs transition hover:bg-[#FFFBF2] disabled:opacity-60"
+                  >
+                    {savingQr ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5 text-[#C5A059]" />
+                    )}
+                    <span>{savingQr ? 'Đang tải ảnh QR...' : 'Tải ảnh VietQR (.PNG)'}</span>
+                  </button>
+                  {qrSaveNote && (
+                    <p className="mt-1.5 text-[11px] font-medium text-emerald-700">{qrSaveNote}</p>
+                  )}
+                </div>
+              )}
 
               <div className="mt-4 space-y-1.5 rounded-2xl border border-[#E6DDD3] bg-white p-3.5 text-left sm:p-4">
                 <div className="flex items-center justify-between gap-2 text-xs">

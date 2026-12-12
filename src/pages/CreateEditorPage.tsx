@@ -74,6 +74,7 @@ import {
 import { DEFAULT_SECTION_ORDER, isBirthdayCard, SECTION_LABELS } from '../utils/cardDesignSystem';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
+import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
 import { slugifyVietnamese } from '../utils/slugify';
 
 type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
@@ -152,6 +153,9 @@ export const CreateEditorPage: React.FC = () => {
   const [slugSaving, setSlugSaving] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [qrPngPreviewUrl, setQrPngPreviewUrl] = useState<string | null>(null);
+  const [qrDownloading, setQrDownloading] = useState(false);
+  const [qrSavedNote, setQrSavedNote] = useState<string | null>(null);
   const qrWrapRef = useRef<HTMLDivElement | null>(null);
 
   const openVipPrompt = (featureName?: string) => {
@@ -288,20 +292,66 @@ export const CreateEditorPage: React.FC = () => {
     }
   };
 
-  const handleDownloadQrSvg = () => {
+  useEffect(() => {
+    if (!publishModalOpen || !publishedUrl) {
+      setQrPngPreviewUrl(null);
+      return;
+    }
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      const svg = qrWrapRef.current?.querySelector('svg');
+      if (!svg) return;
+      const qrTitle = isBirthdayCard(draft)
+        ? `Sinh nhật ${draft.groom.shortName}`
+        : `${draft.groom.shortName} & ${draft.bride.shortName}`;
+      void renderQrSvgToPng(svg, {
+        title: qrTitle,
+        subtitle: publishedUrl.replace(/^https?:\/\//, ''),
+      })
+        .then(({ dataUrl }) => {
+          if (!cancelled) setQrPngPreviewUrl(dataUrl);
+        })
+        .catch(() => {
+          // Keep SVG visible if canvas rendering fails
+        });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [publishModalOpen, publishedUrl, draft]);
+
+  const handleDownloadQrPng = async () => {
     const svg = qrWrapRef.current?.querySelector('svg');
-    if (!svg) return;
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svg);
-    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `qr-thiep-cuoi-${publishedSlug || 'online'}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    if (!svg || qrDownloading) return;
+    setQrDownloading(true);
+    setQrSavedNote(null);
+    try {
+      const qrTitle = isBirthdayCard(draft)
+        ? `Sinh nhật ${draft.groom.shortName}`
+        : `${draft.groom.shortName} & ${draft.bride.shortName}`;
+      const { blob, dataUrl } = await renderQrSvgToPng(svg, {
+        title: qrTitle,
+        subtitle: publishedUrl.replace(/^https?:\/\//, ''),
+      });
+      setQrPngPreviewUrl(dataUrl);
+      const mode = await saveQrPngBlob(
+        blob,
+        `qr-thiep-2t-${publishedSlug || 'online'}.png`,
+        `Mã QR Thiệp ${qrTitle}`
+      );
+      setQrSavedNote(
+        mode === 'shared'
+          ? 'Chọn "Lưu hình ảnh" để lưu vào Thư viện ảnh!'
+          : 'Đã tải ảnh QR (.PNG) vào thư mục ảnh!'
+      );
+      window.setTimeout(() => setQrSavedNote(null), 4000);
+    } catch {
+      setQrSavedNote('Hãy nhấn giữ trực tiếp vào ảnh QR bên trên -> Lưu hình ảnh.');
+      window.setTimeout(() => setQrSavedNote(null), 4500);
+    } finally {
+      setQrDownloading(false);
+    }
   };
 
   const handleCopyPublishedUrl = async () => {
@@ -3218,9 +3268,9 @@ export const CreateEditorPage: React.FC = () => {
                 </div>
               )}
 
-              {/* QR Code */}
+              {/* QR Code (Rendered as real high-res PNG so mobile Gallery & long-press Save Image both work!) */}
               <div className="mt-4 flex flex-col items-center rounded-2xl border border-[#E6DDD3] bg-white p-5">
-                <div ref={qrWrapRef} className="rounded-xl bg-white p-1">
+                <div ref={qrWrapRef} className={qrPngPreviewUrl ? 'sr-only' : 'rounded-xl bg-white p-1'}>
                   <QRCodeSVG
                     value={publishedUrl}
                     size={160}
@@ -3229,18 +3279,39 @@ export const CreateEditorPage: React.FC = () => {
                     level="M"
                   />
                 </div>
+                {qrPngPreviewUrl && (
+                  <img
+                    src={qrPngPreviewUrl}
+                    alt={`Mã QR Thiệp ${draft.groom.shortName} & ${draft.bride.shortName}`}
+                    className="h-auto w-48 rounded-xl border border-[#EFE6DA] bg-white shadow-xs"
+                  />
+                )}
                 <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#6B645C]">
                   <QrCode className="h-3.5 w-3.5 text-[#C5A059]" />
                   <span>Khách mời quét mã QR để mở thiệp ngay</span>
                 </div>
                 <button
                   type="button"
-                  onClick={handleDownloadQrSvg}
-                  className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059]"
+                  disabled={qrDownloading}
+                  onClick={() => void handleDownloadQrPng()}
+                  className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C5A059]/60 bg-[#FFFBF2] px-4 py-1.5 text-xs font-semibold text-[#8F6E2C] transition hover:bg-[#C5A059] hover:text-white disabled:opacity-60"
                 >
-                  <Download className="h-3 w-3 text-[#C5A059]" />
-                  <span>Tải mã QR (.SVG)</span>
+                  {qrDownloading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  <span>{qrDownloading ? 'Đang xuất ảnh PNG...' : 'Tải ảnh QR về máy (.PNG)'}</span>
                 </button>
+                {qrSavedNote ? (
+                  <p className="mt-2 text-center text-[11px] font-medium text-emerald-700">
+                    {qrSavedNote}
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-center text-[10px] text-[#8E847A]">
+                    Mẹo điện thoại: Bạn cũng có thể nhấn giữ trực tiếp vào ảnh QR để lưu vào Ảnh
+                  </p>
+                )}
               </div>
 
               {/* Custom Slug & Shareable Link Copy */}

@@ -11,7 +11,7 @@ import {
 } from '../data/chibiArtwork';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { STICKER_IMG } from '../data/themeStickerPacks';
-import { ThemeId } from '../types/wedding';
+import { TemplateItem, ThemeId } from '../types/wedding';
 import { THEME_TOKENS } from './ThemeTokens';
 
 interface InteractiveThemeShowcaseCardProps {
@@ -19,26 +19,47 @@ interface InteractiveThemeShowcaseCardProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   fullPreviewSlug: string;
+  template?: TemplateItem;
 }
 
 const SECONDARY_WEDDING_PHOTO =
   'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80';
 const COASTAL_WEDDING_PHOTO =
-  'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=80';
+  'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80';
 
 export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCardProps> = ({
   themeId,
   isOpen,
   onOpenChange,
   fullPreviewSlug,
+  template,
 }) => {
   const tokens = THEME_TOKENS[themeId];
-  const groom = DEFAULT_WEDDING_CARD.groom.shortName;
-  const bride = DEFAULT_WEDDING_CARD.bride.shortName;
-  const dateDisplay = DEFAULT_WEDDING_CARD.weddingDateDisplay;
-  const heroPhoto = DEFAULT_WEDDING_CARD.heroPhotoUrl;
+  const preset = template?.preset;
+  const groom = preset?.groom?.shortName || DEFAULT_WEDDING_CARD.groom.shortName;
+  const bride = preset?.bride?.shortName || DEFAULT_WEDDING_CARD.bride.shortName;
+  const dateDisplay = preset?.weddingDateDisplay || DEFAULT_WEDDING_CARD.weddingDateDisplay;
+  const timeDisplay = preset?.weddingTimeDisplay || DEFAULT_WEDDING_CARD.weddingTimeDisplay;
+  const venueName =
+    preset?.events?.[preset.events.length - 1]?.venueName || 'Metropole Hà Nội';
+  const heroPhoto =
+    preset?.heroPhotoUrl || template?.previewImage || DEFAULT_WEDDING_CARD.heroPhotoUrl;
+  const monogram = `${groom.trim().charAt(0) || 'N'} • ${bride.trim().charAt(0) || 'A'}`;
+  const shortDate = (() => {
+    const iso = preset?.targetIsoDate;
+    if (iso) {
+      const d = new Date(iso);
+      if (!Number.isNaN(d.getTime())) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.${d.getFullYear()}`;
+      }
+    }
+    return '14.02.2027';
+  })();
 
   const getOpenedBannerPhoto = () => {
+    if (preset?.heroPhotoUrl) return preset.heroPhotoUrl;
     if (themeId === 'anime-sakura') return ANIME_SAKURA_HERO;
     if (themeId === 'chibi-pastel') return CHIBI_COUPLE_HERO;
     if (themeId === 'genz-y2k-pop') return Y2K_GENZ_HERO;
@@ -94,7 +115,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
                     {groom} &amp; {bride}
                   </p>
                   <p className="mt-1 text-[10px] text-[#404040]">
-                    11:30 • Metropole Hà Nội • 14.02.2027
+                    {timeDisplay} • {venueName} • {shortDate}
                   </p>
                 </div>
                 <p className="border-t border-[#111111]/25 pt-1 text-[9px] italic text-[#525252]">
@@ -158,7 +179,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
                 </p>
               </div>
               <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] backdrop-blur-sm">
-                14.02.2027
+                {shortDate}
               </span>
             </div>
           </div>
@@ -177,11 +198,11 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
           }`}
         >
           <div className="flex items-center justify-between text-[11px]">
-            <span className={`inline-flex items-center gap-1 font-semibold ${tokens.headingColor}`}>
+            <span className={`inline-flex min-w-0 items-center gap-1 font-semibold ${tokens.headingColor}`}>
               <MapPin className="h-3 w-3 shrink-0" />
-              <span>Metropole Hà Nội</span>
+              <span className="truncate">{venueName}</span>
             </span>
-            <span className={`font-semibold ${tokens.accentText}`}>11:30</span>
+            <span className={`shrink-0 font-semibold ${tokens.accentText}`}>{timeDisplay}</span>
           </div>
           <p className={`mt-1 text-[10px] ${tokens.mutedColor}`}>
             Kèm bản đồ Google Maps, xác nhận RSVP, Sổ lưu bút &amp; VietQR mừng cưới
@@ -232,8 +253,8 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
         <div className="relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-[#DFD2C0] bg-[#FAF6F0] p-4 text-center text-[#1F1F1F] shadow-xl">
           <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#C5A059]/35" />
           <div className="relative z-10 flex items-center justify-between px-2 pt-1 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#9C7B3C]">
-            <span>N • A</span>
-            <span>14.02.2027</span>
+            <span>{monogram}</span>
+            <span>{shortDate}</span>
           </div>
 
           <div className="relative z-10 mx-auto my-2 flex flex-col items-center">
@@ -409,16 +430,16 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
               <div className="mt-2.5 grid grid-cols-2 gap-2 text-[10px]">
                 <div>
                   <p className="text-[8px] uppercase text-[#64748B]">Ngày bay</p>
-                  <p className="font-bold text-[#0C4A6E]">14 FEB 2027</p>
+                  <p className="font-bold text-[#0C4A6E]">{shortDate}</p>
                 </div>
                 <div>
                   <p className="text-[8px] uppercase text-[#64748B]">Cổng tiệc</p>
-                  <p className="font-bold text-[#0C4A6E]">SUNSET 02</p>
+                  <p className="font-bold text-[#0C4A6E]">{timeDisplay}</p>
                 </div>
               </div>
             </div>
             <div className="col-span-5 overflow-hidden rounded-xl border border-cyan-100">
-              <img src={COASTAL_WEDDING_PHOTO} alt="Beach" className="h-28 w-full object-cover" />
+              <img src={heroPhoto} alt="Beach" className="h-28 w-full object-cover" />
             </div>
           </div>
 
@@ -638,7 +659,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
               {groom} &amp; {bride}
             </h3>
             <p className="mt-0.5 rounded-full bg-[#FFE4E6] px-3 py-0.5 text-[10px] font-bold text-[#BE123C]">
-              14.02.2027 • Hẹn gặp bạn nhé!
+              {shortDate} • Hẹn gặp bạn nhé!
             </p>
           </div>
 

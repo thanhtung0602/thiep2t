@@ -56,6 +56,20 @@ const MARQUEE_ITEMS = [
   'XUẤT EXCEL KHÁCH MỜI',
 ];
 
+const HERO_SHOWCASE_TEMPLATE_SLUG: Record<ThemeId, string> = {
+  'modern-ivory': 'van-long-thu-ha',
+  'royal-crimson': 'gia-bao-thanh-truc',
+  'garden-floral': 'duc-anh-thao-vy',
+  'midnight-velvet': 'minh-khoi-khanh-linh',
+  'ocean-azure': 'quoc-huy-bao-ngoc',
+  'lotus-pastel': 'bao-duy-khanh-vy',
+  'espresso-brown': 'nhat-minh-hong-nhung',
+  'monochrome-noir': 'trung-kien-phuong-thao',
+  'anime-sakura': 'khanh-hung-yuri-anime',
+  'chibi-pastel': 'minh-nhat-tra-my-chibi',
+  'genz-y2k-pop': 'hoang-son-mie-y2k',
+};
+
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { applyTemplateToDraft, isVip } = useWedding();
@@ -94,7 +108,11 @@ export const LandingPage: React.FC = () => {
 
   const heroTokens = THEME_TOKENS[heroTheme];
   const matchedHeroTemplate =
-    FULL_TEMPLATE_CATALOG.find((tpl) => tpl.themeId === heroTheme) || FULL_TEMPLATE_CATALOG[0];
+    FULL_TEMPLATE_CATALOG.find((tpl) => tpl.slug === HERO_SHOWCASE_TEMPLATE_SLUG[heroTheme]) ||
+    FULL_TEMPLATE_CATALOG.find(
+      (tpl) => tpl.themeId === heroTheme && tpl.category !== 'birthday'
+    ) ||
+    FULL_TEMPLATE_CATALOG[0];
 
   const handleQuickCreateFromHeroTheme = () => {
     applyTemplateToDraft(matchedHeroTemplate);
@@ -525,6 +543,7 @@ export const LandingPage: React.FC = () => {
                     isOpen={heroEnvelopeOpen}
                     onOpenChange={setHeroEnvelopeOpen}
                     fullPreviewSlug={matchedHeroTemplate.slug}
+                    template={matchedHeroTemplate}
                   />
                 </div>
 

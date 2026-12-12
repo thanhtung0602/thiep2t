@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
   Calendar,
   Camera,
@@ -40,6 +40,10 @@ import {
 } from '../utils/cardDesignSystem';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import {
+  AmbientCelebrationLayer,
+  FloatingHeartItem,
+} from './AmbientCelebrationLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import {
   getStyleSurfaceClass,
@@ -49,6 +53,7 @@ import {
 import { CountdownTimer } from './CountdownTimer';
 import { DigitalGiftModal } from './DigitalGiftModal';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
+import { EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { THEME_TOKENS } from './ThemeTokens';
 
@@ -100,6 +105,37 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [floatingHearts, setFloatingHearts] = useState<FloatingHeartItem[]>([]);
+  const [heartCount, setHeartCount] = useState(0);
+  const heartIdRef = useRef(1);
+
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  const handleSendHeartBurst = () => {
+    const colors =
+      visualStyle === 'genz-y2k'
+        ? ['#FF3D9A', '#22D3EE', '#FDE047']
+        : visualStyle === 'imperial-royal'
+          ? ['#E11D48', '#F2D68A', '#FB7185']
+          : ['#F43F5E', '#EC4899', '#F59E0B', '#FB7185'];
+    const batch: FloatingHeartItem[] = Array.from({ length: 5 }, (_, idx) => ({
+      id: heartIdRef.current++,
+      x: 18 + Math.round(Math.random() * 64),
+      size: 20 + (idx % 3) * 7,
+      color: colors[idx % colors.length],
+    }));
+    setHeartCount((prev) => prev + 1);
+    setFloatingHearts((prev) => [...prev.slice(-18), ...batch]);
+    window.setTimeout(() => {
+      const ids = new Set(batch.map((b) => b.id));
+      setFloatingHearts((prev) => prev.filter((item) => !ids.has(item.id)));
+    }, 2300);
+  };
 
   // RSVP state
   const [rsvpName, setRsvpName] = useState('');
@@ -308,6 +344,28 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         customDesign?.customBgColor ? '' : tokens.pageBg
       } ${tokens.bodyColor}`}
     >
+      {/* Smooth Golden Reading Progress Bar (Live Card) */}
+      {isEnvelopeOpen && !isPreview && (
+        <motion.div
+          style={{ scaleX: smoothScrollProgress, transformOrigin: '0% 50%' }}
+          className={`fixed inset-x-0 top-0 z-50 h-1 ${
+            visualStyle === 'genz-y2k'
+              ? 'bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE]'
+              : 'bg-gradient-to-r from-[#C5A059] via-[#F2D68A] to-[#C5A059]'
+          }`}
+        />
+      )}
+
+      {/* Celebratory Reveal Burst + Gentle Theme Ambient Drift + Tap-to-Rise Hearts */}
+      <AmbientCelebrationLayer
+        isOpen={isEnvelopeOpen}
+        themeId={card.themeId}
+        visualStyle={visualStyle}
+        isBirthday={isBirthday}
+        contained={isPreview}
+        floatingHearts={floatingHearts}
+      />
+
       {/* Envelope Intro Overlay */}
       <EnvelopeOverlay
         isOpen={isEnvelopeOpen}
@@ -366,6 +424,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
               <button
                 type="button"
+                onClick={handleSendHeartBurst}
+                title="Thả tim chúc phúc"
+                className="flex h-8 cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-white/20 active:scale-95"
+              >
+                <Heart className="h-3.5 w-3.5 fill-rose-400 text-rose-400" />
+                {heartCount > 0 && <span className="text-[10px] text-white">{heartCount}</span>}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setIsGiftModalOpen(true)}
                 className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#C5A059] to-[#E2C275] px-3.5 text-[11px] font-semibold text-[#141414] shadow transition hover:opacity-95"
               >
@@ -390,6 +458,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   <span>{isPlayingMusic ? 'Đang phát' : 'Bật nhạc'}</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={handleSendHeartBurst}
+                title="Thả tim chúc phúc"
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 active:scale-95"
+              >
+                <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" />
+                {heartCount > 0 && <span className="text-[11px]">{heartCount}</span>}
+              </button>
 
               <button
                 type="button"
@@ -492,6 +570,22 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   />
                 </div>
               </div>
+
+              {/* Visual Monthly Save-The-Date Calendar with Pulsing Heart + Google Calendar Export */}
+              <EventCalendarCard
+                targetIsoDate={card.targetIsoDate}
+                eventTitle={
+                  isBirthday
+                    ? `Sinh nhật ${card.groom.shortName} (${birthdayAge})`
+                    : `Lễ cưới ${card.groom.shortName} & ${card.bride.shortName}`
+                }
+                venueName={card.events[0]?.venueName || ''}
+                address={card.events[0]?.address || ''}
+                visualStyle={visualStyle}
+                tokens={tokens}
+                isBirthday={isBirthday}
+                isMobileFrame={isMobileFrame}
+              />
             </section>
           );
         }
@@ -739,7 +833,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         if (sectionKey === 'story') {
           return wrapInteractive(
             <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-10 pt-2'}>
-              <div className="mx-auto max-w-4xl">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55 }}
+                className="mx-auto max-w-4xl"
+              >
                 <div
                   className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} ${
                     visualStyle === 'editorial-newspaper' ? 'text-left' : 'text-center'
@@ -799,7 +899,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             </section>
           );
         }

@@ -1,0 +1,254 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ThemeId } from '../types/wedding';
+import { CardVisualStyle } from '../utils/cardDesignSystem';
+
+export interface FloatingHeartItem {
+  id: number;
+  x: number; // percentage 12..88
+  size: number;
+  color: string;
+}
+
+interface AmbientCelebrationLayerProps {
+  isOpen: boolean;
+  themeId: ThemeId;
+  visualStyle: CardVisualStyle;
+  isBirthday?: boolean;
+  contained?: boolean;
+  floatingHearts?: FloatingHeartItem[];
+}
+
+interface ParticleSpec {
+  id: number;
+  leftPct: number;
+  delay: number;
+  duration: number;
+  size: number;
+  driftX: number;
+  rotate: number;
+  color: string;
+}
+
+function getPaletteForStyle(
+  themeId: ThemeId,
+  visualStyle: CardVisualStyle,
+  isBirthday: boolean
+): { kind: 'petal' | 'gold' | 'confetti' | 'star'; colors: string[] } {
+  if (isBirthday || visualStyle === 'birthday-party') {
+    return {
+      kind: 'confetti',
+      colors: ['#F43F5E', '#FACC15', '#38BDF8', '#F472B6', '#A855F7', '#34D399'],
+    };
+  }
+  if (visualStyle === 'genz-y2k' || themeId === 'genz-y2k-pop') {
+    return { kind: 'star', colors: ['#FF3D9A', '#22D3EE', '#FDE047', '#C084FC'] };
+  }
+  if (
+    visualStyle === 'anime-manga' ||
+    themeId === 'anime-sakura' ||
+    themeId === 'lotus-pastel'
+  ) {
+    return { kind: 'petal', colors: ['#F9A8D4', '#FBCFE8', '#FDA4AF', '#FFFFFF'] };
+  }
+  if (
+    visualStyle === 'gala-cinema' ||
+    visualStyle === 'birthday-luxury' ||
+    themeId === 'midnight-velvet'
+  ) {
+    return { kind: 'star', colors: ['#F5DFA9', '#E5C158', '#FFF8DC', '#C5A059'] };
+  }
+  if (visualStyle === 'chibi-kawaii' || themeId === 'chibi-pastel') {
+    return { kind: 'confetti', colors: ['#FF6B8B', '#FDE047', '#93C5FD', '#FDA4AF'] };
+  }
+  if (visualStyle === 'imperial-royal' || themeId === 'royal-crimson') {
+    return { kind: 'gold', colors: ['#F3D78B', '#E5C158', '#FCA5A5', '#D4AF37'] };
+  }
+  if (visualStyle === 'botanical-garden' || themeId === 'garden-floral') {
+    return { kind: 'petal', colors: ['#A3B18A', '#FBCFE8', '#E9DEC9', '#C5A059'] };
+  }
+  return { kind: 'gold', colors: ['#E5C158', '#F3E5C8', '#C5A059', '#FFFFFF'] };
+}
+
+export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = ({
+  isOpen,
+  themeId,
+  visualStyle,
+  isBirthday = false,
+  contained = false,
+  floatingHearts = [],
+}) => {
+  const [showOpeningBurst, setShowOpeningBurst] = useState(false);
+  const palette = useMemo(
+    () => getPaletteForStyle(themeId, visualStyle, isBirthday),
+    [themeId, visualStyle, isBirthday]
+  );
+
+  // Trigger a lush celebratory burst right when the envelope opens
+  useEffect(() => {
+    if (!isOpen) {
+      setShowOpeningBurst(false);
+      return;
+    }
+    setShowOpeningBurst(true);
+    const timer = window.setTimeout(() => setShowOpeningBurst(false), 2800);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  // Deterministic lightweight ambient particles (14 items — silky 60fps on mobile)
+  const ambientParticles = useMemo<ParticleSpec[]>(() => {
+    return Array.from({ length: 14 }, (_, i) => ({
+      id: i,
+      leftPct: ((i * 19 + 7) % 92) + 4,
+      delay: (i * 0.7) % 6.5,
+      duration: 7.5 + (i % 5) * 1.4,
+      size: 10 + (i % 4) * 3,
+      driftX: (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10),
+      rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 22),
+      color: palette.colors[i % palette.colors.length],
+    }));
+  }, [palette.colors]);
+
+  // Celebratory burst pieces emitted from center on envelope open
+  const burstPieces = useMemo(() => {
+    return Array.from({ length: 24 }, (_, i) => {
+      const angle = (i / 24) * Math.PI * 2;
+      const distance = 90 + (i % 4) * 48;
+      return {
+        id: i,
+        tx: Math.cos(angle) * distance,
+        ty: Math.sin(angle) * distance - 30,
+        rotate: (i % 2 === 0 ? 1 : -1) * (120 + i * 18),
+        color: palette.colors[i % palette.colors.length],
+        size: 8 + (i % 3) * 4,
+      };
+    });
+  }, [palette.colors]);
+
+  if (!isOpen) return null;
+
+  const wrapperPos = contained
+    ? 'pointer-events-none absolute inset-0 z-30 overflow-hidden'
+    : 'pointer-events-none fixed inset-0 z-30 overflow-hidden';
+
+  const renderShape = (kind: typeof palette.kind, color: string, size: number) => {
+    if (kind === 'petal') {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 2C16.5 6.5 20 11 18 16.5C16.2 21.2 12 22 12 22C12 22 7.8 21.2 6 16.5C4 11 7.5 6.5 12 2Z"
+            fill={color}
+            opacity="0.88"
+          />
+        </svg>
+      );
+    }
+    if (kind === 'star') {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"
+            fill={color}
+            opacity="0.9"
+          />
+        </svg>
+      );
+    }
+    if (kind === 'confetti') {
+      return (
+        <span
+          className="block rounded-sm"
+          style={{ width: size, height: Math.max(5, size * 0.55), backgroundColor: color }}
+        />
+      );
+    }
+    // gold leaf flake
+    return (
+      <span
+        className="block rotate-45 rounded-[2px]"
+        style={{
+          width: size * 0.72,
+          height: size * 0.72,
+          backgroundColor: color,
+          boxShadow: `0 0 8px ${color}80`,
+        }}
+      />
+    );
+  };
+
+  return (
+    <div className={wrapperPos} aria-hidden="true">
+      {/* 1. Opening Celebratory Burst */}
+      <AnimatePresence>
+        {showOpeningBurst && (
+          <div className="absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2">
+            {burstPieces.map((piece) => (
+              <motion.div
+                key={`burst-${piece.id}`}
+                initial={{ x: 0, y: 0, scale: 0.3, opacity: 1, rotate: 0 }}
+                animate={{
+                  x: piece.tx,
+                  y: piece.ty + 90,
+                  scale: [0.4, 1.15, 0.85],
+                  opacity: [1, 1, 0],
+                  rotate: piece.rotate,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute"
+              >
+                {renderShape(palette.kind, piece.color, piece.size)}
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* 2. Continuous Gentle Ambient Drift */}
+      {ambientParticles.map((p) => (
+        <motion.div
+          key={`amb-${p.id}`}
+          initial={{ y: '-8vh', x: 0, opacity: 0, rotate: 0 }}
+          animate={{
+            y: '108vh',
+            x: [0, p.driftX, -p.driftX * 0.5, p.driftX * 0.7],
+            opacity: [0, 0.82, 0.78, 0],
+            rotate: p.rotate,
+          }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            repeat: Infinity,
+            ease: 'linear',
+          }}
+          style={{ left: `${p.leftPct}%` }}
+          className="absolute top-0"
+        >
+          {renderShape(palette.kind, p.color, p.size)}
+        </motion.div>
+      ))}
+
+      {/* 3. Interactive Tap-to-Rise Hearts ("Thả Tim") */}
+      <AnimatePresence>
+        {floatingHearts.map((heart) => (
+          <motion.div
+            key={heart.id}
+            initial={{ y: '88vh', x: 0, scale: 0.5, opacity: 0 }}
+            animate={{
+              y: '18vh',
+              x: [0, -16, 18, -10],
+              scale: [0.6, 1.25, 1, 0.85],
+              opacity: [0, 1, 0.95, 0],
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 2.2, ease: 'easeOut' }}
+            style={{ left: `${heart.x}%`, color: heart.color, fontSize: `${heart.size}px` }}
+            className="absolute top-0 select-none drop-shadow-md"
+          >
+            ♥
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+};

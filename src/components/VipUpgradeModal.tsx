@@ -318,9 +318,9 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                 <div className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-left text-xs text-emerald-200">
                   <p className="font-semibold text-emerald-300">Quyền lợi đã được kích hoạt:</p>
                   <ul className="mt-2 space-y-1.5">
-                    <li>✓ Mở khóa toàn bộ 35+ mẫu VIP, khung sáp vàng 3D &amp; cặp avatar đôi</li>
-                    <li>✓ Mở khóa nhạc nền MP3 riêng, xóa logo Thiệp 2T</li>
-                    <li>✓ Không giới hạn ảnh HD Album &amp; lượt RSVP (kèm xuất Excel)</li>
+                    <li>✓ Mở khóa toàn bộ 50+ mẫu VIP, phong bì 3D dấu sáp &amp; xóa logo Thiệp 2T</li>
+                    <li>✓ Cá nhân hóa tên từng khách mời, tạo link Zalo hàng loạt &amp; khóa PIN riêng tư</li>
+                    <li>✓ Nhúng Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi, nhạc MP3 &amp; xuất Excel</li>
                   </ul>
                 </div>
 
@@ -419,11 +419,11 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                   <>
                     <ul className="mt-5 space-y-2.5 text-xs text-white/90 sm:text-sm">
                       {[
-                        'Phong bì 3D dấu sáp vàng & cặp ảnh đại diện đôi',
-                        'Khung viền kép ánh kim & Lịch trình Timeline Độc bản',
-                        'Thanh Dock kính mờ + Đĩa nhạc Equalizer tự phát nhạc MP3 riêng',
-                        'Xóa hoàn toàn logo Thiệp 2T & mở khóa 35+ mẫu VIP',
-                        'Không giới hạn ảnh HD, RSVP (>50 lượt) & xuất Excel khách mời',
+                        'Cá nhân hóa tên từng khách mời (?khach=...) & tạo link Zalo hàng loạt',
+                        'Nhúng Video Pre-Wedding YouTube HD & Bảng màu Dress Code khách mời',
+                        'Chọn 5 hiệu ứng rơi độc quyền VIP + Khóa thiệp riêng tư bằng Mã PIN',
+                        'Xóa hoàn toàn logo Thiệp 2T, tải nhạc MP3 riêng & mở khóa 50+ mẫu VIP',
+                        'Không giới hạn ảnh HD, RSVP (>50 lượt) & xuất file Excel khách mời',
                       ].map((perk) => (
                         <li key={perk} className="flex items-start gap-2.5">
                           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E8CFA0]" />
@@ -620,9 +620,9 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
 
                     <ul className="space-y-2 text-xs text-white/85">
                       {[
-                        'Đã mở khóa toàn bộ 35+ mẫu thiệp & khung sáp vàng 3D',
-                        'Đã bật xóa logo Thiệp 2T & tải nhạc nền MP3 riêng',
-                        'Không giới hạn ảnh album HD & danh sách RSVP xuất Excel',
+                        'Đã mở khóa 50+ mẫu VIP, cá nhân hóa tên khách & tạo link Zalo hàng loạt',
+                        'Đã bật Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi & khóa PIN riêng tư',
+                        'Đã bật xóa logo Thiệp 2T, nhạc MP3 riêng, không giới hạn ảnh & xuất Excel',
                       ].map((perk) => (
                         <li key={perk} className="flex items-start gap-2">
                           <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8CFA0]" />

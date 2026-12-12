@@ -46,6 +46,7 @@ import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
+import { VipFeaturesPanel } from '../components/VipFeaturesPanel';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { WeddingCardView } from '../components/WeddingCardView';
 import { useAuth } from '../context/AuthContext';
@@ -70,7 +71,7 @@ import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { slugifyVietnamese } from '../utils/slugify';
 
-type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests';
+type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
 
 const PHONE_FRAME_WIDTH = 410;
 const PHONE_FRAME_HEIGHT = 780;
@@ -711,6 +712,12 @@ export const CreateEditorPage: React.FC = () => {
       subtitle: `${currentRsvps.length} RSVP • ${currentWishes.length} lời chúc`,
       icon: Users,
     },
+    {
+      id: 'vip',
+      title: '7. Đặc Quyền VIP Độc Bản 👑',
+      subtitle: 'Tên từng khách, Video Pre-Wedding, Dress Code, PIN & Hiệu ứng',
+      icon: Crown,
+    },
   ];
 
   const inputClass =
@@ -725,6 +732,7 @@ export const CreateEditorPage: React.FC = () => {
     media: '4. Ảnh & Nhạc',
     vietqr: '5. VietQR',
     guests: '6. Khách mời',
+    vip: '7. VIP 👑',
   };
 
   return (
@@ -2613,6 +2621,21 @@ export const CreateEditorPage: React.FC = () => {
                             )}
                           </div>
                         </div>
+                      )}
+
+                      {/* 7. VIP EXCLUSIVE POWER FEATURES */}
+                      {sec.id === 'vip' && (
+                        <VipFeaturesPanel
+                          card={draft}
+                          isVip={isVip}
+                          onUpdateCustomDesign={updateCustomDesign}
+                          onOpenVipUpgrade={(featureName) => openVipPrompt(featureName)}
+                          onEnableVipPreview={() => {
+                            if (!isVip && previewTierOverride !== 'vip') {
+                              setPreviewTierOverride('vip');
+                            }
+                          }}
+                        />
                       )}
                     </div>
                   )}

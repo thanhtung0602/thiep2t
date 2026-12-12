@@ -36,7 +36,7 @@ export function isVipTemplateName(templateName?: string | null): boolean {
 export function getCardVipRestriction(
   card: Pick<
     WeddingCardData,
-    'templateName' | 'themeId' | 'hideBranding' | 'music' | 'gallery'
+    'templateName' | 'themeId' | 'hideBranding' | 'music' | 'gallery' | 'customDesign'
   >,
   options?: { previewVip?: boolean }
 ): string | null {
@@ -57,6 +57,21 @@ export function getCardVipRestriction(
   }
   if (Array.isArray(card.gallery) && card.gallery.length > 6) {
     return 'album hơn 6 ảnh cưới';
+  }
+  if (card.customDesign?.vipVideoUrl?.trim()) {
+    return 'nhúng Video Pre-Wedding VIP';
+  }
+  if (card.customDesign?.vipEffect && card.customDesign.vipEffect !== 'auto') {
+    return 'hiệu ứng rơi độc quyền VIP';
+  }
+  if (
+    Array.isArray(card.customDesign?.vipDressCode?.colors) &&
+    card.customDesign.vipDressCode.colors.length > 0
+  ) {
+    return 'bảng màu Dress Code VIP';
+  }
+  if (card.customDesign?.vipPasscode?.trim()) {
+    return 'khóa thiệp riêng tư bằng mã PIN VIP';
   }
   return null;
 }

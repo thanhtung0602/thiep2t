@@ -78,5 +78,21 @@ export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): s
   if (Array.isArray(payload.gallery) && payload.gallery.length > 6) {
     return 'album hơn 6 ảnh cưới';
   }
+  const cd = payload.customDesign as Record<string, unknown> | undefined;
+  if (cd && typeof cd === 'object') {
+    if (typeof cd.vipVideoUrl === 'string' && cd.vipVideoUrl.trim().length > 0) {
+      return 'nhúng Video Pre-Wedding VIP';
+    }
+    if (typeof cd.vipEffect === 'string' && cd.vipEffect.trim() && cd.vipEffect !== 'auto') {
+      return 'hiệu ứng rơi độc quyền VIP';
+    }
+    const dc = cd.vipDressCode as { colors?: unknown } | undefined;
+    if (dc && Array.isArray(dc.colors) && dc.colors.length > 0) {
+      return 'bảng màu Dress Code VIP';
+    }
+    if (typeof cd.vipPasscode === 'string' && cd.vipPasscode.trim().length > 0) {
+      return 'khóa thiệp riêng tư bằng mã PIN VIP';
+    }
+  }
   return null;
 }

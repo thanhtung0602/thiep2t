@@ -120,6 +120,20 @@ export interface BlockTransform {
   offsetY: number; // px vertical offset
 }
 
+export type VipAmbientEffect =
+  | 'auto'
+  | 'petals'
+  | 'gold-sparkle'
+  | 'hearts'
+  | 'snow'
+  | 'confetti';
+
+export interface VipDressCodeConfig {
+  title?: string;
+  note?: string;
+  colors: string[];
+}
+
 export interface CustomDesignConfig {
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
@@ -135,6 +149,12 @@ export interface CustomDesignConfig {
   canvasElements?: CanvasElement[];
   heroTransform?: BlockTransform;
   sectionTransforms?: Partial<Record<CardSectionKey, BlockTransform>>;
+  // VIP Exclusive Power Features
+  vipEffect?: VipAmbientEffect;
+  vipVideoUrl?: string;
+  vipDressCode?: VipDressCodeConfig;
+  vipPasscode?: string;
+  vipGuestPreviewName?: string;
 }
 
 export interface WeddingCardData {

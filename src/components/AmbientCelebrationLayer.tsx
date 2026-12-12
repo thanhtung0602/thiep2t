@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ThemeId } from '../types/wedding';
+import { ThemeId, VipAmbientEffect } from '../types/wedding';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
 
 export interface FloatingHeartItem {
@@ -17,6 +17,7 @@ interface AmbientCelebrationLayerProps {
   isBirthday?: boolean;
   contained?: boolean;
   floatingHearts?: FloatingHeartItem[];
+  vipEffect?: VipAmbientEffect;
 }
 
 interface ParticleSpec {
@@ -33,8 +34,29 @@ interface ParticleSpec {
 function getPaletteForStyle(
   themeId: ThemeId,
   visualStyle: CardVisualStyle,
-  isBirthday: boolean
-): { kind: 'petal' | 'gold' | 'confetti' | 'star'; colors: string[] } {
+  isBirthday: boolean,
+  vipEffect?: VipAmbientEffect
+): { kind: 'petal' | 'gold' | 'confetti' | 'star' | 'heart' | 'snow'; colors: string[] } {
+  if (vipEffect && vipEffect !== 'auto') {
+    if (vipEffect === 'petals') {
+      return { kind: 'petal', colors: ['#F9A8D4', '#FDA4AF', '#FBCFE8', '#FFE4E6', '#FB7185'] };
+    }
+    if (vipEffect === 'gold-sparkle') {
+      return { kind: 'star', colors: ['#F5DFA9', '#E5C158', '#FFF8DC', '#D4AF37', '#FDE047'] };
+    }
+    if (vipEffect === 'hearts') {
+      return { kind: 'heart', colors: ['#F43F5E', '#FB7185', '#EC4899', '#F472B6', '#FDA4AF'] };
+    }
+    if (vipEffect === 'snow') {
+      return { kind: 'snow', colors: ['#FFFFFF', '#E0F2FE', '#BAE6FD', '#F8FAFC'] };
+    }
+    if (vipEffect === 'confetti') {
+      return {
+        kind: 'confetti',
+        colors: ['#F43F5E', '#FACC15', '#38BDF8', '#F472B6', '#A855F7', '#34D399'],
+      };
+    }
+  }
   if (isBirthday || visualStyle === 'birthday-party') {
     return {
       kind: 'confetti',
@@ -77,11 +99,12 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
   isBirthday = false,
   contained = false,
   floatingHearts = [],
+  vipEffect,
 }) => {
   const [showOpeningBurst, setShowOpeningBurst] = useState(false);
   const palette = useMemo(
-    () => getPaletteForStyle(themeId, visualStyle, isBirthday),
-    [themeId, visualStyle, isBirthday]
+    () => getPaletteForStyle(themeId, visualStyle, isBirthday, vipEffect),
+    [themeId, visualStyle, isBirthday, vipEffect]
   );
 
   // Trigger a lush celebratory burst right when the envelope opens
@@ -152,6 +175,30 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
             opacity="0.9"
           />
         </svg>
+      );
+    }
+    if (kind === 'heart') {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5C22 12.27 18.6 15.36 13.45 20.03L12 21.35Z"
+            fill={color}
+            opacity="0.9"
+          />
+        </svg>
+      );
+    }
+    if (kind === 'snow') {
+      return (
+        <span
+          className="block rounded-full"
+          style={{
+            width: size * 0.72,
+            height: size * 0.72,
+            backgroundColor: color,
+            boxShadow: `0 0 10px ${color}`,
+          }}
+        />
       );
     }
     if (kind === 'confetti') {

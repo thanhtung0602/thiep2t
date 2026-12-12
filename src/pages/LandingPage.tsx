@@ -966,11 +966,11 @@ export const LandingPage: React.FC = () => {
 
                 <ul className="mt-6 space-y-3 text-sm text-white/90">
                   {[
-                    'Phong bì 3D dấu sáp vàng, ánh kim & cặp ảnh đại diện đôi',
-                    'Khung viền kép ánh kim, Chân dung đôi & Lịch trình Timeline Độc bản',
-                    'Thanh Dock kính mờ + Đĩa nhạc xoay Equalizer tự phát nhạc MP3',
-                    'Xóa hoàn toàn logo Thiệp 2T & mở khóa toàn bộ 35+ mẫu VIP',
-                    'Không giới hạn ảnh HD, RSVP & xuất file Excel khách mời',
+                    'Cá nhân hóa tên từng khách mời trên phong bì 3D & tạo link Zalo hàng loạt',
+                    'Nhúng Video Pre-Wedding / Kỷ niệm HD & Bảng màu Dress Code sang trọng',
+                    'Chọn 5 hiệu ứng rơi độc quyền (Hoa rơi, Bụi sao vàng, Mưa tim, Tuyết, Pháo giấy)',
+                    'Khóa thiệp riêng tư bằng Mã PIN + Xóa logo Thiệp 2T + Tải nhạc MP3 riêng',
+                    'Mở khóa toàn bộ 50+ mẫu VIP, không giới hạn ảnh HD, RSVP & xuất Excel',
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-2.5">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E8CFA0]" />
@@ -996,7 +996,7 @@ export const LandingPage: React.FC = () => {
                   <span>{isVip ? 'Tạo thiệp VIP ngay (Đã mở khóa)' : 'Tạo thiệp VIP ngay'}</span>
                 </button>
                 <Link
-                  to="/cuoi/hoang-nam-minh-anh?tier=vip"
+                  to="/cuoi/hoang-nam-minh-anh?tier=vip&khach=Anh+Tu%E1%BA%A5n+%26+Gia+%C4%90%C3%ACnh"
                   className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#E8CFA0] underline-offset-4 hover:underline"
                 >
                   <Eye className="h-3.5 w-3.5" />

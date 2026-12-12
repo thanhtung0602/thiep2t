@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cake, Crown, Disc3, Heart, Sparkles, Star } from 'lucide-react';
+import { Cake, Crown, Disc3, Heart, Lock, Sparkles, Star } from 'lucide-react';
 import { THEME_TOKENS } from './ThemeTokens';
 import { ThemeId } from '../types/wedding';
 
@@ -17,6 +17,8 @@ interface EnvelopeOverlayProps {
   isBirthday?: boolean;
   birthdayAge?: string;
   contained?: boolean;
+  guestName?: string;
+  vipPasscode?: string;
 }
 
 export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
@@ -32,7 +34,24 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   isBirthday = false,
   birthdayAge,
   contained = false,
+  guestName,
+  vipPasscode,
 }) => {
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState(false);
+
+  const normalizedPasscode = !contained && isVip && vipPasscode ? vipPasscode.trim() : '';
+
+  const handleVipUnlockAttempt = () => {
+    if (normalizedPasscode) {
+      if (pinInput.trim().toLowerCase() !== normalizedPasscode.toLowerCase()) {
+        setPinError(true);
+        return;
+      }
+      setPinError(false);
+    }
+    onOpen();
+  };
   const tokens = THEME_TOKENS[themeId];
   const isCrimson = themeId === 'royal-crimson';
   const isMidnight = themeId === 'midnight-velvet';
@@ -381,12 +400,70 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 <span className="h-px w-6 bg-current opacity-35" />
               </div>
 
+              {/* VIP Exclusive Personalized Guest Name Plaque */}
+              {guestName && guestName.trim().length > 0 && (
+                <div
+                  className={`mt-4 rounded-2xl border px-3.5 py-2 text-center ${
+                    isDarkEnvelope
+                      ? 'border-[#E2C275]/45 bg-white/8 text-[#FAF3E6]'
+                      : 'border-[#C5A059]/45 bg-[#FFF9EC] text-[#1F1F1F]'
+                  }`}
+                >
+                  <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#C5A059]">
+                    Trân Trọng Kính Mời Riêng
+                  </p>
+                  <p className="mt-0.5 font-serif text-base font-bold">{guestName.trim()}</p>
+                </div>
+              )}
+
+              {/* VIP Exclusive Private Invitation PIN Lock */}
+              {normalizedPasscode && (
+                <div className="mt-4">
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${
+                      pinError
+                        ? 'border-rose-400 bg-rose-500/15'
+                        : isDarkEnvelope
+                          ? 'border-[#E2C275]/45 bg-white/10'
+                          : 'border-[#C5A059]/45 bg-white'
+                    }`}
+                  >
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                    <input
+                      type="password"
+                      value={pinInput}
+                      onChange={(e) => {
+                        setPinInput(e.target.value);
+                        if (pinError) setPinError(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleVipUnlockAttempt();
+                        }
+                      }}
+                      placeholder="Nhập mã khóa thiệp riêng tư..."
+                      className={`w-full bg-transparent text-xs outline-none ${
+                        isDarkEnvelope
+                          ? 'text-white placeholder:text-white/55'
+                          : 'text-[#1F1F1F] placeholder:text-[#8E847A]'
+                      }`}
+                    />
+                  </div>
+                  {pinError && (
+                    <p className="mt-1 text-[10px] font-semibold text-rose-400">
+                      Mã khóa chưa đúng — vui lòng kiểm tra lại với gia chủ.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <motion.button
                 type="button"
-                onClick={onOpen}
+                onClick={handleVipUnlockAttempt}
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
-                className={`mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-xl transition sm:text-sm ${
+                className={`mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-xl transition sm:text-sm ${
                   isNoir
                     ? 'rounded-none border border-white/80 bg-white text-[#111111] hover:bg-[#EAE6DC]'
                     : isY2k
@@ -398,11 +475,17 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                           : 'rounded-full bg-gradient-to-r from-[#C59B3F] via-[#F0D58A] to-[#C59B3F] text-[#241604] hover:brightness-105'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                {normalizedPasscode ? (
+                  <Lock className="h-3.5 w-3.5" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
                 <span>
-                  {isBirthday
-                    ? 'Chạm Mở Thiệp Sinh Nhật & Phát Nhạc'
-                    : 'Chạm Mở Thiệp Độc Bản & Phát Nhạc'}
+                  {normalizedPasscode
+                    ? 'Mở Khóa Thiệp VIP & Phát Nhạc'
+                    : isBirthday
+                      ? 'Chạm Mở Thiệp Sinh Nhật & Phát Nhạc'
+                      : 'Chạm Mở Thiệp Độc Bản & Phát Nhạc'}
                 </span>
               </motion.button>
 

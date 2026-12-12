@@ -37,6 +37,7 @@ import {
 } from '../utils/cardDesignSystem';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
+import { normalizeDressCode, toSafeYouTubeEmbedUrl } from '../utils/vipFeatures';
 import {
   AmbientCelebrationLayer,
   FloatingHeartItem,
@@ -67,6 +68,7 @@ interface WeddingCardViewProps {
   onEnvelopeOpenChange?: (open: boolean) => void;
   canvasOverlay?: HeroCanvasOverlayProps;
   blockControls?: InteractiveBlockControls;
+  guestName?: string;
 }
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
@@ -77,6 +79,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   onEnvelopeOpenChange,
   canvasOverlay,
   blockControls,
+  guestName,
 }) => {
   const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
   const tokens = THEME_TOKENS[card.themeId];
@@ -161,6 +164,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const stickerPack = resolveThemeStickerPack(card);
+  const effectiveGuestName = isVipCard
+    ? (guestName?.trim() || (isPreview ? card.customDesign?.vipGuestPreviewName?.trim() : '') || '')
+    : '';
+  const safeVipVideoEmbed = isVipCard ? toSafeYouTubeEmbedUrl(card.customDesign?.vipVideoUrl) : null;
+  const vipDressCode = isVipCard ? normalizeDressCode(card.customDesign?.vipDressCode) : null;
+  const vipPasscode = isVipCard ? card.customDesign?.vipPasscode?.trim() : undefined;
 
   const resolvedTrackId =
     !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
@@ -367,6 +376,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         isBirthday={isBirthday}
         contained={isPreview}
         floatingHearts={floatingHearts}
+        vipEffect={isVipCard ? card.customDesign?.vipEffect : undefined}
       />
 
       {/* Envelope Intro Overlay */}
@@ -383,6 +393,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         isBirthday={isBirthday}
         birthdayAge={birthdayAge}
         contained={isPreview}
+        guestName={effectiveGuestName}
+        vipPasscode={vipPasscode}
       />
 
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
@@ -496,6 +508,25 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         canvasOverlay={canvasOverlay}
         blockControls={blockControls}
       />
+
+      {/* VIP PERSONALIZED GUEST WELCOME STRIP (?khach=...) */}
+      {effectiveGuestName && (
+        <div className="relative z-20 px-4 pt-5">
+          <div
+            className={`mx-auto flex max-w-xl items-center justify-center gap-2.5 rounded-2xl border border-[#C5A059]/55 px-4 py-3 text-center shadow-md ${
+              tokens.isDark ? 'bg-[#141A2C]/95 text-[#FAF3E6]' : 'bg-[#FFFBF2] text-[#1F1F1F]'
+            }`}
+          >
+            <Crown className="h-4 w-4 shrink-0 text-[#C5A059]" />
+            <p className="text-xs sm:text-sm">
+              <span className="opacity-80">Trân trọng kính mời riêng:</span>{' '}
+              <strong className="font-serif text-sm font-bold text-[#9B7426] sm:text-base">
+                {effectiveGuestName}
+              </strong>
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
       {orderedSections.map((sectionKey) => {
@@ -634,6 +665,39 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
                 <CardEventsGrid {...sharedBodyProps} />
 
+                {/* VIP EXCLUSIVE DRESS CODE COLOR PALETTE */}
+                {vipDressCode && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    className={`mx-auto mt-8 max-w-2xl ${styleSurfaceClass} p-5 text-center sm:p-6`}
+                  >
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/18 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#9B7426]">
+                      <Crown className="h-3 w-3 text-[#C5A059]" /> Dress Code VIP
+                    </span>
+                    <h3 className={`mt-2 font-serif text-xl font-semibold ${tokens.headingColor}`}>
+                      {vipDressCode.title}
+                    </h3>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                      {vipDressCode.colors.map((hex, cIdx) => (
+                        <div key={`${hex}-${cIdx}`} className="flex flex-col items-center gap-1">
+                          <span
+                            style={{ backgroundColor: hex }}
+                            className="h-10 w-10 rounded-full border-2 border-white shadow-md ring-2 ring-[#C5A059]/45 sm:h-11 sm:w-11"
+                            title={hex}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    {vipDressCode.note && (
+                      <p className={`mx-auto mt-3 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
+                        {vipDressCode.note}
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+
                 {isVipCard ? (
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -740,6 +804,35 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   customAccentColor={customDesign?.customAccentColor}
                   sectionIndex="03"
                 />
+
+                {/* VIP EXCLUSIVE PRE-WEDDING CINEMA VIDEO EMBED */}
+                {safeVipVideoEmbed && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    className="mx-auto mt-7 max-w-3xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/65 bg-[#0D111C] p-2 shadow-2xl"
+                  >
+                    <div className="mb-2 flex items-center justify-between px-2 pt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F2D68A]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Crown className="h-3 w-3" />
+                        <span>{isBirthday ? 'Video Kỷ Niệm Sinh Nhật VIP' : 'Phim Pre-Wedding Độc Bản VIP'}</span>
+                      </span>
+                      <span className="text-white/60">HD CINEMA</span>
+                    </div>
+                    <div className="aspect-video w-full overflow-hidden rounded-2xl bg-black">
+                      <iframe
+                        src={safeVipVideoEmbed}
+                        title="Video kỷ niệm VIP"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+                  </motion.div>
+                )}
 
                 <div className={`mt-7 grid ${galleryGridClass}`}>
                   {card.gallery.map((photoUrl, idx) => {

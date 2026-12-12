@@ -10,6 +10,9 @@ export const PublicInvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const tierParam = searchParams.get('tier');
+  const rawGuestParam =
+    searchParams.get('khach') || searchParams.get('to') || searchParams.get('guest') || '';
+  const guestNameParam = rawGuestParam.trim().slice(0, 64);
 
   const { getCardBySlug, loadPublicCard, draft } = useWedding();
   const [remoteCard, setRemoteCard] = useState<WeddingCardData | undefined>(undefined);
@@ -101,5 +104,11 @@ export const PublicInvitationPage: React.FC = () => {
     );
   }
 
-  return <WeddingCardView card={resolvedCard} isPreview={false} />;
+  return (
+    <WeddingCardView
+      card={resolvedCard}
+      isPreview={false}
+      guestName={resolvedCard.isVip ? guestNameParam : undefined}
+    />
+  );
 };

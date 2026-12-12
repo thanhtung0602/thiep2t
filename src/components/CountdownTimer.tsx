@@ -69,23 +69,23 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   ];
 
   return (
-    <div className={`grid grid-cols-4 ${compact ? 'gap-2' : 'gap-3 sm:gap-4'} mx-auto max-w-md`}>
+    <div className={`grid grid-cols-4 ${compact ? 'gap-1.5' : 'gap-2 sm:gap-4'} mx-auto max-w-md`}>
       {items.map((item) => (
         <div
           key={item.label}
-          className={`flex flex-col items-center justify-center rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} ${
-            compact ? 'px-2 py-2.5' : 'px-3 py-3.5 sm:py-4'
+          className={`flex min-w-0 flex-col items-center justify-center rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} ${
+            compact ? 'px-1.5 py-2.5' : 'px-1.5 py-2.5 sm:px-3 sm:py-4'
           } shadow-sm`}
         >
           <span
             className={`font-serif font-semibold tabular-nums ${tokens.headingColor} ${
-              compact ? 'text-xl' : 'text-2xl sm:text-3xl'
+              compact ? 'text-xl' : 'text-xl sm:text-3xl'
             }`}
           >
             {String(item.value).padStart(2, '0')}
           </span>
           <span
-            className={`mt-0.5 text-[10px] font-medium uppercase tracking-widest ${tokens.mutedColor}`}
+            className={`mt-0.5 text-[9px] font-medium uppercase tracking-wider sm:text-[10px] sm:tracking-widest ${tokens.mutedColor}`}
           >
             {item.label}
           </span>

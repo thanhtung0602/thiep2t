@@ -234,7 +234,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             <span>Kéo thả &amp; Phóng to / Thu nhỏ các ô có sẵn</span>
           </p>
           <p className="text-[10px] text-[#8F6E2C]">
-            Chạm trực tiếp vào bất kỳ khung nào bên phải để kéo, đổi chỗ hoặc kéo góc zoom
+            Trên điện thoại: qua tab <strong>Xem trước</strong> rồi <strong>nhấn giữ ~1 giây</strong> vào bất kỳ ô/sticker nào để tự bật kéo thả!
           </p>
         </div>
         <button
@@ -273,7 +273,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-2">
             <div>
               <div className="flex justify-between text-[10px] text-[#6B645C]">
                 <span>Tỉ lệ</span>
@@ -383,9 +383,8 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
       {/* TAB 1: FREEFORM DRAG & DROP CANVAS */}
       {subTab === 'canvas' && (
         <div className="space-y-3.5">
-          <div className="rounded-xl border border-[#C5A059]/35 bg-[#FFF9EC] px-3 py-2 text-[11px] text-[#7A5D24]">
-            <strong>Mẹo:</strong> Kéo thả trực tiếp sticker/chữ sang bìa thiệp, kéo góc để phóng to/thu nhỏ, và{' '}
-            <strong>nhấp đúp vào chữ trên thiệp</strong> để sửa nội dung ngay!
+          <div className="rounded-xl border border-[#C5A059]/35 bg-[#FFF9EC] px-3 py-2 text-[11px] leading-relaxed text-[#7A5D24]">
+            <strong>Mẹo nhanh:</strong> Chạm vào chữ/sticker bên dưới để thêm lên thiệp. Trên điện thoại, mở tab <strong>Xem trước</strong> và <strong>nhấn giữ 1 giây</strong> vào phần tử để kéo vị trí &amp; chỉnh cỡ dễ dàng!
           </div>
 
           {/* Add Custom Text */}
@@ -522,7 +521,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               ))}
             </div>
 
-            <div className="grid max-h-52 grid-cols-4 gap-1.5 overflow-y-auto pr-0.5">
+            <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-4 sm:gap-1.5">
               {WEDDING_STICKER_PACK.filter(
                 (st) => stickerCat === 'all' || st.category === stickerCat
               ).map((sticker) => {
@@ -886,7 +885,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => handleSectionDrop(key)}
                   onDragEnd={() => setDraggedSection(null)}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+                  className={`flex flex-wrap cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition sm:flex-nowrap ${
                     draggedSection === key || selectedBlockId === key
                       ? 'border-[#C5A059] bg-[#FFF9EC]'
                       : isHidden
@@ -916,7 +915,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                           scale: Math.max(0.65, Math.round((blockTf.scale - 0.05) * 100) / 100),
                         });
                       }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] sm:h-6 sm:w-6"
                       title="Thu nhỏ ô"
                     >
                       <Minus className="h-3 w-3" />
@@ -930,7 +929,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                           scale: Math.min(1.35, Math.round((blockTf.scale + 0.05) * 100) / 100),
                         });
                       }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] sm:h-6 sm:w-6"
                       title="Phóng to ô"
                     >
                       <Plus className="h-3 w-3" />
@@ -942,7 +941,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                         e.stopPropagation();
                         moveSectionOrder(idx, -1);
                       }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] disabled:opacity-35"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] disabled:opacity-35 sm:h-6 sm:w-6"
                       title="Đưa lên"
                     >
                       <ArrowUp className="h-3 w-3" />
@@ -954,7 +953,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                         e.stopPropagation();
                         moveSectionOrder(idx, 1);
                       }}
-                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] disabled:opacity-35"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] disabled:opacity-35 sm:h-6 sm:w-6"
                       title="Đưa xuống"
                     >
                       <ArrowDown className="h-3 w-3" />
@@ -965,7 +964,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                         e.stopPropagation();
                         toggleSectionVisibility(key);
                       }}
-                      className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg border ${
+                      className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border sm:h-6 sm:w-6 ${
                         isHidden
                           ? 'border-rose-200 bg-rose-50 text-rose-600'
                           : 'border-emerald-200 bg-emerald-50 text-emerald-700'

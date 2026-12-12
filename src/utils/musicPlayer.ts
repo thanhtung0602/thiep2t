@@ -427,6 +427,76 @@ class RomanticMusicPlayer {
   private currentTrackId = 'canon-ivory';
   private sessionToken = 0;
   private listeners = new Set<PlaybackListener>();
+  private pendingAutoPlay: { trackId: string; customAudioUrl?: string } | null = null;
+  private gestureListenersBound = false;
+  private visibilityBound = false;
+
+  private readonly handleFirstGesture = () => {
+    const pending = this.pendingAutoPlay;
+    this.clearPendingAutoPlay();
+    if (!pending) return;
+    this.unlockAudioContext();
+    this.start(pending.trackId, pending.customAudioUrl);
+  };
+
+  private readonly handleVisibilityChange = () => {
+    if (document.visibilityState === 'visible' && this.isPlaying) {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => {});
+      }
+      if (this.audioEl && this.audioEl.paused) {
+        void this.audioEl.play().catch(() => {});
+      }
+    }
+  };
+
+  private bindVisibilityListener() {
+    if (typeof document === 'undefined' || this.visibilityBound) return;
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    this.visibilityBound = true;
+  }
+
+  private armPendingAutoPlay(trackId: string, customAudioUrl?: string) {
+    if (typeof window === 'undefined') return;
+    this.pendingAutoPlay = { trackId, customAudioUrl };
+    if (this.gestureListenersBound) return;
+    window.addEventListener('pointerdown', this.handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', this.handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('click', this.handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', this.handleFirstGesture, { capture: true, passive: true });
+    this.gestureListenersBound = true;
+  }
+
+  private clearPendingAutoPlay() {
+    this.pendingAutoPlay = null;
+    if (typeof window === 'undefined' || !this.gestureListenersBound) return;
+    window.removeEventListener('pointerdown', this.handleFirstGesture, { capture: true });
+    window.removeEventListener('touchstart', this.handleFirstGesture, { capture: true });
+    window.removeEventListener('click', this.handleFirstGesture, { capture: true });
+    window.removeEventListener('keydown', this.handleFirstGesture, { capture: true });
+    this.gestureListenersBound = false;
+  }
+
+  /**
+   * Synchronously creates/resumes AudioContext and plays a 1-sample silent buffer.
+   * Required on iOS Safari & Chrome Mobile to unlock Web Audio inside a user gesture.
+   */
+  public unlockAudioContext() {
+    const graph = this.ensureAudioGraph();
+    if (!graph) return;
+    try {
+      if (graph.ctx.state === 'suspended') {
+        void graph.ctx.resume().catch(() => {});
+      }
+      const silentBuffer = graph.ctx.createBuffer(1, 1, 22050);
+      const source = graph.ctx.createBufferSource();
+      source.buffer = silentBuffer;
+      source.connect(graph.ctx.destination);
+      source.start(0);
+    } catch {
+      // Ignore unlock errors on restricted devices
+    }
+  }
 
   private notifyListeners() {
     for (const listener of this.listeners) {
@@ -620,9 +690,10 @@ class RomanticMusicPlayer {
     }
   }
 
-  private startSynthLoop(trackId: string, token: number) {
+  private startSynthLoop(trackId: string, token: number, autoMode = false) {
     const resolvedTrack = TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory';
     this.currentTrackId = resolvedTrack;
+    this.bindVisibilityListener();
 
     const graph = this.ensureAudioGraph();
     if (!graph) {
@@ -633,6 +704,15 @@ class RomanticMusicPlayer {
 
     const begin = () => {
       if (token !== this.sessionToken) return;
+      if (graph.ctx.state !== 'running') {
+        if (autoMode) {
+          this.armPendingAutoPlay(resolvedTrack);
+        }
+        this.isPlaying = false;
+        this.notifyListeners();
+        return;
+      }
+      this.clearPendingAutoPlay();
       this.isPlaying = true;
       this.noteIndex = 0;
       this.notifyListeners();
@@ -651,11 +731,19 @@ class RomanticMusicPlayer {
     };
 
     if (graph.ctx.state === 'suspended') {
+      if (autoMode) {
+        // Arm first-gesture unlocker immediately because Chromium's ctx.resume()
+        // can remain pending until the first touch/click when autoplay is restricted.
+        this.armPendingAutoPlay(resolvedTrack);
+      }
       void graph.ctx
         .resume()
         .then(begin)
         .catch(() => {
           if (token === this.sessionToken) {
+            if (autoMode) {
+              this.armPendingAutoPlay(resolvedTrack);
+            }
             this.isPlaying = false;
             this.notifyListeners();
           }
@@ -665,9 +753,14 @@ class RomanticMusicPlayer {
     }
   }
 
-  public start(trackId = 'canon-ivory', customAudioUrl?: string) {
+  private startInternal(trackId = 'canon-ivory', customAudioUrl?: string, autoMode = false) {
     this.stop();
     const token = ++this.sessionToken;
+    this.bindVisibilityListener();
+
+    if (!autoMode) {
+      this.unlockAudioContext();
+    }
 
     if (trackId === 'custom' && customAudioUrl) {
       try {
@@ -679,32 +772,71 @@ class RomanticMusicPlayer {
         (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
         this.audioEl = audio;
         this.currentTrackId = 'custom';
-        this.isPlaying = true;
-        this.notifyListeners();
 
         audio.onerror = () => {
           if (token !== this.sessionToken) return;
           // Graceful fallback to built-in wedding piano if custom file fails to load
           this.audioEl = null;
-          this.startSynthLoop('canon-ivory', token);
+          this.startSynthLoop('canon-ivory', token, autoMode);
         };
 
-        void audio.play().catch(() => {
-          if (token !== this.sessionToken) return;
-          // If browser blocked custom audio or URL invalid, fall back cleanly
-          this.audioEl = null;
-          this.startSynthLoop('canon-ivory', token);
-        });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          void playPromise
+            .then(() => {
+              if (token !== this.sessionToken) return;
+              this.clearPendingAutoPlay();
+              this.isPlaying = true;
+              this.notifyListeners();
+            })
+            .catch((err: unknown) => {
+              if (token !== this.sessionToken) return;
+              const errName =
+                err && typeof err === 'object' && 'name' in err
+                  ? String((err as { name?: string }).name)
+                  : '';
+              if (autoMode && errName === 'NotAllowedError') {
+                // Browser blocked initial autoplay; wait for first touch/click anywhere
+                this.audioEl = null;
+                this.isPlaying = false;
+                this.notifyListeners();
+                this.armPendingAutoPlay('custom', customAudioUrl);
+                return;
+              }
+              // URL invalid or codec unsupported -> fall back cleanly to built-in track
+              this.audioEl = null;
+              this.startSynthLoop('canon-ivory', token, autoMode);
+            });
+        } else {
+          this.isPlaying = true;
+          this.notifyListeners();
+        }
         return;
       } catch {
         // Fall back to built-in track below
       }
     }
 
-    this.startSynthLoop(trackId, token);
+    this.startSynthLoop(trackId, token, autoMode);
+  }
+
+  /**
+   * Direct user-initiated playback (e.g. clicking "Mở Thiệp" or "Bật nhạc").
+   */
+  public start(trackId = 'canon-ivory', customAudioUrl?: string) {
+    this.startInternal(trackId, customAudioUrl, false);
+  }
+
+  /**
+   * Automatic playback on page load: starts immediately when permitted by browser,
+   * otherwise automatically starts on the very first touch/click anywhere on the page.
+   */
+  public startAuto(trackId = 'canon-ivory', customAudioUrl?: string) {
+    this.startInternal(trackId, customAudioUrl, true);
   }
 
   public stop() {
+    this.clearPendingAutoPlay();
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;
     this.isPlaying = false;

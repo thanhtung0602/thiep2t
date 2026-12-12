@@ -108,6 +108,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalEnvelopeOpen;
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
+  const userMutedRef = useRef(false);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [floatingHearts, setFloatingHearts] = useState<FloatingHeartItem[]>([]);
@@ -181,35 +182,42 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     } else {
       setInternalEnvelopeOpen(true);
     }
-    if (card.music.enabled && !isPreview) {
-      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
+    if (card.music.enabled && !isPreview && !userMutedRef.current) {
+      musicPlayer.unlockAudioContext();
+      if (!musicPlayer.getPlayingState()) {
+        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
+      }
       setIsPlayingMusic(true);
     }
   };
 
   const toggleMusic = () => {
     if (isPlayingMusic) {
+      userMutedRef.current = true;
       musicPlayer.stop();
       setIsPlayingMusic(false);
     } else {
+      userMutedRef.current = false;
       musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
       setIsPlayingMusic(true);
     }
   };
 
+  // Auto-play background music on live cards (plays immediately when allowed,
+  // or automatically on the very first touch/click anywhere on mobile/desktop)
   useEffect(() => {
+    if (isPreview) return;
     const unsubscribe = musicPlayer.subscribe((playing) => {
-      if (!isPreview) {
-        setIsPlayingMusic(playing);
-      }
+      setIsPlayingMusic(playing);
     });
+    if (card.music.enabled && !userMutedRef.current) {
+      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl);
+    }
     return () => {
       unsubscribe();
-      if (!isPreview) {
-        musicPlayer.stop();
-      }
+      musicPlayer.stop();
     };
-  }, [isPreview]);
+  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -409,20 +417,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           className={`${
             isPreview
               ? 'sticky top-3 z-30 ml-auto mr-3 flex justify-end pt-3'
-              : 'fixed bottom-4 left-1/2 z-40 -translate-x-1/2 sm:bottom-5 sm:left-auto sm:right-5 sm:translate-x-0'
+              : 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100vw-20px)] -translate-x-1/2 sm:bottom-5 sm:left-auto sm:right-5 sm:translate-x-0'
           }`}
         >
           {isVipCard ? (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/45 bg-[#141414]/88 p-1.5 text-white shadow-2xl backdrop-blur-xl">
+            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/90 p-1 text-white shadow-2xl backdrop-blur-xl sm:gap-1.5 sm:p-1.5">
               {card.music.enabled && (
                 <button
                   type="button"
                   onClick={toggleMusic}
                   title={isPlayingMusic ? 'Tắt nhạc nền' : 'Phát nhạc nền'}
-                  className="group flex h-8 cursor-pointer items-center gap-2 rounded-full bg-white/10 px-3 text-[11px] font-medium text-white transition hover:bg-white/20"
+                  className="group flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-2.5 text-[11px] font-medium text-white transition hover:bg-white/20 sm:h-8 sm:gap-2 sm:px-3"
                 >
                   <Disc3
-                    className={`h-4 w-4 text-[#E8CFA0] ${
+                    className={`h-4 w-4 shrink-0 text-[#E8CFA0] ${
                       isPlayingMusic ? 'animate-spin-slow' : ''
                     }`}
                   />
@@ -447,7 +455,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 type="button"
                 onClick={handleSendHeartBurst}
                 title="Thả tim chúc phúc"
-                className="flex h-8 cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-white/20 active:scale-95"
+                className="flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-white/20 active:scale-95 sm:h-8"
               >
                 <Heart className="h-3.5 w-3.5 fill-rose-400 text-rose-400" />
                 {heartCount > 0 && <span className="text-[10px] text-white">{heartCount}</span>}
@@ -456,23 +464,23 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsGiftModalOpen(true)}
-                className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#C5A059] to-[#E2C275] px-3.5 text-[11px] font-semibold text-[#141414] shadow transition hover:opacity-95"
+                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#C5A059] to-[#E2C275] px-3.5 text-[11px] font-semibold text-[#141414] shadow transition hover:opacity-95 sm:h-8"
               >
-                <Gift className="h-3.5 w-3.5" />
+                <Gift className="h-3.5 w-3.5 shrink-0" />
                 <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
               </button>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white/95 p-1 shadow-md backdrop-blur-md">
+            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/95 p-1 shadow-lg backdrop-blur-md sm:gap-1.5">
               {card.music.enabled && (
                 <button
                   type="button"
                   onClick={toggleMusic}
                   title={isPlayingMusic ? 'Tắt nhạc nền' : 'Phát nhạc nền'}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#FAF8F5] px-3 text-xs font-semibold text-[#1F1F1F] transition hover:bg-[#F3ECE7]"
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:bg-[#F3ECE7] sm:h-8 sm:px-3 sm:text-xs"
                 >
                   <Disc3
-                    className={`h-3.5 w-3.5 text-[#C5A059] ${
+                    className={`h-3.5 w-3.5 shrink-0 text-[#C5A059] ${
                       isPlayingMusic ? 'animate-spin-slow' : ''
                     }`}
                   />
@@ -484,7 +492,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 type="button"
                 onClick={handleSendHeartBurst}
                 title="Thả tim chúc phúc"
-                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 active:scale-95"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 active:scale-95 sm:h-8"
               >
                 <Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" />
                 {heartCount > 0 && <span className="text-[11px]">{heartCount}</span>}
@@ -493,9 +501,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsGiftModalOpen(true)}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-3.5 text-xs font-semibold text-white transition hover:bg-[#333333]"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1F1F1F] px-3 text-[11px] font-semibold text-white transition hover:bg-[#333333] sm:h-8 sm:px-3.5 sm:text-xs"
               >
-                <Gift className="h-3.5 w-3.5 text-[#E8CFA0]" />
+                <Gift className="h-3.5 w-3.5 shrink-0 text-[#E8CFA0]" />
                 <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
               </button>
             </div>
@@ -535,7 +543,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       )}
 
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
-      {orderedSections.map((sectionKey) => {
+      {orderedSections.map((sectionKey, sectionIndex) => {
         const wrapInteractive = (content: React.ReactNode) => (
           <InteractiveSectionBlock
             key={sectionKey}
@@ -544,6 +552,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
             transform={customDesign?.sectionTransforms?.[sectionKey]}
             controls={blockControls}
             allowReorder
+            sectionIndex={sectionIndex}
+            sectionCount={orderedSections.length}
           >
             {content}
           </InteractiveSectionBlock>
@@ -1202,7 +1212,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       })}
 
       {/* FOOTER */}
-      <footer className={`px-4 py-10 text-center ${tokens.footerBg} ${tokens.footerText}`}>
+      <footer
+        className={`px-4 pt-10 text-center ${
+          isPreview ? 'pb-16' : 'pb-24 sm:pb-14'
+        } ${tokens.footerBg} ${tokens.footerText}`}
+      >
         <p className="font-serif text-xl italic">
           {isBirthday
             ? `Happy Birthday ${card.groom.shortName}`

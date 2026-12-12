@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Calendar,
   Check,
   ChevronDown,
@@ -17,6 +19,7 @@ import {
   LayoutTemplate,
   Loader2,
   Lock,
+  Minus,
   Monitor,
   Move,
   Music,
@@ -25,11 +28,13 @@ import {
   Plus,
   QrCode,
   RotateCcw,
+  RotateCw,
   Share2,
   Smartphone,
   Sparkles,
   Square,
   Trash2,
+  Type,
   Upload,
   Users,
   Wand2,
@@ -66,7 +71,7 @@ import {
   TemplateCategory,
   TimelineIconType,
 } from '../types/wedding';
-import { DEFAULT_SECTION_ORDER, isBirthdayCard } from '../utils/cardDesignSystem';
+import { DEFAULT_SECTION_ORDER, isBirthdayCard, SECTION_LABELS } from '../utils/cardDesignSystem';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { slugifyVietnamese } from '../utils/slugify';
@@ -115,6 +120,8 @@ export const CreateEditorPage: React.FC = () => {
   const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(
     searchParams.get('mode') === 'diy'
   );
+  const [dragModeToast, setDragModeToast] = useState<string | null>(null);
+  const dragToastTimerRef = useRef<number | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(1);
   const [templateFilter, setTemplateFilter] = useState<TemplateCategory>('all');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -152,9 +159,22 @@ export const CreateEditorPage: React.FC = () => {
     setVipModalOpen(true);
   };
 
+  const showDragToast = (message: string) => {
+    setDragModeToast(message);
+    if (dragToastTimerRef.current !== null) {
+      window.clearTimeout(dragToastTimerRef.current);
+    }
+    dragToastTimerRef.current = window.setTimeout(() => {
+      setDragModeToast(null);
+    }, 3200);
+  };
+
   useEffect(() => {
     return () => {
       musicPlayer.stop();
+      if (dragToastTimerRef.current !== null) {
+        window.clearTimeout(dragToastTimerRef.current);
+      }
     };
   }, []);
 
@@ -563,7 +583,18 @@ export const CreateEditorPage: React.FC = () => {
     selectedId: selectedCanvasId,
     onSelect: (id) => {
       setSelectedCanvasId(id);
-      if (id) setOpenSection('diy');
+      if (id) {
+        setSelectedBlockId(null);
+        setOpenSection('diy');
+      }
+    },
+    onLongPressActivate: (id) => {
+      setPreviewEnvelopeOpen(true);
+      setBlockEditEnabled(true);
+      setSelectedBlockId(null);
+      setSelectedCanvasId(id);
+      setOpenSection('diy');
+      showDragToast('Đã bật chế độ Kéo thả — Kéo trực tiếp hoặc dùng thanh công cụ bên dưới!');
     },
     onMoveElement: (id, x, y) => {
       updateCustomDesign((prev) => ({
@@ -610,6 +641,7 @@ export const CreateEditorPage: React.FC = () => {
 
   const blockControls: InteractiveBlockControls = {
     enabled: blockEditEnabled && previewEnvelopeOpen,
+    canLongPressActivate: previewEnvelopeOpen,
     selectedBlockId,
     onSelectBlock: (blockId) => {
       setSelectedBlockId(blockId);
@@ -617,6 +649,14 @@ export const CreateEditorPage: React.FC = () => {
         setSelectedCanvasId(null);
         setOpenSection('diy');
       }
+    },
+    onLongPressActivate: (blockId) => {
+      setPreviewEnvelopeOpen(true);
+      setBlockEditEnabled(true);
+      setSelectedCanvasId(null);
+      setSelectedBlockId(blockId);
+      setOpenSection('diy');
+      showDragToast('Đã tự động bật chế độ Kéo thả & Chỉnh sửa!');
     },
     onUpdateTransform: (blockId: 'hero' | CardSectionKey, next: BlockTransform) => {
       updateCustomDesign((prev) => {
@@ -656,7 +696,39 @@ export const CreateEditorPage: React.FC = () => {
         return { ...prev, sectionOrder: current };
       });
     },
+    onMoveSectionStep: (sectionKey: CardSectionKey, delta: -1 | 1) => {
+      updateCustomDesign((prev) => {
+        const current = [
+          ...(prev.sectionOrder || []).filter((k) => DEFAULT_SECTION_ORDER.includes(k)),
+          ...DEFAULT_SECTION_ORDER.filter((k) => !(prev.sectionOrder || []).includes(k)),
+        ];
+        const fromIdx = current.indexOf(sectionKey);
+        const toIdx = fromIdx + delta;
+        if (fromIdx === -1 || toIdx < 0 || toIdx >= current.length) return prev;
+        const [moved] = current.splice(fromIdx, 1);
+        current.splice(toIdx, 0, moved);
+        return { ...prev, sectionOrder: current };
+      });
+    },
   };
+
+  const selectedCanvasElement =
+    (draft.customDesign?.canvasElements || []).find((el) => el.id === selectedCanvasId) || null;
+  const activeMobileBlockId =
+    selectedBlockId === 'hero' ||
+    (selectedBlockId && DEFAULT_SECTION_ORDER.includes(selectedBlockId as CardSectionKey))
+      ? (selectedBlockId as 'hero' | CardSectionKey)
+      : null;
+  const activeMobileBlockTransform: BlockTransform =
+    activeMobileBlockId === 'hero'
+      ? draft.customDesign?.heroTransform || { scale: 1, offsetX: 0, offsetY: 0 }
+      : activeMobileBlockId
+        ? draft.customDesign?.sectionTransforms?.[activeMobileBlockId] || {
+            scale: 1,
+            offsetX: 0,
+            offsetY: 0,
+          }
+        : { scale: 1, offsetX: 0, offsetY: 0 };
 
   const isDraftBirthday = isBirthdayCard(draft);
 
@@ -862,14 +934,15 @@ export const CreateEditorPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openVipPrompt()}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition sm:px-3.5 sm:py-2 sm:text-xs ${
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs ${
               isVip
                 ? 'border border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
                 : 'border border-[#C5A059]/60 bg-[#F3ECE7] text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
             }`}
           >
             <Crown className="h-3.5 w-3.5 shrink-0" />
-            <span>{isVip ? 'Gói VIP' : 'Nâng cấp VIP'}</span>
+            <span className="sm:hidden">VIP</span>
+            <span className="hidden sm:inline">{isVip ? 'Gói VIP' : 'Nâng cấp VIP'}</span>
           </button>
 
           <button
@@ -1065,7 +1138,15 @@ export const CreateEditorPage: React.FC = () => {
                           selectedBlockId={selectedBlockId}
                           onSelectBlockId={setSelectedBlockId}
                           blockEditEnabled={blockEditEnabled}
-                          onToggleBlockEdit={() => setBlockEditEnabled((v) => !v)}
+                          onToggleBlockEdit={() => {
+                            const nextVal = !blockEditEnabled;
+                            setBlockEditEnabled(nextVal);
+                            if (nextVal && window.innerWidth < 1024) {
+                              setPreviewEnvelopeOpen(true);
+                              setMobileEditorTab('preview');
+                              showDragToast('Đã bật chế độ Kéo thả — Chạm hoặc giữ 1s để di chuyển!');
+                            }
+                          }}
                           onChangeCustomDesign={updateCustomDesign}
                           onUploadImageSticker={handleUploadCanvasStickerImage}
                           onEnsurePreviewVisible={() => setPreviewEnvelopeOpen(true)}
@@ -2653,28 +2734,28 @@ export const CreateEditorPage: React.FC = () => {
           } h-full min-h-0 flex-col items-center justify-between overflow-hidden bg-studio-dots lg:flex lg:p-3`}
         >
           {/* Canvas Zoom + Built-in Block Drag/Resize Toolbar */}
-          <div className="z-20 flex w-full max-w-5xl shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E6DDD3] bg-white/90 px-3 py-1.5 backdrop-blur lg:mb-2 lg:rounded-full lg:border lg:px-4">
+          <div className="z-20 flex w-full max-w-5xl shrink-0 items-center justify-between gap-2 border-b border-[#E6DDD3] bg-white/95 px-2.5 py-1.5 backdrop-blur sm:px-3 lg:mb-2 lg:rounded-full lg:border lg:px-4">
             <button
               type="button"
               onClick={() => {
                 setPreviewEnvelopeOpen(true);
                 setBlockEditEnabled((v) => !v);
               }}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition sm:py-1 ${
                 blockEditEnabled
                   ? 'bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
                   : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
               }`}
             >
-              <Move className="h-3 w-3" />
-              <span>
-                {blockEditEnabled ? 'Đang bật Kéo & Zoom các ô' : 'Bật Kéo thả & Zoom các ô'}
+              <Move className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {blockEditEnabled ? 'Đang bật Kéo thả' : 'Bật Kéo thả'}
               </span>
             </button>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <span className="hidden text-[10px] font-medium text-[#6B645C] sm:inline">
-                Thu phóng khung:
+                Thu phóng:
               </span>
               <button
                 type="button"
@@ -2689,7 +2770,7 @@ export const CreateEditorPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPreviewZoom(1)}
-                className="min-w-[46px] cursor-pointer rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2 py-1 text-[11px] font-semibold tabular-nums text-[#1F1F1F] hover:border-[#C5A059]"
+                className="min-w-[44px] cursor-pointer rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2 py-1 text-[11px] font-semibold tabular-nums text-[#1F1F1F] hover:border-[#C5A059]"
                 title="Đặt lại 100%"
               >
                 {Math.round(previewZoom * 100)}%
@@ -2707,8 +2788,16 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           </div>
 
+          {/* 1-Second Long-Press Toast Notification */}
+          {dragModeToast && (
+            <div className="z-30 mx-3 mt-1.5 flex shrink-0 items-center gap-2 rounded-full border border-[#C5A059]/60 bg-[#1F1F1F] px-3.5 py-1.5 text-[11px] font-semibold text-[#F5DFA9] shadow-lg">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+              <span>{dragModeToast}</span>
+            </div>
+          )}
+
           {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale */}
-          <div className="min-h-0 flex-1 w-full overflow-auto lg:hidden">
+          <div className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden lg:hidden">
             <div
               style={
                 previewZoom !== 1
@@ -2727,6 +2816,212 @@ export const CreateEditorPage: React.FC = () => {
                 blockControls={blockControls}
               />
             </div>
+          </div>
+
+          {/* Mobile Thumb-Friendly Drag & Quick-Edit Bottom Dock (< lg) */}
+          <div className="pb-safe z-30 w-full shrink-0 border-t border-[#E6DDD3] bg-white/96 px-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md lg:hidden">
+            {selectedCanvasElement ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="truncate font-bold text-[#8F6E2C]">
+                    Đang chọn:{' '}
+                    {selectedCanvasElement.kind === 'text'
+                      ? `“${selectedCanvasElement.content.slice(0, 18)}”`
+                      : selectedCanvasElement.kind === 'image'
+                        ? 'Ảnh sticker'
+                        : 'Sticker bìa'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCanvasId(null)}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
+                  >
+                    <Check className="h-3 w-3" /> Xong
+                  </button>
+                </div>
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {selectedCanvasElement.kind === 'text' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenSection('diy');
+                        setMobileEditorTab('edit');
+                      }}
+                      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-[#FFFBF2] px-3 text-[11px] font-semibold text-[#8F6E2C]"
+                    >
+                      <Type className="h-3.5 w-3.5" /> Sửa chữ &amp; Font
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      canvasOverlay.onResizeElement?.(
+                        selectedCanvasElement.id,
+                        Math.max(0.5, Math.round((selectedCanvasElement.scale - 0.15) * 100) / 100)
+                      )
+                    }
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                    title="Thu nhỏ"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="min-w-[38px] shrink-0 text-center text-[11px] font-semibold tabular-nums text-[#1F1F1F]">
+                    {Math.round(selectedCanvasElement.scale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      canvasOverlay.onResizeElement?.(
+                        selectedCanvasElement.id,
+                        Math.min(2.5, Math.round((selectedCanvasElement.scale + 0.15) * 100) / 100)
+                      )
+                    }
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                    title="Phóng to"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      canvasOverlay.onUpdateElement?.(selectedCanvasElement.id, {
+                        rotation:
+                          selectedCanvasElement.rotation >= 30
+                            ? -30
+                            : selectedCanvasElement.rotation + 10,
+                      })
+                    }
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
+                    title="Xoay nhẹ"
+                  >
+                    <RotateCw className="h-3.5 w-3.5 text-[#C5A059]" /> Xoay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => canvasOverlay.onDeleteElement?.(selectedCanvasElement.id)}
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Xóa
+                  </button>
+                </div>
+              </div>
+            ) : activeMobileBlockId && blockEditEnabled ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="truncate font-bold text-[#8F6E2C]">
+                    Khối:{' '}
+                    {activeMobileBlockId === 'hero'
+                      ? 'Bìa Thiệp Chính'
+                      : SECTION_LABELS[activeMobileBlockId].title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBlockId(null)}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
+                  >
+                    <Check className="h-3 w-3" /> Xong
+                  </button>
+                </div>
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {activeMobileBlockId !== 'hero' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          blockControls.onMoveSectionStep?.(activeMobileBlockId, -1)
+                        }
+                        className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5 text-[#C5A059]" /> Lên
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          blockControls.onMoveSectionStep?.(activeMobileBlockId, 1)
+                        }
+                        className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5 text-[#C5A059]" /> Xuống
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      blockControls.onUpdateTransform(activeMobileBlockId, {
+                        ...activeMobileBlockTransform,
+                        scale: Math.max(
+                          0.65,
+                          Math.round((activeMobileBlockTransform.scale - 0.05) * 100) / 100
+                        ),
+                      })
+                    }
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                    title="Thu nhỏ khối"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="min-w-[38px] shrink-0 text-center text-[11px] font-semibold tabular-nums text-[#1F1F1F]">
+                    {Math.round(activeMobileBlockTransform.scale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      blockControls.onUpdateTransform(activeMobileBlockId, {
+                        ...activeMobileBlockTransform,
+                        scale: Math.min(
+                          1.35,
+                          Math.round((activeMobileBlockTransform.scale + 0.05) * 100) / 100
+                        ),
+                      })
+                    }
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                    title="Phóng to khối"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => blockControls.onResetTransform(activeMobileBlockId)}
+                    className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Đặt lại
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-[11px] text-[#6B645C]">
+                  {blockEditEnabled
+                    ? 'Chạm vào ô hoặc giữ 1s để kéo vị trí'
+                    : 'Mẹo: Giữ 1 giây vào bất kỳ khung nào để bật kéo thả'}
+                </p>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenSection('diy');
+                      setMobileEditorTab('edit');
+                    }}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-[#FFFBF2] px-2.5 text-[11px] font-semibold text-[#8F6E2C]"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Chữ/Sticker
+                  </button>
+                  {blockEditEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBlockEditEnabled(false);
+                        setSelectedBlockId(null);
+                      }}
+                      className="inline-flex h-8 cursor-pointer items-center rounded-full bg-[#1F1F1F] px-2.5 text-[11px] font-semibold text-white"
+                    >
+                      Xong
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* On Desktop (>= lg), show zoomed mobile bezel or Desktop browser frame */}
@@ -2835,7 +3130,7 @@ export const CreateEditorPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/35 bg-[#FAF8F5] p-6 shadow-2xl sm:p-7"
+              className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/35 bg-[#FAF8F5] p-5 shadow-2xl sm:p-7"
             >
               <button
                 type="button"

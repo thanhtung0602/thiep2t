@@ -91,12 +91,12 @@ export const AuthPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="mx-auto my-auto w-full max-w-md py-8">
+          <div className="mx-auto my-auto w-full max-w-md py-5 sm:py-8">
             <div className="mb-6 hidden lg:block">
               <BrandLogo />
             </div>
 
-            <div className="rounded-3xl border border-[#E6DDD3] bg-white p-6 shadow-xl sm:p-8">
+            <div className="rounded-3xl border border-[#E6DDD3] bg-white p-5 shadow-xl sm:p-8">
               <h2 className="font-serif text-2xl font-semibold text-[#1F1F1F] sm:text-3xl">
                 Chào Mừng Trở Lại
               </h2>

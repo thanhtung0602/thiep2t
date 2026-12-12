@@ -12,6 +12,7 @@ export interface HeroCanvasOverlayProps {
   interactive?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
+  onLongPressActivate?: (id: string) => void;
   onMoveElement?: (id: string, x: number, y: number) => void;
   onResizeElement?: (id: string, scale: number) => void;
   onUpdateElement?: (id: string, patch: Partial<CanvasElement>) => void;
@@ -112,8 +113,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 alt="Sticker Mèo Máy"
                 animate={{ y: [0, -6, 0], rotate: [-4, -1, -4] }}
                 transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -bottom-7 -left-7 z-20 object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)] ${
-                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                className={`pointer-events-none absolute -bottom-7 -left-3 z-20 object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)] sm:-left-7 ${
+                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                 }`}
               />
 
@@ -123,8 +124,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 alt="Sticker Cánh Cửa Thần Kỳ"
                 animate={{ y: [0, -5, 0], rotate: [6, 9, 6] }}
                 transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-                className={`pointer-events-none absolute -right-7 -top-6 z-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] ${
-                  isMobileFrame ? 'h-22 w-22' : 'h-24 w-24 sm:h-28 sm:w-28'
+                className={`pointer-events-none absolute -right-3 -top-6 z-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] sm:-right-7 ${
+                  isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-28 sm:w-28'
                 }`}
               />
             </div>
@@ -189,8 +190,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 alt="Sticker Mũ Rơm & Nhẫn Cưới"
                 animate={{ rotate: [-14, -9, -14], y: [0, -5, 0] }}
                 transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -left-7 -top-8 z-20 object-contain drop-shadow-[0_12px_18px_rgba(69,26,3,0.38)] ${
-                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-32 sm:w-32'
+                className={`pointer-events-none absolute -left-3 -top-8 z-20 object-contain drop-shadow-[0_12px_18px_rgba(69,26,3,0.38)] sm:-left-7 ${
+                  isMobileFrame ? 'h-22 w-22' : 'h-24 w-24 sm:h-32 sm:w-32'
                 }`}
               />
 
@@ -267,8 +268,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 alt="Sticker Thần Rừng & Chiếc Ô Lá"
                 animate={{ y: [0, -6, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -bottom-7 -left-8 z-20 object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] ${
-                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                className={`pointer-events-none absolute -bottom-7 -left-3 z-20 object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] sm:-left-8 ${
+                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                 }`}
               />
               {/* Subtle Crescent Stardust Top-Right */}
@@ -330,8 +331,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 alt="Sticker Vầng Trăng Hoa Anh Đào"
                 animate={{ y: [0, -7, 0], rotate: [-4, 4, -4] }}
                 transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -right-8 -top-8 z-20 object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] ${
-                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                className={`pointer-events-none absolute -right-3 -top-8 z-20 object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] sm:-right-8 ${
+                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                 }`}
               />
             </div>
@@ -1626,6 +1627,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
         interactive={Boolean(canvasOverlay?.interactive)}
         selectedId={canvasOverlay?.selectedId}
         onSelect={canvasOverlay?.onSelect}
+        onLongPressActivate={canvasOverlay?.onLongPressActivate}
         onMoveElement={canvasOverlay?.onMoveElement}
         onResizeElement={canvasOverlay?.onResizeElement}
         onUpdateElement={canvasOverlay?.onUpdateElement}

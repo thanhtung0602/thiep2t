@@ -243,7 +243,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
             transition={{ duration: 0.25 }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#C5A059]/45 ${
+            className={`relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#C5A059]/45 ${
               showAuthStep && !isAuthenticated
                 ? 'bg-white text-[#1F1F1F]'
                 : 'bg-[#191919] text-[#FAF8F5]'
@@ -549,18 +549,18 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between gap-2 rounded-xl border border-[#C5A059]/45 bg-[#FFF9EC] p-2.5">
-                              <div>
+                              <div className="min-w-0">
                                 <p className="text-[10px] text-[#8F6E2C]">
                                   Nội dung chuyển khoản (bắt buộc)
                                 </p>
-                                <p className="font-mono text-sm font-bold text-[#8B1E24]">
+                                <p className="break-all font-mono text-sm font-bold text-[#8B1E24]">
                                   {bankInfo.transferContent}
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleCopy('memo', bankInfo.transferContent)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C5A059]/40 bg-white px-2 py-1 text-[10px] font-semibold text-[#8F6E2C]"
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#C5A059]/40 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-[#8F6E2C]"
                               >
                                 {copiedField === 'memo' ? (
                                   <>

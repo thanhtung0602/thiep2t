@@ -229,14 +229,23 @@ export const LandingPage: React.FC = () => {
             </Link>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#EFE6DA] bg-white text-[#2C2420] md:hidden"
-            aria-label="Mở menu"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              to="/create"
+              className="btn-bridal-gold inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-xs font-semibold"
+            >
+              <Wand2 className="h-3.5 w-3.5 text-white" />
+              <span>Tạo thiệp</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#EFE6DA] bg-white text-[#2C2420]"
+              aria-label="Mở menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
@@ -367,7 +376,7 @@ export const LandingPage: React.FC = () => {
                 <Sparkles className="h-3 w-3 text-[#C5A059]" />
                 <span>Thiết kế tinh khôi cho ngày chung đôi</span>
               </span>
-              <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#2C2420] sm:text-6xl lg:text-[4.15rem]">
+              <h1 className="mt-4 font-serif text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-[#2C2420] sm:text-6xl lg:text-[4.15rem]">
                 Gửi Trọn Lời Hẹn Ước
                 <br />
                 Trong Tấm Thiệp{' '}
@@ -379,32 +388,32 @@ export const LandingPage: React.FC = () => {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="space-y-5 lg:col-span-4"
+              className="space-y-4 sm:space-y-5 lg:col-span-4"
             >
               <p className="text-sm leading-relaxed text-[#6E635B]">
                 Tự tay tạo thiệp cưới điện tử mang dấu ấn riêng từ {THEME_LIST.length} phong cách nghệ
                 thuật — kèm phong bì 3D, nhạc hôn lễ du dương, RSVP tự động &amp; VietQR chỉ trong 3 phút.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
                 <Link
                   to="/create"
-                  className="btn-bridal-gold inline-flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 sm:flex-none"
+                  className="btn-bridal-gold col-span-2 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 sm:col-span-1 sm:flex-none"
                 >
                   <Wand2 className="h-4 w-4 text-white" />
                   <span>Tạo thiệp miễn phí</span>
                 </Link>
                 <Link
                   to="/create?mode=diy"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#D8BE84] bg-[#FFFDF9] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#9A7432] transition hover:bg-[#FFF8EC] sm:flex-none"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8BE84] bg-[#FFFDF9] px-3.5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#9A7432] transition hover:bg-[#FFF8EC] sm:px-5 sm:py-3.5 sm:text-xs"
                 >
-                  <Sparkles className="h-4 w-4 text-[#C5A059]" />
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C5A059] sm:h-4 sm:w-4" />
                   <span>Kéo thả DIY</span>
                 </Link>
                 <Link
                   to="/cuoi/hoang-nam-minh-anh"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EFE6DA] bg-white px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#2C2420] transition hover:border-[#C5A059] sm:flex-none"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EFE6DA] bg-white px-3.5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#2C2420] transition hover:border-[#C5A059] sm:px-5 sm:py-3.5 sm:text-xs"
                 >
-                  <Eye className="h-4 w-4 text-[#C5A059]" />
+                  <Eye className="h-3.5 w-3.5 shrink-0 text-[#C5A059] sm:h-4 sm:w-4" />
                   <span>Xem mẫu Live</span>
                 </Link>
               </div>
@@ -445,11 +454,11 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {/* Mini Bento: Audio Equalizer */}
-                <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-5">
+                <div className="luxury-card-shadow flex flex-col justify-between rounded-2xl border border-[#EFE6DA] bg-white p-3.5 sm:rounded-3xl sm:p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#F3E9D8] bg-[#FFFBF2] text-[#B68D40]">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#F3E9D8] bg-[#FFFBF2] text-[#B68D40] sm:h-9 sm:w-9 sm:rounded-2xl">
                       <Music className="h-4 w-4" />
                     </div>
                     <div className="flex h-5 items-end gap-1">
@@ -458,31 +467,31 @@ export const LandingPage: React.FC = () => {
                       <span className="h-3 w-1 rounded-full bg-[#C5A059] animate-eq-3" />
                     </div>
                   </div>
-                  <div className="mt-4">
-                    <p className="font-serif text-lg font-semibold text-[#2C2420]">
+                  <div className="mt-3 sm:mt-4">
+                    <p className="font-serif text-base font-semibold text-[#2C2420] sm:text-lg">
                       13+ Nhạc Hôn Lễ
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#756A61]">
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#756A61]">
                       Hòa tấu Piano du dương &amp; tải MP3 riêng
                     </p>
                   </div>
                 </div>
 
                 {/* Mini Bento: VietQR */}
-                <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#F5E1E5] bg-gradient-to-br from-white to-[#FFF8F9] p-5">
+                <div className="luxury-card-shadow flex flex-col justify-between rounded-2xl border border-[#F5E1E5] bg-gradient-to-br from-white to-[#FFF8F9] p-3.5 sm:rounded-3xl sm:p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#F5DCE1] bg-white text-[#B84A62] shadow-2xs">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#F5DCE1] bg-white text-[#B84A62] shadow-2xs sm:h-9 sm:w-9 sm:rounded-2xl">
                       <QrCode className="h-4 w-4" />
                     </div>
-                    <span className="rounded-full border border-[#F2DCE0] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#B06374]">
+                    <span className="rounded-full border border-[#F2DCE0] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#B06374] sm:px-2.5">
                       24/7
                     </span>
                   </div>
-                  <div className="mt-4">
-                    <p className="font-serif text-lg font-semibold text-[#2C2420]">
+                  <div className="mt-3 sm:mt-4">
+                    <p className="font-serif text-base font-semibold text-[#2C2420] sm:text-lg">
                       VietQR Kép
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#756A61]">
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#756A61]">
                       Tách riêng hộp mừng cưới Chú rể &amp; Cô dâu
                     </p>
                   </div>
@@ -510,8 +519,8 @@ export const LandingPage: React.FC = () => {
                 </Link>
               </div>
 
-              {/* Theme Swatch Pills */}
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              {/* Theme Swatch Pills — Horizontal scroll on mobile so the showcase card stays visible above the fold */}
+              <div className="no-scrollbar -mx-1 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                 {THEME_LIST.map((t) => (
                   <button
                     key={t.id}
@@ -520,7 +529,7 @@ export const LandingPage: React.FC = () => {
                       setHeroTheme(t.id);
                       setHeroEnvelopeOpen(false);
                     }}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       heroTheme === t.id
                         ? 'bg-[#C5A059] text-white shadow-sm'
                         : 'border border-[#EFE6DA] bg-[#FDFBF8] text-[#756A61] hover:border-[#C5A059] hover:text-[#2C2420]'
@@ -611,9 +620,9 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex w-full flex-col gap-3 lg:w-auto lg:items-end">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative flex-1 sm:w-56 sm:flex-none">
+            <div className="flex w-full flex-col gap-2.5 lg:w-auto lg:items-end">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="relative w-full sm:w-56">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A89B8E]" />
                   <input
                     type="text"
@@ -733,7 +742,7 @@ export const LandingPage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
               {filteredTemplates.map((tpl) => (
                 <motion.div
                   key={tpl.id}
@@ -781,21 +790,21 @@ export const LandingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1.5 border-t border-[#F6EFE7] bg-white p-2">
+                  <div className="grid grid-cols-2 gap-1 border-t border-[#F6EFE7] bg-white p-1.5 sm:gap-1.5 sm:p-2">
                     <Link
                       to={`/cuoi/${tpl.slug}`}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#EFE6DA] bg-[#FDFBF8] py-1.5 text-[11px] font-semibold text-[#2C2420] transition hover:border-[#C5A059] hover:bg-white"
+                      className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#EFE6DA] bg-[#FDFBF8] px-1 py-1.5 text-[10px] font-semibold text-[#2C2420] transition hover:border-[#C5A059] hover:bg-white sm:rounded-xl sm:text-[11px]"
                     >
-                      <Eye className="h-3 w-3 text-[#C5A059]" />
+                      <Eye className="h-3 w-3 shrink-0 text-[#C5A059]" />
                       <span>Xem thử</span>
                     </Link>
 
                     <button
                       type="button"
                       onClick={() => handleUseTemplate(tpl)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-[#C5A059] to-[#B0873B] py-1.5 text-[11px] font-semibold text-white shadow-2xs transition hover:brightness-105"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-1 py-1.5 text-[10px] font-semibold text-white shadow-2xs transition hover:brightness-105 sm:rounded-xl sm:text-[11px]"
                     >
-                      <Wand2 className="h-3 w-3 text-white" />
+                      <Wand2 className="h-3 w-3 shrink-0 text-white" />
                       <span>Dùng mẫu</span>
                     </button>
                   </div>
@@ -950,7 +959,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
             {/* Free Plan — Pure White Pearl */}
-            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-8">
+            <div className="luxury-card-shadow flex flex-col justify-between rounded-3xl border border-[#EFE6DA] bg-white p-5 sm:p-8">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="font-serif text-2xl font-semibold text-[#2C2420]">
@@ -1004,16 +1013,18 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* VIP Plan — Luminous Bridal White & Champagne Couture Card */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#D4AF5F] bg-gradient-to-b from-[#FFFFFF] via-[#FFFDF7] to-[#FAF1E0] p-8 text-[#2C2420] shadow-[0_24px_60px_-18px_rgba(197,160,89,0.38)]">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#D4AF5F] bg-gradient-to-b from-[#FFFFFF] via-[#FFFDF7] to-[#FAF1E0] p-5 text-[#2C2420] shadow-[0_24px_60px_-18px_rgba(197,160,89,0.38)] sm:p-8">
               <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#E5CFA0]/55" />
-              <div className="absolute right-6 top-6 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-3.5 py-1 text-[11px] font-semibold text-white shadow-sm">
-                <Crown className="h-3.5 w-3.5" /> Khuyên dùng
-              </div>
 
               <div className="relative z-10">
-                <h3 className="font-serif text-2xl font-semibold text-[#2C2420]">
-                  Gói VIP Độc Bản
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-serif text-2xl font-semibold text-[#2C2420]">
+                    Gói VIP Độc Bản
+                  </h3>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-3 py-1 text-[11px] font-semibold text-white shadow-sm">
+                    <Crown className="h-3.5 w-3.5" /> Khuyên dùng
+                  </span>
+                </div>
                 <div className="mt-4 flex items-baseline gap-2">
                   <span className="font-serif text-4xl font-semibold text-[#A67E33]">
                     99.000đ

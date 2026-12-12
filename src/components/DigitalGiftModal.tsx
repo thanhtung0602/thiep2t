@@ -63,7 +63,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
             transition={{ duration: 0.25 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/30 bg-[#FAF8F5] shadow-2xl"
+            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/30 bg-[#FAF8F5] shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#E6DDD3] bg-[#F3ECE7]/70 px-5 py-4">

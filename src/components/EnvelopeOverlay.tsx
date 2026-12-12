@@ -110,30 +110,30 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 1.04, opacity: 0, y: -16 }}
               transition={{ duration: 0.4 }}
-              className="relative my-auto w-full max-w-md overflow-hidden rounded-[26px] border-2 border-[#7DD3FC]/70 bg-white text-left text-[#0C4A6E] shadow-[0_28px_80px_rgba(8,47,73,0.5)]"
+              className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[24px] border-2 border-[#7DD3FC]/70 bg-white text-left text-[#0C4A6E] shadow-[0_28px_80px_rgba(8,47,73,0.5)] sm:rounded-[26px]"
             >
               {/* Ocean Boarding Pass Header */}
-              <div className="flex items-center justify-between bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] px-5 py-4 text-white">
-                <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-cyan-100">
+              <div className="flex items-center justify-between bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0EA5E9] px-4 py-3.5 text-white sm:px-5 sm:py-4">
+                <div className="min-w-0">
+                  <p className="truncate text-[9px] font-bold uppercase tracking-[0.22em] text-cyan-100 sm:tracking-[0.26em]">
                     {isVip ? 'VIP FIRST CLASS • WEDDING BOARDING PASS' : 'WEDDING BOARDING PASS'}
                   </p>
                   <p className="mt-0.5 text-base font-extrabold tracking-wider sm:text-lg">
                     HAN ✈ PHÚ QUỐC
                   </p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
-                  <Plane className="h-5 w-5" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm sm:h-10 sm:w-10">
+                  <Plane className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
               </div>
 
               {/* Ticket Body */}
-              <div className="grid grid-cols-12 items-center gap-4 px-5 py-5">
-                <div className="col-span-7 flex flex-col justify-center">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0284C7]">
+              <div className="grid grid-cols-12 items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5 sm:py-5">
+                <div className="col-span-7 flex min-w-0 flex-col justify-center">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0284C7] sm:tracking-[0.2em]">
                     Hành khách danh dự
                   </p>
-                  <h2 className="mt-1.5 font-serif text-2xl font-bold leading-tight text-[#082F49] sm:text-3xl">
+                  <h2 className="mt-1 font-serif text-xl font-bold leading-tight text-[#082F49] sm:mt-1.5 sm:text-3xl">
                     {groomName} &amp; {brideName}
                   </h2>
 

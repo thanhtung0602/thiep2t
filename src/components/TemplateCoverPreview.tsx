@@ -1,5 +1,6 @@
 import React from 'react';
 import { Cake, Crown, Heart, Sparkles } from 'lucide-react';
+import { STICKER_IMG } from '../data/themeStickerPacks';
 import { TemplateItem } from '../types/wedding';
 
 interface TemplateCoverPreviewProps {
@@ -1085,19 +1086,31 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 42. Thiệp Mèo Máy Cánh Cửa Hạnh Phúc (Cartoon Robot Cat) */}
+      {/* 42. Thiệp Mèo Máy Cánh Cửa Hạnh Phúc (Cartoon Robot Cat Stickers) */}
       {layout === 'cartoon-robocat-door' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0EA5E9] via-[#38BDF8] to-[#BAE6FD] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#0C4A6E]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0EA5E9] via-[#38BDF8] to-[#E0F2FE] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#0C4A6E]`}
         >
           <span className="relative z-10 inline-flex items-center gap-1 rounded-full border-2 border-white bg-[#F472B6] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wider text-white shadow">
             🔔 CÁNH CỬA HẠNH PHÚC
           </span>
-          <div className="relative z-10 my-1.5 aspect-[4/3.6] w-[88%] overflow-hidden rounded-2xl border-[3px] border-[#F472B6] bg-white p-0.5 shadow-lg">
+          <div className="relative z-10 my-1.5 w-[82%]">
+            <div className="aspect-[4/4.2] overflow-hidden rounded-t-full rounded-b-2xl border-[3px] border-[#F472B6] bg-white p-0.5 shadow-lg">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-full rounded-b-xl object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-xl object-cover"
+              src={STICKER_IMG.robocat}
+              alt="Sticker Mèo Máy"
+              className="pointer-events-none absolute -bottom-3 -left-3 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
+            />
+            <img
+              src={STICKER_IMG.robocatDoor}
+              alt="Sticker Cánh Cửa Thần Kỳ"
+              className="pointer-events-none absolute -right-3 -top-2 h-12 w-12 object-contain drop-shadow-[0_5px_8px_rgba(0,0,0,0.22)]"
             />
           </div>
           <div className="relative z-10 rounded-full border-2 border-[#0284C7] bg-white px-3 py-0.5 shadow-sm">
@@ -1108,7 +1121,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 43. Thiệp Hải Tặc Mũ Rơm WANTED (VIP Pirate Bounty Poster) */}
+      {/* 43. Thiệp Hải Tặc Mũ Rơm WANTED (VIP Pirate Bounty Poster + Stickers) */}
       {layout === 'cartoon-pirate-wanted' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#F5E1B9] via-[#ECD19D] to-[#DFBC7E] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#451A03]`}
@@ -1122,8 +1135,22 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               HAPPILY EVER AFTER
             </p>
           </div>
-          <div className="relative z-10 my-1.5 aspect-[4/3.2] w-[90%] overflow-hidden border-2 border-[#78350F] bg-white shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative z-10 my-1.5 w-[88%]">
+            <div className="aspect-[4/3.4] overflow-hidden border-2 border-[#78350F] bg-white shadow-md">
+              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
+            <img
+              src={STICKER_IMG.pirateHat}
+              alt="Sticker Mũ Rơm"
+              className="pointer-events-none absolute -left-3 -top-3 h-12 w-12 -rotate-12 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.3)]"
+            />
+            <div className="pointer-events-none absolute -bottom-2.5 -right-2 h-11 w-11 overflow-hidden rounded-full border-2 border-white bg-[#78350F] shadow-md">
+              <img
+                src={STICKER_IMG.pirateMedallion}
+                alt="Huy hiệu Hải Tặc"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
           <div className="relative z-10 w-full">
             <p className={`font-serif font-black uppercase tracking-wider text-[#451A03] ${compact ? 'text-[10px]' : 'text-xs'}`}>
@@ -1136,7 +1163,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 44. Thiệp Khu Rừng Thần Tiên Ghibli (VIP Forest Spirit) */}
+      {/* 44. Thiệp Khu Rừng Thần Tiên Ghibli (VIP Forest Spirit Sticker) */}
       {layout === 'cartoon-forest-spirit' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#064E3B] via-[#0F766E] to-[#115E59] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#ECFDF5]`}
@@ -1145,11 +1172,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.26em] text-[#FEF08A]">
             ✦ FOREST SPIRIT ✦
           </p>
-          <div className="relative z-10 my-1.5 aspect-[4/3.5] w-[86%] overflow-hidden rounded-t-full border-2 border-[#A7F3D0]/80 bg-[#064E3B] p-0.5 shadow-xl">
+          <div className="relative z-10 my-1.5 w-[82%]">
+            <div className="aspect-[4/4] overflow-hidden rounded-t-full border-2 border-[#A7F3D0]/80 bg-[#064E3B] p-0.5 shadow-xl">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-full object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-t-full object-cover"
+              src={STICKER_IMG.forestSpirit}
+              alt="Sticker Thần Rừng"
+              className="pointer-events-none absolute -bottom-3 -left-3 h-14 w-14 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)]"
             />
           </div>
           <p className={`relative z-10 font-serif font-semibold text-[#FEF9C3] ${compact ? 'text-[11px]' : 'text-xs'}`}>
@@ -1158,7 +1192,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 45. Thiệp Ánh Trăng Phép Thuật & Nơ Đỏ (Anime Magic Moon) */}
+      {/* 45. Thiệp Ánh Trăng Phép Thuật & Nơ Đỏ (Anime Magic Moon Sticker) */}
       {layout === 'cartoon-magic-moon' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#4C1D95] to-[#831843] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-white`}
@@ -1167,11 +1201,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.24em] text-[#FEF08A]">
             🌙 MAGIC STARLIGHT
           </p>
-          <div className="relative z-10 my-1.5 aspect-[4/3.4] w-[86%] overflow-hidden rounded-2xl border-2 border-[#FEF08A]/80 bg-[#1E1B4B] p-0.5 shadow-lg">
+          <div className="relative z-10 my-1.5 w-[82%]">
+            <div className="aspect-[4/4] overflow-hidden rounded-2xl border-2 border-[#FEF08A]/80 bg-[#1E1B4B] p-0.5 shadow-lg">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-xl object-cover"
+              src={STICKER_IMG.magicMoon}
+              alt="Sticker Trăng Khuyết Sakura"
+              className="pointer-events-none absolute -right-3 -top-3 h-14 w-14 object-contain drop-shadow-[0_6px_14px_rgba(253,224,71,0.45)]"
             />
           </div>
           <p className={`relative z-10 font-serif font-semibold text-[#FDE047] ${compact ? 'text-[11px]' : 'text-xs'}`}>
@@ -1180,7 +1221,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 46. Thiệp Cặp Đôi Điện Quang Siêu Cưng (VIP Collectible Card) */}
+      {/* 46. Thiệp Cặp Đôi Điện Quang Siêu Cưng (VIP Collectible Card + Mascot Sticker) */}
       {layout === 'cartoon-electric-cute' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FEF08A] via-[#FDE047] to-[#FACC15] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#422006]`}
@@ -1190,11 +1231,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <span>⚡ LOVE CARD</span>
             <span className="rounded bg-[#EF4444] px-1.5 py-0.5 text-white">HP 9999</span>
           </div>
-          <div className="relative z-10 my-1.5 aspect-[4/3.3] w-[88%] overflow-hidden rounded-xl border-2 border-[#78350F] bg-white p-0.5 shadow-md">
+          <div className="relative z-10 my-1.5 w-[86%]">
+            <div className="aspect-[4/3.6] overflow-hidden rounded-xl border-2 border-[#78350F] bg-white p-0.5 shadow-md">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-lg object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-lg object-cover"
+              src={STICKER_IMG.electricMascot}
+              alt="Sticker Cặp Đôi Điện Quang"
+              className="pointer-events-none absolute -bottom-3 -right-2.5 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
             />
           </div>
           <div className="relative z-10 w-full rounded-lg border border-[#78350F] bg-white/90 px-2 py-0.5">
@@ -1205,7 +1253,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 47. Thiệp Sinh Nhật Mèo Máy & Bánh Kem Vui Nhộn */}
+      {/* 47. Thiệp Sinh Nhật Mèo Máy & Bánh Kem Vui Nhộn (Sticker Framed) */}
       {layout === 'cartoon-birthday-party' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#BAE6FD] via-[#FDF2F8] to-[#FEF3C7] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#0C4A6E]`}
@@ -1213,11 +1261,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <span className="relative z-10 inline-flex items-center gap-1 rounded-full bg-[#F43F5E] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wider text-white shadow">
             🎂 {brideName}
           </span>
-          <div className="relative z-10 my-1.5 aspect-[4/3.5] w-[88%] overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-lg">
+          <div className="relative z-10 my-1.5 w-[84%]">
+            <div className="aspect-[4/3.8] overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-lg">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-xl object-cover"
+              src={STICKER_IMG.bdayRobocat}
+              alt="Sticker Mèo Máy Bánh Kem"
+              className="pointer-events-none absolute -bottom-3 -right-3 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.26)]"
             />
           </div>
           <div className="relative z-10 rounded-full border border-[#38BDF8] bg-white px-3 py-0.5 shadow-sm">

@@ -1,4 +1,4 @@
-export type StickerCategory = 'all' | 'royal' | 'floral' | 'cute' | 'birthday';
+export type StickerCategory = 'all' | 'cartoon' | 'royal' | 'floral' | 'cute' | 'birthday';
 
 export interface WeddingStickerAsset {
   id: string; // e.g. 'sticker:wax-song-hy'
@@ -12,6 +12,56 @@ function toSvgUri(svg: string): string {
 }
 
 export const WEDDING_STICKER_PACK: WeddingStickerAsset[] = [
+  // === 0. HOẠT HÌNH 3D • ANIME • CHIBI CAO CẤP (DIE-CUT WEBP) ===
+  {
+    id: 'sticker:3d-robocat',
+    label: 'Mèo Máy Trái Tim',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-robocat.webp',
+  },
+  {
+    id: 'sticker:3d-robocat-door',
+    label: 'Cánh Cửa Thần Kỳ',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-robocat-door.webp',
+  },
+  {
+    id: 'sticker:3d-pirate-hat',
+    label: 'Mũ Rơm & Nhẫn Cưới',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-pirate-hat.webp',
+  },
+  {
+    id: 'sticker:3d-forest-spirit',
+    label: 'Thần Rừng Ghibli',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-forest-spirit.webp',
+  },
+  {
+    id: 'sticker:3d-electric-mascot',
+    label: 'Cặp Đôi Điện Quang',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-electric-mascot.webp',
+  },
+  {
+    id: 'sticker:3d-magic-moon',
+    label: 'Trăng Khuyết Sakura',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-magic-moon.webp',
+  },
+  {
+    id: 'sticker:3d-bday-robocat',
+    label: 'Mèo Máy Bánh Kem',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-bday-robocat.webp',
+  },
+  {
+    id: 'sticker:3d-wedding-chibi',
+    label: 'Chibi Áo Dài Cưới',
+    category: 'cartoon',
+    dataUri: '/images/stickers/sticker-wedding-chibi.webp',
+  },
+
   // === 1. TRUYỀN THỐNG & HOÀNG GIA (ROYAL) ===
   {
     id: 'sticker:wax-song-hy',

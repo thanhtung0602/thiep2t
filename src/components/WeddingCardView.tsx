@@ -1,21 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
-  Calendar,
   Camera,
   Car,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Crown,
   Disc3,
-  ExternalLink,
   Gem,
   Gift,
   Heart,
   Home,
-  MapPin,
   MessageCircleHeart,
   Music,
   Send,
@@ -28,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DEFAULT_WEDDING_TIMELINE } from '../data/sampleData';
+import { resolveThemeStickerPack } from '../data/themeStickerPacks';
 import { CardSectionKey, GuestbookWish, TimelineIconType, WeddingCardData } from '../types/wedding';
 import { useWedding } from '../context/WeddingContext';
 import { musicPlayer } from '../utils/musicPlayer';
@@ -39,15 +36,20 @@ import {
   SECTION_LABELS,
 } from '../utils/cardDesignSystem';
 import { resolveCardFontCss } from '../utils/fontCatalog';
-import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { formatRelativeDateVi } from '../utils/slugify';
 import {
   AmbientCelebrationLayer,
   FloatingHeartItem,
 } from './AmbientCelebrationLayer';
+import {
+  CardCoupleSection,
+  CardEventsGrid,
+  CardGiftBanner,
+  CardStorySection,
+} from './CardBodyLayouts';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import {
   getStyleSurfaceClass,
-  StyleCardDecor,
   StyleSectionHeader,
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
@@ -158,6 +160,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const isBirthday = isBirthdayCard(card);
   const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
+  const stickerPack = resolveThemeStickerPack(card);
 
   const resolvedTrackId =
     !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
@@ -590,318 +593,29 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           );
         }
 
+        const sharedBodyProps = {
+          card,
+          tokens,
+          visualStyle,
+          styleTokens,
+          styleSurfaceClass,
+          stickerPack,
+          isVipCard,
+          isBirthday,
+          birthdayAge,
+          isMobileFrame,
+          sectionPadClass,
+          cardPadClass,
+          twoColClass,
+          threeColClass,
+        };
+
         if (sectionKey === 'couple') {
-          if (isBirthday) {
-            return wrapInteractive(
-              <section
-                className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
-              >
-                <div className="mx-auto max-w-2xl text-center">
-                  <StyleSectionHeader
-                    visualStyle={visualStyle}
-                    tokens={tokens}
-                    eyebrow="Nhân Vật Chính Của Bữa Tiệc"
-                    title={`Happy Birthday ${card.groom.shortName}`}
-                    isMobileFrame={isMobileFrame}
-                    customAccentColor={customDesign?.customAccentColor}
-                    sectionIndex="01"
-                  />
-
-                  <div
-                    className={`relative mx-auto mt-7 max-w-md overflow-hidden ${styleSurfaceClass} p-6 text-center`}
-                  >
-                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
-                    <div className="mx-auto inline-block rounded-full border-2 border-[#C5A059] p-1 shadow-md">
-                      <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white">
-                        <img
-                          src={card.groom.avatarUrl}
-                          alt={card.groom.fullName}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    </div>
-                    <p
-                      className={`mt-3 inline-block rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest`}
-                    >
-                      {birthdayAge}
-                    </p>
-                    <h3
-                      className={`mt-2 font-serif text-2xl font-semibold ${tokens.headingColor}`}
-                    >
-                      {card.groom.fullName}
-                    </h3>
-                    {card.groom.fatherName && (
-                      <p className={`mt-2 text-xs font-medium ${tokens.bodyColor}`}>
-                        {card.groom.fatherName}
-                      </p>
-                    )}
-                    {card.lunarDateDisplay && (
-                      <p className={`mt-1.5 text-xs italic ${tokens.mutedColor}`}>
-                        {card.lunarDateDisplay}
-                      </p>
-                    )}
-                    {card.groom.familyAddress && (
-                      <p className={`mt-2 text-[11px] leading-relaxed ${tokens.mutedColor}`}>
-                        {card.groom.familyAddress}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          return wrapInteractive(
-            <section
-              className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
-            >
-              <div className="mx-auto max-w-4xl">
-                <div className="text-center">
-                  <StyleSectionHeader
-                    visualStyle={visualStyle}
-                    tokens={tokens}
-                    eyebrow="Trân Trọng Báo Tin"
-                    title="Lễ Thành Hôn & Lễ Vu Quy"
-                    isMobileFrame={isMobileFrame}
-                    customAccentColor={customDesign?.customAccentColor}
-                    sectionIndex="01"
-                  />
-
-                  {isVipCard && (
-                    <div className="mt-7 flex items-center justify-center gap-3 sm:gap-5">
-                      <div className="flex flex-col items-center">
-                        <div className="relative rounded-full border-2 border-[#C5A059] p-1 shadow-lg">
-                          <div
-                            className={`overflow-hidden rounded-full border-2 border-white ${
-                              isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-28 sm:w-28'
-                            }`}
-                          >
-                            <img
-                              src={card.groom.avatarUrl}
-                              alt={card.groom.fullName}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <span
-                            className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full ${tokens.accentBg} px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${tokens.buttonTextOnAccent} shadow`}
-                          >
-                            Chú Rể
-                          </span>
-                        </div>
-                        <p className={`mt-3 font-serif text-sm font-semibold ${tokens.headingColor} sm:text-base`}>
-                          {card.groom.shortName}
-                        </p>
-                      </div>
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C5A059]/60 bg-white text-[#8B1E24] shadow sm:h-10 sm:w-10">
-                        <Heart className="h-4 w-4 fill-current" />
-                      </div>
-
-                      <div className="flex flex-col items-center">
-                        <div className="relative rounded-full border-2 border-[#C5A059] p-1 shadow-lg">
-                          <div
-                            className={`overflow-hidden rounded-full border-2 border-white ${
-                              isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-28 sm:w-28'
-                            }`}
-                          >
-                            <img
-                              src={card.bride.avatarUrl}
-                              alt={card.bride.fullName}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <span
-                            className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full ${tokens.accentBg} px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${tokens.buttonTextOnAccent} shadow`}
-                          >
-                            Cô Dâu
-                          </span>
-                        </div>
-                        <p className={`mt-3 font-serif text-sm font-semibold ${tokens.headingColor} sm:text-base`}>
-                          {card.bride.shortName}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className={`mt-8 grid ${twoColClass} gap-5 sm:mt-10 sm:gap-6`}>
-                  <div
-                    className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
-                  >
-                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
-                    <span
-                      className={`inline-block ${styleTokens.badgePillClass} ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[11px] font-semibold`}
-                    >
-                      {visualStyle === 'chibi-kawaii'
-                        ? 'Team Chú Rể 💙'
-                        : visualStyle === 'anime-manga'
-                          ? 'Nam Chính • Nhà Trai'
-                          : visualStyle === 'editorial-newspaper'
-                            ? 'GROOM PROFILE'
-                            : 'Nhà Trai'}
-                    </span>
-                    {isVipCard ? (
-                      <div className="mx-auto mt-4 inline-block rounded-full border border-dashed border-[#C5A059]/60 p-1">
-                        <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-[#C5A059]/60 shadow-sm">
-                          <img
-                            src={card.groom.avatarUrl}
-                            alt={card.groom.fullName}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="mx-auto mt-4 h-16 w-16 overflow-hidden rounded-full border border-[#E6DDD3]">
-                        <img
-                          src={card.groom.avatarUrl}
-                          alt={card.groom.fullName}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="mt-4 space-y-1 text-sm">
-                      <p className={`font-medium ${tokens.headingColor}`}>{card.groom.fatherName}</p>
-                      <p className={`font-medium ${tokens.headingColor}`}>{card.groom.motherName}</p>
-                      <p className={`pt-1 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                        {card.groom.familyAddress}
-                      </p>
-                    </div>
-                    <div className={`my-4 h-px ${tokens.dividerColor}`} />
-                    <p className={`text-xs uppercase tracking-widest ${tokens.mutedColor}`}>
-                      {card.groom.roleTitle}
-                    </p>
-                    <h3 className={`mt-1 font-serif text-xl font-semibold sm:text-2xl ${tokens.headingColor}`}>
-                      {card.groom.fullName}
-                    </h3>
-                  </div>
-
-                  <div
-                    className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
-                  >
-                    <StyleCardDecor visualStyle={visualStyle} variant="family" />
-                    <span
-                      className={`inline-block ${styleTokens.badgePillClass} ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[11px] font-semibold`}
-                    >
-                      {visualStyle === 'chibi-kawaii'
-                        ? 'Team Cô Dâu 💖'
-                        : visualStyle === 'anime-manga'
-                          ? 'Nữ Chính • Nhà Gái'
-                          : visualStyle === 'editorial-newspaper'
-                            ? 'BRIDE PROFILE'
-                            : 'Nhà Gái'}
-                    </span>
-                    {isVipCard ? (
-                      <div className="mx-auto mt-4 inline-block rounded-full border border-dashed border-[#C5A059]/60 p-1">
-                        <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-[#C5A059]/60 shadow-sm">
-                          <img
-                            src={card.bride.avatarUrl}
-                            alt={card.bride.fullName}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="mx-auto mt-4 h-16 w-16 overflow-hidden rounded-full border border-[#E6DDD3]">
-                        <img
-                          src={card.bride.avatarUrl}
-                          alt={card.bride.fullName}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-                    <div className="mt-4 space-y-1 text-sm">
-                      <p className={`font-medium ${tokens.headingColor}`}>{card.bride.fatherName}</p>
-                      <p className={`font-medium ${tokens.headingColor}`}>{card.bride.motherName}</p>
-                      <p className={`pt-1 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                        {card.bride.familyAddress}
-                      </p>
-                    </div>
-                    <div className={`my-4 h-px ${tokens.dividerColor}`} />
-                    <p className={`text-xs uppercase tracking-widest ${tokens.mutedColor}`}>
-                      {card.bride.roleTitle}
-                    </p>
-                    <h3 className={`mt-1 font-serif text-xl font-semibold sm:text-2xl ${tokens.headingColor}`}>
-                      {card.bride.fullName}
-                    </h3>
-                  </div>
-                </div>
-              </div>
-            </section>
-          );
+          return wrapInteractive(<CardCoupleSection {...sharedBodyProps} />);
         }
 
         if (sectionKey === 'story') {
-          return wrapInteractive(
-            <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-10 pt-2'}>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55 }}
-                className="mx-auto max-w-4xl"
-              >
-                <div
-                  className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} ${
-                    visualStyle === 'editorial-newspaper' ? 'text-left' : 'text-center'
-                  }`}
-                >
-                  <StyleCardDecor visualStyle={visualStyle} variant="story" />
-                  {visualStyle === 'editorial-newspaper' ? (
-                    <>
-                      <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#404040]">
-                        <span>FEATURE STORY</span>
-                        <span>BY {card.groom.shortName.toUpperCase()} &amp; {card.bride.shortName.toUpperCase()}</span>
-                      </div>
-                      <h3
-                        className={`mt-4 font-serif font-black tracking-tight text-[#111111] ${
-                          isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-                        }`}
-                      >
-                        {card.loveStoryTitle}
-                      </h3>
-                      <p className="mt-3 text-xs leading-relaxed text-[#333333] first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none sm:columns-2 sm:gap-6 sm:text-sm">
-                        {card.loveStoryText}
-                      </p>
-                    </>
-                  ) : visualStyle === 'genz-y2k' ? (
-                    <>
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#22D3EE]">
-                        &gt; LOVE_STORY.TXT // UNLOCKED
-                      </p>
-                      <h3
-                        className={`mt-2 font-sans font-black text-[#FDF4FF] ${
-                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                        }`}
-                      >
-                        {card.loveStoryTitle}
-                      </h3>
-                      <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-[#E2D9F3] sm:text-sm">
-                        {card.loveStoryText}
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      {isVipCard && (
-                        <span className="pointer-events-none select-none font-serif text-6xl leading-none text-[#C5A059]/30">
-                          “
-                        </span>
-                      )}
-                      <h3
-                        className={`${isVipCard ? '-mt-4' : ''} font-serif font-semibold ${tokens.headingColor} ${
-                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                        }`}
-                      >
-                        {card.loveStoryTitle}
-                      </h3>
-                      <p className={`mx-auto mt-3 max-w-2xl text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
-                        {card.loveStoryText}
-                      </p>
-                    </>
-                  )}
-                </div>
-              </motion.div>
-            </section>
-          );
+          return wrapInteractive(<CardStorySection {...sharedBodyProps} />);
         }
 
         if (sectionKey === 'events') {
@@ -918,67 +632,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   sectionIndex="02"
                 />
 
-                <div className={`mt-8 grid ${threeColClass} gap-4 sm:mt-10 sm:gap-5`}>
-                  {card.events.map((ev, idx) => (
-                    <motion.div
-                      key={ev.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.45, delay: idx * 0.08 }}
-                      className={`relative flex flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
-                    >
-                      <StyleCardDecor visualStyle={visualStyle} variant="family" />
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3 py-1 text-[11px] font-semibold`}
-                          >
-                            Nghi lễ 0{idx + 1}
-                          </span>
-                          <Clock className={`h-4 w-4 ${tokens.accentText}`} />
-                        </div>
-
-                        <h3 className={`mt-4 font-serif text-xl font-semibold ${tokens.headingColor}`}>
-                          {ev.title}
-                        </h3>
-
-                        <div className="mt-4 space-y-2.5 text-sm">
-                          <div className="flex items-start gap-2.5">
-                            <Calendar className={`mt-0.5 h-4 w-4 shrink-0 ${tokens.accentText}`} />
-                            <div className="min-w-0">
-                              <p className={`font-semibold ${tokens.headingColor}`}>
-                                {ev.time} — {ev.date}
-                              </p>
-                              <p className={`text-xs ${tokens.mutedColor}`}>({ev.lunarDate})</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-2.5">
-                            <MapPin className={`mt-0.5 h-4 w-4 shrink-0 ${tokens.accentText}`} />
-                            <div className="min-w-0">
-                              <p className={`font-medium ${tokens.headingColor}`}>{ev.venueName}</p>
-                              <p className={`text-xs leading-relaxed break-words ${tokens.mutedColor}`}>
-                                {ev.address}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <a
-                        href={sanitizeExternalUrl(ev.mapUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border ${tokens.accentBorder} px-4 py-2.5 text-xs font-semibold ${tokens.accentText} transition hover:opacity-80`}
-                      >
-                        <MapPin className="h-3.5 w-3.5 shrink-0" />
-                        <span>Xem bản đồ Google Maps</span>
-                        <ExternalLink className="h-3 w-3 shrink-0" />
-                      </a>
-                    </motion.div>
-                  ))}
-                </div>
+                <CardEventsGrid {...sharedBodyProps} />
 
                 {isVipCard ? (
                   <motion.div
@@ -1394,49 +1048,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
         if (sectionKey === 'gift') {
           return wrapInteractive(
-            <section
-              className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
-            >
-              <div
-                className={`relative mx-auto max-w-2xl overflow-hidden ${styleSurfaceClass} ${
-                  isMobileFrame ? 'p-5' : 'p-6 sm:p-8'
-                } text-center`}
-              >
-                <StyleCardDecor visualStyle={visualStyle} variant="gift" />
-                <div
-                  className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${tokens.badgeBg} ${tokens.accentText}`}
-                >
-                  <Gift className="h-6 w-6" />
-                </div>
-                <h2
-                  className={`mt-4 font-serif font-semibold ${tokens.headingColor} ${
-                    isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-                  }`}
-                >
-                  {isBirthday ? 'Gửi Quà Sinh Nhật (VietQR)' : 'Hộp Mừng Cưới Điện Tử'}
-                </h2>
-                <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
-                  {isBirthday
-                    ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà sinh nhật tới ${card.groom.shortName} qua mã VietQR bên dưới.`
-                    : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsGiftModalOpen(true)}
-                  style={
-                    customDesign?.customAccentColor
-                      ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
-                      : undefined
-                  }
-                  className={`mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} px-6 py-3 text-xs font-semibold ${tokens.buttonTextOnAccent} shadow-md transition sm:px-7 sm:text-sm`}
-                >
-                  <Gift className="h-4 w-4" />
-                  <span>
-                    {isBirthday ? 'Mở Hộp Quà Sinh Nhật (VietQR)' : 'Mở Hộp Mừng Cưới (VietQR)'}
-                  </span>
-                </button>
-              </div>
-            </section>
+            <CardGiftBanner
+              card={card}
+              tokens={tokens}
+              visualStyle={visualStyle}
+              styleSurfaceClass={styleSurfaceClass}
+              stickerPack={stickerPack}
+              isBirthday={isBirthday}
+              isMobileFrame={isMobileFrame}
+              sectionPadClass={sectionPadClass}
+              onOpenGift={() => setIsGiftModalOpen(true)}
+            />
           );
         }
 

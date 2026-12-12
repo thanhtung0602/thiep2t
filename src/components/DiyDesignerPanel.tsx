@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { BlockTransform, CanvasElement, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, SECTION_LABELS } from '../utils/cardDesignSystem';
-import { StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
+import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
 
@@ -494,6 +494,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
+                  { id: 'cartoon', label: 'Hoạt hình 3D • Anime' },
                   { id: 'royal', label: 'Truyền thống' },
                   { id: 'floral', label: 'Hoa lá & Sáp' },
                   { id: 'cute', label: 'Cute • Gen Z' },
@@ -775,7 +776,11 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                     }`}
                   >
                     <span>
-                      {el.kind === 'image' ? '🖼️ Ảnh sticker' : el.content.slice(0, 18)}
+                      {el.kind === 'image'
+                        ? '🖼️ Ảnh sticker'
+                        : el.kind === 'sticker'
+                          ? (getWeddingStickerById(el.content)?.label || el.content).slice(0, 20)
+                          : el.content.slice(0, 18)}
                     </span>
                   </button>
                 ))}

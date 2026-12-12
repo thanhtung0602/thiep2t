@@ -5,14 +5,35 @@ import {
   ThemeId,
   WeddingCardData,
 } from '../types/wedding';
-import {
-  CARTOON_BIRTHDAY_HERO,
-  CARTOON_ELECTRIC_HERO,
-  CARTOON_FOREST_HERO,
-  CARTOON_MAGIC_MOON_HERO,
-  CARTOON_PIRATE_HERO,
-  CARTOON_ROBOCAT_HERO,
-} from './cartoonArtwork';
+
+// Verified HTTP 200 real photography so customers immediately see how THEIR OWN
+// couple / birthday photos look inside the frame while 3D/Anime character stickers stay permanent!
+const REAL_COUPLE_PHOTOS = {
+  robocatHero:
+    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+  pirateHero:
+    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85',
+  forestHero:
+    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85',
+  magicMoonHero:
+    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
+  electricHero:
+    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
+  birthdayHero:
+    'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=1200&q=85',
+  groomAvatar:
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+  brideAvatar:
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  bdayGallery2:
+    'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=80',
+  bdayGallery3:
+    'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=1000&q=80',
+  bdayGallery4:
+    'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=80',
+  weddingExtra:
+    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+};
 
 interface CartoonSeed {
   id: string;
@@ -59,7 +80,7 @@ function buildCartoonCard(seed: CartoonSeed): WeddingCardData {
         : `Ông ${seed.groomFull.split(' ')[0]} Văn Hùng`,
       motherName: seed.isBirthday ? seed.lunarDate : 'Bà Nguyễn Thị Hạnh',
       familyAddress: seed.address,
-      avatarUrl: seed.heroArtwork,
+      avatarUrl: seed.isBirthday ? seed.heroArtwork : REAL_COUPLE_PHOTOS.groomAvatar,
     },
     bride: {
       fullName: seed.brideFull,
@@ -70,7 +91,7 @@ function buildCartoonCard(seed: CartoonSeed): WeddingCardData {
         : `Ông ${seed.brideFull.split(' ')[0]} Minh Đức`,
       motherName: seed.isBirthday ? seed.lunarDate : 'Bà Trần Thu Hương',
       familyAddress: seed.address,
-      avatarUrl: seed.heroArtwork,
+      avatarUrl: seed.isBirthday ? seed.heroArtwork : REAL_COUPLE_PHOTOS.brideAvatar,
     },
     heroPhotoUrl: seed.heroArtwork,
     weddingDateDisplay: seed.dateDisplay,
@@ -104,12 +125,19 @@ function buildCartoonCard(seed: CartoonSeed): WeddingCardData {
           { id: 'ct2', time: '18:30', title: 'Nghi lễ trao nhẫn & Rót rượu', icon: 'rings' },
           { id: 'ct3', time: '19:15', title: 'Khai tiệc & Chung vui âm nhạc', icon: 'music' },
         ],
-    gallery: [
-      seed.heroArtwork,
-      CARTOON_ROBOCAT_HERO,
-      CARTOON_PIRATE_HERO,
-      CARTOON_FOREST_HERO,
-    ],
+    gallery: seed.isBirthday
+      ? [
+          seed.heroArtwork,
+          REAL_COUPLE_PHOTOS.bdayGallery2,
+          REAL_COUPLE_PHOTOS.bdayGallery3,
+          REAL_COUPLE_PHOTOS.bdayGallery4,
+        ]
+      : [
+          seed.heroArtwork,
+          REAL_COUPLE_PHOTOS.robocatHero,
+          REAL_COUPLE_PHOTOS.pirateHero,
+          REAL_COUPLE_PHOTOS.weddingExtra,
+        ],
     music: {
       enabled: true,
       trackId: seed.isBirthday ? 'happy-birthday' : 'garden-serenade',
@@ -158,7 +186,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '18:00',
     lunarDate: 'Nhằm ngày 20 tháng 07 năm Đinh Mùi',
     targetIsoDate: '2027-08-22T18:00:00+07:00',
-    heroArtwork: CARTOON_ROBOCAT_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.robocatHero,
     storyTitle: 'Bước Qua Cánh Cửa Thần Kỳ Về Chung Một Nhà',
     storyText:
       'Nếu có một chiếc túi thần kỳ, điều ước lớn nhất của tụi mình vẫn là nắm tay nhau đi hết chặng đường tương lai. Mời bạn bước qua Cánh Cửa Hạnh Phúc để chung vui trong ngày trọng đại của tụi mình nhé!',
@@ -185,7 +213,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '18:30',
     lunarDate: 'Nhằm ngày 18 tháng 08 năm Đinh Mùi',
     targetIsoDate: '2027-09-18T18:30:00+07:00',
-    heroArtwork: CARTOON_PIRATE_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.pirateHero,
     storyTitle: 'Kho Báu Lớn Nhất Đại Dương Chính Là Em!',
     storyText:
       'Hành trình chinh phục Đại Hải Trình tình yêu cuối cùng cũng cập bến hạnh phúc! Toàn bộ thuyền viên và hội bạn thân ơi, nhớ có mặt đúng giờ để nâng ly chúc mừng đám cưới của tụi mình nha!',
@@ -212,7 +240,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '17:00',
     lunarDate: 'Nhằm ngày 17 tháng 09 năm Đinh Mùi',
     targetIsoDate: '2027-10-17T17:00:00+07:00',
-    heroArtwork: CARTOON_FOREST_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.forestHero,
     storyTitle: 'Che Chung Chiếc Ô Nhỏ Dưới Ánh Đom Đóm',
     storyText:
       'Như một thước phim hoạt hình dịu êm giữa khu rừng cổ tích, chúng mình mong được đón bạn tới không gian xanh mát, lắng nghe tiếng nhạc du dương và cùng chúc phúc cho tổ ấm nhỏ.',
@@ -238,7 +266,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '18:00',
     lunarDate: 'Nhằm ngày 14 tháng 10 năm Đinh Mùi',
     targetIsoDate: '2027-11-13T18:00:00+07:00',
-    heroArtwork: CARTOON_MAGIC_MOON_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.magicMoonHero,
     storyTitle: 'Nhân Danh Ánh Trăng — Chốt Đơn Trọn Đời!',
     storyText:
       'Dưới bầu trời sao lấp lánh và vầng trăng khuyết dịu dàng, câu chuyện tình yêu của tụi mình chính thức bước sang chương mới. Hẹn gặp bạn trong đêm tiệc diệu kỳ này nhé!',
@@ -264,7 +292,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '11:30',
     lunarDate: 'Nhằm ngày 07 tháng 11 năm Đinh Mùi',
     targetIsoDate: '2027-12-05T11:30:00+07:00',
-    heroArtwork: CARTOON_ELECTRIC_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.electricHero,
     storyTitle: 'Bắt Trọn Tình Yêu — HP 9999!',
     storyText:
       'Vừa chạm ánh mắt là "dính điện" ngay lập tức! Tụi mình đã sẵn sàng tiến hóa lên cấp độ Vợ Chồng — rất mong sự góp mặt đầy năng lượng của các chiến hữu trong buổi tiệc cưới!',
@@ -290,7 +318,7 @@ const CARTOON_SEEDS: CartoonSeed[] = [
     timeDisplay: '17:30',
     lunarDate: 'Dress code: Xanh Da Trời • Vàng Tươi',
     targetIsoDate: '2027-07-25T17:30:00+07:00',
-    heroArtwork: CARTOON_BIRTHDAY_HERO,
+    heroArtwork: REAL_COUPLE_PHOTOS.birthdayHero,
     storyTitle: 'Chú Mèo Máy Mời Bạn Tới Ăn Bánh Kem!',
     storyText:
       'Bé Bi tròn 5 tuổi rồi! Cả nhà mời ông bà, cô chú và các bạn nhỏ cùng đến thổi nến, chơi trò chơi vui nhộn và ăn bánh kem dâu tây siêu to khổng lồ với Mèo Máy nha!',

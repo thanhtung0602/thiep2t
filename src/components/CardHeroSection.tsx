@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Cake, Crown, Disc3, Heart, Music, Sparkles, Star } from 'lucide-react';
+import { resolveThemeStickerPack, STICKER_IMG } from '../data/themeStickerPacks';
 import { CanvasElement, WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, isBirthdayCard } from '../utils/cardDesignSystem';
 import { CanvasElementsLayer, DIY_DRAG_MIME } from './CanvasElementsLayer';
@@ -70,6 +71,427 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
   const renderHeroBody = () => {
     const isBday = isBirthdayCard(card) || visualStyle === 'birthday-party' || visualStyle === 'birthday-luxury';
     const bdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
+    const stickerPack = resolveThemeStickerPack(card);
+    const heroFrame = stickerPack?.heroFrame || 'none';
+
+    // === DEDICATED CHARACTER STICKER HEROES (Survive 100% when user replaces heroPhotoUrl!) ===
+
+    // A. MÈO MÁY CÁNH CỬA HẠNH PHÚC (Robot Cat + Pink Magic Door Frame)
+    if (heroFrame === 'robocat-door') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0EA5E9] via-[#7DD3FC] to-[#FCE7F3] px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
+        >
+          {/* Soft Sky Clouds */}
+          <div className="pointer-events-none absolute -left-10 top-12 h-24 w-40 rounded-full bg-white/45 blur-md" />
+          <div className="pointer-events-none absolute -right-8 top-24 h-20 w-36 rounded-full bg-white/40 blur-md" />
+
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-white bg-[#EC4899] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
+              🔔 Cánh Cửa Hạnh Phúc • Save The Date
+            </span>
+
+            {/* Pink Magic Door Arch Framing the Couple's Own Photo */}
+            <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
+              <div className="relative rounded-t-[160px] rounded-b-3xl border-[6px] border-[#F472B6] bg-white p-2 shadow-[0_22px_50px_rgba(14,165,233,0.32)] ring-4 ring-white/80">
+                <div className="aspect-[3/3.65] overflow-hidden rounded-t-[148px] rounded-b-2xl">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                {/* Gold Magic Doorknob */}
+                <span className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-white bg-gradient-to-br from-[#FDE047] to-[#CA8A04] shadow-md" />
+              </div>
+
+              {/* Persistent 3D Robot Cat Sticker (Bottom-Left) */}
+              <motion.img
+                src={STICKER_IMG.robocat}
+                alt="Sticker Mèo Máy"
+                animate={{ y: [0, -6, 0], rotate: [-4, -1, -4] }}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -bottom-7 -left-7 z-20 object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)] ${
+                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                }`}
+              />
+
+              {/* Persistent 3D Pink Magic Door Sticker (Top-Right) */}
+              <motion.img
+                src={STICKER_IMG.robocatDoor}
+                alt="Sticker Cánh Cửa Thần Kỳ"
+                animate={{ y: [0, -5, 0], rotate: [6, 9, 6] }}
+                transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                className={`pointer-events-none absolute -right-7 -top-6 z-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] ${
+                  isMobileFrame ? 'h-22 w-22' : 'h-24 w-24 sm:h-28 sm:w-28'
+                }`}
+              />
+            </div>
+
+            <div className="relative z-10 mt-10 rounded-3xl border-2 border-[#38BDF8] bg-white/95 px-5 py-4 shadow-lg backdrop-blur">
+              <h1
+                className={`font-sans font-extrabold tracking-tight text-[#0369A1] ${
+                  isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                }`}
+              >
+                {card.groom.shortName} <span className="text-[#EC4899]">♥</span> {card.bride.shortName}
+              </h1>
+              <p className="mt-1.5 text-xs font-bold text-[#0284C7] sm:text-sm">
+                {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#64748B]">({card.lunarDateDisplay})</p>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // B. HẢI TẶC MŨ RƠM WANTED POSTER (Parchment Poster + Straw Hat & Pirate Medallion Stickers)
+    if (heroFrame === 'pirate-wanted') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#F4DFB6] via-[#E9CC96] to-[#DCBA7C] px-4 pb-16 pt-16 text-center text-[#451A03] sm:px-8 sm:pt-20`}
+        >
+          <div className="pointer-events-none absolute inset-3 border-2 border-[#78350F]/45" />
+          <div className="pointer-events-none absolute inset-5 border border-dashed border-[#78350F]/35" />
+
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+            <div className="border-y-[3px] border-double border-[#78350F] py-2">
+              <p
+                className={`font-serif font-black tracking-[0.26em] text-[#78350F] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                WANTED
+              </p>
+              <p className="mt-0.5 text-[10px] font-extrabold uppercase tracking-[0.28em] text-[#9A3412]">
+                HAPPILY EVER AFTER • DEAD OR ALIVE IN LOVE
+              </p>
+            </div>
+
+            {/* User's Real Photo inside Wanted Frame + Permanent Straw Hat & Pirate Stickers */}
+            <div className="relative mx-auto mt-7 max-w-[310px] sm:max-w-[360px]">
+              <div className="border-[4px] border-[#78350F] bg-[#FFFDF7] p-2 shadow-[0_18px_36px_rgba(69,26,3,0.3)]">
+                <div className="aspect-[4/3.3] overflow-hidden border border-[#78350F]/50">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Persistent Anime Straw Hat + Compass + Gold Rings Sticker (Top-Left) */}
+              <motion.img
+                src={STICKER_IMG.pirateHat}
+                alt="Sticker Mũ Rơm & Nhẫn Cưới"
+                animate={{ rotate: [-14, -9, -14], y: [0, -5, 0] }}
+                transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -left-7 -top-8 z-20 object-contain drop-shadow-[0_12px_18px_rgba(69,26,3,0.38)] ${
+                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-32 sm:w-32'
+                }`}
+              />
+
+              {/* Persistent Pirate Couple Medallion Seal (Bottom-Right) */}
+              <motion.div
+                animate={{ rotate: [5, 9, 5] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -bottom-6 -right-5 z-20 overflow-hidden rounded-full border-[3px] border-white bg-[#78350F] p-0.5 shadow-2xl ring-2 ring-[#78350F] ${
+                  isMobileFrame ? 'h-20 w-20' : 'h-24 w-24 sm:h-26 sm:w-26'
+                }`}
+              >
+                <img
+                  src={STICKER_IMG.pirateMedallion}
+                  alt="Huy hiệu Hải Tặc Mũ Rơm"
+                  className="h-full w-full rounded-full object-cover"
+                />
+              </motion.div>
+            </div>
+
+            <div className="mt-9">
+              <h1
+                className={`font-serif font-black uppercase tracking-wider text-[#451A03] ${
+                  isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                }`}
+              >
+                {card.groom.shortName} <span className="text-[#B45309]">&amp;</span>{' '}
+                {card.bride.shortName}
+              </h1>
+              <div className="mt-2 inline-flex items-center gap-2 rounded-full border-2 border-[#78350F] bg-[#FFFBEB]/90 px-4 py-1 text-xs font-black tracking-widest text-[#9A3412] shadow-sm">
+                <span>⚓ BOUNTY: ∞ LOVE</span>
+              </div>
+              <p className="mt-2.5 text-xs font-bold text-[#78350F] sm:text-sm">
+                {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+              </p>
+              <p className="mt-1 text-[11px] italic text-[#78350F]/80">({card.lunarDateDisplay})</p>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // C. KHU RỪNG THẦN TIÊN GHIBLI (Emerald Firefly Arch + Forest Spirit Sticker)
+    if (heroFrame === 'forest-spirit') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#064E3B] via-[#0F5132] to-[#134E4A] px-4 pb-16 pt-16 text-center text-[#ECFDF5] sm:px-8 sm:pt-20`}
+        >
+          {/* Firefly Glow Orbs */}
+          <div className="pointer-events-none absolute left-10 top-20 h-3 w-3 rounded-full bg-[#FEF08A] shadow-[0_0_24px_8px_rgba(254,240,138,0.65)]" />
+          <div className="pointer-events-none absolute right-14 top-32 h-2.5 w-2.5 rounded-full bg-[#FDE047] shadow-[0_0_20px_6px_rgba(253,224,71,0.6)]" />
+          <div className="pointer-events-none absolute left-1/4 bottom-24 h-2 w-2 rounded-full bg-[#A7F3D0] shadow-[0_0_16px_5px_rgba(167,243,208,0.6)]" />
+          <VipCornerBrackets color="border-[#A7F3D0]/60" insetClass="inset-4 sm:inset-6" />
+
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur">
+              🍃 Forest Spirit • Ghibli Wedding
+            </span>
+
+            <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
+              <div className="overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#A7F3D0]/85 bg-[#042F2E] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+                <div className="aspect-[3/3.75] overflow-hidden rounded-t-full rounded-b-2xl">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Persistent Ghibli Forest Spirit + Leaf Umbrella Sticker */}
+              <motion.img
+                src={STICKER_IMG.forestSpirit}
+                alt="Sticker Thần Rừng & Chiếc Ô Lá"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -bottom-7 -left-8 z-20 object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] ${
+                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                }`}
+              />
+              {/* Subtle Crescent Stardust Top-Right */}
+              <motion.img
+                src={STICKER_IMG.magicMoon}
+                alt="Sticker Ánh Trăng Rừng"
+                animate={{ rotate: [6, 12, 6] }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -right-6 -top-6 z-20 object-contain drop-shadow-[0_10px_18px_rgba(254,240,138,0.35)] ${
+                  isMobileFrame ? 'h-18 w-18' : 'h-22 w-22 sm:h-24 sm:w-24'
+                }`}
+              />
+            </div>
+
+            <h1
+              className={`mt-9 font-serif italic font-semibold text-[#FEF9C3] drop-shadow ${
+                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {card.groom.shortName} <span className="text-[#6EE7B7]">&amp;</span>{' '}
+              {card.bride.shortName}
+            </h1>
+            <p className="mt-2 text-xs font-semibold tracking-wider text-[#A7F3D0] sm:text-sm">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1 text-[11px] italic text-[#D1FAE5]/75">({card.lunarDateDisplay})</p>
+          </div>
+        </section>
+      );
+    }
+
+    // D. ÁNH TRĂNG PHÉP THUẬT & NƠ ĐỎ (Makoto Shinkai Starlight + Sakura Crescent Moon Sticker)
+    if (heroFrame === 'magic-moon') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#4C1D95] to-[#9D174D] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+        >
+          <div className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F472B6]/25 blur-[95px]" />
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FEF08A]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur">
+              🌙 Magic Starlight • Anime Wedding
+            </span>
+
+            <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
+              <div className="overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#FEF08A]/85 bg-[#1E1B4B] p-2 shadow-[0_22px_55px_rgba(244,114,182,0.35)]">
+                <div className="aspect-[3/3.7] overflow-hidden rounded-t-full rounded-b-2xl">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Persistent Luminous Golden Crescent Moon & Sakura Sticker */}
+              <motion.img
+                src={STICKER_IMG.magicMoon}
+                alt="Sticker Vầng Trăng Hoa Anh Đào"
+                animate={{ y: [0, -7, 0], rotate: [-4, 4, -4] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -right-8 -top-8 z-20 object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] ${
+                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                }`}
+              />
+            </div>
+
+            <h1
+              className={`mt-8 font-serif font-bold text-[#FEF9C3] drop-shadow ${
+                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {card.groom.shortName} <span className="text-[#F9A8D4]">✦</span>{' '}
+              {card.bride.shortName}
+            </h1>
+            <p className="mt-2 text-xs font-bold tracking-wider text-[#FBCFE8] sm:text-sm">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1 text-[11px] italic text-white/75">({card.lunarDateDisplay})</p>
+          </div>
+        </section>
+      );
+    }
+
+    // E. CẶP ĐÔI ĐIỆN QUANG SIÊU CƯNG (Holographic Collectible Love Card + Yellow Mascot Sticker)
+    if (heroFrame === 'electric-card') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FEF9C3] via-[#FDE047] to-[#FACC15] px-4 pb-16 pt-16 text-center text-[#422006] sm:px-8 sm:pt-20`}
+        >
+          <div className="relative z-10 mx-auto max-w-md">
+            {FreeWatermark}
+
+            {/* Authentic Collectible Card Container */}
+            <div className="relative rounded-[28px] border-[5px] border-[#CA8A04] bg-gradient-to-b from-[#FFFBEB] via-[#FEF3C7] to-[#FDE68A] p-3.5 shadow-[0_22px_50px_rgba(161,98,7,0.35)]">
+              <div className="flex items-center justify-between border-b-2 border-[#CA8A04]/40 pb-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#422006] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FEF08A]">
+                  ⚡ LOVE CARD • LV.99
+                </span>
+                <span className="rounded-full bg-[#EF4444] px-2.5 py-0.5 text-[10px] font-black text-white shadow-xs">
+                  HP 9999 ♥
+                </span>
+              </div>
+
+              {/* Couple's Real Photo inside Card Window */}
+              <div className="relative mt-3">
+                <div className="aspect-[4/3.2] overflow-hidden rounded-2xl border-[3px] border-[#78350F] bg-white shadow-inner">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                {/* Persistent 3D Fluffy Yellow Mascot Couple Sticker */}
+                <motion.img
+                  src={STICKER_IMG.electricMascot}
+                  alt="Sticker Cặp Đôi Điện Quang"
+                  animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
+                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`pointer-events-none absolute -bottom-8 -right-6 z-20 object-contain drop-shadow-[0_12px_18px_rgba(113,63,18,0.35)] ${
+                    isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                  }`}
+                />
+              </div>
+
+              <div className="mt-5 rounded-2xl border-2 border-[#CA8A04]/55 bg-white/90 px-4 py-3 text-left">
+                <p className="text-[10px] font-black uppercase tracking-widest text-[#B45309]">
+                  ★ TUYỆT CHIÊU: NẮM TAY TRỌN ĐỜI
+                </p>
+                <h1
+                  className={`mt-1 font-sans font-black tracking-tight text-[#422006] ${
+                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#EF4444]">♥</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+                <p className="mt-1.5 text-xs font-bold text-[#92400E]">
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#78350F]/80">({card.lunarDateDisplay})</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // F. SINH NHẬT MÈO MÁY & BÁNH KEM VUI NHỘN (Festive Cartoon Birthday + Robot Cat Cake Sticker)
+    if (heroFrame === 'cartoon-birthday') {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#BAE6FD] via-[#FDF2F8] to-[#FEF3C7] px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
+        >
+          {/* Decorative Festive Bunting */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-3 opacity-85">
+            {['#F43F5E', '#FACC15', '#38BDF8', '#A855F7', '#EC4899', '#22C55E', '#F59E0B'].map(
+              (c, i) => (
+                <span
+                  key={i}
+                  style={{ backgroundColor: c }}
+                  className="h-5 w-7 rounded-b-full shadow-xs"
+                />
+              )
+            )}
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-lg">
+            {FreeWatermark}
+            <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-white bg-[#F43F5E] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
+              <Cake className="h-3.5 w-3.5" />
+              <span>HAPPY BIRTHDAY • {bdayAge}</span>
+            </div>
+
+            <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
+              <div className="overflow-hidden rounded-[32px] border-[5px] border-white bg-white p-1.5 shadow-[0_20px_45px_rgba(14,165,233,0.28)] ring-4 ring-[#38BDF8]/35">
+                <div className="aspect-[4/4.2] overflow-hidden rounded-[24px]">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={card.groom.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Persistent 3D Birthday Robot Cat + Cake Sticker */}
+              <motion.img
+                src={STICKER_IMG.bdayRobocat}
+                alt="Sticker Mèo Máy Bánh Kem"
+                animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className={`pointer-events-none absolute -bottom-7 -right-7 z-20 object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.26)] ${
+                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                }`}
+              />
+              {/* Secondary Robot Cat Heart Sticker Top-Left */}
+              <motion.img
+                src={STICKER_IMG.robocat}
+                alt="Sticker Mèo Máy"
+                animate={{ y: [0, -4, 0], rotate: [-8, -4, -8] }}
+                transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                className={`pointer-events-none absolute -left-6 -top-6 z-20 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] ${
+                  isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-24 sm:w-24'
+                }`}
+              />
+            </div>
+
+            <h1
+              className={`mt-10 font-sans font-extrabold tracking-tight text-[#0369A1] ${
+                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {card.groom.shortName}
+            </h1>
+            <p className="mt-2 inline-block rounded-full border-2 border-[#38BDF8] bg-white px-4 py-1 text-xs font-bold text-[#0284C7] shadow-sm sm:text-sm">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1.5 text-[11px] font-medium text-[#64748B]">{card.lunarDateDisplay}</p>
+          </div>
+        </section>
+      );
+    }
 
     // BIRTHDAY PARTY HERO (Pastel / Kids / Garden Birthday)
     if (isBday && (visualStyle === 'birthday-party' || !isVipCard)) {
@@ -98,6 +520,15 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   />
                 </div>
               </div>
+              {stickerPack?.primarySticker && (
+                <motion.img
+                  src={stickerPack.primarySticker}
+                  alt={stickerPack.label}
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-5 -right-7 z-20 h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
+                />
+              )}
               <div className="relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F59E0B] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
                 <Sparkles className="h-3 w-3" />
                 <span>{bdayAge}</span>
@@ -351,6 +782,15 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   <span>{monogram}</span>
                 </div>
               )}
+              {stickerPack?.primarySticker && (
+                <motion.img
+                  src={stickerPack.primarySticker}
+                  alt={stickerPack.label}
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-6 -right-8 z-20 h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
+                />
+              )}
             </div>
 
             <h1
@@ -545,6 +985,15 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   className="h-full w-full object-cover"
                 />
               </div>
+              {stickerPack?.primarySticker && (
+                <motion.img
+                  src={stickerPack.primarySticker}
+                  alt={stickerPack.label}
+                  animate={{ y: [0, -5, 0], rotate: [-4, 2, -4] }}
+                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-7 -right-6 z-20 h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.24)] sm:h-28 sm:w-28"
+                />
+              )}
               {isVipCard && (
                 <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#BE123C]">
                   <span>★ VIP SCRAPBOOK</span>
@@ -594,7 +1043,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               <span>CHAPTER 01 • SAKURA WEDDING 桜</span>
             </div>
 
-            <div className="mx-auto mt-5 max-w-md overflow-hidden rounded-3xl border-2 border-[#4C1D42] bg-white p-2.5 shadow-[7px_7px_0_#F472B6]">
+            <div className="relative mx-auto mt-5 max-w-md rounded-3xl border-2 border-[#4C1D42] bg-white p-2.5 shadow-[7px_7px_0_#F472B6]">
               <div className="aspect-[4/3] overflow-hidden rounded-2xl">
                 <img
                   src={card.heroPhotoUrl}
@@ -602,6 +1051,15 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   className="h-full w-full object-cover"
                 />
               </div>
+              {stickerPack?.primarySticker && (
+                <motion.img
+                  src={stickerPack.primarySticker}
+                  alt={stickerPack.label}
+                  animate={{ y: [0, -5, 0], rotate: [4, -3, 4] }}
+                  transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -right-6 -top-6 z-20 h-22 w-22 object-contain drop-shadow-[0_10px_18px_rgba(236,72,153,0.32)] sm:h-26 sm:w-26"
+                />
+              )}
             </div>
 
             <h1

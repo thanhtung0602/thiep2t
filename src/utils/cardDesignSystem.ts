@@ -102,6 +102,14 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'birthday-champagne-gala': 'birthday-luxury',
   'birthday-rose-couture': 'birthday-luxury',
   'birthday-y2k-neon': 'birthday-luxury',
+
+  // Cartoon & Anime-Inspired Characters
+  'cartoon-robocat-door': 'chibi-kawaii',
+  'cartoon-pirate-wanted': 'anime-manga',
+  'cartoon-forest-spirit': 'botanical-garden',
+  'cartoon-magic-moon': 'anime-manga',
+  'cartoon-electric-cute': 'chibi-kawaii',
+  'cartoon-birthday-party': 'birthday-party',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

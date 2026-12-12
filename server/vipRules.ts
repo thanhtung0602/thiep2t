@@ -35,6 +35,10 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Tiệc Sinh Nhật Dạ Tiệc Vàng Kim',
     'Sinh Nhật Hoa Hồng & Ngọc Trai Couture',
     'Sinh Nhật Gen Z Neon Party & Disco',
+    // Cartoon & Anime-inspired VIP templates
+    'Thiệp Hải Tặc Mũ Rơm & Kho Báu Tình Yêu',
+    'Thiệp Khu Rừng Thần Tiên & Chiếc Ô Đôi',
+    'Thiệp Cặp Đôi Điện Quang Siêu Cưng',
     // VIP-only theme labels when selected directly from theme picker
     'Truyền thống Đỏ Nhung & Vàng Son',
     'Dạ tiệc Đêm Sao & Vàng Kim',

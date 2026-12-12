@@ -225,7 +225,13 @@ export type TemplateCoverLayout =
   | 'birthday-floral-brunch'
   | 'birthday-champagne-gala'
   | 'birthday-rose-couture'
-  | 'birthday-y2k-neon';
+  | 'birthday-y2k-neon'
+  | 'cartoon-robocat-door'
+  | 'cartoon-pirate-wanted'
+  | 'cartoon-forest-spirit'
+  | 'cartoon-magic-moon'
+  | 'cartoon-electric-cute'
+  | 'cartoon-birthday-party';
 
 export interface TemplateItem {
   id: string;

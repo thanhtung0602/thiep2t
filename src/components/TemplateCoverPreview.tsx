@@ -1084,6 +1084,149 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           </div>
         </div>
       )}
+
+      {/* 42. Thiệp Mèo Máy Cánh Cửa Hạnh Phúc (Cartoon Robot Cat) */}
+      {layout === 'cartoon-robocat-door' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0EA5E9] via-[#38BDF8] to-[#BAE6FD] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#0C4A6E]`}
+        >
+          <span className="relative z-10 inline-flex items-center gap-1 rounded-full border-2 border-white bg-[#F472B6] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wider text-white shadow">
+            🔔 CÁNH CỬA HẠNH PHÚC
+          </span>
+          <div className="relative z-10 my-1.5 aspect-[4/3.6] w-[88%] overflow-hidden rounded-2xl border-[3px] border-[#F472B6] bg-white p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <div className="relative z-10 rounded-full border-2 border-[#0284C7] bg-white px-3 py-0.5 shadow-sm">
+            <p className={`font-extrabold text-[#0369A1] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} ♥ {brideName}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 43. Thiệp Hải Tặc Mũ Rơm WANTED (VIP Pirate Bounty Poster) */}
+      {layout === 'cartoon-pirate-wanted' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#F5E1B9] via-[#ECD19D] to-[#DFBC7E] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#451A03]`}
+        >
+          <div className="pointer-events-none absolute inset-1.5 border-2 border-[#78350F]/60" />
+          <div className="relative z-10 w-full border-b-2 border-[#78350F] pb-0.5">
+            <p className="font-serif text-sm font-black tracking-[0.24em] text-[#78350F]">
+              WANTED
+            </p>
+            <p className="text-[6px] font-extrabold uppercase tracking-[0.2em] text-[#92400E]">
+              HAPPILY EVER AFTER
+            </p>
+          </div>
+          <div className="relative z-10 my-1.5 aspect-[4/3.2] w-[90%] overflow-hidden border-2 border-[#78350F] bg-white shadow-md">
+            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          </div>
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-black uppercase tracking-wider text-[#451A03] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="text-[7px] font-bold tracking-widest text-[#9A3412]">
+              BOUNTY ♥ ∞ LOVE
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 44. Thiệp Khu Rừng Thần Tiên Ghibli (VIP Forest Spirit) */}
+      {layout === 'cartoon-forest-spirit' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#064E3B] via-[#0F766E] to-[#115E59] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#ECFDF5]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#A7F3D0]/35" />
+          <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.26em] text-[#FEF08A]">
+            ✦ FOREST SPIRIT ✦
+          </p>
+          <div className="relative z-10 my-1.5 aspect-[4/3.5] w-[86%] overflow-hidden rounded-t-full border-2 border-[#A7F3D0]/80 bg-[#064E3B] p-0.5 shadow-xl">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-full object-cover"
+            />
+          </div>
+          <p className={`relative z-10 font-serif font-semibold text-[#FEF9C3] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            {groomName} &amp; {brideName}
+          </p>
+        </div>
+      )}
+
+      {/* 45. Thiệp Ánh Trăng Phép Thuật & Nơ Đỏ (Anime Magic Moon) */}
+      {layout === 'cartoon-magic-moon' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#4C1D95] to-[#831843] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-white`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#FEF08A]/40" />
+          <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.24em] text-[#FEF08A]">
+            🌙 MAGIC STARLIGHT
+          </p>
+          <div className="relative z-10 my-1.5 aspect-[4/3.4] w-[86%] overflow-hidden rounded-2xl border-2 border-[#FEF08A]/80 bg-[#1E1B4B] p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <p className={`relative z-10 font-serif font-semibold text-[#FDE047] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            {groomName} ✦ {brideName}
+          </p>
+        </div>
+      )}
+
+      {/* 46. Thiệp Cặp Đôi Điện Quang Siêu Cưng (VIP Collectible Card) */}
+      {layout === 'cartoon-electric-cute' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FEF08A] via-[#FDE047] to-[#FACC15] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#422006]`}
+        >
+          <div className="pointer-events-none absolute inset-1.5 rounded-xl border-[3px] border-[#CA8A04]" />
+          <div className="relative z-10 flex w-full items-center justify-between px-1 text-[7px] font-black uppercase">
+            <span>⚡ LOVE CARD</span>
+            <span className="rounded bg-[#EF4444] px-1.5 py-0.5 text-white">HP 9999</span>
+          </div>
+          <div className="relative z-10 my-1.5 aspect-[4/3.3] w-[88%] overflow-hidden rounded-xl border-2 border-[#78350F] bg-white p-0.5 shadow-md">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-lg object-cover"
+            />
+          </div>
+          <div className="relative z-10 w-full rounded-lg border border-[#78350F] bg-white/90 px-2 py-0.5">
+            <p className={`font-extrabold text-[#78350F] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} ♥ {brideName}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 47. Thiệp Sinh Nhật Mèo Máy & Bánh Kem Vui Nhộn */}
+      {layout === 'cartoon-birthday-party' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#BAE6FD] via-[#FDF2F8] to-[#FEF3C7] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#0C4A6E]`}
+        >
+          <span className="relative z-10 inline-flex items-center gap-1 rounded-full bg-[#F43F5E] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wider text-white shadow">
+            🎂 {brideName}
+          </span>
+          <div className="relative z-10 my-1.5 aspect-[4/3.5] w-[88%] overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <div className="relative z-10 rounded-full border border-[#38BDF8] bg-white px-3 py-0.5 shadow-sm">
+            <p className={`font-extrabold text-[#0284C7] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              Happy Bday {groomName}!
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

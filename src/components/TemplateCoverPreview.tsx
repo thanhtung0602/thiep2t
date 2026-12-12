@@ -476,26 +476,32 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
       {/* 18. Chữ Hỷ Lớn Nền Kem - Tối Giản */}
       {layout === 'double-happiness-ivory' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#FBF9F4] p-3 text-center text-[#1F1F1F]">
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FBF9F4] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#1F1F1F]`}
+        >
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-8">
             <span className="font-serif text-[120px] font-bold leading-none text-[#9B1C23]/12">
               囍
             </span>
           </div>
-          <p className="relative z-10 pt-2 text-[7px] font-semibold uppercase tracking-[0.25em] text-[#9B1C23]">
+          <p className="relative z-10 text-[7px] font-semibold uppercase tracking-[0.25em] text-[#9B1C23]">
             SONG HỶ LÂM MÔN
           </p>
-          <div className="relative z-10 my-auto">
-            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-xl'}`}>
+          <div className="relative z-10 my-1">
+            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-lg'}`}>
               {groomName}
             </p>
-            <p className="my-1 text-xs font-semibold text-[#9B1C23]">&amp;</p>
-            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-xl'}`}>
+            <p className="my-0.5 text-xs font-semibold text-[#9B1C23]">&amp;</p>
+            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-lg'}`}>
               {brideName}
             </p>
           </div>
-          <div className="relative z-10 h-14 w-14 overflow-hidden rounded-full border-2 border-[#9B1C23]/40">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative z-10 h-14 w-14 overflow-hidden rounded-full border-2 border-[#9B1C23]/45 bg-white p-0.5 shadow-sm">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
           </div>
         </div>
       )}
@@ -524,25 +530,27 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
       {/* 20. Nơ Lụa Champagne & Ngọc Trai */}
       {layout === 'ribbon-champagne' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#FCFBF8] p-3 text-center text-[#3D3222]">
-          <div className="relative flex w-full flex-col items-center pt-2">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FCFBF8] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#3D3222]`}
+        >
+          <div className="relative flex w-full flex-col items-center pt-1">
             <div className="flex items-center gap-1">
               <span className="h-3 w-5 rounded-full border border-[#C5A059] bg-[#F3E6CE]" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#C5A059]" />
               <span className="h-3 w-5 rounded-full border border-[#C5A059] bg-[#F3E6CE]" />
             </div>
-            <p className="mt-2 text-[7px] uppercase tracking-[0.24em] text-[#A6823D]">
+            <p className="mt-1.5 text-[7px] uppercase tracking-[0.24em] text-[#A6823D]">
               PEARL &amp; SILK
             </p>
           </div>
-          <div className="my-2 w-[78%] flex-1 overflow-hidden rounded-2xl border-2 border-[#E6D6B8] p-1 bg-white shadow-sm">
+          <div className="my-1.5 w-[78%] flex-1 overflow-hidden rounded-2xl border-2 border-[#E6D6B8] bg-white p-1 shadow-sm">
             <img
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-xl object-cover"
             />
           </div>
-          <p className={`pb-1 font-serif italic ${compact ? 'text-xs' : 'text-sm'}`}>
+          <p className={`font-serif italic ${compact ? 'text-xs' : 'text-sm'}`}>
             {groomName} &amp; {brideName}
           </p>
         </div>
@@ -572,7 +580,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
 
       {/* 22. Lá Cọ Nhiệt Đới - Resort Biển */}
       {layout === 'tropical-palm' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#FFFFFF] p-3 text-center text-[#134E4A]">
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FFFFFF] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#134E4A]`}
+        >
           <svg
             viewBox="0 0 80 80"
             className="pointer-events-none absolute left-0 top-0 h-16 w-16 opacity-30"
@@ -583,7 +593,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="relative z-10 pt-1 text-[7px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
             TROPICAL RESORT
           </p>
-          <div className="relative z-10 my-2 w-[84%] flex-1 overflow-hidden rounded-2xl shadow-md">
+          <div className="relative z-10 my-1.5 w-[84%] flex-1 overflow-hidden rounded-2xl shadow-md">
             <img src={photo} alt={template.name} className="h-full w-full object-cover" />
           </div>
           <p className={`relative z-10 font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>

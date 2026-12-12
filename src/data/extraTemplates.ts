@@ -331,7 +331,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Lê Thị Mỹ Dung',
     brideAddress: 'Đường Xuân Diệu, TP. Quy Nhơn',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1583939411023-14783179e790?auto=format&fit=crop&w=1200&q=85',
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
     dateDisplay: 'Chủ Nhật, 04 Tháng 04, 2027',
     timeDisplay: '11:00',
     lunarDisplay: 'Ngày 28 Tháng Hai năm Đinh Mùi',
@@ -365,7 +365,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Phạm Ngọc Lan',
     brideAddress: 'Quận 3, TP. Hồ Chí Minh',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1513278974582-3e114a462367?auto=format&fit=crop&w=1200&q=85',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
     dateDisplay: 'Thứ Bảy, 17 Tháng 04, 2027',
     timeDisplay: '18:30',
     lunarDisplay: 'Ngày 11 Tháng Ba năm Đinh Mùi',
@@ -539,7 +539,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Vũ Minh Nguyệt',
     brideAddress: 'Phố Kim Mã, Ba Đình, Hà Nội',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1507915977610-f048100d79be?auto=format&fit=crop&w=1200&q=85',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
     dateDisplay: 'Thứ Bảy, 12 Tháng 06, 2027',
     timeDisplay: '18:30',
     lunarDisplay: 'Ngày 08 Tháng Năm năm Đinh Mùi',

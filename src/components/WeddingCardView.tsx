@@ -110,7 +110,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const isEnvelopeOpen =
     envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalEnvelopeOpen;
 
-  const [isPlayingMusic, setIsPlayingMusic] = useState(false);
+  const [isPlayingMusic, setIsPlayingMusic] = useState(() => musicPlayer.getPlayingState());
   const userMutedRef = useRef(false);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -206,19 +206,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     }
   };
 
-  // Auto-play background music on live cards (plays immediately when allowed,
-  // or automatically on the very first touch/click anywhere on mobile/desktop)
+  // Sync playing state for both live & preview; auto-play on live cards
   useEffect(() => {
-    if (isPreview) return;
+    setIsPlayingMusic(musicPlayer.getPlayingState());
     const unsubscribe = musicPlayer.subscribe((playing) => {
       setIsPlayingMusic(playing);
     });
-    if (card.music.enabled && !userMutedRef.current) {
+    if (!isPreview && card.music.enabled && !userMutedRef.current) {
       musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl);
     }
     return () => {
       unsubscribe();
-      musicPlayer.stop();
+      if (!isPreview) {
+        musicPlayer.stop();
+      }
     };
   }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl]);
 

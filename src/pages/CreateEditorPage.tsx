@@ -147,6 +147,7 @@ export const CreateEditorPage: React.FC = () => {
   const [previewEnvelopeOpen, setPreviewEnvelopeOpen] = useState(true);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
+  const studioMusicMutedRef = useRef(false);
   const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
   const [uploadErrorNote, setUploadErrorNote] = useState<string | null>(null);
 
@@ -189,13 +190,31 @@ export const CreateEditorPage: React.FC = () => {
   };
 
   useEffect(() => {
+    const unsubscribe = musicPlayer.subscribe((playing, trackId) => {
+      setPreviewingTrackId(playing ? trackId : null);
+    });
     return () => {
+      unsubscribe();
       musicPlayer.stop();
       if (dragToastTimerRef.current !== null) {
         window.clearTimeout(dragToastTimerRef.current);
       }
     };
   }, []);
+
+  // Auto-play the card's selected music when entering Studio (or changing track), unless user explicitly muted
+  const studioTrackId =
+    !isVip && draft.music.trackId === 'custom' ? 'canon-ivory' : draft.music.trackId;
+  const studioCustomAudioUrl = isVip ? draft.music.customAudioUrl : undefined;
+
+  useEffect(() => {
+    if (!draft.music.enabled) {
+      musicPlayer.stop();
+      return;
+    }
+    if (studioMusicMutedRef.current) return;
+    musicPlayer.startAuto(studioTrackId, studioCustomAudioUrl);
+  }, [draft.music.enabled, studioTrackId, studioCustomAudioUrl]);
 
   useEffect(() => {
     if (draft.isPublished && draft.slug) {
@@ -488,12 +507,26 @@ export const CreateEditorPage: React.FC = () => {
 
   const handlePlayTrackPreview = (trackId: string, customAudioUrl?: string) => {
     if (previewingTrackId === trackId) {
+      studioMusicMutedRef.current = true;
       musicPlayer.stop();
       setPreviewingTrackId(null);
       return;
     }
+    studioMusicMutedRef.current = false;
     musicPlayer.start(trackId, customAudioUrl);
     setPreviewingTrackId(trackId);
+  };
+
+  const handleToggleStudioMusic = () => {
+    if (previewingTrackId) {
+      studioMusicMutedRef.current = true;
+      musicPlayer.stop();
+      setPreviewingTrackId(null);
+    } else {
+      studioMusicMutedRef.current = false;
+      musicPlayer.start(studioTrackId, studioCustomAudioUrl);
+      setPreviewingTrackId(studioTrackId);
+    }
   };
 
   const handleAudioFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1172,6 +1205,22 @@ export const CreateEditorPage: React.FC = () => {
             <Crown className="h-3.5 w-3.5 shrink-0" />
             <span className="sm:hidden">VIP</span>
             <span className="hidden sm:inline">{isVip ? 'Gói VIP' : 'Nâng cấp VIP'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleStudioMusic}
+            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3 ${
+              previewingTrackId
+                ? 'border-[#C5A059] bg-[#FFFBF2] text-[#8F6E2C]'
+                : 'border-[#E6DDD3] bg-white text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+            }`}
+            title={previewingTrackId ? 'Tắt nhạc nền Studio' : 'Bật nhạc nền Studio'}
+          >
+            <Music className={`h-3.5 w-3.5 shrink-0 ${previewingTrackId ? 'animate-pulse text-[#C5A059]' : ''}`} />
+            <span className="hidden text-[11px] font-semibold xl:inline">
+              {previewingTrackId ? 'Đang phát' : 'Bật nhạc'}
+            </span>
           </button>
 
           <button

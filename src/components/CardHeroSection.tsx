@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Crown, Disc3, Heart, Music, Sparkles, Star } from 'lucide-react';
+import { Cake, Crown, Disc3, Heart, Music, Sparkles, Star } from 'lucide-react';
 import { CanvasElement, WeddingCardData } from '../types/wedding';
-import { CardVisualStyle } from '../utils/cardDesignSystem';
+import { CardVisualStyle, isBirthdayCard } from '../utils/cardDesignSystem';
 import { CanvasElementsLayer, DIY_DRAG_MIME } from './CanvasElementsLayer';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { ThemeVisualTokens } from './ThemeTokens';
@@ -68,6 +68,149 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
   ) : null;
 
   const renderHeroBody = () => {
+    const isBday = isBirthdayCard(card) || visualStyle === 'birthday-party' || visualStyle === 'birthday-luxury';
+    const bdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
+
+    // BIRTHDAY PARTY HERO (Pastel / Kids / Garden Birthday)
+    if (isBday && (visualStyle === 'birthday-party' || !isVipCard)) {
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFF6F9] via-[#FFFDF7] to-[#FEF3C7]/45 px-4 pb-16 pt-16 text-center text-[#3D2332] sm:px-8 sm:pt-20`}
+        >
+          {/* Decorative Pastel Balloons & Confetti */}
+          <div className="pointer-events-none absolute -left-8 top-10 h-28 w-20 rounded-full bg-[#FDA4AF]/35 blur-[1px]" />
+          <div className="pointer-events-none absolute -right-8 top-16 h-28 w-20 rounded-full bg-[#FDE047]/40 blur-[1px]" />
+
+          <div className="relative z-10 mx-auto max-w-xl">
+            {FreeWatermark}
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#F472B6]/40 bg-white/90 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#DB2777] shadow-sm">
+              <Cake className="h-3.5 w-3.5" />
+              <span>HAPPY BIRTHDAY • {bdayAge}</span>
+            </div>
+
+            <div className="relative mx-auto mt-6 max-w-[265px] sm:max-w-[310px]">
+              <div className="overflow-hidden rounded-t-full rounded-b-3xl border-4 border-white bg-white p-1.5 shadow-2xl ring-2 ring-[#F472B6]/30">
+                <div className="aspect-[3/3.6] overflow-hidden rounded-t-full rounded-b-2xl">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={card.groom.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F59E0B] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
+                <Sparkles className="h-3 w-3" />
+                <span>{bdayAge}</span>
+              </div>
+            </div>
+
+            <h1
+              className={`mt-5 font-serif font-bold tracking-tight text-[#4C1D3D] ${
+                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {card.groom.shortName}
+            </h1>
+            <p className="mt-2 text-xs font-semibold tracking-wider text-[#BE185D] sm:text-sm">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1 text-[11px] italic text-[#7B5A6E]">{card.lunarDateDisplay}</p>
+          </div>
+        </section>
+      );
+    }
+
+    // BIRTHDAY VIP LUXURY GALA / COUTURE / NEON HERO
+    if (isBday) {
+      const isY2kBday = card.themeId === 'genz-y2k-pop';
+      const isDarkBday = card.themeId === 'midnight-velvet' || isY2kBday;
+      return (
+        <section
+          className={`relative ${topOffset} overflow-hidden px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20 ${
+            isY2kBday
+              ? 'bg-gradient-to-br from-[#120726] via-[#2A0E59] to-[#58105C] text-white'
+              : isDarkBday
+                ? 'bg-gradient-to-b from-[#0E1426] via-[#090D18] to-[#05070D] text-[#FAF3E6]'
+                : 'bg-gradient-to-b from-[#FCF7F2] via-[#FAF1EB] to-[#F4E6DD] text-[#3D252B]'
+          }`}
+        >
+          <div
+            className={`pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full blur-[95px] ${
+              isY2kBday ? 'bg-[#FF3D9A]/30' : 'bg-[#E5C158]/25'
+            }`}
+          />
+          <VipCornerBrackets
+            color={isY2kBday ? 'border-[#22D3EE]' : 'border-[#E2C275]'}
+            insetClass="inset-4 sm:inset-6"
+          />
+
+          <div className="relative z-10 mx-auto max-w-xl">
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-[10px] font-bold uppercase tracking-[0.28em] backdrop-blur-md ${
+                isY2kBday
+                  ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE]'
+                  : isDarkBday
+                    ? 'border-[#F2D68A]/55 bg-black/40 text-[#F5DFA9]'
+                    : 'border-[#C5A059]/50 bg-white/85 text-[#8F6E2C]'
+              }`}
+            >
+              <Crown className="h-3 w-3" />
+              <span>BIRTHDAY GALA • {bdayAge}</span>
+            </div>
+
+            <div className="relative mx-auto mt-6 max-w-[270px] sm:max-w-[310px]">
+              <div
+                className={`overflow-hidden rounded-t-full border-2 p-2 shadow-2xl ${
+                  isY2kBday
+                    ? 'border-[#FF3D9A] bg-[#140A29]'
+                    : isDarkBday
+                      ? 'border-[#E2C275] bg-[#0B1020]'
+                      : 'border-[#C5A059] bg-white'
+                }`}
+              >
+                <div className="aspect-[3/3.7] overflow-hidden rounded-t-full">
+                  <motion.img
+                    src={card.heroPhotoUrl}
+                    alt={card.groom.fullName}
+                    initial={{ scale: 1.06 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 4, ease: 'easeOut' }}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div
+                className={`relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-[11px] font-bold uppercase tracking-[0.2em] shadow-lg ${
+                  isY2kBday
+                    ? 'bg-gradient-to-r from-[#FF3D9A] to-[#06B6D4] text-white'
+                    : 'bg-gradient-to-r from-[#C59B3F] via-[#F0D58A] to-[#C59B3F] text-[#241604]'
+                }`}
+              >
+                <Cake className="h-3.5 w-3.5" />
+                <span>{bdayAge}</span>
+              </div>
+            </div>
+
+            <h1
+              className={`mt-6 font-serif font-semibold tracking-tight ${
+                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+              }`}
+            >
+              {card.groom.shortName}
+            </h1>
+            <p
+              className={`mt-2.5 text-xs font-semibold tracking-wider sm:text-sm ${
+                isY2kBday ? 'text-[#22D3EE]' : isDarkBday ? 'text-[#F2D68A]' : 'text-[#8F6E2C]'
+              }`}
+            >
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1 text-[11px] italic opacity-80">{card.lunarDateDisplay}</p>
+          </div>
+        </section>
+      );
+    }
+
     // 1. EDITORIAL / VOGUE NEWSPAPER HERO
     if (visualStyle === 'editorial-newspaper') {
       const isNoir = card.themeId === 'monochrome-noir';

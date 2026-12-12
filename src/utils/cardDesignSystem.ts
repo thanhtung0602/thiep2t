@@ -1,5 +1,15 @@
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
-import { CardSectionKey, TemplateCoverLayout, ThemeId } from '../types/wedding';
+import { CardSectionKey, TemplateCoverLayout, ThemeId, WeddingCardData } from '../types/wedding';
+
+export function isBirthdayCard(
+  card?: Pick<WeddingCardData, 'templateName' | 'customDesign'> | null
+): boolean {
+  if (!card) return false;
+  if (card.customDesign?.cardType === 'birthday') return true;
+  if (card.customDesign?.cardType === 'wedding') return false;
+  const matched = FULL_TEMPLATE_CATALOG.find((tpl) => tpl.name === card.templateName);
+  return matched?.category === 'birthday';
+}
 
 export const DEFAULT_SECTION_ORDER: CardSectionKey[] = [
   'countdown',
@@ -29,7 +39,9 @@ export type CardVisualStyle =
   | 'gala-cinema'
   | 'chibi-kawaii'
   | 'anime-manga'
-  | 'genz-y2k';
+  | 'genz-y2k'
+  | 'birthday-party'
+  | 'birthday-luxury';
 
 const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   // Editorial / Newspaper / Magazine
@@ -82,6 +94,14 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
 
   // Gen Z Y2K Cyber
   'genz-y2k-cd': 'genz-y2k',
+
+  // Birthday Invitations
+  'birthday-pastel-balloon': 'birthday-party',
+  'birthday-kids-chibi': 'birthday-party',
+  'birthday-floral-brunch': 'birthday-party',
+  'birthday-champagne-gala': 'birthday-luxury',
+  'birthday-rose-couture': 'birthday-luxury',
+  'birthday-y2k-neon': 'birthday-luxury',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {
@@ -179,6 +199,22 @@ export function getStyleTokens(style: CardVisualStyle): StyleTokens {
         familyCardClass: 'rounded-3xl border border-[#FF3D9A]/50 shadow-[0_0_24px_rgba(255,61,154,0.18)]',
         galleryItemRadiusClass: 'rounded-2xl',
         badgePillClass: 'rounded-full font-bold uppercase tracking-[0.22em]',
+      };
+    case 'birthday-party':
+      return {
+        heroVariantLabel: 'HAPPY BIRTHDAY PARTY 🎂',
+        cardRadiusClass: 'rounded-[30px]',
+        familyCardClass: 'rounded-[30px] border-2 shadow-md',
+        galleryItemRadiusClass: 'rounded-2xl',
+        badgePillClass: 'rounded-full font-bold uppercase tracking-[0.2em]',
+      };
+    case 'birthday-luxury':
+      return {
+        heroVariantLabel: 'BIRTHDAY GALA • VIP EDITION',
+        cardRadiusClass: 'rounded-3xl',
+        familyCardClass: 'rounded-3xl border backdrop-blur-md',
+        galleryItemRadiusClass: 'rounded-2xl',
+        badgePillClass: 'rounded-full font-bold uppercase tracking-[0.26em]',
       };
   }
 }

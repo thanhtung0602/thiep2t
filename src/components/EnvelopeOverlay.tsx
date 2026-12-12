@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Crown, Disc3, Heart, Sparkles, Star } from 'lucide-react';
+import { Cake, Crown, Disc3, Heart, Sparkles, Star } from 'lucide-react';
 import { THEME_TOKENS } from './ThemeTokens';
 import { ThemeId } from '../types/wedding';
 
@@ -14,6 +14,8 @@ interface EnvelopeOverlayProps {
   weddingDateDisplay: string;
   themeId: ThemeId;
   isVip?: boolean;
+  isBirthday?: boolean;
+  birthdayAge?: string;
   contained?: boolean;
 }
 
@@ -27,6 +29,8 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   weddingDateDisplay,
   themeId,
   isVip = false,
+  isBirthday = false,
+  birthdayAge,
   contained = false,
 }) => {
   const tokens = THEME_TOKENS[themeId];
@@ -61,15 +65,28 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               className="w-full max-w-sm rounded-2xl border border-[#E6DDD3] bg-white p-6 text-center shadow-xl"
             >
               <span className="inline-block rounded-full bg-[#F3ECE7] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#6B645C]">
-                Thiệp Cưới Miễn Phí
+                {isBirthday ? 'Thiệp Sinh Nhật Miễn Phí' : 'Thiệp Cưới Miễn Phí'}
               </span>
 
               <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#6B645C]">
-                Trân Trọng Kính Mời
+                {isBirthday ? 'Happy Birthday • Trân Trọng Kính Mời' : 'Trân Trọng Kính Mời'}
               </p>
 
               <h2 className="mt-2 font-serif text-2xl font-semibold text-[#1F1F1F] sm:text-3xl">
-                {groomName} &amp; {brideName}
+                {isBirthday ? (
+                  <>
+                    {groomName}
+                    {birthdayAge && (
+                      <span className="mt-1 block text-sm font-semibold text-[#C5A059]">
+                        {birthdayAge}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {groomName} &amp; {brideName}
+                  </>
+                )}
               </h2>
 
               <p className="mt-2 text-xs text-[#6B645C]">{weddingDateDisplay}</p>
@@ -81,7 +98,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 onClick={onOpen}
                 className="w-full cursor-pointer rounded-xl bg-[#1F1F1F] py-3 text-xs font-semibold text-white transition hover:bg-[#333333]"
               >
-                Mở Thiệp Cưới
+                {isBirthday ? 'Mở Thiệp Sinh Nhật' : 'Mở Thiệp Cưới'}
               </button>
 
               <p className="mt-3 text-[10px] text-[#9A9188]">Thiệp 2T • Bản Cơ Bản</p>
@@ -249,16 +266,20 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                               : 'text-[#8F6E2C]'
                     }`}
                   >
-                    {isCrimson
-                      ? 'Hỷ Thiệp Hoàng Gia • Trân Trọng Kính Mời'
-                      : isMidnight
-                        ? 'Gala Night • Save The Date'
-                        : isY2k
-                          ? 'VIP ACCESS // LOVE 2027'
-                          : 'Trân Trọng Kính Mời'}
+                    {isBirthday
+                      ? 'Happy Birthday • Thiệp Mời Sinh Nhật VIP'
+                      : isCrimson
+                        ? 'Hỷ Thiệp Hoàng Gia • Trân Trọng Kính Mời'
+                        : isMidnight
+                          ? 'Gala Night • Save The Date'
+                          : isY2k
+                            ? 'VIP ACCESS // LOVE 2027'
+                            : 'Trân Trọng Kính Mời'}
                   </p>
                   <p className="mt-1 text-[11px] opacity-80">
-                    Cùng chung vui trong Lễ Thành Hôn của
+                    {isBirthday
+                      ? 'Cùng chung vui trong buổi tiệc sinh nhật của'
+                      : 'Cùng chung vui trong Lễ Thành Hôn của'}
                   </p>
                 </div>
               </div>
@@ -285,7 +306,9 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 aria-label="Chạm dấu sáp để mở thiệp cưới VIP"
               >
                 <span className="absolute inset-1.5 rounded-full border border-dashed border-white/55" />
-                {isCrimson ? (
+                {isBirthday ? (
+                  <Cake className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" />
+                ) : isCrimson ? (
                   <span className="font-serif text-2xl font-bold leading-none drop-shadow-sm">
                     囍
                   </span>
@@ -302,7 +325,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               {(groomAvatarUrl || brideAvatarUrl) && (
                 <div className="mb-3 flex items-center justify-center -space-x-3">
                   {groomAvatarUrl && (
-                    <div className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#E2C275] bg-white p-0.5 shadow-lg sm:h-14 sm:w-14">
+                    <div className="h-14 w-14 overflow-hidden rounded-full border-2 border-[#E2C275] bg-white p-0.5 shadow-lg sm:h-16 sm:w-16">
                       <img
                         src={groomAvatarUrl}
                         alt={groomName}
@@ -310,7 +333,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                       />
                     </div>
                   )}
-                  {brideAvatarUrl && (
+                  {!isBirthday && brideAvatarUrl && (
                     <div className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#E2C275] bg-white p-0.5 shadow-lg sm:h-14 sm:w-14">
                       <img
                         src={brideAvatarUrl}
@@ -333,7 +356,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                         : 'text-[#9C7B3C]'
                 }`}
               >
-                {initials}
+                {isBirthday ? birthdayAge || 'HAPPY BIRTHDAY' : initials}
               </p>
 
               <h2
@@ -341,9 +364,15 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                   contained ? 'text-2xl' : 'text-3xl sm:text-[34px]'
                 }`}
               >
-                {groomName}
-                <span className="mx-2 font-normal italic text-[#D4AF37]">&amp;</span>
-                {brideName}
+                {isBirthday ? (
+                  groomName
+                ) : (
+                  <>
+                    {groomName}
+                    <span className="mx-2 font-normal italic text-[#D4AF37]">&amp;</span>
+                    {brideName}
+                  </>
+                )}
               </h2>
 
               <div className="mt-2.5 flex items-center justify-center gap-2.5 text-xs opacity-85">
@@ -370,7 +399,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Chạm Mở Thiệp Độc Bản &amp; Phát Nhạc</span>
+                <span>
+                  {isBirthday
+                    ? 'Chạm Mở Thiệp Sinh Nhật & Phát Nhạc'
+                    : 'Chạm Mở Thiệp Độc Bản & Phát Nhạc'}
+                </span>
               </motion.button>
 
               <p className="mt-3 text-[11px] opacity-65">

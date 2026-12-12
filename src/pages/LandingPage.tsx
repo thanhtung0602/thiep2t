@@ -34,6 +34,7 @@ import { TemplateCategory, TemplateItem, ThemeId } from '../types/wedding';
 
 const CATEGORY_TABS: { id: TemplateCategory; label: string }[] = [
   { id: 'all', label: `Tất cả (${FULL_TEMPLATE_CATALOG.length})` },
+  { id: 'birthday', label: 'Thiệp Sinh Nhật 🎂' },
   { id: 'genz-anime', label: 'Chibi • Anime • Gen Z' },
   { id: 'modern', label: 'Hiện đại Tối giản' },
   { id: 'traditional', label: 'Truyền thống Đỏ Vàng' },
@@ -44,6 +45,7 @@ const CATEGORY_TABS: { id: TemplateCategory; label: string }[] = [
 
 const MARQUEE_ITEMS = [
   `${FULL_TEMPLATE_CATALOG.length} MẪU THIỆP ĐỘC BẢN`,
+  'BỘ SƯU TẬP THIỆP SINH NHẬT 🎂',
   `${THEME_LIST.length} PHONG CÁCH NGHỆ THUẬT`,
   'BỘ SƯU TẬP CHIBI • ANIME • GEN Z',
   'MỪNG CƯỚI VIETQR 24/7',
@@ -556,8 +558,8 @@ export const LandingPage: React.FC = () => {
                 {FULL_TEMPLATE_CATALOG.length} Thiết Kế Bìa Thiệp Khác Biệt
               </h2>
               <p className="mt-2.5 max-w-2xl text-sm text-[#6B645C]">
-                Mỗi mẫu là một bố cục bìa riêng biệt: từ Báo cưới đen trắng, Song Hỷ truyền thống đến
-                bộ sưu tập Chibi, Anime Hoa Anh Đào &amp; Gen Z Y2K cực chất.
+                Mỗi mẫu là một bố cục bìa riêng biệt: từ Thiệp cưới Song Hỷ, Báo cưới cổ điển, Chibi
+                Anime Gen Z cho tới bộ sưu tập Thiệp Sinh Nhật lung linh kèm nhạc Happy Birthday.
               </p>
             </div>
 

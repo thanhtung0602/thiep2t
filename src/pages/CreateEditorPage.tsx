@@ -65,7 +65,7 @@ import {
   TemplateCategory,
   TimelineIconType,
 } from '../types/wedding';
-import { DEFAULT_SECTION_ORDER } from '../utils/cardDesignSystem';
+import { DEFAULT_SECTION_ORDER, isBirthdayCard } from '../utils/cardDesignSystem';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { slugifyVietnamese } from '../utils/slugify';
@@ -657,6 +657,8 @@ export const CreateEditorPage: React.FC = () => {
     },
   };
 
+  const isDraftBirthday = isBirthdayCard(draft);
+
   const accordionItems: {
     id: AccordionSection;
     title: string;
@@ -672,13 +674,15 @@ export const CreateEditorPage: React.FC = () => {
     {
       id: 'theme',
       title: '1. Giao diện, Phong cách & Mẫu thiệp',
-      subtitle: `${THEME_LIST.length} phong cách màu sắc & ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới`,
+      subtitle: `${THEME_LIST.length} phong cách màu sắc & ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới & sinh nhật`,
       icon: Palette,
     },
     {
       id: 'couple',
-      title: '2. Thông tin Cặp đôi & Gia đình',
-      subtitle: 'Cô dâu, Chú rể, Nhà Trai / Nhà Gái',
+      title: isDraftBirthday ? '2. Thông tin Chủ tiệc Sinh nhật' : '2. Thông tin Cặp đôi & Gia đình',
+      subtitle: isDraftBirthday
+        ? 'Tên nhân vật chính, cột mốc tuổi & lời mời'
+        : 'Cô dâu, Chú rể, Nhà Trai / Nhà Gái',
       icon: Heart,
     },
     {
@@ -742,7 +746,9 @@ export const CreateEditorPage: React.FC = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="truncate font-serif text-sm font-semibold text-[#1F1F1F] sm:text-base">
-                {draft.groom.shortName} &amp; {draft.bride.shortName}
+                {isDraftBirthday
+                  ? `Sinh nhật ${draft.groom.shortName}`
+                  : `${draft.groom.shortName} & ${draft.bride.shortName}`}
               </span>
               <span className="hidden shrink-0 rounded-full border border-[#C5A059]/30 bg-[#FAF3E6] px-2.5 py-0.5 text-[10px] font-semibold text-[#8F6E2C] md:inline-block">
                 {THEME_TOKENS[draft.themeId].shortLabel}
@@ -1178,6 +1184,7 @@ export const CreateEditorPage: React.FC = () => {
                               {(
                                 [
                                   { id: 'all', label: 'Tất cả' },
+                                  { id: 'birthday', label: 'Sinh Nhật 🎂' },
                                   { id: 'genz-anime', label: 'Chibi • Anime • Gen Z' },
                                   { id: 'modern', label: 'Hiện đại' },
                                   { id: 'traditional', label: 'Truyền thống' },
@@ -1299,11 +1306,213 @@ export const CreateEditorPage: React.FC = () => {
                         </div>
                       )}
 
-                      {/* SECTION 2: COUPLE & FAMILY */}
+                      {/* SECTION 2: COUPLE & FAMILY OR BIRTHDAY HOST */}
                       {sec.id === 'couple' && (
                         <div className="space-y-4">
-                          {/* Groom Info & Avatar */}
-                          <div className="rounded-xl bg-[#FAF8F5] p-3">
+                          {/* Card Mode Switcher: Wedding vs Birthday */}
+                          <div className="flex items-center justify-between rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-2">
+                            <span className="pl-1 text-[11px] font-semibold text-[#6B645C]">
+                              Loại thiệp:
+                            </span>
+                            <div className="inline-flex rounded-full border border-[#E6DDD3] bg-white p-0.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateCustomDesign((prev) => ({ ...prev, cardType: 'wedding' }))
+                                }
+                                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                                  !isDraftBirthday
+                                    ? 'bg-[#1F1F1F] text-white'
+                                    : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                                }`}
+                              >
+                                Thiệp Cưới 💍
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  updateCustomDesign((prev) => ({
+                                    ...prev,
+                                    cardType: 'birthday',
+                                    birthdayAge: prev.birthdayAge || 'Sweet 22',
+                                  }));
+                                }}
+                                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                                  isDraftBirthday
+                                    ? 'bg-[#C5A059] text-white'
+                                    : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                                }`}
+                              >
+                                Thiệp Sinh Nhật 🎂
+                              </button>
+                            </div>
+                          </div>
+
+                          {isDraftBirthday ? (
+                            <div className="space-y-3 rounded-xl bg-[#FAF8F5] p-3">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
+                                Thông tin Nhân Vật Chính &amp; Tiệc Sinh Nhật
+                              </p>
+
+                              <div className="rounded-xl border border-[#E6DDD3] bg-white p-2.5">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#C5A059]">
+                                    <img
+                                      src={draft.groom.avatarUrl}
+                                      alt="Ảnh đại diện chủ tiệc"
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </div>
+                                  <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[11px] font-semibold text-[#1F1F1F]">
+                                        Ảnh đại diện chủ tiệc
+                                      </span>
+                                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#F3ECE7] px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C] hover:bg-[#E6DDD3]">
+                                        <Upload className="h-3 w-3" />
+                                        <span>Tải từ máy</span>
+                                        <input
+                                          type="file"
+                                          accept="image/*"
+                                          className="hidden"
+                                          onChange={(e) =>
+                                            handleFileUpload(e, (url) =>
+                                              updateDraft((prev) => ({
+                                                ...prev,
+                                                heroPhotoUrl: url,
+                                                groom: { ...prev.groom, avatarUrl: url },
+                                                bride: { ...prev.bride, avatarUrl: url },
+                                              }))
+                                            )
+                                          }
+                                        />
+                                      </label>
+                                    </div>
+                                    <input
+                                      type="url"
+                                      value={draft.groom.avatarUrl}
+                                      onChange={(e) =>
+                                        updateDraft((prev) => ({
+                                          ...prev,
+                                          groom: { ...prev.groom, avatarUrl: e.target.value },
+                                          bride: { ...prev.bride, avatarUrl: e.target.value },
+                                        }))
+                                      }
+                                      placeholder="Dán link ảnh nhân vật chính..."
+                                      className={inputClass}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                <div>
+                                  <label className={labelClass}>Tên đầy đủ chủ tiệc</label>
+                                  <input
+                                    type="text"
+                                    value={draft.groom.fullName}
+                                    onChange={(e) =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, fullName: e.target.value },
+                                        bride: { ...prev.bride, fullName: e.target.value },
+                                      }))
+                                    }
+                                    className={inputClass}
+                                  />
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Tên gọi ngắn (hiển thị lớn)</label>
+                                  <input
+                                    type="text"
+                                    value={draft.groom.shortName}
+                                    onChange={(e) =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, shortName: e.target.value },
+                                      }))
+                                    }
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                <div>
+                                  <label className={labelClass}>Cột mốc tuổi (VD: Tròn 1 Tuổi, Sweet 22)</label>
+                                  <input
+                                    type="text"
+                                    value={draft.customDesign?.birthdayAge || draft.groom.roleTitle}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, roleTitle: val },
+                                        bride: { ...prev.bride, shortName: val },
+                                        customDesign: {
+                                          ...(prev.customDesign || {}),
+                                          cardType: 'birthday',
+                                          birthdayAge: val,
+                                        },
+                                      }));
+                                    }}
+                                    className={inputClass}
+                                  />
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Người mời / Gia đình tổ chức</label>
+                                  <input
+                                    type="text"
+                                    value={draft.groom.fatherName}
+                                    onChange={(e) =>
+                                      updateDraft((prev) => ({
+                                        ...prev,
+                                        groom: { ...prev.groom, fatherName: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="VD: Ba Quân & Mẹ Anh thân mời"
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className={labelClass}>Dress code / Ghi chú phụ</label>
+                                <input
+                                  type="text"
+                                  value={draft.lunarDateDisplay}
+                                  onChange={(e) =>
+                                    updateDraft({ lunarDateDisplay: e.target.value })
+                                  }
+                                  placeholder="VD: Dress code: Trắng • Hồng Pastel"
+                                  className={inputClass}
+                                />
+                              </div>
+
+                              <div>
+                                <label className={labelClass}>Tiêu đề lời mời sinh nhật</label>
+                                <input
+                                  type="text"
+                                  value={draft.loveStoryTitle}
+                                  onChange={(e) => updateDraft({ loveStoryTitle: e.target.value })}
+                                  className={inputClass}
+                                />
+                              </div>
+
+                              <div>
+                                <label className={labelClass}>Lời nhắn gửi bạn bè &amp; người thân</label>
+                                <textarea
+                                  rows={3}
+                                  value={draft.loveStoryText}
+                                  onChange={(e) => updateDraft({ loveStoryText: e.target.value })}
+                                  className={`${inputClass} resize-none`}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              {/* Groom Info & Avatar */}
+                              <div className="rounded-xl bg-[#FAF8F5] p-3">
                             <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#8F6E2C]">
                               Thông tin Chú Rể &amp; Nhà Trai
                             </p>
@@ -1623,6 +1832,8 @@ export const CreateEditorPage: React.FC = () => {
                               className={`${inputClass} resize-none`}
                             />
                           </div>
+                            </>
+                          )}
                         </div>
                       )}
 

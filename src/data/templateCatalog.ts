@@ -1,6 +1,7 @@
 import { TemplateItem, WeddingCardData } from '../types/wedding';
 import { buildCardPreset, EXTRA_CARDS_BY_SLUG, EXTRA_TEMPLATE_ITEMS } from './extraTemplates';
 import { GENZ_CARDS_BY_SLUG, GENZ_TEMPLATE_ITEMS } from './extraTemplatesGenZ';
+import { BIRTHDAY_CARDS_BY_SLUG, BIRTHDAY_TEMPLATE_ITEMS } from './birthdayTemplates';
 import {
   DEFAULT_WEDDING_CARD,
   GARDEN_FLORAL_SAMPLE,
@@ -405,12 +406,14 @@ const CORE_12_ITEMS: TemplateItem[] = [
 ];
 
 export const FULL_TEMPLATE_CATALOG: TemplateItem[] = [
+  ...BIRTHDAY_TEMPLATE_ITEMS,
   ...GENZ_TEMPLATE_ITEMS,
   ...CORE_12_ITEMS,
   ...EXTRA_TEMPLATE_ITEMS,
 ];
 
 export const ALL_SEED_CARDS: Record<string, WeddingCardData> = {
+  ...BIRTHDAY_CARDS_BY_SLUG,
   [DEFAULT_WEDDING_CARD.slug]: DEFAULT_WEDDING_CARD,
   [ROYAL_CRIMSON_SAMPLE.slug]: { ...ROYAL_CRIMSON_SAMPLE, isVip: true, hideBranding: true },
   [GARDEN_FLORAL_SAMPLE.slug]: GARDEN_FLORAL_SAMPLE,

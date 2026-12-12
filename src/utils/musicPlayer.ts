@@ -174,6 +174,38 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
       { melody: N.B4, harmony: [N.D3, N.A3], duration: 0.9 },
     ],
   },
+
+  // 9. Happy Birthday to You (Public Domain - Warm Celebratory Piano & Music Box)
+  'happy-birthday': {
+    timbre: 'piano',
+    steps: [
+      { melody: N.G4, duration: 0.35 },
+      { melody: N.G4, duration: 0.25 },
+      { melody: N.A4, harmony: [N.C4, N.E4, N.G4], duration: 0.55 },
+      { melody: N.G4, duration: 0.55 },
+      { melody: N.C5, harmony: [N.C4, N.E4], duration: 0.55 },
+      { melody: N.B4, harmony: [N.G3, N.B3, N.D4], duration: 1.0 },
+      { melody: N.G4, duration: 0.35 },
+      { melody: N.G4, duration: 0.25 },
+      { melody: N.A4, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
+      { melody: N.G4, duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.55 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.0 },
+      { melody: N.G4, duration: 0.35 },
+      { melody: N.G4, duration: 0.25 },
+      { melody: N.G5, harmony: [N.C4, N.E4, N.G4], duration: 0.55 },
+      { melody: N.E5, duration: 0.55 },
+      { melody: N.C5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
+      { melody: N.B4, duration: 0.55 },
+      { melody: N.A4, harmony: [N.F3, N.A3], duration: 0.85 },
+      { melody: N.F5, duration: 0.35 },
+      { melody: N.F5, duration: 0.25 },
+      { melody: N.E5, harmony: [N.C4, N.E4, N.G4], duration: 0.55 },
+      { melody: N.C5, duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.1 },
+    ],
+  },
 };
 
 type PlaybackListener = (playing: boolean, trackId: string) => void;

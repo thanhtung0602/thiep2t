@@ -107,6 +107,13 @@ export const MUSIC_TRACKS: RoyaltyFreeTrack[] = [
     mood: 'Tiệc sân vườn',
     license: 'Royalty-Free • Miễn phí bản quyền',
   },
+  {
+    id: 'happy-birthday',
+    title: 'Chúc Mừng Sinh Nhật (Happy Birthday Piano)',
+    artist: 'Thiệp 2T Studio',
+    mood: 'Sinh nhật vui tươi',
+    license: 'Public Domain • Không bản quyền',
+  },
 ];
 
 export const DEFAULT_WEDDING_CARD: WeddingCardData = {

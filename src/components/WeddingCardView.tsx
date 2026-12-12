@@ -31,7 +31,13 @@ import { DEFAULT_WEDDING_TIMELINE } from '../data/sampleData';
 import { CardSectionKey, GuestbookWish, TimelineIconType, WeddingCardData } from '../types/wedding';
 import { useWedding } from '../context/WeddingContext';
 import { musicPlayer } from '../utils/musicPlayer';
-import { DEFAULT_SECTION_ORDER, getStyleTokens, resolveCardVisualStyle, SECTION_LABELS } from '../utils/cardDesignSystem';
+import {
+  DEFAULT_SECTION_ORDER,
+  getStyleTokens,
+  isBirthdayCard,
+  resolveCardVisualStyle,
+  SECTION_LABELS,
+} from '../utils/cardDesignSystem';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
@@ -108,6 +114,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
   const wishes: GuestbookWish[] = getWishesBySlug(card.slug);
   const isVipCard = Boolean(card.isVip);
+  const isBirthday = isBirthdayCard(card);
+  const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
 
   const resolvedTrackId =
     !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
@@ -305,6 +313,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         weddingDateDisplay={card.weddingDateDisplay}
         themeId={card.themeId}
         isVip={isVipCard}
+        isBirthday={isBirthday}
+        birthdayAge={birthdayAge}
         contained={isPreview}
       />
 
@@ -354,7 +364,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#C5A059] to-[#E2C275] px-3.5 text-[11px] font-semibold text-[#141414] shadow transition hover:opacity-95"
               >
                 <Gift className="h-3.5 w-3.5" />
-                <span>Mừng cưới</span>
+                <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
               </button>
             </div>
           ) : (
@@ -381,7 +391,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-3.5 text-xs font-semibold text-white transition hover:bg-[#333333]"
               >
                 <Gift className="h-3.5 w-3.5 text-[#E8CFA0]" />
-                <span>Mừng cưới</span>
+                <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
               </button>
             </div>
           )}
@@ -464,7 +474,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         : tokens.headingColor
                   } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}
                 >
-                  Cùng Chúng Mình Chờ Đón Ngày Chung Đôi
+                  {isBirthday
+                    ? 'Cùng Chờ Đón Khoảnh Khắc Thổi Nến'
+                    : 'Cùng Chúng Mình Chờ Đón Ngày Chung Đôi'}
                 </h2>
                 <div className="mt-4 sm:mt-5">
                   <CountdownTimer
@@ -479,6 +491,74 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         }
 
         if (sectionKey === 'couple') {
+          if (isBirthday) {
+            return wrapInteractive(
+              <section
+                className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
+              >
+                <div className="mx-auto max-w-2xl text-center">
+                  <p
+                    style={
+                      customDesign?.customAccentColor
+                        ? { color: customDesign.customAccentColor }
+                        : undefined
+                    }
+                    className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${tokens.accentText}`}
+                  >
+                    Nhân Vật Chính Của Bữa Tiệc
+                  </p>
+                  <h2
+                    className={`mt-2 font-serif font-semibold ${tokens.headingColor} ${
+                      isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
+                    }`}
+                  >
+                    Happy Birthday {card.groom.shortName}
+                  </h2>
+                  <div className="mx-auto mt-3 h-px w-20 bg-[#C5A059]" />
+
+                  <div
+                    className={`mx-auto mt-7 max-w-md ${styleTokens.familyCardClass} border ${tokens.cardBorder} ${tokens.cardBg} p-6 text-center shadow-md`}
+                  >
+                    <div className="mx-auto inline-block rounded-full border-2 border-[#C5A059] p-1 shadow-md">
+                      <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-white">
+                        <img
+                          src={card.groom.avatarUrl}
+                          alt={card.groom.fullName}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                    <p
+                      className={`mt-3 inline-block rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-1 text-[10px] font-bold uppercase tracking-widest`}
+                    >
+                      {birthdayAge}
+                    </p>
+                    <h3
+                      className={`mt-2 font-serif text-2xl font-semibold ${tokens.headingColor}`}
+                    >
+                      {card.groom.fullName}
+                    </h3>
+                    {card.groom.fatherName && (
+                      <p className={`mt-2 text-xs font-medium ${tokens.bodyColor}`}>
+                        {card.groom.fatherName}
+                      </p>
+                    )}
+                    {card.lunarDateDisplay && (
+                      <p className={`mt-1.5 text-xs italic ${tokens.mutedColor}`}>
+                        {card.lunarDateDisplay}
+                      </p>
+                    )}
+                    {card.groom.familyAddress && (
+                      <p className={`mt-2 text-[11px] leading-relaxed ${tokens.mutedColor}`}>
+                        {card.groom.familyAddress}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
           return wrapInteractive(
             <section
               className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
@@ -886,7 +966,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'
                     }`}
                   >
-                    Album Ảnh Cưới
+                    {isBirthday ? 'Khoảnh Khắc Đáng Nhớ' : 'Album Ảnh Cưới'}
                   </h2>
                   <p className={`mt-2 text-xs ${tokens.mutedColor}`}>
                     Chạm vào từng bức ảnh để xem kích thước đầy đủ
@@ -1065,8 +1145,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                           onChange={(e) => setRsvpSide(e.target.value as 'groom' | 'bride')}
                           className={fieldClass}
                         >
-                          <option value="groom">Khách Nhà Trai</option>
-                          <option value="bride">Khách Nhà Gái</option>
+                          <option value="groom">
+                            {isBirthday ? 'Bạn bè / Đồng nghiệp' : 'Khách Nhà Trai'}
+                          </option>
+                          <option value="bride">
+                            {isBirthday ? 'Gia đình / Người thân' : 'Khách Nhà Gái'}
+                          </option>
                         </select>
                       </div>
                     </div>
@@ -1079,7 +1163,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         type="text"
                         value={rsvpNote}
                         onChange={(e) => setRsvpNote(e.target.value)}
-                        placeholder="Nhắn gửi tới cô dâu chú rể..."
+                        placeholder={
+                          isBirthday
+                            ? `Nhắn gửi tới ${card.groom.shortName}...`
+                            : 'Nhắn gửi tới cô dâu chú rể...'
+                        }
                         className={fieldClass}
                       />
                     </div>
@@ -1109,12 +1197,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
                       }`}
                     >
-                      Sổ Lưu Bút Chúc Phúc
+                      {isBirthday ? 'Sổ Lưu Bút Chúc Mừng Sinh Nhật' : 'Sổ Lưu Bút Chúc Phúc'}
                     </h2>
                   </div>
                   <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                    Gửi lời chúc ngọt ngào lưu giữ làm kỷ niệm cho {card.groom.shortName} &amp;{' '}
-                    {card.bride.shortName}.
+                    {isBirthday
+                      ? `Gửi lời chúc tuổi mới thật ý nghĩa đến ${card.groom.shortName}.`
+                      : `Gửi lời chúc ngọt ngào lưu giữ làm kỷ niệm cho ${card.groom.shortName} & ${card.bride.shortName}.`}
                   </p>
 
                   {wishToast && (
@@ -1209,11 +1298,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
                   }`}
                 >
-                  Hộp Mừng Cưới Điện Tử
+                  {isBirthday ? 'Gửi Quà Sinh Nhật (VietQR)' : 'Hộp Mừng Cưới Điện Tử'}
                 </h2>
                 <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
-                  Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc
-                  và quà mừng cưới đến Cô dâu &amp; Chú rể qua mã VietQR bên dưới.
+                  {isBirthday
+                    ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà sinh nhật tới ${card.groom.shortName} qua mã VietQR bên dưới.`
+                    : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
                 </p>
                 <button
                   type="button"
@@ -1226,7 +1316,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   className={`mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} px-6 py-3 text-xs font-semibold ${tokens.buttonTextOnAccent} shadow-md transition sm:px-7 sm:text-sm`}
                 >
                   <Gift className="h-4 w-4" />
-                  <span>Mở Hộp Mừng Cưới (VietQR)</span>
+                  <span>
+                    {isBirthday ? 'Mở Hộp Quà Sinh Nhật (VietQR)' : 'Mở Hộp Mừng Cưới (VietQR)'}
+                  </span>
                 </button>
               </div>
             </section>
@@ -1239,15 +1331,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       {/* FOOTER */}
       <footer className={`px-4 py-10 text-center ${tokens.footerBg} ${tokens.footerText}`}>
         <p className="font-serif text-xl italic">
-          {card.groom.shortName} &amp; {card.bride.shortName}
+          {isBirthday
+            ? `Happy Birthday ${card.groom.shortName}`
+            : `${card.groom.shortName} & ${card.bride.shortName}`}
         </p>
         <p className="mt-1 text-xs opacity-75">
-          Cảm ơn sự hiện diện và lời chúc phúc của Quý khách!
+          {isBirthday
+            ? 'Cảm ơn sự hiện diện và những lời chúc sinh nhật ấm áp từ bạn!'
+            : 'Cảm ơn sự hiện diện và lời chúc phúc của Quý khách!'}
         </p>
         {!(isVipCard && card.hideBranding) && (
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] opacity-85">
             <span>
-              {isVipCard ? 'Thiệp cưới điện tử thiết kế tại' : 'Thiệp cưới miễn phí tạo bởi'}
+              {isVipCard ? 'Thiệp điện tử thiết kế tại' : 'Thiệp điện tử miễn phí tạo bởi'}
             </span>
             <Link to="/" className="font-semibold text-[#E8CFA0] underline-offset-2 hover:underline">
               Thiệp 2T

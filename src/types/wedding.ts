@@ -13,6 +13,7 @@ export type ThemeId =
 
 export type TemplateCategory =
   | 'all'
+  | 'birthday'
   | 'genz-anime'
   | 'modern'
   | 'traditional'
@@ -120,6 +121,8 @@ export interface BlockTransform {
 }
 
 export interface CustomDesignConfig {
+  cardType?: 'wedding' | 'birthday';
+  birthdayAge?: string;
   fontStyle?: 'serif' | 'sans' | 'handwriting';
   fontFamily?: CardFontId;
   fontScope?: 'headings' | 'all';
@@ -216,7 +219,13 @@ export type TemplateCoverLayout =
   | 'genz-ig-story'
   | 'chibi-tea-ceremony'
   | 'webtoon-pastel-chat'
-  | 'genz-vinyl-playlist';
+  | 'genz-vinyl-playlist'
+  | 'birthday-pastel-balloon'
+  | 'birthday-kids-chibi'
+  | 'birthday-floral-brunch'
+  | 'birthday-champagne-gala'
+  | 'birthday-rose-couture'
+  | 'birthday-y2k-neon';
 
 export interface TemplateItem {
   id: string;

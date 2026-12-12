@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Heart, Sparkles } from 'lucide-react';
+import { Cake, Crown, Heart, Sparkles } from 'lucide-react';
 import { TemplateItem } from '../types/wedding';
 
 interface TemplateCoverPreviewProps {
@@ -900,6 +900,177 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               </span>
               <span className="text-[7px] font-bold text-[#DB2777]">▶ PLAY</span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 36. Sinh Nhật Pastel Bóng Bay & Bánh Kem (Free) */}
+      {layout === 'birthday-pastel-balloon' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFF9FC] to-[#FEF3C7]/70 px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#5B2142]`}
+        >
+          <div className="pointer-events-none absolute -left-2 top-3 h-10 w-8 rounded-full bg-[#FDA4AF]/55" />
+          <div className="pointer-events-none absolute -right-2 top-5 h-10 w-8 rounded-full bg-[#FDE047]/60" />
+
+          <span className="relative z-10 inline-flex items-center gap-1 rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-widest text-[#E11D48]">
+            <Cake className="h-2.5 w-2.5" /> HAPPY BIRTHDAY
+          </span>
+
+          <div className="relative z-10 my-1.5 aspect-[3/3.4] w-[78%] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-full object-cover"
+            />
+          </div>
+
+          <div className="relative z-10">
+            <p className={`font-serif font-bold text-[#831843] ${compact ? 'text-xs' : 'text-sm'}`}>
+              {groomName}
+            </p>
+            <p className="text-[8px] font-bold uppercase tracking-widest text-[#DB2777]">
+              {brideName}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 37. Sinh Nhật Bé Yêu Thôi Nôi & Đầy Tháng (Free) */}
+      {layout === 'birthday-kids-chibi' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#FFFDF2] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#3B2F2F]`}
+        >
+          <div className="pointer-events-none absolute -left-2 top-3 h-3.5 w-12 -rotate-12 bg-[#FDE047]/80" />
+          <div className="pointer-events-none absolute -right-2 top-3 h-3.5 w-12 rotate-12 bg-[#93C5FD]/75" />
+
+          <span className="relative z-10 inline-flex items-center gap-1 rounded-full border border-[#3B2F2F] bg-[#FEF08A] px-2.5 py-0.5 text-[7px] font-extrabold uppercase tracking-wider">
+            ★ {brideName} ★
+          </span>
+
+          <div className="relative z-10 my-1.5 aspect-square w-[82%] overflow-hidden rounded-3xl border-2 border-[#3B2F2F] bg-white p-1 shadow-[3px_3px_0_#3B2F2F]">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-2xl object-cover"
+            />
+          </div>
+
+          <div className="relative z-10 rounded-full border border-[#3B2F2F] bg-[#FFE4E6] px-3 py-0.5">
+            <p className={`font-extrabold text-[#BE123C] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} 🎂
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 38. Sinh Nhật Vườn Hoa & Tiệc Trà Chiều (Free) */}
+      {layout === 'birthday-floral-brunch' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#F5F7F1] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#364831]`}
+        >
+          <p className="text-[7px] font-bold uppercase tracking-[0.24em] text-[#637B5A]">
+            GARDEN BIRTHDAY TEA
+          </p>
+
+          <div className="my-1.5 aspect-[3/3.6] w-[78%] overflow-hidden rounded-t-[60px] rounded-b-2xl border-2 border-white bg-white p-0.5 shadow-md">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-[56px] rounded-b-xl object-cover"
+            />
+          </div>
+
+          <div>
+            <p className={`font-serif italic font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
+              {groomName}
+            </p>
+            <p className="text-[7px] font-semibold uppercase tracking-widest text-[#637B5A]">
+              {brideName}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 39. Tiệc Sinh Nhật Dạ Tiệc Vàng Kim (VIP Couture) */}
+      {layout === 'birthday-champagne-gala' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0E1322] via-[#090D18] to-[#05070D] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#FAF3E6]`}
+        >
+          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#E5C158]/25 blur-2xl" />
+          <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#E2C275]/65 px-2.5 py-3">
+            <div className="flex items-center gap-1 text-[7px] font-bold uppercase tracking-[0.26em] text-[#F2D68A]">
+              <Sparkles className="h-2.5 w-2.5" />
+              <span>BIRTHDAY GALA</span>
+            </div>
+            <div className="my-1.5 aspect-[3/3.4] w-[78%] overflow-hidden rounded-t-full border-2 border-[#E2C275]/80 bg-[#090D18] p-0.5 shadow-xl">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-full object-cover"
+              />
+            </div>
+            <div>
+              <p className={`font-serif font-semibold text-[#F9E5A9] ${compact ? 'text-xs' : 'text-sm'}`}>
+                {groomName}
+              </p>
+              <p className="text-[7px] font-bold uppercase tracking-[0.24em] text-[#E2C275]">
+                {brideName}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 40. Sinh Nhật Hoa Hồng & Ngọc Trai Couture (VIP Couture) */}
+      {layout === 'birthday-rose-couture' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FCF7F2] via-[#FAF1EB] to-[#F4E6DD] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#3D252B]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#C5A059]/45" />
+          <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.28em] text-[#A6823D]">
+            PEARL BIRTHDAY COUTURE
+          </p>
+          <div className="relative z-10 my-1.5 aspect-[3/3.5] w-[76%] overflow-hidden rounded-full border-2 border-[#D4AF37]/80 bg-white p-1 shadow-xl">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+          <div className="relative z-10">
+            <p className={`font-serif italic font-semibold text-[#3D252B] ${compact ? 'text-xs' : 'text-sm'}`}>
+              {groomName}
+            </p>
+            <p className="text-[7px] font-bold uppercase tracking-[0.24em] text-[#A6823D]">
+              ✦ {brideName} ✦
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 41. Sinh Nhật Gen Z Neon Party & Disco (VIP Couture) */}
+      {layout === 'birthday-y2k-neon' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#120726] via-[#2A0E59] to-[#58105C] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-white`}
+        >
+          <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#22D3EE]/30 blur-xl" />
+          <div className="relative z-10 flex w-full items-center justify-between font-mono text-[7px] font-bold text-[#22D3EE]">
+            <span>● PARTY PASS</span>
+            <span className="rounded border border-[#FF3D9A]/70 bg-[#FF3D9A]/20 px-1 text-[#FF9CE3]">
+              {brideName}
+            </span>
+          </div>
+          <div className="relative z-10 my-1.5 aspect-square w-[78%] overflow-hidden rounded-2xl border-2 border-[#FF3D9A] p-0.5 shadow-[0_0_24px_rgba(255,61,154,0.55)]">
+            <img
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <div className="relative z-10 w-full rounded-xl border border-[#22D3EE]/50 bg-black/45 px-2 py-1 backdrop-blur-sm">
+            <p className={`font-extrabold tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} ⚡ BDAY
+            </p>
           </div>
         </div>
       )}

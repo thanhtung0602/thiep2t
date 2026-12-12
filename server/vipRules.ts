@@ -31,6 +31,10 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Vòng Tròn Vàng - Đỏ Rượu Vang',
     'Xanh Sapphire & Viền Ánh Bạc',
     'Nâu Cà Phê Trầm - Khung Vuông',
+    // Birthday VIP templates
+    'Tiệc Sinh Nhật Dạ Tiệc Vàng Kim',
+    'Sinh Nhật Hoa Hồng & Ngọc Trai Couture',
+    'Sinh Nhật Gen Z Neon Party & Disco',
     // VIP-only theme labels when selected directly from theme picker
     'Truyền thống Đỏ Nhung & Vàng Son',
     'Dạ tiệc Đêm Sao & Vàng Kim',

@@ -1131,7 +1131,9 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
   const createdAt = new Date().toISOString();
   const cleanStatus = status === 'declined' ? 'declined' : 'attending';
   const cleanCount =
-    cleanStatus === 'attending' ? Math.max(1, Math.min(10, Number(guestCount || 1))) : 0;
+    cleanStatus === 'attending'
+      ? Math.max(1, Math.min(50, Math.floor(Number(guestCount) || 1)))
+      : 0;
   const cleanSide = side === 'bride' ? 'bride' : 'groom';
 
   await dbRun(

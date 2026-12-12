@@ -146,7 +146,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const [rsvpName, setRsvpName] = useState('');
   const [rsvpPhone, setRsvpPhone] = useState('');
   const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
-  const [rsvpGuests, setRsvpGuests] = useState(1);
+  const [rsvpGuests, setRsvpGuests] = useState<string>('1');
   const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
   const [rsvpNote, setRsvpNote] = useState('');
   const [rsvpToast, setRsvpToast] = useState<string | null>(null);
@@ -241,7 +241,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         guestName: rsvpName.trim(),
         phone: rsvpPhone.trim() || 'Chưa cung cấp',
         status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? rsvpGuests : 0,
+        guestCount:
+          rsvpStatus === 'attending'
+            ? Math.max(1, Math.min(50, Math.floor(Number(rsvpGuests) || 1)))
+            : 0,
         side: rsvpSide,
         note: rsvpNote.trim(),
       });
@@ -984,20 +987,57 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     <div className={`grid ${formTwoColClass} gap-3`}>
                       <div className="min-w-0">
                         <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                          Số người tham dự
+                          Số người tham dự (1–50)
                         </label>
-                        <select
-                          value={rsvpGuests}
-                          disabled={rsvpStatus === 'declined'}
-                          onChange={(e) => setRsvpGuests(Number(e.target.value))}
-                          className={`${fieldClass} disabled:opacity-50`}
-                        >
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <option key={n} value={n}>
-                              {n} người
-                            </option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) <= 1}
+                            onClick={() =>
+                              setRsvpGuests(String(Math.max(1, (Number(rsvpGuests) || 1) - 1)))
+                            }
+                            aria-label="Giảm số người"
+                            className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} text-base font-bold ${tokens.inputText} transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-45`}
+                          >
+                            −
+                          </button>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={50}
+                            value={rsvpGuests}
+                            disabled={rsvpStatus === 'declined'}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (raw === '') {
+                                setRsvpGuests('');
+                                return;
+                              }
+                              const num = Math.floor(Number(raw));
+                              if (!Number.isNaN(num)) {
+                                setRsvpGuests(String(Math.max(1, Math.min(50, num))));
+                              }
+                            }}
+                            onBlur={() => {
+                              const num = Math.floor(Number(rsvpGuests) || 1);
+                              setRsvpGuests(String(Math.max(1, Math.min(50, num))));
+                            }}
+                            placeholder="Nhập số người"
+                            className={`${fieldClass} text-center font-semibold tabular-nums disabled:opacity-50`}
+                          />
+                          <button
+                            type="button"
+                            disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) >= 50}
+                            onClick={() =>
+                              setRsvpGuests(String(Math.min(50, (Number(rsvpGuests) || 1) + 1)))
+                            }
+                            aria-label="Tăng số người"
+                            className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} text-base font-bold ${tokens.inputText} transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-45`}
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
 
                       <div className="min-w-0">

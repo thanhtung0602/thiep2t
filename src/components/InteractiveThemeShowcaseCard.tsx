@@ -10,6 +10,7 @@ import {
   Y2K_GENZ_HERO,
 } from '../data/chibiArtwork';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
+import { STICKER_IMG } from '../data/themeStickerPacks';
 import { ThemeId } from '../types/wedding';
 import { THEME_TOKENS } from './ThemeTokens';
 
@@ -570,13 +571,20 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
             </span>
           </div>
 
-          <div className="relative my-2 overflow-hidden rounded-2xl border-2 border-white bg-white/75 shadow-sm">
+          <div className="relative my-2 rounded-2xl border-2 border-white bg-white/85 shadow-sm">
+            <div className="overflow-hidden rounded-t-xl">
+              <img
+                src={ANIME_SAKURA_HERO}
+                alt="Anime Sakura couple"
+                className="h-32 w-full object-cover"
+              />
+            </div>
             <img
-              src={ANIME_SAKURA_HERO}
-              alt="Anime Sakura couple"
-              className="h-32 w-full object-cover"
+              src={STICKER_IMG.magicMoon}
+              alt="Sticker Trăng Hoa Anh Đào"
+              className="pointer-events-none absolute -right-2 -top-4 h-14 w-14 object-contain drop-shadow-[0_6px_12px_rgba(236,72,153,0.4)]"
             />
-            <div className="bg-white/95 px-3 py-2 text-center">
+            <div className="rounded-b-xl bg-white/95 px-3 py-2 text-center">
               <h3 className="font-serif text-xl font-bold text-[#831843]">
                 {groom} ♡ {bride}
               </h3>
@@ -609,19 +617,21 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
           </div>
 
           <div className="relative z-10 my-2 flex flex-col items-center">
-            <div className="flex items-center justify-center gap-2">
+            <div className="relative flex items-center justify-center gap-2">
               <img
                 src={CHIBI_GROOM_AVATAR}
-                alt="Chibi Groom"
-                className="h-16 w-16 -rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white shadow-[3px_3px_0_#3B2F2F]"
+                alt="Chú Rể"
+                className="h-16 w-16 -rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white object-cover shadow-[3px_3px_0_#3B2F2F]"
               />
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3B2F2F] bg-[#FF6B8B] text-white">
-                <Heart className="h-4 w-4 fill-current" />
-              </span>
+              <img
+                src={STICKER_IMG.weddingChibi}
+                alt="Sticker Chibi 3D Cặp Đôi"
+                className="z-10 -mx-2 h-18 w-18 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)]"
+              />
               <img
                 src={CHIBI_BRIDE_AVATAR}
-                alt="Chibi Bride"
-                className="h-16 w-16 rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white shadow-[3px_3px_0_#3B2F2F]"
+                alt="Cô Dâu"
+                className="h-16 w-16 rotate-6 rounded-2xl border-2 border-[#3B2F2F] bg-white object-cover shadow-[3px_3px_0_#3B2F2F]"
               />
             </div>
             <h3 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#3B2F2F]">

@@ -138,6 +138,42 @@ const COVER_LAYOUT_STICKER_PACKS: Partial<Record<TemplateCoverLayout, ThemeStick
     giftSticker: STICKER_IMG.magicMoon,
     accentBadge: '🌸 Sakura Anime Edition',
   },
+  'genz-ig-story': {
+    id: 'pack-ig-story',
+    label: 'Gen Z Story Check-in',
+    heroFrame: 'none',
+    primarySticker: STICKER_IMG.robocat,
+    bodySticker: STICKER_IMG.robocat,
+    giftSticker: STICKER_IMG.electricMascot,
+    accentBadge: '📍 Check-in Ngày Cưới',
+  },
+  'webtoon-pastel-chat': {
+    id: 'pack-webtoon-chat',
+    label: 'Webtoon Khung Chat',
+    heroFrame: 'none',
+    primarySticker: STICKER_IMG.electricMascot,
+    bodySticker: STICKER_IMG.electricMascot,
+    giftSticker: STICKER_IMG.weddingChibi,
+    accentBadge: '💌 Webtoon Tình Đầu',
+  },
+  'manga-panel-story': {
+    id: 'pack-manga-panel',
+    label: 'Manga Truyện Tranh',
+    heroFrame: 'none',
+    primarySticker: STICKER_IMG.pirateHat,
+    bodySticker: STICKER_IMG.magicMoon,
+    giftSticker: STICKER_IMG.robocat,
+    accentBadge: '⚡ Manga Chapter 01',
+  },
+  'genz-vinyl-playlist': {
+    id: 'pack-vinyl-playlist',
+    label: 'Playlist Tình Yêu',
+    heroFrame: 'none',
+    primarySticker: STICKER_IMG.magicMoon,
+    bodySticker: STICKER_IMG.magicMoon,
+    giftSticker: STICKER_IMG.electricMascot,
+    accentBadge: '♪ Now Playing Love',
+  },
 };
 
 const STYLE_FALLBACK_PACKS: Partial<Record<CardVisualStyle, ThemeStickerPack>> = {

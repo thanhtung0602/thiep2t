@@ -728,8 +728,15 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <span className="relative z-10 mt-1 inline-flex items-center gap-1 rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-[7px] font-bold text-[#E11D48]">
             Chốt đơn nhé! 💍
           </span>
-          <div className="my-1.5 aspect-[4/3] w-[90%] overflow-hidden rounded-2xl border-2 border-dashed border-[#FB7185] bg-white p-1 shadow-sm">
-            <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+          <div className="relative my-1.5 w-[88%]">
+            <div className="aspect-[4/3.6] overflow-hidden rounded-2xl border-2 border-dashed border-[#FB7185] bg-white p-1 shadow-sm">
+              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+            </div>
+            <img
+              src={STICKER_IMG.weddingChibi}
+              alt="Sticker Chibi 3D Cặp Đôi"
+              className="pointer-events-none absolute -bottom-3 -right-2.5 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.24)]"
+            />
           </div>
           <div className="mb-10 rounded-xl border border-[#FDE68A] bg-white px-2.5 py-1 shadow-sm">
             <p className={`font-bold text-[#E11D48] ${compact ? 'text-[11px]' : 'text-xs'}`}>
@@ -744,26 +751,24 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#BFDBFE] via-[#FCE7F3] to-[#FDE2EE] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#5B1D3B]`}
         >
-          <svg
-            viewBox="0 0 120 40"
-            className="pointer-events-none absolute right-0 top-1 h-10 w-24 opacity-90"
-            fill="none"
-          >
-            <ellipse cx="32" cy="14" rx="5" ry="2.5" fill="#F472B6" opacity="0.65" transform="rotate(20 32 14)" />
-            <ellipse cx="75" cy="22" rx="6" ry="3" fill="#FFFFFF" transform="rotate(-25 75 22)" />
-            <ellipse cx="102" cy="10" rx="4" ry="2" fill="#F9A8D4" transform="rotate(35 102 10)" />
-          </svg>
           <p className="relative z-10 text-[7px] font-extrabold uppercase tracking-[0.24em] text-[#BE185D]">
             SAKURA CHAPTER • 桜
           </p>
-          <div className="relative z-10 my-1.5 aspect-[3/3.4] w-[82%] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
+          <div className="relative z-10 my-1.5 w-[82%]">
+            <div className="aspect-[3/3.4] overflow-hidden rounded-t-full border-2 border-white bg-white p-0.5 shadow-lg">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-full object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-t-full object-cover"
+              src={STICKER_IMG.magicMoon}
+              alt="Sticker Trăng Hoa Anh Đào"
+              className="pointer-events-none absolute -right-3 -top-3 h-13 w-13 object-contain drop-shadow-[0_6px_12px_rgba(236,72,153,0.35)]"
             />
           </div>
-          <div className="relative z-10 rounded-full border border-white/90 bg-white/80 px-3 py-0.5 shadow-sm backdrop-blur-sm">
+          <div className="relative z-10 rounded-full border border-white/90 bg-white/85 px-3 py-0.5 shadow-sm backdrop-blur-sm">
             <p className={`font-serif font-bold text-[#831843] ${compact ? 'text-[11px]' : 'text-xs'}`}>
               {groomName} ♡ {brideName}
             </p>
@@ -780,8 +785,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               CƯỚI THÔI!!
             </span>
           </div>
-          <div className="flex-1 overflow-hidden border-2 border-[#1F1F1F] bg-[#FFF1F5]">
+          <div className="relative flex-1 overflow-hidden border-2 border-[#1F1F1F] bg-[#FFF1F5]">
             <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <img
+              src={STICKER_IMG.pirateHat}
+              alt="Sticker Anime"
+              className="pointer-events-none absolute bottom-1 right-1 h-12 w-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)]"
+            />
           </div>
           <div className="mb-10 border-2 border-[#1F1F1F] bg-[#1F1F1F] px-2 py-1 text-center text-white">
             <p className={`font-bold uppercase tracking-wide ${compact ? 'text-[10px]' : 'text-xs'}`}>
@@ -833,11 +843,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             </div>
           </div>
 
-          <div className="relative my-1.5 flex-1 overflow-hidden rounded-2xl border border-white shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
-            <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-2 py-0.5 text-[7px] font-bold text-[#E11D48] shadow">
+          <div className="relative my-1.5 flex-1">
+            <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-white shadow-md">
+              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
+            <span className="absolute bottom-2 left-2 whitespace-nowrap rounded-full bg-white/92 px-2 py-0.5 text-[7px] font-bold text-[#E11D48] shadow">
               📍 Hôm nay tụi mình cưới!
             </span>
+            <img
+              src={STICKER_IMG.robocat}
+              alt="Sticker Mèo Máy"
+              className="pointer-events-none absolute -bottom-2 -right-2 h-13 w-13 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.26)]"
+            />
           </div>
 
           <div className="mb-10 flex items-center justify-between rounded-full bg-white px-2.5 py-1 text-[9px] shadow-sm">
@@ -847,7 +864,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 33. Chibi Áo Dài Cưới Việt Nam (VIP Heritage Cute) */}
+      {/* 33. Chibi Áo Dài Cưới Việt Nam (VIP Heritage 3D Chibi) */}
       {layout === 'chibi-tea-ceremony' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#7E121B] via-[#660C14] to-[#4A070D] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#FAF0DC]`}
@@ -857,11 +874,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
             <span>囍</span>
             <span>ÁO DÀI CHIBI</span>
           </div>
-          <div className="relative z-10 my-1.5 aspect-square w-[80%] overflow-hidden rounded-full border-2 border-[#F2D68A] bg-[#FFF8EC] p-1 shadow-xl">
+          <div className="relative z-10 my-1.5 w-[80%]">
+            <div className="aspect-square overflow-hidden rounded-full border-2 border-[#F2D68A] bg-[#FFF8EC] p-1 shadow-xl">
+              <img
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-full object-cover"
+              />
+            </div>
             <img
-              src={photo}
-              alt={template.name}
-              className="h-full w-full rounded-full object-cover"
+              src={STICKER_IMG.weddingChibi}
+              alt="Sticker Chibi 3D Áo Dài Cưới"
+              className="pointer-events-none absolute -bottom-3 -right-3 h-16 w-16 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
             />
           </div>
           <div className="relative z-10 rounded-full border border-[#F2D68A]/55 bg-[#4A070D]/90 px-3 py-0.5">
@@ -872,9 +896,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
         </div>
       )}
 
-      {/* 34. Webtoon Tình Đầu Khung Chat */}
+      {/* 34. Webtoon Tình Đầu Khung Chat (VIP Cute 3D Sticker) */}
       {layout === 'webtoon-pastel-chat' && (
-        <div className="relative flex h-full w-full flex-col justify-between bg-[#FDF2F8] p-2.5 text-[#4C1D42]">
+        <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#FDF2F8] to-[#FCE7F3] p-2.5 text-[#4C1D42]">
           <div className="space-y-1 pt-1 text-[7px]">
             <div className="max-w-[82%] rounded-2xl rounded-tl-sm bg-white px-2 py-1 font-medium shadow-sm">
               Đi ăn cưới tụi mình nha? 💌
@@ -883,8 +907,15 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
               Okelaaa! Chốt lịch liền 💖
             </div>
           </div>
-          <div className="my-1.5 flex-1 overflow-hidden rounded-2xl border-2 border-[#F9A8D4] bg-white p-0.5 shadow-sm">
-            <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+          <div className="relative my-1.5 flex-1">
+            <div className="h-full w-full overflow-hidden rounded-2xl border-2 border-[#F9A8D4] bg-white p-0.5 shadow-sm">
+              <img src={photo} alt={template.name} className="h-full w-full rounded-xl object-cover" />
+            </div>
+            <img
+              src={STICKER_IMG.electricMascot}
+              alt="Sticker Cặp Đôi Dễ Thương"
+              className="pointer-events-none absolute -bottom-2.5 -right-2 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.24)]"
+            />
           </div>
           <p className={`mb-10 text-center font-bold text-[#BE185D] ${compact ? 'text-[10px]' : 'text-xs'}`}>
             {groomName} ✨ {brideName}
@@ -898,10 +929,17 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = ({
           <p className="text-center text-[7px] font-bold uppercase tracking-[0.2em] text-[#9333EA]">
             ♪ WEDDING PLAYLIST
           </p>
-          <div className="mx-auto aspect-square w-[76%] overflow-hidden rounded-2xl border-2 border-white shadow-md">
-            <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+          <div className="relative mx-auto w-[78%]">
+            <div className="aspect-square overflow-hidden rounded-2xl border-2 border-white shadow-lg">
+              <img src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
+            <img
+              src={STICKER_IMG.magicMoon}
+              alt="Sticker Trăng Hoa Anh Đào"
+              className="pointer-events-none absolute -right-3 -top-3 h-12 w-12 object-contain drop-shadow-[0_5px_10px_rgba(147,51,234,0.3)]"
+            />
           </div>
-          <div className="mb-10 rounded-xl bg-white/85 p-2 shadow-sm backdrop-blur-sm">
+          <div className="mb-10 rounded-xl bg-white/90 p-2 shadow-sm backdrop-blur-sm">
             <p className={`truncate font-bold ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>

@@ -460,7 +460,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                   <div className="mt-4">
                     <p className="font-serif text-lg font-semibold text-[#2C2420]">
-                      9+ Nhạc Hôn Lễ
+                      13+ Nhạc Hôn Lễ
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#756A61]">
                       Hòa tấu Piano du dương &amp; tải MP3 riêng

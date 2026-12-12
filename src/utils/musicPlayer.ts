@@ -1,7 +1,7 @@
 // Romantic Wedding Music Player
 // Supports both:
 // 1) Custom audio files uploaded from user's device / Cloudinary / server (MP3, WAV, M4A, OGG)
-// 2) 8 built-in Public Domain / Royalty-Free polyphonic wedding piano & harp arrangements
+// 2) 13 built-in Public Domain / Traditional Vietnamese Folk polyphonic wedding arrangements
 
 interface MelodyStep {
   melody: number; // Hz (right hand)
@@ -10,15 +10,16 @@ interface MelodyStep {
 }
 
 interface TrackArrangement {
-  timbre: 'piano' | 'harp' | 'musicbox' | 'strings';
+  timbre: 'piano' | 'harp' | 'musicbox' | 'strings' | 'dantranh';
   steps: MelodyStep[];
 }
 
 // Note frequency reference (Hz)
 const N = {
-  D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
-  C4: 261.63, Cs4: 277.18, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
-  C5: 523.25, Cs5: 554.37, Db5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, Gs5: 830.61, A5: 880.0, B5: 987.77,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, Gs3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, Cs4: 277.18, Db4: 277.18, D4: 293.66, Ds4: 311.13, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, Gs4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
+  C5: 523.25, Cs5: 554.37, Db5: 554.37, D5: 587.33, Ds5: 622.25, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, Gs5: 830.61, A5: 880.0, B5: 987.77,
+  C6: 1046.5, Cs6: 1108.73, D6: 1174.66,
 };
 
 const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
@@ -77,19 +78,225 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   'mendelssohn-march': {
     timbre: 'strings',
     steps: [
-      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.35 },
+      // Iconic triplet fanfare intro
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.22 },
+      { melody: N.C5, duration: 0.22 },
+      { melody: N.C5, duration: 0.22 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.72 },
+      { melody: N.C5, duration: 0.22 },
+      { melody: N.C5, duration: 0.22 },
+      { melody: N.C5, duration: 0.22 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.72 },
+      // Celebratory main march theme
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.45 },
+      { melody: N.D5, duration: 0.25 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.5 },
+      { melody: N.B4, duration: 0.35 },
+      { melody: N.C5, harmony: [N.A3, N.E4], duration: 0.4 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.E5, harmony: [N.F3, N.A3, N.C4], duration: 0.5 },
       { melody: N.C5, duration: 0.35 },
+      { melody: N.A4, harmony: [N.F3, N.C4], duration: 0.5 },
+      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 0.45 },
+      { melody: N.C5, duration: 0.3 },
+      { melody: N.B4, duration: 0.35 },
+      { melody: N.A4, duration: 0.35 },
+      { melody: N.G4, harmony: [N.G3, N.B3, N.D4], duration: 0.6 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.95 },
+    ],
+  },
+
+  // 3B. Qua Cầu Gió Bay (Dân ca Quan họ Bắc Ninh - Đàn Tranh & Piano)
+  'qua-cau-gio-bay': {
+    timbre: 'dantranh',
+    steps: [
+      // "Yêu nhau cởi áo ới a cho nhau"
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.42 },
+      { melody: N.G5, duration: 0.35 },
+      { melody: N.A5, harmony: [N.A3, N.E4], duration: 0.5 },
+      { melody: N.G5, duration: 0.38 },
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.35 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.42 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.72 },
+      // "Về nhà dối cha dối mẹ"
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.38 },
+      { melody: N.E5, duration: 0.38 },
+      { melody: N.G5, harmony: [N.C4, N.G4], duration: 0.45 },
+      { melody: N.A5, duration: 0.4 },
+      { melody: N.G5, harmony: [N.A3, N.E4], duration: 0.45 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.4 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.E5, harmony: [N.G3, N.D4], duration: 0.65 },
+      // "Rằng a ới a qua cầu, tình tính tang tang tính tình"
+      { melody: N.G5, harmony: [N.C4, N.G4], duration: 0.38 },
+      { melody: N.A5, duration: 0.38 },
+      { melody: N.C6, harmony: [N.A3, N.E4, N.A4], duration: 0.58 },
+      { melody: N.A5, duration: 0.35 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.42 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.G5, duration: 0.35 },
+      { melody: N.A5, harmony: [N.F3, N.C4], duration: 0.42 },
+      { melody: N.G5, duration: 0.35 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.55 },
+      // "Rằng qua cầu gió bay"
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.38 },
+      { melody: N.D5, duration: 0.38 },
+      { melody: N.C5, harmony: [N.A3, N.E4], duration: 0.42 },
+      { melody: N.A4, duration: 0.38 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.42 },
+      { melody: N.D5, duration: 0.38 },
+      { melody: N.E5, duration: 0.38 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.4 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.95 },
+    ],
+  },
+
+  // 3C. Se Chỉ Luồn Kim (Dân ca Quan họ Bắc Ninh - Đàn Tranh Rộn Ràng)
+  'se-chi-luon-kim': {
+    timbre: 'dantranh',
+    steps: [
+      { melody: N.G4, harmony: [N.C4, N.G4], duration: 0.35 },
       { melody: N.C5, duration: 0.35 },
-      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
-      { melody: N.E5, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
-      { melody: N.D5, duration: 0.4 },
-      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
-      { melody: N.E5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
-      { melody: N.G5, harmony: [N.C4, N.E4, N.G4], duration: 0.85 },
-      { melody: N.F5, harmony: [N.F3, N.A3, N.C4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.35 },
+      { melody: N.E5, duration: 0.45 },
+      { melody: N.G5, harmony: [N.C4, N.G4], duration: 0.45 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.A3, N.E4], duration: 0.55 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.35 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.G5, harmony: [N.C4, N.G4], duration: 0.4 },
+      { melody: N.A5, harmony: [N.F3, N.C4], duration: 0.5 },
+      { melody: N.G5, duration: 0.35 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.6 },
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.35 },
+      { melody: N.G5, duration: 0.35 },
+      { melody: N.A5, harmony: [N.A3, N.E4], duration: 0.42 },
+      { melody: N.C6, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.A5, duration: 0.35 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.42 },
+      { melody: N.E5, duration: 0.35 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.38 },
+      { melody: N.D5, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.42 },
+      { melody: N.A4, duration: 0.38 },
+      { melody: N.G4, harmony: [N.G3, N.D4], duration: 0.38 },
+      { melody: N.A4, duration: 0.35 },
+      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.9 },
+    ],
+  },
+
+  // 3D. Bèo Dạt Mây Trôi (Dân ca Quan họ Bắc Ninh - Trữ Tình Sâu Lắng)
+  'beo-dat-may-troi': {
+    timbre: 'dantranh',
+    steps: [
+      // "Bèo dạt mây trôi chốn xa xôi"
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.65 },
+      { melody: N.G5, duration: 0.5 },
+      { melody: N.A5, harmony: [N.A3, N.E4, N.A4], duration: 0.78 },
+      { melody: N.G5, duration: 0.45 },
       { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.55 },
-      { melody: N.D5, harmony: [N.G3, N.B3, N.D4], duration: 0.55 },
-      { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.0 },
+      { melody: N.D5, duration: 0.45 },
+      { melody: N.E5, duration: 0.45 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.48 },
+      { melody: N.C5, duration: 0.48 },
+      { melody: N.A4, harmony: [N.A3, N.E4], duration: 0.9 },
+      // "Em ơi anh vẫn đợi bèo dạt"
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.D5, duration: 0.45 },
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.6 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.55 },
+      { melody: N.E5, duration: 0.5 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.48 },
+      { melody: N.C5, duration: 0.45 },
+      { melody: N.D5, duration: 0.48 },
+      { melody: N.E5, harmony: [N.A3, N.E4], duration: 0.85 },
+      // "Mây ơi trôi, chim sa tang tính tình cá lội"
+      { melody: N.G5, harmony: [N.C4, N.G4], duration: 0.55 },
+      { melody: N.A5, duration: 0.5 },
+      { melody: N.C6, harmony: [N.A3, N.E4, N.A4], duration: 0.78 },
+      { melody: N.A5, duration: 0.45 },
+      { melody: N.G5, harmony: [N.G3, N.D4], duration: 0.55 },
+      { melody: N.E5, duration: 0.45 },
+      { melody: N.G5, duration: 0.45 },
+      { melody: N.A5, harmony: [N.D3, N.A3, N.D4], duration: 0.55 },
+      { melody: N.G5, duration: 0.45 },
+      { melody: N.E5, duration: 0.48 },
+      { melody: N.D5, harmony: [N.G3, N.D4], duration: 0.78 },
+      // "Ngậm một tin trông, hai tin đợi, ba bốn tin chờ"
+      { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.52 },
+      { melody: N.D5, duration: 0.45 },
+      { melody: N.C5, harmony: [N.A3, N.E4], duration: 0.52 },
+      { melody: N.A4, duration: 0.48 },
+      { melody: N.G4, harmony: [N.G3, N.D4], duration: 0.52 },
+      { melody: N.A4, duration: 0.48 },
+      { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.52 },
+      { melody: N.D5, duration: 0.48 },
+      { melody: N.E5, harmony: [N.G3, N.D4], duration: 0.52 },
+      { melody: N.D5, duration: 0.45 },
+      { melody: N.C5, duration: 0.48 },
+      { melody: N.A4, harmony: [N.A3, N.E4, N.A4], duration: 1.1 },
+    ],
+  },
+
+  // 3E. Spring - The Four Seasons, RV 269 Allegro (Antonio Vivaldi - Public Domain)
+  'vivaldi-spring': {
+    timbre: 'strings',
+    steps: [
+      // Phrase 1: Iconic E-major Spring theme
+      { melody: N.E5, harmony: [N.E3, N.B3, N.E4], duration: 0.34 },
+      { melody: N.Gs5, harmony: [N.E3, N.Gs3, N.B3], duration: 0.34 },
+      { melody: N.Gs5, duration: 0.34 },
+      { melody: N.Gs5, duration: 0.34 },
+      { melody: N.Fs5, duration: 0.2 },
+      { melody: N.E5, duration: 0.2 },
+      { melody: N.B5, harmony: [N.E3, N.B3, N.Gs4], duration: 0.85 },
+      { melody: N.B5, duration: 0.2 },
+      { melody: N.A5, duration: 0.2 },
+      { melody: N.Gs5, harmony: [N.E3, N.Gs3, N.B3], duration: 0.34 },
+      { melody: N.Gs5, duration: 0.34 },
+      { melody: N.Gs5, duration: 0.34 },
+      { melody: N.Fs5, duration: 0.2 },
+      { melody: N.E5, duration: 0.2 },
+      { melody: N.B5, harmony: [N.E3, N.B3, N.Gs4], duration: 0.85 },
+      { melody: N.B5, duration: 0.2 },
+      { melody: N.A5, duration: 0.2 },
+      { melody: N.Gs5, harmony: [N.E3, N.B3], duration: 0.34 },
+      { melody: N.A5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.22 },
+      { melody: N.B5, duration: 0.22 },
+      { melody: N.A5, duration: 0.34 },
+      { melody: N.Gs5, harmony: [N.E3, N.B3], duration: 0.34 },
+      { melody: N.Fs5, harmony: [N.B3, N.Ds4, N.Fs4], duration: 0.65 },
+      // Phrase 2: Joyful baroque spring dance
+      { melody: N.E5, harmony: [N.E3, N.B3, N.E4], duration: 0.32 },
+      { melody: N.B5, harmony: [N.E3, N.Gs3, N.B3], duration: 0.34 },
+      { melody: N.A5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.26 },
+      { melody: N.Gs5, duration: 0.26 },
+      { melody: N.A5, duration: 0.26 },
+      { melody: N.B5, harmony: [N.E3, N.B3], duration: 0.26 },
+      { melody: N.Cs6, harmony: [N.A3, N.E4], duration: 0.36 },
+      { melody: N.B5, harmony: [N.E3, N.B3], duration: 0.55 },
+      { melody: N.E5, duration: 0.3 },
+      { melody: N.B5, harmony: [N.E3, N.Gs3, N.B3], duration: 0.34 },
+      { melody: N.A5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.26 },
+      { melody: N.Gs5, duration: 0.26 },
+      { melody: N.A5, duration: 0.26 },
+      { melody: N.B5, harmony: [N.E3, N.B3], duration: 0.26 },
+      { melody: N.Cs6, harmony: [N.A3, N.E4], duration: 0.38 },
+      { melody: N.B5, harmony: [N.E3, N.B3], duration: 0.45 },
+      { melody: N.A5, harmony: [N.A3, N.E4], duration: 0.32 },
+      { melody: N.Gs5, harmony: [N.E3, N.B3], duration: 0.32 },
+      { melody: N.Fs5, harmony: [N.B3, N.Ds4, N.Fs4], duration: 0.42 },
+      { melody: N.E5, harmony: [N.E3, N.Gs3, N.B3, N.E4], duration: 0.95 },
     ],
   },
 
@@ -321,6 +528,12 @@ class RomanticMusicPlayer {
       osc2.type = 'triangle';
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 2, startTime);
+    } else if (timbre === 'dantranh') {
+      // Vietnamese Đàn Tranh (silk-string zither): crisp plucked fundamental + bright octave shimmer
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.frequency.setValueAtTime(freq * 2, startTime);
     } else if (timbre === 'musicbox') {
       osc1.type = 'sine';
       osc2.type = 'sine';
@@ -334,9 +547,32 @@ class RomanticMusicPlayer {
       osc2.frequency.setValueAtTime(freq * 1.003, startTime); // subtle chorus warmth
     }
 
-    const attack = timbre === 'strings' ? 0.14 : isAccompaniment ? 0.04 : 0.02;
-    const releaseTail = isAccompaniment ? duration * 1.85 : duration * 1.65;
-    const overtoneRatio = timbre === 'strings' ? 0.35 : isAccompaniment ? 0.18 : 0.28;
+    const attack =
+      timbre === 'strings'
+        ? 0.12
+        : timbre === 'dantranh'
+          ? 0.008
+          : isAccompaniment
+            ? 0.04
+            : 0.02;
+    const releaseTail =
+      timbre === 'dantranh'
+        ? isAccompaniment
+          ? duration * 1.9
+          : duration * 2.1
+        : isAccompaniment
+          ? duration * 1.85
+          : duration * 1.65;
+    const overtoneRatio =
+      timbre === 'strings'
+        ? 0.35
+        : timbre === 'dantranh'
+          ? isAccompaniment
+            ? 0.22
+            : 0.42
+          : isAccompaniment
+            ? 0.18
+            : 0.28;
 
     g1.gain.setValueAtTime(0.0001, startTime);
     g1.gain.linearRampToValueAtTime(peakGain, startTime + attack);

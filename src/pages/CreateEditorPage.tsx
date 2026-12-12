@@ -2782,7 +2782,7 @@ export const CreateEditorPage: React.FC = () => {
                     <span className="h-2.5 w-2.5 rounded-full bg-[#81C784]" />
                   </div>
                   <div className="rounded-full border border-[#E6DDD3] bg-white px-4 py-1 text-[11px] text-[#6B645C]">
-                    thiep2t.vn/cuoi/{draft.slug || 'hoang-nam-minh-anh'}
+                    thiep2t.id.vn/cuoi/{draft.slug || 'hoang-nam-minh-anh'}
                   </div>
                   <div className="text-[11px] font-semibold text-[#C5A059]">
                     {isVip ? 'VIP' : 'Cơ Bản'}

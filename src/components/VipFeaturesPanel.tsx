@@ -47,7 +47,7 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
   );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://thiep2t.lethanhtungdb05.workers.dev';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://thiep2t.id.vn';
   const baseShareUrl = `${origin}/cuoi/${card.slug}`;
 
   const guestNames = bulkGuestText

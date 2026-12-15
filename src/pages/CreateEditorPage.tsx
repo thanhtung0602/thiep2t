@@ -171,7 +171,6 @@ export const CreateEditorPage: React.FC = () => {
     updateDraft,
     applyTemplateToDraft,
     publishDraft,
-    resetDraft,
     syncCardFeedback,
     uploadMediaFile,
     getRsvpsBySlug,
@@ -1436,15 +1435,6 @@ export const CreateEditorPage: React.FC = () => {
             <span className="hidden xl:inline">
               {previewEnvelopeOpen ? 'Xem phong bì' : 'Ẩn phong bì'}
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={resetDraft}
-            className="hidden cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-white p-2 text-xs text-[#6B645C] transition hover:text-[#1F1F1F] sm:inline-flex"
-            title="Khôi phục dữ liệu mẫu"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
           </button>
 
           <button

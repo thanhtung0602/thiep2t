@@ -286,25 +286,48 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                         : 'from-[#0D1322] via-[#0D1322]/35 to-transparent'
                     }`}
                   />
-                  <span
-                    className={`absolute left-4 top-4 rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-[0.22em] backdrop-blur-md ${
-                      isY2k
-                        ? 'border-[#22D3EE]/60 bg-[#140A29]/75 font-mono text-[#22D3EE]'
-                        : 'border-[#E2C275]/55 bg-black/50 text-[#F5DFA9]'
-                    }`}
+                  <EditableSlot
+                    slotId={`couple-side-${key}`}
+                    label={`Nhãn ${key === 'groom' ? 'Nhà Trai' : 'Nhà Gái'}`}
+                    defaultText={sideLabel}
+                    editableText
+                    controls={subElementControls}
+                    className="absolute left-4 top-4 z-20"
                   >
-                    {sideLabel}
-                  </span>
+                    {({ text, color, bgColor }) => (
+                      <span
+                        style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                        className={`inline-block rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-[0.22em] backdrop-blur-md ${
+                          isY2k
+                            ? 'border-[#22D3EE]/60 bg-[#140A29]/75 font-mono text-[#22D3EE]'
+                            : 'border-[#E2C275]/55 bg-black/50 text-[#F5DFA9]'
+                        }`}
+                      >
+                        {text}
+                      </span>
+                    )}
+                  </EditableSlot>
                 </div>
 
                 <div className="relative -mt-10 px-5 pb-6 text-center text-white">
-                  <p
-                    className={`text-[10px] font-bold uppercase tracking-[0.24em] ${
-                      isY2k ? 'text-[#FF3D9A]' : 'text-[#E2C275]'
-                    }`}
+                  <EditableSlot
+                    slotId={`couple-role-${key}`}
+                    label={`Danh xưng ${key === 'groom' ? 'Chú Rể' : 'Cô Dâu'}`}
+                    defaultText={person.roleTitle}
+                    editableText
+                    controls={subElementControls}
                   >
-                    {person.roleTitle}
-                  </p>
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className={`text-[10px] font-bold uppercase tracking-[0.24em] ${
+                          isY2k ? 'text-[#FF3D9A]' : 'text-[#E2C275]'
+                        }`}
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
                   <h3 className="mt-1 font-serif text-2xl font-semibold text-white">
                     {person.fullName || person.shortName}
                   </h3>
@@ -390,9 +413,22 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-full border border-[#0284C7] bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0369A1]">
-                    💙 Team Chú Rể
-                  </span>
+                  <EditableSlot
+                    slotId="couple-team-groom"
+                    label="Nhãn Team Chú Rể"
+                    defaultText="💙 Team Chú Rể"
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color, bgColor }) => (
+                      <span
+                        style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                        className="inline-block rounded-full border border-[#0284C7] bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0369A1]"
+                      >
+                        {text}
+                      </span>
+                    )}
+                  </EditableSlot>
                   <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
                     {card.groom.fullName || card.groom.shortName}
                   </h3>
@@ -429,9 +465,22 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="inline-block rounded-full border border-[#DB2777] bg-[#FCE7F3] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#BE185D]">
-                    💖 Team Cô Dâu
-                  </span>
+                  <EditableSlot
+                    slotId="couple-team-bride"
+                    label="Nhãn Team Cô Dâu"
+                    defaultText="💖 Team Cô Dâu"
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color, bgColor }) => (
+                      <span
+                        style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                        className="inline-block rounded-full border border-[#DB2777] bg-[#FCE7F3] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#BE185D]"
+                      >
+                        {text}
+                      </span>
+                    )}
+                  </EditableSlot>
                   <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
                     {card.bride.fullName || card.bride.shortName}
                   </h3>
@@ -503,9 +552,22 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
               >
                 <StyleCardDecor visualStyle={visualStyle} variant="family" />
-                <span className="inline-block rounded-full border border-[#C5A059] bg-[#8B1E24] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#FCE6AA]">
-                  {label}
-                </span>
+                <EditableSlot
+                  slotId={`couple-imperial-${label}`}
+                  label={`Nhãn ${label}`}
+                  defaultText={label}
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color, bgColor }) => (
+                    <span
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                      className="inline-block rounded-full border border-[#C5A059] bg-[#8B1E24] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#FCE6AA]"
+                    >
+                      {text}
+                    </span>
+                  )}
+                </EditableSlot>
                 <div className="mx-auto mt-4 inline-block rounded-t-full border-2 border-[#C5A059] bg-[#FAF3E6] p-1.5 shadow-md">
                   <div className="h-24 w-20 overflow-hidden rounded-t-full">
                     <img loading="lazy" decoding="async"
@@ -576,9 +638,23 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 <p className="mt-1.5 font-serif text-[11px] italic text-[#6B645C]">{label}</p>
               </div>
 
-              <p className={`mt-5 text-[10px] font-bold uppercase tracking-[0.24em] ${tokens.accentText}`}>
-                {person.roleTitle}
-              </p>
+              <EditableSlot
+                slotId={`couple-botanical-role-${label}`}
+                label={`Danh xưng ${label}`}
+                defaultText={person.roleTitle}
+                editableText
+                controls={subElementControls}
+                className="mt-5"
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className={`text-[10px] font-bold uppercase tracking-[0.24em] ${tokens.accentText}`}
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
               <h3 className={`mt-1 font-serif italic text-2xl font-semibold ${tokens.headingColor}`}>
                 {person.fullName || person.shortName}
               </h3>

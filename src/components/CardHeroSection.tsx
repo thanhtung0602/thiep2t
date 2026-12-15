@@ -307,9 +307,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-lg">
             {FreeWatermark}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur">
-              🍃 Forest Spirit • Ghibli Wedding
-            </span>
+            <EditableSlot
+              slotId="hero-forest-top"
+              label="Nhãn Khu Rừng Thần Tiên"
+              defaultText="🍃 Forest Spirit • Ghibli Wedding"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <span
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur"
+                >
+                  {text}
+                </span>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
               <div className="overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#A7F3D0]/85 bg-[#042F2E] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
@@ -323,38 +336,75 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               </div>
 
               {/* Persistent Ghibli Forest Spirit + Leaf Umbrella Sticker */}
-              <motion.img
-                src={STICKER_IMG.forestSpirit}
-                alt="Sticker Thần Rừng & Chiếc Ô Lá"
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -bottom-7 -left-3 z-20 object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] sm:-left-8 ${
-                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
-                }`}
-              />
+              <EditableSlot
+                slotId="hero-forest-sticker-1"
+                label="Sticker Thần Rừng"
+                controls={subElementControls}
+                className="absolute -bottom-7 -left-3 z-20 sm:-left-8"
+              >
+                <motion.img
+                  src={STICKER_IMG.forestSpirit}
+                  alt="Sticker Thần Rừng & Chiếc Ô Lá"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] ${
+                    isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
+                  }`}
+                />
+              </EditableSlot>
               {/* Subtle Crescent Stardust Top-Right */}
-              <motion.img
-                src={STICKER_IMG.magicMoon}
-                alt="Sticker Ánh Trăng Rừng"
-                animate={{ rotate: [6, 12, 6] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -right-6 -top-6 z-20 object-contain drop-shadow-[0_10px_18px_rgba(254,240,138,0.35)] ${
-                  isMobileFrame ? 'h-18 w-18' : 'h-22 w-22 sm:h-24 sm:w-24'
-                }`}
-              />
+              <EditableSlot
+                slotId="hero-forest-sticker-2"
+                label="Sticker Ánh Trăng Rừng"
+                controls={subElementControls}
+                className="absolute -right-6 -top-6 z-20"
+              >
+                <motion.img
+                  src={STICKER_IMG.magicMoon}
+                  alt="Sticker Ánh Trăng Rừng"
+                  animate={{ rotate: [6, 12, 6] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`object-contain drop-shadow-[0_10px_18px_rgba(254,240,138,0.35)] ${
+                    isMobileFrame ? 'h-18 w-18' : 'h-22 w-22 sm:h-24 sm:w-24'
+                  }`}
+                />
+              </EditableSlot>
             </div>
 
-            <h1
-              className={`mt-9 font-serif italic font-semibold text-[#FEF9C3] drop-shadow ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-9"
             >
-              {card.groom.shortName} <span className="text-[#6EE7B7]">&amp;</span>{' '}
-              {card.bride.shortName}
-            </h1>
-            <p className="mt-2 text-xs font-semibold tracking-wider text-[#A7F3D0] sm:text-sm">
-              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-            </p>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif italic font-semibold text-[#FEF9C3] drop-shadow ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#6EE7B7]">&amp;</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
+            <EditableSlot
+              slotId="hero-date"
+              label="Ngày & Giờ Cưới"
+              controls={subElementControls}
+              className="mt-2"
+            >
+              {({ color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-xs font-semibold tracking-wider text-[#A7F3D0] sm:text-sm"
+                >
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+              )}
+            </EditableSlot>
             <p className="mt-1 text-[11px] italic text-[#D1FAE5]/75">({card.lunarDateDisplay})</p>
           </div>
         </section>
@@ -370,9 +420,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
           <div className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F472B6]/25 blur-[95px]" />
           <div className="relative z-10 mx-auto max-w-lg">
             {FreeWatermark}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FEF08A]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur">
-              🌙 Magic Starlight • Anime Wedding
-            </span>
+            <EditableSlot
+              slotId="hero-moon-top"
+              label="Nhãn Ánh Trăng Phép Thuật"
+              defaultText="🌙 Magic Starlight • Anime Wedding"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <span
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#FEF08A]/55 bg-white/10 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-[#FEF08A] backdrop-blur"
+                >
+                  {text}
+                </span>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
               <div className="overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#FEF08A]/85 bg-[#1E1B4B] p-2 shadow-[0_22px_55px_rgba(244,114,182,0.35)]">
@@ -386,28 +449,58 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               </div>
 
               {/* Persistent Luminous Golden Crescent Moon & Sakura Sticker */}
-              <motion.img
-                src={STICKER_IMG.magicMoon}
-                alt="Sticker Vầng Trăng Hoa Anh Đào"
-                animate={{ y: [0, -7, 0], rotate: [-4, 4, -4] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -right-3 -top-8 z-20 object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] sm:-right-8 ${
-                  isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
-                }`}
-              />
+              <EditableSlot
+                slotId="hero-moon-sticker"
+                label="Sticker Vầng Trăng Hoa"
+                controls={subElementControls}
+                className="absolute -right-3 -top-8 z-20 sm:-right-8"
+              >
+                <motion.img
+                  src={STICKER_IMG.magicMoon}
+                  alt="Sticker Vầng Trăng Hoa Anh Đào"
+                  animate={{ y: [0, -7, 0], rotate: [-4, 4, -4] }}
+                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] ${
+                    isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
+                  }`}
+                />
+              </EditableSlot>
             </div>
 
-            <h1
-              className={`mt-8 font-serif font-bold text-[#FEF9C3] drop-shadow ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-8"
             >
-              {card.groom.shortName} <span className="text-[#F9A8D4]">✦</span>{' '}
-              {card.bride.shortName}
-            </h1>
-            <p className="mt-2 text-xs font-bold tracking-wider text-[#FBCFE8] sm:text-sm">
-              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-            </p>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-bold text-[#FEF9C3] drop-shadow ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#F9A8D4]">✦</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
+            <EditableSlot
+              slotId="hero-date"
+              label="Ngày & Giờ Cưới"
+              controls={subElementControls}
+              className="mt-2"
+            >
+              {({ color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-xs font-bold tracking-wider text-[#FBCFE8] sm:text-sm"
+                >
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+              )}
+            </EditableSlot>
             <p className="mt-1 text-[11px] italic text-white/75">({card.lunarDateDisplay})</p>
           </div>
         </section>
@@ -426,12 +519,38 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
             {/* Authentic Collectible Card Container */}
             <div className="relative rounded-[28px] border-[5px] border-[#CA8A04] bg-gradient-to-b from-[#FFFBEB] via-[#FEF3C7] to-[#FDE68A] p-3.5 shadow-[0_22px_50px_rgba(161,98,7,0.35)]">
               <div className="flex items-center justify-between border-b-2 border-[#CA8A04]/40 pb-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#422006] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FEF08A]">
-                  ⚡ LOVE CARD • LV.99
-                </span>
-                <span className="rounded-full bg-[#EF4444] px-2.5 py-0.5 text-[10px] font-black text-white shadow-xs">
-                  HP 9999 ♥
-                </span>
+                <EditableSlot
+                  slotId="hero-electric-lv"
+                  label="Ô Love Card LV.99"
+                  defaultText="⚡ LOVE CARD • LV.99"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color, bgColor }) => (
+                    <span
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#422006] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FEF08A]"
+                    >
+                      {text}
+                    </span>
+                  )}
+                </EditableSlot>
+                <EditableSlot
+                  slotId="hero-electric-hp"
+                  label="Ô HP 9999"
+                  defaultText="HP 9999 ♥"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color, bgColor }) => (
+                    <span
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                      className="inline-block rounded-full bg-[#EF4444] px-2.5 py-0.5 text-[10px] font-black text-white shadow-xs"
+                    >
+                      {text}
+                    </span>
+                  )}
+                </EditableSlot>
               </div>
 
               {/* Couple's Real Photo inside Card Window */}
@@ -445,29 +564,59 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 </div>
 
                 {/* Persistent 3D Fluffy Yellow Mascot Couple Sticker */}
-                <motion.img
-                  src={STICKER_IMG.electricMascot}
-                  alt="Sticker Cặp Đôi Điện Quang"
-                  animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
-                  transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`pointer-events-none absolute -bottom-8 -right-6 z-20 object-contain drop-shadow-[0_12px_18px_rgba(113,63,18,0.35)] ${
-                    isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
-                  }`}
-                />
+                <EditableSlot
+                  slotId="hero-electric-sticker"
+                  label="Sticker Linh Vật Điện Quang"
+                  controls={subElementControls}
+                  className="absolute -bottom-8 -right-6 z-20"
+                >
+                  <motion.img
+                    src={STICKER_IMG.electricMascot}
+                    alt="Sticker Cặp Đôi Điện Quang"
+                    animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
+                    transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                    className={`object-contain drop-shadow-[0_12px_18px_rgba(113,63,18,0.35)] ${
+                      isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                    }`}
+                  />
+                </EditableSlot>
               </div>
 
               <div className="mt-5 rounded-2xl border-2 border-[#CA8A04]/55 bg-white/90 px-4 py-3 text-left">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#B45309]">
-                  ★ TUYỆT CHIÊU: NẮM TAY TRỌN ĐỜI
-                </p>
-                <h1
-                  className={`mt-1 font-sans font-black tracking-tight text-[#422006] ${
-                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
-                  }`}
+                <EditableSlot
+                  slotId="hero-electric-skill"
+                  label="Dòng Tuyệt Chiêu"
+                  defaultText="★ TUYỆT CHIÊU: NẮM TAY TRỌN ĐỜI"
+                  editableText
+                  controls={subElementControls}
                 >
-                  {card.groom.shortName} <span className="text-[#EF4444]">♥</span>{' '}
-                  {card.bride.shortName}
-                </h1>
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-[10px] font-black uppercase tracking-widest text-[#B45309]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+                <EditableSlot
+                  slotId="hero-names"
+                  label="Tên Cặp Đôi Trên Bìa"
+                  controls={subElementControls}
+                  inline={false}
+                >
+                  {({ color }) => (
+                    <h1
+                      style={color ? { color } : undefined}
+                      className={`mt-1 font-sans font-black tracking-tight text-[#422006] ${
+                        isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                      }`}
+                    >
+                      {card.groom.shortName} <span className="text-[#EF4444]">♥</span>{' '}
+                      {card.bride.shortName}
+                    </h1>
+                  )}
+                </EditableSlot>
                 <p className="mt-1.5 text-xs font-bold text-[#92400E]">
                   {card.weddingDateDisplay} • {card.weddingTimeDisplay}
                 </p>
@@ -500,10 +649,23 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-lg">
             {FreeWatermark}
-            <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-white bg-[#F43F5E] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
-              <Cake className="h-3.5 w-3.5" />
-              <span>HAPPY BIRTHDAY • {bdayAge}</span>
-            </div>
+            <EditableSlot
+              slotId="hero-bday-top"
+              label="Nhãn Happy Birthday"
+              defaultText={`HAPPY BIRTHDAY • ${bdayAge}`}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <div
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-white bg-[#F43F5E] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md"
+                >
+                  <Cake className="h-3.5 w-3.5" />
+                  <span>{text}</span>
+                </div>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-7 max-w-[275px] sm:max-w-[320px]">
               <div className="overflow-hidden rounded-[32px] border-[5px] border-white bg-white p-1.5 shadow-[0_20px_45px_rgba(14,165,233,0.28)] ring-4 ring-[#38BDF8]/35">
@@ -517,37 +679,74 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               </div>
 
               {/* Persistent 3D Birthday Robot Cat + Cake Sticker */}
-              <motion.img
-                src={STICKER_IMG.bdayRobocat}
-                alt="Sticker Mèo Máy Bánh Kem"
-                animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className={`pointer-events-none absolute -bottom-7 -right-7 z-20 object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.26)] ${
-                  isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
-                }`}
-              />
+              <EditableSlot
+                slotId="hero-bday-sticker-1"
+                label="Sticker Mèo Máy Bánh Kem"
+                controls={subElementControls}
+                className="absolute -bottom-7 -right-7 z-20"
+              >
+                <motion.img
+                  src={STICKER_IMG.bdayRobocat}
+                  alt="Sticker Mèo Máy Bánh Kem"
+                  animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  className={`object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.26)] ${
+                    isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
+                  }`}
+                />
+              </EditableSlot>
               {/* Secondary Robot Cat Heart Sticker Top-Left */}
-              <motion.img
-                src={STICKER_IMG.robocat}
-                alt="Sticker Mèo Máy"
-                animate={{ y: [0, -4, 0], rotate: [-8, -4, -8] }}
-                transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-                className={`pointer-events-none absolute -left-6 -top-6 z-20 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] ${
-                  isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-24 sm:w-24'
-                }`}
-              />
+              <EditableSlot
+                slotId="hero-bday-sticker-2"
+                label="Sticker Mèo Máy Trái Tim"
+                controls={subElementControls}
+                className="absolute -left-6 -top-6 z-20"
+              >
+                <motion.img
+                  src={STICKER_IMG.robocat}
+                  alt="Sticker Mèo Máy"
+                  animate={{ y: [0, -4, 0], rotate: [-8, -4, -8] }}
+                  transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                  className={`object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] ${
+                    isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-24 sm:w-24'
+                  }`}
+                />
+              </EditableSlot>
             </div>
 
-            <h1
-              className={`mt-10 font-sans font-extrabold tracking-tight text-[#0369A1] ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Nhân Vật Chính"
+              controls={subElementControls}
+              inline={false}
+              className="mt-10"
             >
-              {card.groom.shortName}
-            </h1>
-            <p className="mt-2 inline-block rounded-full border-2 border-[#38BDF8] bg-white px-4 py-1 text-xs font-bold text-[#0284C7] shadow-sm sm:text-sm">
-              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-            </p>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-sans font-extrabold tracking-tight text-[#0369A1] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName}
+                </h1>
+              )}
+            </EditableSlot>
+            <EditableSlot
+              slotId="hero-date"
+              label="Khung Ngày & Giờ Tiệc"
+              controls={subElementControls}
+              className="mt-2"
+            >
+              {({ color, bgColor }) => (
+                <p
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-block rounded-full border-2 border-[#38BDF8] bg-white px-4 py-1 text-xs font-bold text-[#0284C7] shadow-sm sm:text-sm"
+                >
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+              )}
+            </EditableSlot>
             <p className="mt-1.5 text-[11px] font-medium text-[#64748B]">{card.lunarDateDisplay}</p>
           </div>
         </section>
@@ -1106,10 +1305,23 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-xl">
             {FreeWatermark}
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F472B6]/40 bg-white/90 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#DB2777] shadow-sm">
-              <Cake className="h-3.5 w-3.5" />
-              <span>HAPPY BIRTHDAY • {bdayAge}</span>
-            </div>
+            <EditableSlot
+              slotId="hero-bday-party-top"
+              label="Nhãn Happy Birthday"
+              defaultText={`HAPPY BIRTHDAY • ${bdayAge}`}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <div
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#F472B6]/40 bg-white/90 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-[#DB2777] shadow-sm"
+                >
+                  <Cake className="h-3.5 w-3.5" />
+                  <span>{text}</span>
+                </div>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-6 max-w-[265px] sm:max-w-[310px]">
               <div className="overflow-hidden rounded-t-full rounded-b-3xl border-4 border-white bg-white p-1.5 shadow-2xl ring-2 ring-[#F472B6]/30">
@@ -1122,27 +1334,60 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 </div>
               </div>
               {stickerPack?.primarySticker && (
-                <motion.img
-                  src={stickerPack.primarySticker}
-                  alt={stickerPack.label}
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute -bottom-5 -right-7 z-20 h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
-                />
+                <EditableSlot
+                  slotId="hero-bday-party-sticker"
+                  label="Sticker Sinh Nhật"
+                  controls={subElementControls}
+                  className="absolute -bottom-5 -right-7 z-20"
+                >
+                  <motion.img
+                    src={stickerPack.primarySticker}
+                    alt={stickerPack.label}
+                    animate={{ y: [0, -5, 0] }}
+                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
+                  />
+                </EditableSlot>
               )}
-              <div className="relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F59E0B] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
-                <Sparkles className="h-3 w-3" />
-                <span>{bdayAge}</span>
+              <div className="relative z-20 mx-auto -mt-5">
+                <EditableSlot
+                  slotId="hero-bday-age-pill"
+                  label="Ô Cột Mốc Tuổi"
+                  defaultText={bdayAge}
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color, bgColor }) => (
+                    <div
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { background: bgColor } : {}) }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#F59E0B] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>{text}</span>
+                    </div>
+                  )}
+                </EditableSlot>
               </div>
             </div>
 
-            <h1
-              className={`mt-5 font-serif font-bold tracking-tight text-[#4C1D3D] ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Nhân Vật Chính"
+              controls={subElementControls}
+              inline={false}
+              className="mt-5"
             >
-              {card.groom.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-bold tracking-tight text-[#4C1D3D] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName}
+                </h1>
+              )}
+            </EditableSlot>
             <p className="mt-2 text-xs font-semibold tracking-wider text-[#BE185D] sm:text-sm">
               {card.weddingDateDisplay} • {card.weddingTimeDisplay}
             </p>
@@ -1177,18 +1422,29 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
           />
 
           <div className="relative z-10 mx-auto max-w-xl">
-            <div
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-[10px] font-bold uppercase tracking-[0.28em] backdrop-blur-md ${
-                isY2kBday
-                  ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE]'
-                  : isDarkBday
-                    ? 'border-[#F2D68A]/55 bg-black/40 text-[#F5DFA9]'
-                    : 'border-[#C5A059]/50 bg-white/85 text-[#8F6E2C]'
-              }`}
+            <EditableSlot
+              slotId="hero-bday-vip-top"
+              label="Nhãn Birthday Gala"
+              defaultText={`BIRTHDAY GALA • ${bdayAge}`}
+              editableText
+              controls={subElementControls}
             >
-              <Crown className="h-3 w-3" />
-              <span>BIRTHDAY GALA • {bdayAge}</span>
-            </div>
+              {({ text, color, bgColor }) => (
+                <div
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-[10px] font-bold uppercase tracking-[0.28em] backdrop-blur-md ${
+                    isY2kBday
+                      ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE]'
+                      : isDarkBday
+                        ? 'border-[#F2D68A]/55 bg-black/40 text-[#F5DFA9]'
+                        : 'border-[#C5A059]/50 bg-white/85 text-[#8F6E2C]'
+                  }`}
+                >
+                  <Crown className="h-3 w-3" />
+                  <span>{text}</span>
+                </div>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-6 max-w-[270px] sm:max-w-[310px]">
               <div
@@ -1211,25 +1467,49 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   />
                 </div>
               </div>
-              <div
-                className={`relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-[11px] font-bold uppercase tracking-[0.2em] shadow-lg ${
-                  isY2kBday
-                    ? 'bg-gradient-to-r from-[#FF3D9A] to-[#06B6D4] text-white'
-                    : 'bg-gradient-to-r from-[#C59B3F] via-[#F0D58A] to-[#C59B3F] text-[#241604]'
-                }`}
-              >
-                <Cake className="h-3.5 w-3.5" />
-                <span>{bdayAge}</span>
+              <div className="relative z-20 mx-auto -mt-5">
+                <EditableSlot
+                  slotId="hero-bday-vip-age"
+                  label="Ô Cột Mốc Tuổi VIP"
+                  defaultText={bdayAge}
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color, bgColor }) => (
+                    <div
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { background: bgColor } : {}) }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-[11px] font-bold uppercase tracking-[0.2em] shadow-lg ${
+                        isY2kBday
+                          ? 'bg-gradient-to-r from-[#FF3D9A] to-[#06B6D4] text-white'
+                          : 'bg-gradient-to-r from-[#C59B3F] via-[#F0D58A] to-[#C59B3F] text-[#241604]'
+                      }`}
+                    >
+                      <Cake className="h-3.5 w-3.5" />
+                      <span>{text}</span>
+                    </div>
+                  )}
+                </EditableSlot>
               </div>
             </div>
 
-            <h1
-              className={`mt-6 font-serif font-semibold tracking-tight ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Nhân Vật Chính"
+              controls={subElementControls}
+              inline={false}
+              className="mt-6"
             >
-              {card.groom.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-semibold tracking-tight ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName}
+                </h1>
+              )}
+            </EditableSlot>
             <p
               className={`mt-2.5 text-xs font-semibold tracking-wider sm:text-sm ${
                 isY2kBday ? 'text-[#22D3EE]' : isDarkBday ? 'text-[#F2D68A]' : 'text-[#8F6E2C]'
@@ -1265,9 +1545,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
             )}
 
             <div className="border-y-[3px] border-double border-current py-2.5">
-              <p className="font-serif text-lg font-black uppercase tracking-[0.24em] sm:text-2xl">
-                THE WEDDING JOURNAL
-              </p>
+              <EditableSlot
+                slotId="hero-editorial-masthead"
+                label="Tiêu Đề Báo Cưới"
+                defaultText="THE WEDDING JOURNAL"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className="font-serif text-lg font-black uppercase tracking-[0.24em] sm:text-2xl"
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
             </div>
             <div className="mt-1.5 flex items-center justify-between border-b border-current/35 pb-2 text-[9px] font-bold uppercase tracking-[0.18em] opacity-75">
               <span>NO. 01 • {card.templateName}</span>
@@ -1280,18 +1573,42 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               transition={{ duration: 0.65 }}
               className="mt-6"
             >
-              <h1
-                className={`font-serif font-bold leading-none tracking-tight ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
-                }`}
+              <EditableSlot
+                slotId="hero-names"
+                label="Tên Cặp Đôi Trên Bìa"
+                controls={subElementControls}
+                inline={false}
               >
-                {card.groom.shortName}{' '}
-                <span className="font-normal italic text-[#9C7B3C]">&amp;</span>{' '}
-                {card.bride.shortName}
-              </h1>
-              <p className={`mt-2.5 text-[11px] uppercase tracking-[0.24em] ${tokens.mutedColor}`}>
-                Chính Thức Về Chung Một Nhà • {card.weddingTimeDisplay}
-              </p>
+                {({ color }) => (
+                  <h1
+                    style={color ? { color } : undefined}
+                    className={`font-serif font-bold leading-none tracking-tight ${
+                      isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
+                    }`}
+                  >
+                    {card.groom.shortName}{' '}
+                    <span className="font-normal italic text-[#9C7B3C]">&amp;</span>{' '}
+                    {card.bride.shortName}
+                  </h1>
+                )}
+              </EditableSlot>
+              <EditableSlot
+                slotId="hero-editorial-sub"
+                label="Dòng Phụ Đề Báo Cưới"
+                defaultText={`Chính Thức Về Chung Một Nhà • ${card.weddingTimeDisplay}`}
+                editableText
+                controls={subElementControls}
+                className="mt-2.5"
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className={`text-[11px] uppercase tracking-[0.24em] ${tokens.mutedColor}`}
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
             </motion.div>
 
             <div className="mx-auto mt-6 max-w-lg border-2 border-current bg-white p-2.5 shadow-xl">
@@ -1354,13 +1671,40 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
             {/* Imperial Song Hy Medallion */}
             <div className="mx-auto flex flex-col items-center">
-              <div className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#F2D68A] bg-gradient-to-br from-[#9C1B24] to-[#5E0A10] font-serif text-2xl font-bold text-[#F9E3A6] shadow-[0_0_28px_rgba(226,194,117,0.4)]">
-                <span className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[#E2C275]/55" />
-                囍
-              </div>
-              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.34em] text-[#F2D68A]">
-                {isVipCard ? 'LỄ THÀNH HÔN • SONG HỶ LÂM MÔN' : 'THÔNG TIN LỄ CƯỚI'}
-              </p>
+              <EditableSlot
+                slotId="hero-imperial-emblem"
+                label="Huy Hiệu Song Hỷ 囍"
+                defaultText="囍"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color, bgColor }) => (
+                  <div
+                    style={{ ...(color ? { color } : {}), ...(bgColor ? { background: bgColor } : {}) }}
+                    className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#F2D68A] bg-gradient-to-br from-[#9C1B24] to-[#5E0A10] font-serif text-2xl font-bold text-[#F9E3A6] shadow-[0_0_28px_rgba(226,194,117,0.4)]"
+                  >
+                    <span className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-[#E2C275]/55" />
+                    {text}
+                  </div>
+                )}
+              </EditableSlot>
+              <EditableSlot
+                slotId="hero-imperial-top"
+                label="Dòng Lễ Thành Hôn"
+                defaultText={isVipCard ? 'LỄ THÀNH HÔN • SONG HỶ LÂM MÔN' : 'THÔNG TIN LỄ CƯỚI'}
+                editableText
+                controls={subElementControls}
+                className="mt-3"
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className="text-[10px] font-bold uppercase tracking-[0.34em] text-[#F2D68A]"
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
             </div>
 
             {/* Sculpted Cathedral Arch Portrait */}
@@ -1378,30 +1722,63 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 </div>
               </div>
               {isVipCard && (
-                <div className="relative z-20 mx-auto -mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#F2D68A] bg-gradient-to-r from-[#8F1821] via-[#A91E29] to-[#8F1821] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#FCE6AA] shadow-lg">
-                  <Sparkles className="h-3 w-3" />
-                  <span>{monogram}</span>
+                <div className="relative z-20 mx-auto -mt-5">
+                  <EditableSlot
+                    slotId="hero-imperial-monogram"
+                    label="Huy Hiệu Tên Viết Tắt"
+                    defaultText={monogram}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color, bgColor }) => (
+                      <div
+                        style={{ ...(color ? { color } : {}), ...(bgColor ? { background: bgColor } : {}) }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#F2D68A] bg-gradient-to-r from-[#8F1821] via-[#A91E29] to-[#8F1821] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#FCE6AA] shadow-lg"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        <span>{text}</span>
+                      </div>
+                    )}
+                  </EditableSlot>
                 </div>
               )}
               {stickerPack?.primarySticker && (
-                <motion.img
-                  src={stickerPack.primarySticker}
-                  alt={stickerPack.label}
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute -bottom-6 -right-8 z-20 h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
-                />
+                <EditableSlot
+                  slotId="hero-imperial-sticker"
+                  label="Sticker Áo Dài Chibi"
+                  controls={subElementControls}
+                  className="absolute -bottom-6 -right-8 z-20"
+                >
+                  <motion.img
+                    src={stickerPack.primarySticker}
+                    alt={stickerPack.label}
+                    animate={{ y: [0, -5, 0] }}
+                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
+                  />
+                </EditableSlot>
               )}
             </div>
 
-            <h1
-              className={`mt-6 font-serif font-semibold tracking-tight text-[#FFF8EC] drop-shadow-sm ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-6"
             >
-              {card.groom.shortName} <span className="italic text-[#E8CFA0]">&amp;</span>{' '}
-              {card.bride.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-semibold tracking-tight text-[#FFF8EC] drop-shadow-sm ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="italic text-[#E8CFA0]">&amp;</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
 
             <div className="mt-3 flex items-center justify-center gap-3 text-xs font-semibold tracking-wider text-[#F2D68A] sm:text-sm">
               <span className="h-px w-8 bg-[#E2C275]/60" />
@@ -1426,10 +1803,23 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
           >
             <div className="relative z-10 mx-auto max-w-lg">
               {FreeWatermark}
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/20 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-white backdrop-blur-md">
-                <Plane className="h-3.5 w-3.5" />
-                <span>WEDDING BOARDING PASS • HAN ✈ PHÚ QUỐC</span>
-              </div>
+              <EditableSlot
+                slotId="hero-ocean-pass"
+                label="Nhãn Chuyến Bay Cưới"
+                defaultText="WEDDING BOARDING PASS • HAN ✈ PHÚ QUỐC"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color, bgColor }) => (
+                  <div
+                    style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/20 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.26em] text-white backdrop-blur-md"
+                  >
+                    <Plane className="h-3.5 w-3.5" />
+                    <span>{text}</span>
+                  </div>
+                )}
+              </EditableSlot>
 
               <div className="relative mx-auto mt-6 max-w-[285px] sm:max-w-[330px]">
                 <div className="overflow-hidden rounded-t-full rounded-b-3xl border-[4px] border-white bg-white p-2 shadow-[0_24px_60px_rgba(3,105,161,0.35)]">
@@ -1444,18 +1834,41 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               </div>
 
               <div className="mt-7 rounded-3xl border border-white/80 bg-white/92 px-6 py-4 shadow-xl backdrop-blur">
-                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#0284C7]">
-                  Hành Khách Danh Dự • Save The Date
-                </p>
-                <h1
-                  className={`mt-1 font-serif font-bold text-[#082F49] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-                  }`}
+                <EditableSlot
+                  slotId="hero-ocean-sub"
+                  label="Nhãn Hành Khách Danh Dự"
+                  defaultText="Hành Khách Danh Dự • Save The Date"
+                  editableText
+                  controls={subElementControls}
                 >
-                  {card.groom.shortName}{' '}
-                  <span className="font-normal italic text-[#0284C7]">&amp;</span>{' '}
-                  {card.bride.shortName}
-                </h1>
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#0284C7]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+                <EditableSlot
+                  slotId="hero-names"
+                  label="Tên Cặp Đôi Trên Bìa"
+                  controls={subElementControls}
+                  inline={false}
+                >
+                  {({ color }) => (
+                    <h1
+                      style={color ? { color } : undefined}
+                      className={`mt-1 font-serif font-bold text-[#082F49] ${
+                        isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                      }`}
+                    >
+                      {card.groom.shortName}{' '}
+                      <span className="font-normal italic text-[#0284C7]">&amp;</span>{' '}
+                      {card.bride.shortName}
+                    </h1>
+                  )}
+                </EditableSlot>
                 <p className="mt-2 text-xs font-bold text-[#0369A1] sm:text-sm">
                   {card.weddingDateDisplay} • {card.weddingTimeDisplay}
                 </p>
@@ -1484,21 +1897,45 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
             <div className="flex items-center justify-center gap-2.5">
               <span className="h-px w-8 bg-[#C5A059]/60" />
-              <p className={`text-[10px] font-bold uppercase tracking-[0.3em] ${tokens.accentText}`}>
-                THE WEDDING INVITATION OF
-              </p>
+              <EditableSlot
+                slotId="hero-arch-eyebrow"
+                label="Nhãn The Wedding Invitation"
+                defaultText="THE WEDDING INVITATION OF"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className={`text-[10px] font-bold uppercase tracking-[0.3em] ${tokens.accentText}`}
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
               <span className="h-px w-8 bg-[#C5A059]/60" />
             </div>
 
-            <h1
-              className={`mt-2.5 font-serif italic font-semibold ${tokens.headingColor} ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-2.5"
             >
-              {card.groom.shortName}{' '}
-              <span className={`font-normal ${tokens.accentText}`}>&amp;</span>{' '}
-              {card.bride.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif italic font-semibold ${tokens.headingColor} ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
+                  }`}
+                >
+                  {card.groom.shortName}{' '}
+                  <span className={`font-normal ${tokens.accentText}`}>&amp;</span>{' '}
+                  {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-6 max-w-[270px] sm:max-w-[320px]">
               {isVipCard && (
@@ -1561,11 +1998,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-xl">
             {FreeWatermark}
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/30 ${tokens.badgeBg} ${tokens.badgeText} px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em]`}
+            <EditableSlot
+              slotId="hero-botanical-top"
+              label="Nhãn Sân Vườn"
+              defaultText={isVipCard ? 'Botanical Couture' : 'Save The Date'}
+              editableText
+              controls={subElementControls}
             >
-              <Sparkles className="h-3 w-3" /> {isVipCard ? 'Botanical Couture' : 'Save The Date'}
-            </span>
+              {({ text, color, bgColor }) => (
+                <span
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/30 ${tokens.badgeBg} ${tokens.badgeText} px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em]`}
+                >
+                  <Sparkles className="h-3 w-3" /> {text}
+                </span>
+              )}
+            </EditableSlot>
 
             {/* Authentic Tilted Polaroids with Wax Heart Seal */}
             <div className="relative mx-auto mt-7 flex max-w-[330px] items-center justify-center -space-x-6 py-2">
@@ -1596,13 +2044,24 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               )}
             </div>
 
-            <h1
-              className={`mt-8 font-serif italic font-semibold ${tokens.headingColor} ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-8"
             >
-              {card.groom.shortName} &amp; {card.bride.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif italic font-semibold ${tokens.headingColor} ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} &amp; {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
             <p className={`mt-2 text-xs font-semibold ${tokens.accentText} sm:text-sm`}>
               {card.weddingDateDisplay} • {card.weddingTimeDisplay}
             </p>
@@ -1622,9 +2081,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
         >
           <div className="mx-auto max-w-lg">
             {FreeWatermark}
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-4 py-1 text-[11px] font-extrabold text-[#3B2F2F] shadow-[3px_3px_0_#3B2F2F]">
-              <Heart className="h-3 w-3 fill-[#FF6B8B] text-[#FF6B8B]" /> Chốt đơn về chung một nhà!
-            </span>
+            <EditableSlot
+              slotId="hero-chibi-top"
+              label="Nhãn Chốt Đơn"
+              defaultText="Chốt đơn về chung một nhà!"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <span
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-4 py-1 text-[11px] font-extrabold text-[#3B2F2F] shadow-[3px_3px_0_#3B2F2F]"
+                >
+                  <Heart className="h-3 w-3 fill-[#FF6B8B] text-[#FF6B8B]" /> {text}
+                </span>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-6 max-w-sm rounded-[28px] border-2 border-[#3B2F2F] bg-white p-3 shadow-[7px_7px_0_#3B2F2F]">
               <div className="pointer-events-none absolute -left-3 -top-2.5 h-5 w-16 -rotate-12 rounded-sm bg-[#FDA4AF]/85" />
@@ -1637,32 +2109,70 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 />
               </div>
               {stickerPack?.primarySticker && (
-                <motion.img
-                  src={stickerPack.primarySticker}
-                  alt={stickerPack.label}
-                  animate={{ y: [0, -5, 0], rotate: [-4, 2, -4] }}
-                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute -bottom-7 -right-6 z-20 h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.24)] sm:h-28 sm:w-28"
-                />
+                <EditableSlot
+                  slotId="hero-chibi-sticker"
+                  label="Sticker Chibi 3D"
+                  controls={subElementControls}
+                  className="absolute -bottom-7 -right-6 z-20"
+                >
+                  <motion.img
+                    src={stickerPack.primarySticker}
+                    alt={stickerPack.label}
+                    animate={{ y: [0, -5, 0], rotate: [-4, 2, -4] }}
+                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.24)] sm:h-28 sm:w-28"
+                  />
+                </EditableSlot>
               )}
               {isVipCard && (
                 <div className="mt-2.5 flex items-center justify-between px-1 text-[10px] font-extrabold uppercase tracking-wider text-[#BE123C]">
-                  <span>★ VIP SCRAPBOOK</span>
+                  <EditableSlot
+                    slotId="hero-chibi-vip"
+                    label="Nhãn VIP Scrapbook"
+                    defaultText="★ VIP SCRAPBOOK"
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => <span style={color ? { color } : undefined}>{text}</span>}
+                  </EditableSlot>
                   <span>{card.weddingTimeDisplay}</span>
                 </div>
               )}
             </div>
 
-            <h1
-              className={`mt-6 font-sans font-extrabold tracking-tight text-[#3B2F2F] ${
-                isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-6"
             >
-              {card.groom.shortName} <span className="text-[#FF6B8B]">♡</span> {card.bride.shortName}
-            </h1>
-            <p className="mt-2.5 inline-block rounded-full border-2 border-[#3B2F2F] bg-white px-4 py-1 text-xs font-bold text-[#3B2F2F] shadow-[3px_3px_0_#FBCFE8]">
-              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-            </p>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-sans font-extrabold tracking-tight text-[#3B2F2F] ${
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#FF6B8B]">♡</span> {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
+            <EditableSlot
+              slotId="hero-date"
+              label="Khung Ngày & Giờ Cưới"
+              controls={subElementControls}
+              className="mt-2.5"
+            >
+              {({ color, bgColor }) => (
+                <p
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-block rounded-full border-2 border-[#3B2F2F] bg-white px-4 py-1 text-xs font-bold text-[#3B2F2F] shadow-[3px_3px_0_#FBCFE8]"
+                >
+                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+                </p>
+              )}
+            </EditableSlot>
             <p className="mt-1.5 text-[11px] text-[#7A6855]">({card.lunarDateDisplay})</p>
           </div>
         </section>
@@ -1689,10 +2199,23 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-xl">
             {FreeWatermark}
-            <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#4C1D42] bg-white px-4 py-1 text-[10px] font-black uppercase tracking-widest text-[#DB2777] shadow-[3px_3px_0_#4C1D42]">
-              <Music className="h-3 w-3" />
-              <span>CHAPTER 01 • SAKURA WEDDING 桜</span>
-            </div>
+            <EditableSlot
+              slotId="hero-anime-top"
+              label="Nhãn Chapter Anime"
+              defaultText="CHAPTER 01 • SAKURA WEDDING 桜"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <div
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-[#4C1D42] bg-white px-4 py-1 text-[10px] font-black uppercase tracking-widest text-[#DB2777] shadow-[3px_3px_0_#4C1D42]"
+                >
+                  <Music className="h-3 w-3" />
+                  <span>{text}</span>
+                </div>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-5 max-w-md rounded-3xl border-2 border-[#4C1D42] bg-white p-2.5 shadow-[7px_7px_0_#F472B6]">
               <div className="aspect-[4/3] overflow-hidden rounded-2xl">
@@ -1703,23 +2226,41 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 />
               </div>
               {stickerPack?.primarySticker && (
-                <motion.img
-                  src={stickerPack.primarySticker}
-                  alt={stickerPack.label}
-                  animate={{ y: [0, -5, 0], rotate: [4, -3, 4] }}
-                  transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute -right-6 -top-6 z-20 h-22 w-22 object-contain drop-shadow-[0_10px_18px_rgba(236,72,153,0.32)] sm:h-26 sm:w-26"
-                />
+                <EditableSlot
+                  slotId="hero-anime-sticker"
+                  label="Sticker Anime"
+                  controls={subElementControls}
+                  className="absolute -right-6 -top-6 z-20"
+                >
+                  <motion.img
+                    src={stickerPack.primarySticker}
+                    alt={stickerPack.label}
+                    animate={{ y: [0, -5, 0], rotate: [4, -3, 4] }}
+                    transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+                    className="h-22 w-22 object-contain drop-shadow-[0_10px_18px_rgba(236,72,153,0.32)] sm:h-26 sm:w-26"
+                  />
+                </EditableSlot>
               )}
             </div>
 
-            <h1
-              className={`mt-6 font-serif font-bold text-[#4C1D42] ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-6"
             >
-              {card.groom.shortName} <span className="text-[#EC4899]">✦</span> {card.bride.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-bold text-[#4C1D42] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#EC4899]">✦</span> {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
             <p className="mt-2 text-xs font-bold uppercase tracking-wider text-[#DB2777] sm:text-sm">
               {card.weddingDateDisplay} • {card.weddingTimeDisplay}
             </p>
@@ -1740,9 +2281,22 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
 
           <div className="relative z-10 mx-auto max-w-xl">
             {FreeWatermark}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/60 bg-[#22D3EE]/15 px-4 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#A3E635] backdrop-blur">
-              <Star className="h-3 w-3 fill-current" /> Y2K VIP EDITION // 2027
-            </span>
+            <EditableSlot
+              slotId="hero-y2k-top"
+              label="Nhãn Y2K Edition"
+              defaultText="Y2K VIP EDITION // 2027"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color, bgColor }) => (
+                <span
+                  style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/60 bg-[#22D3EE]/15 px-4 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.26em] text-[#A3E635] backdrop-blur"
+                >
+                  <Star className="h-3 w-3 fill-current" /> {text}
+                </span>
+              )}
+            </EditableSlot>
 
             <div className="relative mx-auto mt-6 flex h-56 w-56 items-center justify-center rounded-full bg-gradient-to-tr from-[#22D3EE] via-[#FF3D9A] to-[#A3E635] p-1.5 shadow-[0_0_50px_rgba(255,61,154,0.5)] sm:h-64 sm:w-64">
               <div className="h-full w-full overflow-hidden rounded-full border-4 border-[#120826]">
@@ -1753,19 +2307,37 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 />
               </div>
               {isVipCard && (
-                <div className="absolute -bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#22D3EE] bg-[#120826] text-[#FF3D9A] shadow-lg">
-                  <Disc3 className="h-6 w-6 animate-spin-slow" />
-                </div>
+                <EditableSlot
+                  slotId="hero-y2k-disc"
+                  label="Icon Đĩa CD Xoay"
+                  controls={subElementControls}
+                  className="absolute -bottom-2 right-2 z-20"
+                >
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#22D3EE] bg-[#120826] text-[#FF3D9A] shadow-lg">
+                    <Disc3 className="h-6 w-6 animate-spin-slow" />
+                  </div>
+                </EditableSlot>
               )}
             </div>
 
-            <h1
-              className={`mt-6 font-sans font-black tracking-tight text-[#FDF4FF] ${
-                isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
-              }`}
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi Trên Bìa"
+              controls={subElementControls}
+              inline={false}
+              className="mt-6"
             >
-              {card.groom.shortName} <span className="text-[#FF3D9A]">×</span> {card.bride.shortName}
-            </h1>
+              {({ color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-sans font-black tracking-tight text-[#FDF4FF] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {card.groom.shortName} <span className="text-[#FF3D9A]">×</span> {card.bride.shortName}
+                </h1>
+              )}
+            </EditableSlot>
             <p className="mt-2 font-mono text-xs font-semibold tracking-widest text-[#22D3EE] sm:text-sm">
               {card.weddingDateDisplay} • {card.weddingTimeDisplay}
             </p>

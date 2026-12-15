@@ -56,7 +56,7 @@ import {
   StyleSectionHeader,
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
-import { SubElementControls } from './EditableSlot';
+import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
@@ -665,22 +665,34 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                             : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                 } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
               >
-                <p
-                  style={
-                    customDesign?.customAccentColor
-                      ? { color: customDesign.customAccentColor }
-                      : undefined
-                  }
-                  className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
-                    visualStyle === 'genz-y2k'
-                      ? 'text-[#22D3EE]'
-                      : visualStyle === 'editorial-newspaper'
-                        ? 'text-[#8F6E2C]'
-                        : tokens.accentText
-                  } sm:text-[11px]`}
+                <EditableSlot
+                  slotId="countdown-eyebrow"
+                  label="Nhãn Đếm Ngược Giờ G"
+                  defaultText={`${styleTokens.heroVariantLabel} • Đếm Ngược Tới Giờ G`}
+                  editableText
+                  controls={resolvedSubControls}
                 >
-                  {styleTokens.heroVariantLabel} • Đếm Ngược Tới Giờ G
-                </p>
+                  {({ text, color }) => (
+                    <p
+                      style={
+                        color
+                          ? { color }
+                          : customDesign?.customAccentColor
+                            ? { color: customDesign.customAccentColor }
+                            : undefined
+                      }
+                      className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                        visualStyle === 'genz-y2k'
+                          ? 'text-[#22D3EE]'
+                          : visualStyle === 'editorial-newspaper'
+                            ? 'text-[#8F6E2C]'
+                            : tokens.accentText
+                      } sm:text-[11px]`}
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
                 <h2
                   className={`mt-1 font-serif font-semibold ${
                     visualStyle === 'genz-y2k'

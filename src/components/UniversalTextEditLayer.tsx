@@ -416,6 +416,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const [inlineDraft, setInlineDraft] = useState('');
 
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const selectedBoxRef = useRef<HTMLDivElement | null>(null);
   const hoveredElRef = useRef<HTMLElement | null>(null);
   const controlsRef = useRef(controls);
   controlsRef.current = controls;
@@ -506,33 +507,53 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (!slotId) return;
 
       e.stopPropagation();
-      // Prevent default link navigation / button submit while editing text
-      if (targetEl.tagName === 'A' || targetEl.tagName === 'BUTTON' || targetEl.closest('a, button')) {
-        e.preventDefault();
-      }
+      e.preventDefault();
 
       const wasAlreadySelected = ctrl.selectedSlotId === slotId;
       const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
       const label = buildReadableLabel(targetEl, origText);
 
-      ctrl.onSelect({
-        slotId,
-        label,
-        defaultText: origText,
-        editableText: true,
-        isAutoText: true,
-      });
+      if (!wasAlreadySelected) {
+        ctrl.onSelect({
+          slotId,
+          label,
+          defaultText: origText,
+          editableText: true,
+          isAutoText: true,
+        });
+      }
 
       const currentOv = ctrl.overrides?.[slotId];
       const baseOffsetX = currentOv?.offsetX || 0;
       const baseOffsetY = currentOv?.offsetY || 0;
+      const baseScale = currentOv?.scale ?? 1;
+      const baseRot = currentOv?.rotation || 0;
       const startX = e.clientX;
       const startY = e.clientY;
       const zoom = getZoomScale(root);
+      let liveX = baseOffsetX;
+      let liveY = baseOffsetY;
       let moved = false;
+      let rafId: number | null = null;
+
+      const computedDisplay = window.getComputedStyle(targetEl).display;
+      if (computedDisplay === 'inline') {
+        if (targetEl.dataset.studioPrevDisplay === undefined) {
+          targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
+        }
+        targetEl.style.display = 'inline-block';
+      }
 
       const preventTouchScroll = (te: TouchEvent) => {
         if (te.cancelable) te.preventDefault();
+      };
+
+      const flushMove = () => {
+        rafId = null;
+        targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${baseScale}) rotate(${baseRot}deg)`;
+        if (selectedBoxRef.current) {
+          selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
+        }
       };
 
       const onMove = (mv: PointerEvent) => {
@@ -542,24 +563,32 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         if (!moved) {
           moved = true;
           setDragging(true);
+          targetEl.style.willChange = 'transform';
         }
-        let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
-        const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
-        const snapX = Math.abs(nextX) <= 4;
-        if (snapX) nextX = 0;
-        setSnappedCenter(snapX);
-        ctrl.onUpdate(slotId, { offsetX: nextX, offsetY: nextY });
+        let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
+        const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
+        if (Math.abs(nextX) <= 4) nextX = 0;
+        liveX = nextX;
+        liveY = nextY;
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(flushMove);
+        }
       };
 
       const onEnd = () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        targetEl.style.willChange = '';
+        if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
         setDragging(false);
         setSnappedCenter(false);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
         window.removeEventListener('touchmove', preventTouchScroll);
-        // Studio direct-edit: tapping an already-selected text immediately enters inline typing mode!
-        if (!moved && wasAlreadySelected) {
+        if (moved) {
+          ctrl.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
+        } else if (wasAlreadySelected) {
+          // Studio direct-edit: tapping an already-selected text immediately enters inline typing mode!
           ctrl.onSetEditingSlotId?.(slotId);
         }
       };
@@ -627,15 +656,37 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const handleBoxDragDown = (e: React.PointerEvent) => {
     if (!controls || !selectedSlotId || !rootRef.current || isInlineEditing) return;
     e.stopPropagation();
+    e.preventDefault();
+    const targetEl = resolveAutoTextElement(rootRef.current, selectedSlotId);
     const startX = e.clientX;
     const startY = e.clientY;
     const baseOffsetX = activeOffsetX;
     const baseOffsetY = activeOffsetY;
     const zoom = getZoomScale(rootRef.current);
+    let liveX = baseOffsetX;
+    let liveY = baseOffsetY;
     let moved = false;
+    let rafId: number | null = null;
+
+    if (targetEl && window.getComputedStyle(targetEl).display === 'inline') {
+      if (targetEl.dataset.studioPrevDisplay === undefined) {
+        targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
+      }
+      targetEl.style.display = 'inline-block';
+    }
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
+    };
+
+    const flushMove = () => {
+      rafId = null;
+      if (targetEl) {
+        targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${activeScale}) rotate(${activeRotation}deg)`;
+      }
+      if (selectedBoxRef.current) {
+        selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
+      }
     };
 
     const onMove = (mv: PointerEvent) => {
@@ -645,23 +696,31 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (!moved) {
         moved = true;
         setDragging(true);
+        if (targetEl) targetEl.style.willChange = 'transform';
       }
-      let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
-      const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
-      const snapX = Math.abs(nextX) <= 4;
-      if (snapX) nextX = 0;
-      setSnappedCenter(snapX);
-      controls.onUpdate(selectedSlotId, { offsetX: nextX, offsetY: nextY });
+      let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
+      const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
+      if (Math.abs(nextX) <= 4) nextX = 0;
+      liveX = nextX;
+      liveY = nextY;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(flushMove);
+      }
     };
 
     const onEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (targetEl) targetEl.style.willChange = '';
+      if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
       setDragging(false);
       setSnappedCenter(false);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
-      if (!moved) {
+      if (moved) {
+        controls.onUpdate(selectedSlotId, { offsetX: liveX, offsetY: liveY });
+      } else {
         controls.onSetEditingSlotId?.(selectedSlotId);
       }
     };
@@ -677,31 +736,47 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     e.stopPropagation();
     e.preventDefault();
 
+    const targetEl = resolveAutoTextElement(rootRef.current, selectedSlotId);
     const rootRect = rootRef.current.getBoundingClientRect();
     const zoom = getZoomScale(rootRef.current);
     const centerX = rootRect.left + (selectedBox.left + selectedBox.width / 2) * zoom;
     const centerY = rootRect.top + (selectedBox.top + selectedBox.height / 2) * zoom;
     const startDist = Math.max(16, Math.hypot(e.clientX - centerX, e.clientY - centerY));
     const baseScale = activeScale;
+    let liveScale = baseScale;
+    let rafId: number | null = null;
+    if (targetEl) targetEl.style.willChange = 'transform';
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
     };
 
+    const flushScale = () => {
+      rafId = null;
+      if (targetEl) {
+        targetEl.style.transform = `translate3d(${activeOffsetX}px, ${activeOffsetY}px, 0) scale(${liveScale}) rotate(${activeRotation}deg)`;
+      }
+    };
+
     const onMove = (mv: PointerEvent) => {
       const dist = Math.max(10, Math.hypot(mv.clientX - centerX, mv.clientY - centerY));
-      const nextScale = Math.max(
+      liveScale = Math.max(
         0.45,
         Math.min(2.4, Math.round(baseScale * (dist / startDist) * 100) / 100)
       );
-      controls.onUpdate(selectedSlotId, { scale: nextScale });
+      if (rafId === null) rafId = window.requestAnimationFrame(flushScale);
     };
 
     const onEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (targetEl) targetEl.style.willChange = '';
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (liveScale !== baseScale) {
+        controls.onUpdate(selectedSlotId, { scale: liveScale });
+      }
     };
 
     window.addEventListener('pointermove', onMove);
@@ -715,6 +790,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     e.stopPropagation();
     e.preventDefault();
 
+    const targetEl = resolveAutoTextElement(rootRef.current, selectedSlotId);
     const rootRect = rootRef.current.getBoundingClientRect();
     const zoom = getZoomScale(rootRef.current);
     const centerX = rootRect.left + (selectedBox.left + selectedBox.width / 2) * zoom;
@@ -722,6 +798,9 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     const startPointerAngle =
       (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
     const baseRotation = activeRotation;
+    let liveAngle = baseRotation;
+    let rafId: number | null = null;
+    if (targetEl) targetEl.style.willChange = 'transform';
 
     setRotatingAngle(baseRotation);
 
@@ -729,20 +808,32 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (te.cancelable) te.preventDefault();
     };
 
+    const flushRot = () => {
+      rafId = null;
+      if (targetEl) {
+        targetEl.style.transform = `translate3d(${activeOffsetX}px, ${activeOffsetY}px, 0) scale(${activeScale}) rotate(${liveAngle}deg)`;
+      }
+      setRotatingAngle(liveAngle);
+    };
+
     const onMove = (mv: PointerEvent) => {
       const currentAngle =
         (Math.atan2(mv.clientY - centerY, mv.clientX - centerX) * 180) / Math.PI;
-      const nextAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
-      setRotatingAngle(nextAngle);
-      controls.onUpdate(selectedSlotId, { rotation: nextAngle });
+      liveAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
+      if (rafId === null) rafId = window.requestAnimationFrame(flushRot);
     };
 
     const onEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (targetEl) targetEl.style.willChange = '';
       setRotatingAngle(null);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (liveAngle !== baseRotation) {
+        controls.onUpdate(selectedSlotId, { rotation: liveAngle });
+      }
     };
 
     window.addEventListener('pointermove', onMove);
@@ -775,6 +866,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       {/* Active Selection Bounding Box for ANY Text Element on the Card */}
       {isAutoSelected && selectedBox && selectedSlotId && (
         <div
+          ref={selectedBoxRef}
           style={{
             left: selectedBox.left - 4,
             top: selectedBox.top - 3,

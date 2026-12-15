@@ -234,11 +234,14 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [cards]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
-    } catch {
-      // Ignore quota errors
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+      } catch {
+        // Ignore quota errors
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [draft]);
 
   useEffect(() => {

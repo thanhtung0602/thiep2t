@@ -235,3 +235,11 @@
 [data-studio-align="1"] * {
   text-align: var(--studio-align) !important;
 }
+
+/* Prevent native browser ghost-image drag from hijacking smooth pointer dragging on stickers & icons */
+[data-editable-slot] img,
+[data-canvas-element="true"] img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

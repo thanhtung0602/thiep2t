@@ -58,6 +58,10 @@ function getZoomScale(el: HTMLElement | null): number {
   return 1;
 }
 
+function buildTransform(x: number, y: number, s: number, r: number): string {
+  return `translate3d(${x}px, ${y}px, 0) scale(${s}) rotate(${r}deg)`;
+}
+
 export const EditableSlot: React.FC<EditableSlotProps> = ({
   slotId,
   label,
@@ -70,10 +74,11 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
 }) => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const centerGuideRef = useRef<HTMLDivElement | null>(null);
+  const angleBadgeRef = useRef<HTMLDivElement | null>(null);
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [snappedCenter, setSnappedCenter] = useState(false);
-  const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
+  const [rotating, setRotating] = useState(false);
   const [localEditing, setLocalEditing] = useState(false);
   const [detectedText, setDetectedText] = useState('');
   const [autoEditable, setAutoEditable] = useState(false);
@@ -167,6 +172,8 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     if (!isEnabled || !controls || isInlineEditing) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.stopPropagation();
+    // Crucial: prevent native browser ghost-image drag & text selection from cancelling pointermove!
+    e.preventDefault();
 
     const wasAlreadySelected = isSelected;
     let curDefaultText = effectiveDefaultText;
@@ -181,22 +188,38 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
         setDetectedText(txt);
       }
     }
-    controls.onSelect({
-      slotId,
-      label,
-      defaultText: curDefaultText,
-      editableText: curEditable,
-    });
 
+    if (!wasAlreadySelected) {
+      controls.onSelect({
+        slotId,
+        label,
+        defaultText: curDefaultText,
+        editableText: curEditable,
+      });
+    }
+
+    const node = wrapperRef.current;
     const startX = e.clientX;
     const startY = e.clientY;
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
-    const zoomScale = getZoomScale(wrapperRef.current);
+    const zoomScale = getZoomScale(node);
+    let liveX = baseOffsetX;
+    let liveY = baseOffsetY;
     let moved = false;
+    let rafId: number | null = null;
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
+    };
+
+    const flushGpuTransform = () => {
+      rafId = null;
+      if (!node) return;
+      node.style.transform = buildTransform(liveX, liveY, scale, rotation);
+      if (centerGuideRef.current) {
+        centerGuideRef.current.style.opacity = liveX === 0 ? '1' : '0';
+      }
     };
 
     const handleMove = (mv: PointerEvent) => {
@@ -206,24 +229,36 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       if (!moved) {
         moved = true;
         setDragging(true);
+        if (node) node.style.willChange = 'transform';
       }
-      let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
-      const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
-      const snapX = Math.abs(nextX) <= 4;
-      if (snapX) nextX = 0;
-      setSnappedCenter(snapX);
-      controls.onUpdate(slotId, { offsetX: nextX, offsetY: nextY });
+      let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
+      const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
+      if (Math.abs(nextX) <= 4) nextX = 0;
+      liveX = nextX;
+      liveY = nextY;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(flushGpuTransform);
+      }
     };
 
     const handleEnd = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (node) node.style.willChange = '';
+      if (centerGuideRef.current) centerGuideRef.current.style.opacity = '0';
       setDragging(false);
-      setSnappedCenter(false);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
-      // Direct-edit: tapping an already-selected text element without dragging enters inline text editing!
-      if (!moved && wasAlreadySelected && curEditable) {
+
+      if (moved) {
+        // Commit final position ONCE to React state (zero re-render stutter during drag!)
+        controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
+      } else if (wasAlreadySelected && curEditable) {
+        // Direct-edit: tapping an already-selected text element without dragging enters inline text editing!
         startInlineEdit();
       }
     };
@@ -239,30 +274,46 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     e.stopPropagation();
     e.preventDefault();
 
-    const rect = wrapperRef.current.getBoundingClientRect();
+    const node = wrapperRef.current;
+    const rect = node.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const startDist = Math.max(16, Math.hypot(e.clientX - centerX, e.clientY - centerY));
     const baseScale = scale;
+    let liveScale = baseScale;
+    let rafId: number | null = null;
+    node.style.willChange = 'transform';
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
     };
 
+    const flushScale = () => {
+      rafId = null;
+      node.style.transform = buildTransform(offsetX, offsetY, liveScale, rotation);
+    };
+
     const handleMove = (mv: PointerEvent) => {
       const dist = Math.max(10, Math.hypot(mv.clientX - centerX, mv.clientY - centerY));
-      const nextScale = Math.max(
+      liveScale = Math.max(
         0.45,
         Math.min(2.4, Math.round(baseScale * (dist / startDist) * 100) / 100)
       );
-      controls.onUpdate(slotId, { scale: nextScale });
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(flushScale);
+      }
     };
 
     const handleEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      node.style.willChange = '';
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (liveScale !== baseScale) {
+        controls.onUpdate(slotId, { scale: liveScale });
+      }
     };
 
     window.addEventListener('pointermove', handleMove);
@@ -276,33 +327,50 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     e.stopPropagation();
     e.preventDefault();
 
-    const rect = wrapperRef.current.getBoundingClientRect();
+    const node = wrapperRef.current;
+    const rect = node.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
     const startPointerAngle =
       (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
     const baseRotation = rotation;
-
-    setRotatingAngle(baseRotation);
+    let liveAngle = baseRotation;
+    let rafId: number | null = null;
+    node.style.willChange = 'transform';
+    setRotating(true);
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
     };
 
+    const flushRotate = () => {
+      rafId = null;
+      node.style.transform = buildTransform(offsetX, offsetY, scale, liveAngle);
+      if (angleBadgeRef.current) {
+        angleBadgeRef.current.textContent = `${liveAngle}°`;
+      }
+    };
+
     const handleMove = (mv: PointerEvent) => {
       const currentAngle =
         (Math.atan2(mv.clientY - centerY, mv.clientX - centerX) * 180) / Math.PI;
-      const nextAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
-      setRotatingAngle(nextAngle);
-      controls.onUpdate(slotId, { rotation: nextAngle });
+      liveAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(flushRotate);
+      }
     };
 
     const handleEnd = () => {
-      setRotatingAngle(null);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      node.style.willChange = '';
+      setRotating(false);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (liveAngle !== baseRotation) {
+        controls.onUpdate(slotId, { rotation: liveAngle });
+      }
     };
 
     window.addEventListener('pointermove', handleMove);
@@ -314,7 +382,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const transformStyle: React.CSSProperties = {
     ...(hasTransform
       ? {
-          transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale}) rotate(${rotation}deg)`,
+          transform: buildTransform(offsetX, offsetY, scale, rotation),
         }
       : {}),
     ...(isEnabled && !isInlineEditing ? { touchAction: 'none' } : {}),
@@ -343,6 +411,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     <div
       ref={wrapperRef}
       data-editable-slot={slotId}
+      onDragStart={isEnabled ? (e) => e.preventDefault() : undefined}
       onPointerDown={isEnabled ? handlePointerDown : undefined}
       onDoubleClick={
         isEnabled && effectiveEditableText
@@ -366,21 +435,24 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           : ''
       } ${dragging ? 'z-50' : ''} ${className}`}
     >
-      {/* Subtle Center-Snap Guide when dragged back to horizontal center */}
-      {dragging && snappedCenter && (
+      {/* Subtle Center-Snap Guide when dragged back to horizontal center (toggled directly via ref for 0 re-renders!) */}
+      {isEnabled && (
         <div
+          ref={centerGuideRef}
           data-studio-chrome="true"
-          className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 z-50 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED]"
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 z-50 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED] transition-opacity duration-75"
         />
       )}
 
-      {/* Live Rotation Angle Pill */}
-      {rotatingAngle !== null && (
+      {/* Live Rotation Angle Pill (updated directly via ref at 120fps) */}
+      {rotating && (
         <div
+          ref={angleBadgeRef}
           data-studio-chrome="true"
           className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-white shadow-md"
         >
-          {rotatingAngle}°
+          {rotation}°
         </div>
       )}
 

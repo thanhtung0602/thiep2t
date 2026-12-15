@@ -55,6 +55,7 @@ import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { SelectedSubElementMeta, SubElementControls } from '../components/EditableSlot';
+import { CalendarDateSelection } from '../components/EventCalendarCard';
 import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
@@ -634,6 +635,38 @@ export const CreateEditorPage: React.FC = () => {
       ...prev,
       gallery: prev.gallery.filter((_, i) => i !== index),
     }));
+  };
+
+  const handleCalendarDirectDateChange = ({ year, month, day }: CalendarDateSelection) => {
+    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    const existingTime =
+      parseTimeToHm(draft.weddingTimeDisplay) ||
+      (draft.targetIsoDate.includes('T') ? draft.targetIsoDate.split('T')[1].slice(0, 5) : '') ||
+      '11:00';
+    const localVal = `${year}-${mm}-${dd}T${existingTime}`;
+    const nextIso = `${localVal}:00+07:00`;
+    const nextDateDisplay = formatDateTimeLocalToViDate(localVal);
+
+    updateDraft((prev) => ({
+      ...prev,
+      targetIsoDate: nextIso,
+      weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
+      events: prev.events.map((ev) => ({
+        ...ev,
+        date:
+          nextDateDisplay &&
+          (prev.events.length === 1 ||
+            !ev.date.trim() ||
+            ev.date === prev.weddingDateDisplay)
+            ? nextDateDisplay
+            : ev.date,
+      })),
+    }));
+
+    if (nextDateDisplay) {
+      showDragToast(`Đã đổi lịch: ${nextDateDisplay}`);
+    }
   };
 
   const handleEventChange = (
@@ -3890,6 +3923,7 @@ export const CreateEditorPage: React.FC = () => {
                   subElementControls={subElementControls}
                   animationReplayNonce={animationReplayNonce}
                   scrollContainerRef={mobileCardScrollRef}
+                  onCalendarDateChange={handleCalendarDirectDateChange}
                 />
               </div>
             </div>
@@ -4539,6 +4573,7 @@ export const CreateEditorPage: React.FC = () => {
                       subElementControls={subElementControls}
                       animationReplayNonce={animationReplayNonce}
                       scrollContainerRef={desktopPhoneScrollRef}
+                      onCalendarDateChange={handleCalendarDirectDateChange}
                     />
                   </div>
                 </div>
@@ -4584,6 +4619,7 @@ export const CreateEditorPage: React.FC = () => {
                     subElementControls={subElementControls}
                     animationReplayNonce={animationReplayNonce}
                     scrollContainerRef={desktopBrowserScrollRef}
+                    onCalendarDateChange={handleCalendarDirectDateChange}
                   />
                 </div>
               </div>

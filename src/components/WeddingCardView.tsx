@@ -68,7 +68,7 @@ import {
 } from './UniversalTextEditLayer';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
-import { EventCalendarCard } from './EventCalendarCard';
+import { CalendarDateSelection, EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { THEME_TOKENS } from './ThemeTokens';
 
@@ -88,6 +88,7 @@ interface WeddingCardViewProps {
   guestName?: string;
   animationReplayNonce?: number;
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+  onCalendarDateChange?: (next: CalendarDateSelection) => void;
 }
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
@@ -102,6 +103,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   guestName,
   animationReplayNonce = 0,
   scrollContainerRef,
+  onCalendarDateChange,
 }) => {
   const card: WeddingCardData = {
     ...rawCard,
@@ -822,6 +824,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                   tokens={tokens}
                   isBirthday={isBirthday}
                   isMobileFrame={isMobileFrame}
+                  onSelectDate={isPreview ? onCalendarDateChange : undefined}
                 />
               </CardMotionReveal>
             </section>

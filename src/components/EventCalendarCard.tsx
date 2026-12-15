@@ -1,10 +1,16 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Cake, CalendarPlus, Heart } from 'lucide-react';
+import { Cake, CalendarPlus, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
 import { useCardScrollRoot } from './CardMotionReveal';
 import { ThemeVisualTokens } from './ThemeTokens';
 import { getStyleSurfaceClass, StyleCardDecor } from './CardStyleOrnaments';
+
+export interface CalendarDateSelection {
+  year: number;
+  month: number; // 1..12
+  day: number; // 1..31
+}
 
 interface EventCalendarCardProps {
   targetIsoDate: string;
@@ -15,6 +21,7 @@ interface EventCalendarCardProps {
   tokens: ThemeVisualTokens;
   isBirthday?: boolean;
   isMobileFrame?: boolean;
+  onSelectDate?: (next: CalendarDateSelection) => void;
 }
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -32,7 +39,10 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
   tokens,
   isBirthday = false,
   isMobileFrame = false,
+  onSelectDate,
 }) => {
+  const isEditable = Boolean(onSelectDate);
+
   const calendarInfo = useMemo(() => {
     const parsed = new Date(targetIsoDate);
     const valid = !Number.isNaN(parsed.getTime()) ? parsed : new Date('2027-02-14T11:30:00+07:00');
@@ -58,12 +68,41 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
 
     return {
       year,
+      monthIndex,
       monthLabel: `Tháng ${String(monthIndex + 1).padStart(2, '0')} • ${year}`,
       dayOfMonth,
       cells,
       gcalUrl,
     };
   }, [targetIsoDate, eventTitle, venueName, address]);
+
+  const commitDate = (nextYear: number, nextMonth1Based: number, preferredDay: number) => {
+    if (!onSelectDate) return;
+    const clampedYear = Math.max(2024, Math.min(2038, nextYear));
+    const clampedMonth = Math.max(1, Math.min(12, nextMonth1Based));
+    const maxDay = new Date(clampedYear, clampedMonth, 0).getDate();
+    const clampedDay = Math.max(1, Math.min(maxDay, preferredDay));
+    onSelectDate({ year: clampedYear, month: clampedMonth, day: clampedDay });
+  };
+
+  const shiftMonth = (delta: number) => {
+    let nextMonth = calendarInfo.monthIndex + 1 + delta;
+    let nextYear = calendarInfo.year;
+    if (nextMonth < 1) {
+      nextMonth = 12;
+      nextYear -= 1;
+    } else if (nextMonth > 12) {
+      nextMonth = 1;
+      nextYear += 1;
+    }
+    commitDate(nextYear, nextMonth, calendarInfo.dayOfMonth);
+  };
+
+  const yearOptions = useMemo(() => {
+    const start = Math.min(2025, calendarInfo.year - 1);
+    const end = Math.max(2035, calendarInfo.year + 4);
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }, [calendarInfo.year]);
 
   const surfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const isDarkSurface =
@@ -92,13 +131,93 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
         >
           {isBirthday ? 'Save The Birthday' : 'Save The Date'}
         </p>
-        <h3
-          className={`mt-1 font-serif text-xl font-semibold ${
-            isDarkSurface ? 'text-white' : tokens.headingColor
-          }`}
-        >
-          {calendarInfo.monthLabel}
-        </h3>
+        {isEditable ? (
+          <div
+            data-studio-ignore="true"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="mt-1.5 flex flex-col items-center gap-1"
+          >
+            <div className="flex items-center justify-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                title="Tháng trước"
+                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition ${
+                  isDarkSurface
+                    ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                    : 'border-[#E6DDD3] bg-[#FAF8F5] text-[#4A443D] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+                }`}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#C5A059]/70 px-2.5 py-0.5">
+                <select
+                  aria-label="Chọn tháng"
+                  value={calendarInfo.monthIndex + 1}
+                  onChange={(e) =>
+                    commitDate(calendarInfo.year, Number(e.target.value), calendarInfo.dayOfMonth)
+                  }
+                  className={`cursor-pointer bg-transparent font-serif text-base font-semibold outline-none sm:text-lg ${
+                    isDarkSurface ? 'text-white' : tokens.headingColor
+                  }`}
+                >
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                    <option key={m} value={m} className="bg-white text-[#1F1F1F]">
+                      Tháng {String(m).padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+                <span className={isDarkSurface ? 'text-white/60' : 'text-[#8A8075]'}>•</span>
+                <select
+                  aria-label="Chọn năm"
+                  value={calendarInfo.year}
+                  onChange={(e) =>
+                    commitDate(Number(e.target.value), calendarInfo.monthIndex + 1, calendarInfo.dayOfMonth)
+                  }
+                  className={`cursor-pointer bg-transparent font-serif text-base font-semibold outline-none sm:text-lg ${
+                    isDarkSurface ? 'text-white' : tokens.headingColor
+                  }`}
+                >
+                  {yearOptions.map((y) => (
+                    <option key={y} value={y} className="bg-white text-[#1F1F1F]">
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                title="Tháng sau"
+                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition ${
+                  isDarkSurface
+                    ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                    : 'border-[#E6DDD3] bg-[#FAF8F5] text-[#4A443D] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+                }`}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <span
+              className={`text-[10px] font-medium ${
+                isDarkSurface ? 'text-cyan-200/80' : 'text-[#9A7432]'
+              }`}
+            >
+              Chạm trực tiếp tháng/năm hoặc ngày bên dưới để đổi lịch
+            </span>
+          </div>
+        ) : (
+          <h3
+            className={`mt-1 font-serif text-xl font-semibold ${
+              isDarkSurface ? 'text-white' : tokens.headingColor
+            }`}
+          >
+            {calendarInfo.monthLabel}
+          </h3>
+        )}
 
         {/* Weekday Headers */}
         <div
@@ -114,7 +233,12 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
         </div>
 
         {/* Day Cells */}
-        <div className="mt-2.5 grid grid-cols-7 gap-y-1.5 text-xs">
+        <div
+          data-studio-ignore={isEditable ? 'true' : undefined}
+          onPointerDown={isEditable ? (e) => e.stopPropagation() : undefined}
+          onClick={isEditable ? (e) => e.stopPropagation() : undefined}
+          className="mt-2.5 grid grid-cols-7 gap-y-1.5 text-xs"
+        >
           {calendarInfo.cells.map((day, idx) => {
             if (day === null) {
               return <span key={`blank-${idx}`} />;
@@ -146,6 +270,23 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
                     </span>
                   </motion.div>
                 </div>
+              );
+            }
+            if (isEditable) {
+              return (
+                <button
+                  key={`day-${day}`}
+                  type="button"
+                  onClick={() => commitDate(calendarInfo.year, calendarInfo.monthIndex + 1, day)}
+                  title={`Chọn ngày ${day}/${calendarInfo.monthIndex + 1}/${calendarInfo.year}`}
+                  className={`mx-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full font-medium transition ${
+                    isDarkSurface
+                      ? 'text-white/85 hover:bg-white/20 hover:text-white'
+                      : 'text-[#4A443D] hover:bg-[#C5A059]/20 hover:text-[#1F1F1F]'
+                  }`}
+                >
+                  {day}
+                </button>
               );
             }
             return (

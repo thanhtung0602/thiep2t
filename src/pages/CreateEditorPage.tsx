@@ -225,6 +225,7 @@ export const CreateEditorPage: React.FC = () => {
   const [previewEnvelopeOpen, setPreviewEnvelopeOpen] = useState(true);
   const [animationReplayNonce, setAnimationReplayNonce] = useState(0);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
+  const [editingGalleryImageIndex, setEditingGalleryImageIndex] = useState<number | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
   const studioMusicMutedRef = useRef(false);
   const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
@@ -3032,6 +3033,57 @@ export const CreateEditorPage: React.FC = () => {
                                 />
                               </label>
                             </div>
+                            <div className="mt-2 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-2.5">
+                              <div className="mb-1 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold text-[#1F1F1F]">Chỉnh khung ảnh bìa</span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      customDesign: {
+                                        ...prev.customDesign,
+                                        heroImageFocalPoint: { x: 50, y: 50 },
+                                      },
+                                    }))
+                                  }
+                                  className="text-[10px] font-semibold text-[#8F6E2C] hover:underline"
+                                >
+                                  Căn giữa
+                                </button>
+                              </div>
+                              <p className="mb-2 text-[10px] leading-relaxed text-[#6B645C]">
+                                Không cần cắt ảnh trước: kéo thanh để đưa khuôn mặt/chủ thể vào đúng khung.
+                              </p>
+                              {(['x', 'y'] as const).map((axis) => {
+                                const point = draft.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };
+                                return (
+                                  <label key={axis} className="mb-1.5 flex items-center gap-2 text-[10px] font-medium text-[#6B645C] last:mb-0">
+                                    <span className="w-12">{axis === 'x' ? 'Ngang' : 'Dọc'}</span>
+                                    <input
+                                      type="range"
+                                      min="0"
+                                      max="100"
+                                      value={point[axis]}
+                                      onChange={(e) => {
+                                        const value = Number(e.target.value);
+                                        updateDraft((prev) => {
+                                          const current = prev.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };
+                                          return {
+                                            ...prev,
+                                            customDesign: {
+                                              ...prev.customDesign,
+                                              heroImageFocalPoint: { ...current, [axis]: value },
+                                            },
+                                          };
+                                        });
+                                      }}
+                                      className="min-w-0 flex-1 accent-[#C5A059]"
+                                    />
+                                  </label>
+                                );
+                              })}
+                            </div>
                           </div>
 
                           <div>
@@ -3077,8 +3129,18 @@ export const CreateEditorPage: React.FC = () => {
                                   <img
                                     src={url}
                                     alt={`Gallery ${idx + 1}`}
+                                    style={{
+                                      objectPosition: `${draft.customDesign?.galleryImageFocalPoints?.[url]?.x ?? 50}% ${draft.customDesign?.galleryImageFocalPoints?.[url]?.y ?? 50}%`,
+                                    }}
                                     className="h-full w-full object-cover"
                                   />
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingGalleryImageIndex(idx)}
+                                    className="absolute bottom-1 left-1 rounded-full bg-black/65 px-2 py-1 text-[9px] font-semibold text-white opacity-90 transition hover:bg-[#8F6E2C]"
+                                  >
+                                    Chỉnh khung
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveGalleryIndex(idx)}
@@ -3124,6 +3186,36 @@ export const CreateEditorPage: React.FC = () => {
                                 </label>
                               )}
                             </div>
+
+                            {editingGalleryImageIndex !== null && draft.gallery[editingGalleryImageIndex] && (() => {
+                              const imageUrl = draft.gallery[editingGalleryImageIndex];
+                              const point = draft.customDesign?.galleryImageFocalPoints?.[imageUrl] || { x: 50, y: 50 };
+                              return (
+                                <div className="mt-2.5 rounded-xl border border-[#C5A059]/45 bg-[#FFFBF2] p-2.5">
+                                  <div className="mb-2 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-semibold text-[#8F6E2C]">Chỉnh khung ảnh {editingGalleryImageIndex + 1}</span>
+                                    <button type="button" onClick={() => setEditingGalleryImageIndex(null)} className="text-[10px] font-semibold text-[#6B645C] hover:text-[#1F1F1F]">Xong</button>
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <img src={imageUrl} alt="Xem trước vị trí ảnh" style={{ objectPosition: `${point.x}% ${point.y}%` }} className="h-16 w-16 rounded-lg object-cover" />
+                                    <div className="min-w-0 flex-1">
+                                      {(['x', 'y'] as const).map((axis) => (
+                                        <label key={axis} className="mb-1.5 flex items-center gap-2 text-[10px] font-medium text-[#6B645C] last:mb-0">
+                                          <span className="w-10">{axis === 'x' ? 'Ngang' : 'Dọc'}</span>
+                                          <input type="range" min="0" max="100" value={point[axis]} onChange={(e) => {
+                                            const value = Number(e.target.value);
+                                            updateDraft((prev) => {
+                                              const current = prev.customDesign?.galleryImageFocalPoints?.[imageUrl] || { x: 50, y: 50 };
+                                              return { ...prev, customDesign: { ...prev.customDesign, galleryImageFocalPoints: { ...(prev.customDesign?.galleryImageFocalPoints || {}), [imageUrl]: { ...current, [axis]: value } } } };
+                                            });
+                                          }} className="min-w-0 flex-1 accent-[#C5A059]" />
+                                        </label>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })()}
 
                             {!isVip && draft.gallery.length > FREE_GALLERY_LIMIT && (
                               <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] text-amber-800">

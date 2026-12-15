@@ -178,6 +178,12 @@ export interface VipDressCodeConfig {
   colors: string[];
 }
 
+/** Focal point used with object-fit: cover so portrait/landscape photos stay well framed. */
+export interface ImageFocalPoint {
+  x: number;
+  y: number;
+}
+
 export interface CustomDesignConfig {
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
@@ -202,6 +208,8 @@ export interface CustomDesignConfig {
   vipDressCode?: VipDressCodeConfig;
   vipPasscode?: string;
   vipGuestPreviewName?: string;
+  heroImageFocalPoint?: ImageFocalPoint;
+  galleryImageFocalPoints?: Record<string, ImageFocalPoint>;
 }
 
 export interface WeddingCardData {

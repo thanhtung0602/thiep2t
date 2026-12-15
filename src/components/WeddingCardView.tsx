@@ -1145,6 +1145,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                             alt={`Ảnh cưới ${idx + 1}`}
                             loading="lazy"
                             decoding="async"
+                            style={{
+                              objectPosition: `${card.customDesign?.galleryImageFocalPoints?.[photoUrl]?.x ?? 50}% ${card.customDesign?.galleryImageFocalPoints?.[photoUrl]?.y ?? 50}%`,
+                            }}
                             className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
                               visualStyle === 'chibi-kawaii' ? 'rounded-2xl' : ''
                             }`}

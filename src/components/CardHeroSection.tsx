@@ -65,6 +65,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
   const topOffset = isPreview ? '-mt-14' : '';
   const secondaryPhoto = card.gallery[1] || card.bride.avatarUrl || card.heroPhotoUrl;
   const monogram = `${card.groom.shortName.charAt(0)} & ${card.bride.shortName.charAt(0)}`;
+  const heroFocalPoint = card.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };
 
   const FreeWatermark = !isVipCard ? (
     <div className="mb-3 flex justify-center">
@@ -2492,7 +2493,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
         }
       }}
       onDrop={handleHeroDrop}
-      className="relative"
+      style={{ '--hero-photo-position': `${heroFocalPoint.x}% ${heroFocalPoint.y}%` } as React.CSSProperties}
+      className="hero-image-frame relative"
     >
       <InteractiveSectionBlock
         blockId="hero"

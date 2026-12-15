@@ -20,6 +20,9 @@ const CreateEditorPage = lazy(() =>
 const PublicInvitationPage = lazy(() =>
   import('./pages/PublicInvitationPage').then((m) => ({ default: m.PublicInvitationPage }))
 );
+const FacebookInvitePage = lazy(() =>
+  import('./pages/FacebookInvitePage').then((m) => ({ default: m.FacebookInvitePage }))
+);
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -51,6 +54,7 @@ export const App: React.FC = () => {
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/create" element={<CreateEditorPage />} />
+                <Route path="/thu-moi-facebook" element={<FacebookInvitePage />} />
                 <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

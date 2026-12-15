@@ -3998,6 +3998,15 @@ export const CreateEditorPage: React.FC = () => {
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
+
+              <Link
+                to={`/thu-moi-facebook?slug=${encodeURIComponent(publishedSlug)}`}
+                onClick={() => setPublishModalOpen(false)}
+                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full border border-[#1877F2]/30 bg-[#E7F3FF] py-2.5 text-xs font-bold text-[#1877F2] transition hover:bg-[#D8EBFF]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Tạo đoạn thư mời đăng Facebook tự động</span>
+              </Link>
             </motion.div>
           </motion.div>
         )}

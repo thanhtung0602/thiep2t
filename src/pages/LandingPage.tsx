@@ -171,6 +171,12 @@ export const LandingPage: React.FC = () => {
               Bảng giá
             </a>
             <Link
+              to="/thu-moi-facebook"
+              className="rounded-full px-3.5 py-1.5 font-semibold text-[#2C2420] transition hover:bg-white hover:text-[#A6823D] hover:shadow-2xs"
+            >
+              Thư mời Facebook
+            </Link>
+            <Link
               to="/cuoi/hoang-nam-minh-anh"
               className="rounded-full px-3.5 py-1.5 font-semibold text-[#A6823D] transition hover:bg-white hover:shadow-2xs"
             >
@@ -298,6 +304,13 @@ export const LandingPage: React.FC = () => {
               >
                 Bảng giá
               </a>
+              <Link
+                to="/thu-moi-facebook"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 font-semibold text-[#2C2420] hover:bg-[#FDFBF8]"
+              >
+                Tạo thư mời đăng Facebook
+              </Link>
               <Link
                 to="/cuoi/hoang-nam-minh-anh"
                 onClick={() => setMobileMenuOpen(false)}

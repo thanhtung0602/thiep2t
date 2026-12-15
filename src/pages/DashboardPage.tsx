@@ -568,6 +568,14 @@ export const DashboardPage: React.FC = () => {
                         <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
                       </Link>
                     </div>
+
+                    <Link
+                      to={`/thu-moi-facebook?slug=${encodeURIComponent(card.slug)}`}
+                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#1877F2]/25 bg-[#F0F7FF] py-1.5 text-[11px] font-semibold text-[#1877F2] transition hover:bg-[#E1EFFF]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>Tạo bài mời đăng Facebook</span>
+                    </Link>
                   </div>
                 </div>
               );

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
+import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export interface SelectedSubElementMeta {
   slotId: string;
@@ -82,6 +84,15 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const [localEditing, setLocalEditing] = useState(false);
   const [detectedText, setDetectedText] = useState('');
   const [autoEditable, setAutoEditable] = useState(false);
+  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
+  const cancelHoldRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cancelHoldRef.current?.();
+      cancelHoldRef.current = null;
+    };
+  }, []);
 
   const override = controls?.overrides?.[slotId];
   const isHidden = Boolean(override?.hidden);
@@ -168,39 +179,9 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
         ? React.cloneElement(children, undefined, override.text)
         : children;
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (!isEnabled || !controls || isInlineEditing) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    e.stopPropagation();
-    // Crucial: prevent native browser ghost-image drag & text selection from cancelling pointermove!
-    e.preventDefault();
-
-    const wasAlreadySelected = isSelected;
-    let curDefaultText = effectiveDefaultText;
-    let curEditable = effectiveEditableText;
-    if (!curEditable && contentRef.current) {
-      const hasImage = Boolean(contentRef.current.querySelector('img'));
-      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!hasImage && txt.length > 0) {
-        curEditable = true;
-        curDefaultText = txt;
-        setAutoEditable(true);
-        setDetectedText(txt);
-      }
-    }
-
-    if (!wasAlreadySelected) {
-      controls.onSelect({
-        slotId,
-        label,
-        defaultText: curDefaultText,
-        editableText: curEditable,
-      });
-    }
-
+  const startSlotDrag = (startX: number, startY: number) => {
+    if (!controls) return;
     const node = wrapperRef.current;
-    const startX = e.clientX;
-    const startY = e.clientY;
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
     const zoomScale = getZoomScale(node);
@@ -208,6 +189,9 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     let liveY = baseOffsetY;
     let moved = false;
     let rafId: number | null = null;
+
+    setDragging(true);
+    if (node) node.style.willChange = 'transform';
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
@@ -225,12 +209,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     const handleMove = (mv: PointerEvent) => {
       const dx = (mv.clientX - startX) / zoomScale;
       const dy = (mv.clientY - startY) / zoomScale;
-      if (!moved && Math.hypot(dx, dy) < 3) return;
-      if (!moved) {
-        moved = true;
-        setDragging(true);
-        if (node) node.style.willChange = 'transform';
-      }
+      moved = true;
       let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
       const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
       if (Math.abs(nextX) <= 4) nextX = 0;
@@ -257,9 +236,6 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       if (moved) {
         // Commit final position ONCE to React state (zero re-render stutter during drag!)
         controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
-      } else if (wasAlreadySelected && curEditable) {
-        // Direct-edit: tapping an already-selected text element without dragging enters inline text editing!
-        startInlineEdit();
       }
     };
 
@@ -267,6 +243,61 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     window.addEventListener('pointerup', handleEnd);
     window.addEventListener('pointercancel', handleEnd);
     window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (!isEnabled || !controls || isInlineEditing) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    // Only prevent default on mouse (stops ghost drag/text selection) — leave touch free to scroll!
+    if (e.pointerType === 'mouse') {
+      e.preventDefault();
+    }
+
+    const wasAlreadySelected = isSelected;
+    let curDefaultText = effectiveDefaultText;
+    let curEditable = effectiveEditableText;
+    if (!curEditable && contentRef.current) {
+      const hasImage = Boolean(contentRef.current.querySelector('img'));
+      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!hasImage && txt.length > 0) {
+        curEditable = true;
+        curDefaultText = txt;
+        setAutoEditable(true);
+        setDetectedText(txt);
+      }
+    }
+
+    cancelHoldRef.current?.();
+    cancelHoldRef.current = startLongPressWatch({
+      startX: e.clientX,
+      startY: e.clientY,
+      onShowRing: (pos) => setHoldIndicator(pos),
+      onClearRing: () => setHoldIndicator(null),
+      onTap: () => {
+        if (!wasAlreadySelected) {
+          controls.onSelect({
+            slotId,
+            label,
+            defaultText: curDefaultText,
+            editableText: curEditable,
+          });
+        } else if (curEditable) {
+          startInlineEdit();
+        }
+      },
+      onActivate: (pos) => {
+        if (!wasAlreadySelected) {
+          controls.onSelect({
+            slotId,
+            label,
+            defaultText: curDefaultText,
+            editableText: curEditable,
+          });
+        }
+        startSlotDrag(pos.x, pos.y);
+      },
+    });
   };
 
   const handleCornerResizeDown = (e: React.PointerEvent) => {
@@ -385,7 +416,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           transform: buildTransform(offsetX, offsetY, scale, rotation),
         }
       : {}),
-    ...(isEnabled && !isInlineEditing ? { touchAction: 'none' } : {}),
+    ...(isEnabled && !isInlineEditing ? { touchAction: dragging ? 'none' : 'pan-y' } : {}),
   };
 
   const contentStyle: React.CSSProperties & Record<string, string | number | undefined> = {
@@ -422,19 +453,36 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           : undefined
       }
       onClick={isEnabled ? (e) => e.stopPropagation() : undefined}
+      onContextMenu={isEnabled ? (e) => e.preventDefault() : undefined}
       style={transformStyle}
       className={`${inline ? 'inline-block' : 'block'} relative ${
         isEnabled
           ? `pointer-events-auto ${
-              isInlineEditing ? 'cursor-text' : 'cursor-grab select-none active:cursor-grabbing'
+              isInlineEditing
+                ? 'cursor-text'
+                : dragging
+                  ? 'cursor-grabbing select-none'
+                  : 'cursor-pointer select-none'
             } ${
-              isSelected
-                ? 'z-40 rounded-lg ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
-                : 'rounded-lg transition-shadow hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
+              dragging
+                ? 'z-50 rounded-lg ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
+                : isSelected
+                  ? 'z-40 rounded-lg ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
+                  : 'rounded-lg transition-shadow hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
             }`
           : ''
       } ${dragging ? 'z-50' : ''} ${className}`}
     >
+      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo..." />
+
+      {dragging && (
+        <div
+          data-studio-chrome="true"
+          className="pointer-events-none absolute -top-8 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-lg"
+        >
+          Đang kéo — thả để đặt
+        </div>
+      )}
       {/* Subtle Center-Snap Guide when dragged back to horizontal center (toggled directly via ref for 0 re-renders!) */}
       {isEnabled && (
         <div

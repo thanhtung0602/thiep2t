@@ -16,6 +16,8 @@ import {
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
+import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
 
@@ -57,15 +59,11 @@ function snapAngle(deg: number): number {
   return Math.round(normalized);
 }
 
-const LONG_PRESS_RING_DELAY_MS = 200;
-const LONG_PRESS_ACTIVATE_MS = 1000;
-const MOVE_CANCEL_THRESHOLD_PX = 12;
 const MAGNETIC_SNAP_THRESHOLD = 1.8;
 
 export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   elements = [],
   interactive = false,
-  instantTouchDrag = false,
   selectedId = null,
   onSelect,
   onLongPressActivate,
@@ -86,24 +84,14 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState('');
-  const [holdIndicator, setHoldIndicator] = useState<{ x: number; y: number } | null>(null);
+  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
 
-  const ringTimerRef = useRef<number | null>(null);
-  const activateTimerRef = useRef<number | null>(null);
-  const cleanupHoldRef = useRef<(() => void) | null>(null);
+  const cancelHoldRef = useRef<(() => void) | null>(null);
 
   const clearHoldTimers = () => {
-    if (ringTimerRef.current !== null) {
-      window.clearTimeout(ringTimerRef.current);
-      ringTimerRef.current = null;
-    }
-    if (activateTimerRef.current !== null) {
-      window.clearTimeout(activateTimerRef.current);
-      activateTimerRef.current = null;
-    }
-    if (cleanupHoldRef.current) {
-      cleanupHoldRef.current();
-      cleanupHoldRef.current = null;
+    if (cancelHoldRef.current) {
+      cancelHoldRef.current();
+      cancelHoldRef.current = null;
     }
     setHoldIndicator(null);
   };
@@ -209,86 +197,46 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
   const handleElementPointerDown = (e: React.PointerEvent, el: CanvasElement) => {
     if (!interactive) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.stopPropagation();
 
     const isSelected = selectedId === el.id;
-    const isTouch = e.pointerType === 'touch';
+    const isMouse = e.pointerType === 'mouse';
     const currentNode = e.currentTarget as HTMLElement;
+
+    if (isMouse) {
+      // Prevent native text selection / ghost drag on desktop while holding without blocking touch scroll
+      e.preventDefault();
+    }
 
     if (el.locked) {
       onSelect?.(el.id);
       return;
     }
 
-    // Desktop mouse, already-selected touch element, OR instantTouchDrag mode: select & drag immediately on 1 finger!
-    if (!isTouch || isSelected || instantTouchDrag) {
-      if (!isTouch) e.preventDefault();
-      if (!isSelected) onSelect?.(el.id);
-      startElementDrag(el, e.clientX, e.clientY, currentNode);
-      return;
-    }
-
-    // Touch on unselected element: tap selects it; holding 1s auto-activates drag-and-drop and starts dragging!
+    // Require 1.2s press-and-hold before dragging so scrolling or quick taps never move icons/text by mistake!
     clearHoldTimers();
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let currentX = startX;
-    let currentY = startY;
-    let movedTooMuch = false;
-    let activated = false;
-
-    const handleWatchMove = (mv: PointerEvent) => {
-      currentX = mv.clientX;
-      currentY = mv.clientY;
-      if (
-        !activated &&
-        Math.hypot(mv.clientX - startX, mv.clientY - startY) > MOVE_CANCEL_THRESHOLD_PX
-      ) {
-        movedTooMuch = true;
-        clearHoldTimers();
-      }
-    };
-
-    const handleWatchEnd = () => {
-      if (!activated) {
-        clearHoldTimers();
-        if (!movedTooMuch) {
+    cancelHoldRef.current = startLongPressWatch({
+      startX: e.clientX,
+      startY: e.clientY,
+      onShowRing: (pos) => setHoldIndicator(pos),
+      onClearRing: () => setHoldIndicator(null),
+      onTap: () => {
+        if (!isSelected) {
+          onSelect?.(el.id);
+        } else if (el.kind === 'text') {
+          startInlineEdit(el);
+        }
+      },
+      onActivate: (pos) => {
+        if (onLongPressActivate) {
+          onLongPressActivate(el.id);
+        } else {
           onSelect?.(el.id);
         }
-      }
-    };
-
-    window.addEventListener('pointermove', handleWatchMove);
-    window.addEventListener('pointerup', handleWatchEnd);
-    window.addEventListener('pointercancel', handleWatchEnd);
-
-    cleanupHoldRef.current = () => {
-      window.removeEventListener('pointermove', handleWatchMove);
-      window.removeEventListener('pointerup', handleWatchEnd);
-      window.removeEventListener('pointercancel', handleWatchEnd);
-    };
-
-    ringTimerRef.current = window.setTimeout(() => {
-      setHoldIndicator({ x: currentX, y: currentY });
-    }, LONG_PRESS_RING_DELAY_MS);
-
-    activateTimerRef.current = window.setTimeout(() => {
-      activated = true;
-      clearHoldTimers();
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(35);
-        } catch {
-          // Ignore unsupported vibration
-        }
-      }
-      if (onLongPressActivate) {
-        onLongPressActivate(el.id);
-      } else {
-        onSelect?.(el.id);
-      }
-      startElementDrag(el, currentX, currentY);
-    }, LONG_PRESS_ACTIVATE_MS);
+        startElementDrag(el, pos.x, pos.y, currentNode);
+      },
+    });
   };
 
   const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
@@ -485,38 +433,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-px -translate-y-1/2 border-t-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]" />
       )}
 
-      {holdIndicator && (
-        <div
-          style={{ left: holdIndicator.x, top: holdIndicator.y }}
-          className="pointer-events-none fixed z-[90] -translate-x-1/2 -translate-y-1/2"
-        >
-          <div className="relative flex flex-col items-center">
-            <svg className="h-14 w-14 -rotate-90 drop-shadow-lg" viewBox="0 0 48 48">
-              <circle
-                cx="24"
-                cy="24"
-                r="20"
-                fill="rgba(20,20,20,0.68)"
-                stroke="rgba(255,255,255,0.25)"
-                strokeWidth="3.5"
-              />
-              <circle
-                cx="24"
-                cy="24"
-                r="20"
-                fill="none"
-                stroke="#E8CFA0"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                className="animate-long-press-ring"
-              />
-            </svg>
-            <span className="mt-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow">
-              Giữ 1s kéo phần tử...
-            </span>
-          </div>
-        </div>
-      )}
+      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo phần tử..." />
 
       {dragOverCanvas && (
         <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-[#1F1F1F]/85 px-3 py-1 text-[10px] font-semibold text-[#E8CFA0] shadow-lg backdrop-blur">
@@ -561,10 +478,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               top: `${el.y}%`,
               zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction:
-                (!el.locked && (isSelected || instantTouchDrag)) || isDraggingThis
-                  ? 'none'
-                  : 'pan-y',
+              touchAction: isDraggingThis ? 'none' : 'pan-y',
             }}
             className={`group absolute select-none ${
               interactive
@@ -572,25 +486,35 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                   ? 'pointer-events-auto cursor-default'
                   : isEditing
                     ? 'pointer-events-auto cursor-text'
-                    : 'pointer-events-auto cursor-grab active:cursor-grabbing'
+                    : isDraggingThis
+                      ? 'pointer-events-auto cursor-grabbing'
+                      : 'pointer-events-auto cursor-pointer'
                 : 'pointer-events-none'
             } ${
-              isSelected
-                ? el.locked
-                  ? 'rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent'
-                  : 'rounded-xl ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
-                : interactive
-                  ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
-                  : ''
+              isDraggingThis
+                ? 'rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
+                : isSelected
+                  ? el.locked
+                    ? 'rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent'
+                    : 'rounded-xl ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
+                  : interactive
+                    ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
+                    : ''
             }`}
           >
+            {isDraggingThis && (
+              <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-lg">
+                Đang kéo — thả để đặt
+              </div>
+            )}
+
             {isRotatingThis && (
               <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-full bg-[#C5A059] px-2 py-0.5 text-[10px] font-bold text-[#141414] shadow">
                 {rotatingInfo.angle}°
               </div>
             )}
 
-            {isSelected && (
+            {isSelected && !isDraggingThis && (
               <>
                 <div
                   className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl ${

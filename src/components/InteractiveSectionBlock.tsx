@@ -11,6 +11,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { BlockTransform, CardSectionKey } from '../types/wedding';
+import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export const BLOCK_REORDER_MIME = 'application/x-cuoionline-block';
 
@@ -45,10 +47,6 @@ function clampOffset(val: number): number {
   return Math.max(-140, Math.min(140, Math.round(val)));
 }
 
-const LONG_PRESS_RING_DELAY_MS = 200;
-const LONG_PRESS_ACTIVATE_MS = 1000;
-const MOVE_CANCEL_THRESHOLD_PX = 12;
-
 export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = ({
   blockId,
   label,
@@ -61,24 +59,14 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 }) => {
   const [dragOverReorder, setDragOverReorder] = useState(false);
   const [isDraggingBlock, setIsDraggingBlock] = useState(false);
-  const [holdIndicator, setHoldIndicator] = useState<{ x: number; y: number } | null>(null);
+  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
 
-  const ringTimerRef = useRef<number | null>(null);
-  const activateTimerRef = useRef<number | null>(null);
-  const cleanupWatchRef = useRef<(() => void) | null>(null);
+  const cancelHoldRef = useRef<(() => void) | null>(null);
 
   const clearHoldTimers = () => {
-    if (ringTimerRef.current !== null) {
-      window.clearTimeout(ringTimerRef.current);
-      ringTimerRef.current = null;
-    }
-    if (activateTimerRef.current !== null) {
-      window.clearTimeout(activateTimerRef.current);
-      activateTimerRef.current = null;
-    }
-    if (cleanupWatchRef.current) {
-      cleanupWatchRef.current();
-      cleanupWatchRef.current = null;
+    if (cancelHoldRef.current) {
+      cancelHoldRef.current();
+      cancelHoldRef.current = null;
     }
     setHoldIndicator(null);
   };
@@ -152,94 +140,25 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 
     clearHoldTimers();
 
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let currentX = startX;
-    let currentY = startY;
-    let activated = false;
-
-    const handleWatchMove = (mv: PointerEvent) => {
-      currentX = mv.clientX;
-      currentY = mv.clientY;
-      if (
-        !activated &&
-        Math.hypot(mv.clientX - startX, mv.clientY - startY) > MOVE_CANCEL_THRESHOLD_PX
-      ) {
-        clearHoldTimers();
-      }
-    };
-
-    const handleWatchEnd = () => {
-      if (!activated) {
-        clearHoldTimers();
-      }
-    };
-
-    window.addEventListener('pointermove', handleWatchMove);
-    window.addEventListener('pointerup', handleWatchEnd);
-    window.addEventListener('pointercancel', handleWatchEnd);
-
-    cleanupWatchRef.current = () => {
-      window.removeEventListener('pointermove', handleWatchMove);
-      window.removeEventListener('pointerup', handleWatchEnd);
-      window.removeEventListener('pointercancel', handleWatchEnd);
-    };
-
-    ringTimerRef.current = window.setTimeout(() => {
-      setHoldIndicator({ x: currentX, y: currentY });
-    }, LONG_PRESS_RING_DELAY_MS);
-
-    activateTimerRef.current = window.setTimeout(() => {
-      activated = true;
-      clearHoldTimers();
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate(35);
-        } catch {
-          // Ignore unsupported vibration
+    cancelHoldRef.current = startLongPressWatch({
+      startX: e.clientX,
+      startY: e.clientY,
+      onShowRing: (pos) => setHoldIndicator(pos),
+      onClearRing: () => setHoldIndicator(null),
+      onActivate: (pos) => {
+        if (controls.onLongPressActivate) {
+          controls.onLongPressActivate(blockId);
+        } else {
+          controls.onSelectBlock(blockId);
         }
-      }
-      if (controls.onLongPressActivate) {
-        controls.onLongPressActivate(blockId);
-      } else {
-        controls.onSelectBlock(blockId);
-      }
-      startActiveDrag(currentX, currentY);
-    }, LONG_PRESS_ACTIVATE_MS);
+        startActiveDrag(pos.x, pos.y);
+      },
+    });
   };
 
-  const holdRingOverlay = holdIndicator ? (
-    <div
-      style={{ left: holdIndicator.x, top: holdIndicator.y }}
-      className="pointer-events-none fixed z-[90] -translate-x-1/2 -translate-y-1/2"
-    >
-      <div className="relative flex flex-col items-center">
-        <svg className="h-14 w-14 -rotate-90 drop-shadow-lg" viewBox="0 0 48 48">
-          <circle
-            cx="24"
-            cy="24"
-            r="20"
-            fill="rgba(20,20,20,0.68)"
-            stroke="rgba(255,255,255,0.25)"
-            strokeWidth="3.5"
-          />
-          <circle
-            cx="24"
-            cy="24"
-            r="20"
-            fill="none"
-            stroke="#E8CFA0"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            className="animate-long-press-ring"
-          />
-        </svg>
-        <span className="mt-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow">
-          Giữ 1s bật kéo thả...
-        </span>
-      </div>
-    </div>
-  ) : null;
+  const holdRingOverlay = (
+    <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo khối..." />
+  );
 
   // When edit mode is OFF, still allow 1s long-press in Studio preview to auto-activate!
   if (!controls?.enabled) {

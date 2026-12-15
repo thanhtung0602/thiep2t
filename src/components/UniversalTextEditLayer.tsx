@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
+import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
 import { SubElementControls } from './EditableSlot';
+import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 const ALLOWED_TEXT_TAGS = new Set([
   'H1',
@@ -414,13 +416,22 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const [snappedCenter, setSnappedCenter] = useState(false);
   const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
   const [inlineDraft, setInlineDraft] = useState('');
+  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
 
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const selectedBoxRef = useRef<HTMLDivElement | null>(null);
   const hoveredElRef = useRef<HTMLElement | null>(null);
   const lastHandledDownAtRef = useRef<number>(0);
+  const cancelHoldRef = useRef<(() => void) | null>(null);
   const controlsRef = useRef(controls);
   controlsRef.current = controls;
+
+  useEffect(() => {
+    return () => {
+      cancelHoldRef.current?.();
+      cancelHoldRef.current = null;
+    };
+  }, []);
 
   const refreshSelectedBox = useCallback(() => {
     const root = rootRef.current;
@@ -496,42 +507,20 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       setHoverBox(null);
     };
 
-    const handlePointerDownCapture = (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const startAutoTextDrag = (
+      targetEl: HTMLElement,
+      slotId: string,
+      startX: number,
+      startY: number
+    ) => {
       const ctrl = controlsRef.current;
       if (!ctrl?.enabled) return;
-
-      const targetEl = findAutoTextTarget(root, e.target);
-      if (!targetEl) return;
-
-      const slotId = computeAutoTextSlotId(root, targetEl);
-      if (!slotId) return;
-
-      e.stopPropagation();
-      e.preventDefault();
-      lastHandledDownAtRef.current = Date.now();
-
-      const wasAlreadySelected = ctrl.selectedSlotId === slotId;
-      const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
-      const label = buildReadableLabel(targetEl, origText);
-
-      if (!wasAlreadySelected) {
-        ctrl.onSelect({
-          slotId,
-          label,
-          defaultText: origText,
-          editableText: true,
-          isAutoText: true,
-        });
-      }
 
       const currentOv = ctrl.overrides?.[slotId];
       const baseOffsetX = currentOv?.offsetX || 0;
       const baseOffsetY = currentOv?.offsetY || 0;
       const baseScale = currentOv?.scale ?? 1;
       const baseRot = currentOv?.rotation || 0;
-      const startX = e.clientX;
-      const startY = e.clientY;
       const zoom = getZoomScale(root);
       let liveX = baseOffsetX;
       let liveY = baseOffsetY;
@@ -545,6 +534,9 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         }
         targetEl.style.display = 'inline-block';
       }
+
+      setDragging(true);
+      targetEl.style.willChange = 'transform';
 
       const preventTouchScroll = (te: TouchEvent) => {
         if (te.cancelable) te.preventDefault();
@@ -561,12 +553,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       const onMove = (mv: PointerEvent) => {
         const dx = (mv.clientX - startX) / zoom;
         const dy = (mv.clientY - startY) / zoom;
-        if (!moved && Math.hypot(dx, dy) < 4) return;
-        if (!moved) {
-          moved = true;
-          setDragging(true);
-          targetEl.style.willChange = 'transform';
-        }
+        moved = true;
         let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
         const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
         if (Math.abs(nextX) <= 4) nextX = 0;
@@ -588,10 +575,8 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         window.removeEventListener('pointercancel', onEnd);
         window.removeEventListener('touchmove', preventTouchScroll);
         if (moved) {
-          ctrl.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
-        } else if (wasAlreadySelected) {
-          // Studio direct-edit: tapping an already-selected text immediately enters inline typing mode!
-          ctrl.onSetEditingSlotId?.(slotId);
+          lastHandledDownAtRef.current = Date.now();
+          controlsRef.current?.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
         }
       };
 
@@ -599,6 +584,67 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       window.addEventListener('pointerup', onEnd);
       window.addEventListener('pointercancel', onEnd);
       window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    };
+
+    const handlePointerDownCapture = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const ctrl = controlsRef.current;
+      if (!ctrl?.enabled) return;
+
+      const targetEl = findAutoTextTarget(root, e.target);
+      if (!targetEl) return;
+
+      const slotId = computeAutoTextSlotId(root, targetEl);
+      if (!slotId) return;
+
+      e.stopPropagation();
+      // Only prevent default on mouse — keep touch completely free to scroll vertically!
+      if (e.pointerType === 'mouse') {
+        e.preventDefault();
+      }
+      lastHandledDownAtRef.current = Date.now();
+
+      const wasAlreadySelected = ctrl.selectedSlotId === slotId;
+      const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
+      const label = buildReadableLabel(targetEl, origText);
+
+      cancelHoldRef.current?.();
+      cancelHoldRef.current = startLongPressWatch({
+        startX: e.clientX,
+        startY: e.clientY,
+        onShowRing: (pos) => setHoldIndicator(pos),
+        onClearRing: () => setHoldIndicator(null),
+        onTap: () => {
+          lastHandledDownAtRef.current = Date.now();
+          const latest = controlsRef.current;
+          if (!latest?.enabled) return;
+          if (!wasAlreadySelected) {
+            latest.onSelect({
+              slotId,
+              label,
+              defaultText: origText,
+              editableText: true,
+              isAutoText: true,
+            });
+          } else {
+            latest.onSetEditingSlotId?.(slotId);
+          }
+        },
+        onActivate: (pos) => {
+          const latest = controlsRef.current;
+          if (!latest?.enabled) return;
+          if (!wasAlreadySelected) {
+            latest.onSelect({
+              slotId,
+              label,
+              defaultText: origText,
+              editableText: true,
+              isAutoText: true,
+            });
+          }
+          startAutoTextDrag(targetEl, slotId, pos.x, pos.y);
+        },
+      });
     };
 
     const handleClickCapture = (e: MouseEvent) => {
@@ -668,80 +714,99 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
 
   const handleBoxDragDown = (e: React.PointerEvent) => {
     if (!controls || !selectedSlotId || !rootRef.current || isInlineEditing) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.stopPropagation();
-    e.preventDefault();
-    const targetEl = resolveAutoTextElement(rootRef.current, selectedSlotId);
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const baseOffsetX = activeOffsetX;
-    const baseOffsetY = activeOffsetY;
-    const zoom = getZoomScale(rootRef.current);
-    let liveX = baseOffsetX;
-    let liveY = baseOffsetY;
-    let moved = false;
-    let rafId: number | null = null;
-
-    if (targetEl && window.getComputedStyle(targetEl).display === 'inline') {
-      if (targetEl.dataset.studioPrevDisplay === undefined) {
-        targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
-      }
-      targetEl.style.display = 'inline-block';
+    if (e.pointerType === 'mouse') {
+      e.preventDefault();
     }
 
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
+    const root = rootRef.current;
+    const slotId = selectedSlotId;
+    const baseOffsetX = activeOffsetX;
+    const baseOffsetY = activeOffsetY;
+    const scaleVal = activeScale;
+    const rotVal = activeRotation;
 
-    const flushMove = () => {
-      rafId = null;
-      if (targetEl) {
-        targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${activeScale}) rotate(${activeRotation}deg)`;
-      }
-      if (selectedBoxRef.current) {
-        selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
-      }
-    };
+    const startBoxDrag = (startX: number, startY: number) => {
+      const targetEl = resolveAutoTextElement(root, slotId);
+      const zoom = getZoomScale(root);
+      let liveX = baseOffsetX;
+      let liveY = baseOffsetY;
+      let moved = false;
+      let rafId: number | null = null;
 
-    const onMove = (mv: PointerEvent) => {
-      const dx = (mv.clientX - startX) / zoom;
-      const dy = (mv.clientY - startY) / zoom;
-      if (!moved && Math.hypot(dx, dy) < 3) return;
-      if (!moved) {
+      if (targetEl && window.getComputedStyle(targetEl).display === 'inline') {
+        if (targetEl.dataset.studioPrevDisplay === undefined) {
+          targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
+        }
+        targetEl.style.display = 'inline-block';
+      }
+
+      setDragging(true);
+      if (targetEl) targetEl.style.willChange = 'transform';
+
+      const preventTouchScroll = (te: TouchEvent) => {
+        if (te.cancelable) te.preventDefault();
+      };
+
+      const flushMove = () => {
+        rafId = null;
+        if (targetEl) {
+          targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${scaleVal}) rotate(${rotVal}deg)`;
+        }
+        if (selectedBoxRef.current) {
+          selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
+        }
+      };
+
+      const onMove = (mv: PointerEvent) => {
+        const dx = (mv.clientX - startX) / zoom;
+        const dy = (mv.clientY - startY) / zoom;
         moved = true;
-        setDragging(true);
-        if (targetEl) targetEl.style.willChange = 'transform';
-      }
-      let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
-      const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
-      if (Math.abs(nextX) <= 4) nextX = 0;
-      liveX = nextX;
-      liveY = nextY;
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(flushMove);
-      }
+        let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
+        const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
+        if (Math.abs(nextX) <= 4) nextX = 0;
+        liveX = nextX;
+        liveY = nextY;
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(flushMove);
+        }
+      };
+
+      const onEnd = () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        if (targetEl) targetEl.style.willChange = '';
+        if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
+        setDragging(false);
+        setSnappedCenter(false);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        window.removeEventListener('touchmove', preventTouchScroll);
+        if (moved) {
+          controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+      window.addEventListener('touchmove', preventTouchScroll, { passive: false });
     };
 
-    const onEnd = () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (targetEl) targetEl.style.willChange = '';
-      if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
-      setDragging(false);
-      setSnappedCenter(false);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
-      if (moved) {
-        controls.onUpdate(selectedSlotId, { offsetX: liveX, offsetY: liveY });
-      } else {
-        controls.onSetEditingSlotId?.(selectedSlotId);
-      }
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    cancelHoldRef.current?.();
+    cancelHoldRef.current = startLongPressWatch({
+      startX: e.clientX,
+      startY: e.clientY,
+      onShowRing: (pos) => setHoldIndicator(pos),
+      onClearRing: () => setHoldIndicator(null),
+      onTap: () => {
+        controls.onSetEditingSlotId?.(slotId);
+      },
+      onActivate: (pos) => {
+        startBoxDrag(pos.x, pos.y);
+      },
+    });
   };
 
   const handleCornerResizeDown = (e: React.PointerEvent) => {
@@ -863,6 +928,8 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       data-studio-overlay="true"
       className="pointer-events-none absolute inset-0 z-40 overflow-visible"
     >
+      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo chữ..." />
+
       {/* Crisp Hover Dashed Frame */}
       {hoverBox && !dragging && (
         <div
@@ -951,18 +1018,27 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
             </div>
           ) : (
             <>
-              {/* Draggable Interior Hit Surface */}
+              {/* Draggable Interior Hit Surface (tap to edit, hold 1.2s to drag) */}
               <div
                 onPointerDown={handleBoxDragDown}
                 onDoubleClick={(e) => {
                   e.stopPropagation();
                   controls?.onSetEditingSlotId?.(selectedSlotId);
                 }}
+                onContextMenu={(e) => e.preventDefault()}
                 onClick={(e) => e.stopPropagation()}
-                style={{ touchAction: 'none' }}
-                title="Kéo để di chuyển • Bấm thêm lần nữa để sửa chữ trực tiếp"
-                className="pointer-events-auto absolute inset-0 cursor-grab active:cursor-grabbing"
+                style={{ touchAction: dragging ? 'none' : 'pan-y' }}
+                title="Bấm để sửa chữ • Giữ 1.2 giây để kéo di chuyển"
+                className={`pointer-events-auto absolute inset-0 ${
+                  dragging ? 'cursor-grabbing' : 'cursor-pointer'
+                }`}
               />
+
+              {dragging && (
+                <div className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-lg">
+                  Đang kéo — thả để đặt
+                </div>
+              )}
 
               {/* Floating Mini Action Pill */}
               <div

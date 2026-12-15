@@ -811,7 +811,7 @@ export const CreateEditorPage: React.FC = () => {
     setSelectedCanvasId(id);
     setQuickAddSheetOpen(false);
     setMobileDrawerOpen(false);
-    showDragToast('Đã dán lên thiệp — Kéo 1 ngón tay để đặt mọi vị trí!');
+    showDragToast('Đã dán lên thiệp — Chạm để chỉnh • Giữ 1.2 giây để kéo di chuyển!');
   };
 
   // Pro Studio Keyboard Shortcuts (Undo/Redo, Arrow Nudge, Duplicate, Delete)
@@ -945,13 +945,13 @@ export const CreateEditorPage: React.FC = () => {
       setSelectedCanvasId(id);
       setQuickAddSheetOpen(false);
       setMobileDrawerOpen(false);
-      showDragToast('Đã dán ảnh sticker lên thiệp — Kéo tự do bằng 1 ngón!');
+      showDragToast('Đã dán ảnh sticker lên thiệp — Giữ 1.2 giây để kéo di chuyển!');
     });
   };
 
   const canvasOverlay: HeroCanvasOverlayProps = {
     interactive: previewEnvelopeOpen,
-    instantTouchDrag: blockEditEnabled,
+    instantTouchDrag: false,
     selectedId: selectedCanvasId,
     onSelect: (id) => {
       setSelectedCanvasId(id);
@@ -1601,7 +1601,7 @@ export const CreateEditorPage: React.FC = () => {
                             if (nextVal && window.innerWidth < 1024) {
                               setPreviewEnvelopeOpen(true);
                               setMobileDrawerOpen(false);
-                              showDragToast('Đã bật Kéo thả trực tiếp — Kéo từng icon & câu chữ bằng 1 ngón!');
+                              showDragToast('Đã bật chỉnh sửa — Chạm để sửa chữ • Giữ 1.2 giây để kéo di chuyển!');
                             }
                           }}
                           onChangeCustomDesign={updateCustomDesign}

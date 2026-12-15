@@ -3991,7 +3991,7 @@ export const CreateEditorPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.16 }}
-                className="absolute inset-x-0 bottom-14 z-40 w-full border-t border-[#C5A059]/45 bg-white/98 px-3.5 py-3 shadow-[0_-14px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl lg:bottom-4 lg:left-1/2 lg:inset-x-auto lg:max-w-xl lg:-translate-x-1/2 lg:rounded-2xl lg:border"
+                className="absolute inset-x-0 bottom-14 z-40 w-full border-t border-[#C5A059]/45 bg-white/98 px-3.5 py-3 shadow-[0_-14px_36px_rgba(0,0,0,0.14)] lg:bottom-4 lg:left-1/2 lg:inset-x-auto lg:max-w-xl lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:backdrop-blur-md"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex rounded-full bg-[#FAF8F5] p-0.5 text-[11px] font-semibold">

@@ -17,7 +17,8 @@ import {
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
-import { createDragAutoScroller } from '../utils/longPressDrag';
+import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
 
@@ -64,8 +65,10 @@ const MAGNETIC_SNAP_THRESHOLD = 1.8;
 export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   elements = [],
   interactive = false,
+  instantTouchDrag = false,
   selectedId = null,
   onSelect,
+  onLongPressActivate,
   onMoveElement,
   onResizeElement,
   onUpdateElement,
@@ -81,12 +84,13 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   const [rotatingInfo, setRotatingInfo] = useState<{ id: string; angle: number } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState('');
-  const tapCleanupRef = useRef<(() => void) | null>(null);
+  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
+  const holdCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
-      tapCleanupRef.current?.();
-      tapCleanupRef.current = null;
+      holdCleanupRef.current?.();
+      holdCleanupRef.current = null;
     };
   }, []);
 
@@ -266,40 +270,31 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // Mobile touch on UNSELECTED sticker: NEVER block scroll! Clean stationary tap selects it.
-    tapCleanupRef.current?.();
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let cancelled = false;
-
-    const cleanup = () => {
-      window.removeEventListener('pointermove', onWatchMove);
-      window.removeEventListener('pointerup', onWatchUp);
-      window.removeEventListener('pointercancel', onWatchCancel);
-      window.removeEventListener('scroll', onWatchCancel, true);
-      tapCleanupRef.current = null;
+    // On a phone, a tap selects without blocking scroll; a brief hold selects and starts
+    // dragging in the same gesture. This is much easier to discover than tap-then-drag.
+    holdCleanupRef.current?.();
+    const cancelHold = startLongPressWatch({
+      startX: e.clientX,
+      startY: e.clientY,
+      onShowRing: (pos) => setHoldIndicator(pos),
+      onClearRing: () => setHoldIndicator(null),
+      onTap: () => onSelect?.(el.id),
+      onActivate: (pos) => {
+        onLongPressActivate?.(el.id);
+        onSelect?.(el.id);
+        if (instantTouchDrag) {
+          startElementDrag(el, pos.x, pos.y, currentNode, {
+            immediate: true,
+            captureTarget: currentNode,
+            pointerId: e.pointerId,
+          });
+        }
+      },
+    });
+    holdCleanupRef.current = () => {
+      cancelHold();
+      holdCleanupRef.current = null;
     };
-    const onWatchMove = (mv: PointerEvent) => {
-      if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 8) {
-        cancelled = true;
-        cleanup();
-      }
-    };
-    const onWatchCancel = () => {
-      cancelled = true;
-      cleanup();
-    };
-    const onWatchUp = () => {
-      const wasTap = !cancelled;
-      cleanup();
-      if (wasTap) onSelect?.(el.id);
-    };
-
-    window.addEventListener('pointermove', onWatchMove, { passive: true });
-    window.addEventListener('pointerup', onWatchUp, { passive: true });
-    window.addEventListener('pointercancel', onWatchCancel, { passive: true });
-    window.addEventListener('scroll', onWatchCancel, { capture: true, passive: true });
-    tapCleanupRef.current = cleanup;
   };
 
   const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
@@ -516,6 +511,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         </div>
       )}
 
+      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo..." />
+
       {elements.map((el, layerIdx) => {
         const isSelected = interactive && selectedId === el.id;
         const isEditing = interactive && editingId === el.id;
@@ -592,7 +589,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             {isSelected && !isDraggingThis && (
               <>
                 <div
-                  className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl ${
+                  className={`pointer-events-auto absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl sm:flex ${
                     placeToolbarBelow ? 'top-full mt-2.5' : '-top-10'
                   }`}
                 >
@@ -761,7 +758,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     style={{ touchAction: 'none' }}
                     title="Kéo xoay góc tự do"
-                    className="pointer-events-auto absolute -bottom-3 -left-3 flex h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg active:cursor-grabbing sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
+                    className="pointer-events-auto absolute -bottom-3 -left-3 hidden h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg active:cursor-grabbing sm:flex sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
                   >
                     <RotateCw className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                   </button>
@@ -775,7 +772,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     style={{ touchAction: 'none' }}
                     title="Kéo góc để phóng to / thu nhỏ"
-                    className="pointer-events-auto absolute -bottom-3 -right-3 flex h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
+                    className="pointer-events-auto absolute -bottom-3 -right-3 hidden h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg sm:flex sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
                   >
                     <Maximize2 className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                   </button>

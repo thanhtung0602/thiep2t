@@ -33,7 +33,7 @@ interface SharedBodyProps {
  * 1. DISTINCT POST-OPEN COUPLE / CELEBRANT SECTION LAYOUTS
  * Renders genuinely different structural layouts per visual style family + persistent theme stickers.
  */
-export const CardCoupleSection: React.FC<SharedBodyProps> = ({
+export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
   card,
   tokens,
   visualStyle,
@@ -566,7 +566,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 alt="Sticker Chibi Áo Dài Cưới"
                 initial={{ opacity: 0, scale: 0.88, y: 14 }}
                 whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: false, root: scrollRoot, amount: 0.15 }}
+                viewport={{ once: true, root: scrollRoot, amount: 0.15 }}
                 transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
                 className="h-28 w-28 object-contain drop-shadow-[0_12px_20px_rgba(139,30,36,0.22)] sm:h-32 sm:w-32"
               />
@@ -728,12 +728,12 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
       </div>
     </section>
   );
-};
+});
 
 /**
  * 2. DISTINCT POST-OPEN STORY SECTION LAYOUTS
  */
-export const CardStorySection: React.FC<SharedBodyProps> = ({
+export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
   card,
   tokens,
   visualStyle,
@@ -752,7 +752,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+        viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
         transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
         className="mx-auto max-w-4xl"
       >
@@ -906,12 +906,12 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
       </motion.div>
     </section>
   );
-};
+});
 
 /**
  * 3. DISTINCT POST-OPEN EVENTS CARDS (Boarding Pass / Broadsheet / Ceremonial)
  */
-export const CardEventsGrid: React.FC<SharedBodyProps> = ({
+export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   card,
   tokens,
   visualStyle,
@@ -939,7 +939,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
             key={ev.id}
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+            viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
             transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
             className={`relative overflow-hidden ${styleSurfaceClass} ${
               isMobileFrame ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-[170px_1fr]'
@@ -1053,7 +1053,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
           key={ev.id}
           initial={{ opacity: 0, y: 24, scale: 0.97 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+          viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
           transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
           className={`relative flex flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
         >
@@ -1111,7 +1111,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
       ))}
     </div>
   );
-};
+});
 
 /**
  * 4. GIFT SECTION WITH PERSISTENT THEME CHARACTER STICKER
@@ -1126,7 +1126,7 @@ export const CardGiftBanner: React.FC<{
   isMobileFrame: boolean;
   sectionPadClass: string;
   onOpenGift: () => void;
-}> = ({
+}> = React.memo(({
   card,
   tokens,
   visualStyle,
@@ -1197,4 +1197,4 @@ export const CardGiftBanner: React.FC<{
       </div>
     </section>
   );
-};
+});

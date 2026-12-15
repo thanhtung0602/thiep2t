@@ -49,14 +49,15 @@
   font-family: var(--diy-font-family) !important;
 }
 
-/* Pure Bridal White & Champagne Silk Couture background */
+/* Pure Bridal White & Champagne Silk Couture background (fixed top aura prevents full-page gradient repaint on scroll) */
 .bg-luxury-paper {
   background-color: #FFFFFF;
   background-image:
-    radial-gradient(circle at 12% 6%, rgba(246, 224, 228, 0.32) 0%, transparent 38%),
-    radial-gradient(circle at 88% 12%, rgba(235, 213, 167, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 12% 18%, rgba(246, 224, 228, 0.32) 0%, transparent 48%),
+    radial-gradient(circle at 88% 26%, rgba(235, 213, 167, 0.24) 0%, transparent 50%),
     radial-gradient(rgba(197, 160, 89, 0.08) 1px, transparent 0);
-  background-size: 100% 100%, 100% 100%, 34px 34px;
+  background-size: 100% 780px, 100% 780px, 34px 34px;
+  background-repeat: no-repeat, no-repeat, repeat;
 }
 
 .bg-studio-dots {
@@ -234,6 +235,83 @@
 [data-studio-align="1"],
 [data-studio-align="1"] * {
   text-align: var(--studio-align) !important;
+}
+
+/* Pure GPU-composited ambient particle fall (0 JS main-thread frames during scroll) */
+@keyframes ambientDrift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(var(--drift-x, 18px), 52vh, 0) rotate(calc(var(--drift-rot, 160deg) * 0.5));
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift-x, 18px) * -0.45), 108vh, 0) rotate(var(--drift-rot, 160deg));
+    opacity: 0;
+  }
+}
+
+.animate-ambient-drift {
+  animation-name: ambientDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+  contain: layout style;
+}
+
+/* Pure GPU-composited gentle sticker float (replaces 18 JS Framer Motion infinite loops) */
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(3deg);
+  }
+}
+
+@keyframes floatGentleAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0) rotate(-3.5deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.4s ease-in-out infinite;
+}
+
+.animate-float-gentle-alt {
+  animation: floatGentleAlt 5s ease-in-out infinite;
+}
+
+/* Scroll virtualization & containment helpers for silky 120fps scrolling */
+.cv-auto-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 360px;
+}
+
+.cv-section {
+  contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient-drift,
+  .animate-float-gentle,
+  .animate-float-gentle-alt,
+  .animate-marquee,
+  .animate-spin-slow {
+    animation: none !important;
+  }
 }
 
 /* Prevent native browser ghost-image drag from hijacking smooth pointer dragging on stickers & icons */

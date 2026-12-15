@@ -51,7 +51,7 @@ const VipCornerBrackets: React.FC<{ color?: string; insetClass?: string }> = ({
   </div>
 );
 
-export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
+export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
   card,
   tokens,
   visualStyle,
@@ -132,12 +132,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -bottom-7 -left-3 z-20 sm:-left-7"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.robocat}
                   alt="Sticker Mèo Máy"
-                  animate={{ y: [0, -6, 0], rotate: [-4, -1, -4] }}
-                  transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)] ${
+                  decoding="async"
+                  className={`animate-float-gentle object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.28)] ${
                     isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                   }`}
                 />
@@ -150,19 +149,18 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -right-3 -top-6 z-20 sm:-right-7"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.robocatDoor}
                   alt="Sticker Cánh Cửa Thần Kỳ"
-                  animate={{ y: [0, -5, 0], rotate: [6, 9, 6] }}
-                  transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-                  className={`object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] ${
+                  decoding="async"
+                  className={`animate-float-gentle-alt object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] ${
                     isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-28 sm:w-28'
                   }`}
                 />
               </EditableSlot>
             </div>
 
-            <div className="relative z-10 mt-10 rounded-3xl border-2 border-[#38BDF8] bg-white/95 px-5 py-4 shadow-lg backdrop-blur">
+            <div className="relative z-10 mt-10 rounded-3xl border-2 border-[#38BDF8] bg-white/97 px-5 py-4 shadow-lg">
               <h1
                 className={`font-sans font-extrabold tracking-tight text-[#0369A1] ${
                   isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
@@ -223,12 +221,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -left-3 -top-8 z-20 sm:-left-7"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.pirateHat}
                   alt="Sticker Mũ Rơm & Nhẫn Cưới"
-                  animate={{ rotate: [-14, -9, -14], y: [0, -5, 0] }}
-                  transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_12px_18px_rgba(69,26,3,0.38)] ${
+                  decoding="async"
+                  className={`animate-float-gentle object-contain drop-shadow-[0_12px_18px_rgba(69,26,3,0.38)] ${
                     isMobileFrame ? 'h-22 w-22' : 'h-24 w-24 sm:h-32 sm:w-32'
                   }`}
                 />
@@ -241,10 +238,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -bottom-6 -right-5 z-20"
               >
-                <motion.div
-                  animate={{ rotate: [5, 9, 5] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`overflow-hidden rounded-full border-[3px] border-white bg-[#78350F] p-0.5 shadow-2xl ring-2 ring-[#78350F] ${
+                <div
+                  className={`animate-float-gentle-alt overflow-hidden rounded-full border-[3px] border-white bg-[#78350F] p-0.5 shadow-2xl ring-2 ring-[#78350F] ${
                     isMobileFrame ? 'h-20 w-20' : 'h-24 w-24 sm:h-26 sm:w-26'
                   }`}
                 >
@@ -253,7 +248,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                     alt="Huy hiệu Hải Tặc Mũ Rơm"
                     className="h-full w-full rounded-full object-cover"
                   />
-                </motion.div>
+                </div>
               </EditableSlot>
             </div>
 
@@ -342,12 +337,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -bottom-7 -left-3 z-20 sm:-left-8"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.forestSpirit}
                   alt="Sticker Thần Rừng & Chiếc Ô Lá"
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] ${
+                  decoding="async"
+                  className={`animate-float-gentle-alt object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.45)] ${
                     isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                   }`}
                 />
@@ -359,12 +353,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -right-6 -top-6 z-20"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.magicMoon}
                   alt="Sticker Ánh Trăng Rừng"
-                  animate={{ rotate: [6, 12, 6] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_10px_18px_rgba(254,240,138,0.35)] ${
+                  decoding="async"
+                  className={`animate-float-gentle object-contain drop-shadow-[0_10px_18px_rgba(254,240,138,0.35)] ${
                     isMobileFrame ? 'h-18 w-18' : 'h-22 w-22 sm:h-24 sm:w-24'
                   }`}
                 />
@@ -455,12 +448,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -right-3 -top-8 z-20 sm:-right-8"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.magicMoon}
                   alt="Sticker Vầng Trăng Hoa Anh Đào"
-                  animate={{ y: [0, -7, 0], rotate: [-4, 4, -4] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] ${
+                  decoding="async"
+                  className={`animate-float-gentle-alt object-contain drop-shadow-[0_14px_24px_rgba(253,224,71,0.45)] ${
                     isMobileFrame ? 'h-24 w-24' : 'h-28 w-28 sm:h-36 sm:w-36'
                   }`}
                 />
@@ -570,12 +562,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-8 -right-6 z-20"
                 >
-                  <motion.img
+                  <img
                     src={STICKER_IMG.electricMascot}
                     alt="Sticker Cặp Đôi Điện Quang"
-                    animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
-                    transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`object-contain drop-shadow-[0_12px_18px_rgba(113,63,18,0.35)] ${
+                    decoding="async"
+                  className={`animate-float-gentle object-contain drop-shadow-[0_12px_18px_rgba(113,63,18,0.35)] ${
                       isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
                     }`}
                   />
@@ -685,12 +676,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -bottom-7 -right-7 z-20"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.bdayRobocat}
                   alt="Sticker Mèo Máy Bánh Kem"
-                  animate={{ y: [0, -6, 0], rotate: [2, -2, 2] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  className={`object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.26)] ${
+                  decoding="async"
+                  className={`animate-float-gentle-alt object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.26)] ${
                     isMobileFrame ? 'h-28 w-28' : 'h-32 w-32 sm:h-36 sm:w-36'
                   }`}
                 />
@@ -702,12 +692,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -left-6 -top-6 z-20"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.robocat}
                   alt="Sticker Mèo Máy"
-                  animate={{ y: [0, -4, 0], rotate: [-8, -4, -8] }}
-                  transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-                  className={`object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] ${
+                  decoding="async"
+                  className={`animate-float-gentle object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] ${
                     isMobileFrame ? 'h-20 w-20' : 'h-22 w-22 sm:h-24 sm:w-24'
                   }`}
                 />
@@ -827,12 +816,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-7 -right-5 z-20"
                 >
-                  <motion.img
+                  <img
                     src={STICKER_IMG.electricMascot}
                     alt="Sticker Chốt Đơn"
-                    animate={{ y: [0, -5, 0], rotate: [2, -2, 2] }}
-                    transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)] sm:h-28 sm:w-28"
+                    decoding="async"
+                  className="animate-float-gentle-alt h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)] sm:h-28 sm:w-28"
                   />
                 </EditableSlot>
               </div>
@@ -938,12 +926,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                 controls={subElementControls}
                 className="absolute -bottom-7 -right-5 z-20"
               >
-                <motion.img
+                <img
                   src={STICKER_IMG.robocat}
                   alt="Phóng viên Mèo Máy"
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)] sm:h-28 sm:w-28"
+                  decoding="async"
+                  className="animate-float-gentle h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)] sm:h-28 sm:w-28"
                 />
               </EditableSlot>
             </div>
@@ -1086,12 +1073,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-7 -right-5 z-20"
                 >
-                  <motion.img
+                  <img
                     src={STICKER_IMG.weddingChibi}
                     alt="Sticker Chibi 3D"
-                    animate={{ y: [0, -6, 0] }}
-                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-26 w-26 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] sm:h-30 sm:w-30"
+                    decoding="async"
+                  className="animate-float-gentle-alt h-26 w-26 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] sm:h-30 sm:w-30"
                   />
                 </EditableSlot>
               </div>
@@ -1145,7 +1131,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
               )}
             </EditableSlot>
 
-            <div className="relative mt-6 rounded-[30px] border-2 border-[#FF3D9A] bg-[#120726]/90 p-3.5 shadow-[0_0_45px_rgba(255,61,154,0.4)] backdrop-blur-md">
+            <div className="relative mt-6 rounded-[30px] border-2 border-[#FF3D9A] bg-[#120726]/95 p-3.5 shadow-[0_0_32px_rgba(255,61,154,0.35)]">
               <div className="flex items-center justify-between px-1 pb-2.5 font-mono text-[10px] font-bold text-[#22D3EE]">
                 <EditableSlot
                   slotId="hero-tour-pass"
@@ -1208,12 +1194,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-4 -right-3 z-20 sm:-right-5"
                 >
-                  <motion.img
+                  <img
                     src={STICKER_IMG.magicMoon}
                     alt="Sticker Neon Moon"
-                    animate={{ y: [0, -6, 0], rotate: [-5, 5, -5] }}
-                    transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-18 w-18 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.5)] sm:h-22 sm:w-22"
+                    decoding="async"
+                  className="animate-float-gentle h-18 w-18 object-contain drop-shadow-[0_10px_20px_rgba(34,211,238,0.5)] sm:h-22 sm:w-22"
                   />
                 </EditableSlot>
               </div>
@@ -1340,12 +1325,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-5 -right-7 z-20"
                 >
-                  <motion.img
+                  <img
                     src={stickerPack.primarySticker}
                     alt={stickerPack.label}
-                    animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
+                    decoding="async"
+                  className="animate-float-gentle-alt h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
                   />
                 </EditableSlot>
               )}
@@ -1749,12 +1733,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-6 -right-8 z-20"
                 >
-                  <motion.img
+                  <img
                     src={stickerPack.primarySticker}
                     alt={stickerPack.label}
-                    animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
+                    decoding="async"
+                  className="animate-float-gentle h-24 w-24 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)] sm:h-28 sm:w-28"
                   />
                 </EditableSlot>
               )}
@@ -2115,12 +2098,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -bottom-7 -right-6 z-20"
                 >
-                  <motion.img
+                  <img
                     src={stickerPack.primarySticker}
                     alt={stickerPack.label}
-                    animate={{ y: [0, -5, 0], rotate: [-4, 2, -4] }}
-                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.24)] sm:h-28 sm:w-28"
+                    decoding="async"
+                  className="animate-float-gentle-alt h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.24)] sm:h-28 sm:w-28"
                   />
                 </EditableSlot>
               )}
@@ -2232,12 +2214,11 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
                   controls={subElementControls}
                   className="absolute -right-6 -top-6 z-20"
                 >
-                  <motion.img
+                  <img
                     src={stickerPack.primarySticker}
                     alt={stickerPack.label}
-                    animate={{ y: [0, -5, 0], rotate: [4, -3, 4] }}
-                    transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-22 w-22 object-contain drop-shadow-[0_10px_18px_rgba(236,72,153,0.32)] sm:h-26 sm:w-26"
+                    decoding="async"
+                  className="animate-float-gentle h-22 w-22 object-contain drop-shadow-[0_10px_18px_rgba(236,72,153,0.32)] sm:h-26 sm:w-26"
                   />
                 </EditableSlot>
               )}
@@ -2537,4 +2518,4 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
       />
     </div>
   );
-};
+});

@@ -10,12 +10,23 @@ import {
 type ScrollRootRef = React.RefObject<Element | null> | undefined;
 
 const CardScrollRootContext = createContext<ScrollRootRef>(undefined);
+const CardMotionDisabledContext = createContext(false);
 
 export const CardScrollRootProvider: React.FC<{
   rootRef?: React.RefObject<Element | null>;
   children: React.ReactNode;
 }> = ({ rootRef, children }) => (
   <CardScrollRootContext.Provider value={rootRef}>{children}</CardScrollRootContext.Provider>
+);
+
+/** Studio previews can opt out of scroll-triggered animation work while editing. */
+export const CardMotionPerformanceProvider: React.FC<{
+  disabled?: boolean;
+  children: React.ReactNode;
+}> = ({ disabled = false, children }) => (
+  <CardMotionDisabledContext.Provider value={disabled}>
+    {children}
+  </CardMotionDisabledContext.Provider>
 );
 
 export function useCardScrollRoot(): ScrollRootRef {
@@ -338,8 +349,9 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
+  const motionDisabled = useContext(CardMotionDisabledContext);
 
-  if (disabled || prefersReduced) {
+  if (disabled || motionDisabled || prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
@@ -405,7 +417,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
-  if (prefersReduced) {
+  const motionDisabled = useContext(CardMotionDisabledContext);
+  if (motionDisabled || prefersReduced) {
     return <div className={className}>{children}</div>;
   }
 
@@ -444,7 +457,8 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
-  if (prefersReduced) {
+  const motionDisabled = useContext(CardMotionDisabledContext);
+  if (motionDisabled || prefersReduced) {
     return <img loading="lazy" decoding="async" src={src} alt={alt} className={className} />;
   }
 

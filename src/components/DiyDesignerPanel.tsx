@@ -287,7 +287,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             <span>Kéo thả &amp; Phóng to / Thu nhỏ các ô có sẵn</span>
           </p>
           <p className="text-[10px] text-[#8F6E2C]">
-            Trên điện thoại: qua tab <strong>Xem trước</strong> rồi <strong>nhấn giữ ~1 giây</strong> vào bất kỳ ô/sticker nào để tự bật kéo thả!
+            Trên điện thoại: qua tab <strong>Xem trước</strong> rồi <strong>nhấn giữ một lát</strong> vào bất kỳ ô/sticker nào để kéo ngay!
           </p>
         </div>
         <button
@@ -437,7 +437,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
       {subTab === 'canvas' && (
         <div className="space-y-3.5">
           <div className="rounded-xl border border-[#C5A059]/35 bg-[#FFF9EC] px-3 py-2 text-[11px] leading-relaxed text-[#7A5D24]">
-            <strong>Mẹo nhanh:</strong> Chạm vào chữ/sticker bên dưới để thêm lên thiệp. Trên điện thoại, mở tab <strong>Xem trước</strong> và <strong>nhấn giữ 1 giây</strong> vào phần tử để kéo vị trí &amp; chỉnh cỡ dễ dàng!
+            <strong>Mẹo nhanh:</strong> Chạm vào chữ/sticker bên dưới để thêm lên thiệp. Trên điện thoại, mở tab <strong>Xem trước</strong> và <strong>nhấn giữ một lát</strong> vào phần tử để kéo vị trí dễ dàng!
           </div>
 
           {/* Add Custom Text */}

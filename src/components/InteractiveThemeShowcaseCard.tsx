@@ -23,11 +23,16 @@ interface InteractiveThemeShowcaseCardProps {
 }
 
 const SECONDARY_WEDDING_PHOTO =
-  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=700&q=80';
+  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=480&q=75';
 const COASTAL_WEDDING_PHOTO =
-  'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80';
+  'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=520&q=75';
 
-export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCardProps> = ({
+function toShowcaseThumb(url: string): string {
+  if (!url || !url.includes('images.unsplash.com')) return url;
+  return url.replace(/([?&])w=\d+/g, '$1w=520').replace(/([?&])q=\d+/g, '$1q=75');
+}
+
+export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCardProps> = React.memo(({
   themeId,
   isOpen,
   onOpenChange,
@@ -42,8 +47,9 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
   const timeDisplay = preset?.weddingTimeDisplay || DEFAULT_WEDDING_CARD.weddingTimeDisplay;
   const venueName =
     preset?.events?.[preset.events.length - 1]?.venueName || 'Metropole Hà Nội';
-  const heroPhoto =
-    preset?.heroPhotoUrl || template?.previewImage || DEFAULT_WEDDING_CARD.heroPhotoUrl;
+  const heroPhoto = toShowcaseThumb(
+    preset?.heroPhotoUrl || template?.previewImage || DEFAULT_WEDDING_CARD.heroPhotoUrl
+  );
   const monogram = `${groom.trim().charAt(0) || 'N'} • ${bride.trim().charAt(0) || 'A'}`;
   const shortDate = (() => {
     const iso = preset?.targetIsoDate;
@@ -59,7 +65,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
   })();
 
   const getOpenedBannerPhoto = () => {
-    if (preset?.heroPhotoUrl) return preset.heroPhotoUrl;
+    if (preset?.heroPhotoUrl) return toShowcaseThumb(preset.heroPhotoUrl);
     if (themeId === 'anime-sakura') return ANIME_SAKURA_HERO;
     if (themeId === 'chibi-pastel') return CHIBI_COUPLE_HERO;
     if (themeId === 'genz-y2k-pop') return Y2K_GENZ_HERO;
@@ -714,4 +720,4 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
       )}
     </motion.div>
   );
-};
+});

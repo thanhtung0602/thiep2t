@@ -18,6 +18,7 @@ interface AmbientCelebrationLayerProps {
   contained?: boolean;
   floatingHearts?: FloatingHeartItem[];
   vipEffect?: VipAmbientEffect;
+  disabled?: boolean;
 }
 
 interface ParticleSpec {
@@ -92,7 +93,7 @@ function getPaletteForStyle(
   return { kind: 'gold', colors: ['#E5C158', '#F3E5C8', '#C5A059', '#FFFFFF'] };
 }
 
-export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = ({
+export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = React.memo(({
   isOpen,
   themeId,
   visualStyle,
@@ -100,6 +101,7 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
   contained = false,
   floatingHearts = [],
   vipEffect,
+  disabled = false,
 }) => {
   const [showOpeningBurst, setShowOpeningBurst] = useState(false);
   const palette = useMemo(
@@ -118,25 +120,27 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
     return () => window.clearTimeout(timer);
   }, [isOpen]);
 
-  // Deterministic lightweight ambient particles (14 items — silky 60fps on mobile)
+  // Pure GPU-composited ambient particles (0 JS animation loop frames during scrolling!)
+  const particleCount = contained ? 8 : 10;
   const ambientParticles = useMemo<ParticleSpec[]>(() => {
-    return Array.from({ length: 14 }, (_, i) => ({
+    return Array.from({ length: particleCount }, (_, i) => ({
       id: i,
-      leftPct: ((i * 19 + 7) % 92) + 4,
-      delay: (i * 0.7) % 6.5,
-      duration: 7.5 + (i % 5) * 1.4,
-      size: 10 + (i % 4) * 3,
-      driftX: (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10),
-      rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 22),
+      leftPct: ((i * 23 + 7) % 90) + 5,
+      delay: -((i * 1.15) % 8.5),
+      duration: 8.5 + (i % 4) * 1.6,
+      size: 10 + (i % 3) * 3,
+      driftX: (i % 2 === 0 ? 1 : -1) * (16 + (i % 3) * 10),
+      rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 24),
       color: palette.colors[i % palette.colors.length],
     }));
-  }, [palette.colors]);
+  }, [palette.colors, particleCount]);
 
   // Celebratory burst pieces emitted from center on envelope open
   const burstPieces = useMemo(() => {
-    return Array.from({ length: 24 }, (_, i) => {
-      const angle = (i / 24) * Math.PI * 2;
-      const distance = 90 + (i % 4) * 48;
+    const count = contained ? 14 : 20;
+    return Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      const distance = 90 + (i % 4) * 44;
       return {
         id: i,
         tx: Math.cos(angle) * distance,
@@ -146,9 +150,9 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
         size: 8 + (i % 3) * 4,
       };
     });
-  }, [palette.colors]);
+  }, [palette.colors, contained]);
 
-  if (!isOpen) return null;
+  if (!isOpen || disabled) return null;
 
   const wrapperPos = contained
     ? 'pointer-events-none absolute inset-0 z-30 overflow-hidden'
@@ -224,7 +228,7 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
   };
 
   return (
-    <div className={wrapperPos} aria-hidden="true">
+    <div className={wrapperPos} style={{ contain: 'strict' }} aria-hidden="true">
       {/* 1. Opening Celebratory Burst */}
       <AnimatePresence>
         {showOpeningBurst && (
@@ -251,28 +255,23 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
         )}
       </AnimatePresence>
 
-      {/* 2. Continuous Gentle Ambient Drift */}
+      {/* 2. Continuous Gentle Ambient Drift (Pure GPU CSS animation — zero JS main-thread cost on scroll) */}
       {ambientParticles.map((p) => (
-        <motion.div
+        <div
           key={`amb-${p.id}`}
-          initial={{ y: '-8vh', x: 0, opacity: 0, rotate: 0 }}
-          animate={{
-            y: '108vh',
-            x: [0, p.driftX, -p.driftX * 0.5, p.driftX * 0.7],
-            opacity: [0, 0.82, 0.78, 0],
-            rotate: p.rotate,
-          }}
-          transition={{
-            duration: p.duration,
-            delay: p.delay,
-            repeat: Infinity,
-            ease: 'linear',
-          }}
-          style={{ left: `${p.leftPct}%` }}
-          className="absolute top-0"
+          style={
+            {
+              left: `${p.leftPct}%`,
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+              '--drift-x': `${p.driftX}px`,
+              '--drift-rot': `${p.rotate}deg`,
+            } as React.CSSProperties
+          }
+          className="animate-ambient-drift absolute top-0"
         >
           {renderShape(palette.kind, p.color, p.size)}
-        </motion.div>
+        </div>
       ))}
 
       {/* 3. Interactive Tap-to-Rise Hearts ("Thả Tim") */}
@@ -298,4 +297,4 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = (
       </AnimatePresence>
     </div>
   );
-};
+});

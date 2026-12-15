@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -116,24 +116,34 @@ export const LandingPage: React.FC = () => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const isFilteredView =
     selectedCategory !== 'all' || tierFilter !== 'all' || normalizedQuery.length > 0;
-  const filteredTemplates = FULL_TEMPLATE_CATALOG.filter((tpl) => {
-    if (selectedCategory !== 'all' && tpl.category !== selectedCategory) return false;
-    if (tierFilter === 'vip' && !tpl.isVip) return false;
-    if (tierFilter === 'free' && tpl.isVip) return false;
-    if (normalizedQuery) {
-      const matchName = tpl.name.toLowerCase().includes(normalizedQuery);
-      const matchTags = tpl.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery));
-      if (!matchName && !matchTags) return false;
-    }
-    return true;
-  });
-  const displayedTemplates = isFilteredView
-    ? filteredTemplates
-    : filteredTemplates.slice(0, visibleTemplateCount);
+  const filteredTemplates = useMemo(
+    () =>
+      FULL_TEMPLATE_CATALOG.filter((tpl) => {
+        if (selectedCategory !== 'all' && tpl.category !== selectedCategory) return false;
+        if (tierFilter === 'vip' && !tpl.isVip) return false;
+        if (tierFilter === 'free' && tpl.isVip) return false;
+        if (normalizedQuery) {
+          const matchName = tpl.name.toLowerCase().includes(normalizedQuery);
+          const matchTags = tpl.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery));
+          if (!matchName && !matchTags) return false;
+        }
+        return true;
+      }),
+    [selectedCategory, tierFilter, normalizedQuery]
+  );
+  const displayedTemplates = useMemo(
+    () => (isFilteredView ? filteredTemplates : filteredTemplates.slice(0, visibleTemplateCount)),
+    [isFilteredView, filteredTemplates, visibleTemplateCount]
+  );
   const remainingTemplatesCount = Math.max(0, filteredTemplates.length - displayedTemplates.length);
 
-  const freeTemplateCount = FULL_TEMPLATE_CATALOG.filter((tpl) => !tpl.isVip).length;
-  const vipTemplateCount = FULL_TEMPLATE_CATALOG.length - freeTemplateCount;
+  const { freeTemplateCount, vipTemplateCount } = useMemo(() => {
+    const freeCount = FULL_TEMPLATE_CATALOG.filter((tpl) => !tpl.isVip).length;
+    return {
+      freeTemplateCount: freeCount,
+      vipTemplateCount: FULL_TEMPLATE_CATALOG.length - freeCount,
+    };
+  }, []);
 
   const handleUseTemplate = (tpl: TemplateItem) => {
     applyTemplateToDraft(tpl);
@@ -156,7 +166,7 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen overflow-x-hidden bg-luxury-paper text-[#2C2420]">
       {/* 1. PURE BRIDAL WHITE GLASS HEADER */}
-      <header className="sticky top-0 z-40 border-b border-[#EFE6DA] bg-white/92 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#EFE6DA] bg-white/97 md:bg-white/92 md:backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <BrandLogo />
 
@@ -796,46 +806,46 @@ export const LandingPage: React.FC = () => {
             <>
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
               {displayedTemplates.map((tpl) => (
-                <div
-                  key={tpl.id}
-                  className="luxury-card-shadow luxury-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[#EFE6DA] bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/75"
-                >
-                  <div className="relative overflow-hidden">
-                    <div className="transition duration-500 group-hover:scale-[1.03]">
-                      <TemplateCoverPreview template={tpl} hideBadge />
-                    </div>
+                  <div
+                    key={tpl.id}
+                    className="cv-auto-card luxury-card-shadow luxury-card-shadow-hover group relative flex flex-col overflow-hidden rounded-2xl border border-[#EFE6DA] bg-white transition-transform duration-300 hover:-translate-y-1.5 hover:border-[#C5A059]/75"
+                  >
+                    <div className="relative overflow-hidden">
+                      <div className="transition-transform duration-500 group-hover:scale-[1.03]">
+                        <TemplateCoverPreview template={tpl} hideBadge />
+                      </div>
 
-                    <div className="absolute right-2 top-2 z-10">
-                      {tpl.isVip ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#E5C989] bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
-                          <Crown className="h-2.5 w-2.5" />
-                          VIP
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full border border-emerald-200/90 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-md">
-                          Miễn phí
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-
-                    <div className="absolute inset-x-2.5 bottom-2.5 z-10">
-                      <h3 className="truncate text-xs font-semibold text-white drop-shadow-sm sm:text-[13px]">
-                        {tpl.name}
-                      </h3>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {tpl.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded border border-white/25 bg-black/35 px-1.5 py-0.5 text-[9px] font-medium text-white/95 backdrop-blur-sm"
-                          >
-                            {tag}
+                      <div className="absolute right-2 top-2 z-10">
+                        {tpl.isVip ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#E5C989] bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                            <Crown className="h-2.5 w-2.5" />
+                            VIP
                           </span>
-                        ))}
+                        ) : (
+                          <span className="inline-flex items-center rounded-full border border-emerald-200/90 bg-white/96 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm">
+                            Miễn phí
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+
+                      <div className="absolute inset-x-2.5 bottom-2.5 z-10">
+                        <h3 className="truncate text-xs font-semibold text-white drop-shadow-sm sm:text-[13px]">
+                          {tpl.name}
+                        </h3>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {tpl.tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded border border-white/25 bg-black/55 px-1.5 py-0.5 text-[9px] font-medium text-white/95"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
                   <div className="grid grid-cols-2 gap-1 border-t border-[#F6EFE7] bg-white p-1.5 sm:gap-1.5 sm:p-2">
                     <Link

@@ -175,7 +175,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
           if (holdIndicator) e.preventDefault();
         }}
         style={transformStyle}
-        className="relative transition-transform duration-150"
+        className="cv-section relative"
       >
         {holdRingOverlay}
         {children}

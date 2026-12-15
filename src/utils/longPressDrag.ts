@@ -1,5 +1,6 @@
 export const LONG_PRESS_RING_DELAY_MS = 180;
-export const LONG_PRESS_ACTIVATE_MS = 900;
+// Kept short enough to feel natural on a phone, while still allowing ordinary scrolling.
+export const LONG_PRESS_ACTIVATE_MS = 600;
 export const HOLD_MOVE_CANCEL_PX = 8;
 
 export interface HoldPoint {
@@ -17,10 +18,10 @@ export interface LongPressWatchOptions {
 }
 
 /**
- * Watches a pointer press-and-hold (~0.9s) before unlocking drag mode.
+ * Watches a pointer press-and-hold (~0.6s) before unlocking drag mode.
  * - Moving > 8px OR scrolling any container immediately cancels the hold so scrolling stays 100% smooth.
- * - Releasing before 0.9s without moving triggers `onTap` (select / inline text edit).
- * - Holding still for 0.9s vibrates (when supported) and invokes `onActivate` to begin smooth dragging.
+ * - Releasing before 0.6s without moving triggers `onTap` (select / inline text edit).
+ * - Holding still for 0.6s vibrates (when supported) and invokes `onActivate` to begin smooth dragging.
  */
 export function startLongPressWatch({
   startX,

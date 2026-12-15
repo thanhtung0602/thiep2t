@@ -54,6 +54,7 @@ import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import {
   CardMotionReveal,
+  CardMotionPerformanceProvider,
   CardScrollRootProvider,
   OpeningTransitionStage,
 } from './CardMotionReveal';
@@ -91,7 +92,27 @@ interface WeddingCardViewProps {
   onCalendarDateChange?: (next: CalendarDateSelection) => void;
 }
 
-export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
+const ReadingProgressBar: React.FC<{ isY2k: boolean }> = React.memo(({ isY2k }) => {
+  const { scrollYProgress } = useScroll();
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      style={{ scaleX: smoothScrollProgress, transformOrigin: '0% 50%' }}
+      className={`fixed inset-x-0 top-0 z-50 h-1 ${
+        isY2k
+          ? 'bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE]'
+          : 'bg-gradient-to-r from-[#C5A059] via-[#F2D68A] to-[#C5A059]'
+      }`}
+    />
+  );
+});
+
+export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   card: rawCard,
   isPreview = false,
   isMobileFrame = false,
@@ -153,15 +174,6 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const heartIdRef = useRef(1);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const { scrollYProgress } = useScroll(
-    scrollContainerRef ? { container: scrollContainerRef } : undefined
-  );
-  const smoothScrollProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    restDelta: 0.001,
-  });
-
   const handleSendHeartBurst = () => {
     const colors =
       visualStyle === 'genz-y2k'
@@ -209,8 +221,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     card.themeId,
     isBirthday
   );
-  // Always replay animations smoothly whenever sections enter/re-enter view on scroll up & scroll down
-  const enableBidirectionalScroll = true;
+  // Replaying animations while a finger scrolls creates needless observer/compositing work.
+  const enableBidirectionalScroll = false;
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
@@ -485,16 +497,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       } ${tokens.bodyColor}`}
     >
       <CardScrollRootProvider rootRef={scrollContainerRef}>
-      {/* Smooth Golden Reading Progress Bar (Live Card) */}
+      <CardMotionPerformanceProvider disabled={isPreview}>
+      {/* Smooth Golden Reading Progress Bar (Live Card Only — zero useScroll overhead in Studio Preview) */}
       {isEnvelopeOpen && !isPreview && (
-        <motion.div
-          style={{ scaleX: smoothScrollProgress, transformOrigin: '0% 50%' }}
-          className={`fixed inset-x-0 top-0 z-50 h-1 ${
-            visualStyle === 'genz-y2k'
-              ? 'bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE]'
-              : 'bg-gradient-to-r from-[#C5A059] via-[#F2D68A] to-[#C5A059]'
-          }`}
-        />
+        <ReadingProgressBar isY2k={visualStyle === 'genz-y2k'} />
       )}
 
       {/* Celebratory Reveal Burst + Gentle Theme Ambient Drift + Tap-to-Rise Hearts */}
@@ -506,6 +512,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         contained={isPreview}
         floatingHearts={floatingHearts}
         vipEffect={isVipCard ? card.customDesign?.vipEffect : undefined}
+        disabled={isPreview}
       />
 
       {/* Envelope Intro Overlay */}
@@ -559,7 +566,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           }`}
         >
           {isVipCard ? (
-            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/90 p-1 text-white shadow-2xl backdrop-blur-xl sm:gap-1.5 sm:p-1.5">
+            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/94 p-1 text-white shadow-2xl sm:gap-1.5 sm:p-1.5 md:bg-[#141414]/90 md:backdrop-blur-md">
               {card.music.enabled && (
                 <button
                   type="button"
@@ -609,7 +616,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               </button>
             </div>
           ) : (
-            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/95 p-1 shadow-lg backdrop-blur-md sm:gap-1.5">
+            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/97 p-1 shadow-lg sm:gap-1.5 md:bg-white/94 md:backdrop-blur-md">
               {card.music.enabled && (
                 <button
                   type="button"
@@ -681,10 +688,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
           <div
-            className={`mx-auto flex max-w-xl items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center shadow-lg backdrop-blur-md ${
+            className={`mx-auto flex max-w-xl items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center shadow-lg ${
               tokens.isDark
-                ? 'border-[#E2C275]/65 bg-[#141A2C]/95 text-[#FAF3E6]'
-                : 'border-[#C5A059]/60 bg-[#FFFBF2]/95 text-[#1F1F1F]'
+                ? 'border-[#E2C275]/65 bg-[#141A2C]/97 text-[#FAF3E6]'
+                : 'border-[#C5A059]/60 bg-[#FFFBF2]/97 text-[#1F1F1F]'
             }`}
           >
             <Crown className="h-4 w-4 shrink-0 text-[#E2C275]" />
@@ -738,15 +745,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     visualStyle === 'editorial-newspaper'
                       ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4] text-[#1F1F1F] shadow-md'
                       : visualStyle === 'genz-y2k'
-                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/95 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-xl'
+                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/97 shadow-[0_18px_45px_rgba(255,61,154,0.22)]'
                         : visualStyle === 'chibi-kawaii'
                           ? 'border-2 border-[#3B2F2F] bg-white shadow-[6px_6px_0_#3B2F2F]'
                           : visualStyle === 'anime-manga'
                             ? 'border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]'
                             : isVipCard
                               ? tokens.isDark
-                                ? 'border-[#E2C275]/55 bg-[#111827]/92 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl'
-                                : 'border-[#C5A059]/55 bg-white/95 shadow-[0_20px_50px_rgba(197,160,89,0.18)] backdrop-blur-xl'
+                                ? 'border-[#E2C275]/55 bg-[#111827]/96 shadow-[0_24px_60px_rgba(0,0,0,0.45)]'
+                                : 'border-[#C5A059]/55 bg-white/97 shadow-[0_20px_50px_rgba(197,160,89,0.18)]'
                               : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                   } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
                 >
@@ -1634,7 +1641,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+      </CardMotionPerformanceProvider>
       </CardScrollRootProvider>
     </div>
   );
-};
+});

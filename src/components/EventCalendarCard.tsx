@@ -30,7 +30,7 @@ function formatGoogleCalendarDate(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
+export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
   targetIsoDate,
   eventTitle,
   venueName,
@@ -115,7 +115,7 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
     <motion.div
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+      viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
       transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
       className={`relative mx-auto mt-5 max-w-md overflow-hidden ${surfaceClass} ${
         isMobileFrame ? 'p-4' : 'p-5 sm:p-6'
@@ -320,4 +320,4 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
       </div>
     </motion.div>
   );
-};
+});

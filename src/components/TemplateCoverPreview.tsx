@@ -175,7 +175,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#780E16] via-[#5B0810] to-[#3B0409] px-3 pt-4 ${bottomSafe || 'pb-4'} text-center text-[#FAF3E6]`}
         >
           <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E2C275]/40" />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E2C275]/18 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(226,194,117,0.28) 0%, transparent 70%)' }} />
 
           <div className="relative z-10 space-y-0.5">
             <div className="font-serif text-lg font-bold text-[#F5DC93]">囍</div>
@@ -257,7 +257,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         >
           <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E2C275]/45" />
           <div className="pointer-events-none absolute inset-3.5 rounded-lg border border-[#E2C275]/20" />
-          <div className="pointer-events-none absolute left-1/2 top-1/3 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E2C275]/20 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(226,194,117,0.28) 0%, transparent 70%)' }} />
 
           <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
             LỄ THÀNH HÔN
@@ -325,7 +325,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#0F172A] via-[#0A1020] to-[#050811] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#FAF5EC]`}
         >
-          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#E5C158]/22 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-10 h-36 w-36 -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(229,193,88,0.3) 0%, transparent 70%)' }} />
           <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#E2C275]/65 px-2.5 py-3">
             <div className="flex items-center gap-1 text-[7px] font-bold uppercase tracking-[0.26em] text-[#F2D68A]">
               <Sparkles className="h-2.5 w-2.5" />
@@ -568,7 +568,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#600E19] via-[#430811] to-[#2A040A] px-3 pt-3.5 ${bottomSafe || 'pb-3.5'} text-center text-[#F9E7C4]`}
         >
           <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E5C158]/30" />
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E5C158]/20 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(229,193,88,0.28) 0%, transparent 70%)' }} />
           <p className="relative z-10 text-[7px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
             VELVET BORDEAUX
           </p>
@@ -647,7 +647,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#132952] via-[#0D1E3F] to-[#08132A] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#E2E8F0]`}
         >
-          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#93C5FD]/20 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-10 h-36 w-36 -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(147,197,253,0.28) 0%, transparent 70%)' }} />
           <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#CBD5E1]/50 px-2.5 py-3">
             <p className="text-[7px] font-bold uppercase tracking-[0.28em] text-[#E2E8F0]">
               ✦ ROYAL SAPPHIRE ✦
@@ -716,7 +716,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-          <div className="relative z-10 m-2.5 mb-14 rounded-xl border border-white/35 bg-white/20 p-2.5 text-center text-white backdrop-blur-md">
+          <div className="relative z-10 m-2.5 mb-14 rounded-xl border border-white/35 bg-black/35 p-2.5 text-center text-white">
             <p className="text-[6px] uppercase tracking-[0.24em] text-white/85">SAVE THE DATE</p>
             <p className={`mt-0.5 font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
               {groomName} &amp; {brideName}
@@ -773,7 +773,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               className="pointer-events-none absolute -right-3 -top-3 h-13 w-13 object-contain drop-shadow-[0_6px_12px_rgba(236,72,153,0.35)]"
             />
           </div>
-          <div className="relative z-10 rounded-full border border-white/90 bg-white/85 px-3 py-0.5 shadow-sm backdrop-blur-sm">
+          <div className="relative z-10 rounded-full border border-white/90 bg-white/92 px-3 py-0.5 shadow-sm">
             <p className={`font-serif font-bold text-[#831843] ${compact ? 'text-[11px]' : 'text-xs'}`}>
               {groomName} ♡ {brideName}
             </p>
@@ -821,7 +821,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-full object-cover" />
             <div className="absolute h-6 w-6 rounded-full border-2 border-white/90 bg-[#120726] ring-2 ring-[#22D3EE]/60" />
           </div>
-          <div className="w-full rounded-xl border border-[#FF3D9A]/55 bg-black/45 px-2 py-1 backdrop-blur-sm">
+          <div className="w-full rounded-xl border border-[#FF3D9A]/55 bg-black/65 px-2 py-1">
             <p className={`font-bold tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} × {brideName}
             </p>
@@ -944,7 +944,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               className="pointer-events-none absolute -right-3 -top-3 h-12 w-12 object-contain drop-shadow-[0_5px_10px_rgba(147,51,234,0.3)]"
             />
           </div>
-          <div className="mb-10 rounded-xl bg-white/90 p-2 shadow-sm backdrop-blur-sm">
+          <div className="mb-10 rounded-xl bg-white/94 p-2 shadow-sm">
             <p className={`truncate font-bold ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>
@@ -1050,7 +1050,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0E1322] via-[#090D18] to-[#05070D] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#FAF3E6]`}
         >
-          <div className="pointer-events-none absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-[#E5C158]/25 blur-2xl" />
+          <div className="pointer-events-none absolute left-1/2 top-10 h-36 w-36 -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(229,193,88,0.32) 0%, transparent 70%)' }} />
           <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#E2C275]/65 px-2.5 py-3">
             <div className="flex items-center gap-1 text-[7px] font-bold uppercase tracking-[0.26em] text-[#F2D68A]">
               <Sparkles className="h-2.5 w-2.5" />
@@ -1121,7 +1121,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               className="h-full w-full rounded-xl object-cover"
             />
           </div>
-          <div className="relative z-10 w-full rounded-xl border border-[#22D3EE]/50 bg-black/45 px-2 py-1 backdrop-blur-sm">
+          <div className="relative z-10 w-full rounded-xl border border-[#22D3EE]/50 bg-black/65 px-2 py-1">
             <p className={`font-extrabold tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} ⚡ BDAY
             </p>
@@ -1476,7 +1476,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
           </div>
 
-          <div className="relative z-10 mt-1 w-full rounded-xl border border-[#22D3EE]/50 bg-black/50 px-2 py-1 backdrop-blur">
+          <div className="relative z-10 mt-1 w-full rounded-xl border border-[#22D3EE]/50 bg-black/70 px-2 py-1">
             <p className={`font-black tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} × {brideName}
             </p>

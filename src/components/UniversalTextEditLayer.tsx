@@ -418,6 +418,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const selectedBoxRef = useRef<HTMLDivElement | null>(null);
   const hoveredElRef = useRef<HTMLElement | null>(null);
+  const lastHandledDownAtRef = useRef<number>(0);
   const controlsRef = useRef(controls);
   controlsRef.current = controls;
 
@@ -508,6 +509,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
 
       e.stopPropagation();
       e.preventDefault();
+      lastHandledDownAtRef.current = Date.now();
 
       const wasAlreadySelected = ctrl.selectedSlotId === slotId;
       const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
@@ -602,6 +604,17 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     const handleClickCapture = (e: MouseEvent) => {
       const ctrl = controlsRef.current;
       if (!ctrl?.enabled) return;
+      const targetNode = e.target as HTMLElement | null;
+      // Never block clicks on our own overlay controls (Sửa chữ, Ẩn, inline input, resize/rotate handles)
+      if (targetNode?.closest('[data-studio-overlay="true"]')) {
+        return;
+      }
+      // Swallow stray synthetic click right after pointerdown selected an auto-text element
+      if (Date.now() - lastHandledDownAtRef.current < 450) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
       const targetEl = findAutoTextTarget(root, e.target);
       if (!targetEl) return;
       // Stop InteractiveSectionBlock / links / buttons from hijacking clicks on text
@@ -890,12 +903,14 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
           {isInlineEditing ? (
             <div
               onPointerDown={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               className="pointer-events-auto relative -mx-1 -my-1 z-50"
             >
               {useMultiline ? (
                 <textarea
                   ref={inlineInputRef as React.RefObject<HTMLTextAreaElement>}
+                  autoFocus
                   rows={3}
                   value={inlineDraft}
                   onChange={(e) => {
@@ -904,6 +919,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
                   }}
                   onBlur={() => controls?.onSetEditingSlotId?.(null)}
                   onKeyDown={(e) => {
+                    e.stopPropagation();
                     if (e.key === 'Escape') {
                       e.preventDefault();
                       controls?.onSetEditingSlotId?.(null);
@@ -914,6 +930,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
               ) : (
                 <input
                   ref={inlineInputRef as React.RefObject<HTMLInputElement>}
+                  autoFocus
                   type="text"
                   value={inlineDraft}
                   onChange={(e) => {
@@ -922,6 +939,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
                   }}
                   onBlur={() => controls?.onSetEditingSlotId?.(null)}
                   onKeyDown={(e) => {
+                    e.stopPropagation();
                     if (e.key === 'Enter' || e.key === 'Escape') {
                       e.preventDefault();
                       controls?.onSetEditingSlotId?.(null);

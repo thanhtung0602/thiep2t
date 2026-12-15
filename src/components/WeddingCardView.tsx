@@ -434,11 +434,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       ref={rootRef}
       data-studio-card-root="true"
       data-diy-font={customFontScope}
-      onClick={() => {
-        if (subElementControls?.enabled) {
-          subElementControls.onSelect(null);
-          subElementControls.onSetEditingSlotId?.(null);
+      onPointerDown={(e) => {
+        if (!subElementControls?.enabled) return;
+        const target = e.target as HTMLElement | null;
+        if (
+          target?.closest(
+            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-block-control="true"], [data-studio-ignore="true"]'
+          )
+        ) {
+          return;
         }
+        subElementControls.onSelect(null);
+        subElementControls.onSetEditingSlotId?.(null);
       }}
       style={
         {

@@ -340,6 +340,14 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       data-card-section={blockId}
       onPointerDown={handleSurfacePointerDown}
       onClick={(e) => {
+        const targetEl = e.target as HTMLElement | null;
+        if (
+          targetEl?.closest(
+            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-studio-auto-id]'
+          )
+        ) {
+          return;
+        }
         e.stopPropagation();
         controls.onSelectBlock(blockId);
       }}

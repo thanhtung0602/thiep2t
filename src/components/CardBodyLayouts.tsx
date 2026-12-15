@@ -810,8 +810,10 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
                 <span>{isBirthday ? `PARTY 0${idx + 1}` : `EVENT 0${idx + 1}`}</span>
               </span>
               <p className="mt-1 font-serif text-3xl font-black tracking-tight">{ev.time}</p>
-              <p className="mt-1 text-[11px] font-bold">{ev.date}</p>
-              <p className="mt-0.5 text-[10px] italic opacity-75">{ev.lunarDate}</p>
+              <p className="mt-1 text-[11px] font-bold">{ev.date || card.weddingDateDisplay}</p>
+              <p className="mt-0.5 text-[10px] italic opacity-75">
+                {ev.lunarDate || card.lunarDateDisplay}
+              </p>
             </div>
 
             {/* Right Venue & Map Section */}
@@ -867,8 +869,12 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
                 <span>{ev.time}</span>
               </div>
               <h3 className="mt-3 font-serif text-xl font-black text-[#111111]">{ev.title}</h3>
-              <p className="mt-2 text-xs font-bold text-[#1F1F1F]">{ev.date}</p>
-              <p className="text-[11px] italic text-[#525252]">({ev.lunarDate})</p>
+              <p className="mt-2 text-xs font-bold text-[#1F1F1F]">
+                {ev.date || card.weddingDateDisplay}
+              </p>
+              <p className="text-[11px] italic text-[#525252]">
+                ({ev.lunarDate || card.lunarDateDisplay})
+              </p>
               <p className="mt-3 text-xs font-semibold text-[#111111]">{ev.venueName}</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-[#525252]">{ev.address}</p>
             </div>
@@ -919,9 +925,11 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
                 <Calendar className={`mt-0.5 h-4 w-4 shrink-0 ${tokens.accentText}`} />
                 <div className="min-w-0">
                   <p className={`font-semibold ${tokens.headingColor}`}>
-                    {ev.time} — {ev.date}
+                    {ev.time || card.weddingTimeDisplay} — {ev.date || card.weddingDateDisplay}
                   </p>
-                  <p className={`text-xs ${tokens.mutedColor}`}>({ev.lunarDate})</p>
+                  <p className={`text-xs ${tokens.mutedColor}`}>
+                    ({ev.lunarDate || card.lunarDateDisplay})
+                  </p>
                 </div>
               </div>
 

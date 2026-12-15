@@ -95,6 +95,51 @@ function deriveShortName(fullName: string): string {
   return parts.slice(-2).join(' ');
 }
 
+const VI_WEEKDAYS = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+];
+
+function formatDateTimeLocalToViDate(dateTimeLocal: string): string | null {
+  const match = dateTimeLocal.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const d = new Date(year, month - 1, day);
+  if (Number.isNaN(d.getTime())) return null;
+  const weekday = VI_WEEKDAYS[d.getDay()];
+  const dd = String(day).padStart(2, '0');
+  const mm = String(month).padStart(2, '0');
+  return `${weekday}, ${dd} Tháng ${mm}, ${year}`;
+}
+
+function parseVietnameseDateToYmd(text: string): string | null {
+  const m1 = text.match(/(\d{1,2})\s*tháng\s*(\d{1,2})[,\s/.-]+(\d{4})/i);
+  const m2 = m1 ? null : text.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
+  const m = m1 || m2;
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2000 || year > 2100) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function parseTimeToHm(text: string): string | null {
+  const m = text.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
 const BIRTHDAY_PARTY_TIMELINE = [
   { id: 'bt1', time: '17:30', title: 'Đón khách & Chụp ảnh lưu niệm check-in', icon: 'camera' as const },
   { id: 'bt2', time: '18:30', title: 'Hát chúc mừng sinh nhật, thổi nến & cắt bánh kem', icon: 'cake' as const },
@@ -2314,6 +2359,51 @@ export const CreateEditorPage: React.FC = () => {
                       {/* SECTION 3: SCHEDULE & VENUES */}
                       {sec.id === 'schedule' && (
                         <div className="space-y-4">
+                          <div className="rounded-xl border border-[#E6D5B8] bg-[#FFFBF2] p-3">
+                            <label className={labelClass}>
+                              Chọn nhanh Ngày &amp; Giờ tổ chức (tự đồng bộ toàn thiệp)
+                            </label>
+                            <input
+                              type="datetime-local"
+                              value={draft.targetIsoDate.slice(0, 16)}
+                              onChange={(e) => {
+                                const rawVal = e.target.value;
+                                if (!rawVal) return;
+                                const nextIso = `${rawVal}:00+07:00`;
+                                const nextDateDisplay = formatDateTimeLocalToViDate(rawVal);
+                                const timePart = rawVal.includes('T') ? rawVal.split('T')[1].slice(0, 5) : '';
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  targetIsoDate: nextIso,
+                                  weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
+                                  weddingTimeDisplay: timePart || prev.weddingTimeDisplay,
+                                  events: prev.events.map((ev, idx) => ({
+                                    ...ev,
+                                    date:
+                                      nextDateDisplay &&
+                                      (prev.events.length === 1 ||
+                                        !ev.date.trim() ||
+                                        ev.date === prev.weddingDateDisplay)
+                                        ? nextDateDisplay
+                                        : ev.date,
+                                    time:
+                                      timePart &&
+                                      (prev.events.length === 1 ||
+                                        ev.time === prev.weddingTimeDisplay ||
+                                        idx === prev.events.length - 1)
+                                        ? timePart
+                                        : ev.time,
+                                  })),
+                                }));
+                              }}
+                              className={inputClass}
+                            />
+                            <p className="mt-1 text-[10px] text-[#8F6B29]">
+                              Tự động cập nhật đồng hồ đếm ngược, lịch tháng, bìa thiệp &amp; tất cả
+                              thẻ nghi lễ bên dưới.
+                            </p>
+                          </div>
+
                           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             <div>
                               <label className={labelClass}>
@@ -2322,9 +2412,32 @@ export const CreateEditorPage: React.FC = () => {
                               <input
                                 type="text"
                                 value={draft.weddingDateDisplay}
-                                onChange={(e) =>
-                                  updateDraft({ weddingDateDisplay: e.target.value })
-                                }
+                                onChange={(e) => {
+                                  const nextDateText = e.target.value;
+                                  const parsedYmd = parseVietnameseDateToYmd(nextDateText);
+                                  updateDraft((prev) => {
+                                    const currentTimePart =
+                                      prev.targetIsoDate.match(/T(\d{2}:\d{2})/)?.[1] ||
+                                      parseTimeToHm(prev.weddingTimeDisplay) ||
+                                      '11:00';
+                                    return {
+                                      ...prev,
+                                      weddingDateDisplay: nextDateText,
+                                      targetIsoDate: parsedYmd
+                                        ? `${parsedYmd}T${currentTimePart}:00+07:00`
+                                        : prev.targetIsoDate,
+                                      events: prev.events.map((ev) => ({
+                                        ...ev,
+                                        date:
+                                          prev.events.length === 1 ||
+                                          !ev.date.trim() ||
+                                          ev.date === prev.weddingDateDisplay
+                                            ? nextDateText
+                                            : ev.date,
+                                      })),
+                                    };
+                                  });
+                                }}
                                 className={inputClass}
                               />
                             </div>
@@ -2335,9 +2448,30 @@ export const CreateEditorPage: React.FC = () => {
                               <input
                                 type="text"
                                 value={draft.weddingTimeDisplay}
-                                onChange={(e) =>
-                                  updateDraft({ weddingTimeDisplay: e.target.value })
-                                }
+                                onChange={(e) => {
+                                  const nextTimeText = e.target.value;
+                                  const parsedHm = parseTimeToHm(nextTimeText);
+                                  updateDraft((prev) => {
+                                    const currentYmd =
+                                      prev.targetIsoDate.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ||
+                                      '2027-02-14';
+                                    return {
+                                      ...prev,
+                                      weddingTimeDisplay: nextTimeText,
+                                      targetIsoDate: parsedHm
+                                        ? `${currentYmd}T${parsedHm}:00+07:00`
+                                        : prev.targetIsoDate,
+                                      events: prev.events.map((ev) => ({
+                                        ...ev,
+                                        time:
+                                          prev.events.length === 1 ||
+                                          ev.time === prev.weddingTimeDisplay
+                                            ? nextTimeText
+                                            : ev.time,
+                                      })),
+                                    };
+                                  });
+                                }}
                                 className={inputClass}
                               />
                             </div>
@@ -2350,23 +2484,26 @@ export const CreateEditorPage: React.FC = () => {
                             <input
                               type="text"
                               value={draft.lunarDateDisplay}
-                              onChange={(e) => updateDraft({ lunarDateDisplay: e.target.value })}
+                              onChange={(e) => {
+                                const nextLunar = e.target.value;
+                                updateDraft((prev) => ({
+                                  ...prev,
+                                  lunarDateDisplay: nextLunar,
+                                  events: prev.events.map((ev) => ({
+                                    ...ev,
+                                    lunarDate:
+                                      prev.events.length === 1 ||
+                                      !ev.lunarDate.trim() ||
+                                      ev.lunarDate === prev.lunarDateDisplay
+                                        ? nextLunar
+                                        : ev.lunarDate,
+                                  })),
+                                }));
+                              }}
                               placeholder={
                                 isDraftBirthday
                                   ? 'VD: Dress code: Trắng • Vàng Kem'
                                   : 'VD: Tức ngày 09 Tháng Giêng...'
-                              }
-                              className={inputClass}
-                            />
-                          </div>
-
-                          <div>
-                            <label className={labelClass}>Ngày &amp; giờ đếm ngược</label>
-                            <input
-                              type="datetime-local"
-                              value={draft.targetIsoDate.slice(0, 16)}
-                              onChange={(e) =>
-                                updateDraft({ targetIsoDate: `${e.target.value}:00+07:00` })
                               }
                               className={inputClass}
                             />
@@ -2403,6 +2540,18 @@ export const CreateEditorPage: React.FC = () => {
                                       className={inputClass}
                                     />
                                   </div>
+                                </div>
+                                <div>
+                                  <label className={labelClass}>Ngày tổ chức nghi lễ này</label>
+                                  <input
+                                    type="text"
+                                    value={ev.date}
+                                    onChange={(e) =>
+                                      handleEventChange(ev.id, 'date', e.target.value)
+                                    }
+                                    placeholder={draft.weddingDateDisplay}
+                                    className={inputClass}
+                                  />
                                 </div>
                                 <div>
                                   <label className={labelClass}>Tên địa điểm</label>

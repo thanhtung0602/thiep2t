@@ -510,10 +510,10 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
           cleanOv.text = ov.text.slice(0, 400);
         }
         if (ov.offsetX !== undefined) {
-          cleanOv.offsetX = Math.round(clampFinite(ov.offsetX, -320, 320, 0));
+          cleanOv.offsetX = Math.round(clampFinite(ov.offsetX, -360, 360, 0));
         }
         if (ov.offsetY !== undefined) {
-          cleanOv.offsetY = Math.round(clampFinite(ov.offsetY, -320, 320, 0));
+          cleanOv.offsetY = Math.round(clampFinite(ov.offsetY, -900, 900, 0));
         }
         if (ov.scale !== undefined) {
           cleanOv.scale = Math.round(clampFinite(ov.scale, 0.45, 2.4, 1) * 100) / 100;

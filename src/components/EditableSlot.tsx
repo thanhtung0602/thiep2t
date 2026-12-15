@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
-import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
 import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export interface SelectedSubElementMeta {
@@ -206,12 +206,13 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       }
     };
 
-    const handleMove = (mv: PointerEvent) => {
-      const dx = (mv.clientX - startX) / zoomScale;
-      const dy = (mv.clientY - startY) / zoomScale;
+    const applyPointer = (clientX: number, clientY: number) => {
+      const scrollDeltaY = autoScroller.getScrollTop() - startScrollTop;
+      const dx = (clientX - startX) / zoomScale;
+      const dy = (clientY - startY + scrollDeltaY) / zoomScale;
       moved = true;
-      let nextX = Math.max(-320, Math.min(320, Math.round(baseOffsetX + dx)));
-      const nextY = Math.max(-320, Math.min(320, Math.round(baseOffsetY + dy)));
+      let nextX = Math.max(-360, Math.min(360, Math.round(baseOffsetX + dx)));
+      const nextY = Math.max(-900, Math.min(900, Math.round(baseOffsetY + dy)));
       if (Math.abs(nextX) <= 4) nextX = 0;
       liveX = nextX;
       liveY = nextY;
@@ -220,7 +221,18 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       }
     };
 
+    const autoScroller = createDragAutoScroller(node, (cx, cy) => {
+      applyPointer(cx, cy);
+    });
+    const startScrollTop = autoScroller.getScrollTop();
+
+    const handleMove = (mv: PointerEvent) => {
+      autoScroller.updatePointer(mv.clientX, mv.clientY);
+      applyPointer(mv.clientX, mv.clientY);
+    };
+
     const handleEnd = () => {
+      autoScroller.stop();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
@@ -480,7 +492,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           data-studio-chrome="true"
           className="pointer-events-none absolute -top-8 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-lg"
         >
-          Đang kéo — thả để đặt
+          Đang kéo • Đưa sát mép để cuộn
         </div>
       )}
       {/* Subtle Center-Snap Guide when dragged back to horizontal center (toggled directly via ref for 0 re-renders!) */}

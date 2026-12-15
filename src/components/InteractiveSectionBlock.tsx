@@ -140,24 +140,29 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 
     clearHoldTimers();
 
+    // Only use long-press on empty block surface to enable edit mode when it was OFF —
+    // NEVER lock the screen into a whole-block scroll-blocking drag when edit mode is already ON!
+    if (controls.enabled) {
+      return;
+    }
+
     cancelHoldRef.current = startLongPressWatch({
       startX: e.clientX,
       startY: e.clientY,
       onShowRing: (pos) => setHoldIndicator(pos),
       onClearRing: () => setHoldIndicator(null),
-      onActivate: (pos) => {
+      onActivate: () => {
         if (controls.onLongPressActivate) {
           controls.onLongPressActivate(blockId);
         } else {
           controls.onSelectBlock(blockId);
         }
-        startActiveDrag(pos.x, pos.y);
       },
     });
   };
 
   const holdRingOverlay = (
-    <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo khối..." />
+    <LongPressRingOverlay position={holdIndicator} label="Giữ để chọn khối..." />
   );
 
   // When edit mode is OFF, still allow 1s long-press in Studio preview to auto-activate!
@@ -290,11 +295,13 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
     >
       {holdRingOverlay}
 
-      {/* Floating Top Bar — Always accessible when selected (mobile-friendly touch targets) */}
+      {/* Floating Top Bar — Hidden on mobile unless this block is explicitly selected (keeps screen uncluttered for scrolling!) */}
       <div
         data-block-control="true"
         className={`absolute left-2 right-2 top-2 z-40 flex flex-wrap items-center gap-1 rounded-2xl bg-[#1F1F1F]/94 px-2 py-1.5 text-[10px] font-semibold text-white shadow-xl backdrop-blur transition sm:right-auto sm:rounded-full sm:py-1 ${
-          isSelected ? 'opacity-100' : 'opacity-85 sm:opacity-0 sm:group-hover/block:opacity-100'
+          isSelected
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0 lg:pointer-events-auto lg:group-hover/block:opacity-100'
         }`}
       >
         {allowReorder && blockId !== 'hero' ? (

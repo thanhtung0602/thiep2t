@@ -930,6 +930,23 @@ export const CreateEditorPage: React.FC = () => {
     showDragToast('Đã nhân bản phần tử');
   };
 
+  const scrollMobilePreviewToSection = (sectionKey: 'hero' | CardSectionKey) => {
+    const scroller = mobileCardScrollRef.current;
+    if (!scroller) return;
+    if (sectionKey === 'hero') {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = scroller.querySelector(
+      `[data-card-section="${sectionKey}"]`
+    ) as HTMLElement | null;
+    if (!target) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const nextTop = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 8);
+    scroller.scrollTo({ top: nextTop, behavior: 'smooth' });
+  };
+
   const getVisibleCardCenterY = (): number => {
     const container =
       !isDesktopViewport
@@ -965,7 +982,7 @@ export const CreateEditorPage: React.FC = () => {
     setSelectedCanvasId(id);
     setQuickAddSheetOpen(false);
     setMobileDrawerOpen(false);
-    showDragToast('Đã dán lên thiệp — Chạm để chỉnh • Giữ 1.2 giây để kéo di chuyển!');
+    showDragToast('Đã dán lên thiệp — Giữ ~1s để kéo • Đưa sát mép để cuộn sang bố cục khác!');
   };
 
   // Pro Studio Keyboard Shortcuts (Undo/Redo, Arrow Nudge, Duplicate, Delete)
@@ -1099,7 +1116,7 @@ export const CreateEditorPage: React.FC = () => {
       setSelectedCanvasId(id);
       setQuickAddSheetOpen(false);
       setMobileDrawerOpen(false);
-      showDragToast('Đã dán ảnh sticker lên thiệp — Giữ 1.2 giây để kéo di chuyển!');
+      showDragToast('Đã dán ảnh sticker — Giữ ~1s để kéo • Đưa sát mép để cuộn!');
     });
   };
 
@@ -1755,7 +1772,7 @@ export const CreateEditorPage: React.FC = () => {
                             if (nextVal && window.innerWidth < 1024) {
                               setPreviewEnvelopeOpen(true);
                               setMobileDrawerOpen(false);
-                              showDragToast('Đã bật chỉnh sửa — Chạm để sửa chữ • Giữ 1.2 giây để kéo di chuyển!');
+                              showDragToast('Chạm để sửa chữ • Giữ ~1s để kéo • Đưa sát mép để cuộn sang bố cục khác!');
                             }
                           }}
                           onChangeCustomDesign={updateCustomDesign}
@@ -3896,6 +3913,43 @@ export const CreateEditorPage: React.FC = () => {
                 </span>
               </div>
             )}
+
+          {/* Mobile 1-Tap Section Jump Bar (< lg) — Jump cleanly across any layout while editing */}
+          {!isDesktopViewport && previewEnvelopeOpen && (
+            <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[#EFE6DA] bg-white/95 px-2.5 py-1.5 lg:hidden">
+              {(
+                [
+                  { id: 'hero', label: 'Bìa' },
+                  { id: 'countdown', label: 'Lịch' },
+                  { id: 'couple', label: isDraftBirthday ? 'Nhân vật' : 'Cặp đôi' },
+                  { id: 'story', label: isDraftBirthday ? 'Lời mời' : 'Chuyện tình' },
+                  { id: 'events', label: 'Sự kiện' },
+                  { id: 'gallery', label: 'Album' },
+                  { id: 'rsvp', label: 'RSVP' },
+                  { id: 'gift', label: isDraftBirthday ? 'Quà tặng' : 'Mừng cưới' },
+                ] as Array<{ id: 'hero' | CardSectionKey; label: string }>
+              )
+                .filter(
+                  (item) =>
+                    item.id === 'hero' ||
+                    !(draft.customDesign?.hiddenSections || []).includes(item.id)
+                )
+                .map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollMobilePreviewToSection(item.id)}
+                    className={`shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
+                      selectedBlockId === item.id
+                        ? 'border-[#C5A059] bg-[#1F1F1F] text-[#F5DFA9]'
+                        : 'border-[#E6DDD3] bg-[#FAF8F5] text-[#5C544D] active:bg-[#EFE6DA]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+            </div>
+          )}
 
           {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale & full-card live drag */}
           {!isDesktopViewport && (

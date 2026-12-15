@@ -16,7 +16,7 @@ import {
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
-import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
+import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
 import { LongPressRingOverlay } from './LongPressRingOverlay';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
@@ -123,8 +123,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     elDomNode?: HTMLElement | null
   ) => {
     if (el.locked) return;
-    const rect = layerRef.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const initRect = layerRef.current?.getBoundingClientRect();
+    if (!initRect || initRect.width === 0 || initRect.height === 0) return;
 
     const targetNode =
       elDomNode ||
@@ -132,6 +132,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     setDraggingId(el.id);
     if (targetNode) targetNode.style.willChange = 'left, top';
+
+    // Preserve exact grab offset so auto-scrolling across sections keeps element locked under the finger!
+    const grabOffsetXPct = el.x - ((startClientX - initRect.left) / initRect.width) * 100;
+    const grabOffsetYPct = el.y - ((startClientY - initRect.top) / initRect.height) * 100;
 
     let liveX = el.x;
     let liveY = el.y;
@@ -150,11 +154,12 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       }
     };
 
-    const handleMove = (moveEvt: PointerEvent) => {
-      const dxPct = ((moveEvt.clientX - startClientX) / rect.width) * 100;
-      const dyPct = ((moveEvt.clientY - startClientY) / rect.height) * 100;
-      let nextX = clampPercent(el.x + dxPct);
-      let nextY = clampPercent(el.y + dyPct);
+    const applyClientPoint = (clientX: number, clientY: number) => {
+      const curRect = layerRef.current?.getBoundingClientRect();
+      if (!curRect || curRect.width === 0 || curRect.height === 0) return;
+
+      let nextX = clampPercent(((clientX - curRect.left) / curRect.width) * 100 + grabOffsetXPct);
+      let nextY = clampPercent(((clientY - curRect.top) / curRect.height) * 100 + grabOffsetYPct);
 
       // Smart magnetic center snap
       const snapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
@@ -175,7 +180,17 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       }
     };
 
+    const autoScroller = createDragAutoScroller(layerRef.current, (cx, cy) => {
+      applyClientPoint(cx, cy);
+    });
+
+    const handleMove = (moveEvt: PointerEvent) => {
+      autoScroller.updatePointer(moveEvt.clientX, moveEvt.clientY);
+      applyClientPoint(moveEvt.clientX, moveEvt.clientY);
+    };
+
     const handleEnd = () => {
+      autoScroller.stop();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetNode) targetNode.style.willChange = '';
       setDraggingId(null);
@@ -504,7 +519,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
           >
             {isDraggingThis && (
               <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5DFA9] shadow-lg">
-                Đang kéo — thả để đặt
+                Đang kéo • Đưa sát mép để cuộn
               </div>
             )}
 

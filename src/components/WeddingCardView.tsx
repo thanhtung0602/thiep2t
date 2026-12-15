@@ -57,9 +57,9 @@ import {
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
 import {
-  CanvaUniversalTextLayer,
-  useCanvaAutoTextSync,
-} from './CanvaUniversalTextLayer';
+  UniversalTextEditLayer,
+  useAutoTextSync,
+} from './UniversalTextEditLayer';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { EventCalendarCard } from './EventCalendarCard';
@@ -426,13 +426,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     onReset: () => {},
   };
 
-  const canvaSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${isEnvelopeOpen}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
-  useCanvaAutoTextSync(rootRef, resolvedSubControls.overrides, canvaSyncKey);
+  const autoTextSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${isEnvelopeOpen}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
+  useAutoTextSync(rootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   return (
     <div
       ref={rootRef}
-      data-canva-card-root="true"
+      data-studio-card-root="true"
       data-diy-font={customFontScope}
       onClick={() => {
         if (subElementControls?.enabled) {
@@ -503,7 +503,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
       {isEnvelopeOpen && (
         <div
-          data-canva-ignore="true"
+          data-studio-ignore="true"
           className={`${
             isPreview
               ? 'sticky top-3 z-30 ml-auto mr-3 flex justify-end pt-3'
@@ -1362,13 +1362,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         )}
       </footer>
 
-      {/* UNIVERSAL CANVA CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
-      <CanvaUniversalTextLayer
+      {/* UNIVERSAL DIRECT CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
+      <UniversalTextEditLayer
         rootRef={rootRef}
         controls={
           isEnvelopeOpen ? resolvedSubControls : { ...resolvedSubControls, enabled: false }
         }
-        syncKey={canvaSyncKey}
+        syncKey={autoTextSyncKey}
       />
 
       {/* FULL-CARD FREE-DRAG LAYER (Icons, Stickers, Photos & Text Sentences anywhere on the invitation!) */}

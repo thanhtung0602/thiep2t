@@ -139,12 +139,12 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
     if (!controls.enabled && !controls.canLongPressActivate) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    // Don't hijack typing inside inputs/textareas/selects, canvas stickers, or Canva text slots
+    // Don't hijack typing inside inputs/textareas/selects, canvas stickers, or Studio text slots
     const targetEl = e.target as HTMLElement | null;
     if (
       targetEl &&
       targetEl.closest(
-        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"], [data-editable-slot], [data-canva-overlay="true"]'
+        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"], [data-editable-slot], [data-studio-overlay="true"]'
       )
     ) {
       return;

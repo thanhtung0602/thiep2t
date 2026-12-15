@@ -200,38 +200,38 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Canva-grade per-element typography & color override cascade */
-[data-canva-color="1"],
-[data-canva-color="1"] * {
-  color: var(--canva-color) !important;
+/* Studio per-element typography & color override cascade */
+[data-studio-color="1"],
+[data-studio-color="1"] * {
+  color: var(--studio-color) !important;
 }
 
-[data-canva-bg="1"] {
-  background-color: var(--canva-bg) !important;
+[data-studio-bg="1"] {
+  background-color: var(--studio-bg) !important;
 }
 
-[data-canva-font="1"],
-[data-canva-font="1"] * {
-  font-family: var(--canva-font) !important;
+[data-studio-font="1"],
+[data-studio-font="1"] * {
+  font-family: var(--studio-font) !important;
 }
 
-[data-canva-weight="1"],
-[data-canva-weight="1"] * {
-  font-weight: var(--canva-weight) !important;
+[data-studio-weight="1"],
+[data-studio-weight="1"] * {
+  font-weight: var(--studio-weight) !important;
 }
 
-[data-canva-italic="1"],
-[data-canva-italic="1"] * {
+[data-studio-italic="1"],
+[data-studio-italic="1"] * {
   font-style: italic !important;
 }
 
-[data-canva-underline="1"],
-[data-canva-underline="1"] * {
+[data-studio-underline="1"],
+[data-studio-underline="1"] * {
   text-decoration: underline !important;
   text-underline-offset: 3px;
 }
 
-[data-canva-align="1"],
-[data-canva-align="1"] * {
-  text-align: var(--canva-align) !important;
+[data-studio-align="1"],
+[data-studio-align="1"] * {
+  text-align: var(--studio-align) !important;
 }

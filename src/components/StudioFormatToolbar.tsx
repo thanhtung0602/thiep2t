@@ -21,7 +21,7 @@ import { CardFontId, SubElementOverride } from '../types/wedding';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { SelectedSubElementMeta } from './EditableSlot';
 
-interface CanvaFormatToolbarProps {
+interface StudioFormatToolbarProps {
   selectedMeta: SelectedSubElementMeta;
   override: SubElementOverride;
   onUpdate: (slotId: string, patch: Partial<SubElementOverride>) => void;
@@ -55,7 +55,7 @@ const BG_COLOR_SWATCHES = [
   '#EEF2FF',
 ];
 
-export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
+export const StudioFormatToolbar: React.FC<StudioFormatToolbarProps> = ({
   selectedMeta,
   override,
   onUpdate,
@@ -271,7 +271,7 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
           </div>
         </div>
       ) : (
-        /* TEXT MODE: Full Canva Typography Floating Bar */
+        /* TEXT MODE: Full Studio Typography Floating Bar */
         <div className="space-y-2">
           {/* Row 1: Element Badge + Direct Text Input + Inline Edit + Done */}
           <div className="flex items-center gap-1.5">
@@ -309,7 +309,7 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
             </button>
           </div>
 
-          {/* Row 2: Canva Typography Formatting Controls */}
+          {/* Row 2: Studio Typography Formatting Controls */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {/* Font Picker */}
             <select

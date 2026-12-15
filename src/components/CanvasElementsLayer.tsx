@@ -145,7 +145,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       let nextX = clampPercent(el.x + dxPct);
       let nextY = clampPercent(el.y + dyPct);
 
-      // Canva-style magnetic center snap
+      // Smart magnetic center snap
       const snapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
       const snapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
       if (snapX) nextX = 50;
@@ -391,7 +391,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         dragOverCanvas ? 'pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10' : ''
       }`}
     >
-      {/* Smart Magnetic Alignment Guides (Canva-style) */}
+      {/* Smart Magnetic Alignment Guides */}
       {interactive && snapGuides.xCenter && (
         <div className="pointer-events-none absolute inset-y-0 left-1/2 z-40 w-px -translate-x-1/2 border-l-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]">
           <span className="absolute left-2 top-3 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2 py-0.5 text-[9px] font-bold text-[#F5DFA9] shadow">

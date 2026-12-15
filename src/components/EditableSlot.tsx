@@ -50,7 +50,7 @@ function snapAngle(deg: number): number {
 }
 
 function getZoomScale(el: HTMLElement | null): number {
-  const rootCard = el?.closest('[data-canva-card-root="true"]') as HTMLElement | null;
+  const rootCard = el?.closest('[data-studio-card-root="true"]') as HTMLElement | null;
   if (rootCard && rootCard.offsetWidth > 0) {
     const ratio = rootCard.getBoundingClientRect().width / rootCard.offsetWidth;
     if (ratio > 0.1) return ratio;
@@ -222,7 +222,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
-      // Canva-style: tapping an already-selected text element without dragging enters inline text editing!
+      // Direct-edit: tapping an already-selected text element without dragging enters inline text editing!
       if (!moved && wasAlreadySelected && curEditable) {
         startInlineEdit();
       }
@@ -321,19 +321,19 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   };
 
   const contentStyle: React.CSSProperties & Record<string, string | number | undefined> = {
-    ...(override?.color ? { '--canva-color': override.color } : {}),
+    ...(override?.color ? { '--studio-color': override.color } : {}),
     ...(override?.bgColor
       ? {
-          '--canva-bg': override.bgColor,
+          '--studio-bg': override.bgColor,
           borderRadius: '10px',
           padding: '2px 8px',
         }
       : {}),
-    ...(fontCss ? { '--canva-font': fontCss } : {}),
+    ...(fontCss ? { '--studio-font': fontCss } : {}),
     ...(override?.fontWeight
-      ? { '--canva-weight': override.fontWeight === 'bold' ? '700' : '400' }
+      ? { '--studio-weight': override.fontWeight === 'bold' ? '700' : '400' }
       : {}),
-    ...(override?.textAlign ? { '--canva-align': override.textAlign } : {}),
+    ...(override?.textAlign ? { '--studio-align': override.textAlign } : {}),
     ...(resolvedOpacity !== undefined ? { opacity: resolvedOpacity } : {}),
   };
 
@@ -369,7 +369,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       {/* Subtle Center-Snap Guide when dragged back to horizontal center */}
       {dragging && snappedCenter && (
         <div
-          data-canva-chrome="true"
+          data-studio-chrome="true"
           className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 z-50 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED]"
         />
       )}
@@ -377,16 +377,16 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       {/* Live Rotation Angle Pill */}
       {rotatingAngle !== null && (
         <div
-          data-canva-chrome="true"
+          data-studio-chrome="true"
           className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-white shadow-md"
         >
           {rotatingAngle}°
         </div>
       )}
 
-      {/* Canva Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
+      {/* Selection Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
       {isSelected && !isInlineEditing && !dragging && (
-        <div data-canva-chrome="true" className="pointer-events-none absolute inset-0 z-50">
+        <div data-studio-chrome="true" className="pointer-events-none absolute inset-0 z-50">
           {/* Quick Floating Pill Above Element */}
           <div
             onPointerDown={(e) => e.stopPropagation()}
@@ -419,7 +419,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
             </button>
           </div>
 
-          {/* 4 Canva White Circular Corner Resize Handles */}
+          {/* 4 White Circular Corner Resize Handles */}
           {(
             [
               '-top-2 -left-2 cursor-nwse-resize',
@@ -439,7 +439,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
             />
           ))}
 
-          {/* Canva Bottom Rotation Handle */}
+          {/* Bottom Rotation Handle */}
           <button
             type="button"
             onPointerDown={handleRotateDown}
@@ -453,10 +453,10 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
         </div>
       )}
 
-      {/* Direct Canva Inline Text Editor OR Styled Content */}
+      {/* Direct Inline Text Editor OR Styled Content */}
       {isInlineEditing ? (
         <div
-          data-canva-chrome="true"
+          data-studio-chrome="true"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
           className="relative z-50 min-w-[140px]"
@@ -504,13 +504,13 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       ) : (
         <div
           ref={contentRef}
-          data-canva-color={override?.color ? '1' : undefined}
-          data-canva-bg={override?.bgColor ? '1' : undefined}
-          data-canva-font={fontCss ? '1' : undefined}
-          data-canva-weight={override?.fontWeight ? '1' : undefined}
-          data-canva-italic={override?.italic ? '1' : undefined}
-          data-canva-underline={override?.underline ? '1' : undefined}
-          data-canva-align={override?.textAlign ? '1' : undefined}
+          data-studio-color={override?.color ? '1' : undefined}
+          data-studio-bg={override?.bgColor ? '1' : undefined}
+          data-studio-font={fontCss ? '1' : undefined}
+          data-studio-weight={override?.fontWeight ? '1' : undefined}
+          data-studio-italic={override?.italic ? '1' : undefined}
+          data-studio-underline={override?.underline ? '1' : undefined}
+          data-studio-align={override?.textAlign ? '1' : undefined}
           style={contentStyle}
           className={inline ? 'inline-block' : 'block'}
         >

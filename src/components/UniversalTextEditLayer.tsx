@@ -26,7 +26,7 @@ const ALLOWED_TEXT_TAGS = new Set([
 ]);
 
 const IGNORE_ANCESTOR_SELECTOR =
-  '[data-editable-slot], [data-canvas-element="true"], [data-block-control="true"], [data-canva-ignore="true"], [data-canva-overlay="true"], [data-canva-chrome="true"]';
+  '[data-editable-slot], [data-canvas-element="true"], [data-block-control="true"], [data-studio-ignore="true"], [data-studio-overlay="true"], [data-studio-chrome="true"]';
 
 function getDirectTextNodes(el: HTMLElement): Text[] {
   const nodes: Text[] = [];
@@ -71,7 +71,7 @@ function setElementDirectText(el: HTMLElement, nextText: string) {
 export function isEligibleAutoTextElement(el: HTMLElement): boolean {
   if (!ALLOWED_TEXT_TAGS.has(el.tagName)) return false;
   if (el.closest(IGNORE_ANCESTOR_SELECTOR)) return false;
-  if (el.dataset.canvaOrigText !== undefined) return true;
+  if (el.dataset.studioOrigText !== undefined) return true;
   const text = getElementDirectText(el);
   return text.length > 0;
 }
@@ -148,43 +148,43 @@ export function resolveAutoTextElement(root: HTMLElement, slotId: string): HTMLE
 }
 
 function resetAutoElementDom(el: HTMLElement) {
-  if (el.dataset.canvaOrigText !== undefined) {
-    setElementDirectText(el, el.dataset.canvaOrigText);
-    delete el.dataset.canvaOrigText;
+  if (el.dataset.studioOrigText !== undefined) {
+    setElementDirectText(el, el.dataset.studioOrigText);
+    delete el.dataset.studioOrigText;
   }
-  delete el.dataset.canvaAutoId;
-  delete el.dataset.canvaColor;
-  delete el.dataset.canvaBg;
-  delete el.dataset.canvaFont;
-  delete el.dataset.canvaWeight;
-  delete el.dataset.canvaItalic;
-  delete el.dataset.canvaUnderline;
-  delete el.dataset.canvaAlign;
+  delete el.dataset.studioAutoId;
+  delete el.dataset.studioColor;
+  delete el.dataset.studioBg;
+  delete el.dataset.studioFont;
+  delete el.dataset.studioWeight;
+  delete el.dataset.studioItalic;
+  delete el.dataset.studioUnderline;
+  delete el.dataset.studioAlign;
 
-  el.style.removeProperty('--canva-color');
-  el.style.removeProperty('--canva-bg');
-  el.style.removeProperty('--canva-font');
-  el.style.removeProperty('--canva-weight');
-  el.style.removeProperty('--canva-align');
+  el.style.removeProperty('--studio-color');
+  el.style.removeProperty('--studio-bg');
+  el.style.removeProperty('--studio-font');
+  el.style.removeProperty('--studio-weight');
+  el.style.removeProperty('--studio-align');
   el.style.removeProperty('transform');
   el.style.removeProperty('opacity');
-  if (el.dataset.canvaPrevDisplay !== undefined) {
-    el.style.display = el.dataset.canvaPrevDisplay;
-    delete el.dataset.canvaPrevDisplay;
+  if (el.dataset.studioPrevDisplay !== undefined) {
+    el.style.display = el.dataset.studioPrevDisplay;
+    delete el.dataset.studioPrevDisplay;
   } else {
     el.style.removeProperty('display');
   }
-  if (el.dataset.canvaAddedBgPad === '1') {
+  if (el.dataset.studioAddedBgPad === '1') {
     el.style.removeProperty('border-radius');
     el.style.removeProperty('padding');
-    delete el.dataset.canvaAddedBgPad;
+    delete el.dataset.studioAddedBgPad;
   }
 }
 
 function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementOverride) {
-  el.dataset.canvaAutoId = slotId;
-  if (el.dataset.canvaOrigText === undefined) {
-    el.dataset.canvaOrigText = getElementDirectText(el);
+  el.dataset.studioAutoId = slotId;
+  if (el.dataset.studioOrigText === undefined) {
+    el.dataset.studioOrigText = getElementDirectText(el);
   }
 
   // Text content
@@ -193,22 +193,22 @@ function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementO
     if (getElementDirectText(el) !== desired) {
       setElementDirectText(el, desired);
     }
-  } else if (el.dataset.canvaOrigText !== undefined) {
-    if (getElementDirectText(el) !== el.dataset.canvaOrigText) {
-      setElementDirectText(el, el.dataset.canvaOrigText);
+  } else if (el.dataset.studioOrigText !== undefined) {
+    if (getElementDirectText(el) !== el.dataset.studioOrigText) {
+      setElementDirectText(el, el.dataset.studioOrigText);
     }
   }
 
   // Hidden / display
   if (ov.hidden) {
-    if (el.dataset.canvaPrevDisplay === undefined) {
-      el.dataset.canvaPrevDisplay = el.style.display || '';
+    if (el.dataset.studioPrevDisplay === undefined) {
+      el.dataset.studioPrevDisplay = el.style.display || '';
     }
     el.style.display = 'none';
   } else {
-    if (el.dataset.canvaPrevDisplay !== undefined) {
-      el.style.display = el.dataset.canvaPrevDisplay;
-      delete el.dataset.canvaPrevDisplay;
+    if (el.dataset.studioPrevDisplay !== undefined) {
+      el.style.display = el.dataset.studioPrevDisplay;
+      delete el.dataset.studioPrevDisplay;
     }
     const offsetX = ov.offsetX || 0;
     const offsetY = ov.offsetY || 0;
@@ -219,8 +219,8 @@ function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementO
     if (hasTransform) {
       const computedDisplay = window.getComputedStyle(el).display;
       if (computedDisplay === 'inline') {
-        if (el.dataset.canvaPrevDisplay === undefined) {
-          el.dataset.canvaPrevDisplay = el.style.display || '';
+        if (el.dataset.studioPrevDisplay === undefined) {
+          el.dataset.studioPrevDisplay = el.style.display || '';
         }
         el.style.display = 'inline-block';
       }
@@ -232,70 +232,70 @@ function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementO
 
   // Color
   if (ov.color) {
-    el.dataset.canvaColor = '1';
-    el.style.setProperty('--canva-color', ov.color);
+    el.dataset.studioColor = '1';
+    el.style.setProperty('--studio-color', ov.color);
   } else {
-    delete el.dataset.canvaColor;
-    el.style.removeProperty('--canva-color');
+    delete el.dataset.studioColor;
+    el.style.removeProperty('--studio-color');
   }
 
   // Background
   if (ov.bgColor) {
-    el.dataset.canvaBg = '1';
-    el.style.setProperty('--canva-bg', ov.bgColor);
+    el.dataset.studioBg = '1';
+    el.style.setProperty('--studio-bg', ov.bgColor);
     el.style.borderRadius = '8px';
     el.style.padding = '2px 8px';
-    el.dataset.canvaAddedBgPad = '1';
+    el.dataset.studioAddedBgPad = '1';
   } else {
-    delete el.dataset.canvaBg;
-    el.style.removeProperty('--canva-bg');
-    if (el.dataset.canvaAddedBgPad === '1') {
+    delete el.dataset.studioBg;
+    el.style.removeProperty('--studio-bg');
+    if (el.dataset.studioAddedBgPad === '1') {
       el.style.removeProperty('border-radius');
       el.style.removeProperty('padding');
-      delete el.dataset.canvaAddedBgPad;
+      delete el.dataset.studioAddedBgPad;
     }
   }
 
   // Font family
   const fontCss = resolveCardFontCss(ov.fontFamily);
   if (fontCss) {
-    el.dataset.canvaFont = '1';
-    el.style.setProperty('--canva-font', fontCss);
+    el.dataset.studioFont = '1';
+    el.style.setProperty('--studio-font', fontCss);
   } else {
-    delete el.dataset.canvaFont;
-    el.style.removeProperty('--canva-font');
+    delete el.dataset.studioFont;
+    el.style.removeProperty('--studio-font');
   }
 
   // Weight
   if (ov.fontWeight) {
-    el.dataset.canvaWeight = '1';
-    el.style.setProperty('--canva-weight', ov.fontWeight === 'bold' ? '700' : '400');
+    el.dataset.studioWeight = '1';
+    el.style.setProperty('--studio-weight', ov.fontWeight === 'bold' ? '700' : '400');
   } else {
-    delete el.dataset.canvaWeight;
-    el.style.removeProperty('--canva-weight');
+    delete el.dataset.studioWeight;
+    el.style.removeProperty('--studio-weight');
   }
 
   // Italic
   if (ov.italic) {
-    el.dataset.canvaItalic = '1';
+    el.dataset.studioItalic = '1';
   } else {
-    delete el.dataset.canvaItalic;
+    delete el.dataset.studioItalic;
   }
 
   // Underline
   if (ov.underline) {
-    el.dataset.canvaUnderline = '1';
+    el.dataset.studioUnderline = '1';
   } else {
-    delete el.dataset.canvaUnderline;
+    delete el.dataset.studioUnderline;
   }
 
   // Text Align
   if (ov.textAlign) {
-    el.dataset.canvaAlign = '1';
-    el.style.setProperty('--canva-align', ov.textAlign);
+    el.dataset.studioAlign = '1';
+    el.style.setProperty('--studio-align', ov.textAlign);
   } else {
-    delete el.dataset.canvaAlign;
-    el.style.removeProperty('--canva-align');
+    delete el.dataset.studioAlign;
+    el.style.removeProperty('--studio-align');
   }
 
   // Opacity
@@ -309,7 +309,7 @@ function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementO
 /**
  * Syncs all `auto:*` text overrides into the real card DOM on BOTH Studio preview AND live `/cuoi/:slug` cards.
  */
-export function useCanvaAutoTextSync(
+export function useAutoTextSync(
   rootRef: React.RefObject<HTMLDivElement | null>,
   overrides: Record<string, SubElementOverride> | undefined,
   syncKey: string
@@ -320,9 +320,9 @@ export function useCanvaAutoTextSync(
     const map = overrides || {};
 
     // Restore any previously modified elements whose override was deleted/reset
-    const prevTouched = Array.from(root.querySelectorAll('[data-canva-auto-id]')) as HTMLElement[];
+    const prevTouched = Array.from(root.querySelectorAll('[data-studio-auto-id]')) as HTMLElement[];
     for (const el of prevTouched) {
-      const id = el.dataset.canvaAutoId;
+      const id = el.dataset.studioAutoId;
       if (!id || !map[id]) {
         resetAutoElementDom(el);
       }
@@ -391,13 +391,13 @@ function buildReadableLabel(el: HTMLElement, text: string): string {
   return tagMap[el.tagName] || 'Dòng chữ';
 }
 
-interface CanvaUniversalTextLayerProps {
+interface UniversalTextEditLayerProps {
   rootRef: React.RefObject<HTMLDivElement | null>;
   controls?: SubElementControls;
   syncKey: string;
 }
 
-export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = ({
+export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   rootRef,
   controls,
   syncKey,
@@ -457,7 +457,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
     const currentText =
       ov?.text !== undefined
         ? ov.text
-        : el?.dataset.canvaOrigText ?? (el ? getElementDirectText(el) : '');
+        : el?.dataset.studioOrigText ?? (el ? getElementDirectText(el) : '');
     setInlineDraft(currentText);
     window.requestAnimationFrame(() => {
       inlineInputRef.current?.focus();
@@ -512,7 +512,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
       }
 
       const wasAlreadySelected = ctrl.selectedSlotId === slotId;
-      const origText = targetEl.dataset.canvaOrigText ?? getElementDirectText(targetEl);
+      const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
       const label = buildReadableLabel(targetEl, origText);
 
       ctrl.onSelect({
@@ -558,7 +558,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
         window.removeEventListener('touchmove', preventTouchScroll);
-        // Canva-style: tapping an already-selected text immediately enters inline typing mode!
+        // Studio direct-edit: tapping an already-selected text immediately enters inline typing mode!
         if (!moved && wasAlreadySelected) {
           ctrl.onSetEditingSlotId?.(slotId);
         }
@@ -589,7 +589,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
       if (!slotId) return;
       e.stopPropagation();
       e.preventDefault();
-      const origText = targetEl.dataset.canvaOrigText ?? getElementDirectText(targetEl);
+      const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
       ctrl.onSelect({
         slotId,
         label: buildReadableLabel(targetEl, origText),
@@ -756,10 +756,10 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
 
   return (
     <div
-      data-canva-overlay="true"
+      data-studio-overlay="true"
       className="pointer-events-none absolute inset-0 z-40 overflow-visible"
     >
-      {/* Crisp Canva Hover Dashed Frame */}
+      {/* Crisp Hover Dashed Frame */}
       {hoverBox && !dragging && (
         <div
           style={{
@@ -772,7 +772,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
         />
       )}
 
-      {/* Active Canva Selection Bounding Box for ANY Text Element on the Card */}
+      {/* Active Selection Bounding Box for ANY Text Element on the Card */}
       {isAutoSelected && selectedBox && selectedSlotId && (
         <div
           style={{
@@ -854,7 +854,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
                 className="pointer-events-auto absolute inset-0 cursor-grab active:cursor-grabbing"
               />
 
-              {/* Floating Canva Mini Action Pill */}
+              {/* Floating Mini Action Pill */}
               <div
                 onPointerDown={(e) => e.stopPropagation()}
                 className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl ${
@@ -886,7 +886,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
                 </button>
               </div>
 
-              {/* 4 Canva White Circular Corner Resize Handles */}
+              {/* 4 White Circular Corner Resize Handles */}
               {(
                 [
                   '-top-2 -left-2 cursor-nwse-resize',
@@ -906,7 +906,7 @@ export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = (
                 />
               ))}
 
-              {/* Canva Bottom Rotation Handle */}
+              {/* Bottom Rotation Handle */}
               <button
                 type="button"
                 onPointerDown={handleRotateDown}

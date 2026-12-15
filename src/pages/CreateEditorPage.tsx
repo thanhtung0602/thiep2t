@@ -51,7 +51,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
-import { CanvaFormatToolbar } from '../components/CanvaFormatToolbar';
+import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { SelectedSubElementMeta, SubElementControls } from '../components/EditableSlot';
@@ -854,7 +854,7 @@ export const CreateEditorPage: React.FC = () => {
         return;
       }
 
-      // Canva keyboard shortcuts for any selected card text / sub-element
+      // Studio keyboard shortcuts for any selected card text / sub-element
       if (selectedSubElement) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -1477,7 +1477,7 @@ export const CreateEditorPage: React.FC = () => {
         </div>
       )}
 
-      {/* MAIN SPLIT-SCREEN WORKSPACE (Desktop: Side-by-side | Mobile: Live Full-Screen Canva Canvas + Slide-up Content Drawer!) */}
+      {/* MAIN SPLIT-SCREEN WORKSPACE (Desktop: Side-by-side | Mobile: Live Full-Screen Interactive Canvas + Slide-up Content Drawer!) */}
       <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[470px_1fr]">
         {/* Mobile Backdrop Dim when Drawer is open (tap top half to return to full-screen card) */}
         {mobileDrawerOpen && (
@@ -3806,10 +3806,10 @@ export const CreateEditorPage: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Unified Floating Canva Contextual Dock (Absolute bottom on BOTH Mobile & Desktop — ZERO Canvas Jitter!) */}
+          {/* Unified Floating Studio Contextual Dock (Absolute bottom on BOTH Mobile & Desktop — ZERO Canvas Jitter!) */}
           {selectedSubElement && activeSubOverride && (
             <div className="pb-safe pointer-events-auto absolute inset-x-0 bottom-0 z-40 lg:bottom-4 lg:inset-x-auto lg:left-1/2 lg:-translate-x-1/2 lg:pb-0">
-              <CanvaFormatToolbar
+              <StudioFormatToolbar
                 selectedMeta={selectedSubElement}
                 override={activeSubOverride}
                 onUpdate={subElementControls.onUpdate}
@@ -3843,7 +3843,7 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           )}
 
-          {/* Canva-Style Single-Screen Mobile Bottom Studio Dock (< lg) — Keeps stable height slot so scroll never jumps */}
+          {/* Single-Screen Mobile Bottom Studio Dock (< lg) — Keeps stable height slot so scroll never jumps */}
           <div
             className={`pb-safe z-30 w-full max-w-full shrink-0 overflow-x-hidden border-t border-[#E6DDD3] bg-white/98 px-2.5 pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden ${
               selectedSubElement ? 'invisible pointer-events-none' : ''

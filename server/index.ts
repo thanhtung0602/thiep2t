@@ -335,6 +335,19 @@ const ALLOWED_ANIMATION_PRESETS = new Set([
   'editorial-slide',
   'gentle-minimal',
 ]);
+const ALLOWED_ENVELOPE_STYLES = new Set([
+  'auto',
+  'classic-envelope',
+  'royal-doors',
+  'book-folio',
+  'gift-box',
+  'ticket-sleeve',
+  'holo-flip',
+  'trifold-gate',
+  'imperial-scroll',
+  'vinyl-turntable',
+  'crystal-prism',
+]);
 const FORBIDDEN_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function clampFinite(val: unknown, min: number, max: number, fallback: number): number {
@@ -541,6 +554,13 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       ALLOWED_ANIMATION_PRESETS.has(rawCustom.animationPreset)
     ) {
       out.animationPreset = rawCustom.animationPreset;
+    }
+
+    if (
+      typeof rawCustom.envelopeStyle === 'string' &&
+      ALLOWED_ENVELOPE_STYLES.has(rawCustom.envelopeStyle)
+    ) {
+      out.envelopeStyle = rawCustom.envelopeStyle;
     }
 
     // VIP Exclusive Configs

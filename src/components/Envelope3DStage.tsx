@@ -5,15 +5,17 @@ import {
   Cake,
   Crown,
   Disc3,
+  Gem,
   Gift,
   Heart,
   Lock,
   Plane,
+  ScrollText,
   Sparkles,
   Star,
   Ticket,
 } from 'lucide-react';
-import { ThemeId } from '../types/wedding';
+import { Envelope3DStyleOption, ThemeId } from '../types/wedding';
 import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
 
 export type Envelope3DArchitecture =
@@ -22,37 +24,119 @@ export type Envelope3DArchitecture =
   | 'book-folio'
   | 'gift-box'
   | 'ticket-sleeve'
-  | 'holo-flip';
+  | 'holo-flip'
+  | 'trifold-gate'
+  | 'imperial-scroll'
+  | 'vinyl-turntable'
+  | 'crystal-prism';
+
+export interface Envelope3DStyleCatalogItem {
+  id: Envelope3DStyleOption;
+  emoji: string;
+  label: string;
+  desc: string;
+}
+
+export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
+  {
+    id: 'auto',
+    emoji: '✨',
+    label: 'Tự động theo mẫu',
+    desc: 'Tự chọn kiểu mở 3D hợp nhất với phong cách thiệp đang dùng',
+  },
+  {
+    id: 'classic-envelope',
+    emoji: '💌',
+    label: 'Phong bì dấu sáp 3D',
+    desc: 'Nắp tam giác 2 mặt lật ngửa 180°, ruột thiệp trượt lên khỏi khe túi',
+  },
+  {
+    id: 'royal-doors',
+    emoji: '🏛️',
+    label: 'Cổng Hỷ mở 2 cánh 3D',
+    desc: 'Ấn vàng Song Hỷ tách mở 2 cánh cổng vòm hoàng gia sang hai bên',
+  },
+  {
+    id: 'trifold-gate',
+    emoji: '🦋',
+    label: 'Thiệp gập ba cánh bướm',
+    desc: 'Dải lụa mở khóa, 2 cánh thiệp gập 3 bung mở 158° lộ trang giữa',
+  },
+  {
+    id: 'imperial-scroll',
+    emoji: '📜',
+    label: 'Cuốn thư cuộn cổ điển',
+    desc: 'Hai thanh trục vàng cuộn mở lên xuống trải rộng tấm thiệp lụa',
+  },
+  {
+    id: 'book-folio',
+    emoji: '📖',
+    label: 'Sổ thiệp bìa cứng 3D',
+    desc: 'Gáy sách nổi 3D, lật mở bìa cứng 165° sang trái như sách cưới couture',
+  },
+  {
+    id: 'gift-box',
+    emoji: '🎁',
+    label: 'Hộp quà thắt nơ 3D',
+    desc: 'Nắp hộp quà buộc nơ bật bay lên, thiệp mời nảy bật từ trong hộp',
+  },
+  {
+    id: 'crystal-prism',
+    emoji: '💎',
+    label: 'Hộp trang sức pha lê',
+    desc: 'Nắp hộp pha lê bật ngửa tỏa luồng sáng, thiệp nổi lên từ đệm nhung',
+  },
+  {
+    id: 'ticket-sleeve',
+    emoji: '🎫',
+    label: 'Bao vé hạng nhất 3D',
+    desc: 'Bao vé nghiêng trượt sang trái, tấm vé mời rút ngang mượt mà',
+  },
+  {
+    id: 'vinyl-turntable',
+    emoji: '💿',
+    label: 'Vỏ đĩa than Vinyl 3D',
+    desc: 'Đĩa than in ảnh cặp đôi xoay trượt ra từ vỏ đĩa nhạc cổ điển',
+  },
+  {
+    id: 'holo-flip',
+    emoji: '🃏',
+    label: 'Thẻ bài Hologram 180°',
+    desc: 'Thẻ sưu tập ánh kim quét cầu vồng, lật xoay 180° lộ ảnh cặp đôi',
+  },
+];
 
 export function resolveEnvelope3DArchitecture(
   themeId: ThemeId,
   isBirthday: boolean,
-  bespokeVariant?: BespokeEnvelopeVariant | null
+  bespokeVariant?: BespokeEnvelopeVariant | null,
+  overrideStyle?: Envelope3DStyleOption
 ): Envelope3DArchitecture {
+  if (overrideStyle && overrideStyle !== 'auto') {
+    return overrideStyle;
+  }
+
   if (isBirthday || bespokeVariant === 'cartoon-birthday') return 'gift-box';
 
   if (bespokeVariant) {
-    if (
-      bespokeVariant === 'genz-tour' ||
-      bespokeVariant === 'genz-playlist' ||
-      bespokeVariant === 'genz-bill'
-    ) {
-      return 'ticket-sleeve';
-    }
-    if (bespokeVariant === 'manga-panel') {
-      return 'book-folio';
-    }
-    if (bespokeVariant === 'robocat-door' || bespokeVariant === 'forest-spirit') {
-      return 'gift-box';
-    }
-    // pirate-wanted, magic-moon, electric-card, genz-news, genz-groupchat, genz-story, webtoon-chat
+    if (bespokeVariant === 'genz-playlist') return 'vinyl-turntable';
+    if (bespokeVariant === 'genz-tour' || bespokeVariant === 'genz-bill') return 'ticket-sleeve';
+    if (bespokeVariant === 'manga-panel') return 'book-folio';
+    if (bespokeVariant === 'forest-spirit') return 'imperial-scroll';
+    if (bespokeVariant === 'robocat-door') return 'gift-box';
+    if (bespokeVariant === 'magic-moon' || bespokeVariant === 'webtoon-chat') return 'crystal-prism';
+    // pirate-wanted, electric-card, genz-news, genz-groupchat, genz-story
     return 'holo-flip';
   }
 
   switch (themeId) {
     case 'royal-crimson':
-    case 'espresso-brown':
       return 'royal-doors';
+    case 'espresso-brown':
+      return 'imperial-scroll';
+    case 'garden-floral':
+    case 'lotus-pastel':
+      return 'trifold-gate';
     case 'midnight-velvet':
     case 'monochrome-noir':
       return 'book-folio';
@@ -60,11 +144,12 @@ export function resolveEnvelope3DArchitecture(
       return 'ticket-sleeve';
     case 'chibi-pastel':
       return 'gift-box';
-    case 'genz-y2k-pop':
     case 'anime-sakura':
-      return 'holo-flip';
+      return 'crystal-prism';
+    case 'genz-y2k-pop':
+      return 'vinyl-turntable';
     default:
-      // modern-ivory, garden-floral, lotus-pastel
+      // modern-ivory
       return 'classic-envelope';
   }
 }
@@ -82,6 +167,7 @@ export interface Envelope3DStageProps {
   shortDate: string;
   weddingTimeDisplay?: string;
   themeId: ThemeId;
+  envelopeStyle?: Envelope3DStyleOption;
   bespokeVariant?: BespokeEnvelopeVariant | null;
   isVip?: boolean;
   isBirthday?: boolean;
@@ -465,6 +551,26 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Chạm Lật Thẻ Bài 3D',
     hint: 'Chạm vào thẻ bài ánh kim để xoay lật 180° 3D & nghe nhạc',
   },
+  'trifold-gate': {
+    badge: 'Thiệp Gập Ba Cánh Bướm 3D',
+    defaultBtn: 'Mở Dải Lụa Bung Cánh Thiệp 3D',
+    hint: 'Chạm vào dấu sáp để bung mở 2 cánh thiệp gập ba 3D & nghe nhạc',
+  },
+  'imperial-scroll': {
+    badge: 'Cuốn Thư Cổ Điển 3D',
+    defaultBtn: 'Mở Dây Lụa Trải Cuốn Thư 3D',
+    hint: 'Chạm vào dấu ấn để trải rộng cuốn thư lụa 3D & nghe nhạc',
+  },
+  'vinyl-turntable': {
+    badge: 'Vỏ Đĩa Than Vinyl 3D',
+    defaultBtn: 'Rút Đĩa Than Phát Nhạc Cưới 3D',
+    hint: 'Chạm vào đĩa than để xoay trượt ra khỏi vỏ đĩa 3D & nghe nhạc',
+  },
+  'crystal-prism': {
+    badge: 'Hộp Trang Sức Pha Lê 3D',
+    defaultBtn: 'Mở Khóa Hộp Pha Lê 3D',
+    hint: 'Chạm nút pha lê để bật nắp hộp nhung 3D & nghe nhạc',
+  },
 };
 
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
@@ -480,6 +586,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   shortDate,
   weddingTimeDisplay = '17:00',
   themeId,
+  envelopeStyle = 'auto',
   bespokeVariant = null,
   isVip = false,
   isBirthday = false,
@@ -500,7 +607,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
   const timersRef = useRef<number[]>([]);
 
-  const architecture = resolveEnvelope3DArchitecture(themeId, isBirthday, bespokeVariant);
+  const architecture = resolveEnvelope3DArchitecture(
+    themeId,
+    isBirthday,
+    bespokeVariant,
+    envelopeStyle
+  );
   const styleMeta = STYLE_LABELS[architecture];
 
   const clearTimers = () => {
@@ -537,13 +649,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     const liftDelay =
       architecture === 'classic-envelope'
         ? 560
-        : architecture === 'royal-doors'
-          ? 380
-          : architecture === 'book-folio'
-            ? 420
-            : architecture === 'gift-box'
-              ? 360
-              : 320;
+        : architecture === 'crystal-prism'
+          ? 460
+          : architecture === 'royal-doors' || architecture === 'trifold-gate'
+            ? 380
+            : architecture === 'book-folio' || architecture === 'imperial-scroll'
+              ? 400
+              : architecture === 'gift-box' || architecture === 'vinyl-turntable'
+                ? 360
+                : 320;
 
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
@@ -692,6 +806,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (architecture === 'book-folio') return <BookOpen className="h-5 w-5 drop-shadow-sm" />;
     if (architecture === 'gift-box') return <Gift className="h-5 w-5 drop-shadow-sm" />;
     if (architecture === 'ticket-sleeve') return <Ticket className="h-5 w-5 drop-shadow-sm" />;
+    if (architecture === 'imperial-scroll') return <ScrollText className="h-5 w-5 drop-shadow-sm" />;
+    if (architecture === 'vinyl-turntable') return <Disc3 className="h-6 w-6 animate-spin-slow drop-shadow-sm" />;
+    if (architecture === 'crystal-prism') return <Gem className="h-5 w-5 drop-shadow-sm" />;
     return <Heart className="h-6 w-6 fill-current drop-shadow-sm" />;
   };
 
@@ -1499,8 +1616,617 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             )}
 
             {/* --------------------------------------------------------------------
+                STYLE 7: 3D TRIFOLD BUTTERFLY WING BROCHURE (Garden Floral / Lotus)
+                -------------------------------------------------------------------- */}
+            {architecture === 'trifold-gate' && (
+              <motion.div
+                initial={{ opacity: 0, y: 56, scale: 0.86, rotateX: 16 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.08 : 1,
+                  rotateX: isStarted ? 4 : tilt.rx,
+                  rotateY: isStarted ? 0 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[280px] max-w-[270px]' : 'h-[320px] max-w-[305px] sm:h-[348px] sm:max-w-[335px]'}`}
+              >
+                {/* CENTER PANEL (z=-2px -> +20px when wings open!) */}
+                <motion.div
+                  animate={{
+                    scale: isFinishing ? 1.1 : isLifting ? 1.04 : 0.96,
+                    z: isFinishing ? 32 : isLifting ? 18 : -2,
+                  }}
+                  transition={{ duration: 0.88, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    boxShadow: isLifting
+                      ? `0 26px 64px rgba(0,0,0,0.55), 0 0 44px ${palette.ambientGlow}`
+                      : '0 18px 46px rgba(0,0,0,0.45)',
+                  }}
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-[22px] border-2 px-5 py-5"
+                >
+                  <div
+                    style={{ borderColor: palette.cardBorder }}
+                    className="pointer-events-none absolute inset-2.5 rounded-[16px] border opacity-45"
+                  />
+                  {renderInnerInvitationFace()}
+                </motion.div>
+
+                {/* LEFT TRIFOLD WING (Unfolds outward -158deg!) */}
+                <motion.div
+                  initial={false}
+                  animate={{ rotateY: isStarted ? -158 : 0 }}
+                  transition={{ duration: 1.05, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'left center',
+                    transformStyle: 'preserve-3d',
+                    transform: 'translateZ(6px)',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2"
+                >
+                  {/* Front of left wing */}
+                  <div
+                    style={{
+                      background: palette.envLeftFlap,
+                      borderColor: palette.trimColor,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-l-[22px] border-2 border-r"
+                  >
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className="absolute inset-2 rounded-l-[16px] border border-dashed opacity-55"
+                    />
+                    <p
+                      style={{ color: palette.accentText }}
+                      className="absolute left-3 top-6 text-[9px] font-bold uppercase tracking-[0.22em]"
+                    >
+                      SAVE
+                    </p>
+                  </div>
+                  {/* Ornate inner liner of left wing */}
+                  <div
+                    style={{
+                      background: palette.linerBg,
+                      backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
+                      backgroundSize: '14px 14px',
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-r-[22px] border border-white/35"
+                  />
+                </motion.div>
+
+                {/* RIGHT TRIFOLD WING (Unfolds outward +158deg!) */}
+                <motion.div
+                  initial={false}
+                  animate={{ rotateY: isStarted ? 158 : 0 }}
+                  transition={{ duration: 1.05, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'right center',
+                    transformStyle: 'preserve-3d',
+                    transform: 'translateZ(6px)',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 right-0 z-30 w-1/2"
+                >
+                  {/* Front of right wing */}
+                  <div
+                    style={{
+                      background: palette.envRightFlap,
+                      borderColor: palette.trimColor,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-r-[22px] border-2 border-l"
+                  >
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className="absolute inset-2 rounded-r-[16px] border border-dashed opacity-55"
+                    />
+                    <p
+                      style={{ color: palette.accentText }}
+                      className="absolute right-3 top-6 text-[9px] font-bold uppercase tracking-[0.22em]"
+                    >
+                      DATE
+                    </p>
+                  </div>
+                  {/* Ornate inner liner of right wing */}
+                  <div
+                    style={{
+                      background: palette.linerBg,
+                      backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
+                      backgroundSize: '14px 14px',
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-l-[22px] border border-white/35"
+                  />
+                </motion.div>
+
+                {/* SILK SASH BELLY BAND + CENTER SEAL (Fades & splits cleanly on tap!) */}
+                <motion.div
+                  animate={{
+                    opacity: isStarted ? 0 : 1,
+                    scaleX: isStarted ? 1.25 : 1,
+                    z: 12,
+                  }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ background: palette.linerBg }}
+                  className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-11 -translate-y-1/2 border-y border-white/45 opacity-95 shadow-lg"
+                />
+
+                <div
+                  style={{ transform: 'translate(-50%, -50%) translateZ(16px)' }}
+                  className="absolute left-1/2 top-1/2 z-50"
+                >
+                  {renderSparkleBurst()}
+                  <motion.button
+                    type="button"
+                    onClick={triggerOpenSequence}
+                    disabled={phase !== 'sealed'}
+                    animate={
+                      isStarted
+                        ? { scale: 1.38, opacity: 0, rotate: -18 }
+                        : { scale: [1, 1.07, 1], opacity: 1 }
+                    }
+                    transition={
+                      isStarted
+                        ? { duration: 0.35 }
+                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
+                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    style={{
+                      background: palette.waxOuter,
+                      color: palette.waxText,
+                      boxShadow: `0 10px 28px rgba(0,0,0,0.45), 0 0 26px ${palette.waxGlow}`,
+                    }}
+                    aria-label="Mở dải lụa thiệp gập ba 3D"
+                    className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/60 sm:h-[76px] sm:w-[76px]"
+                  >
+                    <span
+                      style={{ background: palette.waxInner }}
+                      className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/40 sm:h-[58px] sm:w-[58px]"
+                    >
+                      {renderWaxEmblem()}
+                    </span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 8: 3D IMPERIAL UNROLLING SILK SCROLL (Espresso / Forest Spirit)
+                -------------------------------------------------------------------- */}
+            {architecture === 'imperial-scroll' && (
+              <motion.div
+                initial={{ opacity: 0, y: 48, scale: 0.88, rotateX: 16 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.06 : 1,
+                  rotateX: isStarted ? 3 : tilt.rx,
+                  rotateY: isStarted ? 0 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative flex w-full items-center justify-center ${
+                  contained ? 'h-[290px] max-w-[300px]' : 'h-[330px] max-w-[350px] sm:h-[360px] sm:max-w-[380px]'
+                }`}
+              >
+                {/* UNFURLED SILK PARCHMENT BODY (Scales open smoothly from center between rollers!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    scaleY: isLifting ? 1 : isStarted ? 0.45 : 0.16,
+                    opacity: isStarted ? 1 : 0.35,
+                  }}
+                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    transformOrigin: 'center center',
+                    boxShadow: isLifting
+                      ? `0 26px 60px rgba(0,0,0,0.55), 0 0 42px ${palette.ambientGlow}`
+                      : '0 10px 24px rgba(0,0,0,0.35)',
+                  }}
+                  className="absolute inset-x-7 inset-y-8 z-10 flex flex-col items-center justify-center overflow-hidden border-x-4 px-5 py-4"
+                >
+                  <div
+                    style={{ borderColor: palette.cardBorder }}
+                    className="pointer-events-none absolute inset-2 border opacity-40"
+                  />
+                  <motion.div
+                    animate={{ opacity: isLifting ? 1 : 0 }}
+                    transition={{ duration: 0.45, delay: isLifting ? 0.12 : 0 }}
+                    className="w-full"
+                  >
+                    {renderInnerInvitationFace(contained)}
+                  </motion.div>
+                </motion.div>
+
+                {/* TOP 3D CYLINDRICAL GOLDEN-CAPPED ROLLER */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    y: isLifting ? (contained ? -122 : -148) : isStarted ? -65 : -24,
+                  }}
+                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #F6E1A4 0%, #C59B3F 36%, #7A5414 78%, #3F2806 100%)',
+                    boxShadow: '0 14px 26px rgba(0,0,0,0.55)',
+                  }}
+                  className="pointer-events-none absolute inset-x-2 z-30 flex h-8 items-center justify-between rounded-full border border-[#FFF3C4]/60 px-1 sm:h-9"
+                >
+                  <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
+                  <span className="text-[9px] font-bold uppercase tracking-[0.26em] text-[#2A1805]/80">
+                    {isBirthday ? 'HAPPY BIRTHDAY' : 'HỶ THIỆP'}
+                  </span>
+                  <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
+                </motion.div>
+
+                {/* BOTTOM 3D CYLINDRICAL GOLDEN-CAPPED ROLLER */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    y: isLifting ? (contained ? 122 : 148) : isStarted ? 65 : 24,
+                  }}
+                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #F6E1A4 0%, #C59B3F 36%, #7A5414 78%, #3F2806 100%)',
+                    boxShadow: '0 18px 34px rgba(0,0,0,0.6)',
+                  }}
+                  className="pointer-events-none absolute inset-x-2 z-30 flex h-8 items-center justify-between rounded-full border border-[#FFF3C4]/60 px-1 sm:h-9"
+                >
+                  <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
+                  <span className="truncate px-2 font-serif text-[11px] font-bold text-[#2A1805]">
+                    {groomName} &amp; {brideName}
+                  </span>
+                  <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
+                </motion.div>
+
+                {/* CENTER SILK TIE SEAL (Unfastens to unroll scroll!) */}
+                <div className="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2">
+                  {renderSparkleBurst()}
+                  <motion.button
+                    type="button"
+                    onClick={triggerOpenSequence}
+                    disabled={phase !== 'sealed'}
+                    animate={
+                      isStarted
+                        ? { scale: 1.4, opacity: 0, rotate: 20 }
+                        : { scale: [1, 1.07, 1], opacity: 1 }
+                    }
+                    transition={
+                      isStarted
+                        ? { duration: 0.32 }
+                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
+                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    style={{
+                      background: palette.waxOuter,
+                      color: palette.waxText,
+                      boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
+                    }}
+                    aria-label="Mở cuốn thư 3D"
+                    className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[76px] sm:w-[76px]"
+                  >
+                    <span
+                      style={{ background: palette.waxInner }}
+                      className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/40 sm:h-[58px] sm:w-[58px]"
+                    >
+                      {renderWaxEmblem()}
+                    </span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 9: 3D VINYL RECORD SLEEVE SLIDE & SPIN (Gen Z Playlist / Y2K)
+                -------------------------------------------------------------------- */}
+            {architecture === 'vinyl-turntable' && (
+              <motion.div
+                initial={{ opacity: 0, y: 50, scale: 0.86, rotateX: 14 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.08 : 1,
+                  rotateX: isStarted ? 3 : tilt.rx,
+                  rotateY: isStarted ? -6 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative flex w-full items-center justify-center ${
+                  contained ? 'h-[240px] max-w-[310px]' : 'h-[272px] max-w-[360px] sm:h-[296px] sm:max-w-[390px]'
+                }`}
+              >
+                {/* SPINNING 3D VINYL RECORD (Peeks right -> rolls out & spins 420deg!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    x: isFinishing ? 12 : isLifting ? 34 : 52,
+                    rotate: isLifting ? 420 : isStarted ? 140 : 0,
+                    scale: isLifting ? 1.08 : 0.96,
+                    z: isLifting ? 18 : 0,
+                  }}
+                  transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={triggerOpenSequence}
+                  style={{
+                    background:
+                      'repeating-radial-gradient(circle at center, #111111 0px, #111111 3px, #242424 4px, #141414 6px)',
+                    boxShadow: `0 22px 52px rgba(0,0,0,0.65), 0 0 36px ${palette.ambientGlow}`,
+                  }}
+                  className={`absolute z-20 flex items-center justify-center rounded-full border-2 border-white/20 ${
+                    contained ? 'h-[205px] w-[205px]' : 'h-[234px] w-[234px] sm:h-[258px] sm:w-[258px]'
+                  } ${phase === 'sealed' ? 'cursor-pointer' : ''}`}
+                >
+                  {/* Glossy vinyl light reflection wedge */}
+                  <div className="pointer-events-none absolute inset-0 rounded-full bg-[conic-gradient(from_45deg,transparent_0deg,rgba(255,255,255,0.14)_35deg,transparent_75deg,transparent_180deg,rgba(255,255,255,0.1)_215deg,transparent_260deg)]" />
+                  {/* Couple Photo Center Vinyl Label */}
+                  <div
+                    style={{ borderColor: palette.trimColor }}
+                    className="relative h-24 w-24 overflow-hidden rounded-full border-4 shadow-xl sm:h-28 sm:w-28"
+                  >
+                    <img
+                      src={coverPhoto}
+                      alt={`${groomName} & ${brideName}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-[#111111]" />
+                  </div>
+                </motion.div>
+
+                {/* SQUARE 3D ALBUM JACKET SLEEVE (Tilts & slides LEFT as Vinyl emerges!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    x: isLifting ? -155 : -36,
+                    rotateY: isLifting ? -24 : 0,
+                    opacity: isLifting ? 0 : 1,
+                    z: 10,
+                  }}
+                  transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={triggerOpenSequence}
+                  style={{
+                    background: palette.envTopFlap,
+                    borderColor: palette.trimColor,
+                    color: palette.textOnEnv,
+                    boxShadow: '14px 26px 56px rgba(0,0,0,0.62)',
+                  }}
+                  className={`relative z-30 flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-4 ${
+                    contained ? 'h-[218px] w-[218px]' : 'h-[246px] w-[246px] sm:h-[268px] sm:w-[268px]'
+                  } ${phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'}`}
+                >
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ x: ['-120%', '220%'] }}
+                    transition={{ duration: 4, repeat: Infinity, repeatDelay: 1.6, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                  />
+                  <div className="flex items-center justify-between">
+                    <span
+                      style={{ color: palette.accentText }}
+                      className="text-[9px] font-black uppercase tracking-[0.22em]"
+                    >
+                      SIDE A • LP 33 RPM
+                    </span>
+                    <Disc3 style={{ color: palette.trimColor }} className="h-4 w-4 animate-spin-slow" />
+                  </div>
+
+                  <div className="my-auto text-left">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest opacity-70">
+                      {isBirthday ? 'Birthday Mixtape' : 'Wedding Album'}
+                    </p>
+                    <h2 className="mt-1 font-serif text-xl font-bold leading-tight sm:text-2xl">
+                      {isBirthday ? groomName : `${groomName} × ${brideName}`}
+                    </h2>
+                    <p
+                      style={{ color: palette.accentText }}
+                      className="mt-1 text-[11px] font-semibold"
+                    >
+                      {shortDate} • {weddingTimeDisplay}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/20 pt-2 text-[9px] font-bold uppercase tracking-wider">
+                    <span style={{ color: palette.accentText }}>PLAY RECORD →</span>
+                    <span className="opacity-70">HI-FI 3D</span>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 10: 3D CRYSTAL JEWELRY & VELVET KEEPSAKE BOX
+                (Anime Sakura / Magic Moon / Webtoon)
+                -------------------------------------------------------------------- */}
+            {architecture === 'crystal-prism' && (
+              <motion.div
+                initial={{ opacity: 0, y: 54, scale: 0.86, rotateX: 20 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  y: isFinishing ? 78 : isLifting ? 52 : 0,
+                  scale: isFinishing ? 0.94 : 1,
+                  rotateX: isLifting ? 10 : tilt.rx + 4,
+                  rotateY: isLifting ? 0 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.88, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[234px] max-w-[305px]' : 'h-[264px] max-w-[350px] sm:h-[290px] sm:max-w-[380px]'}`}
+              >
+                {/* Velvet Interior Base (z=-8px) */}
+                <div
+                  style={{
+                    background: palette.envBase,
+                    borderColor: palette.trimColor,
+                    transform: 'translateZ(-8px)',
+                    boxShadow: '0 34px 72px rgba(0,0,0,0.6)',
+                  }}
+                  className="absolute inset-0 z-10 rounded-[24px] border-2"
+                >
+                  {/* Radiant Light Beam shining up from inside the velvet box when lid opens! */}
+                  <motion.div
+                    animate={{
+                      opacity: isStarted ? 0.85 : 0,
+                      scaleY: isLifting ? 1.45 : 0.4,
+                    }}
+                    transition={{ duration: 0.7 }}
+                    style={{
+                      background: `radial-gradient(ellipse at bottom, ${palette.ambientGlow} 0%, transparent 72%)`,
+                      transformOrigin: 'bottom center',
+                    }}
+                    className="pointer-events-none absolute -top-24 inset-x-4 bottom-4 blur-lg"
+                  />
+                </div>
+
+                {/* LEVITATING INVITATION CARD (z=0px -> +18px, rises out of velvet cushion!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    y: isFinishing ? -190 : isLifting ? (contained ? -136 : -162) : 8,
+                    scale: isFinishing ? 1.08 : isLifting ? 1.03 : 0.92,
+                    z: isFinishing ? 20 : 0,
+                  }}
+                  transition={{ duration: isFinishing ? 0.48 : 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    boxShadow: isLifting
+                      ? `0 26px 64px rgba(0,0,0,0.52), 0 0 46px ${palette.ambientGlow}`
+                      : '0 8px 20px rgba(0,0,0,0.22)',
+                  }}
+                  className="absolute inset-x-4 bottom-4 top-4 z-20 flex flex-col items-center justify-start overflow-hidden rounded-[18px] border-2 px-4 pb-3 pt-4 text-center"
+                >
+                  {renderInnerInvitationFace(contained)}
+                </motion.div>
+
+                {/* VELVET BOX FRONT RIM (z=+5px) */}
+                <div
+                  style={{
+                    background: palette.envBottomFlap,
+                    borderColor: palette.trimColor,
+                    color: palette.textOnEnv,
+                    transform: 'translateZ(5px)',
+                  }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex h-[44%] flex-col items-center justify-end rounded-b-[24px] border-2 border-t pb-4 text-center shadow-inner"
+                >
+                  <h2 className="truncate px-4 font-serif text-lg font-bold sm:text-xl">
+                    {isBirthday ? groomName : `${groomName} & ${brideName}`}
+                  </h2>
+                  <p className="text-[10px] font-medium tracking-[0.18em] opacity-75">
+                    {shortDate || weddingDateDisplay}
+                  </p>
+                </div>
+
+                {/* HINGED 3D FACETED CRYSTAL LID (Swings open backward -118deg!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    rotateX: isStarted ? -118 : 0,
+                    z: isLifting ? -4 : 9,
+                  }}
+                  transition={{
+                    rotateX: { duration: 0.92, delay: isStarted ? 0.1 : 0, ease: [0.22, 1, 0.36, 1] },
+                    z: { duration: 0.05 },
+                  }}
+                  onClick={triggerOpenSequence}
+                  style={{
+                    transformOrigin: 'top center',
+                    transformStyle: 'preserve-3d',
+                    zIndex: isLifting ? 14 : 40,
+                  }}
+                  className={`absolute inset-x-0 top-0 h-[58%] ${
+                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                  }`}
+                >
+                  {/* Front Faceted Lid Face */}
+                  <div
+                    style={{
+                      background: palette.envTopFlap,
+                      borderColor: palette.trimColor,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                      boxShadow: 'inset 0 2px 12px rgba(255,255,255,0.45)',
+                    }}
+                    className="absolute inset-0 overflow-hidden rounded-t-[24px] rounded-b-xl border-2"
+                  >
+                    {/* Crystal Prism Facet Highlight */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/35 via-transparent to-black/15" />
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className="pointer-events-none absolute inset-2.5 rounded-t-[16px] rounded-b-lg border opacity-55"
+                    />
+                    <div
+                      style={{ color: palette.accentText }}
+                      className="relative z-10 flex h-full flex-col items-center justify-center pb-3 text-center"
+                    >
+                      <Gem className="h-5 w-5 opacity-90" />
+                      <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em]">
+                        CRYSTAL KEEPSAKE 3D
+                      </span>
+                    </div>
+                  </div>
+                  {/* Inner Satin Lid Mirror Back Face */}
+                  <div
+                    style={{
+                      background: palette.linerBg,
+                      transform: 'rotateX(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-t-[24px] rounded-b-xl border border-white/40"
+                  />
+                </motion.div>
+
+                {/* FRONT CRYSTAL CLASP BUTTON (z=+14px) */}
+                <div
+                  style={{ transform: 'translate(-50%, -50%) translateZ(14px)' }}
+                  className="absolute left-1/2 top-[56%] z-50"
+                >
+                  {renderSparkleBurst()}
+                  <motion.button
+                    type="button"
+                    onClick={triggerOpenSequence}
+                    disabled={phase !== 'sealed'}
+                    animate={
+                      isStarted
+                        ? { scale: 1.4, opacity: 0, y: -12 }
+                        : { scale: [1, 1.08, 1], opacity: 1 }
+                    }
+                    transition={
+                      isStarted
+                        ? { duration: 0.34 }
+                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    whileHover={phase === 'sealed' ? { scale: 1.14 } : undefined}
+                    whileTap={phase === 'sealed' ? { scale: 0.92 } : undefined}
+                    style={{
+                      background: palette.waxOuter,
+                      color: palette.waxText,
+                      boxShadow: `0 10px 26px rgba(0,0,0,0.45), 0 0 28px ${palette.waxGlow}`,
+                    }}
+                    aria-label="Mở khóa hộp pha lê 3D"
+                    className="flex h-14 w-14 rotate-45 cursor-pointer items-center justify-center rounded-2xl border-2 border-white/75 sm:h-16 sm:w-16"
+                  >
+                    <span className="-rotate-45">{renderWaxEmblem()}</span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
                 STYLE 6: CLASSIC 3D WAX-SEAL HINGED ENVELOPE
-                (Modern Ivory / Garden Floral / Lotus Pastel)
+                (Modern Ivory)
                 -------------------------------------------------------------------- */}
             {architecture === 'classic-envelope' && (
               <motion.div

@@ -159,6 +159,19 @@ export type CardAnimationPreset =
   | 'editorial-slide'
   | 'gentle-minimal';
 
+export type Envelope3DStyleOption =
+  | 'auto'
+  | 'classic-envelope'
+  | 'royal-doors'
+  | 'book-folio'
+  | 'gift-box'
+  | 'ticket-sleeve'
+  | 'holo-flip'
+  | 'trifold-gate'
+  | 'imperial-scroll'
+  | 'vinyl-turntable'
+  | 'crystal-prism';
+
 export interface VipDressCodeConfig {
   title?: string;
   note?: string;
@@ -182,6 +195,7 @@ export interface CustomDesignConfig {
   sectionTransforms?: Partial<Record<CardSectionKey, BlockTransform>>;
   subElementOverrides?: Record<string, SubElementOverride>;
   animationPreset?: CardAnimationPreset;
+  envelopeStyle?: Envelope3DStyleOption;
   // VIP Exclusive Power Features
   vipEffect?: VipAmbientEffect;
   vipVideoUrl?: string;

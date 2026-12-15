@@ -1729,6 +1729,14 @@ export const CreateEditorPage: React.FC = () => {
                           onUploadImageSticker={handleUploadCanvasStickerImage}
                           onEnsurePreviewVisible={() => setPreviewEnvelopeOpen(true)}
                           onReplayOpeningAnimation={handleReplayOpeningAnimation}
+                          onPreviewEnvelope3D={() => {
+                            setPreviewEnvelopeOpen(false);
+                            setSelectedSubElement(null);
+                            setEditingSlotId(null);
+                            if (window.innerWidth < 1024) {
+                              setMobileDrawerOpen(false);
+                            }
+                          }}
                         />
                       )}
 

@@ -520,6 +520,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         weddingTimeDisplay={card.weddingTimeDisplay}
         targetIsoDate={card.targetIsoDate}
         themeId={card.themeId}
+        envelopeStyle={card.customDesign?.envelopeStyle}
         isVip={isVipCard}
         isBirthday={isBirthday}
         birthdayAge={birthdayAge}

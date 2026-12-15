@@ -25,12 +25,21 @@ import {
   Type,
   Unlock,
 } from 'lucide-react';
-import { BlockTransform, CanvasElement, CardAnimationPreset, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
+import {
+  BlockTransform,
+  CanvasElement,
+  CardAnimationPreset,
+  CardFontId,
+  CardSectionKey,
+  CustomDesignConfig,
+  Envelope3DStyleOption,
+} from '../types/wedding';
 import { CARD_ANIMATION_PRESETS } from '../utils/cardAnimations';
 import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSystem';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
+import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
 
 interface DiyDesignerPanelProps {
   customDesign?: CustomDesignConfig;
@@ -44,6 +53,7 @@ interface DiyDesignerPanelProps {
   onUploadImageSticker: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onEnsurePreviewVisible?: () => void;
   onReplayOpeningAnimation?: () => void;
+  onPreviewEnvelope3D?: () => void;
 }
 
 const STICKER_PRESETS = ['💍', '囍', '🌸', '💖', '✨', '🥂', '🎀', '💌', '🕊️', '🎂', '🌷', '🪩'];
@@ -91,6 +101,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
   onUploadImageSticker,
   onEnsurePreviewVisible,
   onReplayOpeningAnimation,
+  onPreviewEnvelope3D,
 }) => {
   const [subTab, setSubTab] = useState<'canvas' | 'layout' | 'style'>('canvas');
   const [stickerCat, setStickerCat] = useState<StickerCategory>('all');
@@ -1368,6 +1379,60 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                 title="Chọn màu nền tùy ý"
                 className="h-6 w-8 cursor-pointer rounded border border-[#E6DDD3]"
               />
+            </div>
+          </div>
+
+          {/* 3D ENVELOPE OPENING STYLE SELECTOR (10 STYLES + LIVE 3D PREVIEW) */}
+          <div className="rounded-2xl border border-[#C5A059]/50 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold text-[#1F1F1F]">
+                  Kiểu mở phong bì 3D (10 phong cách)
+                </p>
+                <p className="text-[10px] text-[#6B645C]">
+                  Chọn kiểu mở cổng, sổ lật, hộp quà, cuốn thư, đĩa than, pha lê hoặc thẻ 180°
+                </p>
+              </div>
+              {onPreviewEnvelope3D && (
+                <button
+                  type="button"
+                  onClick={onPreviewEnvelope3D}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-2.5 py-1 text-[10px] font-semibold text-[#F5DFA9] shadow-xs hover:bg-[#333]"
+                >
+                  <Eye className="h-3 w-3 text-[#E8CFA0]" />
+                  <span>Xem phong bì</span>
+                </button>
+              )}
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {ENVELOPE_3D_STYLE_OPTIONS.map((opt) => {
+                const active = (customDesign?.envelopeStyle || 'auto') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      onChangeCustomDesign((prev) => ({
+                        ...prev,
+                        envelopeStyle: opt.id as Envelope3DStyleOption,
+                      }));
+                      onPreviewEnvelope3D?.();
+                    }}
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2 text-left transition ${
+                      active
+                        ? 'border-[#C5A059] bg-white ring-2 ring-[#C5A059]/30'
+                        : 'border-[#E6DDD3] bg-white/80 hover:border-[#C5A059]'
+                    }`}
+                  >
+                    <span className="mt-0.5 text-sm leading-none">{opt.emoji}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                      <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

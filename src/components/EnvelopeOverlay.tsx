@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HeroCharacterFrame, STICKER_IMG } from '../data/themeStickerPacks';
-import { TemplateCoverLayout, ThemeId } from '../types/wedding';
+import { Envelope3DStyleOption, TemplateCoverLayout, ThemeId } from '../types/wedding';
 import { resolveBespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
 import { Envelope3DStage } from './Envelope3DStage';
 
@@ -17,6 +17,7 @@ interface EnvelopeOverlayProps {
   weddingTimeDisplay?: string;
   targetIsoDate?: string;
   themeId: ThemeId;
+  envelopeStyle?: Envelope3DStyleOption;
   isVip?: boolean;
   isBirthday?: boolean;
   birthdayAge?: string;
@@ -41,6 +42,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   weddingTimeDisplay = '17:00',
   targetIsoDate,
   themeId,
+  envelopeStyle,
   isVip = false,
   isBirthday = false,
   birthdayAge,
@@ -242,6 +244,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       shortDate={shortDate}
       weddingTimeDisplay={weddingTimeDisplay}
       themeId={themeId}
+      envelopeStyle={envelopeStyle}
       bespokeVariant={bespokeVariant}
       isVip={isVip}
       isBirthday={isBirthday}

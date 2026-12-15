@@ -486,8 +486,25 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       return;
     }
 
+    let hoverRafId: number | null = null;
+    let scrollClearTimer: number | null = null;
+    let isScrolling = false;
+
+    const handleScrollPauseHover = () => {
+      isScrolling = true;
+      if (hoveredElRef.current !== null) {
+        hoveredElRef.current = null;
+        setHoverBox(null);
+      }
+      if (scrollClearTimer !== null) window.clearTimeout(scrollClearTimer);
+      scrollClearTimer = window.setTimeout(() => {
+        isScrolling = false;
+        scrollClearTimer = null;
+      }, 160);
+    };
+
     const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || isScrolling) return;
       const targetEl = findAutoTextTarget(root, e.target);
       if (!targetEl) {
         if (hoveredElRef.current !== null) {
@@ -496,10 +513,15 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         }
         return;
       }
-      if (hoveredElRef.current !== targetEl) {
-        hoveredElRef.current = targetEl;
-      }
-      setHoverBox(measureRelativeBox(root, targetEl));
+      // Only re-measure & trigger state update when hovering onto a DIFFERENT element (zero per-pixel layout thrash!)
+      if (hoveredElRef.current === targetEl) return;
+      hoveredElRef.current = targetEl;
+      if (hoverRafId !== null) window.cancelAnimationFrame(hoverRafId);
+      hoverRafId = window.requestAnimationFrame(() => {
+        hoverRafId = null;
+        if (isScrolling || hoveredElRef.current !== targetEl) return;
+        setHoverBox(measureRelativeBox(root, targetEl));
+      });
     };
 
     const handlePointerLeave = () => {
@@ -688,13 +710,17 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       ctrl.onSetEditingSlotId?.(slotId);
     };
 
-    root.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('scroll', handleScrollPauseHover, { capture: true, passive: true });
+    root.addEventListener('pointermove', handlePointerMove, { passive: true });
     root.addEventListener('pointerleave', handlePointerLeave);
     root.addEventListener('pointerdown', handlePointerDownCapture, true);
     root.addEventListener('click', handleClickCapture, true);
     root.addEventListener('dblclick', handleDoubleClickCapture, true);
 
     return () => {
+      if (hoverRafId !== null) window.cancelAnimationFrame(hoverRafId);
+      if (scrollClearTimer !== null) window.clearTimeout(scrollClearTimer);
+      window.removeEventListener('scroll', handleScrollPauseHover, true);
       root.removeEventListener('pointermove', handlePointerMove);
       root.removeEventListener('pointerleave', handlePointerLeave);
       root.removeEventListener('pointerdown', handlePointerDownCapture, true);

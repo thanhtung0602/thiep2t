@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ThemeId } from '../types/wedding';
 import {
@@ -6,6 +6,21 @@ import {
   ResolvedAnimationPreset,
   RevealRole,
 } from '../utils/cardAnimations';
+
+type ScrollRootRef = React.RefObject<Element | null> | undefined;
+
+const CardScrollRootContext = createContext<ScrollRootRef>(undefined);
+
+export const CardScrollRootProvider: React.FC<{
+  rootRef?: React.RefObject<Element | null>;
+  children: React.ReactNode;
+}> = ({ rootRef, children }) => (
+  <CardScrollRootContext.Provider value={rootRef}>{children}</CardScrollRootContext.Provider>
+);
+
+export function useCardScrollRoot(): ScrollRootRef {
+  return useContext(CardScrollRootContext);
+}
 
 interface OpeningTransitionStageProps {
   isOpen: boolean;
@@ -322,6 +337,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   children,
 }) => {
   const prefersReduced = useReducedMotion();
+  const scrollRoot = useCardScrollRoot();
 
   if (disabled || prefersReduced) {
     return <div className={className}>{children}</div>;
@@ -340,7 +356,6 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
       initial={spec.hidden}
       animate={spec.visible}
       transition={transition}
-      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
@@ -352,11 +367,10 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
       whileInView={spec.visible}
       viewport={{
         once: !bidirectional,
-        amount: tallSection ? 'some' : 0.14,
-        margin: '-18px 0px -18px 0px',
+        root: scrollRoot,
+        amount: tallSection ? 'some' : 0.12,
       }}
       transition={transition}
-      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
@@ -390,6 +404,7 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   children,
 }) => {
   const prefersReduced = useReducedMotion();
+  const scrollRoot = useCardScrollRoot();
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
   }
@@ -400,9 +415,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
     <motion.div
       initial={{ opacity: 0, x: startX, y: 26, scale: 0.94 }}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: !bidirectional, amount: 0.15, margin: '-16px 0px -16px 0px' }}
-      transition={{ duration: 1.45, delay, ease: [0.16, 1, 0.3, 1] }}
-      style={{ willChange: 'transform, opacity' }}
+      viewport={{ once: !bidirectional, root: scrollRoot, amount: 0.14 }}
+      transition={{ duration: 1.35, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}
@@ -429,6 +443,7 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   className = '',
 }) => {
   const prefersReduced = useReducedMotion();
+  const scrollRoot = useCardScrollRoot();
   if (prefersReduced) {
     return <img loading="lazy" decoding="async" src={src} alt={alt} className={className} />;
   }
@@ -441,9 +456,8 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
       alt={alt}
       initial={{ opacity: 0.15, scale: 1.12 }}
       whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: !bidirectional, amount: 0.18 }}
-      transition={{ duration: 1.75, delay, ease: [0.16, 1, 0.3, 1] }}
-      style={{ willChange: 'transform, opacity' }}
+      viewport={{ once: !bidirectional, root: scrollRoot, amount: 0.14 }}
+      transition={{ duration: 1.65, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     />
   );

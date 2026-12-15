@@ -6,7 +6,7 @@ import { WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
-import { GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
+import { GentlePortraitCard, GentlePortraitPhoto, useCardScrollRoot } from './CardMotionReveal';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { ThemeVisualTokens } from './ThemeTokens';
 
@@ -50,6 +50,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
   subElementControls,
   bidirectionalMotion = true,
 }) => {
+  const scrollRoot = useCardScrollRoot();
   const customDesign = card.customDesign;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
   const isPlayfulLayout =
@@ -563,9 +564,10 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               <motion.img
                 src={stickerPack.bodySticker}
                 alt="Sticker Chibi Áo Dài Cưới"
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
+                initial={{ opacity: 0, scale: 0.88, y: 14 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                viewport={{ once: false, root: scrollRoot, amount: 0.15 }}
+                transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
                 className="h-28 w-28 object-contain drop-shadow-[0_12px_20px_rgba(139,30,36,0.22)] sm:h-32 sm:w-32"
               />
             </div>
@@ -741,16 +743,17 @@ export const CardStorySection: React.FC<SharedBodyProps> = ({
   isMobileFrame,
   cardPadClass,
 }) => {
+  const scrollRoot = useCardScrollRoot();
   const secondaryPhoto = card.gallery[1] || card.heroPhotoUrl;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
 
   return (
     <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
         className="mx-auto max-w-4xl"
       >
         {/* A. EDITORIAL NEWSPAPER — Broadsheet Feature Article */}
@@ -919,6 +922,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
   cardPadClass,
   threeColClass,
 }) => {
+  const scrollRoot = useCardScrollRoot();
   const isTicketStyle =
     Boolean(stickerPack && stickerPack.heroFrame !== 'none') ||
     visualStyle === 'chibi-kawaii' ||
@@ -933,10 +937,10 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
         {card.events.map((ev, idx) => (
           <motion.div
             key={ev.id}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: idx * 0.08 }}
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+            transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
             className={`relative overflow-hidden ${styleSurfaceClass} ${
               isMobileFrame ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-[170px_1fr]'
             }`}
@@ -1047,10 +1051,10 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = ({
       {card.events.map((ev, idx) => (
         <motion.div
           key={ev.id}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, delay: idx * 0.08 }}
+          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, root: scrollRoot, amount: 0.14 }}
+          transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
           className={`relative flex flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
         >
           <StyleCardDecor visualStyle={visualStyle} variant="family" />

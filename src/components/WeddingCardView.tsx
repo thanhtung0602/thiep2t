@@ -52,7 +52,11 @@ import {
 } from './CardBodyLayouts';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
-import { CardMotionReveal, OpeningTransitionStage } from './CardMotionReveal';
+import {
+  CardMotionReveal,
+  CardScrollRootProvider,
+  OpeningTransitionStage,
+} from './CardMotionReveal';
 import {
   getStyleSurfaceClass,
   StyleSectionHeader,
@@ -83,6 +87,7 @@ interface WeddingCardViewProps {
   subElementControls?: SubElementControls;
   guestName?: string;
   animationReplayNonce?: number;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
@@ -96,6 +101,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   subElementControls,
   guestName,
   animationReplayNonce = 0,
+  scrollContainerRef,
 }) => {
   const card: WeddingCardData = {
     ...rawCard,
@@ -145,7 +151,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const heartIdRef = useRef(1);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll(
+    scrollContainerRef ? { container: scrollContainerRef } : undefined
+  );
   const smoothScrollProgress = useSpring(scrollYProgress, {
     stiffness: 180,
     damping: 28,
@@ -199,7 +207,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     card.themeId,
     isBirthday
   );
-  const enableBidirectionalScroll = !isPreview;
+  // Always replay animations smoothly whenever sections enter/re-enter view on scroll up & scroll down
+  const enableBidirectionalScroll = true;
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
@@ -469,6 +478,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         customDesign?.customBgColor ? '' : tokens.pageBg
       } ${tokens.bodyColor}`}
     >
+      <CardScrollRootProvider rootRef={scrollContainerRef}>
       {/* Smooth Golden Reading Progress Bar (Live Card) */}
       {isEnvelopeOpen && !isPreview && (
         <motion.div
@@ -635,8 +645,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       <CardMotionReveal
         preset={resolvedAnimPreset}
         role="hero"
-        immediate
-        delay={0.42}
+        bidirectional={enableBidirectionalScroll}
+        delay={0.22}
         replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
       >
         <CardHeroSection
@@ -657,8 +667,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         <CardMotionReveal
           preset={resolvedAnimPreset}
           role="slide-down"
-          immediate
-          delay={0.78}
+          bidirectional={enableBidirectionalScroll}
+          delay={0.35}
           replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
           className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
@@ -1615,6 +1625,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+      </CardScrollRootProvider>
     </div>
   );
 };

@@ -202,6 +202,10 @@ export const CreateEditorPage: React.FC = () => {
   const lastHistoryPushAtRef = useRef<number>(0);
   const mobileCardScrollRef = useRef<HTMLDivElement | null>(null);
   const desktopPhoneScrollRef = useRef<HTMLDivElement | null>(null);
+  const desktopBrowserScrollRef = useRef<HTMLDivElement | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [previewZoom, setPreviewZoom] = useState<number>(1);
   const [templateFilter, setTemplateFilter] = useState<TemplateCategory>('all');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -220,6 +224,16 @@ export const CreateEditorPage: React.FC = () => {
     done: number;
     total: number;
   } | null>(null);
+
+  // Keep only ONE preview WeddingCardView mounted (mobile OR desktop) to cut DOM & scroll work in half!
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setIsDesktopViewport(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   // VIP Upgrade Modal state
   const [vipModalOpen, setVipModalOpen] = useState(false);
@@ -336,6 +350,9 @@ export const CreateEditorPage: React.FC = () => {
     }
     if (desktopPhoneScrollRef.current) {
       desktopPhoneScrollRef.current.scrollTop = 0;
+    }
+    if (desktopBrowserScrollRef.current) {
+      desktopBrowserScrollRef.current.scrollTop = 0;
     }
     setAnimationReplayNonce((n) => n + 1);
     showDragToast('Đang phát hiệu ứng mở thiệp & chuyển động!');
@@ -874,7 +891,11 @@ export const CreateEditorPage: React.FC = () => {
 
   const getVisibleCardCenterY = (): number => {
     const container =
-      window.innerWidth < 1024 ? mobileCardScrollRef.current : desktopPhoneScrollRef.current;
+      !isDesktopViewport
+        ? mobileCardScrollRef.current
+        : previewDevice === 'mobile'
+          ? desktopPhoneScrollRef.current
+          : desktopBrowserScrollRef.current;
     if (container && container.scrollHeight > 0) {
       const centerPx = container.scrollTop + container.clientHeight * 0.42;
       const pct = Math.round((centerPx / container.scrollHeight) * 1000) / 10;
@@ -3828,31 +3849,35 @@ export const CreateEditorPage: React.FC = () => {
             )}
 
           {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale & full-card live drag */}
-          <div
-            ref={mobileCardScrollRef}
-            className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden lg:hidden"
-          >
+          {!isDesktopViewport && (
             <div
-              style={
-                previewZoom !== 1
-                  ? { transform: `scale(${previewZoom})`, transformOrigin: 'top center' }
-                  : undefined
-              }
-              className="mx-auto min-h-full w-full max-w-[440px] shadow-md transition-transform"
+              ref={mobileCardScrollRef}
+              style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+              className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain lg:hidden"
             >
-              <WeddingCardView
-                card={previewCard}
-                isPreview
-                isMobileFrame
-                envelopeOpenExternal={previewEnvelopeOpen}
-                onEnvelopeOpenChange={setPreviewEnvelopeOpen}
-                canvasOverlay={canvasOverlay}
-                blockControls={blockControls}
-                subElementControls={subElementControls}
-                animationReplayNonce={animationReplayNonce}
-              />
+              <div
+                style={
+                  previewZoom !== 1
+                    ? { transform: `scale(${previewZoom})`, transformOrigin: 'top center' }
+                    : undefined
+                }
+                className="mx-auto min-h-full w-full max-w-[440px] shadow-md"
+              >
+                <WeddingCardView
+                  card={previewCard}
+                  isPreview
+                  isMobileFrame
+                  envelopeOpenExternal={previewEnvelopeOpen}
+                  onEnvelopeOpenChange={setPreviewEnvelopeOpen}
+                  canvasOverlay={canvasOverlay}
+                  blockControls={blockControls}
+                  subElementControls={subElementControls}
+                  animationReplayNonce={animationReplayNonce}
+                  scrollContainerRef={mobileCardScrollRef}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* 1-Tap Quick-Add Floating Panel (Absolute positioned — ZERO layout shift!) */}
           <AnimatePresence>
@@ -4462,6 +4487,7 @@ export const CreateEditorPage: React.FC = () => {
           </div>
 
           {/* On Desktop (>= lg), show zoomed mobile bezel or Desktop browser frame */}
+          {isDesktopViewport && (
           <div className="hidden min-h-0 flex-1 w-full items-center justify-center overflow-auto lg:flex">
             {previewDevice === 'mobile' ? (
               <div
@@ -4483,7 +4509,8 @@ export const CreateEditorPage: React.FC = () => {
                   <div className="mx-auto mb-1.5 mt-1 h-4 w-28 shrink-0 rounded-full bg-[#2E2E2E]" />
                   <div
                     ref={desktopPhoneScrollRef}
-                    className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden rounded-[34px] bg-[#FAF8F5]"
+                    style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+                    className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain rounded-[34px] bg-[#FAF8F5]"
                   >
                     <WeddingCardView
                       card={previewCard}
@@ -4495,6 +4522,7 @@ export const CreateEditorPage: React.FC = () => {
                       blockControls={blockControls}
                       subElementControls={subElementControls}
                       animationReplayNonce={animationReplayNonce}
+                      scrollContainerRef={desktopPhoneScrollRef}
                     />
                   </div>
                 </div>
@@ -4525,7 +4553,11 @@ export const CreateEditorPage: React.FC = () => {
                     {isVip ? 'VIP' : 'Cơ Bản'}
                   </div>
                 </div>
-                <div className="relative min-h-0 flex-1 overflow-y-auto">
+                <div
+                  ref={desktopBrowserScrollRef}
+                  style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+                  className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain"
+                >
                   <WeddingCardView
                     card={previewCard}
                     isPreview
@@ -4535,11 +4567,13 @@ export const CreateEditorPage: React.FC = () => {
                     blockControls={blockControls}
                     subElementControls={subElementControls}
                     animationReplayNonce={animationReplayNonce}
+                    scrollContainerRef={desktopBrowserScrollRef}
                   />
                 </div>
               </div>
             )}
           </div>
+          )}
         </main>
       </div>
 

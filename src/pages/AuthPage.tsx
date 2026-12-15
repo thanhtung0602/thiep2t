@@ -4,8 +4,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthFormPanel } from '../components/AuthFormPanel';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { usePageSeo } from '../utils/seo';
 
 export const AuthPage: React.FC = () => {
+  usePageSeo({
+    title: 'Đăng Nhập / Đăng Ký Tài Khoản — Thiệp 2T',
+    description: 'Đăng nhập tài khoản Thiệp 2T để quản lý thiệp cưới online, danh sách khách mời RSVP và nâng cấp gói VIP.',
+    canonicalPath: '/auth',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { isAuthenticated } = useAuth();

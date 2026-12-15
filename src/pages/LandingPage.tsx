@@ -31,6 +31,7 @@ import { useWedding } from '../context/WeddingContext';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient } from '../services/apiClient';
 import { TemplateCategory, TemplateItem, ThemeId } from '../types/wedding';
+import { usePageSeo } from '../utils/seo';
 
 const AuthModal = lazy(() =>
   import('../components/AuthModal').then((m) => ({ default: m.AuthModal }))
@@ -98,6 +99,14 @@ export const LandingPage: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [visibleTemplateCount, setVisibleTemplateCount] = useState(15);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+
+  usePageSeo({
+    title: 'Thiệp 2T — Tạo Thiệp Cưới Online & Thiệp Sinh Nhật Điện Tử Đẹp, Miễn Phí',
+    description:
+      'Tạo thiệp cưới online và thiệp sinh nhật điện tử sang trọng tại Thiệp 2T (thiep2t.id.vn) chỉ trong 3 phút. Hơn 50 mẫu thiệp tinh tế, phong bì mở 3D, nhạc hôn lễ, bản đồ Google Maps, xác nhận RSVP xuất Excel và hộp mừng cưới VietQR.',
+    canonicalPath: '/',
+  });
 
   // Quietly wake Render backend on idle so Login/Publish responds fast when clicked
   useEffect(() => {
@@ -1156,29 +1165,118 @@ export const LandingPage: React.FC = () => {
         )}
       </Suspense>
 
+      {/* SEO FAQ SECTION — Matches FAQPage JSON-LD for Google Rich Results */}
+      <section
+        id="cau-hoi-thuong-gap"
+        className="border-t border-[#F2EAE0] bg-gradient-to-b from-white to-[#FDFBF8] py-16 sm:py-24"
+      >
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE6DA] bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7432]">
+              Giải đáp nhanh
+            </span>
+            <h2 className="mt-3 font-serif text-3xl font-semibold text-[#2C2420] sm:text-4xl">
+              Câu Hỏi Thường Gặp Về Thiệp Cưới Online
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-2xl text-sm text-[#756A61]">
+              Mọi thông tin cô dâu chú rể cần biết trước khi tự tay tạo thiệp cưới điện tử &amp; thiệp sinh nhật tại Thiệp 2T.
+            </p>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {[
+              {
+                q: 'Tạo thiệp cưới online tại Thiệp 2T có miễn phí không?',
+                a: 'Có. Bạn có thể thiết kế và xuất bản thiệp cưới online hoặc thiệp sinh nhật hoàn toàn miễn phí với Gói Cơ Bản (hỗ trợ album ảnh, Google Maps, nhạc nền, xác nhận RSVP và hộp mừng cưới VietQR). Nếu muốn mở khóa 50+ mẫu VIP, cá nhân hóa tên từng khách mời, xóa logo và xuất Excel không giới hạn, bạn có thể nâng cấp Gói VIP trọn đời chỉ 99.000đ.',
+              },
+              {
+                q: 'Thiệp cưới điện tử có gắn mã QR mừng cưới (VietQR) và bản đồ Google Maps không?',
+                a: 'Có. Thiệp 2T tích hợp sẵn hộp mừng cưới VietQR hỗ trợ tự động tạo mã QR theo ngân hàng của Nhà Trai và Nhà Gái hoặc tải trực tiếp ảnh mã QR từ máy lên, kèm nút chỉ đường Google Maps 1 chạm đến đúng sảnh tiệc.',
+              },
+              {
+                q: 'Làm sao gửi link thiệp cưới cá nhân hóa theo tên từng khách mời qua Zalo?',
+                a: 'Trong mục Đặc Quyền VIP tại Studio thiết kế, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn để gửi Zalo, hiển thị trang trọng dòng Trân trọng kính mời riêng [Tên khách] ngay trên phong bì 3D và đầu thiệp.',
+              },
+              {
+                q: 'Khách mời xác nhận tham dự (RSVP) có xuất được ra file Excel không?',
+                a: 'Có. Mọi lượt xác nhận tham dự (họ tên, số điện thoại, số người đi cùng, khách Nhà Trai/Nhà Gái, ghi chú) và sổ lời chúc phúc đều được lưu tự động theo thời gian thực và xuất ra file Excel (.xlsx) chuẩn chỉ với 1 chạm.',
+              },
+              {
+                q: 'Ngoài thiệp cưới, Thiệp 2T có mẫu thiệp sinh nhật và mẫu Gen Z / hoạt hình không?',
+                a: 'Có. Kho mẫu của Thiệp 2T có hơn 50 thiết kế đa dạng gồm thiệp cưới hiện đại tối giản, truyền thống Đỏ Vàng Song Hỷ, sân vườn hoa lá, dạ tiệc sang trọng, phong cách Gen Z bắt trend, hoạt hình Chibi 3D và bộ sưu tập thiệp sinh nhật riêng biệt.',
+              },
+              {
+                q: 'Tôi có thể tự chỉnh sửa từng câu chữ, ảnh và nhạc nền trên điện thoại không?',
+                a: 'Hoàn toàn được. Studio Thiệp 2T tối ưu riêng cho điện thoại: bạn chỉ cần chạm trực tiếp vào bất kỳ dòng chữ hay sticker nào để sửa nội dung/màu/font chữ, giữ 1.2 giây để kéo thả vị trí, tải nhiều ảnh album cùng lúc và chọn kho nhạc đám cưới hoặc tải file MP3 riêng.',
+              },
+            ].map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="overflow-hidden rounded-2xl border border-[#EFE6DA] bg-white shadow-2xs transition hover:border-[#D8BE84]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <h3 className="font-serif text-base font-semibold text-[#2C2420] sm:text-lg">
+                      {item.q}
+                    </h3>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EFE6DA] text-sm font-semibold text-[#9A7432] transition-transform ${
+                        isOpen ? 'rotate-45 bg-[#FFFBF2]' : 'bg-white'
+                      }`}
+                    >
+                      +
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[#F5EFE6] px-5 pb-4 pt-3 text-sm leading-relaxed text-[#6E635B]">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* BRIDAL WHITE SILK FOOTER */}
       <footer className="border-t border-[#EFE6DA] bg-[#FDFCFB] py-12">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <div>
             <BrandLogo />
             <p className="mt-2 text-xs text-[#756A61]">
-              Atelier thiết kế thiệp cưới điện tử tinh khôi &amp; độc bản tại Việt Nam.
+              Atelier thiết kế thiệp cưới điện tử &amp; thiệp sinh nhật online tinh khôi, độc bản tại Việt Nam.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#756A61]">
+          <nav
+            aria-label="Liên kết chân trang"
+            className="flex flex-wrap items-center justify-center gap-5 text-xs text-[#756A61]"
+          >
             <a href="#mau-thiep" className="transition hover:text-[#9A7432]">
               Lookbook {FULL_TEMPLATE_CATALOG.length} mẫu
             </a>
             <Link to="/create" className="transition hover:text-[#9A7432]">
-              Studio thiết kế
+              Tạo thiệp miễn phí
+            </Link>
+            <Link to="/thu-moi-facebook" className="transition hover:text-[#9A7432]">
+              Thư mời đăng Facebook
             </Link>
             <Link to="/cuoi/hoang-nam-minh-anh" className="transition hover:text-[#9A7432]">
-              Thiệp mẫu Hoàng Nam &amp; Minh Anh
+              Thiệp cưới mẫu
             </Link>
+            <a href="#cau-hoi-thuong-gap" className="transition hover:text-[#9A7432]">
+              Hỏi đáp
+            </a>
             <span className="inline-flex items-center gap-1 font-medium text-[#B84A62]">
               <MessageCircleHeart className="h-3.5 w-3.5" /> Hỗ trợ Zalo 24/7
             </span>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>

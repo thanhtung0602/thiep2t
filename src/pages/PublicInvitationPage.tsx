@@ -6,6 +6,7 @@ import { useWedding } from '../context/WeddingContext';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { WeddingCardData } from '../types/wedding';
 import { isBirthdayCard } from '../utils/cardDesignSystem';
+import { applyPageSeo } from '../utils/seo';
 
 export const PublicInvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -58,13 +59,31 @@ export const PublicInvitationPage: React.FC = () => {
 
   useEffect(() => {
     if (resolvedCard) {
-      document.title = isBirthdayCard(resolvedCard)
-        ? `Sinh nhật ${resolvedCard.groom.shortName} — Thiệp Sinh Nhật Điện Tử`
-        : `${resolvedCard.groom.shortName} & ${resolvedCard.bride.shortName} — Thiệp Cưới Điện Tử`;
+      const isBday = isBirthdayCard(resolvedCard);
+      const primaryVenue = resolvedCard.events[0]?.venueName || resolvedCard.events[0]?.address || '';
+      const title = isBday
+        ? `Thiệp Mời Sinh Nhật ${resolvedCard.groom.shortName} — Thiệp 2T`
+        : `Thiệp Cưới ${resolvedCard.groom.shortName} & ${resolvedCard.bride.shortName} — Thiệp 2T`;
+      const description = isBday
+        ? `Trân trọng kính mời tham dự tiệc sinh nhật ${resolvedCard.groom.fullName} vào ${resolvedCard.weddingTimeDisplay} ${resolvedCard.weddingDateDisplay}${primaryVenue ? ` tại ${primaryVenue}` : ''}. Xem chi tiết thiệp, bản đồ và xác nhận tham dự tại Thiệp 2T.`
+        : `Trân trọng kính mời tham dự lễ thành hôn của ${resolvedCard.groom.fullName} & ${resolvedCard.bride.fullName} vào ${resolvedCard.weddingTimeDisplay} ${resolvedCard.weddingDateDisplay}${primaryVenue ? ` tại ${primaryVenue}` : ''}. Xem thiệp cưới online, bản đồ chỉ đường và gửi lời chúc phúc.`;
+      const hasPasscode = Boolean(resolvedCard.isVip && resolvedCard.customDesign?.vipPasscode?.trim());
+      applyPageSeo({
+        title,
+        description,
+        canonicalPath: `/cuoi/${resolvedCard.slug}`,
+        ogImage: resolvedCard.heroPhotoUrl,
+        noindex: hasPasscode,
+      });
     } else if (!loading) {
-      document.title = 'Không tìm thấy thiệp — Thiệp 2T';
+      applyPageSeo({
+        title: 'Không tìm thấy thiệp — Thiệp 2T',
+        description: 'Đường dẫn thiệp cưới này chưa được xuất bản hoặc không tồn tại trên Thiệp 2T.',
+        canonicalPath: slug ? `/cuoi/${slug}` : '/',
+        noindex: true,
+      });
     }
-  }, [resolvedCard, loading]);
+  }, [resolvedCard, loading, slug]);
 
   if (!resolvedCard && loading) {
     return (

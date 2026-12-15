@@ -85,6 +85,7 @@ import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
+import { usePageSeo } from '../utils/seo';
 import { slugifyVietnamese } from '../utils/slugify';
 
 type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
@@ -179,6 +180,13 @@ export const CreateEditorPage: React.FC = () => {
   } = useWedding();
   const { user, isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
+
+  usePageSeo({
+    title: 'Studio Tạo Thiệp Cưới & Thiệp Sinh Nhật Online Miễn Phí — Thiệp 2T',
+    description:
+      'Tự tay thiết kế thiệp cưới điện tử và thiệp sinh nhật online kéo thả trực tiếp trên điện thoại & máy tính. Chọn hơn 50 mẫu thiệp, gắn nhạc nền, ảnh cưới HD, Google Maps, RSVP xuất Excel và VietQR.',
+    canonicalPath: '/create',
+  });
 
   const [openSection, setOpenSection] = useState<AccordionSection>(
     searchParams.get('mode') === 'diy' ? 'diy' : 'theme'

@@ -35,8 +35,15 @@ import { apiClient, VipOrderRecord } from '../services/apiClient';
 import { WeddingCardData } from '../types/wedding';
 import { isBirthdayCard } from '../utils/cardDesignSystem';
 import { exportGuestListToExcel } from '../utils/excelExport';
+import { usePageSeo } from '../utils/seo';
 
 export const DashboardPage: React.FC = () => {
+  usePageSeo({
+    title: 'Quản Lý Thiệp & Khách Mời — Thiệp 2T',
+    description: 'Trang quản lý thiệp cưới, theo dõi xác nhận RSVP, sổ lời chúc phúc và xuất file Excel tại Thiệp 2T.',
+    canonicalPath: '/dashboard',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const { user, isAuthenticated, logout, updateProfile } = useAuth();
   const {

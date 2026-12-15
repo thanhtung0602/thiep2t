@@ -34,6 +34,7 @@ import {
   PronounMode,
 } from '../data/facebookInviteTemplates';
 import { WeddingCardData } from '../types/wedding';
+import { usePageSeo } from '../utils/seo';
 
 function formatIsoToVietnameseDate(isoDate?: string, fallbackDisplay?: string): string {
   if (isoDate) {
@@ -69,6 +70,12 @@ function buildInputFromCard(card: WeddingCardData): Partial<FacebookInviteInput>
 }
 
 export const FacebookInvitePage: React.FC = () => {
+  usePageSeo({
+    title: 'Tạo Thư Mời Đám Cưới Đăng Facebook Hay & Chuẩn — Thiệp 2T',
+    description:
+      'Công cụ tạo lời mời đám cưới đăng Facebook, Zalo miễn phí với nhiều mẫu trang trọng, tình cảm, hiện đại, hài hước Gen Z. Tự động điền tên cô dâu chú rể, ngày dương/âm lịch, địa điểm và gắn link thiệp cưới online.',
+    canonicalPath: '/thu-moi-facebook',
+  });
   const [searchParams] = useSearchParams();
   const { draft, cards, getCardBySlug } = useWedding();
   const requestedSlug = searchParams.get('slug') || '';

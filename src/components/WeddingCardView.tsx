@@ -56,6 +56,7 @@ import {
   StyleSectionHeader,
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
+import { SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
@@ -73,6 +74,7 @@ interface WeddingCardViewProps {
   onEnvelopeOpenChange?: (open: boolean) => void;
   canvasOverlay?: HeroCanvasOverlayProps;
   blockControls?: InteractiveBlockControls;
+  subElementControls?: SubElementControls;
   guestName?: string;
 }
 
@@ -84,6 +86,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   onEnvelopeOpenChange,
   canvasOverlay,
   blockControls,
+  subElementControls,
   guestName,
 }) => {
   const card: WeddingCardData = {
@@ -410,6 +413,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     return merged.filter((k) => !hiddenSet.has(k));
   })();
 
+  const resolvedSubControls: SubElementControls = subElementControls || {
+    enabled: false,
+    selectedSlotId: null,
+    overrides: card.customDesign?.subElementOverrides || {},
+    onSelect: () => {},
+    onUpdate: () => {},
+    onReset: () => {},
+  };
+
   return (
     <div
       ref={rootRef}
@@ -584,6 +596,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         isMobileFrame={isMobileFrame}
         canvasOverlay={canvasOverlay}
         blockControls={blockControls}
+        subElementControls={resolvedSubControls}
       />
 
       {/* VIP PERSONALIZED GUEST WELCOME STRIP (?khach=...) */}
@@ -726,6 +739,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           cardPadClass,
           twoColClass,
           threeColClass,
+          subElementControls: resolvedSubControls,
         };
 
         if (sectionKey === 'couple') {

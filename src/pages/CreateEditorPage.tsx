@@ -53,6 +53,7 @@ import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
+import { SelectedSubElementMeta, SubElementControls } from '../components/EditableSlot';
 import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
@@ -183,6 +184,7 @@ export const CreateEditorPage: React.FC = () => {
   );
   const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [selectedSubElement, setSelectedSubElement] = useState<SelectedSubElementMeta | null>(null);
   const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(true);
   const [dragModeToast, setDragModeToast] = useState<string | null>(null);
   const dragToastTimerRef = useRef<number | null>(null);
@@ -931,6 +933,7 @@ export const CreateEditorPage: React.FC = () => {
         setInlineStyleEditorOpen(false);
       } else {
         setSelectedBlockId(null);
+        setSelectedSubElement(null);
         setOpenSection('diy');
       }
     },
@@ -994,6 +997,7 @@ export const CreateEditorPage: React.FC = () => {
       setSelectedBlockId(blockId);
       if (blockId) {
         setSelectedCanvasId(null);
+        setSelectedSubElement(null);
         setOpenSection('diy');
       }
     },
@@ -1057,6 +1061,56 @@ export const CreateEditorPage: React.FC = () => {
         return { ...prev, sectionOrder: current };
       });
     },
+  };
+
+  const subElementOverrides = draft.customDesign?.subElementOverrides || {};
+  const hiddenSubElementsCount = Object.values(subElementOverrides).filter((ov) => ov.hidden).length;
+  const activeSubOverride = selectedSubElement
+    ? subElementOverrides[selectedSubElement.slotId] || {}
+    : null;
+
+  const subElementControls: SubElementControls = {
+    enabled: blockEditEnabled && previewEnvelopeOpen,
+    selectedSlotId: selectedSubElement?.slotId || null,
+    overrides: subElementOverrides,
+    onSelect: (meta) => {
+      setSelectedSubElement(meta);
+      if (meta) {
+        setSelectedCanvasId(null);
+        setSelectedBlockId(null);
+        setQuickAddSheetOpen(false);
+      }
+    },
+    onUpdate: (slotId, patch) => {
+      updateCustomDesign((prev) => ({
+        ...prev,
+        subElementOverrides: {
+          ...(prev.subElementOverrides || {}),
+          [slotId]: {
+            ...(prev.subElementOverrides?.[slotId] || {}),
+            ...patch,
+          },
+        },
+      }));
+    },
+    onReset: (slotId) => {
+      updateCustomDesign((prev) => {
+        const next = { ...(prev.subElementOverrides || {}) };
+        delete next[slotId];
+        return { ...prev, subElementOverrides: next };
+      });
+    },
+  };
+
+  const handleRestoreAllHiddenSubElements = () => {
+    updateCustomDesign((prev) => {
+      const next: Record<string, (typeof subElementOverrides)[string]> = {};
+      for (const [k, v] of Object.entries(prev.subElementOverrides || {})) {
+        next[k] = { ...v, hidden: false };
+      }
+      return { ...prev, subElementOverrides: next };
+    });
+    showDragToast('Đã hiện lại toàn bộ các ô bé đã ẩn!');
   };
 
   const selectedCanvasElement =
@@ -3484,6 +3538,7 @@ export const CreateEditorPage: React.FC = () => {
                 onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                 canvasOverlay={canvasOverlay}
                 blockControls={blockControls}
+                subElementControls={subElementControls}
               />
             </div>
           </div>
@@ -3685,8 +3740,153 @@ export const CreateEditorPage: React.FC = () => {
             )}
           </AnimatePresence>
 
+          {/* Direct Floating Sub-Element Inspector (Works on BOTH Mobile & Desktop when tapping ANY small box/pill/sticker!) */}
+          {selectedSubElement && activeSubOverride && (
+            <div className="z-40 w-full max-w-2xl shrink-0 overflow-x-hidden border-t border-[#C5A059]/60 bg-white px-3 py-2.5 shadow-[0_-12px_32px_rgba(0,0,0,0.14)] lg:mb-2 lg:rounded-2xl lg:border">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="min-w-0 truncate font-bold text-[#8F6E2C]">
+                  Ô bé: {selectedSubElement.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubElement(null)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
+                >
+                  <Check className="h-3 w-3" /> Xong
+                </button>
+              </div>
+
+              {selectedSubElement.editableText && (
+                <div className="mt-2">
+                  <input
+                    type="text"
+                    value={
+                      activeSubOverride.text !== undefined
+                        ? activeSubOverride.text
+                        : selectedSubElement.defaultText || ''
+                    }
+                    onChange={(e) =>
+                      subElementControls.onUpdate(selectedSubElement.slotId, {
+                        text: e.target.value,
+                      })
+                    }
+                    placeholder="Nhập nội dung mới cho ô này..."
+                    className="w-full rounded-xl border border-[#E6DDD3] bg-[#FDFBF8] px-3 py-1.5 text-xs font-medium text-[#1F1F1F] outline-none focus:border-[#C5A059] focus:bg-white"
+                  />
+                </div>
+              )}
+
+              <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    subElementControls.onUpdate(selectedSubElement.slotId, {
+                      scale: Math.max(
+                        0.5,
+                        Math.round(((activeSubOverride.scale ?? 1) - 0.1) * 100) / 100
+                      ),
+                    })
+                  }
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                  title="Thu nhỏ ô"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="min-w-[38px] shrink-0 text-center text-[11px] font-semibold tabular-nums text-[#1F1F1F]">
+                  {Math.round((activeSubOverride.scale ?? 1) * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    subElementControls.onUpdate(selectedSubElement.slotId, {
+                      scale: Math.min(
+                        2,
+                        Math.round(((activeSubOverride.scale ?? 1) + 0.1) * 100) / 100
+                      ),
+                    })
+                  }
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
+                  title="Phóng to ô"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    subElementControls.onUpdate(selectedSubElement.slotId, {
+                      rotation:
+                        (activeSubOverride.rotation || 0) >= 30
+                          ? -30
+                          : (activeSubOverride.rotation || 0) + 10,
+                    })
+                  }
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
+                >
+                  <RotateCw className="h-3.5 w-3.5 text-[#C5A059]" /> Xoay
+                </button>
+
+                {/* Text Color Quick Swatches */}
+                <div className="flex shrink-0 items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2 py-1">
+                  {['#FFFFFF', '#1F1F1F', '#FEF08A', '#FF3D9A', '#22D3EE', '#C5A059'].map((col) => (
+                    <button
+                      key={col}
+                      type="button"
+                      onClick={() =>
+                        subElementControls.onUpdate(selectedSubElement.slotId, { color: col })
+                      }
+                      style={{ backgroundColor: col }}
+                      className={`h-4 w-4 cursor-pointer rounded-full border ${
+                        activeSubOverride.color === col
+                          ? 'scale-110 border-[#C5A059] ring-1 ring-[#C5A059]'
+                          : 'border-black/20'
+                      }`}
+                      title={`Đổi màu chữ ${col}`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => subElementControls.onReset(selectedSubElement.slotId)}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C5A059]" /> Đặt lại
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
+                    setSelectedSubElement(null);
+                    showDragToast('Đã ẩn ô này — Bấm "Hiện lại ô đã ẩn" bất cứ lúc nào!');
+                  }}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Ẩn ô này
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Restore Hidden Built-in Small Elements Pill (when any small badge/sticker was hidden) */}
+          {hiddenSubElementsCount > 0 && !selectedSubElement && (
+            <div className="z-30 mb-1 flex justify-center">
+              <button
+                type="button"
+                onClick={handleRestoreAllHiddenSubElements}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C5A059]/60 bg-[#FFFBF2] px-3 py-1 text-[10px] font-semibold text-[#8F6E2C] shadow-xs hover:bg-[#F5E9CE]"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Hiện lại {hiddenSubElementsCount} ô bé đã ẩn</span>
+              </button>
+            </div>
+          )}
+
           {/* Canva-Style Single-Screen Mobile Bottom Studio Dock (< lg) — Zero 2-Tab Switching! */}
-          <div className="pb-safe z-30 w-full shrink-0 border-t border-[#E6DDD3] bg-white/98 px-2.5 pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
+          <div
+            className={`pb-safe z-30 w-full max-w-full shrink-0 overflow-x-hidden border-t border-[#E6DDD3] bg-white/98 px-2.5 pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden ${
+              selectedSubElement ? 'hidden' : ''
+            }`}
+          >
             {selectedCanvasElement ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -4086,6 +4286,7 @@ export const CreateEditorPage: React.FC = () => {
                       onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                       canvasOverlay={canvasOverlay}
                       blockControls={blockControls}
+                      subElementControls={subElementControls}
                     />
                   </div>
                 </div>
@@ -4124,6 +4325,7 @@ export const CreateEditorPage: React.FC = () => {
                     onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                     canvasOverlay={canvasOverlay}
                     blockControls={blockControls}
+                    subElementControls={subElementControls}
                   />
                 </div>
               </div>

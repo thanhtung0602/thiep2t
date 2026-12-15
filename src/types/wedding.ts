@@ -124,6 +124,17 @@ export interface BlockTransform {
   offsetY: number; // px vertical offset
 }
 
+export interface SubElementOverride {
+  text?: string;
+  offsetX?: number;
+  offsetY?: number;
+  scale?: number;
+  rotation?: number;
+  color?: string;
+  bgColor?: string;
+  hidden?: boolean;
+}
+
 export type VipAmbientEffect =
   | 'auto'
   | 'petals'
@@ -153,6 +164,7 @@ export interface CustomDesignConfig {
   canvasElements?: CanvasElement[];
   heroTransform?: BlockTransform;
   sectionTransforms?: Partial<Record<CardSectionKey, BlockTransform>>;
+  subElementOverrides?: Record<string, SubElementOverride>;
   // VIP Exclusive Power Features
   vipEffect?: VipAmbientEffect;
   vipVideoUrl?: string;

@@ -6,6 +6,7 @@ import { WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
+import { EditableSlot, SubElementControls } from './EditableSlot';
 import { ThemeVisualTokens } from './ThemeTokens';
 
 interface SharedBodyProps {
@@ -23,6 +24,7 @@ interface SharedBodyProps {
   cardPadClass: string;
   twoColClass: string;
   threeColClass: string;
+  subElementControls?: SubElementControls;
 }
 
 /**
@@ -43,6 +45,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
   sectionPadClass,
   cardPadClass,
   twoColClass,
+  subElementControls,
 }) => {
   const customDesign = card.customDesign;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
@@ -239,12 +242,23 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
           {stickerPack?.genzQuotes && stickerPack.genzQuotes.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {stickerPack.genzQuotes.map((quote, qIdx) => (
-                <span
+                <EditableSlot
                   key={qIdx}
-                  className="inline-block rounded-full border border-[#22D3EE]/70 bg-[#140A29]/90 px-3.5 py-1 text-[11px] font-bold text-[#FDE047] shadow-[0_0_16px_rgba(255,61,154,0.28)]"
+                  slotId={`body-quote-dark-${qIdx}`}
+                  label={`Câu nói ${qIdx + 1}`}
+                  defaultText={`“${quote}”`}
+                  editableText
+                  controls={subElementControls}
                 >
-                  “{quote}”
-                </span>
+                  {({ text, color, bgColor }) => (
+                    <span
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                      className="inline-block rounded-full border border-[#22D3EE]/70 bg-[#140A29]/90 px-3.5 py-1 text-[11px] font-bold text-[#FDE047] shadow-[0_0_16px_rgba(255,61,154,0.28)]"
+                    >
+                      {text}
+                    </span>
+                  )}
+                </EditableSlot>
               ))}
             </div>
           )}
@@ -333,12 +347,23 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
           {stickerPack?.genzQuotes && stickerPack.genzQuotes.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {stickerPack.genzQuotes.map((quote, qIdx) => (
-                <span
+                <EditableSlot
                   key={qIdx}
-                  className="inline-block rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-3.5 py-1 text-[11px] font-extrabold text-[#1F1F1F] shadow-[2px_2px_0_#3B2F2F]"
+                  slotId={`body-quote-playful-${qIdx}`}
+                  label={`Câu nói ${qIdx + 1}`}
+                  defaultText={`“${quote}”`}
+                  editableText
+                  controls={subElementControls}
                 >
-                  “{quote}”
-                </span>
+                  {({ text, color, bgColor }) => (
+                    <span
+                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
+                      className="inline-block rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-3.5 py-1 text-[11px] font-extrabold text-[#1F1F1F] shadow-[2px_2px_0_#3B2F2F]"
+                    >
+                      {text}
+                    </span>
+                  )}
+                </EditableSlot>
               ))}
             </div>
           )}

@@ -139,12 +139,12 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
     if (!controls.enabled && !controls.canLongPressActivate) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
-    // Don't hijack typing inside inputs/textareas/selects or canvas stickers
+    // Don't hijack typing inside inputs/textareas/selects, canvas stickers, or Canva text slots
     const targetEl = e.target as HTMLElement | null;
     if (
       targetEl &&
       targetEl.closest(
-        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"]'
+        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"], [data-editable-slot], [data-canva-overlay="true"]'
       )
     ) {
       return;
@@ -245,6 +245,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
   if (!controls?.enabled) {
     return (
       <div
+        data-card-section={blockId}
         onPointerDown={controls?.canLongPressActivate ? handleSurfacePointerDown : undefined}
         onContextMenu={(e) => {
           if (holdIndicator) e.preventDefault();
@@ -336,6 +337,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 
   return (
     <div
+      data-card-section={blockId}
       onPointerDown={handleSurfacePointerDown}
       onClick={(e) => {
         e.stopPropagation();
@@ -354,7 +356,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       className={`group/block relative transition-shadow ${
         isSelected
           ? 'z-30 ring-2 ring-[#C5A059] ring-offset-2'
-          : 'ring-1 ring-dashed ring-[#C5A059]/45 hover:ring-[#C5A059]'
+          : 'hover:ring-1 hover:ring-dashed hover:ring-[#C5A059]/60'
       } ${isDraggingBlock ? 'select-none shadow-2xl ring-[#C5A059]' : ''} ${
         dragOverReorder ? 'ring-4 ring-emerald-500/80 bg-emerald-50/15' : ''
       }`}

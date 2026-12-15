@@ -1,0 +1,926 @@
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Pencil, RotateCw, Trash2 } from 'lucide-react';
+import { SubElementOverride } from '../types/wedding';
+import { resolveCardFontCss } from '../utils/fontCatalog';
+import { SubElementControls } from './EditableSlot';
+
+const ALLOWED_TEXT_TAGS = new Set([
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'P',
+  'SPAN',
+  'A',
+  'BUTTON',
+  'LABEL',
+  'LI',
+  'DIV',
+  'STRONG',
+  'EM',
+  'SMALL',
+  'TIME',
+  'BLOCKQUOTE',
+]);
+
+const IGNORE_ANCESTOR_SELECTOR =
+  '[data-editable-slot], [data-canvas-element="true"], [data-block-control="true"], [data-canva-ignore="true"], [data-canva-overlay="true"], [data-canva-chrome="true"]';
+
+function getDirectTextNodes(el: HTMLElement): Text[] {
+  const nodes: Text[] = [];
+  for (let i = 0; i < el.childNodes.length; i++) {
+    const child = el.childNodes[i];
+    if (child.nodeType === Node.TEXT_NODE) {
+      nodes.push(child as Text);
+    }
+  }
+  return nodes;
+}
+
+export function getElementDirectText(el: HTMLElement): string {
+  const nodes = getDirectTextNodes(el);
+  const joined = nodes
+    .map((n) => n.nodeValue || '')
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return joined;
+}
+
+function setElementDirectText(el: HTMLElement, nextText: string) {
+  const nodes = getDirectTextNodes(el);
+  const primary = nodes.find((n) => (n.nodeValue || '').trim().length > 0) || nodes[0];
+  if (primary) {
+    const hasLeadingIcon =
+      primary.previousSibling &&
+      primary.previousSibling.nodeType === Node.ELEMENT_NODE &&
+      (primary.previousSibling as HTMLElement).tagName === 'SVG';
+    primary.nodeValue = hasLeadingIcon && nextText && !nextText.startsWith(' ') ? ` ${nextText}` : nextText;
+    for (const other of nodes) {
+      if (other !== primary && (other.nodeValue || '').trim().length > 0) {
+        other.nodeValue = '';
+      }
+    }
+  } else {
+    el.appendChild(document.createTextNode(nextText));
+  }
+}
+
+export function isEligibleAutoTextElement(el: HTMLElement): boolean {
+  if (!ALLOWED_TEXT_TAGS.has(el.tagName)) return false;
+  if (el.closest(IGNORE_ANCESTOR_SELECTOR)) return false;
+  if (el.dataset.canvaOrigText !== undefined) return true;
+  const text = getElementDirectText(el);
+  return text.length > 0;
+}
+
+export function findAutoTextTarget(
+  root: HTMLElement,
+  rawTarget: EventTarget | null
+): HTMLElement | null {
+  if (!(rawTarget instanceof Node)) return null;
+  let cur: HTMLElement | null =
+    rawTarget instanceof HTMLElement ? rawTarget : rawTarget.parentElement;
+
+  if (!cur || !root.contains(cur)) return null;
+  if (
+    cur.closest(
+      `${IGNORE_ANCESTOR_SELECTOR}, input, textarea, select, option`
+    )
+  ) {
+    return null;
+  }
+
+  while (cur && cur !== root) {
+    if (isEligibleAutoTextElement(cur)) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function getScopedCandidates(
+  root: HTMLElement,
+  secEl: HTMLElement | null,
+  tag: string
+): HTMLElement[] {
+  const scope = secEl && root.contains(secEl) ? secEl : root;
+  const raw = Array.from(scope.querySelectorAll(tag)) as HTMLElement[];
+  return raw.filter((cand) => {
+    if (!isEligibleAutoTextElement(cand)) return false;
+    const candSec = cand.closest('[data-card-section]') as HTMLElement | null;
+    const normalizedCandSec = candSec && root.contains(candSec) ? candSec : null;
+    return normalizedCandSec === (secEl && root.contains(secEl) ? secEl : null);
+  });
+}
+
+export function computeAutoTextSlotId(root: HTMLElement, el: HTMLElement): string | null {
+  const secEl = el.closest('[data-card-section]') as HTMLElement | null;
+  const validSec = secEl && root.contains(secEl) ? secEl : null;
+  const secKey = validSec ? validSec.getAttribute('data-card-section') || 'root' : 'root';
+  const tag = el.tagName.toLowerCase();
+  const candidates = getScopedCandidates(root, validSec, tag);
+  const idx = candidates.indexOf(el);
+  if (idx < 0) return null;
+  return `auto:${secKey}:${tag}:${idx}`;
+}
+
+export function resolveAutoTextElement(root: HTMLElement, slotId: string): HTMLElement | null {
+  if (!slotId.startsWith('auto:')) return null;
+  const parts = slotId.split(':');
+  if (parts.length < 4) return null;
+  const secKey = parts[1];
+  const tag = parts[2];
+  const idx = Number(parts[3]);
+  if (!Number.isInteger(idx) || idx < 0) return null;
+
+  const secEl =
+    secKey === 'root'
+      ? null
+      : (root.querySelector(`[data-card-section="${secKey}"]`) as HTMLElement | null);
+  if (secKey !== 'root' && !secEl) return null;
+
+  const candidates = getScopedCandidates(root, secEl, tag);
+  return candidates[idx] || null;
+}
+
+function resetAutoElementDom(el: HTMLElement) {
+  if (el.dataset.canvaOrigText !== undefined) {
+    setElementDirectText(el, el.dataset.canvaOrigText);
+    delete el.dataset.canvaOrigText;
+  }
+  delete el.dataset.canvaAutoId;
+  delete el.dataset.canvaColor;
+  delete el.dataset.canvaBg;
+  delete el.dataset.canvaFont;
+  delete el.dataset.canvaWeight;
+  delete el.dataset.canvaItalic;
+  delete el.dataset.canvaUnderline;
+  delete el.dataset.canvaAlign;
+
+  el.style.removeProperty('--canva-color');
+  el.style.removeProperty('--canva-bg');
+  el.style.removeProperty('--canva-font');
+  el.style.removeProperty('--canva-weight');
+  el.style.removeProperty('--canva-align');
+  el.style.removeProperty('transform');
+  el.style.removeProperty('opacity');
+  if (el.dataset.canvaPrevDisplay !== undefined) {
+    el.style.display = el.dataset.canvaPrevDisplay;
+    delete el.dataset.canvaPrevDisplay;
+  } else {
+    el.style.removeProperty('display');
+  }
+  if (el.dataset.canvaAddedBgPad === '1') {
+    el.style.removeProperty('border-radius');
+    el.style.removeProperty('padding');
+    delete el.dataset.canvaAddedBgPad;
+  }
+}
+
+function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementOverride) {
+  el.dataset.canvaAutoId = slotId;
+  if (el.dataset.canvaOrigText === undefined) {
+    el.dataset.canvaOrigText = getElementDirectText(el);
+  }
+
+  // Text content
+  if (ov.text !== undefined) {
+    const desired = ov.text;
+    if (getElementDirectText(el) !== desired) {
+      setElementDirectText(el, desired);
+    }
+  } else if (el.dataset.canvaOrigText !== undefined) {
+    if (getElementDirectText(el) !== el.dataset.canvaOrigText) {
+      setElementDirectText(el, el.dataset.canvaOrigText);
+    }
+  }
+
+  // Hidden / display
+  if (ov.hidden) {
+    if (el.dataset.canvaPrevDisplay === undefined) {
+      el.dataset.canvaPrevDisplay = el.style.display || '';
+    }
+    el.style.display = 'none';
+  } else {
+    if (el.dataset.canvaPrevDisplay !== undefined) {
+      el.style.display = el.dataset.canvaPrevDisplay;
+      delete el.dataset.canvaPrevDisplay;
+    }
+    const offsetX = ov.offsetX || 0;
+    const offsetY = ov.offsetY || 0;
+    const scale = ov.scale ?? 1;
+    const rotation = ov.rotation || 0;
+    const hasTransform = offsetX !== 0 || offsetY !== 0 || scale !== 1 || rotation !== 0;
+
+    if (hasTransform) {
+      const computedDisplay = window.getComputedStyle(el).display;
+      if (computedDisplay === 'inline') {
+        if (el.dataset.canvaPrevDisplay === undefined) {
+          el.dataset.canvaPrevDisplay = el.style.display || '';
+        }
+        el.style.display = 'inline-block';
+      }
+      el.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale}) rotate(${rotation}deg)`;
+    } else {
+      el.style.removeProperty('transform');
+    }
+  }
+
+  // Color
+  if (ov.color) {
+    el.dataset.canvaColor = '1';
+    el.style.setProperty('--canva-color', ov.color);
+  } else {
+    delete el.dataset.canvaColor;
+    el.style.removeProperty('--canva-color');
+  }
+
+  // Background
+  if (ov.bgColor) {
+    el.dataset.canvaBg = '1';
+    el.style.setProperty('--canva-bg', ov.bgColor);
+    el.style.borderRadius = '8px';
+    el.style.padding = '2px 8px';
+    el.dataset.canvaAddedBgPad = '1';
+  } else {
+    delete el.dataset.canvaBg;
+    el.style.removeProperty('--canva-bg');
+    if (el.dataset.canvaAddedBgPad === '1') {
+      el.style.removeProperty('border-radius');
+      el.style.removeProperty('padding');
+      delete el.dataset.canvaAddedBgPad;
+    }
+  }
+
+  // Font family
+  const fontCss = resolveCardFontCss(ov.fontFamily);
+  if (fontCss) {
+    el.dataset.canvaFont = '1';
+    el.style.setProperty('--canva-font', fontCss);
+  } else {
+    delete el.dataset.canvaFont;
+    el.style.removeProperty('--canva-font');
+  }
+
+  // Weight
+  if (ov.fontWeight) {
+    el.dataset.canvaWeight = '1';
+    el.style.setProperty('--canva-weight', ov.fontWeight === 'bold' ? '700' : '400');
+  } else {
+    delete el.dataset.canvaWeight;
+    el.style.removeProperty('--canva-weight');
+  }
+
+  // Italic
+  if (ov.italic) {
+    el.dataset.canvaItalic = '1';
+  } else {
+    delete el.dataset.canvaItalic;
+  }
+
+  // Underline
+  if (ov.underline) {
+    el.dataset.canvaUnderline = '1';
+  } else {
+    delete el.dataset.canvaUnderline;
+  }
+
+  // Text Align
+  if (ov.textAlign) {
+    el.dataset.canvaAlign = '1';
+    el.style.setProperty('--canva-align', ov.textAlign);
+  } else {
+    delete el.dataset.canvaAlign;
+    el.style.removeProperty('--canva-align');
+  }
+
+  // Opacity
+  if (typeof ov.opacity === 'number' && ov.opacity < 1) {
+    el.style.opacity = String(Math.max(0.15, Math.min(1, ov.opacity)));
+  } else {
+    el.style.removeProperty('opacity');
+  }
+}
+
+/**
+ * Syncs all `auto:*` text overrides into the real card DOM on BOTH Studio preview AND live `/cuoi/:slug` cards.
+ */
+export function useCanvaAutoTextSync(
+  rootRef: React.RefObject<HTMLDivElement | null>,
+  overrides: Record<string, SubElementOverride> | undefined,
+  syncKey: string
+) {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const map = overrides || {};
+
+    // Restore any previously modified elements whose override was deleted/reset
+    const prevTouched = Array.from(root.querySelectorAll('[data-canva-auto-id]')) as HTMLElement[];
+    for (const el of prevTouched) {
+      const id = el.dataset.canvaAutoId;
+      if (!id || !map[id]) {
+        resetAutoElementDom(el);
+      }
+    }
+
+    // Apply all current `auto:*` overrides
+    for (const [slotId, ov] of Object.entries(map)) {
+      if (!slotId.startsWith('auto:') || !ov) continue;
+      const el = resolveAutoTextElement(root, slotId);
+      if (el) {
+        applyAutoOverrideToDom(el, slotId, ov);
+      }
+    }
+  }, [rootRef, overrides, syncKey]);
+}
+
+function getZoomScale(root: HTMLElement): number {
+  if (root.offsetWidth > 0) {
+    const ratio = root.getBoundingClientRect().width / root.offsetWidth;
+    if (ratio > 0.1) return ratio;
+  }
+  return 1;
+}
+
+function snapAngle(deg: number): number {
+  const normalized = (((deg + 180) % 360) + 360) % 360 - 180;
+  for (const t of [0, 45, -45, 90, -90, 180, -180]) {
+    if (Math.abs(normalized - t) <= 4) {
+      return t === -180 ? 180 : t;
+    }
+  }
+  return Math.round(normalized);
+}
+
+interface OverlayBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function measureRelativeBox(root: HTMLElement, el: HTMLElement): OverlayBox | null {
+  const rootRect = root.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  if (elRect.width === 0 && elRect.height === 0) return null;
+  const zoom = getZoomScale(root);
+  return {
+    left: (elRect.left - rootRect.left) / zoom,
+    top: (elRect.top - rootRect.top) / zoom,
+    width: elRect.width / zoom,
+    height: elRect.height / zoom,
+  };
+}
+
+function buildReadableLabel(el: HTMLElement, text: string): string {
+  const snippet = text.trim().slice(0, 24);
+  if (snippet) return snippet.length < text.trim().length ? `${snippet}…` : snippet;
+  const tagMap: Record<string, string> = {
+    H1: 'Tiêu đề chính',
+    H2: 'Tiêu đề mục',
+    H3: 'Tiêu đề phụ',
+    P: 'Đoạn văn',
+    BUTTON: 'Nút bấm',
+    A: 'Liên kết',
+  };
+  return tagMap[el.tagName] || 'Dòng chữ';
+}
+
+interface CanvaUniversalTextLayerProps {
+  rootRef: React.RefObject<HTMLDivElement | null>;
+  controls?: SubElementControls;
+  syncKey: string;
+}
+
+export const CanvaUniversalTextLayer: React.FC<CanvaUniversalTextLayerProps> = ({
+  rootRef,
+  controls,
+  syncKey,
+}) => {
+  const enabled = Boolean(controls?.enabled);
+  const selectedSlotId = controls?.selectedSlotId || null;
+  const isAutoSelected = Boolean(enabled && selectedSlotId && selectedSlotId.startsWith('auto:'));
+  const editingSlotId = controls?.editingSlotId || null;
+  const isInlineEditing = Boolean(isAutoSelected && editingSlotId === selectedSlotId);
+
+  const [hoverBox, setHoverBox] = useState<OverlayBox | null>(null);
+  const [selectedBox, setSelectedBox] = useState<OverlayBox | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [snappedCenter, setSnappedCenter] = useState(false);
+  const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
+  const [inlineDraft, setInlineDraft] = useState('');
+
+  const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const hoveredElRef = useRef<HTMLElement | null>(null);
+  const controlsRef = useRef(controls);
+  controlsRef.current = controls;
+
+  const refreshSelectedBox = useCallback(() => {
+    const root = rootRef.current;
+    if (!root || !isAutoSelected || !selectedSlotId) {
+      setSelectedBox(null);
+      return;
+    }
+    const el = resolveAutoTextElement(root, selectedSlotId);
+    if (!el || controls?.overrides?.[selectedSlotId]?.hidden) {
+      setSelectedBox(null);
+      return;
+    }
+    setSelectedBox(measureRelativeBox(root, el));
+  }, [rootRef, isAutoSelected, selectedSlotId, controls?.overrides]);
+
+  useLayoutEffect(() => {
+    refreshSelectedBox();
+  }, [refreshSelectedBox, syncKey]);
+
+  useEffect(() => {
+    if (!isAutoSelected) return;
+    const onResizeOrScroll = () => refreshSelectedBox();
+    window.addEventListener('resize', onResizeOrScroll);
+    const raf = window.requestAnimationFrame(refreshSelectedBox);
+    return () => {
+      window.removeEventListener('resize', onResizeOrScroll);
+      window.cancelAnimationFrame(raf);
+    };
+  }, [isAutoSelected, refreshSelectedBox]);
+
+  // Sync draft text when entering inline editing
+  useEffect(() => {
+    if (!isInlineEditing || !selectedSlotId || !rootRef.current) return;
+    const ov = controls?.overrides?.[selectedSlotId];
+    const el = resolveAutoTextElement(rootRef.current, selectedSlotId);
+    const currentText =
+      ov?.text !== undefined
+        ? ov.text
+        : el?.dataset.canvaOrigText ?? (el ? getElementDirectText(el) : '');
+    setInlineDraft(currentText);
+    window.requestAnimationFrame(() => {
+      inlineInputRef.current?.focus();
+      inlineInputRef.current?.select();
+    });
+  }, [isInlineEditing, selectedSlotId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Delegated capture listeners on the card root: hover, click-to-select, drag, double-click inline edit
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !enabled) {
+      setHoverBox(null);
+      return;
+    }
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const targetEl = findAutoTextTarget(root, e.target);
+      if (!targetEl) {
+        if (hoveredElRef.current !== null) {
+          hoveredElRef.current = null;
+          setHoverBox(null);
+        }
+        return;
+      }
+      if (hoveredElRef.current !== targetEl) {
+        hoveredElRef.current = targetEl;
+      }
+      setHoverBox(measureRelativeBox(root, targetEl));
+    };
+
+    const handlePointerLeave = () => {
+      hoveredElRef.current = null;
+      setHoverBox(null);
+    };
+
+    const handlePointerDownCapture = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const ctrl = controlsRef.current;
+      if (!ctrl?.enabled) return;
+
+      const targetEl = findAutoTextTarget(root, e.target);
+      if (!targetEl) return;
+
+      const slotId = computeAutoTextSlotId(root, targetEl);
+      if (!slotId) return;
+
+      e.stopPropagation();
+      // Prevent default link navigation / button submit while editing text
+      if (targetEl.tagName === 'A' || targetEl.tagName === 'BUTTON' || targetEl.closest('a, button')) {
+        e.preventDefault();
+      }
+
+      const wasAlreadySelected = ctrl.selectedSlotId === slotId;
+      const origText = targetEl.dataset.canvaOrigText ?? getElementDirectText(targetEl);
+      const label = buildReadableLabel(targetEl, origText);
+
+      ctrl.onSelect({
+        slotId,
+        label,
+        defaultText: origText,
+        editableText: true,
+        isAutoText: true,
+      });
+
+      const currentOv = ctrl.overrides?.[slotId];
+      const baseOffsetX = currentOv?.offsetX || 0;
+      const baseOffsetY = currentOv?.offsetY || 0;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const zoom = getZoomScale(root);
+      let moved = false;
+
+      const preventTouchScroll = (te: TouchEvent) => {
+        if (te.cancelable) te.preventDefault();
+      };
+
+      const onMove = (mv: PointerEvent) => {
+        const dx = (mv.clientX - startX) / zoom;
+        const dy = (mv.clientY - startY) / zoom;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        if (!moved) {
+          moved = true;
+          setDragging(true);
+        }
+        let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
+        const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
+        const snapX = Math.abs(nextX) <= 4;
+        if (snapX) nextX = 0;
+        setSnappedCenter(snapX);
+        ctrl.onUpdate(slotId, { offsetX: nextX, offsetY: nextY });
+      };
+
+      const onEnd = () => {
+        setDragging(false);
+        setSnappedCenter(false);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        window.removeEventListener('touchmove', preventTouchScroll);
+        // Canva-style: tapping an already-selected text immediately enters inline typing mode!
+        if (!moved && wasAlreadySelected) {
+          ctrl.onSetEditingSlotId?.(slotId);
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+      window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    };
+
+    const handleClickCapture = (e: MouseEvent) => {
+      const ctrl = controlsRef.current;
+      if (!ctrl?.enabled) return;
+      const targetEl = findAutoTextTarget(root, e.target);
+      if (!targetEl) return;
+      // Stop InteractiveSectionBlock / links / buttons from hijacking clicks on text
+      e.stopPropagation();
+      e.preventDefault();
+    };
+
+    const handleDoubleClickCapture = (e: MouseEvent) => {
+      const ctrl = controlsRef.current;
+      if (!ctrl?.enabled) return;
+      const targetEl = findAutoTextTarget(root, e.target);
+      if (!targetEl) return;
+      const slotId = computeAutoTextSlotId(root, targetEl);
+      if (!slotId) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const origText = targetEl.dataset.canvaOrigText ?? getElementDirectText(targetEl);
+      ctrl.onSelect({
+        slotId,
+        label: buildReadableLabel(targetEl, origText),
+        defaultText: origText,
+        editableText: true,
+        isAutoText: true,
+      });
+      ctrl.onSetEditingSlotId?.(slotId);
+    };
+
+    root.addEventListener('pointermove', handlePointerMove);
+    root.addEventListener('pointerleave', handlePointerLeave);
+    root.addEventListener('pointerdown', handlePointerDownCapture, true);
+    root.addEventListener('click', handleClickCapture, true);
+    root.addEventListener('dblclick', handleDoubleClickCapture, true);
+
+    return () => {
+      root.removeEventListener('pointermove', handlePointerMove);
+      root.removeEventListener('pointerleave', handlePointerLeave);
+      root.removeEventListener('pointerdown', handlePointerDownCapture, true);
+      root.removeEventListener('click', handleClickCapture, true);
+      root.removeEventListener('dblclick', handleDoubleClickCapture, true);
+    };
+  }, [rootRef, enabled]);
+
+  if (!enabled) return null;
+
+  const activeOverride =
+    isAutoSelected && selectedSlotId ? controls?.overrides?.[selectedSlotId] : undefined;
+  const activeScale = activeOverride?.scale ?? 1;
+  const activeRotation = activeOverride?.rotation || 0;
+  const activeOffsetX = activeOverride?.offsetX || 0;
+  const activeOffsetY = activeOverride?.offsetY || 0;
+
+  const handleBoxDragDown = (e: React.PointerEvent) => {
+    if (!controls || !selectedSlotId || !rootRef.current || isInlineEditing) return;
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const baseOffsetX = activeOffsetX;
+    const baseOffsetY = activeOffsetY;
+    const zoom = getZoomScale(rootRef.current);
+    let moved = false;
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const onMove = (mv: PointerEvent) => {
+      const dx = (mv.clientX - startX) / zoom;
+      const dy = (mv.clientY - startY) / zoom;
+      if (!moved && Math.hypot(dx, dy) < 3) return;
+      if (!moved) {
+        moved = true;
+        setDragging(true);
+      }
+      let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
+      const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
+      const snapX = Math.abs(nextX) <= 4;
+      if (snapX) nextX = 0;
+      setSnappedCenter(snapX);
+      controls.onUpdate(selectedSlotId, { offsetX: nextX, offsetY: nextY });
+    };
+
+    const onEnd = () => {
+      setDragging(false);
+      setSnappedCenter(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+      if (!moved) {
+        controls.onSetEditingSlotId?.(selectedSlotId);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handleCornerResizeDown = (e: React.PointerEvent) => {
+    if (!controls || !selectedSlotId || !selectedBox || !rootRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const rootRect = rootRef.current.getBoundingClientRect();
+    const zoom = getZoomScale(rootRef.current);
+    const centerX = rootRect.left + (selectedBox.left + selectedBox.width / 2) * zoom;
+    const centerY = rootRect.top + (selectedBox.top + selectedBox.height / 2) * zoom;
+    const startDist = Math.max(16, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+    const baseScale = activeScale;
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const onMove = (mv: PointerEvent) => {
+      const dist = Math.max(10, Math.hypot(mv.clientX - centerX, mv.clientY - centerY));
+      const nextScale = Math.max(
+        0.45,
+        Math.min(2.4, Math.round(baseScale * (dist / startDist) * 100) / 100)
+      );
+      controls.onUpdate(selectedSlotId, { scale: nextScale });
+    };
+
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handleRotateDown = (e: React.PointerEvent) => {
+    if (!controls || !selectedSlotId || !selectedBox || !rootRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const rootRect = rootRef.current.getBoundingClientRect();
+    const zoom = getZoomScale(rootRef.current);
+    const centerX = rootRect.left + (selectedBox.left + selectedBox.width / 2) * zoom;
+    const centerY = rootRect.top + (selectedBox.top + selectedBox.height / 2) * zoom;
+    const startPointerAngle =
+      (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
+    const baseRotation = activeRotation;
+
+    setRotatingAngle(baseRotation);
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const onMove = (mv: PointerEvent) => {
+      const currentAngle =
+        (Math.atan2(mv.clientY - centerY, mv.clientX - centerX) * 180) / Math.PI;
+      const nextAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
+      setRotatingAngle(nextAngle);
+      controls.onUpdate(selectedSlotId, { rotation: nextAngle });
+    };
+
+    const onEnd = () => {
+      setRotatingAngle(null);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const useMultiline = inlineDraft.length > 44 || inlineDraft.includes('\n');
+  const placePillBelow = selectedBox ? selectedBox.top < 46 : false;
+
+  return (
+    <div
+      data-canva-overlay="true"
+      className="pointer-events-none absolute inset-0 z-40 overflow-visible"
+    >
+      {/* Crisp Canva Hover Dashed Frame */}
+      {hoverBox && !dragging && (
+        <div
+          style={{
+            left: hoverBox.left - 3,
+            top: hoverBox.top - 2,
+            width: hoverBox.width + 6,
+            height: hoverBox.height + 4,
+          }}
+          className="pointer-events-none absolute rounded-md border border-dashed border-[#8B5CF6]/90 bg-[#7C3AED]/[0.04]"
+        />
+      )}
+
+      {/* Active Canva Selection Bounding Box for ANY Text Element on the Card */}
+      {isAutoSelected && selectedBox && selectedSlotId && (
+        <div
+          style={{
+            left: selectedBox.left - 4,
+            top: selectedBox.top - 3,
+            width: Math.max(24, selectedBox.width + 8),
+            height: Math.max(20, selectedBox.height + 6),
+          }}
+          className="pointer-events-none absolute z-50 rounded-md ring-2 ring-[#7C3AED]"
+        >
+          {/* Center-Snap Guide */}
+          {dragging && snappedCenter && (
+            <div className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED]" />
+          )}
+
+          {/* Live Rotation Angle Pill */}
+          {rotatingAngle !== null && (
+            <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-white shadow-md">
+              {rotatingAngle}°
+            </div>
+          )}
+
+          {isInlineEditing ? (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              className="pointer-events-auto relative -mx-1 -my-1 z-50"
+            >
+              {useMultiline ? (
+                <textarea
+                  ref={inlineInputRef as React.RefObject<HTMLTextAreaElement>}
+                  rows={3}
+                  value={inlineDraft}
+                  onChange={(e) => {
+                    setInlineDraft(e.target.value);
+                    controls?.onUpdate(selectedSlotId, { text: e.target.value });
+                  }}
+                  onBlur={() => controls?.onSetEditingSlotId?.(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      controls?.onSetEditingSlotId?.(null);
+                    }
+                  }}
+                  className="w-full min-w-[200px] rounded-xl border-2 border-[#7C3AED] bg-white/98 px-2.5 py-1.5 text-sm font-medium text-[#1F1F1F] shadow-2xl outline-none"
+                />
+              ) : (
+                <input
+                  ref={inlineInputRef as React.RefObject<HTMLInputElement>}
+                  type="text"
+                  value={inlineDraft}
+                  onChange={(e) => {
+                    setInlineDraft(e.target.value);
+                    controls?.onUpdate(selectedSlotId, { text: e.target.value });
+                  }}
+                  onBlur={() => controls?.onSetEditingSlotId?.(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === 'Escape') {
+                      e.preventDefault();
+                      controls?.onSetEditingSlotId?.(null);
+                    }
+                  }}
+                  className="w-full min-w-[160px] rounded-xl border-2 border-[#7C3AED] bg-white/98 px-2.5 py-1 text-sm font-semibold text-[#1F1F1F] shadow-2xl outline-none"
+                />
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Draggable Interior Hit Surface */}
+              <div
+                onPointerDown={handleBoxDragDown}
+                onDoubleClick={(e) => {
+                  e.stopPropagation();
+                  controls?.onSetEditingSlotId?.(selectedSlotId);
+                }}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo để di chuyển • Bấm thêm lần nữa để sửa chữ trực tiếp"
+                className="pointer-events-auto absolute inset-0 cursor-grab active:cursor-grabbing"
+              />
+
+              {/* Floating Canva Mini Action Pill */}
+              <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl ${
+                  placePillBelow ? 'top-full mt-9' : '-top-9'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    controls?.onSetEditingSlotId?.(selectedSlotId);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
+                >
+                  <Pencil className="h-2.5 w-2.5" />
+                  <span>Sửa chữ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    controls?.onUpdate(selectedSlotId, { hidden: true });
+                    controls?.onSelect(null);
+                  }}
+                  className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
+                  title="Ẩn dòng chữ này"
+                >
+                  <Trash2 className="h-2.5 w-2.5" />
+                </button>
+              </div>
+
+              {/* 4 Canva White Circular Corner Resize Handles */}
+              {(
+                [
+                  '-top-2 -left-2 cursor-nwse-resize',
+                  '-top-2 -right-2 cursor-nesw-resize',
+                  '-bottom-2 -left-2 cursor-nesw-resize',
+                  '-bottom-2 -right-2 cursor-nwse-resize',
+                ] as const
+              ).map((posClass, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onPointerDown={handleCornerResizeDown}
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ touchAction: 'none' }}
+                  title="Kéo góc để phóng to / thu nhỏ"
+                  className={`pointer-events-auto absolute ${posClass} h-3.5 w-3.5 rounded-full border-2 border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-125`}
+                />
+              ))}
+
+              {/* Canva Bottom Rotation Handle */}
+              <button
+                type="button"
+                onPointerDown={handleRotateDown}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo để xoay tự do"
+                className="pointer-events-auto absolute -bottom-8 left-1/2 flex h-6 w-6 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border border-[#7C3AED]/45 bg-white text-[#7C3AED] shadow-md hover:bg-[#7C3AED] hover:text-white active:cursor-grabbing"
+              >
+                <RotateCw className="h-3 w-3" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

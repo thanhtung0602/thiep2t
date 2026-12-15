@@ -494,9 +494,9 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               isSelected
                 ? el.locked
                   ? 'rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent'
-                  : 'rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
+                  : 'rounded-xl ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
                 : interactive
-                  ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#C5A059]/80'
+                  ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
                   : ''
             }`}
           >
@@ -660,7 +660,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     style={{ touchAction: 'none' }}
                     title="Kéo xoay góc tự do"
-                    className="pointer-events-auto absolute -bottom-3 -left-3 flex h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-white bg-[#1F1F1F] text-[#E8CFA0] shadow-lg active:cursor-grabbing sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
+                    className="pointer-events-auto absolute -bottom-3 -left-3 flex h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg active:cursor-grabbing sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
                   >
                     <RotateCw className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                   </button>
@@ -674,7 +674,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     style={{ touchAction: 'none' }}
                     title="Kéo góc để phóng to / thu nhỏ"
-                    className="pointer-events-auto absolute -bottom-3 -right-3 flex h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-[#C5A059] text-white shadow-lg sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
+                    className="pointer-events-auto absolute -bottom-3 -right-3 flex h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
                   >
                     <Maximize2 className="h-3.5 w-3.5 sm:h-2.5 sm:w-2.5" />
                   </button>

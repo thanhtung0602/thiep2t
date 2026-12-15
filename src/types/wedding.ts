@@ -132,6 +132,12 @@ export interface SubElementOverride {
   rotation?: number;
   color?: string;
   bgColor?: string;
+  fontFamily?: CardFontId;
+  fontWeight?: 'normal' | 'bold';
+  italic?: boolean;
+  underline?: boolean;
+  textAlign?: 'left' | 'center' | 'right';
+  opacity?: number;
   hidden?: boolean;
 }
 

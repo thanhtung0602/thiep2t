@@ -56,6 +56,10 @@ import {
   StyleSectionHeader,
 } from './CardStyleOrnaments';
 import { CountdownTimer } from './CountdownTimer';
+import {
+  CanvaUniversalTextLayer,
+  useCanvaAutoTextSync,
+} from './CanvaUniversalTextLayer';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { EventCalendarCard } from './EventCalendarCard';
@@ -422,10 +426,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     onReset: () => {},
   };
 
+  const canvaSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${isEnvelopeOpen}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
+  useCanvaAutoTextSync(rootRef, resolvedSubControls.overrides, canvaSyncKey);
+
   return (
     <div
       ref={rootRef}
+      data-canva-card-root="true"
       data-diy-font={customFontScope}
+      onClick={() => {
+        if (subElementControls?.enabled) {
+          subElementControls.onSelect(null);
+          subElementControls.onSetEditingSlotId?.(null);
+        }
+      }}
       style={
         {
           ...(customDesign?.customBgColor ? { backgroundColor: customDesign.customBgColor } : {}),
@@ -489,6 +503,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
       {isEnvelopeOpen && (
         <div
+          data-canva-ignore="true"
           className={`${
             isPreview
               ? 'sticky top-3 z-30 ml-auto mr-3 flex justify-end pt-3'
@@ -1320,6 +1335,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
       {/* FOOTER */}
       <footer
+        data-card-section="footer"
         className={`px-4 pt-10 text-center ${
           isPreview ? 'pb-16' : 'pb-24 sm:pb-14'
         } ${tokens.footerBg} ${tokens.footerText}`}
@@ -1345,6 +1361,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           </div>
         )}
       </footer>
+
+      {/* UNIVERSAL CANVA CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
+      <CanvaUniversalTextLayer
+        rootRef={rootRef}
+        controls={
+          isEnvelopeOpen ? resolvedSubControls : { ...resolvedSubControls, enabled: false }
+        }
+        syncKey={canvaSyncKey}
+      />
 
       {/* FULL-CARD FREE-DRAG LAYER (Icons, Stickers, Photos & Text Sentences anywhere on the invitation!) */}
       <CanvasElementsLayer

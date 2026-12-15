@@ -51,6 +51,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
+import { CanvaFormatToolbar } from '../components/CanvaFormatToolbar';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { SelectedSubElementMeta, SubElementControls } from '../components/EditableSlot';
@@ -185,6 +186,7 @@ export const CreateEditorPage: React.FC = () => {
   const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [selectedSubElement, setSelectedSubElement] = useState<SelectedSubElementMeta | null>(null);
+  const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
   const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(true);
   const [dragModeToast, setDragModeToast] = useState<string | null>(null);
   const dragToastTimerRef = useRef<number | null>(null);
@@ -851,6 +853,42 @@ export const CreateEditorPage: React.FC = () => {
         handleRedoDesign();
         return;
       }
+
+      // Canva keyboard shortcuts for any selected card text / sub-element
+      if (selectedSubElement) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setSelectedSubElement(null);
+          setEditingSlotId(null);
+          return;
+        }
+        if (e.key === 'Enter' && selectedSubElement.editableText) {
+          e.preventDefault();
+          setEditingSlotId(selectedSubElement.slotId);
+          return;
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
+          setSelectedSubElement(null);
+          setEditingSlotId(null);
+          showDragToast('Đã ẩn chữ này — Bấm "Hiện lại chữ/ô đã ẩn" bất cứ lúc nào!');
+          return;
+        }
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 1;
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          const cur = subElementOverrides[selectedSubElement.slotId] || {};
+          subElementControls.onUpdate(selectedSubElement.slotId, {
+            offsetX: Math.max(-220, Math.min(220, (cur.offsetX || 0) + dx)),
+            offsetY: Math.max(-220, Math.min(220, (cur.offsetY || 0) + dy)),
+          });
+          return;
+        }
+      }
+
       if (!selectedCanvasId) return;
       const selected = (draft.customDesign?.canvasElements || []).find(
         (el) => el.id === selectedCanvasId
@@ -1072,15 +1110,20 @@ export const CreateEditorPage: React.FC = () => {
   const subElementControls: SubElementControls = {
     enabled: blockEditEnabled && previewEnvelopeOpen,
     selectedSlotId: selectedSubElement?.slotId || null,
+    editingSlotId,
     overrides: subElementOverrides,
     onSelect: (meta) => {
       setSelectedSubElement(meta);
+      if (!meta || meta.slotId !== editingSlotId) {
+        setEditingSlotId(null);
+      }
       if (meta) {
         setSelectedCanvasId(null);
         setSelectedBlockId(null);
         setQuickAddSheetOpen(false);
       }
     },
+    onSetEditingSlotId: setEditingSlotId,
     onUpdate: (slotId, patch) => {
       updateCustomDesign((prev) => ({
         ...prev,
@@ -3419,17 +3462,25 @@ export const CreateEditorPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setPreviewEnvelopeOpen(true);
-                  setBlockEditEnabled((v) => !v);
+                  setBlockEditEnabled((v) => {
+                    if (v) {
+                      setSelectedSubElement(null);
+                      setEditingSlotId(null);
+                      setSelectedCanvasId(null);
+                      setSelectedBlockId(null);
+                    }
+                    return !v;
+                  });
                 }}
                 className={`inline-flex min-w-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:py-1 ${
                   blockEditEnabled
-                    ? 'bg-[#1F1F1F] text-[#E8CFA0] shadow-sm'
-                    : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+                    ? 'bg-[#7C3AED] text-white shadow-sm hover:bg-[#6D28D9]'
+                    : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#7C3AED] hover:text-[#6D28D9]'
                 }`}
               >
                 <Move className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
-                  {blockEditEnabled ? 'Đang Kéo thả' : 'Bật Kéo thả'}
+                  {blockEditEnabled ? 'Canva: Đang bật' : 'Bật sửa Canva'}
                 </span>
               </button>
 
@@ -3511,9 +3562,47 @@ export const CreateEditorPage: React.FC = () => {
 
           {/* 1-Second Long-Press Toast Notification */}
           {dragModeToast && (
-            <div className="z-30 mx-3 mt-1.5 flex shrink-0 items-center gap-2 rounded-full border border-[#C5A059]/60 bg-[#1F1F1F] px-3.5 py-1.5 text-[11px] font-semibold text-[#F5DFA9] shadow-lg">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+            <div className="z-30 mx-3 mt-1.5 flex shrink-0 items-center gap-2 rounded-full border border-[#7C3AED]/45 bg-[#1E1B2E] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C4B5FD]" />
               <span>{dragModeToast}</span>
+            </div>
+          )}
+
+          {/* Subtle Canva Helper Hint Pill when Canva Mode is active & nothing is selected */}
+          {blockEditEnabled &&
+            previewEnvelopeOpen &&
+            !selectedSubElement &&
+            !selectedCanvasElement &&
+            !quickAddSheetOpen && (
+              <div className="z-20 mx-2 mt-1 hidden shrink-0 items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF]/95 px-3 py-1 text-[11px] font-medium text-[#5B21B6] shadow-xs lg:inline-flex">
+                <Sparkles className="h-3 w-3 shrink-0 text-[#7C3AED]" />
+                <span>
+                  Bấm vào <strong>bất kỳ chữ nào</strong> trên thiệp để sửa trực tiếp, đổi font,
+                  màu sắc hoặc kéo thả tự do như Canva
+                </span>
+              </div>
+            )}
+
+          {/* Desktop Canva Contextual Formatting Bar (Sticky Top Bar right above the canvas, just like Canva!) */}
+          {selectedSubElement && activeSubOverride && (
+            <div className="hidden w-full justify-center lg:flex">
+              <CanvaFormatToolbar
+                selectedMeta={selectedSubElement}
+                override={activeSubOverride}
+                onUpdate={subElementControls.onUpdate}
+                onReset={subElementControls.onReset}
+                onStartInlineEdit={() => setEditingSlotId(selectedSubElement.slotId)}
+                onHide={() => {
+                  subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
+                  setSelectedSubElement(null);
+                  setEditingSlotId(null);
+                  showDragToast('Đã ẩn chữ/ô này — Bấm "Hiện lại" bất cứ lúc nào!');
+                }}
+                onClose={() => {
+                  setSelectedSubElement(null);
+                  setEditingSlotId(null);
+                }}
+              />
             </div>
           )}
 
@@ -3740,143 +3829,39 @@ export const CreateEditorPage: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Direct Floating Sub-Element Inspector (Works on BOTH Mobile & Desktop when tapping ANY small box/pill/sticker!) */}
+          {/* Mobile Canva Contextual Formatting Bar (Appears cleanly at bottom on < lg when tapping ANY text/badge/sticker!) */}
           {selectedSubElement && activeSubOverride && (
-            <div className="z-40 w-full max-w-2xl shrink-0 overflow-x-hidden border-t border-[#C5A059]/60 bg-white px-3 py-2.5 shadow-[0_-12px_32px_rgba(0,0,0,0.14)] lg:mb-2 lg:rounded-2xl lg:border">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="min-w-0 truncate font-bold text-[#8F6E2C]">
-                  Ô bé: {selectedSubElement.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubElement(null)}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
-                >
-                  <Check className="h-3 w-3" /> Xong
-                </button>
-              </div>
-
-              {selectedSubElement.editableText && (
-                <div className="mt-2">
-                  <input
-                    type="text"
-                    value={
-                      activeSubOverride.text !== undefined
-                        ? activeSubOverride.text
-                        : selectedSubElement.defaultText || ''
-                    }
-                    onChange={(e) =>
-                      subElementControls.onUpdate(selectedSubElement.slotId, {
-                        text: e.target.value,
-                      })
-                    }
-                    placeholder="Nhập nội dung mới cho ô này..."
-                    className="w-full rounded-xl border border-[#E6DDD3] bg-[#FDFBF8] px-3 py-1.5 text-xs font-medium text-[#1F1F1F] outline-none focus:border-[#C5A059] focus:bg-white"
-                  />
-                </div>
-              )}
-
-              <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    subElementControls.onUpdate(selectedSubElement.slotId, {
-                      scale: Math.max(
-                        0.5,
-                        Math.round(((activeSubOverride.scale ?? 1) - 0.1) * 100) / 100
-                      ),
-                    })
-                  }
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
-                  title="Thu nhỏ ô"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <span className="min-w-[38px] shrink-0 text-center text-[11px] font-semibold tabular-nums text-[#1F1F1F]">
-                  {Math.round((activeSubOverride.scale ?? 1) * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    subElementControls.onUpdate(selectedSubElement.slotId, {
-                      scale: Math.min(
-                        2,
-                        Math.round(((activeSubOverride.scale ?? 1) + 0.1) * 100) / 100
-                      ),
-                    })
-                  }
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F]"
-                  title="Phóng to ô"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    subElementControls.onUpdate(selectedSubElement.slotId, {
-                      rotation:
-                        (activeSubOverride.rotation || 0) >= 30
-                          ? -30
-                          : (activeSubOverride.rotation || 0) + 10,
-                    })
-                  }
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
-                >
-                  <RotateCw className="h-3.5 w-3.5 text-[#C5A059]" /> Xoay
-                </button>
-
-                {/* Text Color Quick Swatches */}
-                <div className="flex shrink-0 items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2 py-1">
-                  {['#FFFFFF', '#1F1F1F', '#FEF08A', '#FF3D9A', '#22D3EE', '#C5A059'].map((col) => (
-                    <button
-                      key={col}
-                      type="button"
-                      onClick={() =>
-                        subElementControls.onUpdate(selectedSubElement.slotId, { color: col })
-                      }
-                      style={{ backgroundColor: col }}
-                      className={`h-4 w-4 cursor-pointer rounded-full border ${
-                        activeSubOverride.color === col
-                          ? 'scale-110 border-[#C5A059] ring-1 ring-[#C5A059]'
-                          : 'border-black/20'
-                      }`}
-                      title={`Đổi màu chữ ${col}`}
-                    />
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => subElementControls.onReset(selectedSubElement.slotId)}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1F1F1F]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 text-[#C5A059]" /> Đặt lại
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
-                    setSelectedSubElement(null);
-                    showDragToast('Đã ẩn ô này — Bấm "Hiện lại ô đã ẩn" bất cứ lúc nào!');
-                  }}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Ẩn ô này
-                </button>
-              </div>
+            <div className="w-full lg:hidden">
+              <CanvaFormatToolbar
+                selectedMeta={selectedSubElement}
+                override={activeSubOverride}
+                onUpdate={subElementControls.onUpdate}
+                onReset={subElementControls.onReset}
+                onStartInlineEdit={() => setEditingSlotId(selectedSubElement.slotId)}
+                onHide={() => {
+                  subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
+                  setSelectedSubElement(null);
+                  setEditingSlotId(null);
+                  showDragToast('Đã ẩn chữ/ô này — Bấm "Hiện lại" bất cứ lúc nào!');
+                }}
+                onClose={() => {
+                  setSelectedSubElement(null);
+                  setEditingSlotId(null);
+                }}
+              />
             </div>
           )}
 
-          {/* Restore Hidden Built-in Small Elements Pill (when any small badge/sticker was hidden) */}
+          {/* Restore Hidden Built-in Small Elements Pill (when any small badge/sticker/text was hidden) */}
           {hiddenSubElementsCount > 0 && !selectedSubElement && (
             <div className="z-30 mb-1 flex justify-center">
               <button
                 type="button"
                 onClick={handleRestoreAllHiddenSubElements}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C5A059]/60 bg-[#FFFBF2] px-3 py-1 text-[10px] font-semibold text-[#8F6E2C] shadow-xs hover:bg-[#F5E9CE]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#7C3AED]/45 bg-[#F5F3FF] px-3 py-1 text-[10px] font-semibold text-[#6D28D9] shadow-xs hover:bg-[#EDE9FE]"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>Hiện lại {hiddenSubElementsCount} ô bé đã ẩn</span>
+                <span>Hiện lại {hiddenSubElementsCount} chữ / ô đã ẩn</span>
               </button>
             </div>
           )}

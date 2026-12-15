@@ -199,3 +199,39 @@
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
+
+/* Canva-grade per-element typography & color override cascade */
+[data-canva-color="1"],
+[data-canva-color="1"] * {
+  color: var(--canva-color) !important;
+}
+
+[data-canva-bg="1"] {
+  background-color: var(--canva-bg) !important;
+}
+
+[data-canva-font="1"],
+[data-canva-font="1"] * {
+  font-family: var(--canva-font) !important;
+}
+
+[data-canva-weight="1"],
+[data-canva-weight="1"] * {
+  font-weight: var(--canva-weight) !important;
+}
+
+[data-canva-italic="1"],
+[data-canva-italic="1"] * {
+  font-style: italic !important;
+}
+
+[data-canva-underline="1"],
+[data-canva-underline="1"] * {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+[data-canva-align="1"],
+[data-canva-align="1"] * {
+  text-align: var(--canva-align) !important;
+}

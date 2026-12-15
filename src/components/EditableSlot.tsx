@@ -1,18 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
+import { resolveCardFontCss } from '../utils/fontCatalog';
 
 export interface SelectedSubElementMeta {
   slotId: string;
   label: string;
   defaultText?: string;
   editableText?: boolean;
+  isAutoText?: boolean;
 }
 
 export interface SubElementControls {
   enabled: boolean;
   selectedSlotId: string | null;
+  editingSlotId?: string | null;
   overrides: Record<string, SubElementOverride>;
   onSelect: (meta: SelectedSubElementMeta | null) => void;
+  onSetEditingSlotId?: (slotId: string | null) => void;
   onUpdate: (slotId: string, patch: Partial<SubElementOverride>) => void;
   onReset: (slotId: string) => void;
 }
@@ -34,6 +39,25 @@ interface EditableSlotProps {
       }) => React.ReactNode);
 }
 
+function snapAngle(deg: number): number {
+  const normalized = (((deg + 180) % 360) + 360) % 360 - 180;
+  for (const t of [0, 45, -45, 90, -90, 180, -180]) {
+    if (Math.abs(normalized - t) <= 4) {
+      return t === -180 ? 180 : t;
+    }
+  }
+  return Math.round(normalized);
+}
+
+function getZoomScale(el: HTMLElement | null): number {
+  const rootCard = el?.closest('[data-canva-card-root="true"]') as HTMLElement | null;
+  if (rootCard && rootCard.offsetWidth > 0) {
+    const ratio = rootCard.getBoundingClientRect().width / rootCard.offsetWidth;
+    if (ratio > 0.1) return ratio;
+  }
+  return 1;
+}
+
 export const EditableSlot: React.FC<EditableSlotProps> = ({
   slotId,
   label,
@@ -44,12 +68,52 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   inline = true,
   children,
 }) => {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [snappedCenter, setSnappedCenter] = useState(false);
+  const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
+  const [localEditing, setLocalEditing] = useState(false);
+  const [detectedText, setDetectedText] = useState('');
+  const [autoEditable, setAutoEditable] = useState(false);
 
   const override = controls?.overrides?.[slotId];
   const isHidden = Boolean(override?.hidden);
   const isEnabled = Boolean(controls?.enabled);
   const isSelected = isEnabled && controls?.selectedSlotId === slotId;
+  const effectiveEditableText = editableText || autoEditable;
+  const effectiveDefaultText = defaultText || detectedText;
+  const isInlineEditing =
+    isEnabled &&
+    effectiveEditableText &&
+    (localEditing || (controls?.editingSlotId === slotId && isSelected));
+
+  useEffect(() => {
+    if (!editableText && contentRef.current && override?.text === undefined) {
+      const hasImage = Boolean(contentRef.current.querySelector('img'));
+      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!hasImage && txt.length > 0) {
+        setAutoEditable(true);
+        setDetectedText(txt);
+      }
+    }
+  }, [editableText, override?.text, children]);
+
+  useEffect(() => {
+    if (!isSelected && localEditing) {
+      setLocalEditing(false);
+    }
+  }, [isSelected, localEditing]);
+
+  useEffect(() => {
+    if (isInlineEditing) {
+      window.requestAnimationFrame(() => {
+        inlineInputRef.current?.focus();
+        inlineInputRef.current?.select();
+      });
+    }
+  }, [isInlineEditing]);
 
   if (isHidden) {
     return null;
@@ -60,8 +124,32 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const scale = override?.scale ?? 1;
   const rotation = override?.rotation || 0;
   const resolvedText =
-    override?.text !== undefined && override.text !== '' ? override.text : defaultText;
+    override?.text !== undefined && override.text !== '' ? override.text : effectiveDefaultText;
+  const rawInputValue = override?.text !== undefined ? override.text : effectiveDefaultText;
   const hasTransform = offsetX !== 0 || offsetY !== 0 || scale !== 1 || rotation !== 0;
+
+  const fontCss = resolveCardFontCss(override?.fontFamily);
+  const resolvedOpacity =
+    typeof override?.opacity === 'number' ? Math.max(0.15, Math.min(1, override.opacity)) : undefined;
+
+  const startInlineEdit = () => {
+    if (!isEnabled || !effectiveEditableText || !controls) return;
+    controls.onSelect({
+      slotId,
+      label,
+      defaultText: effectiveDefaultText,
+      editableText: effectiveEditableText,
+    });
+    setLocalEditing(true);
+    controls.onSetEditingSlotId?.(slotId);
+  };
+
+  const stopInlineEdit = () => {
+    setLocalEditing(false);
+    if (controls?.editingSlotId === slotId) {
+      controls.onSetEditingSlotId?.(null);
+    }
+  };
 
   const renderedChildren =
     typeof children === 'function'
@@ -70,18 +158,40 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           color: override?.color,
           bgColor: override?.bgColor,
         })
-      : children;
+      : override?.text !== undefined && override.text !== '' && React.isValidElement(children)
+        ? React.cloneElement(children, undefined, override.text)
+        : children;
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (!isEnabled || !controls) return;
+    if (!isEnabled || !controls || isInlineEditing) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.stopPropagation();
 
-    controls.onSelect({ slotId, label, defaultText, editableText });
+    const wasAlreadySelected = isSelected;
+    let curDefaultText = effectiveDefaultText;
+    let curEditable = effectiveEditableText;
+    if (!curEditable && contentRef.current) {
+      const hasImage = Boolean(contentRef.current.querySelector('img'));
+      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!hasImage && txt.length > 0) {
+        curEditable = true;
+        curDefaultText = txt;
+        setAutoEditable(true);
+        setDetectedText(txt);
+      }
+    }
+    controls.onSelect({
+      slotId,
+      label,
+      defaultText: curDefaultText,
+      editableText: curEditable,
+    });
 
     const startX = e.clientX;
     const startY = e.clientY;
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
+    const zoomScale = getZoomScale(wrapperRef.current);
     let moved = false;
 
     const preventTouchScroll = (te: TouchEvent) => {
@@ -89,20 +199,105 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     };
 
     const handleMove = (mv: PointerEvent) => {
-      const dx = mv.clientX - startX;
-      const dy = mv.clientY - startY;
+      const dx = (mv.clientX - startX) / zoomScale;
+      const dy = (mv.clientY - startY) / zoomScale;
       if (!moved && Math.hypot(dx, dy) < 3) return;
       if (!moved) {
         moved = true;
         setDragging(true);
       }
-      const nextX = Math.max(-180, Math.min(180, Math.round(baseOffsetX + dx)));
-      const nextY = Math.max(-180, Math.min(180, Math.round(baseOffsetY + dy)));
+      let nextX = Math.max(-220, Math.min(220, Math.round(baseOffsetX + dx)));
+      const nextY = Math.max(-220, Math.min(220, Math.round(baseOffsetY + dy)));
+      const snapX = Math.abs(nextX) <= 4;
+      if (snapX) nextX = 0;
+      setSnappedCenter(snapX);
       controls.onUpdate(slotId, { offsetX: nextX, offsetY: nextY });
     };
 
     const handleEnd = () => {
       setDragging(false);
+      setSnappedCenter(false);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+      // Canva-style: tapping an already-selected text element without dragging enters inline text editing!
+      if (!moved && wasAlreadySelected && curEditable) {
+        startInlineEdit();
+      }
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handleCornerResizeDown = (e: React.PointerEvent) => {
+    if (!isEnabled || !controls || !wrapperRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const rect = wrapperRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const startDist = Math.max(16, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+    const baseScale = scale;
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const handleMove = (mv: PointerEvent) => {
+      const dist = Math.max(10, Math.hypot(mv.clientX - centerX, mv.clientY - centerY));
+      const nextScale = Math.max(
+        0.45,
+        Math.min(2.4, Math.round(baseScale * (dist / startDist) * 100) / 100)
+      );
+      controls.onUpdate(slotId, { scale: nextScale });
+    };
+
+    const handleEnd = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
+  const handleRotateDown = (e: React.PointerEvent) => {
+    if (!isEnabled || !controls || !wrapperRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const rect = wrapperRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const startPointerAngle =
+      (Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180) / Math.PI;
+    const baseRotation = rotation;
+
+    setRotatingAngle(baseRotation);
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const handleMove = (mv: PointerEvent) => {
+      const currentAngle =
+        (Math.atan2(mv.clientY - centerY, mv.clientX - centerX) * 180) / Math.PI;
+      const nextAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
+      setRotatingAngle(nextAngle);
+      controls.onUpdate(slotId, { rotation: nextAngle });
+    };
+
+    const handleEnd = () => {
+      setRotatingAngle(null);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
@@ -121,26 +316,206 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale}) rotate(${rotation}deg)`,
         }
       : {}),
-    ...(isEnabled ? { touchAction: 'none' } : {}),
+    ...(isEnabled && !isInlineEditing ? { touchAction: 'none' } : {}),
   };
+
+  const contentStyle: React.CSSProperties & Record<string, string | number | undefined> = {
+    ...(override?.color ? { '--canva-color': override.color } : {}),
+    ...(override?.bgColor
+      ? {
+          '--canva-bg': override.bgColor,
+          borderRadius: '10px',
+          padding: '2px 8px',
+        }
+      : {}),
+    ...(fontCss ? { '--canva-font': fontCss } : {}),
+    ...(override?.fontWeight
+      ? { '--canva-weight': override.fontWeight === 'bold' ? '700' : '400' }
+      : {}),
+    ...(override?.textAlign ? { '--canva-align': override.textAlign } : {}),
+    ...(resolvedOpacity !== undefined ? { opacity: resolvedOpacity } : {}),
+  };
+
+  const useMultiline = rawInputValue.length > 42 || rawInputValue.includes('\n');
 
   return (
     <div
+      ref={wrapperRef}
       data-editable-slot={slotId}
       onPointerDown={isEnabled ? handlePointerDown : undefined}
+      onDoubleClick={
+        isEnabled && effectiveEditableText
+          ? (e) => {
+              e.stopPropagation();
+              startInlineEdit();
+            }
+          : undefined
+      }
       onClick={isEnabled ? (e) => e.stopPropagation() : undefined}
       style={transformStyle}
       className={`${inline ? 'inline-block' : 'block'} relative ${
         isEnabled
-          ? `pointer-events-auto cursor-grab select-none active:cursor-grabbing ${
+          ? `pointer-events-auto ${
+              isInlineEditing ? 'cursor-text' : 'cursor-grab select-none active:cursor-grabbing'
+            } ${
               isSelected
-                ? 'z-40 rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
-                : 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#E8CFA0]'
+                ? 'z-40 rounded-lg ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
+                : 'rounded-lg transition-shadow hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
             }`
           : ''
       } ${dragging ? 'z-50' : ''} ${className}`}
     >
-      {renderedChildren}
+      {/* Subtle Center-Snap Guide when dragged back to horizontal center */}
+      {dragging && snappedCenter && (
+        <div
+          data-canva-chrome="true"
+          className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 z-50 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED]"
+        />
+      )}
+
+      {/* Live Rotation Angle Pill */}
+      {rotatingAngle !== null && (
+        <div
+          data-canva-chrome="true"
+          className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-white shadow-md"
+        >
+          {rotatingAngle}°
+        </div>
+      )}
+
+      {/* Canva Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
+      {isSelected && !isInlineEditing && (
+        <div data-canva-chrome="true" className="pointer-events-none absolute inset-0 z-50">
+          {/* Quick Floating Pill Above Element */}
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            className="pointer-events-auto absolute -top-9 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl"
+          >
+            {effectiveEditableText && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startInlineEdit();
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
+              >
+                <Pencil className="h-2.5 w-2.5" />
+                <span>Sửa chữ</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                controls?.onUpdate(slotId, { hidden: true });
+                controls?.onSelect(null);
+              }}
+              className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
+              title="Ẩn phần tử này"
+            >
+              <Trash2 className="h-2.5 w-2.5" />
+            </button>
+          </div>
+
+          {/* 4 Canva White Circular Corner Resize Handles */}
+          {(
+            [
+              '-top-2 -left-2 cursor-nwse-resize',
+              '-top-2 -right-2 cursor-nesw-resize',
+              '-bottom-2 -left-2 cursor-nesw-resize',
+              '-bottom-2 -right-2 cursor-nwse-resize',
+            ] as const
+          ).map((posClass, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onPointerDown={handleCornerResizeDown}
+              onClick={(e) => e.stopPropagation()}
+              style={{ touchAction: 'none' }}
+              title="Kéo góc để phóng to / thu nhỏ"
+              className={`pointer-events-auto absolute ${posClass} h-3.5 w-3.5 rounded-full border-2 border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-125`}
+            />
+          ))}
+
+          {/* Canva Bottom Rotation Handle */}
+          <button
+            type="button"
+            onPointerDown={handleRotateDown}
+            onClick={(e) => e.stopPropagation()}
+            style={{ touchAction: 'none' }}
+            title="Kéo để xoay tự do"
+            className="pointer-events-auto absolute -bottom-8 left-1/2 flex h-6 w-6 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border border-[#7C3AED]/45 bg-white text-[#7C3AED] shadow-md hover:bg-[#7C3AED] hover:text-white active:cursor-grabbing"
+          >
+            <RotateCw className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
+      {/* Direct Canva Inline Text Editor OR Styled Content */}
+      {isInlineEditing ? (
+        <div
+          data-canva-chrome="true"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="relative z-50 min-w-[140px]"
+        >
+          {useMultiline ? (
+            <textarea
+              ref={inlineInputRef as React.RefObject<HTMLTextAreaElement>}
+              rows={2}
+              value={rawInputValue}
+              onChange={(e) => controls?.onUpdate(slotId, { text: e.target.value })}
+              onBlur={stopInlineEdit}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  stopInlineEdit();
+                }
+              }}
+              style={{
+                fontFamily: fontCss,
+                color: '#1F1F1F',
+              }}
+              className="w-full min-w-[190px] rounded-xl border-2 border-[#7C3AED] bg-white/95 px-2.5 py-1.5 text-center text-sm font-semibold shadow-xl outline-none"
+            />
+          ) : (
+            <input
+              ref={inlineInputRef as React.RefObject<HTMLInputElement>}
+              type="text"
+              value={rawInputValue}
+              onChange={(e) => controls?.onUpdate(slotId, { text: e.target.value })}
+              onBlur={stopInlineEdit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === 'Escape') {
+                  e.preventDefault();
+                  stopInlineEdit();
+                }
+              }}
+              style={{
+                fontFamily: fontCss,
+                color: '#1F1F1F',
+              }}
+              className="w-full min-w-[150px] rounded-xl border-2 border-[#7C3AED] bg-white/95 px-2.5 py-1 text-center text-sm font-semibold shadow-xl outline-none"
+            />
+          )}
+        </div>
+      ) : (
+        <div
+          ref={contentRef}
+          data-canva-color={override?.color ? '1' : undefined}
+          data-canva-bg={override?.bgColor ? '1' : undefined}
+          data-canva-font={fontCss ? '1' : undefined}
+          data-canva-weight={override?.fontWeight ? '1' : undefined}
+          data-canva-italic={override?.italic ? '1' : undefined}
+          data-canva-underline={override?.underline ? '1' : undefined}
+          data-canva-align={override?.textAlign ? '1' : undefined}
+          style={contentStyle}
+          className={inline ? 'inline-block' : 'block'}
+        >
+          {renderedChildren}
+        </div>
+      )}
     </div>
   );
 };

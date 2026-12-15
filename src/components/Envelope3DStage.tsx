@@ -1,7 +1,73 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Cake, Crown, Disc3, Heart, Lock, Plane, Sparkles, Star } from 'lucide-react';
+import {
+  BookOpen,
+  Cake,
+  Crown,
+  Disc3,
+  Gift,
+  Heart,
+  Lock,
+  Plane,
+  Sparkles,
+  Star,
+  Ticket,
+} from 'lucide-react';
 import { ThemeId } from '../types/wedding';
+import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
+
+export type Envelope3DArchitecture =
+  | 'classic-envelope'
+  | 'royal-doors'
+  | 'book-folio'
+  | 'gift-box'
+  | 'ticket-sleeve'
+  | 'holo-flip';
+
+export function resolveEnvelope3DArchitecture(
+  themeId: ThemeId,
+  isBirthday: boolean,
+  bespokeVariant?: BespokeEnvelopeVariant | null
+): Envelope3DArchitecture {
+  if (isBirthday || bespokeVariant === 'cartoon-birthday') return 'gift-box';
+
+  if (bespokeVariant) {
+    if (
+      bespokeVariant === 'genz-tour' ||
+      bespokeVariant === 'genz-playlist' ||
+      bespokeVariant === 'genz-bill'
+    ) {
+      return 'ticket-sleeve';
+    }
+    if (bespokeVariant === 'manga-panel') {
+      return 'book-folio';
+    }
+    if (bespokeVariant === 'robocat-door' || bespokeVariant === 'forest-spirit') {
+      return 'gift-box';
+    }
+    // pirate-wanted, magic-moon, electric-card, genz-news, genz-groupchat, genz-story, webtoon-chat
+    return 'holo-flip';
+  }
+
+  switch (themeId) {
+    case 'royal-crimson':
+    case 'espresso-brown':
+      return 'royal-doors';
+    case 'midnight-velvet':
+    case 'monochrome-noir':
+      return 'book-folio';
+    case 'ocean-azure':
+      return 'ticket-sleeve';
+    case 'chibi-pastel':
+      return 'gift-box';
+    case 'genz-y2k-pop':
+    case 'anime-sakura':
+      return 'holo-flip';
+    default:
+      // modern-ivory, garden-floral, lotus-pastel
+      return 'classic-envelope';
+  }
+}
 
 export interface Envelope3DStageProps {
   isOpen: boolean;
@@ -16,6 +82,7 @@ export interface Envelope3DStageProps {
   shortDate: string;
   weddingTimeDisplay?: string;
   themeId: ThemeId;
+  bespokeVariant?: BespokeEnvelopeVariant | null;
   isVip?: boolean;
   isBirthday?: boolean;
   birthdayAge?: string;
@@ -61,8 +128,8 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
   if (isBirthday && themeId !== 'midnight-velvet' && themeId !== 'genz-y2k-pop') {
     return {
       backdrop:
-        'radial-gradient(circle at 50% 35%, rgba(255,228,238,0.28) 0%, rgba(40,20,30,0.86) 72%)',
-      ambientGlow: 'rgba(244, 114, 182, 0.45)',
+        'radial-gradient(circle at 50% 35%, rgba(255,228,238,0.28) 0%, rgba(40,20,30,0.88) 72%)',
+      ambientGlow: 'rgba(244, 114, 182, 0.48)',
       envBase: 'linear-gradient(155deg, #FFF5F8 0%, #FCE7F3 100%)',
       envLeftFlap: 'linear-gradient(135deg, #FFF9FB 0%, #FBD5E5 100%)',
       envRightFlap: 'linear-gradient(225deg, #FFF7FA 0%, #F7C7DC 100%)',
@@ -91,11 +158,11 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
     case 'royal-crimson':
       return {
         backdrop:
-          'radial-gradient(circle at 50% 35%, rgba(185,28,36,0.36) 0%, rgba(28,5,8,0.92) 72%)',
-        ambientGlow: 'rgba(229, 193, 88, 0.48)',
+          'radial-gradient(circle at 50% 35%, rgba(185,28,36,0.38) 0%, rgba(28,5,8,0.93) 72%)',
+        ambientGlow: 'rgba(229, 193, 88, 0.52)',
         envBase: 'linear-gradient(160deg, #6E1117 0%, #4A0A0E 100%)',
-        envLeftFlap: 'linear-gradient(135deg, #8B1E24 0%, #681117 100%)',
-        envRightFlap: 'linear-gradient(225deg, #7E171D 0%, #5B0E13 100%)',
+        envLeftFlap: 'linear-gradient(135deg, #8B1E24 0%, #5F0D13 100%)',
+        envRightFlap: 'linear-gradient(225deg, #82181E 0%, #560B10 100%)',
         envBottomFlap: 'linear-gradient(180deg, #982128 0%, #6D1117 100%)',
         envTopFlap: 'linear-gradient(180deg, #A3242B 0%, #76141A 100%)',
         linerBg: 'linear-gradient(135deg, #E5C158 0%, #B88A2E 52%, #7D5814 100%)',
@@ -118,8 +185,8 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
     case 'midnight-velvet':
       return {
         backdrop:
-          'radial-gradient(circle at 50% 35%, rgba(30,58,138,0.38) 0%, rgba(5,8,18,0.94) 72%)',
-        ambientGlow: 'rgba(226, 194, 117, 0.42)',
+          'radial-gradient(circle at 50% 35%, rgba(30,58,138,0.4) 0%, rgba(5,8,18,0.95) 72%)',
+        ambientGlow: 'rgba(226, 194, 117, 0.45)',
         envBase: 'linear-gradient(160deg, #0D162B 0%, #070B16 100%)',
         envLeftFlap: 'linear-gradient(135deg, #162341 0%, #0E172D 100%)',
         envRightFlap: 'linear-gradient(225deg, #121D36 0%, #0A1124 100%)',
@@ -172,8 +239,8 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
     case 'ocean-azure':
       return {
         backdrop:
-          'radial-gradient(circle at 50% 35%, rgba(14,165,233,0.34) 0%, rgba(8,47,73,0.92) 72%)',
-        ambientGlow: 'rgba(125, 211, 252, 0.45)',
+          'radial-gradient(circle at 50% 35%, rgba(14,165,233,0.36) 0%, rgba(8,47,73,0.93) 72%)',
+        ambientGlow: 'rgba(125, 211, 252, 0.48)',
         envBase: 'linear-gradient(160deg, #075985 0%, #0C4A6E 100%)',
         envLeftFlap: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
         envRightFlap: 'linear-gradient(225deg, #0369A1 0%, #075985 100%)',
@@ -199,8 +266,8 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
     case 'genz-y2k-pop':
       return {
         backdrop:
-          'radial-gradient(circle at 50% 35%, rgba(255,61,154,0.34) 0%, rgba(16,6,34,0.94) 72%)',
-        ambientGlow: 'rgba(255, 61, 154, 0.5)',
+          'radial-gradient(circle at 50% 35%, rgba(255,61,154,0.36) 0%, rgba(16,6,34,0.95) 72%)',
+        ambientGlow: 'rgba(255, 61, 154, 0.54)',
         envBase: 'linear-gradient(160deg, #240B42 0%, #110622 100%)',
         envLeftFlap: 'linear-gradient(135deg, #3A1269 0%, #220A3F 100%)',
         envRightFlap: 'linear-gradient(225deg, #2E1059 0%, #190733 100%)',
@@ -227,7 +294,7 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
     case 'lotus-pastel':
       return {
         backdrop:
-          'radial-gradient(circle at 50% 35%, rgba(244,114,182,0.3) 0%, rgba(45,18,32,0.88) 72%)',
+          'radial-gradient(circle at 50% 35%, rgba(244,114,182,0.32) 0%, rgba(45,18,32,0.88) 72%)',
         ambientGlow: 'rgba(249, 168, 212, 0.5)',
         envBase: 'linear-gradient(160deg, #FCE7F3 0%, #F9D2E5 100%)',
         envLeftFlap: 'linear-gradient(135deg, #FFF5FA 0%, #FAD6E8 100%)',
@@ -263,7 +330,7 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
         envTopFlap: 'linear-gradient(180deg, #FFFFFF 0%, #FDE68A 100%)',
         linerBg: 'linear-gradient(135deg, #FF6B8B 0%, #FB7185 52%, #FBBF24 100%)',
         linerPatternColor: 'rgba(255,255,255,0.32)',
-        trimColor: '#3B2F2F',
+        trimColor: '#FF6B8B',
         textOnEnv: '#3B2F2F',
         accentText: '#BE123C',
         waxOuter: 'radial-gradient(circle at 32% 28%, #FFE4E6 0%, #FF6B8B 50%, #BE123C 100%)',
@@ -309,7 +376,7 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
       return {
         backdrop:
           'radial-gradient(circle at 50% 35%, rgba(255,255,255,0.12) 0%, rgba(6,6,6,0.95) 72%)',
-        ambientGlow: 'rgba(255, 255, 255, 0.25)',
+        ambientGlow: 'rgba(255, 255, 255, 0.28)',
         envBase: 'linear-gradient(160deg, #1E1E1E 0%, #0D0D0D 100%)',
         envLeftFlap: 'linear-gradient(135deg, #2B2B2B 0%, #171717 100%)',
         envRightFlap: 'linear-gradient(225deg, #252525 0%, #121212 100%)',
@@ -333,7 +400,6 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
         isDark: true,
       };
     default:
-      // Modern Ivory / Champagne Pearl Luxury
       return {
         backdrop:
           'radial-gradient(circle at 50% 35%, rgba(232,207,160,0.32) 0%, rgba(28,22,18,0.88) 72%)',
@@ -365,6 +431,42 @@ function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePale
 
 const SPARKLE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
+const STYLE_LABELS: Record<
+  Envelope3DArchitecture,
+  { badge: string; defaultBtn: string; hint: string }
+> = {
+  'classic-envelope': {
+    badge: 'Phong Bì Dấu Sáp 3D',
+    defaultBtn: 'Chạm Dấu Sáp Mở Phong Bì 3D',
+    hint: 'Chạm vào dấu sáp nổi để lật nắp phong bì 3D & nghe nhạc',
+  },
+  'royal-doors': {
+    badge: 'Cổng Hỷ Nhị Bảo 3D',
+    defaultBtn: 'Chạm Ấn Song Hỷ Mở Cổng 3D',
+    hint: 'Chạm vào ấn vàng để mở rộng 2 cánh cổng 3D & nghe nhạc',
+  },
+  'book-folio': {
+    badge: 'Sổ Thiệp Bìa Cứng 3D',
+    defaultBtn: 'Chạm Lật Trang Sổ Thiệp 3D',
+    hint: 'Chạm vào bìa sổ để lật mở trang thiệp 3D & nghe nhạc',
+  },
+  'gift-box': {
+    badge: 'Hộp Quà Thắt Nơ 3D',
+    defaultBtn: 'Chạm Mở Nơ Hộp Quà 3D',
+    hint: 'Chạm vào chiếc nơ 3D để bật nắp hộp quà & nghe nhạc',
+  },
+  'ticket-sleeve': {
+    badge: 'Bao Vé Hạng Nhất 3D',
+    defaultBtn: 'Rút Vé Mời Từ Bao 3D',
+    hint: 'Chạm vào vé mời để rút trượt ngang 3D & nghe nhạc',
+  },
+  'holo-flip': {
+    badge: 'Thẻ Bài Hologram 3D',
+    defaultBtn: 'Chạm Lật Thẻ Bài 3D',
+    hint: 'Chạm vào thẻ bài ánh kim để xoay lật 180° 3D & nghe nhạc',
+  },
+};
+
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   isOpen,
   onStartOpen,
@@ -376,7 +478,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   coverPhoto,
   weddingDateDisplay,
   shortDate,
+  weddingTimeDisplay = '17:00',
   themeId,
+  bespokeVariant = null,
   isVip = false,
   isBirthday = false,
   birthdayAge,
@@ -392,11 +496,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   customSubtitle,
   customButtonLabel,
 }) => {
-  // Opening choreography phases:
-  // 'sealed' -> 'unsealing' (wax breaks, flap starts opening) -> 'lifting' (flap behind card, card rises up & out!) -> calls onOpen()
   const [phase, setPhase] = useState<'sealed' | 'unsealing' | 'lifting' | 'finishing'>('sealed');
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
   const timersRef = useRef<number[]>([]);
+
+  const architecture = resolveEnvelope3DArchitecture(themeId, isBirthday, bespokeVariant);
+  const styleMeta = STYLE_LABELS[architecture];
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -419,31 +524,38 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const isOcean = themeId === 'ocean-azure';
   const isY2k = themeId === 'genz-y2k-pop';
   const isMidnight = themeId === 'midnight-velvet';
+  const isNoir = themeId === 'monochrome-noir';
 
   const triggerOpenSequence = () => {
     if (phase !== 'sealed') return;
     if (!onValidatePin()) return;
 
-    // Immediately unlock audio inside user click gesture!
     onStartOpen?.();
-
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // At 560ms: flap has cleanly passed 90deg -> switch flap behind card and lift the physical wedding card UP & OUT!
+    const liftDelay =
+      architecture === 'classic-envelope'
+        ? 560
+        : architecture === 'royal-doors'
+          ? 380
+          : architecture === 'book-folio'
+            ? 420
+            : architecture === 'gift-box'
+              ? 360
+              : 320;
+
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
-    }, 560);
+    }, liftDelay);
 
-    // At 1520ms: envelope fades gracefully downward while card illuminates forward
     const t2 = window.setTimeout(() => {
       setPhase('finishing');
-    }, 1520);
+    }, liftDelay + 980);
 
-    // At 1920ms: hand off seamlessly to the open invitation
     const t3 = window.setTimeout(() => {
       onOpen();
-    }, 1920);
+    }, liftDelay + 1400);
 
     timersRef.current = [t1, t2, t3];
   };
@@ -451,8 +563,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (phase !== 'sealed') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     setTilt({
       rx: Math.max(-10, Math.min(12, 4 - ny * 8)),
       ry: Math.max(-12, Math.min(12, nx * 10)),
@@ -464,18 +576,130 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 4, ry: 0 });
   };
 
-  const isFlapOpen = phase !== 'sealed';
-  const isCardRising = phase === 'lifting' || phase === 'finishing';
+  const isStarted = phase !== 'sealed';
+  const isLifting = phase === 'lifting' || phase === 'finishing';
   const isFinishing = phase === 'finishing';
 
-  const envelopeHeightClass = contained ? 'h-[224px]' : 'h-[252px] sm:h-[286px]';
-  const cardLiftY = contained ? -148 : -178;
+  // Reusable Inner Invitation Card Artwork (shown inside Doors, Book, Gift Box, Ticket, Holo Flip, and Envelope!)
+  const renderInnerInvitationFace = (compact = false) => {
+    if (customCardContent) {
+      return <div className="relative z-10 flex w-full flex-col items-center">{customCardContent}</div>;
+    }
+
+    return (
+      <div className="relative z-10 flex w-full flex-col items-center text-center">
+        <p
+          style={{ color: palette.cardMuted }}
+          className="text-[9px] font-bold uppercase tracking-[0.26em]"
+        >
+          {isBirthday
+            ? birthdayAge || 'Happy Birthday'
+            : isOcean && oceanRouteLabel
+              ? oceanRouteLabel
+              : isCrimson
+                ? 'Lễ Thành Hôn'
+                : 'Save The Date'}
+        </p>
+
+        <div className="mt-2 flex items-center justify-center">
+          {groomAvatarUrl && brideAvatarUrl && !isBirthday ? (
+            <div className="flex items-center -space-x-2.5">
+              <img
+                src={groomAvatarUrl}
+                alt={groomName}
+                style={{ borderColor: palette.cardBorder }}
+                className={`${
+                  compact ? 'h-12 w-12' : 'h-14 w-14 sm:h-16 sm:w-16'
+                } rounded-full border-2 object-cover shadow-md`}
+              />
+              <img
+                src={brideAvatarUrl}
+                alt={brideName}
+                style={{ borderColor: palette.cardBorder }}
+                className={`${
+                  compact ? 'h-12 w-12' : 'h-14 w-14 sm:h-16 sm:w-16'
+                } rounded-full border-2 object-cover shadow-md`}
+              />
+            </div>
+          ) : (
+            <div
+              style={{ borderColor: palette.cardBorder }}
+              className={`${
+                compact ? 'h-14 w-22' : 'h-16 w-24 sm:h-20 sm:w-28'
+              } overflow-hidden rounded-xl border-2 shadow-md`}
+            >
+              <img
+                src={coverPhoto}
+                alt={`${groomName} ${brideName}`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
+        </div>
+
+        <h3
+          className={`mt-2 font-serif font-bold leading-tight ${
+            compact ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'
+          }`}
+        >
+          {isBirthday ? (
+            groomName
+          ) : (
+            <>
+              {groomName}
+              <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
+                &amp;
+              </span>
+              {brideName}
+            </>
+          )}
+        </h3>
+
+        <p
+          style={{ color: palette.cardMuted }}
+          className="mt-0.5 text-[11px] font-semibold tracking-wider"
+        >
+          {shortDate || weddingDateDisplay} • {weddingTimeDisplay}
+        </p>
+      </div>
+    );
+  };
+
+  const renderSparkleBurst = () =>
+    phase === 'unsealing'
+      ? SPARKLE_ANGLES.map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const tx = Math.cos(rad) * 68;
+          const ty = Math.sin(rad) * 68;
+          return (
+            <motion.span
+              key={deg}
+              initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
+              animate={{ x: tx, y: ty, scale: 1.25, opacity: 0 }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              style={{ backgroundColor: palette.trimColor }}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_12px_#F5DFA9]"
+            />
+          );
+        })
+      : null;
+
+  const renderWaxEmblem = () => {
+    if (isBirthday) return <Cake className="h-6 w-6 drop-shadow-sm" />;
+    if (isCrimson) return <span className="font-serif text-2xl font-bold leading-none">囍</span>;
+    if (isOcean) return <Plane className="h-5 w-5 drop-shadow-sm" />;
+    if (isY2k) return <Disc3 className="h-6 w-6 animate-spin-slow drop-shadow-sm" />;
+    if (architecture === 'book-folio') return <BookOpen className="h-5 w-5 drop-shadow-sm" />;
+    if (architecture === 'gift-box') return <Gift className="h-5 w-5 drop-shadow-sm" />;
+    if (architecture === 'ticket-sleeve') return <Ticket className="h-5 w-5 drop-shadow-sm" />;
+    return <Heart className="h-6 w-6 fill-current drop-shadow-sm" />;
+  };
 
   return (
     <AnimatePresence>
       {!isOpen && (
         <motion.div
-          key={`envelope-3d-${themeId}`}
+          key={`envelope-3d-${architecture}-${themeId}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: isFinishing ? 0 : 1 }}
           exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
@@ -487,16 +711,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
           } flex flex-col items-center justify-center overflow-y-auto px-4 py-6 backdrop-blur-md`}
         >
-          {/* Ambient radial spotlight behind the 3D envelope */}
+          {/* Ambient spotlight */}
           <motion.div
             aria-hidden="true"
             animate={{
-              scale: isCardRising ? 1.55 : [1, 1.08, 1],
-              opacity: isCardRising ? 0.85 : [0.45, 0.65, 0.45],
+              scale: isLifting ? 1.55 : [1, 1.08, 1],
+              opacity: isLifting ? 0.88 : [0.45, 0.65, 0.45],
             }}
             transition={{
-              duration: isCardRising ? 0.9 : 4.2,
-              repeat: isCardRising ? 0 : Infinity,
+              duration: isLifting ? 0.9 : 4.2,
+              repeat: isLifting ? 0 : Infinity,
               ease: 'easeInOut',
             }}
             style={{
@@ -505,17 +729,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
           />
 
-          {/* Top Floating Title Above 3D Envelope */}
+          {/* Top Floating Title Badge */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{
-              opacity: isFlapOpen ? 0 : 1,
-              y: isFlapOpen ? -24 : 0,
+              opacity: isStarted ? 0 : 1,
+              y: isStarted ? -24 : 0,
             }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 mb-5 text-center sm:mb-7"
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 mb-5 text-center sm:mb-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/25 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#F5DFA9] backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F5DFA9] backdrop-blur-sm">
               {isBirthday ? (
                 <Cake className="h-3 w-3 text-[#F5DFA9]" />
               ) : isOcean ? (
@@ -525,18 +749,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               ) : (
                 <Sparkles className="h-3 w-3 text-[#F5DFA9]" />
               )}
-              <span>
-                {customSubtitle ||
-                  (isBirthday
-                    ? 'Thiệp Mời Sinh Nhật 3D'
-                    : isOcean && oceanRouteLabel
-                      ? oceanRouteLabel
-                      : isCrimson
-                        ? 'Hỷ Thiệp Hoàng Gia 3D'
-                        : isVip
-                          ? 'Phong Bì Thiệp Cưới 3D VIP'
-                          : 'Thiệp Cưới Điện Tử 3D')}
-              </span>
+              <span>{customSubtitle || styleMeta.badge}</span>
             </div>
 
             {isVip && guestName && guestName.trim().length > 0 && (
@@ -551,78 +764,395 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             )}
           </motion.div>
 
-          {/* TRUE 3D PERSPECTIVE ENVELOPE STAGE */}
+          {/* ========================================================================
+              3D STAGE — 6 DISTINCT PHYSICAL 3D ARCHITECTURES BY TEMPLATE STYLE
+              ======================================================================== */}
           <div
-            style={{ perspective: '1500px' }}
+            style={{ perspective: '1600px' }}
             className={`relative z-20 flex w-full ${
-              contained ? 'max-w-[330px]' : 'max-w-[380px] sm:max-w-[430px]'
+              contained ? 'max-w-[330px]' : 'max-w-[385px] sm:max-w-[430px]'
             } flex-col items-center`}
           >
-            {/* 3D Envelope Assembly (Rotates & Floats in Real 3D Space) */}
-            <motion.div
-              initial={{ opacity: 0, y: 64, scale: 0.84, rotateX: 22, rotateY: -6 }}
-              animate={{
-                opacity: isFinishing ? 0 : 1,
-                y: isFinishing ? 105 : isCardRising ? 68 : 0,
-                scale: isFinishing ? 0.92 : 1,
-                rotateX: isCardRising ? 8 : tilt.rx,
-                rotateY: isCardRising ? 0 : tilt.ry,
-              }}
-              transition={{
-                duration: phase === 'sealed' ? 0.55 : 0.9,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className={`relative w-full ${envelopeHeightClass}`}
-            >
-              {/* Subtle Idle 3D Breathing Wrapper */}
+            {/* --------------------------------------------------------------------
+                STYLE 1: ROYAL PALACE DOUBLE DOORS 3D (Truyền thống Đỏ Vàng / Cà phê)
+                -------------------------------------------------------------------- */}
+            {architecture === 'royal-doors' && (
               <motion.div
-                animate={
-                  phase === 'sealed'
-                    ? {
-                        y: [0, -6, 0],
-                        rotateZ: [-0.4, 0.4, -0.4],
-                      }
-                    : { y: 0, rotateZ: 0 }
-                }
-                transition={{
-                  duration: 4.5,
-                  repeat: phase === 'sealed' ? Infinity : 0,
-                  ease: 'easeInOut',
+                initial={{ opacity: 0, y: 56, scale: 0.86, rotateX: 16 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  y: isFinishing ? 16 : 0,
+                  scale: isFinishing ? 1.06 : 1,
+                  rotateX: isStarted ? 4 : tilt.rx,
+                  rotateY: isStarted ? 0 : tilt.ry,
                 }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
                 style={{ transformStyle: 'preserve-3d' }}
-                className="relative h-full w-full"
+                className={`relative w-full ${contained ? 'h-[295px] max-w-[268px]' : 'h-[330px] max-w-[300px] sm:h-[360px] sm:max-w-[330px]'}`}
               >
-                {/* LAYER 1 (z=-8px, z-10): Back Wall of Envelope + Ornate Inner Liner */}
+                {/* Inner Chamber + Glowing Rising Wedding Invitation */}
+                <motion.div
+                  animate={{
+                    scale: isFinishing ? 1.12 : isLifting ? 1.04 : 0.92,
+                    z: isFinishing ? 42 : isLifting ? 22 : -8,
+                  }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    boxShadow: isLifting
+                      ? `0 28px 65px rgba(0,0,0,0.6), 0 0 48px ${palette.ambientGlow}`
+                      : '0 16px 40px rgba(0,0,0,0.45)',
+                  }}
+                  className="absolute inset-2 z-10 flex flex-col items-center justify-center rounded-t-[140px] rounded-b-2xl border-2 px-5 py-6"
+                >
+                  <div
+                    style={{ borderColor: palette.cardBorder }}
+                    className="pointer-events-none absolute inset-2 rounded-t-[132px] rounded-b-xl border opacity-50"
+                  />
+                  {renderInnerInvitationFace()}
+                </motion.div>
+
+                {/* Outer Palace Arch Frame */}
                 <div
                   style={{
+                    borderColor: palette.trimColor,
+                    transform: 'translateZ(-10px)',
                     background: palette.envBase,
-                    transform: 'translateZ(-8px)',
-                    boxShadow:
-                      '0 34px 70px -16px rgba(0, 0, 0, 0.65), 0 12px 24px -8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.28)',
                   }}
-                  className="absolute inset-0 z-10 rounded-[16px] border border-white/15"
+                  className="pointer-events-none absolute inset-0 z-0 rounded-t-[150px] rounded-b-[20px] border-2 shadow-[0_32px_70px_rgba(0,0,0,0.65)]"
+                />
+
+                {/* LEFT 3D SWINGING GATE DOOR */}
+                <motion.div
+                  initial={false}
+                  animate={{ rotateY: isStarted ? -136 : 0 }}
+                  transition={{ duration: 1.05, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'left center',
+                    transformStyle: 'preserve-3d',
+                    transform: 'translateZ(6px)',
+                  }}
+                  className="pointer-events-none absolute bottom-0 left-0 top-0 z-30 w-1/2"
                 >
-                  {/* Luxury Inner Liner visible when top flap opens */}
+                  <div
+                    style={{
+                      background: palette.envLeftFlap,
+                      borderColor: palette.trimColor,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-tl-[148px] rounded-bl-[18px] border-2 border-r"
+                  >
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className="absolute inset-2.5 rounded-tl-[138px] rounded-bl-xl border opacity-55"
+                    />
+                    <div
+                      style={{ color: palette.accentText }}
+                      className="absolute bottom-6 left-3 right-2 text-center font-serif text-[10px] font-bold uppercase tracking-[0.2em] opacity-85"
+                    >
+                      {groomName}
+                    </div>
+                  </div>
+                  {/* Inner gold lacquer back of left door */}
                   <div
                     style={{
                       background: palette.linerBg,
-                      backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px), radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
-                      backgroundSize: '18px 18px',
-                      backgroundPosition: '0 0, 9px 9px',
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
                     }}
-                    className="absolute inset-2 rounded-[12px] opacity-95 shadow-inner"
+                    className="absolute inset-0 rounded-tr-[148px] rounded-br-[18px] border border-[#FFF5D1]/40"
                   />
-                </div>
+                </motion.div>
 
-                {/* LAYER 2 (z=0px -> z=18px on finish, z-25): Physical Inner Wedding Invitation Card
-                    Strictly parallel to envelope plane (rotateX: 0) so it NEVER slices through the back wall! */}
+                {/* RIGHT 3D SWINGING GATE DOOR */}
+                <motion.div
+                  initial={false}
+                  animate={{ rotateY: isStarted ? 136 : 0 }}
+                  transition={{ duration: 1.05, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'right center',
+                    transformStyle: 'preserve-3d',
+                    transform: 'translateZ(6px)',
+                  }}
+                  className="pointer-events-none absolute bottom-0 right-0 top-0 z-30 w-1/2"
+                >
+                  <div
+                    style={{
+                      background: palette.envRightFlap,
+                      borderColor: palette.trimColor,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-tr-[148px] rounded-br-[18px] border-2 border-l"
+                  >
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className="absolute inset-2.5 rounded-tr-[138px] rounded-br-xl border opacity-55"
+                    />
+                    <div
+                      style={{ color: palette.accentText }}
+                      className="absolute bottom-6 left-2 right-3 text-center font-serif text-[10px] font-bold uppercase tracking-[0.2em] opacity-85"
+                    >
+                      {brideName}
+                    </div>
+                  </div>
+                  {/* Inner gold lacquer back of right door */}
+                  <div
+                    style={{
+                      background: palette.linerBg,
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className="absolute inset-0 rounded-tl-[148px] rounded-bl-[18px] border border-[#FFF5D1]/40"
+                  />
+                </motion.div>
+
+                {/* CENTER 3D GOLDEN LOCK MEDALLION */}
+                <div
+                  style={{ transform: 'translate(-50%, -50%) translateZ(16px)' }}
+                  className="absolute left-1/2 top-[52%] z-50"
+                >
+                  {renderSparkleBurst()}
+                  <motion.button
+                    type="button"
+                    onClick={triggerOpenSequence}
+                    disabled={phase !== 'sealed'}
+                    animate={
+                      isStarted
+                        ? { scale: 1.4, rotate: 24, opacity: 0 }
+                        : { scale: [1, 1.07, 1], opacity: 1 }
+                    }
+                    transition={
+                      isStarted
+                        ? { duration: 0.35 }
+                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
+                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    style={{
+                      background: palette.waxOuter,
+                      color: palette.waxText,
+                      boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
+                    }}
+                    aria-label="Chạm ấn vàng để mở cổng 3D"
+                    className="flex h-[74px] w-[74px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[82px] sm:w-[82px]"
+                  >
+                    <span
+                      style={{ background: palette.waxInner }}
+                      className="flex h-[58px] w-[58px] items-center justify-center rounded-full border border-white/40 sm:h-[64px] sm:w-[64px]"
+                    >
+                      {renderWaxEmblem()}
+                    </span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 2: 3D HARDCOVER COUTURE BOOK FOLIO (Midnight Gala / Vogue Noir / Manga)
+                -------------------------------------------------------------------- */}
+            {architecture === 'book-folio' && (
+              <motion.div
+                initial={{ opacity: 0, y: 56, scale: 0.86, rotateY: -14 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.08 : 1,
+                  x: isLifting ? (contained ? 26 : 36) : 0,
+                  rotateX: isStarted ? 3 : tilt.rx,
+                  rotateY: isStarted ? -4 : tilt.ry - 6,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.9, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[300px] max-w-[248px]' : 'h-[345px] max-w-[275px] sm:h-[375px] sm:max-w-[300px]'}`}
+              >
+                {/* 3D Book Spine (Left edge thickness) */}
+                <div
+                  style={{
+                    background: palette.envBase,
+                    borderColor: palette.trimColor,
+                    transform: 'rotateY(-90deg) translateZ(10px)',
+                    transformOrigin: 'left center',
+                  }}
+                  className="pointer-events-none absolute bottom-0 left-0 top-0 w-5 border-y border-l opacity-95"
+                />
+
+                {/* Right Page Stack Thickness */}
+                <div
+                  style={{
+                    transform: 'translateZ(-8px) translateX(6px)',
+                    background:
+                      'repeating-linear-gradient(90deg, #FAF8F5 0px, #E6DDD3 2px, #FFFFFF 4px)',
+                  }}
+                  className="pointer-events-none absolute bottom-2 right-0 top-2 w-3 rounded-r-md shadow-lg"
+                />
+
+                {/* INSIDE RIGHT PAGE (Revealed when hardcover flips open!) */}
+                <motion.div
+                  animate={{
+                    scale: isFinishing ? 1.08 : isLifting ? 1.03 : 0.98,
+                    z: isFinishing ? 24 : -2,
+                  }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    boxShadow: isLifting
+                      ? `0 28px 65px rgba(0,0,0,0.6), 0 0 42px ${palette.ambientGlow}`
+                      : '0 22px 50px rgba(0,0,0,0.55)',
+                  }}
+                  className={`absolute inset-0 z-10 flex flex-col items-center justify-center border-2 px-5 py-6 ${
+                    isNoir ? 'rounded-none' : 'rounded-r-2xl rounded-l-sm'
+                  }`}
+                >
+                  <div
+                    style={{ borderColor: palette.cardBorder }}
+                    className={`pointer-events-none absolute inset-2.5 border opacity-45 ${
+                      isNoir ? 'rounded-none' : 'rounded-r-xl rounded-l-xs'
+                    }`}
+                  />
+                  {renderInnerInvitationFace()}
+                </motion.div>
+
+                {/* FRONT 3D HARDCOVER (Flips left to -165deg!) */}
+                <motion.div
+                  initial={false}
+                  animate={{ rotateY: isStarted ? -164 : 0 }}
+                  transition={{ duration: 1.12, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'left center',
+                    transformStyle: 'preserve-3d',
+                    transform: 'translateZ(6px)',
+                  }}
+                  onClick={triggerOpenSequence}
+                  className={`absolute inset-0 z-30 ${phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'}`}
+                >
+                  {/* Front Cover Face */}
+                  <div
+                    style={{
+                      background: palette.envTopFlap,
+                      borderColor: palette.trimColor,
+                      color: palette.textOnEnv,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                      boxShadow: '12px 24px 54px rgba(0,0,0,0.6)',
+                    }}
+                    className={`absolute inset-0 flex flex-col items-center justify-between border-2 p-6 text-center ${
+                      isNoir ? 'rounded-none' : 'rounded-r-2xl rounded-l-sm'
+                    }`}
+                  >
+                    {/* Spine crease highlight */}
+                    <div className="pointer-events-none absolute bottom-0 left-3 top-0 w-px bg-white/25" />
+                    <div
+                      style={{ borderColor: palette.trimColor }}
+                      className={`pointer-events-none absolute inset-3 border opacity-55 ${
+                        isNoir ? 'rounded-none' : 'rounded-r-xl rounded-l-xs'
+                      }`}
+                    />
+
+                    <div className="relative z-10 pt-2">
+                      <p
+                        style={{ color: palette.accentText }}
+                        className="text-[9px] font-bold uppercase tracking-[0.3em]"
+                      >
+                        {isNoir ? 'THE WEDDING EDITION' : 'GALA INVITATION FOLIO'}
+                      </p>
+                      <div className="mx-auto mt-2 flex items-center justify-center gap-2">
+                        <span style={{ backgroundColor: palette.trimColor }} className="h-px w-6 opacity-60" />
+                        <Star style={{ color: palette.trimColor }} className="h-3 w-3 fill-current" />
+                        <span style={{ backgroundColor: palette.trimColor }} className="h-px w-6 opacity-60" />
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 my-auto">
+                      <p
+                        style={{ color: palette.accentText }}
+                        className="font-serif text-3xl font-bold tracking-widest sm:text-4xl"
+                      >
+                        {initials}
+                      </p>
+                      <h2 className="mt-3 font-serif text-xl font-semibold sm:text-2xl">
+                        {groomName}
+                        <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
+                          &amp;
+                        </span>
+                        {brideName}
+                      </h2>
+                      <p className="mt-1.5 text-[11px] tracking-[0.2em] opacity-75">
+                        {shortDate || weddingDateDisplay}
+                      </p>
+                    </div>
+
+                    <div className="relative z-10 pb-1">
+                      <span
+                        style={{ borderColor: palette.trimColor, color: palette.accentText }}
+                        className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                      >
+                        <BookOpen className="h-3 w-3" /> Chạm Lật Bìa 3D
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Inside Front Cover (Back Face revealed as cover opens left!) */}
+                  <div
+                    style={{
+                      background: palette.linerBg,
+                      backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
+                      backgroundSize: '16px 16px',
+                      transform: 'rotateY(180deg)',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                    }}
+                    className={`absolute inset-0 flex items-center justify-center border border-white/25 p-6 ${
+                      isNoir ? 'rounded-none' : 'rounded-l-2xl rounded-r-sm'
+                    }`}
+                  >
+                    <p className="font-serif text-sm italic text-white/85">
+                      “Trăm năm tình viên mãn”
+                    </p>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 3: 3D RIBBON GIFT BOX POP-UP (Sinh Nhật / Chibi / Mèo Máy / Ghibli)
+                -------------------------------------------------------------------- */}
+            {architecture === 'gift-box' && (
+              <motion.div
+                initial={{ opacity: 0, y: 56, scale: 0.85, rotateX: 18 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  y: isFinishing ? 70 : isLifting ? 46 : 0,
+                  scale: isFinishing ? 0.94 : 1,
+                  rotateX: isStarted ? 6 : tilt.rx,
+                  rotateY: isStarted ? 0 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[236px] max-w-[295px]' : 'h-[268px] max-w-[335px] sm:h-[292px] sm:max-w-[365px]'}`}
+              >
+                {/* Box Back Interior (z=-8px) */}
+                <div
+                  style={{
+                    background: palette.linerBg,
+                    transform: 'translateZ(-8px)',
+                  }}
+                  className="absolute inset-x-2 bottom-0 top-12 z-10 rounded-b-[20px] shadow-[0_32px_68px_rgba(0,0,0,0.55)]"
+                />
+
+                {/* POP-UP INVITATION CARD (z=0px, jumps joyfully UP out of the Gift Box!) */}
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isFinishing ? cardLiftY - 34 : isCardRising ? cardLiftY : 6,
-                    scale: isFinishing ? 1.08 : isCardRising ? 1.02 : 0.94,
-                    z: isFinishing ? 18 : 0,
+                    y: isFinishing ? -175 : isLifting ? (contained ? -130 : -156) : 14,
+                    scale: isFinishing ? 1.08 : isLifting ? 1.03 : 0.9,
+                    z: isFinishing ? 20 : 0,
                   }}
                   transition={{
                     duration: isFinishing ? 0.48 : 0.95,
@@ -632,397 +1162,655 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     background: palette.cardBg,
                     borderColor: palette.cardBorder,
                     color: palette.cardText,
-                    boxShadow: isCardRising
-                      ? `0 24px 60px -10px rgba(0,0,0,0.55), 0 0 38px ${palette.ambientGlow}`
-                      : '0 6px 18px rgba(0,0,0,0.22)',
+                    boxShadow: isLifting
+                      ? `0 24px 60px rgba(0,0,0,0.5), 0 0 42px ${palette.ambientGlow}`
+                      : '0 6px 18px rgba(0,0,0,0.2)',
                   }}
-                  className="absolute inset-x-3.5 bottom-3 top-2 z-[25] flex flex-col items-center justify-start overflow-hidden rounded-[12px] border-2 px-4 pb-3 pt-4 text-center sm:pt-5"
+                  className="absolute inset-x-4 bottom-3 top-14 z-20 flex flex-col items-center justify-start overflow-hidden rounded-2xl border-2 px-4 pb-3 pt-4 text-center"
                 >
-                  {/* Double inner foil frame on the rising cardstock */}
-                  <div
-                    style={{ borderColor: palette.cardBorder }}
-                    className="pointer-events-none absolute inset-1.5 rounded-[8px] border opacity-45"
-                  />
-
-                  {customCardContent ? (
-                    <div className="relative z-10 flex w-full flex-col items-center">
-                      {customCardContent}
-                    </div>
-                  ) : (
-                    <div className="relative z-10 flex w-full flex-col items-center">
-                      <p
-                        style={{ color: palette.cardMuted }}
-                        className="text-[9px] font-bold uppercase tracking-[0.26em]"
-                      >
-                        {isBirthday
-                          ? birthdayAge || 'Happy Birthday'
-                          : isCrimson
-                            ? 'Lễ Thành Hôn'
-                            : 'Save The Date'}
-                      </p>
-
-                      {/* Real couple portrait photo peeking on the rising card */}
-                      <div className="mt-2 flex items-center justify-center">
-                        {groomAvatarUrl && brideAvatarUrl && !isBirthday ? (
-                          <div className="flex items-center -space-x-2.5">
-                            <img
-                              src={groomAvatarUrl}
-                              alt={groomName}
-                              style={{ borderColor: palette.cardBorder }}
-                              className="h-14 w-14 rounded-full border-2 object-cover shadow-md sm:h-16 sm:w-16"
-                            />
-                            <img
-                              src={brideAvatarUrl}
-                              alt={brideName}
-                              style={{ borderColor: palette.cardBorder }}
-                              className="h-14 w-14 rounded-full border-2 object-cover shadow-md sm:h-16 sm:w-16"
-                            />
-                          </div>
-                        ) : (
-                          <div
-                            style={{ borderColor: palette.cardBorder }}
-                            className="h-16 w-24 overflow-hidden rounded-xl border-2 shadow-md sm:h-20 sm:w-28"
-                          >
-                            <img
-                              src={coverPhoto}
-                              alt={`${groomName} ${brideName}`}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      <h3 className="mt-2 font-serif text-lg font-bold leading-tight sm:text-2xl">
-                        {isBirthday ? (
-                          groomName
-                        ) : (
-                          <>
-                            {groomName}
-                            <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
-                              &amp;
-                            </span>
-                            {brideName}
-                          </>
-                        )}
-                      </h3>
-
-                      <p
-                        style={{ color: palette.cardMuted }}
-                        className="mt-0.5 text-[11px] font-semibold tracking-wider"
-                      >
-                        {shortDate || weddingDateDisplay}
-                      </p>
-                    </div>
-                  )}
+                  {renderInnerInvitationFace(true)}
                 </motion.div>
 
-                {/* LAYER 3 (z=+4px, z-30): Left & Right Folded Diagonal Side Flaps */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background: palette.envLeftFlap,
-                    clipPath: 'polygon(0 0, 50% 54%, 0 100%)',
-                    transform: 'translateZ(4px)',
-                  }}
-                  className="pointer-events-none absolute inset-0 z-30 rounded-l-[16px]"
-                />
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background: palette.envRightFlap,
-                    clipPath: 'polygon(100% 0, 50% 54%, 100% 100%)',
-                    transform: 'translateZ(4px)',
-                  }}
-                  className="pointer-events-none absolute inset-0 z-30 rounded-r-[16px]"
-                />
-
-                {/* LAYER 4 (z=+5px, z-32): Bottom Front Pocket Flap + Embossed Gold Trim & Monogram */}
+                {/* Box Front Wall with Satin Ribbon Cross (z=+6px) */}
                 <div
                   style={{
                     background: palette.envBottomFlap,
-                    clipPath: 'polygon(0 100%, 0 42%, 50% 53%, 100% 42%, 100% 100%)',
-                    transform: 'translateZ(5px)',
+                    borderColor: palette.trimColor,
+                    color: palette.textOnEnv,
+                    transform: 'translateZ(6px)',
                   }}
-                  className="pointer-events-none absolute inset-0 z-[32] rounded-b-[16px]"
+                  className="pointer-events-none absolute inset-x-2 bottom-0 top-16 z-30 overflow-hidden rounded-b-[20px] border-2 border-t-0 shadow-xl"
                 >
-                  {/* Specular paper sheen sweeping gently across the pocket */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={{ x: ['-120%', '220%'] }}
-                    transition={{ duration: 4.8, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
-                    className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/18 to-transparent"
+                  {/* Vertical satin ribbon */}
+                  <div
+                    style={{ background: palette.linerBg }}
+                    className="absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 opacity-90 shadow-md"
                   />
+                  {/* Horizontal satin ribbon */}
+                  <div
+                    style={{ background: palette.linerBg }}
+                    className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 opacity-85 shadow-sm"
+                  />
+                  {/* Front Name Plaque */}
+                  <div className="absolute inset-x-4 bottom-3.5 z-10 rounded-xl border border-white/60 bg-white/92 px-3 py-2 text-center shadow-md">
+                    <h2 className="truncate font-serif text-base font-bold text-[#2C2420] sm:text-lg">
+                      {isBirthday ? `Sinh Nhật ${groomName}` : `${groomName} & ${brideName}`}
+                    </h2>
+                    <p className="text-[10px] font-semibold text-[#8F6E2C]">{shortDate}</p>
+                  </div>
                 </div>
 
-                {/* Crisp Metallic Crease Lines & Printed Front Pocket Details (z=+6px, z-34) */}
-                <svg
-                  viewBox="0 0 400 280"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  style={{ transform: 'translateZ(6px)' }}
-                  className="pointer-events-none absolute inset-0 z-[34] h-full w-full"
-                >
-                  <polyline
-                    points="2,118 200,148 398,118"
-                    fill="none"
-                    stroke={palette.trimColor}
-                    strokeWidth="1.4"
-                    strokeOpacity="0.65"
-                  />
-                  <line
-                    x1="2"
-                    y1="278"
-                    x2="176"
-                    y2="144"
-                    stroke={palette.trimColor}
-                    strokeWidth="0.9"
-                    strokeOpacity="0.32"
-                  />
-                  <line
-                    x1="398"
-                    y1="278"
-                    x2="224"
-                    y2="144"
-                    stroke={palette.trimColor}
-                    strokeWidth="0.9"
-                    strokeOpacity="0.32"
-                  />
-                </svg>
-
-                {/* Front Pocket Typography (Couple Names & Date printed in foil, z=+7px) */}
-                <div
-                  style={{ color: palette.textOnEnv, transform: 'translateZ(7px)' }}
-                  className="pointer-events-none absolute inset-x-4 bottom-4 z-[35] text-center sm:bottom-5"
-                >
-                  <p
-                    style={{ color: palette.accentText }}
-                    className="text-[9px] font-bold uppercase tracking-[0.26em] opacity-90"
-                  >
-                    {isBirthday ? birthdayAge || 'HAPPY BIRTHDAY' : initials}
-                  </p>
-                  <h2 className="mt-0.5 truncate font-serif text-lg font-semibold tracking-tight sm:text-[22px]">
-                    {isBirthday ? (
-                      groomName
-                    ) : (
-                      <>
-                        {groomName}
-                        <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
-                          &amp;
-                        </span>
-                        {brideName}
-                      </>
-                    )}
-                  </h2>
-                  <p className="mt-0.5 text-[10px] font-medium tracking-[0.18em] opacity-75">
-                    {weddingDateDisplay}
-                  </p>
-                </div>
-
-                {/* LAYER 5 (z=+9px when sealed -> moves to z=-4px behind card once open!):
-                    TRUE 3D HINGED TOP TRIANGULAR FLAP WITH FRONT & BACK LINED FACES */}
+                {/* 3D REMOVABLE GIFT BOX LID + RIBBON BOW (z=+10px -> lifts UP & tilts back!) */}
                 <motion.div
                   initial={false}
                   animate={{
-                    rotateX: isFlapOpen ? -178 : 0,
-                    z: isCardRising ? -4 : 9,
+                    y: isStarted ? -135 : 0,
+                    rotateX: isStarted ? 42 : 0,
+                    rotateZ: isStarted ? -6 : 0,
+                    opacity: isLifting ? 0 : 1,
+                    z: 10,
                   }}
-                  transition={{
-                    rotateX: {
-                      duration: 0.88,
-                      delay: isFlapOpen ? 0.12 : 0,
-                      ease: [0.22, 1, 0.36, 1],
-                    },
-                    z: { duration: 0.05 },
-                  }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={triggerOpenSequence}
                   style={{
-                    transformOrigin: 'top center',
+                    background: palette.envTopFlap,
+                    borderColor: palette.trimColor,
                     transformStyle: 'preserve-3d',
-                    zIndex: isCardRising ? 14 : 40,
                   }}
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+                  className={`absolute inset-x-0 top-4 z-40 h-16 rounded-2xl border-2 shadow-[0_14px_28px_rgba(0,0,0,0.32)] ${
+                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                  }`}
                 >
-                  {/* FRONT FACE OF TOP FLAP (Closed state) */}
+                  {/* Vertical Ribbon across Lid */}
                   <div
-                    style={{
-                      background: palette.envTopFlap,
-                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                    className="absolute inset-0 rounded-t-[16px]"
-                  >
-                    <svg
-                      viewBox="0 0 400 170"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polyline
-                        points="6,2 200,164 394,2"
-                        fill="none"
-                        stroke={palette.trimColor}
-                        strokeWidth="2.2"
-                        strokeOpacity="0.78"
-                      />
-                    </svg>
-                    <div
-                      style={{ color: palette.accentText }}
-                      className="absolute inset-x-0 top-4 flex flex-col items-center text-center sm:top-5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          style={{ backgroundColor: palette.trimColor }}
-                          className="h-px w-7 opacity-65"
-                        />
-                        {isMidnight ? (
-                          <Star className="h-3 w-3 fill-current" />
-                        ) : (
-                          <Sparkles className="h-3 w-3" />
-                        )}
-                        <span
-                          style={{ backgroundColor: palette.trimColor }}
-                          className="h-px w-7 opacity-65"
-                        />
-                      </div>
-                      <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em]">
-                        {isBirthday ? 'Happy Birthday' : 'Trân Trọng Kính Mời'}
-                      </span>
-                    </div>
-                  </div>
+                    style={{ background: palette.linerBg }}
+                    className="absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 opacity-95"
+                  />
 
-                  {/* BACK FACE OF TOP FLAP (Ornate Inner Liner revealed as flap folds backward in 3D!) */}
-                  <div
-                    style={{
-                      background: palette.linerBg,
-                      backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px), radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
-                      backgroundSize: '16px 16px',
-                      backgroundPosition: '0 0, 8px 8px',
-                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                      transform: 'rotateX(180deg)',
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                    }}
-                    className="absolute inset-0 rounded-t-[16px]"
-                  >
-                    <svg
-                      viewBox="0 0 400 170"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
+                  {/* Sculpted 3D Bow Loops on top of Lid */}
+                  <div className="absolute -top-7 left-1/2 flex -translate-x-1/2 items-end justify-center">
+                    {renderSparkleBurst()}
+                    <span
+                      style={{ background: palette.linerBg }}
+                      className="-mr-2 h-8 w-12 -rotate-[22deg] rounded-full border-2 border-white/60 shadow-lg"
+                    />
+                    <span
+                      style={{ background: palette.linerBg }}
+                      className="-ml-2 h-8 w-12 rotate-[22deg] rounded-full border-2 border-white/60 shadow-lg"
+                    />
+                    <motion.button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerOpenSequence();
+                      }}
+                      disabled={phase !== 'sealed'}
+                      animate={phase === 'sealed' ? { scale: [1, 1.09, 1] } : undefined}
+                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{
+                        background: palette.waxOuter,
+                        color: palette.waxText,
+                        boxShadow: `0 8px 22px ${palette.waxGlow}`,
+                      }}
+                      aria-label="Mở nơ hộp quà 3D"
+                      className="absolute -bottom-2 left-1/2 flex h-12 w-12 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-white/75"
                     >
-                      <polyline
-                        points="8,4 200,160 392,4"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.45)"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
+                      {renderWaxEmblem()}
+                    </motion.button>
                   </div>
                 </motion.div>
+              </motion.div>
+            )}
 
-                {/* LAYER 6 (z=+14px, z-50): 3D MOLDED WAX SEAL BUTTON + SPARKLE BURST ON BREAK */}
-                <div
-                  style={{ transform: 'translate(-50%, -50%) translateZ(14px)' }}
-                  className="absolute left-1/2 top-[54%] z-50"
+            {/* --------------------------------------------------------------------
+                STYLE 4: 3D HORIZONTAL TICKET / BOARDING PASS SLEEVE PULL-OUT
+                (Ocean Azure / World Tour Concert / Vinyl Playlist / Bill Hết Ế)
+                -------------------------------------------------------------------- */}
+            {architecture === 'ticket-sleeve' && (
+              <motion.div
+                initial={{ opacity: 0, y: 50, scale: 0.86, rotateX: 16 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.05 : 1,
+                  rotateX: isStarted ? 4 : tilt.rx,
+                  rotateY: isStarted ? -10 : tilt.ry,
+                }}
+                transition={{ duration: phase === 'sealed' ? 0.55 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[218px]' : 'h-[246px] sm:h-[268px]'}`}
+              >
+                {/* Back of Sleeve (z=-6px) */}
+                <motion.div
+                  animate={{ x: isLifting ? -90 : 0, opacity: isLifting ? 0.15 : 1, z: -6 }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ background: palette.envBase }}
+                  className="pointer-events-none absolute inset-y-0 left-0 right-8 z-10 rounded-l-[22px] rounded-r-xl shadow-[0_28px_64px_rgba(0,0,0,0.55)]"
+                />
+
+                {/* SLIDING INNER VIP TICKET / BOARDING PASS (z=0px -> slides RIGHT & centers!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    x: isFinishing ? 14 : isLifting ? 18 : 26,
+                    scale: isFinishing ? 1.09 : isLifting ? 1.04 : 0.95,
+                    z: isLifting ? 18 : 0,
+                  }}
+                  transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={triggerOpenSequence}
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    boxShadow: isLifting
+                      ? `0 26px 62px rgba(0,0,0,0.55), 0 0 42px ${palette.ambientGlow}`
+                      : '0 10px 26px rgba(0,0,0,0.32)',
+                  }}
+                  className={`absolute inset-y-2.5 left-4 right-0 z-20 flex flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-4 py-3 ${
+                    phase === 'sealed' ? 'cursor-pointer' : ''
+                  }`}
                 >
-                  {/* Radial Golden Sparkle Burst when wax seal breaks */}
-                  {phase === 'unsealing' &&
-                    SPARKLE_ANGLES.map((deg) => {
-                      const rad = (deg * Math.PI) / 180;
-                      const tx = Math.cos(rad) * 64;
-                      const ty = Math.sin(rad) * 64;
-                      return (
-                        <motion.span
-                          key={deg}
-                          initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
-                          animate={{ x: tx, y: ty, scale: 1.2, opacity: 0 }}
-                          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ backgroundColor: palette.trimColor }}
-                          className="pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_10px_#F5DFA9]"
-                        />
-                      );
-                    })}
+                  {/* Ticket perforation notches */}
+                  <span className="pointer-events-none absolute -top-2.5 right-10 h-5 w-5 rounded-full bg-black/50" />
+                  <span className="pointer-events-none absolute -bottom-2.5 right-10 h-5 w-5 rounded-full bg-black/50" />
+                  <div className="pointer-events-none absolute inset-y-3 right-12 border-r-2 border-dashed border-current/20" />
+                  <div className="w-full pr-6">{renderInnerInvitationFace(true)}</div>
+                </motion.div>
 
-                  <motion.button
-                    type="button"
-                    onClick={triggerOpenSequence}
-                    disabled={phase !== 'sealed'}
-                    initial={{ scale: 1, opacity: 1, rotate: 0 }}
-                    animate={
-                      isFlapOpen
-                        ? { scale: 1.35, y: -18, rotate: -16, opacity: 0 }
-                        : { scale: [1, 1.06, 1], opacity: 1, rotate: 0 }
-                    }
-                    transition={
-                      isFlapOpen
-                        ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
-                        : { duration: 2.3, repeat: Infinity, ease: 'easeInOut' }
-                    }
-                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
-                    style={{
-                      background: palette.waxOuter,
-                      color: palette.waxText,
-                      boxShadow: `0 12px 28px rgba(0,0,0,0.48), 0 0 26px ${palette.waxGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(0,0,0,0.35)`,
-                    }}
-                    aria-label="Chạm dấu sáp 3D để mở phong bì thiệp"
-                    className="group relative flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full sm:h-[76px] sm:w-[76px]"
-                  >
-                    {/* Molded recessed inner wax stamp */}
+                {/* FRONT SLEEVE POCKET (Slides LEFT away as ticket pulls out!) */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    x: isLifting ? -170 : 0,
+                    rotateY: isLifting ? -22 : 0,
+                    opacity: isLifting ? 0 : 1,
+                    z: 8,
+                  }}
+                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={triggerOpenSequence}
+                  style={{
+                    background: palette.envTopFlap,
+                    borderColor: palette.trimColor,
+                    color: palette.textOnEnv,
+                    boxShadow: '12px 24px 52px rgba(0,0,0,0.52)',
+                  }}
+                  className={`absolute inset-y-0 left-0 right-10 z-30 flex flex-col justify-between overflow-hidden rounded-l-[22px] rounded-r-xl border-2 p-5 ${
+                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                  }`}
+                >
+                  {/* Right thumb-cutout notch */}
+                  <span
+                    style={{ borderColor: palette.trimColor }}
+                    className="pointer-events-none absolute -right-5 top-1/2 h-11 w-10 -translate-y-1/2 rounded-full border-2 bg-black/40"
+                  />
+
+                  <div className="flex items-center justify-between gap-2">
                     <span
-                      style={{
-                        background: palette.waxInner,
-                        boxShadow:
-                          'inset 0 2px 5px rgba(0,0,0,0.35), inset 0 -1px 2px rgba(255,255,255,0.4)',
-                      }}
-                      className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/40 sm:h-[58px] sm:w-[58px]"
+                      style={{ color: palette.accentText }}
+                      className="text-[10px] font-extrabold uppercase tracking-[0.22em]"
                     >
-                      {isBirthday ? (
-                        <Cake className="h-6 w-6 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" />
-                      ) : isCrimson ? (
-                        <span className="font-serif text-2xl font-bold leading-none drop-shadow-sm">
-                          囍
-                        </span>
-                      ) : isOcean ? (
-                        <Plane className="h-5 w-5 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" />
-                      ) : isY2k ? (
-                        <Disc3 className="h-6 w-6 animate-spin-slow drop-shadow-sm" />
-                      ) : (
-                        <Heart className="h-6 w-6 fill-current drop-shadow-sm transition-transform duration-300 group-hover:scale-110" />
-                      )}
+                      {isOcean && oceanRouteLabel ? oceanRouteLabel : 'FIRST CLASS PASS'}
                     </span>
-                  </motion.button>
+                    <span
+                      style={{ background: palette.waxOuter, color: palette.waxText }}
+                      className="flex h-8 w-8 items-center justify-center rounded-full shadow-md"
+                    >
+                      {renderWaxEmblem()}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.2em] opacity-75">
+                      {isVip ? 'VIP INVITATION SLEEVE' : 'BOARDING INVITATION'}
+                    </p>
+                    <h2 className="mt-1 truncate font-serif text-xl font-bold sm:text-2xl">
+                      {groomName} &amp; {brideName}
+                    </h2>
+                    <p className="mt-0.5 text-[11px] font-medium opacity-80">
+                      {shortDate} • {weddingTimeDisplay}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/20 pt-2.5 text-[10px] font-bold uppercase tracking-wider">
+                    <span style={{ color: palette.accentText }}>PULL TO OPEN →</span>
+                    <span className="opacity-70">3D PASS</span>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+
+            {/* --------------------------------------------------------------------
+                STYLE 5: 3D HOLOGRAPHIC COLLECTOR CARD 180° FLIP
+                (Gen Z Y2K / Anime Sakura / Hải Tặc Wanted / Điện Quang / Tin Nóng)
+                -------------------------------------------------------------------- */}
+            {architecture === 'holo-flip' && (
+              <motion.div
+                initial={{ opacity: 0, y: 56, scale: 0.85, rotateY: -22 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  scale: isFinishing ? 1.12 : isLifting ? 1.05 : 1,
+                  rotateX: isStarted ? 0 : tilt.rx,
+                  rotateY: isStarted ? 180 : tilt.ry,
+                }}
+                transition={{
+                  duration: phase === 'sealed' ? 0.55 : 1.05,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformStyle: 'preserve-3d' }}
+                onClick={triggerOpenSequence}
+                className={`relative w-full ${contained ? 'h-[305px] max-w-[252px]' : 'h-[345px] max-w-[285px] sm:h-[375px] sm:max-w-[310px]'} ${
+                  phase === 'sealed' ? 'cursor-pointer' : ''
+                }`}
+              >
+                {/* FRONT SEALED HOLOGRAPHIC FACE */}
+                <div
+                  style={{
+                    background: palette.envTopFlap,
+                    borderColor: palette.trimColor,
+                    color: palette.textOnEnv,
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    boxShadow: `0 28px 68px rgba(0,0,0,0.6), 0 0 36px ${palette.ambientGlow}`,
+                  }}
+                  className="absolute inset-0 flex flex-col items-center justify-between overflow-hidden rounded-[26px] border-2 p-5 text-center"
+                >
+                  {/* Animated Holographic Foil Rainbow Sheen */}
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ x: ['-130%', '220%'] }}
+                    transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                  />
+                  <div
+                    style={{ borderColor: palette.trimColor }}
+                    className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-dashed opacity-60"
+                  />
+
+                  <div className="relative z-10 pt-1">
+                    <span
+                      style={{ background: palette.linerBg }}
+                      className="inline-block rounded-full px-3 py-0.5 text-[9px] font-black uppercase tracking-[0.22em] text-white shadow"
+                    >
+                      LIMITED EDITION • 3D CARD
+                    </span>
+                  </div>
+
+                  <div className="relative z-10 my-auto flex flex-col items-center">
+                    {renderSparkleBurst()}
+                    <motion.div
+                      animate={phase === 'sealed' ? { scale: [1, 1.07, 1], rotate: [0, 3, -3, 0] } : undefined}
+                      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{
+                        background: palette.waxOuter,
+                        color: palette.waxText,
+                        boxShadow: `0 12px 30px ${palette.waxGlow}`,
+                      }}
+                      className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/60 sm:h-24 sm:w-24"
+                    >
+                      <span
+                        style={{ background: palette.waxInner }}
+                        className="flex h-16 w-16 items-center justify-center rounded-full border border-white/40 sm:h-18 sm:w-18"
+                      >
+                        {renderWaxEmblem()}
+                      </span>
+                    </motion.div>
+
+                    <h2 className="mt-4 font-serif text-2xl font-bold tracking-tight">
+                      {groomName}
+                      <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
+                        ×
+                      </span>
+                      {brideName}
+                    </h2>
+                    <p
+                      style={{ color: palette.accentText }}
+                      className="mt-1 text-xs font-semibold tracking-widest"
+                    >
+                      {shortDate || weddingDateDisplay}
+                    </p>
+                  </div>
+
+                  <div className="relative z-10 pb-1">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                      <Sparkles className="h-3 w-3" /> Chạm Để Lật 180°
+                    </span>
+                  </div>
+                </div>
+
+                {/* BACK REVEAL FACE (Shown after 180° 3D Flip!) */}
+                <div
+                  style={{
+                    background: palette.cardBg,
+                    borderColor: palette.cardBorder,
+                    color: palette.cardText,
+                    transform: 'rotateY(180deg)',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    boxShadow: `0 28px 68px rgba(0,0,0,0.6), 0 0 46px ${palette.ambientGlow}`,
+                  }}
+                  className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[26px] border-2 p-5 text-center"
+                >
+                  <div
+                    style={{ borderColor: palette.cardBorder }}
+                    className="pointer-events-none absolute inset-2.5 rounded-[20px] border opacity-45"
+                  />
+                  {renderInnerInvitationFace()}
                 </div>
               </motion.div>
-            </motion.div>
+            )}
 
-            {/* Realistic Floating 3D Floor Shadow beneath the envelope */}
+            {/* --------------------------------------------------------------------
+                STYLE 6: CLASSIC 3D WAX-SEAL HINGED ENVELOPE
+                (Modern Ivory / Garden Floral / Lotus Pastel)
+                -------------------------------------------------------------------- */}
+            {architecture === 'classic-envelope' && (
+              <motion.div
+                initial={{ opacity: 0, y: 64, scale: 0.84, rotateX: 22, rotateY: -6 }}
+                animate={{
+                  opacity: isFinishing ? 0 : 1,
+                  y: isFinishing ? 105 : isLifting ? 68 : 0,
+                  scale: isFinishing ? 0.92 : 1,
+                  rotateX: isLifting ? 8 : tilt.rx,
+                  rotateY: isLifting ? 0 : tilt.ry,
+                }}
+                transition={{
+                  duration: phase === 'sealed' ? 0.55 : 0.9,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className={`relative w-full ${contained ? 'h-[224px]' : 'h-[252px] sm:h-[286px]'}`}
+              >
+                <motion.div
+                  animate={
+                    phase === 'sealed'
+                      ? { y: [0, -6, 0], rotateZ: [-0.4, 0.4, -0.4] }
+                      : { y: 0, rotateZ: 0 }
+                  }
+                  transition={{
+                    duration: 4.5,
+                    repeat: phase === 'sealed' ? Infinity : 0,
+                    ease: 'easeInOut',
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative h-full w-full"
+                >
+                  {/* LAYER 1 (z=-8px): Back Wall + Inner Liner */}
+                  <div
+                    style={{
+                      background: palette.envBase,
+                      transform: 'translateZ(-8px)',
+                      boxShadow:
+                        '0 34px 70px -16px rgba(0, 0, 0, 0.65), 0 12px 24px -8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.28)',
+                    }}
+                    className="absolute inset-0 z-10 rounded-[16px] border border-white/15"
+                  >
+                    <div
+                      style={{
+                        background: palette.linerBg,
+                        backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px), radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
+                        backgroundSize: '18px 18px',
+                        backgroundPosition: '0 0, 9px 9px',
+                      }}
+                      className="absolute inset-2 rounded-[12px] opacity-95 shadow-inner"
+                    />
+                  </div>
+
+                  {/* LAYER 2 (z=0px -> +18px): Rising Physical Wedding Card */}
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      y: isFinishing
+                        ? (contained ? -182 : -212)
+                        : isLifting
+                          ? contained
+                            ? -148
+                            : -178
+                          : 6,
+                      scale: isFinishing ? 1.08 : isLifting ? 1.02 : 0.94,
+                      z: isFinishing ? 18 : 0,
+                    }}
+                    transition={{
+                      duration: isFinishing ? 0.48 : 0.95,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    style={{
+                      background: palette.cardBg,
+                      borderColor: palette.cardBorder,
+                      color: palette.cardText,
+                      boxShadow: isLifting
+                        ? `0 24px 60px -10px rgba(0,0,0,0.55), 0 0 38px ${palette.ambientGlow}`
+                        : '0 6px 18px rgba(0,0,0,0.22)',
+                    }}
+                    className="absolute inset-x-3.5 bottom-3 top-2 z-[25] flex flex-col items-center justify-start overflow-hidden rounded-[12px] border-2 px-4 pb-3 pt-4 text-center sm:pt-5"
+                  >
+                    <div
+                      style={{ borderColor: palette.cardBorder }}
+                      className="pointer-events-none absolute inset-1.5 rounded-[8px] border opacity-45"
+                    />
+                    {renderInnerInvitationFace()}
+                  </motion.div>
+
+                  {/* LAYER 3 (z=+4px): Left & Right Side Flaps */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background: palette.envLeftFlap,
+                      clipPath: 'polygon(0 0, 50% 54%, 0 100%)',
+                      transform: 'translateZ(4px)',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-30 rounded-l-[16px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background: palette.envRightFlap,
+                      clipPath: 'polygon(100% 0, 50% 54%, 100% 100%)',
+                      transform: 'translateZ(4px)',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-30 rounded-r-[16px]"
+                  />
+
+                  {/* LAYER 4 (z=+5px): Bottom Front Pocket Flap */}
+                  <div
+                    style={{
+                      background: palette.envBottomFlap,
+                      clipPath: 'polygon(0 100%, 0 42%, 50% 53%, 100% 42%, 100% 100%)',
+                      transform: 'translateZ(5px)',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-[32] rounded-b-[16px]"
+                  >
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ x: ['-120%', '220%'] }}
+                      transition={{ duration: 4.8, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
+                      className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/18 to-transparent"
+                    />
+                  </div>
+
+                  {/* Crease Lines (z=+6px) */}
+                  <svg
+                    viewBox="0 0 400 280"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    style={{ transform: 'translateZ(6px)' }}
+                    className="pointer-events-none absolute inset-0 z-[34] h-full w-full"
+                  >
+                    <polyline
+                      points="2,118 200,148 398,118"
+                      fill="none"
+                      stroke={palette.trimColor}
+                      strokeWidth="1.4"
+                      strokeOpacity="0.65"
+                    />
+                  </svg>
+
+                  {/* Front Pocket Typography (z=+7px) */}
+                  <div
+                    style={{ color: palette.textOnEnv, transform: 'translateZ(7px)' }}
+                    className="pointer-events-none absolute inset-x-4 bottom-4 z-[35] text-center sm:bottom-5"
+                  >
+                    <p
+                      style={{ color: palette.accentText }}
+                      className="text-[9px] font-bold uppercase tracking-[0.26em] opacity-90"
+                    >
+                      {initials}
+                    </p>
+                    <h2 className="mt-0.5 truncate font-serif text-lg font-semibold tracking-tight sm:text-[22px]">
+                      {groomName}
+                      <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
+                        &amp;
+                      </span>
+                      {brideName}
+                    </h2>
+                    <p className="mt-0.5 text-[10px] font-medium tracking-[0.18em] opacity-75">
+                      {weddingDateDisplay}
+                    </p>
+                  </div>
+
+                  {/* LAYER 5 (z=+9px sealed -> -4px open): Hinged Top 3D Flap */}
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      rotateX: isStarted ? -178 : 0,
+                      z: isLifting ? -4 : 9,
+                    }}
+                    transition={{
+                      rotateX: {
+                        duration: 0.88,
+                        delay: isStarted ? 0.12 : 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                      z: { duration: 0.05 },
+                    }}
+                    style={{
+                      transformOrigin: 'top center',
+                      transformStyle: 'preserve-3d',
+                      zIndex: isLifting ? 14 : 40,
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+                  >
+                    <div
+                      style={{
+                        background: palette.envTopFlap,
+                        clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                      }}
+                      className="absolute inset-0 rounded-t-[16px]"
+                    >
+                      <svg viewBox="0 0 400 170" preserveAspectRatio="none" className="h-full w-full">
+                        <polyline
+                          points="6,2 200,164 394,2"
+                          fill="none"
+                          stroke={palette.trimColor}
+                          strokeWidth="2.2"
+                          strokeOpacity="0.78"
+                        />
+                      </svg>
+                      <div
+                        style={{ color: palette.accentText }}
+                        className="absolute inset-x-0 top-4 flex flex-col items-center text-center sm:top-5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span style={{ backgroundColor: palette.trimColor }} className="h-px w-7 opacity-65" />
+                          {isMidnight ? <Star className="h-3 w-3 fill-current" /> : <Sparkles className="h-3 w-3" />}
+                          <span style={{ backgroundColor: palette.trimColor }} className="h-px w-7 opacity-65" />
+                        </div>
+                        <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em]">
+                          Trân Trọng Kính Mời
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        background: palette.linerBg,
+                        backgroundImage: `radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px), radial-gradient(${palette.linerPatternColor} 1.4px, transparent 1.4px)`,
+                        backgroundSize: '16px 16px',
+                        backgroundPosition: '0 0, 8px 8px',
+                        clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                        transform: 'rotateX(180deg)',
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                      }}
+                      className="absolute inset-0 rounded-t-[16px]"
+                    />
+                  </motion.div>
+
+                  {/* LAYER 6 (z=+14px): 3D Wax Seal Button */}
+                  <div
+                    style={{ transform: 'translate(-50%, -50%) translateZ(14px)' }}
+                    className="absolute left-1/2 top-[54%] z-50"
+                  >
+                    {renderSparkleBurst()}
+                    <motion.button
+                      type="button"
+                      onClick={triggerOpenSequence}
+                      disabled={phase !== 'sealed'}
+                      animate={
+                        isStarted
+                          ? { scale: 1.35, y: -18, rotate: -16, opacity: 0 }
+                          : { scale: [1, 1.06, 1], opacity: 1 }
+                      }
+                      transition={
+                        isStarted
+                          ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 2.3, repeat: Infinity, ease: 'easeInOut' }
+                      }
+                      whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
+                      whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                      style={{
+                        background: palette.waxOuter,
+                        color: palette.waxText,
+                        boxShadow: `0 12px 28px rgba(0,0,0,0.48), 0 0 26px ${palette.waxGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(0,0,0,0.35)`,
+                      }}
+                      aria-label="Chạm dấu sáp 3D để mở phong bì thiệp"
+                      className="group relative flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full sm:h-[76px] sm:w-[76px]"
+                    >
+                      <span
+                        style={{
+                          background: palette.waxInner,
+                          boxShadow:
+                            'inset 0 2px 5px rgba(0,0,0,0.35), inset 0 -1px 2px rgba(255,255,255,0.4)',
+                        }}
+                        className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-white/40 sm:h-[58px] sm:w-[58px]"
+                      >
+                        {renderWaxEmblem()}
+                      </span>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+
+            {/* Realistic Floating 3D Floor Shadow */}
             <motion.div
               aria-hidden="true"
               animate={
-                isFlapOpen
+                isStarted
                   ? { opacity: 0, scaleX: 0.7 }
                   : { opacity: [0.55, 0.38, 0.55], scaleX: [1, 0.92, 1] }
               }
               transition={{
-                duration: isFlapOpen ? 0.5 : 4.5,
-                repeat: isFlapOpen ? 0 : Infinity,
+                duration: isStarted ? 0.5 : 4.5,
+                repeat: isStarted ? 0 : Infinity,
                 ease: 'easeInOut',
               }}
               style={{
                 background:
                   'radial-gradient(ellipse at center, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0) 72%)',
               }}
-              className="pointer-events-none mt-4 h-5 w-[82%] rounded-full blur-xs"
+              className="pointer-events-none mt-5 h-5 w-[78%] rounded-full blur-xs"
             />
           </div>
 
-          {/* Bottom Controls: PIN Input (if enabled) + Open 3D Button */}
+          {/* Bottom Controls: PIN Input + Open 3D Button */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{
-              opacity: isFlapOpen ? 0 : 1,
-              y: isFlapOpen ? 24 : 0,
+              opacity: isStarted ? 0 : 1,
+              y: isStarted ? 24 : 0,
             }}
-            transition={{ duration: 0.55, delay: phase === 'sealed' ? 0.25 : 0 }}
+            transition={{ duration: 0.5, delay: phase === 'sealed' ? 0.2 : 0 }}
             className={`relative z-20 mt-4 w-full ${
               contained ? 'max-w-[310px]' : 'max-w-[360px]'
             } text-center`}
@@ -1074,17 +1862,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               )}
               <span>
                 {customButtonLabel ||
-                  (normalizedPasscode
-                    ? 'Mở Khóa & Mở Phong Bì 3D'
-                    : isBirthday
-                      ? 'Chạm Mở Phong Bì Sinh Nhật 3D'
-                      : 'Chạm Dấu Sáp Để Mở Phong Bì 3D')}
+                  (normalizedPasscode ? 'Mở Khóa & Xem Thiệp 3D' : styleMeta.defaultBtn)}
               </span>
             </motion.button>
 
-            <p className="mt-2.5 text-[11px] text-white/70">
-              Chạm vào dấu sáp nổi để lật nắp phong bì 3D &amp; phát nhạc nền
-            </p>
+            <p className="mt-2.5 text-[11px] text-white/70">{styleMeta.hint}</p>
           </motion.div>
         </motion.div>
       )}

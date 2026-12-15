@@ -101,101 +101,101 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
     switch (bespokeVariant) {
       case 'robocat-door':
         return {
-          subtitle: '🔔 Cánh Cửa Hạnh Phúc 3D',
+          subtitle: '🔔 Hộp Quà Cánh Cửa Hạnh Phúc 3D',
           badge: 'CÁNH CỬA THẦN KỲ',
           sticker: STICKER_IMG.robocat,
-          buttonLabel: 'Mở Phong Bì Cánh Cửa Thần Kỳ 3D',
+          buttonLabel: 'Mở Nơ Hộp Quà Cánh Cửa 3D',
         };
       case 'pirate-wanted':
         return {
-          subtitle: '⚓ Đại Hải Trình Tình Yêu 3D',
+          subtitle: '⚓ Thẻ Bài Hải Tặc 3D',
           badge: 'WANTED • DEAD OR MARRIED',
           sticker: STICKER_IMG.pirateHat,
-          buttonLabel: 'Mở Phong Bì Hải Tặc 3D',
+          buttonLabel: 'Lật Thẻ Truy Nã Hải Tặc 3D',
         };
       case 'forest-spirit':
         return {
-          subtitle: '🍃 Khu Rừng Thần Tiên 3D',
+          subtitle: '🍃 Hộp Quà Khu Rừng Thần Tiên 3D',
           badge: 'FOREST WEDDING STORY',
           sticker: STICKER_IMG.forestSpirit,
-          buttonLabel: 'Mở Phong Bì Khu Rừng 3D',
+          buttonLabel: 'Mở Hộp Quà Khu Rừng 3D',
         };
       case 'magic-moon':
         return {
-          subtitle: '🌙 Ánh Trăng Phép Thuật 3D',
+          subtitle: '🌙 Thẻ Bài Ánh Trăng Phép Thuật 3D',
           badge: 'MAGIC MOONLIGHT INVITE',
           sticker: STICKER_IMG.magicMoon,
-          buttonLabel: 'Mở Phong Bì Ánh Trăng 3D',
+          buttonLabel: 'Lật Thẻ Bài Ánh Trăng 3D',
         };
       case 'electric-card':
         return {
-          subtitle: '⚡ Love Card • HP 9999',
+          subtitle: '⚡ Thẻ Bài Điện Quang 3D • HP 9999',
           badge: 'RARE WEDDING CARD',
           sticker: STICKER_IMG.electricMascot,
-          buttonLabel: 'Mở Phong Bì Thẻ Bài 3D',
+          buttonLabel: 'Lật Thẻ Bài Điện Quang 3D',
         };
       case 'cartoon-birthday':
         return {
-          subtitle: '🎂 Tiệc Sinh Nhật Hoạt Hình 3D',
+          subtitle: '🎂 Hộp Quà Sinh Nhật Hoạt Hình 3D',
           badge: birthdayAge || 'HAPPY BIRTHDAY',
           sticker: STICKER_IMG.bdayRobocat,
-          buttonLabel: 'Mở Phong Bì Sinh Nhật 3D',
+          buttonLabel: 'Mở Nơ Hộp Quà Sinh Nhật 3D',
         };
       case 'genz-news':
         return {
-          subtitle: '🔴 LIVE • TIN NÓNG HẾT Ế 24H',
+          subtitle: '🔴 LIVE • THẺ TIN NÓNG HẾT Ế 3D',
           badge: 'CHÍNH THỨC THOÁT Ế',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Tin Nóng 3D',
+          buttonLabel: 'Lật Thẻ Tin Nóng Hết Ế 3D',
         };
       case 'genz-bill':
         return {
-          subtitle: '🧾 HÓA ĐƠN CHỐT ĐƠN TRỌN ĐỜI',
+          subtitle: '🧾 BAO HÓA ĐƠN CHỐT ĐƠN 3D',
           badge: 'PAID IN FULL • 100% YÊU',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Chốt Đơn 3D',
+          buttonLabel: 'Rút Hóa Đơn Chốt Đơn 3D',
         };
       case 'genz-groupchat':
         return {
-          subtitle: '💬 NHÓM CHAT HỘI BẠN THÂN',
+          subtitle: '💬 THẺ NHÓM CHAT HỘI BẠN THÂN 3D',
           badge: 'KÈO THƠM CƯỚI NGAY',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Kèo Cưới 3D',
+          buttonLabel: 'Lật Thẻ Kèo Cưới 3D',
         };
       case 'genz-tour':
         return {
-          subtitle: '🪩 WORLD TOUR SLAY TỚI NÓC',
+          subtitle: '🪩 BAO VÉ WORLD TOUR SLAY 3D',
           badge: 'VIP ALL-ACCESS PASS',
           sticker: STICKER_IMG.magicMoon,
-          buttonLabel: 'Mở Phong Bì VIP Pass 3D',
+          buttonLabel: 'Rút Vé VIP World Tour 3D',
         };
       case 'genz-playlist':
         return {
-          subtitle: '🎵 OUR LOVE PLAYLIST 3D',
+          subtitle: '🎵 VỎ ĐĨA NHẠC LOVE PLAYLIST 3D',
           badge: 'NOW PLAYING • FOREVER',
           sticker: STICKER_IMG.magicMoon,
-          buttonLabel: 'Mở Phong Bì Đĩa Nhạc 3D',
+          buttonLabel: 'Rút Đĩa Nhạc Tình Yêu 3D',
         };
       case 'manga-panel':
         return {
-          subtitle: '📖 MANGA LOVE CHAPTER 3D',
+          subtitle: '📖 SỔ TRUYỆN TRANH MANGA 3D',
           badge: 'CHAPTER FINAL • MARRIED',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Truyện Tranh 3D',
+          buttonLabel: 'Lật Trang Truyện Tranh 3D',
         };
       case 'genz-story':
         return {
-          subtitle: '📸 CLOSE FRIENDS STORY 3D',
+          subtitle: '📸 THẺ CLOSE FRIENDS STORY 3D',
           badge: 'SAVE THE DATE',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Story 3D',
+          buttonLabel: 'Lật Thẻ Story Hôm Nay 3D',
         };
       case 'webtoon-chat':
         return {
-          subtitle: '💌 WEBTOON ROMANCE 3D',
+          subtitle: '💌 THẺ WEBTOON ROMANCE 3D',
           badge: 'NEW EPISODE • WEDDING',
           sticker: STICKER_IMG.weddingChibi,
-          buttonLabel: 'Mở Phong Bì Webtoon 3D',
+          buttonLabel: 'Lật Thẻ Webtoon 3D',
         };
       default:
         return null;
@@ -242,6 +242,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       shortDate={shortDate}
       weddingTimeDisplay={weddingTimeDisplay}
       themeId={themeId}
+      bespokeVariant={bespokeVariant}
       isVip={isVip}
       isBirthday={isBirthday}
       birthdayAge={birthdayAge}

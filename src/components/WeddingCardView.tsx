@@ -251,6 +251,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [isPreview, isEnvelopeOpen]);
 
+  const handleStartEnvelopeAudio = () => {
+    if (card.music.enabled && !isPreview && !userMutedRef.current) {
+      musicPlayer.unlockAudioContext();
+      if (!musicPlayer.getPlayingState()) {
+        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
+      }
+      setIsPlayingMusic(true);
+    }
+  };
+
   const handleOpenEnvelope = () => {
     scrollCardToTop();
     if (onEnvelopeOpenChange) {
@@ -259,13 +269,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       setInternalEnvelopeOpen(true);
     }
     window.requestAnimationFrame(scrollCardToTop);
-    if (card.music.enabled && !isPreview && !userMutedRef.current) {
-      musicPlayer.unlockAudioContext();
-      if (!musicPlayer.getPlayingState()) {
-        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
-      }
-      setIsPlayingMusic(true);
-    }
+    handleStartEnvelopeAudio();
   };
 
   const toggleMusic = () => {
@@ -505,6 +509,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       {/* Envelope Intro Overlay */}
       <EnvelopeOverlay
         isOpen={isEnvelopeOpen}
+        onStartOpen={handleStartEnvelopeAudio}
         onOpen={handleOpenEnvelope}
         groomName={card.groom.shortName || card.groom.fullName}
         brideName={card.bride.shortName || card.bride.fullName}

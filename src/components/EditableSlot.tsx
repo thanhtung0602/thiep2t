@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pencil, RotateCw, Trash2 } from 'lucide-react';
+import { Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
-import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
-import { LongPressRingOverlay } from './LongPressRingOverlay';
+import { createDragAutoScroller } from '../utils/longPressDrag';
 
 export interface SelectedSubElementMeta {
   slotId: string;
@@ -84,13 +83,12 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const [localEditing, setLocalEditing] = useState(false);
   const [detectedText, setDetectedText] = useState('');
   const [autoEditable, setAutoEditable] = useState(false);
-  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
-  const cancelHoldRef = useRef<(() => void) | null>(null);
+  const tapCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
-      cancelHoldRef.current?.();
-      cancelHoldRef.current = null;
+      tapCleanupRef.current?.();
+      tapCleanupRef.current = null;
     };
   }, []);
 
@@ -179,19 +177,39 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
         ? React.cloneElement(children, undefined, override.text)
         : children;
 
-  const startSlotDrag = (startX: number, startY: number) => {
+  const startSlotDrag = (
+    startX: number,
+    startY: number,
+    options?: {
+      immediate?: boolean;
+      captureTarget?: HTMLElement | null;
+      pointerId?: number;
+      onTapNoMove?: () => void;
+    }
+  ) => {
     if (!controls) return;
     const node = wrapperRef.current;
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
     const zoomScale = getZoomScale(node);
+    const immediate = options?.immediate ?? true;
     let liveX = baseOffsetX;
     let liveY = baseOffsetY;
     let moved = false;
     let rafId: number | null = null;
 
-    setDragging(true);
-    if (node) node.style.willChange = 'transform';
+    if (options?.captureTarget && options.pointerId !== undefined) {
+      try {
+        options.captureTarget.setPointerCapture(options.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+    }
+
+    if (immediate) {
+      setDragging(true);
+      if (node) node.style.willChange = 'transform';
+    }
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
@@ -210,7 +228,12 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       const scrollDeltaY = autoScroller.getScrollTop() - startScrollTop;
       const dx = (clientX - startX) / zoomScale;
       const dy = (clientY - startY + scrollDeltaY) / zoomScale;
-      moved = true;
+      if (!moved && !immediate && Math.hypot(dx, dy) < 4) return;
+      if (!moved) {
+        moved = true;
+        setDragging(true);
+        if (node) node.style.willChange = 'transform';
+      }
       let nextX = Math.max(-360, Math.min(360, Math.round(baseOffsetX + dx)));
       const nextY = Math.max(-900, Math.min(900, Math.round(baseOffsetY + dy)));
       if (Math.abs(nextX) <= 4) nextX = 0;
@@ -233,6 +256,15 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
 
     const handleEnd = () => {
       autoScroller.stop();
+      if (options?.captureTarget && options.pointerId !== undefined) {
+        try {
+          if (options.captureTarget.hasPointerCapture(options.pointerId)) {
+            options.captureTarget.releasePointerCapture(options.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
@@ -248,6 +280,8 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       if (moved) {
         // Commit final position ONCE to React state (zero re-render stutter during drag!)
         controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
+      } else {
+        options?.onTapNoMove?.();
       }
     };
 
@@ -257,14 +291,22 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     window.addEventListener('touchmove', preventTouchScroll, { passive: false });
   };
 
+  const handleDragHandleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!isEnabled || !controls || isInlineEditing) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.stopPropagation();
+    e.preventDefault();
+    startSlotDrag(e.clientX, e.clientY, {
+      immediate: true,
+      captureTarget: e.currentTarget,
+      pointerId: e.pointerId,
+    });
+  };
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!isEnabled || !controls || isInlineEditing) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.stopPropagation();
-    // Only prevent default on mouse (stops ghost drag/text selection) — leave touch free to scroll!
-    if (e.pointerType === 'mouse') {
-      e.preventDefault();
-    }
 
     const wasAlreadySelected = isSelected;
     let curDefaultText = effectiveDefaultText;
@@ -280,36 +322,76 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       }
     }
 
-    cancelHoldRef.current?.();
-    cancelHoldRef.current = startLongPressWatch({
-      startX: e.clientX,
-      startY: e.clientY,
-      onShowRing: (pos) => setHoldIndicator(pos),
-      onClearRing: () => setHoldIndicator(null),
-      onTap: () => {
-        if (!wasAlreadySelected) {
-          controls.onSelect({
-            slotId,
-            label,
-            defaultText: curDefaultText,
-            editableText: curEditable,
-          });
-        } else if (curEditable) {
-          startInlineEdit();
-        }
-      },
-      onActivate: (pos) => {
-        if (!wasAlreadySelected) {
-          controls.onSelect({
-            slotId,
-            label,
-            defaultText: curDefaultText,
-            editableText: curEditable,
-          });
-        }
-        startSlotDrag(pos.x, pos.y);
-      },
-    });
+    const selectOrEdit = () => {
+      if (!wasAlreadySelected) {
+        controls.onSelect({
+          slotId,
+          label,
+          defaultText: curDefaultText,
+          editableText: curEditable,
+        });
+      } else if (curEditable) {
+        startInlineEdit();
+      }
+    };
+
+    // Desktop mouse OR already-selected non-text sticker (touchAction: none set BEFORE touchstart):
+    // Drag immediately at 120fps with zero pointercancel!
+    const isDirectDrag = e.pointerType === 'mouse' || (wasAlreadySelected && !curEditable);
+    if (isDirectDrag) {
+      e.preventDefault();
+      if (!wasAlreadySelected) {
+        controls.onSelect({
+          slotId,
+          label,
+          defaultText: curDefaultText,
+          editableText: curEditable,
+        });
+      }
+      startSlotDrag(e.clientX, e.clientY, {
+        immediate: false,
+        captureTarget: e.currentTarget as HTMLElement,
+        pointerId: e.pointerId,
+        onTapNoMove: wasAlreadySelected && curEditable ? startInlineEdit : undefined,
+      });
+      return;
+    }
+
+    // Mobile touch on unselected elements or selected text:
+    // NEVER block vertical scroll! Only treat a clean stationary tap (<8px, no scroll) as select/edit.
+    tapCleanupRef.current?.();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let cancelled = false;
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onWatchMove);
+      window.removeEventListener('pointerup', onWatchUp);
+      window.removeEventListener('pointercancel', onWatchCancel);
+      window.removeEventListener('scroll', onWatchCancel, true);
+      tapCleanupRef.current = null;
+    };
+    const onWatchMove = (mv: PointerEvent) => {
+      if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 8) {
+        cancelled = true;
+        cleanup();
+      }
+    };
+    const onWatchCancel = () => {
+      cancelled = true;
+      cleanup();
+    };
+    const onWatchUp = () => {
+      const wasTap = !cancelled;
+      cleanup();
+      if (wasTap) selectOrEdit();
+    };
+
+    window.addEventListener('pointermove', onWatchMove, { passive: true });
+    window.addEventListener('pointerup', onWatchUp, { passive: true });
+    window.addEventListener('pointercancel', onWatchCancel, { passive: true });
+    window.addEventListener('scroll', onWatchCancel, { capture: true, passive: true });
+    tapCleanupRef.current = cleanup;
   };
 
   const handleCornerResizeDown = (e: React.PointerEvent) => {
@@ -428,7 +510,9 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           transform: buildTransform(offsetX, offsetY, scale, rotation),
         }
       : {}),
-    ...(isEnabled && !isInlineEditing ? { touchAction: dragging ? 'none' : 'pan-y' } : {}),
+    ...(isEnabled && !isInlineEditing
+      ? { touchAction: isSelected && !effectiveEditableText ? 'none' : 'pan-y' }
+      : {}),
   };
 
   const contentStyle: React.CSSProperties & Record<string, string | number | undefined> = {
@@ -485,8 +569,6 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           : ''
       } ${dragging ? 'z-50' : ''} ${className}`}
     >
-      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo..." />
-
       {dragging && (
         <div
           data-studio-chrome="true"
@@ -519,11 +601,22 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       {/* Selection Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
       {isSelected && !isInlineEditing && !dragging && (
         <div data-studio-chrome="true" className="pointer-events-none absolute inset-0 z-50">
-          {/* Quick Floating Pill Above Element */}
+          {/* Quick Floating Pill Above Element — Dedicated touch-action:none Drag Handle for 120fps mobile dragging! */}
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute -top-9 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl"
+            className="pointer-events-auto absolute -top-10 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl"
           >
+            <button
+              type="button"
+              onPointerDown={handleDragHandleDown}
+              onClick={(e) => e.stopPropagation()}
+              style={{ touchAction: 'none' }}
+              title="Giữ và kéo nút này để di chuyển mượt mọi hướng"
+              className="inline-flex h-6 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] shadow-xs active:cursor-grabbing"
+            >
+              <Move className="h-3 w-3" />
+              <span>Kéo</span>
+            </button>
             {effectiveEditableText && (
               <button
                 type="button"
@@ -531,7 +624,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
                   e.stopPropagation();
                   startInlineEdit();
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
               >
                 <Pencil className="h-2.5 w-2.5" />
                 <span>Sửa chữ</span>
@@ -544,7 +637,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
                 controls?.onUpdate(slotId, { hidden: true });
                 controls?.onSelect(null);
               }}
-              className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
+              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
               title="Ẩn phần tử này"
             >
               <Trash2 className="h-2.5 w-2.5" />

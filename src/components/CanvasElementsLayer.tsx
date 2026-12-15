@@ -6,6 +6,7 @@ import {
   Lock,
   Maximize2,
   Minus,
+  Move,
   Pencil,
   Plus,
   RotateCw,
@@ -16,8 +17,7 @@ import {
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
-import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
-import { LongPressRingOverlay } from './LongPressRingOverlay';
+import { createDragAutoScroller } from '../utils/longPressDrag';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
 
@@ -66,7 +66,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   interactive = false,
   selectedId = null,
   onSelect,
-  onLongPressActivate,
   onMoveElement,
   onResizeElement,
   onUpdateElement,
@@ -75,30 +74,19 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   onDeleteElement,
 }) => {
   const layerRef = useRef<HTMLDivElement | null>(null);
+  const snapXRef = useRef<HTMLDivElement | null>(null);
+  const snapYRef = useRef<HTMLDivElement | null>(null);
   const [dragOverCanvas, setDragOverCanvas] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [rotatingInfo, setRotatingInfo] = useState<{ id: string; angle: number } | null>(null);
-  const [snapGuides, setSnapGuides] = useState<{ xCenter: boolean; yCenter: boolean }>({
-    xCenter: false,
-    yCenter: false,
-  });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState('');
-  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
-
-  const cancelHoldRef = useRef<(() => void) | null>(null);
-
-  const clearHoldTimers = () => {
-    if (cancelHoldRef.current) {
-      cancelHoldRef.current();
-      cancelHoldRef.current = null;
-    }
-    setHoldIndicator(null);
-  };
+  const tapCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
-      clearHoldTimers();
+      tapCleanupRef.current?.();
+      tapCleanupRef.current = null;
     };
   }, []);
 
@@ -120,7 +108,13 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     el: CanvasElement,
     startClientX: number,
     startClientY: number,
-    elDomNode?: HTMLElement | null
+    elDomNode?: HTMLElement | null,
+    options?: {
+      immediate?: boolean;
+      captureTarget?: HTMLElement | null;
+      pointerId?: number;
+      onTapNoMove?: () => void;
+    }
   ) => {
     if (el.locked) return;
     const initRect = layerRef.current?.getBoundingClientRect();
@@ -130,8 +124,19 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       elDomNode ||
       (layerRef.current?.querySelector(`[data-canvas-id="${el.id}"]`) as HTMLElement | null);
 
-    setDraggingId(el.id);
-    if (targetNode) targetNode.style.willChange = 'left, top';
+    const immediate = options?.immediate ?? true;
+    if (options?.captureTarget && options.pointerId !== undefined) {
+      try {
+        options.captureTarget.setPointerCapture(options.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+    }
+
+    if (immediate) {
+      setDraggingId(el.id);
+      if (targetNode) targetNode.style.willChange = 'left, top';
+    }
 
     // Preserve exact grab offset so auto-scrolling across sections keeps element locked under the finger!
     const grabOffsetXPct = el.x - ((startClientX - initRect.left) / initRect.width) * 100;
@@ -139,6 +144,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     let liveX = el.x;
     let liveY = el.y;
+    let liveSnapX = false;
+    let liveSnapY = false;
     let moved = false;
     let rafId: number | null = null;
 
@@ -152,29 +159,38 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         targetNode.style.left = `${liveX}%`;
         targetNode.style.top = `${liveY}%`;
       }
+      if (snapXRef.current) snapXRef.current.style.opacity = liveSnapX ? '1' : '0';
+      if (snapYRef.current) snapYRef.current.style.opacity = liveSnapY ? '1' : '0';
     };
 
     const applyClientPoint = (clientX: number, clientY: number) => {
       const curRect = layerRef.current?.getBoundingClientRect();
       if (!curRect || curRect.width === 0 || curRect.height === 0) return;
 
+      if (
+        !moved &&
+        !immediate &&
+        Math.hypot(clientX - startClientX, clientY - startClientY) < 4
+      ) {
+        return;
+      }
+      if (!moved) {
+        moved = true;
+        setDraggingId(el.id);
+        if (targetNode) targetNode.style.willChange = 'left, top';
+      }
+
       let nextX = clampPercent(((clientX - curRect.left) / curRect.width) * 100 + grabOffsetXPct);
       let nextY = clampPercent(((clientY - curRect.top) / curRect.height) * 100 + grabOffsetYPct);
 
-      // Smart magnetic center snap
-      const snapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
-      const snapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
-      if (snapX) nextX = 50;
-      if (snapY) nextY = 50;
+      // Smart magnetic center snap (pure DOM ref — ZERO React re-renders during drag!)
+      liveSnapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
+      liveSnapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
+      if (liveSnapX) nextX = 50;
+      if (liveSnapY) nextY = 50;
 
-      moved = true;
       liveX = nextX;
       liveY = nextY;
-      setSnapGuides((prev) =>
-        prev.xCenter === snapX && prev.yCenter === snapY
-          ? prev
-          : { xCenter: snapX, yCenter: snapY }
-      );
       if (rafId === null) {
         rafId = window.requestAnimationFrame(flushPos);
       }
@@ -191,16 +207,28 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     const handleEnd = () => {
       autoScroller.stop();
+      if (options?.captureTarget && options.pointerId !== undefined) {
+        try {
+          if (options.captureTarget.hasPointerCapture(options.pointerId)) {
+            options.captureTarget.releasePointerCapture(options.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetNode) targetNode.style.willChange = '';
+      if (snapXRef.current) snapXRef.current.style.opacity = '0';
+      if (snapYRef.current) snapYRef.current.style.opacity = '0';
       setDraggingId(null);
-      setSnapGuides({ xCenter: false, yCenter: false });
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleEnd);
       window.removeEventListener('pointercancel', handleEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
       if (moved) {
         onMoveElement?.(el.id, liveX, liveY);
+      } else {
+        options?.onTapNoMove?.();
       }
     };
 
@@ -219,39 +247,59 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const isMouse = e.pointerType === 'mouse';
     const currentNode = e.currentTarget as HTMLElement;
 
-    if (isMouse) {
-      // Prevent native text selection / ghost drag on desktop while holding without blocking touch scroll
-      e.preventDefault();
-    }
-
     if (el.locked) {
       onSelect?.(el.id);
       return;
     }
 
-    // Require 1.2s press-and-hold before dragging so scrolling or quick taps never move icons/text by mistake!
-    clearHoldTimers();
-    cancelHoldRef.current = startLongPressWatch({
-      startX: e.clientX,
-      startY: e.clientY,
-      onShowRing: (pos) => setHoldIndicator(pos),
-      onClearRing: () => setHoldIndicator(null),
-      onTap: () => {
-        if (!isSelected) {
-          onSelect?.(el.id);
-        } else if (el.kind === 'text') {
-          startInlineEdit(el);
-        }
-      },
-      onActivate: (pos) => {
-        if (onLongPressActivate) {
-          onLongPressActivate(el.id);
-        } else {
-          onSelect?.(el.id);
-        }
-        startElementDrag(el, pos.x, pos.y, currentNode);
-      },
-    });
+    // Desktop mouse OR ALREADY-SELECTED sticker/icon (touch-action:none is set BEFORE touchstart!):
+    // Immediate 120fps drag with ZERO pointercancel & ZERO stutter!
+    if (isMouse || isSelected) {
+      e.preventDefault();
+      if (!isSelected) onSelect?.(el.id);
+      startElementDrag(el, e.clientX, e.clientY, currentNode, {
+        immediate: false,
+        captureTarget: currentNode,
+        pointerId: e.pointerId,
+        onTapNoMove: isSelected && el.kind === 'text' ? () => startInlineEdit(el) : undefined,
+      });
+      return;
+    }
+
+    // Mobile touch on UNSELECTED sticker: NEVER block scroll! Clean stationary tap selects it.
+    tapCleanupRef.current?.();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let cancelled = false;
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onWatchMove);
+      window.removeEventListener('pointerup', onWatchUp);
+      window.removeEventListener('pointercancel', onWatchCancel);
+      window.removeEventListener('scroll', onWatchCancel, true);
+      tapCleanupRef.current = null;
+    };
+    const onWatchMove = (mv: PointerEvent) => {
+      if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 8) {
+        cancelled = true;
+        cleanup();
+      }
+    };
+    const onWatchCancel = () => {
+      cancelled = true;
+      cleanup();
+    };
+    const onWatchUp = () => {
+      const wasTap = !cancelled;
+      cleanup();
+      if (wasTap) onSelect?.(el.id);
+    };
+
+    window.addEventListener('pointermove', onWatchMove, { passive: true });
+    window.addEventListener('pointerup', onWatchUp, { passive: true });
+    window.addEventListener('pointercancel', onWatchCancel, { passive: true });
+    window.addEventListener('scroll', onWatchCancel, { capture: true, passive: true });
+    tapCleanupRef.current = cleanup;
   };
 
   const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
@@ -261,12 +309,18 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const targetNode = layerRef.current?.querySelector(
       `[data-canvas-id="${el.id}"]`
     ) as HTMLElement | null;
-    const startX = e.clientX;
-    const startY = e.clientY;
     const startScale = el.scale;
     let liveScale = startScale;
     let rafId: number | null = null;
     if (targetNode) targetNode.style.willChange = 'transform';
+    const rect = layerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const centerX = rect.left + (el.x / 100) * rect.width;
+    const centerY = rect.top + (el.y / 100) * rect.height;
+    const startDistance = Math.max(
+      24,
+      Math.hypot(e.clientX - centerX, e.clientY - centerY)
+    );
 
     const preventTouchScroll = (te: TouchEvent) => {
       if (te.cancelable) te.preventDefault();
@@ -280,8 +334,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     };
 
     const handleMove = (moveEvt: PointerEvent) => {
-      const delta = (moveEvt.clientX - startX + (moveEvt.clientY - startY)) / 95;
-      liveScale = clampScale(startScale + delta);
+      const distance = Math.hypot(moveEvt.clientX - centerX, moveEvt.clientY - centerY);
+      liveScale = clampScale(startScale * (distance / startDistance));
       if (rafId === null) {
         rafId = window.requestAnimationFrame(flushScale);
       }
@@ -436,19 +490,25 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         dragOverCanvas ? 'pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10' : ''
       }`}
     >
-      {/* Smart Magnetic Alignment Guides */}
-      {interactive && snapGuides.xCenter && (
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-40 w-px -translate-x-1/2 border-l-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]">
-          <span className="absolute left-2 top-3 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2 py-0.5 text-[9px] font-bold text-[#F5DFA9] shadow">
-            Căn giữa ngang
-          </span>
-        </div>
+      {/* Smart Magnetic Alignment Guides (Pure DOM ref — ZERO React re-renders during drag!) */}
+      {interactive && (
+        <>
+          <div
+            ref={snapXRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-y-0 left-1/2 z-40 w-px -translate-x-1/2 border-l-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)] transition-opacity duration-75"
+          >
+            <span className="absolute left-2 top-3 whitespace-nowrap rounded-full bg-[#1F1F1F]/90 px-2 py-0.5 text-[9px] font-bold text-[#F5DFA9] shadow">
+              Căn giữa ngang
+            </span>
+          </div>
+          <div
+            ref={snapYRef}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-px -translate-y-1/2 border-t-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)] transition-opacity duration-75"
+          />
+        </>
       )}
-      {interactive && snapGuides.yCenter && (
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-px -translate-y-1/2 border-t-2 border-dashed border-[#E8CFA0] shadow-[0_0_8px_rgba(197,160,89,0.9)]" />
-      )}
-
-      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo phần tử..." />
 
       {dragOverCanvas && (
         <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-[#1F1F1F]/85 px-3 py-1 text-[10px] font-semibold text-[#E8CFA0] shadow-lg backdrop-blur">
@@ -493,7 +553,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               top: `${el.y}%`,
               zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction: isDraggingThis ? 'none' : 'pan-y',
+              touchAction: isSelected && !el.locked && !isEditing ? 'none' : 'pan-y',
             }}
             className={`group absolute select-none ${
               interactive
@@ -553,6 +613,24 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     </button>
                   ) : (
                     <>
+                      <button
+                        type="button"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          startElementDrag(el, e.clientX, e.clientY, null, {
+                            immediate: true,
+                            captureTarget: e.currentTarget,
+                            pointerId: e.pointerId,
+                          });
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ touchAction: 'none' }}
+                        className="inline-flex h-6 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] active:cursor-grabbing sm:h-5"
+                        title="Giữ và kéo để di chuyển tự do"
+                      >
+                        <Move className="h-2.5 w-2.5" /> Kéo
+                      </button>
                       {el.kind === 'text' && onUpdateElement && (
                         <>
                           <button

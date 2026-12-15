@@ -1207,7 +1207,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 q: 'Tôi có thể tự chỉnh sửa từng câu chữ, ảnh và nhạc nền trên điện thoại không?',
-                a: 'Hoàn toàn được. Studio Thiệp 2T tối ưu riêng cho điện thoại: bạn chỉ cần chạm trực tiếp vào bất kỳ dòng chữ hay sticker nào để sửa nội dung/màu/font chữ, giữ 1.2 giây để kéo thả vị trí, tải nhiều ảnh album cùng lúc và chọn kho nhạc đám cưới hoặc tải file MP3 riêng.',
+                a: 'Hoàn toàn được. Studio Thiệp 2T tối ưu riêng cho điện thoại: bạn có thể vuốt lướt mượt mọi vị trí, chạm vào bất kỳ dòng chữ hay sticker nào để chọn/sửa nội dung/màu/font chữ, dùng nút Kéo chuyên dụng để di chuyển vị trí, tải nhiều ảnh album cùng lúc và chọn kho nhạc đám cưới hoặc tải file MP3 riêng.',
               },
             ].map((item, idx) => {
               const isOpen = openFaqIdx === idx;

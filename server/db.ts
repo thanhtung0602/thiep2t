@@ -827,39 +827,6 @@ export async function seedInitialDatabase(): Promise<void> {
   };
 
   await upsertFullCard(defaultCard, null, false);
-
-  const cardRow = await dbGet<{ id: string }>(
-    'SELECT id FROM wedding_cards WHERE slug = ?',
-    'hoang-nam-minh-anh'
-  );
-  if (!cardRow) return;
-
-  await dbRun(
-    `INSERT INTO rsvp_submissions (id, card_id, slug, guest_name, phone, status, guest_count, side, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    crypto.randomUUID(),
-    cardRow.id,
-    'hoang-nam-minh-anh',
-    'Trần Ngọc Huyền',
-    '0912345678',
-    'attending',
-    2,
-    'bride',
-    'Mình đi cùng anh xã, có mặt đúng giờ ạ!',
-    '2026-11-28T14:32:00+07:00'
-  );
-
-  await dbRun(
-    `INSERT INTO guestbook_wishes (id, card_id, slug, author_name, relationship, message, is_approved, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
-    crypto.randomUUID(),
-    cardRow.id,
-    'hoang-nam-minh-anh',
-    'Ngọc Huyền & Minh Đức',
-    'Bạn thân đại học',
-    'Chúc hai bạn trăm năm hạnh phúc, luôn giữ mãi nụ cười rạng rỡ như ngày đầu bên nhau nhé!',
-    '2026-11-28T14:30:00+07:00'
-  );
 }
 
 export async function initDatabase(): Promise<void> {
@@ -881,4 +848,19 @@ export async function initDatabase(): Promise<void> {
     // Index already exists
   }
   await seedInitialDatabase();
+
+  // Purge legacy demo/sample RSVP & wish rows so only real guest submissions are shown
+  await dbRun(
+    `DELETE FROM rsvp_submissions
+     WHERE slug = 'hoang-nam-minh-anh'
+       AND guest_name = 'Trần Ngọc Huyền'
+       AND phone = '0912345678'
+       AND created_at = '2026-11-28T14:32:00+07:00'`
+  );
+  await dbRun(
+    `DELETE FROM guestbook_wishes
+     WHERE slug = 'hoang-nam-minh-anh'
+       AND author_name = 'Ngọc Huyền & Minh Đức'
+       AND created_at = '2026-11-28T14:30:00+07:00'`
+  );
 }

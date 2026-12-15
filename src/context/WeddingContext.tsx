@@ -1,9 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import {
-  DEFAULT_WEDDING_CARD,
-  INITIAL_GUESTBOOK_WISHES,
-  INITIAL_RSVPS,
-} from '../data/sampleData';
+import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { ALL_SEED_CARDS } from '../data/templateCatalog';
 import { apiClient, ApiError, getStoredJwt } from '../services/apiClient';
 import {
@@ -26,6 +22,33 @@ const STORAGE_KEYS = {
 };
 
 const SEED_CARDS: Record<string, WeddingCardData> = ALL_SEED_CARDS;
+
+const LEGACY_MOCK_RSVP_IDS = new Set(['rsvp-1', 'rsvp-2']);
+const LEGACY_MOCK_WISH_IDS = new Set(['wish-1', 'wish-2', 'wish-3']);
+
+function isLegacyMockRsvp(item: RsvpSubmission): boolean {
+  if (LEGACY_MOCK_RSVP_IDS.has(item.id)) return true;
+  if (
+    item.slug === 'hoang-nam-minh-anh' &&
+    item.createdAt === '2026-11-28T14:32:00+07:00' &&
+    item.guestName === 'Trần Ngọc Huyền'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isLegacyMockWish(item: GuestbookWish): boolean {
+  if (LEGACY_MOCK_WISH_IDS.has(item.id)) return true;
+  if (
+    item.slug === 'hoang-nam-minh-anh' &&
+    item.createdAt === '2026-11-28T14:30:00+07:00' &&
+    item.authorName === 'Ngọc Huyền & Minh Đức'
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function loadFromStorage<T>(key: string, fallback: T): T {
   try {
@@ -142,11 +165,11 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const [rsvps, setRsvps] = useState<RsvpSubmission[]>(() =>
-    loadFromStorage<RsvpSubmission[]>(STORAGE_KEYS.RSVPS, INITIAL_RSVPS)
+    loadFromStorage<RsvpSubmission[]>(STORAGE_KEYS.RSVPS, []).filter((r) => !isLegacyMockRsvp(r))
   );
 
   const [wishes, setWishes] = useState<GuestbookWish[]>(() =>
-    loadFromStorage<GuestbookWish[]>(STORAGE_KEYS.WISHES, INITIAL_GUESTBOOK_WISHES)
+    loadFromStorage<GuestbookWish[]>(STORAGE_KEYS.WISHES, []).filter((w) => !isLegacyMockWish(w))
   );
 
   // Sync planTier strictly with authenticated user:
@@ -423,17 +446,19 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         apiClient.listWishesForCard(slug).catch(() => null),
       ]);
 
-      if (Array.isArray(remoteRsvps) && remoteRsvps.length > 0) {
+      if (Array.isArray(remoteRsvps)) {
+        const cleanRsvps = remoteRsvps.filter((r) => !isLegacyMockRsvp(r));
         setRsvps((prev) => {
           const others = prev.filter((r) => r.slug !== slug);
-          return [...remoteRsvps, ...others];
+          return [...cleanRsvps, ...others];
         });
       }
 
-      if (Array.isArray(remoteWishes) && remoteWishes.length > 0) {
+      if (Array.isArray(remoteWishes)) {
+        const cleanWishes = remoteWishes.filter((w) => !isLegacyMockWish(w));
         setWishes((prev) => {
           const others = prev.filter((w) => w.slug !== slug);
-          return [...remoteWishes, ...others];
+          return [...cleanWishes, ...others];
         });
       }
     } catch {
@@ -445,21 +470,23 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try {
       const [remoteCard, remoteRsvps, remoteWishes] = await Promise.all([
         apiClient.getPublicCardBySlug(slug).catch(() => null),
-        apiClient.listRsvpsForCard(slug).catch(() => []),
-        apiClient.listWishesForCard(slug).catch(() => []),
+        apiClient.listRsvpsForCard(slug).catch(() => null),
+        apiClient.listWishesForCard(slug).catch(() => null),
       ]);
 
-      if (remoteRsvps.length > 0) {
+      if (Array.isArray(remoteRsvps)) {
+        const cleanRsvps = remoteRsvps.filter((r) => !isLegacyMockRsvp(r));
         setRsvps((prev) => {
           const others = prev.filter((r) => r.slug !== slug);
-          return [...remoteRsvps, ...others];
+          return [...cleanRsvps, ...others];
         });
       }
 
-      if (remoteWishes.length > 0) {
+      if (Array.isArray(remoteWishes)) {
+        const cleanWishes = remoteWishes.filter((w) => !isLegacyMockWish(w));
         setWishes((prev) => {
           const others = prev.filter((w) => w.slug !== slug);
-          return [...remoteWishes, ...others];
+          return [...cleanWishes, ...others];
         });
       }
 
@@ -649,24 +676,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const getRsvpsBySlug = useCallback(
-    (slug: string) => {
-      const matched = rsvps.filter((item) => item.slug === slug);
-      if (matched.length === 0 && SEED_CARDS[slug]) {
-        return INITIAL_RSVPS;
-      }
-      return matched;
-    },
+    (slug: string) => rsvps.filter((item) => item.slug === slug && !isLegacyMockRsvp(item)),
     [rsvps]
   );
 
   const getWishesBySlug = useCallback(
-    (slug: string) => {
-      const matched = wishes.filter((item) => item.slug === slug);
-      if (matched.length === 0 && SEED_CARDS[slug]) {
-        return INITIAL_GUESTBOOK_WISHES;
-      }
-      return matched;
-    },
+    (slug: string) => wishes.filter((item) => item.slug === slug && !isLegacyMockWish(item)),
     [wishes]
   );
 

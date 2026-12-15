@@ -3032,8 +3032,9 @@ export const CreateEditorPage: React.FC = () => {
 
                           <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                             {currentRsvps.length === 0 ? (
-                              <p className="py-4 text-center text-xs text-[#6B645C]">
-                                Chưa có khách mời xác nhận cho thiệp này.
+                              <p className="rounded-xl border border-dashed border-[#E6DDD3] bg-[#FAF8F5] px-3 py-4 text-center text-xs leading-relaxed text-[#6B645C]">
+                                Chưa có khách mời xác nhận. Khi khách điền biểu mẫu trên thiệp,
+                                danh sách thực tế sẽ tự động hiển thị tại đây.
                               </p>
                             ) : (
                               currentRsvps.map((r) => (

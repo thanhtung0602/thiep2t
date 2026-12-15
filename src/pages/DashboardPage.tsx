@@ -31,7 +31,8 @@ import { WeddingCardData } from '../types/wedding';
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout, updateProfile } = useAuth();
-  const { cards, draft, updateDraft, isVip, getRsvpsBySlug, getWishesBySlug } = useWedding();
+  const { cards, draft, updateDraft, isVip, syncCardFeedback, getRsvpsBySlug, getWishesBySlug } =
+    useWedding();
 
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
@@ -59,6 +60,19 @@ export const DashboardPage: React.FC = () => {
       active = false;
     };
   }, [isAuthenticated, user, isVip]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const slugsToSync = new Set<string>();
+    if (draft.isPublished && draft.slug) slugsToSync.add(draft.slug);
+    for (const c of Object.values(cards)) {
+      if (c.isPublished && c.slug) slugsToSync.add(c.slug);
+      if (slugsToSync.size >= 6) break;
+    }
+    slugsToSync.forEach((slug) => {
+      void syncCardFeedback(slug);
+    });
+  }, [isAuthenticated, user, draft.isPublished, draft.slug, cards, syncCardFeedback]);
 
   if (!isAuthenticated || !user) {
     return (

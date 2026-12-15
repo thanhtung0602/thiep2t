@@ -737,57 +737,6 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
   },
 ];
 
-export const INITIAL_GUESTBOOK_WISHES: GuestbookWish[] = [
-  {
-    id: 'wish-1',
-    slug: 'hoang-nam-minh-anh',
-    authorName: 'Ngọc Huyền & Minh Đức',
-    relationship: 'Bạn thân đại học',
-    message:
-      'Chúc hai bạn trăm năm hạnh phúc, luôn giữ mãi nụ cười rạng rỡ như ngày đầu bên nhau nhé! Hẹn gặp trong ngày vui trọng đại!',
-    createdAt: '2026-11-28T14:30:00+07:00',
-  },
-  {
-    id: 'wish-2',
-    slug: 'hoang-nam-minh-anh',
-    authorName: 'Cô Lan & Chú Hùng (Phòng Tài Chính)',
-    relationship: 'Đồng nghiệp Cô dâu',
-    message:
-      'Chúc mừng hai cháu chính thức về chung một nhà. Chúc cuộc sống hôn nhân luôn ngập tràn tiếng cười, bình an và viên mãn.',
-    createdAt: '2026-11-29T09:15:00+07:00',
-  },
-  {
-    id: 'wish-3',
-    slug: 'hoang-nam-minh-anh',
-    authorName: 'Tuấn Kiệt',
-    relationship: 'Bạn thân Chú rể',
-    message:
-      'Cuối cùng cũng tới ngày anh bạn tôi lên xe hoa! Chúc hai vợ chồng sớm có tin vui, hạnh phúc trọn đời bên nhau.',
-    createdAt: '2026-12-01T19:45:00+07:00',
-  },
-];
+export const INITIAL_GUESTBOOK_WISHES: GuestbookWish[] = [];
 
-export const INITIAL_RSVPS: RsvpSubmission[] = [
-  {
-    id: 'rsvp-1',
-    slug: 'hoang-nam-minh-anh',
-    guestName: 'Trần Ngọc Huyền',
-    phone: '0912345678',
-    status: 'attending',
-    guestCount: 2,
-    side: 'bride',
-    note: 'Mình đi cùng anh xã, có mặt đúng giờ ạ!',
-    createdAt: '2026-11-28T14:32:00+07:00',
-  },
-  {
-    id: 'rsvp-2',
-    slug: 'hoang-nam-minh-anh',
-    guestName: 'Lê Tuấn Kiệt',
-    phone: '0987654321',
-    status: 'attending',
-    guestCount: 1,
-    side: 'groom',
-    note: 'Chắc chắn có mặt nâng ly cùng chú rể!',
-    createdAt: '2026-12-01T19:47:00+07:00',
-  },
-];
+export const INITIAL_RSVPS: RsvpSubmission[] = [];

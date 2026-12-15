@@ -3480,7 +3480,7 @@ export const CreateEditorPage: React.FC = () => {
               >
                 <Move className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
-                  {blockEditEnabled ? 'Canva: Đang bật' : 'Bật sửa Canva'}
+                  {blockEditEnabled ? 'Đang Kéo thả' : 'Bật Kéo thả'}
                 </span>
               </button>
 
@@ -3579,7 +3579,6 @@ export const CreateEditorPage: React.FC = () => {
                 <Sparkles className="h-3 w-3 shrink-0 text-[#7C3AED]" />
                 <span>
                   Bấm vào <strong>bất kỳ chữ hoặc sticker nào</strong> trên thiệp để sửa trực tiếp
-                  &amp; kéo thả như Canva
                 </span>
               </div>
             )}

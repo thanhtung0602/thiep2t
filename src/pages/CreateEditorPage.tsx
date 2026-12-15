@@ -210,6 +210,7 @@ export const CreateEditorPage: React.FC = () => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [mobileDrawerTall, setMobileDrawerTall] = useState<boolean>(false);
   const [previewEnvelopeOpen, setPreviewEnvelopeOpen] = useState(true);
+  const [animationReplayNonce, setAnimationReplayNonce] = useState(0);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
   const studioMusicMutedRef = useRef(false);
@@ -320,6 +321,20 @@ export const CreateEditorPage: React.FC = () => {
     if (sec === 'diy') {
       setBlockEditEnabled(true);
     }
+  };
+
+  const handleReplayOpeningAnimation = () => {
+    setPreviewEnvelopeOpen(true);
+    setSelectedSubElement(null);
+    setEditingSlotId(null);
+    if (mobileCardScrollRef.current) {
+      mobileCardScrollRef.current.scrollTop = 0;
+    }
+    if (desktopPhoneScrollRef.current) {
+      desktopPhoneScrollRef.current.scrollTop = 0;
+    }
+    setAnimationReplayNonce((n) => n + 1);
+    showDragToast('Đang phát hiệu ứng mở thiệp & chuyển động!');
   };
 
   const handlePublish = async (overrideSlug?: string) => {
@@ -1628,6 +1643,7 @@ export const CreateEditorPage: React.FC = () => {
                           onChangeCustomDesign={updateCustomDesign}
                           onUploadImageSticker={handleUploadCanvasStickerImage}
                           onEnsurePreviewVisible={() => setPreviewEnvelopeOpen(true)}
+                          onReplayOpeningAnimation={handleReplayOpeningAnimation}
                         />
                       )}
 
@@ -3502,6 +3518,16 @@ export const CreateEditorPage: React.FC = () => {
                 <span className="sm:hidden">Thêm</span>
               </button>
 
+              <button
+                type="button"
+                onClick={handleReplayOpeningAnimation}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-semibold text-[#6D28D9] transition hover:bg-[#7C3AED] hover:text-white"
+                title="Phát lại hiệu ứng mở thiệp & chuyển động"
+              >
+                <Sparkles className="h-3 w-3" />
+                <span className="hidden md:inline">Hiệu ứng mở</span>
+              </button>
+
               {/* Undo / Redo Buttons */}
               <div className="flex items-center gap-1">
                 <button
@@ -3605,6 +3631,7 @@ export const CreateEditorPage: React.FC = () => {
                 canvasOverlay={canvasOverlay}
                 blockControls={blockControls}
                 subElementControls={subElementControls}
+                animationReplayNonce={animationReplayNonce}
               />
             </div>
           </div>
@@ -4249,6 +4276,7 @@ export const CreateEditorPage: React.FC = () => {
                       canvasOverlay={canvasOverlay}
                       blockControls={blockControls}
                       subElementControls={subElementControls}
+                      animationReplayNonce={animationReplayNonce}
                     />
                   </div>
                 </div>
@@ -4288,6 +4316,7 @@ export const CreateEditorPage: React.FC = () => {
                     canvasOverlay={canvasOverlay}
                     blockControls={blockControls}
                     subElementControls={subElementControls}
+                    animationReplayNonce={animationReplayNonce}
                   />
                 </div>
               </div>

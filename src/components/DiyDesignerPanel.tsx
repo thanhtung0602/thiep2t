@@ -25,7 +25,8 @@ import {
   Type,
   Unlock,
 } from 'lucide-react';
-import { BlockTransform, CanvasElement, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
+import { BlockTransform, CanvasElement, CardAnimationPreset, CardFontId, CardSectionKey, CustomDesignConfig } from '../types/wedding';
+import { CARD_ANIMATION_PRESETS } from '../utils/cardAnimations';
 import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSystem';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
@@ -42,6 +43,7 @@ interface DiyDesignerPanelProps {
   onChangeCustomDesign: (updater: (prev: CustomDesignConfig) => CustomDesignConfig) => void;
   onUploadImageSticker: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onEnsurePreviewVisible?: () => void;
+  onReplayOpeningAnimation?: () => void;
 }
 
 const STICKER_PRESETS = ['💍', '囍', '🌸', '💖', '✨', '🥂', '🎀', '💌', '🕊️', '🎂', '🌷', '🪩'];
@@ -88,6 +90,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
   onChangeCustomDesign,
   onUploadImageSticker,
   onEnsurePreviewVisible,
+  onReplayOpeningAnimation,
 }) => {
   const [subTab, setSubTab] = useState<'canvas' | 'layout' | 'style'>('canvas');
   const [stickerCat, setStickerCat] = useState<StickerCategory>('all');
@@ -1365,6 +1368,60 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                 title="Chọn màu nền tùy ý"
                 className="h-6 w-8 cursor-pointer rounded border border-[#E6DDD3]"
               />
+            </div>
+          </div>
+
+          {/* ANIMATION PRESET SELECTOR & 1-CLICK REPLAY */}
+          <div className="rounded-2xl border border-[#C5A059]/40 bg-[#FAF8F5] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold text-[#1F1F1F]">
+                  Hiệu ứng mở thiệp &amp; chuyển động ra vào
+                </p>
+                <p className="text-[10px] text-[#6B645C]">
+                  Chọn kiểu mở cổng 3D, mờ → rõ dần, lên xuống, trượt trái phải hoặc bung nảy
+                </p>
+              </div>
+              {onReplayOpeningAnimation && (
+                <button
+                  type="button"
+                  onClick={onReplayOpeningAnimation}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-2.5 py-1 text-[10px] font-semibold text-[#F5DFA9] shadow-xs hover:bg-[#333]"
+                >
+                  <Sparkles className="h-3 w-3 text-[#E8CFA0]" />
+                  <span>Xem thử</span>
+                </button>
+              )}
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {CARD_ANIMATION_PRESETS.map((opt) => {
+                const active = (customDesign?.animationPreset || 'auto') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      onChangeCustomDesign((prev) => ({
+                        ...prev,
+                        animationPreset: opt.id as CardAnimationPreset,
+                      }));
+                      onReplayOpeningAnimation?.();
+                    }}
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2 text-left transition ${
+                      active
+                        ? 'border-[#C5A059] bg-white ring-2 ring-[#C5A059]/25'
+                        : 'border-[#E6DDD3] bg-white/75 hover:border-[#C5A059]'
+                    }`}
+                  >
+                    <span className="mt-0.5 text-sm leading-none">{opt.emoji}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                      <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

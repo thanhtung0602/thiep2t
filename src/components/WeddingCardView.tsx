@@ -36,6 +36,7 @@ import {
   isBirthdayCard,
   resolveCardVisualStyle,
 } from '../utils/cardDesignSystem';
+import { resolveAnimationPreset } from '../utils/cardAnimations';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
 import { normalizeDressCode, toSafeYouTubeEmbedUrl } from '../utils/vipFeatures';
@@ -51,6 +52,7 @@ import {
 } from './CardBodyLayouts';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
+import { CardMotionReveal, OpeningTransitionStage } from './CardMotionReveal';
 import {
   getStyleSurfaceClass,
   StyleSectionHeader,
@@ -80,6 +82,7 @@ interface WeddingCardViewProps {
   blockControls?: InteractiveBlockControls;
   subElementControls?: SubElementControls;
   guestName?: string;
+  animationReplayNonce?: number;
 }
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
@@ -92,6 +95,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   blockControls,
   subElementControls,
   guestName,
+  animationReplayNonce = 0,
 }) => {
   const card: WeddingCardData = {
     ...rawCard,
@@ -189,6 +193,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   const isVipCard = Boolean(card.isVip);
   const isBirthday = isBirthdayCard(card);
   const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
+  const resolvedAnimPreset = resolveAnimationPreset(
+    card.customDesign?.animationPreset,
+    visualStyle,
+    card.themeId,
+    isBirthday
+  );
+  const enableBidirectionalScroll = !isPreview;
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
@@ -507,6 +518,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         venueAddress={card.events[0]?.address}
       />
 
+      {/* Grand Choreographed Opening Transition (Double Curtain / Golden Bloom / Silk Veil / Iris Burst / Shutter) */}
+      <OpeningTransitionStage
+        isOpen={isEnvelopeOpen}
+        replayNonce={animationReplayNonce}
+        preset={resolvedAnimPreset}
+        themeId={card.themeId}
+        groomName={card.groom.shortName || card.groom.fullName}
+        brideName={card.bride.shortName || card.bride.fullName}
+        isBirthday={isBirthday}
+        contained={isPreview}
+      />
+
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
       {isEnvelopeOpen && (
         <div
@@ -609,21 +632,36 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       )}
 
       {/* 1. HERO COVER — Distinct layout per template visual style + DIY Canvas Elements */}
-      <CardHeroSection
-        card={card}
-        tokens={tokens}
-        visualStyle={visualStyle}
-        isVipCard={isVipCard}
-        isPreview={isPreview}
-        isMobileFrame={isMobileFrame}
-        canvasOverlay={canvasOverlay}
-        blockControls={blockControls}
-        subElementControls={resolvedSubControls}
-      />
+      <CardMotionReveal
+        preset={resolvedAnimPreset}
+        role="hero"
+        immediate
+        delay={0.14}
+        replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
+      >
+        <CardHeroSection
+          card={card}
+          tokens={tokens}
+          visualStyle={visualStyle}
+          isVipCard={isVipCard}
+          isPreview={isPreview}
+          isMobileFrame={isMobileFrame}
+          canvasOverlay={canvasOverlay}
+          blockControls={blockControls}
+          subElementControls={resolvedSubControls}
+        />
+      </CardMotionReveal>
 
       {/* VIP PERSONALIZED GUEST WELCOME STRIP (?khach=...) */}
       {effectiveGuestName && (
-        <div className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}>
+        <CardMotionReveal
+          preset={resolvedAnimPreset}
+          role="slide-down"
+          immediate
+          delay={0.34}
+          replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
+          className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
+        >
           <div
             className={`mx-auto flex max-w-xl items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center shadow-lg backdrop-blur-md ${
               tokens.isDark
@@ -643,7 +681,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
               </strong>
             </p>
           </div>
-        </div>
+        </CardMotionReveal>
       )}
 
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
@@ -670,90 +708,106 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 isMobileFrame ? 'pb-8' : 'px-4 pb-12 sm:pb-14'
               }`}
             >
-              <div
-                className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
-                  visualStyle === 'editorial-newspaper'
-                    ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4] text-[#1F1F1F] shadow-md'
-                    : visualStyle === 'genz-y2k'
-                      ? 'border-[#FF3D9A]/55 bg-[#1B1233]/95 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-xl'
-                      : visualStyle === 'chibi-kawaii'
-                        ? 'border-2 border-[#3B2F2F] bg-white shadow-[6px_6px_0_#3B2F2F]'
-                        : visualStyle === 'anime-manga'
-                          ? 'border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]'
-                          : isVipCard
-                            ? tokens.isDark
-                              ? 'border-[#E2C275]/55 bg-[#111827]/92 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl'
-                              : 'border-[#C5A059]/55 bg-white/95 shadow-[0_20px_50px_rgba(197,160,89,0.18)] backdrop-blur-xl'
-                            : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
-                } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
+              <CardMotionReveal
+                preset={resolvedAnimPreset}
+                role="zoom-blur"
+                delay={0.08}
+                bidirectional={enableBidirectionalScroll}
+                replayNonce={animationReplayNonce}
               >
-                <EditableSlot
-                  slotId="countdown-eyebrow"
-                  label="Nhãn Đếm Ngược Giờ G"
-                  defaultText={`${styleTokens.heroVariantLabel} • Đếm Ngược Tới Giờ G`}
-                  editableText
-                  controls={resolvedSubControls}
+                <div
+                  className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
+                    visualStyle === 'editorial-newspaper'
+                      ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4] text-[#1F1F1F] shadow-md'
+                      : visualStyle === 'genz-y2k'
+                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/95 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-xl'
+                        : visualStyle === 'chibi-kawaii'
+                          ? 'border-2 border-[#3B2F2F] bg-white shadow-[6px_6px_0_#3B2F2F]'
+                          : visualStyle === 'anime-manga'
+                            ? 'border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]'
+                            : isVipCard
+                              ? tokens.isDark
+                                ? 'border-[#E2C275]/55 bg-[#111827]/92 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl'
+                                : 'border-[#C5A059]/55 bg-white/95 shadow-[0_20px_50px_rgba(197,160,89,0.18)] backdrop-blur-xl'
+                              : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
+                  } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
                 >
-                  {({ text, color }) => (
-                    <p
-                      style={
-                        color
-                          ? { color }
-                          : customDesign?.customAccentColor
-                            ? { color: customDesign.customAccentColor }
-                            : undefined
-                      }
-                      className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
-                        visualStyle === 'genz-y2k'
-                          ? 'text-[#22D3EE]'
-                          : visualStyle === 'editorial-newspaper'
-                            ? 'text-[#8F6E2C]'
-                            : tokens.accentText
-                      } sm:text-[11px]`}
-                    >
-                      {text}
-                    </p>
-                  )}
-                </EditableSlot>
-                <h2
-                  className={`mt-1 font-serif font-semibold ${
-                    visualStyle === 'genz-y2k'
-                      ? 'text-white'
-                      : visualStyle === 'editorial-newspaper' ||
-                          visualStyle === 'chibi-kawaii' ||
-                          visualStyle === 'anime-manga'
-                        ? 'text-[#1F1F1F]'
-                        : tokens.headingColor
-                  } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}
-                >
-                  {isBirthday
-                    ? 'Cùng Chờ Đón Khoảnh Khắc Thổi Nến'
-                    : 'Cùng Chúng Mình Chờ Đón Ngày Chung Đôi'}
-                </h2>
-                <div className="mt-4 sm:mt-5">
-                  <CountdownTimer
-                    targetIsoDate={card.targetIsoDate}
-                    themeId={card.themeId}
-                    compact={isMobileFrame}
-                  />
+                  <EditableSlot
+                    slotId="countdown-eyebrow"
+                    label="Nhãn Đếm Ngược Giờ G"
+                    defaultText={`${styleTokens.heroVariantLabel} • Đếm Ngược Tới Giờ G`}
+                    editableText
+                    controls={resolvedSubControls}
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={
+                          color
+                            ? { color }
+                            : customDesign?.customAccentColor
+                              ? { color: customDesign.customAccentColor }
+                              : undefined
+                        }
+                        className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${
+                          visualStyle === 'genz-y2k'
+                            ? 'text-[#22D3EE]'
+                            : visualStyle === 'editorial-newspaper'
+                              ? 'text-[#8F6E2C]'
+                              : tokens.accentText
+                        } sm:text-[11px]`}
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+                  <h2
+                    className={`mt-1 font-serif font-semibold ${
+                      visualStyle === 'genz-y2k'
+                        ? 'text-white'
+                        : visualStyle === 'editorial-newspaper' ||
+                            visualStyle === 'chibi-kawaii' ||
+                            visualStyle === 'anime-manga'
+                          ? 'text-[#1F1F1F]'
+                          : tokens.headingColor
+                    } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}
+                  >
+                    {isBirthday
+                      ? 'Cùng Chờ Đón Khoảnh Khắc Thổi Nến'
+                      : 'Cùng Chúng Mình Chờ Đón Ngày Chung Đôi'}
+                  </h2>
+                  <div className="mt-4 sm:mt-5">
+                    <CountdownTimer
+                      targetIsoDate={card.targetIsoDate}
+                      themeId={card.themeId}
+                      compact={isMobileFrame}
+                    />
+                  </div>
                 </div>
-              </div>
+              </CardMotionReveal>
 
               {/* Visual Monthly Save-The-Date Calendar with Pulsing Heart + Google Calendar Export */}
-              <EventCalendarCard
-                targetIsoDate={card.targetIsoDate}
-                eventTitle={
-                  isBirthday
-                    ? `Sinh nhật ${card.groom.shortName} (${birthdayAge})`
-                    : `Lễ cưới ${card.groom.shortName} & ${card.bride.shortName}`
-                }
-                venueName={card.events[0]?.venueName || ''}
-                address={card.events[0]?.address || ''}
-                visualStyle={visualStyle}
-                tokens={tokens}
-                isBirthday={isBirthday}
-                isMobileFrame={isMobileFrame}
-              />
+              <CardMotionReveal
+                preset={resolvedAnimPreset}
+                role="flip-up"
+                delay={0.1}
+                bidirectional={enableBidirectionalScroll}
+                replayNonce={animationReplayNonce}
+              >
+                <EventCalendarCard
+                  targetIsoDate={card.targetIsoDate}
+                  eventTitle={
+                    isBirthday
+                      ? `Sinh nhật ${card.groom.shortName} (${birthdayAge})`
+                      : `Lễ cưới ${card.groom.shortName} & ${card.bride.shortName}`
+                  }
+                  venueName={card.events[0]?.venueName || ''}
+                  address={card.events[0]?.address || ''}
+                  visualStyle={visualStyle}
+                  tokens={tokens}
+                  isBirthday={isBirthday}
+                  isMobileFrame={isMobileFrame}
+                />
+              </CardMotionReveal>
             </section>
           );
         }
@@ -777,37 +831,75 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         };
 
         if (sectionKey === 'couple') {
-          return wrapInteractive(<CardCoupleSection {...sharedBodyProps} />);
+          return wrapInteractive(
+            <CardMotionReveal
+              preset={resolvedAnimPreset}
+              role="slide-up"
+              tallSection
+              bidirectional={enableBidirectionalScroll}
+              replayNonce={animationReplayNonce}
+            >
+              <CardCoupleSection {...sharedBodyProps} />
+            </CardMotionReveal>
+          );
         }
 
         if (sectionKey === 'story') {
-          return wrapInteractive(<CardStorySection {...sharedBodyProps} />);
+          return wrapInteractive(
+            <CardMotionReveal
+              preset={resolvedAnimPreset}
+              role="fade-blur"
+              bidirectional={enableBidirectionalScroll}
+              replayNonce={animationReplayNonce}
+            >
+              <CardStorySection {...sharedBodyProps} />
+            </CardMotionReveal>
+          );
         }
 
         if (sectionKey === 'events') {
           return wrapInteractive(
             <section className={sectionPadClass}>
               <div className="mx-auto max-w-5xl">
-                <StyleSectionHeader
-                  visualStyle={visualStyle}
-                  tokens={tokens}
-                  eyebrow={isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Hôn Lễ'}
-                  title="Thời Gian & Địa Điểm"
-                  isMobileFrame={isMobileFrame}
-                  customAccentColor={customDesign?.customAccentColor}
-                  sectionIndex="02"
-                />
+                <CardMotionReveal
+                  preset={resolvedAnimPreset}
+                  role="slide-down"
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                >
+                  <StyleSectionHeader
+                    visualStyle={visualStyle}
+                    tokens={tokens}
+                    eyebrow={isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Hôn Lễ'}
+                    title="Thời Gian & Địa Điểm"
+                    isMobileFrame={isMobileFrame}
+                    customAccentColor={customDesign?.customAccentColor}
+                    sectionIndex="02"
+                  />
+                </CardMotionReveal>
 
-                <CardEventsGrid {...sharedBodyProps} />
+                <CardMotionReveal
+                  preset={resolvedAnimPreset}
+                  role="slide-up"
+                  tallSection
+                  delay={0.06}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                >
+                  <CardEventsGrid {...sharedBodyProps} />
+                </CardMotionReveal>
 
                 {/* VIP EXCLUSIVE DRESS CODE COLOR PALETTE */}
                 {vipDressCode && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    className={`mx-auto mt-8 max-w-2xl ${styleSurfaceClass} p-5 text-center sm:p-6`}
+                  <CardMotionReveal
+                    preset={resolvedAnimPreset}
+                    role="zoom-blur"
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
                   >
+                    <div
+                      className={`mx-auto mt-8 max-w-2xl ${styleSurfaceClass} p-5 text-center sm:p-6`}
+                    >
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/18 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#9B7426]">
                       <Crown className="h-3 w-3 text-[#C5A059]" /> Dress Code VIP
                     </span>
@@ -830,23 +922,27 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         {vipDressCode.note}
                       </p>
                     )}
-                  </motion.div>
+                    </div>
+                  </CardMotionReveal>
                 )}
 
                 {isVipCard ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.55 }}
-                    className={`mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/45 ${
-                      tokens.isDark
-                        ? 'bg-[#161D2C]'
-                        : card.themeId === 'royal-crimson'
-                          ? 'bg-[#631318] text-[#FAF3E6]'
-                          : 'bg-[#4E3829] text-[#FAF5EE]'
-                    } ${isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'} shadow-2xl`}
+                  <CardMotionReveal
+                    preset={resolvedAnimPreset}
+                    role="flip-up"
+                    tallSection
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
                   >
+                    <div
+                      className={`mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/45 ${
+                        tokens.isDark
+                          ? 'bg-[#161D2C]'
+                          : card.themeId === 'royal-crimson'
+                            ? 'bg-[#631318] text-[#FAF3E6]'
+                            : 'bg-[#4E3829] text-[#FAF5EE]'
+                      } ${isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'} shadow-2xl`}
+                    >
                     <div className="text-center">
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/20 px-3 py-0.5 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#E8CFA0]">
                         <Crown className="h-2.5 w-2.5" /> Timeline Độc Bản VIP
@@ -865,8 +961,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                       {timelineItems.map((item, idx) => {
                         const isLast = idx === timelineItems.length - 1;
                         return (
-                          <div
+                          <CardMotionReveal
                             key={item.id}
+                            preset={resolvedAnimPreset}
+                            role={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+                            delay={Math.min(idx * 0.07, 0.35)}
+                            bidirectional={enableBidirectionalScroll}
+                            replayNonce={animationReplayNonce}
                             className={`grid ${
                               isMobileFrame
                                 ? 'grid-cols-[82px_22px_1fr] gap-2.5'
@@ -894,29 +995,37 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                                 {item.title}
                               </p>
                             </div>
-                          </div>
+                          </CardMotionReveal>
                         );
                       })}
                     </div>
-                  </motion.div>
-                ) : (
-                  <div
-                    className={`mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm`}
-                  >
-                    <h3 className={`text-center font-serif text-lg font-semibold ${tokens.headingColor}`}>
-                      Lịch Trình Dự Kiến
-                    </h3>
-                    <div className="mt-4 divide-y divide-[#F0EAE2]">
-                      {timelineItems.map((item) => (
-                        <div key={item.id} className="flex items-center gap-4 py-2.5 text-xs">
-                          <span className={`w-14 shrink-0 font-semibold tabular-nums ${tokens.accentText}`}>
-                            {item.time}
-                          </span>
-                          <span className={tokens.bodyColor}>{item.title}</span>
-                        </div>
-                      ))}
                     </div>
-                  </div>
+                  </CardMotionReveal>
+                ) : (
+                  <CardMotionReveal
+                    preset={resolvedAnimPreset}
+                    role="slide-up"
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
+                  >
+                    <div
+                      className={`mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm`}
+                    >
+                      <h3 className={`text-center font-serif text-lg font-semibold ${tokens.headingColor}`}>
+                        Lịch Trình Dự Kiến
+                      </h3>
+                      <div className="mt-4 divide-y divide-[#F0EAE2]">
+                        {timelineItems.map((item) => (
+                          <div key={item.id} className="flex items-center gap-4 py-2.5 text-xs">
+                            <span className={`w-14 shrink-0 font-semibold tabular-nums ${tokens.accentText}`}>
+                              {item.time}
+                            </span>
+                            <span className={tokens.bodyColor}>{item.title}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </CardMotionReveal>
                 )}
               </div>
             </section>
@@ -942,12 +1051,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
                 {/* VIP EXCLUSIVE PRE-WEDDING CINEMA VIDEO EMBED */}
                 {safeVipVideoEmbed && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    className="mx-auto mt-7 max-w-3xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/65 bg-[#0D111C] p-2 shadow-2xl"
+                  <CardMotionReveal
+                    preset={resolvedAnimPreset}
+                    role="flip-up"
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
                   >
+                    <div className="mx-auto mt-7 max-w-3xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/65 bg-[#0D111C] p-2 shadow-2xl">
                     <div className="mb-2 flex items-center justify-between px-2 pt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F2D68A]">
                       <span className="inline-flex items-center gap-1.5">
                         <Crown className="h-3 w-3" />
@@ -966,7 +1076,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         className="h-full w-full border-0"
                       />
                     </div>
-                  </motion.div>
+                    </div>
+                  </CardMotionReveal>
                 )}
 
                 <div className={`mt-7 grid ${galleryGridClass}`}>
@@ -989,37 +1100,46 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                             ? 'border-2 border-[#22D3EE]/55 shadow-[0_0_16px_rgba(34,211,238,0.2)]'
                             : '';
                     return (
-                      <motion.button
+                      <CardMotionReveal
                         key={`${photoUrl}-${idx}`}
-                        type="button"
-                        whileHover={{ scale: 1.02 }}
-                        onClick={() => setLightboxIndex(idx)}
-                        className={`group relative cursor-pointer overflow-hidden ${
-                          isArchAlt ? 'rounded-full' : styleTokens.galleryItemRadiusClass
-                        } border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm ${polaroidTilt} ${specialFrame} ${
-                          visualStyle === 'gala-cinema'
-                            ? 'aspect-[16/11]'
-                            : idx === 0 || idx === 3
-                              ? 'aspect-[4/5]'
-                              : 'aspect-square'
-                        }`}
+                        preset={resolvedAnimPreset}
+                        role="gallery-item"
+                        delay={(idx % 4) * 0.08}
+                        bidirectional={enableBidirectionalScroll}
+                        replayNonce={animationReplayNonce}
                       >
-                        <img
-                          src={photoUrl}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          loading="lazy"
-                          decoding="async"
-                          className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
-                            visualStyle === 'chibi-kawaii' ? 'rounded-2xl' : ''
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => setLightboxIndex(idx)}
+                          className={`group relative block w-full cursor-pointer overflow-hidden ${
+                            isArchAlt ? 'rounded-full' : styleTokens.galleryItemRadiusClass
+                          } border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm ${polaroidTilt} ${specialFrame} ${
+                            visualStyle === 'gala-cinema'
+                              ? 'aspect-[16/11]'
+                              : idx === 0 || idx === 3
+                                ? 'aspect-[4/5]'
+                                : 'aspect-square'
                           }`}
-                        />
-                        {visualStyle === 'editorial-newspaper' && (
-                          <span className="absolute bottom-1 right-2.5 font-mono text-[9px] font-bold text-[#1F1F1F]/70">
-                            #{String(idx + 1).padStart(2, '0')}
-                          </span>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/15" />
-                      </motion.button>
+                        >
+                          <img
+                            src={photoUrl}
+                            alt={`Ảnh cưới ${idx + 1}`}
+                            loading="lazy"
+                            decoding="async"
+                            className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
+                              visualStyle === 'chibi-kawaii' ? 'rounded-2xl' : ''
+                            }`}
+                          />
+                          {visualStyle === 'editorial-newspaper' && (
+                            <span className="absolute bottom-1 right-2.5 font-mono text-[9px] font-bold text-[#1F1F1F]/70">
+                              #{String(idx + 1).padStart(2, '0')}
+                            </span>
+                          )}
+                          <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/15" />
+                        </motion.button>
+                      </CardMotionReveal>
                     );
                   })}
                 </div>
@@ -1032,6 +1152,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           return wrapInteractive(
             <section className={sectionPadClass}>
               <div className={`mx-auto grid max-w-5xl ${twoColClass} gap-6 sm:gap-8`}>
+                <CardMotionReveal
+                  preset={resolvedAnimPreset}
+                  role="slide-left"
+                  tallSection
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  className="min-w-0"
+                >
                 <div
                   className={`min-w-0 ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`}
                 >
@@ -1225,7 +1353,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     </button>
                   </form>
                 </div>
+                </CardMotionReveal>
 
+                <CardMotionReveal
+                  preset={resolvedAnimPreset}
+                  role="slide-right"
+                  delay={0.08}
+                  tallSection
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  className="min-w-0"
+                >
                 <div
                   className={`min-w-0 ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`}
                 >
@@ -1316,6 +1454,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                     ))}
                   </div>
                 </div>
+                </CardMotionReveal>
               </div>
             </section>
           );
@@ -1323,17 +1462,24 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
         if (sectionKey === 'gift') {
           return wrapInteractive(
-            <CardGiftBanner
-              card={card}
-              tokens={tokens}
-              visualStyle={visualStyle}
-              styleSurfaceClass={styleSurfaceClass}
-              stickerPack={stickerPack}
-              isBirthday={isBirthday}
-              isMobileFrame={isMobileFrame}
-              sectionPadClass={sectionPadClass}
-              onOpenGift={() => setIsGiftModalOpen(true)}
-            />
+            <CardMotionReveal
+              preset={resolvedAnimPreset}
+              role="zoom-blur"
+              bidirectional={enableBidirectionalScroll}
+              replayNonce={animationReplayNonce}
+            >
+              <CardGiftBanner
+                card={card}
+                tokens={tokens}
+                visualStyle={visualStyle}
+                styleSurfaceClass={styleSurfaceClass}
+                stickerPack={stickerPack}
+                isBirthday={isBirthday}
+                isMobileFrame={isMobileFrame}
+                sectionPadClass={sectionPadClass}
+                onOpenGift={() => setIsGiftModalOpen(true)}
+              />
+            </CardMotionReveal>
           );
         }
 
@@ -1341,6 +1487,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       })}
 
       {/* FOOTER */}
+      <CardMotionReveal
+        preset={resolvedAnimPreset}
+        role="fade-blur"
+        bidirectional={enableBidirectionalScroll}
+        replayNonce={animationReplayNonce}
+      >
       <footer
         data-card-section="footer"
         className={`px-4 pt-10 text-center ${
@@ -1368,6 +1520,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           </div>
         )}
       </footer>
+      </CardMotionReveal>
 
       {/* UNIVERSAL DIRECT CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
       <UniversalTextEditLayer

@@ -149,6 +149,15 @@ export type VipAmbientEffect =
   | 'snow'
   | 'confetti';
 
+export type CardAnimationPreset =
+  | 'auto'
+  | 'cinematic-blur'
+  | 'royal-curtain'
+  | 'romantic-float'
+  | 'playful-pop'
+  | 'editorial-slide'
+  | 'gentle-minimal';
+
 export interface VipDressCodeConfig {
   title?: string;
   note?: string;
@@ -171,6 +180,7 @@ export interface CustomDesignConfig {
   heroTransform?: BlockTransform;
   sectionTransforms?: Partial<Record<CardSectionKey, BlockTransform>>;
   subElementOverrides?: Record<string, SubElementOverride>;
+  animationPreset?: CardAnimationPreset;
   // VIP Exclusive Power Features
   vipEffect?: VipAmbientEffect;
   vipVideoUrl?: string;

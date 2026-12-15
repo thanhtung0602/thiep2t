@@ -326,6 +326,15 @@ const ALLOWED_VIP_EFFECTS = new Set([
   'snow',
   'confetti',
 ]);
+const ALLOWED_ANIMATION_PRESETS = new Set([
+  'auto',
+  'cinematic-blur',
+  'royal-curtain',
+  'romantic-float',
+  'playful-pop',
+  'editorial-slide',
+  'gentle-minimal',
+]);
 const FORBIDDEN_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function clampFinite(val: unknown, min: number, max: number, fallback: number): number {
@@ -525,6 +534,13 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       if (Object.keys(cleanOverrides).length > 0) {
         out.subElementOverrides = cleanOverrides;
       }
+    }
+
+    if (
+      typeof rawCustom.animationPreset === 'string' &&
+      ALLOWED_ANIMATION_PRESETS.has(rawCustom.animationPreset)
+    ) {
+      out.animationPreset = rawCustom.animationPreset;
     }
 
     // VIP Exclusive Configs

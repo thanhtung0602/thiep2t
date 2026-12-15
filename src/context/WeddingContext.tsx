@@ -370,10 +370,13 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const coupleSlug = slugifyVietnamese(
         `${normalizedDraft.groom.shortName}-${normalizedDraft.bride.shortName}`
       );
+      const seedMatch = SEED_CARDS[normalizedDraft.slug];
       const changedDefaultNames =
-        normalizedDraft.slug === DEFAULT_WEDDING_CARD.slug &&
-        (normalizedDraft.groom.shortName.trim() !== DEFAULT_WEDDING_CARD.groom.shortName ||
-          normalizedDraft.bride.shortName.trim() !== DEFAULT_WEDDING_CARD.bride.shortName);
+        Boolean(seedMatch) &&
+        (normalizedDraft.groom.shortName.trim() !== seedMatch.groom.shortName ||
+          normalizedDraft.bride.shortName.trim() !== seedMatch.bride.shortName ||
+          normalizedDraft.groom.fullName.trim() !== seedMatch.groom.fullName ||
+          normalizedDraft.bride.fullName.trim() !== seedMatch.bride.fullName);
 
       const preferredInput =
         customSlug ||

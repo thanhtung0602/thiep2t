@@ -76,7 +76,7 @@ interface WeddingCardViewProps {
 }
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
-  card,
+  card: rawCard,
   isPreview = false,
   isMobileFrame = false,
   envelopeOpenExternal,
@@ -85,6 +85,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
   blockControls,
   guestName,
 }) => {
+  const card: WeddingCardData = {
+    ...rawCard,
+    groom: {
+      ...rawCard.groom,
+      fullName: rawCard.groom.fullName.trim() || rawCard.groom.shortName.trim() || 'Chú Rể',
+      shortName: rawCard.groom.shortName.trim() || rawCard.groom.fullName.trim() || 'Chú Rể',
+    },
+    bride: {
+      ...rawCard.bride,
+      fullName: rawCard.bride.fullName.trim() || rawCard.bride.shortName.trim() || 'Cô Dâu',
+      shortName: rawCard.bride.shortName.trim() || rawCard.bride.fullName.trim() || 'Cô Dâu',
+    },
+  };
   const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
   const tokens = THEME_TOKENS[card.themeId];
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
@@ -438,8 +451,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
       <EnvelopeOverlay
         isOpen={isEnvelopeOpen}
         onOpen={handleOpenEnvelope}
-        groomName={card.groom.shortName}
-        brideName={card.bride.shortName}
+        groomName={card.groom.shortName || card.groom.fullName}
+        brideName={card.bride.shortName || card.bride.fullName}
         groomAvatarUrl={card.groom.avatarUrl}
         brideAvatarUrl={card.bride.avatarUrl}
         heroPhotoUrl={card.heroPhotoUrl}

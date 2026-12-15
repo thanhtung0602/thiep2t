@@ -167,7 +167,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   GROOM • NHÀ TRAI
                 </p>
                 <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
-                  {card.groom.fullName}
+                  {card.groom.fullName || card.groom.shortName}
                 </h3>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-[#525252]">
                   {card.groom.roleTitle}
@@ -195,7 +195,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   BRIDE • NHÀ GÁI
                 </p>
                 <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
-                  {card.bride.fullName}
+                  {card.bride.fullName || card.bride.shortName}
                 </h3>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-[#525252]">
                   {card.bride.roleTitle}
@@ -218,8 +218,8 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
   if (visualStyle === 'gala-cinema' || visualStyle === 'genz-y2k') {
     const isY2k = visualStyle === 'genz-y2k';
     const people = [
-      { key: 'groom', sideLabel: isY2k ? 'PLAYER 01 // GROOM' : 'NHÀ TRAI • CHÚ RỂ', person: card.groom },
-      { key: 'bride', sideLabel: isY2k ? 'PLAYER 02 // BRIDE' : 'NHÀ GÁI • CÔ DÂU', person: card.bride },
+      { key: 'groom', sideLabel: isY2k ? 'PLAYER 01 // CHÚ RỂ' : 'NHÀ TRAI • CHÚ RỂ', person: card.groom },
+      { key: 'bride', sideLabel: isY2k ? 'PLAYER 02 // CÔ DÂU' : 'NHÀ GÁI • CÔ DÂU', person: card.bride },
     ];
     return (
       <section
@@ -292,7 +292,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     {person.roleTitle}
                   </p>
                   <h3 className="mt-1 font-serif text-2xl font-semibold text-white">
-                    {person.fullName}
+                    {person.fullName || person.shortName}
                   </h3>
                   <div
                     className={`mx-auto my-3 h-px w-16 ${
@@ -369,7 +369,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     💙 Team Chú Rể
                   </span>
                   <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
-                    {card.groom.fullName}
+                    {card.groom.fullName || card.groom.shortName}
                   </h3>
                   <p className={`text-[11px] font-semibold ${tokens.mutedColor}`}>
                     {card.groom.roleTitle}
@@ -408,7 +408,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     💖 Team Cô Dâu
                   </span>
                   <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
-                    {card.bride.fullName}
+                    {card.bride.fullName || card.bride.shortName}
                   </h3>
                   <p className={`text-[11px] font-semibold ${tokens.mutedColor}`}>
                     {card.bride.roleTitle}
@@ -494,7 +494,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   {person.roleTitle}
                 </p>
                 <h3 className={`mt-1 font-serif text-2xl font-semibold ${tokens.headingColor}`}>
-                  {person.fullName}
+                  {person.fullName || person.shortName}
                 </h3>
                 <div className="mx-auto my-3 h-px w-20 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
                 <div className="space-y-1 text-xs">
@@ -555,7 +555,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 {person.roleTitle}
               </p>
               <h3 className={`mt-1 font-serif italic text-2xl font-semibold ${tokens.headingColor}`}>
-                {person.fullName}
+                {person.fullName || person.shortName}
               </h3>
               <div className={`mx-auto my-3.5 h-px w-16 ${tokens.dividerColor}`} />
               <div className="space-y-1 text-xs">

@@ -89,6 +89,12 @@ const PHONE_FRAME_WIDTH = 410;
 const PHONE_FRAME_HEIGHT = 780;
 const FREE_GALLERY_LIMIT = 6;
 
+function deriveShortName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return parts.join(' ');
+  return parts.slice(-2).join(' ');
+}
+
 const BIRTHDAY_PARTY_TIMELINE = [
   { id: 'bt1', time: '17:30', title: 'Đón khách & Chụp ảnh lưu niệm check-in', icon: 'camera' as const },
   { id: 'bt2', time: '18:30', title: 'Hát chúc mừng sinh nhật, thổi nến & cắt bánh kem', icon: 'cake' as const },
@@ -2003,21 +2009,34 @@ export const CreateEditorPage: React.FC = () => {
 
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                               <div>
-                                <label className={labelClass}>Họ tên Chú rể</label>
+                                <label className={labelClass}>Họ tên đầy đủ Chú rể</label>
                                 <input
                                   type="text"
                                   value={draft.groom.fullName}
-                                  onChange={(e) =>
-                                    updateDraft((prev) => ({
-                                      ...prev,
-                                      groom: { ...prev.groom, fullName: e.target.value },
-                                    }))
-                                  }
+                                  onChange={(e) => {
+                                    const nextFull = e.target.value;
+                                    updateDraft((prev) => {
+                                      const prevDerived = deriveShortName(prev.groom.fullName);
+                                      const shouldSyncShort =
+                                        !prev.groom.shortName.trim() ||
+                                        prev.groom.shortName.trim() === prevDerived;
+                                      return {
+                                        ...prev,
+                                        groom: {
+                                          ...prev.groom,
+                                          fullName: nextFull,
+                                          shortName: shouldSyncShort
+                                            ? deriveShortName(nextFull)
+                                            : prev.groom.shortName,
+                                        },
+                                      };
+                                    });
+                                  }}
                                   className={inputClass}
                                 />
                               </div>
                               <div>
-                                <label className={labelClass}>Tên hiển thị ngắn</label>
+                                <label className={labelClass}>Tên hiển thị ngắn (Bìa &amp; Phong bì)</label>
                                 <input
                                   type="text"
                                   value={draft.groom.shortName}
@@ -2027,6 +2046,21 @@ export const CreateEditorPage: React.FC = () => {
                                       groom: { ...prev.groom, shortName: e.target.value },
                                     }))
                                   }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label className={labelClass}>Danh xưng Chú rể (tùy chọn)</label>
+                                <input
+                                  type="text"
+                                  value={draft.groom.roleTitle}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      groom: { ...prev.groom, roleTitle: e.target.value },
+                                    }))
+                                  }
+                                  placeholder="VD: Trưởng Nam, Thứ Nam hoặc Chú Rể"
                                   className={inputClass}
                                 />
                               </div>
@@ -2154,21 +2188,34 @@ export const CreateEditorPage: React.FC = () => {
 
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                               <div>
-                                <label className={labelClass}>Họ tên Cô dâu</label>
+                                <label className={labelClass}>Họ tên đầy đủ Cô dâu</label>
                                 <input
                                   type="text"
                                   value={draft.bride.fullName}
-                                  onChange={(e) =>
-                                    updateDraft((prev) => ({
-                                      ...prev,
-                                      bride: { ...prev.bride, fullName: e.target.value },
-                                    }))
-                                  }
+                                  onChange={(e) => {
+                                    const nextFull = e.target.value;
+                                    updateDraft((prev) => {
+                                      const prevDerived = deriveShortName(prev.bride.fullName);
+                                      const shouldSyncShort =
+                                        !prev.bride.shortName.trim() ||
+                                        prev.bride.shortName.trim() === prevDerived;
+                                      return {
+                                        ...prev,
+                                        bride: {
+                                          ...prev.bride,
+                                          fullName: nextFull,
+                                          shortName: shouldSyncShort
+                                            ? deriveShortName(nextFull)
+                                            : prev.bride.shortName,
+                                        },
+                                      };
+                                    });
+                                  }}
                                   className={inputClass}
                                 />
                               </div>
                               <div>
-                                <label className={labelClass}>Tên hiển thị ngắn</label>
+                                <label className={labelClass}>Tên hiển thị ngắn (Bìa &amp; Phong bì)</label>
                                 <input
                                   type="text"
                                   value={draft.bride.shortName}
@@ -2178,6 +2225,21 @@ export const CreateEditorPage: React.FC = () => {
                                       bride: { ...prev.bride, shortName: e.target.value },
                                     }))
                                   }
+                                  className={inputClass}
+                                />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <label className={labelClass}>Danh xưng Cô dâu (tùy chọn)</label>
+                                <input
+                                  type="text"
+                                  value={draft.bride.roleTitle}
+                                  onChange={(e) =>
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      bride: { ...prev.bride, roleTitle: e.target.value },
+                                    }))
+                                  }
+                                  placeholder="VD: Út Nữ, Thứ Nữ hoặc Cô Dâu"
                                   className={inputClass}
                                 />
                               </div>

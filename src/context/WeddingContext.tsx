@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { ALL_SEED_CARDS } from '../data/templateCatalog';
 import { apiClient, ApiError, getStoredJwt } from '../services/apiClient';
@@ -123,9 +131,11 @@ interface WeddingContextValue {
   activateVipPlan: (verifiedPaidAt?: string | null) => Promise<void>;
   switchPlanTier: (tier: PlanTier) => Promise<void>;
   cards: Record<string, WeddingCardData>;
+  userCards: WeddingCardData[];
   draft: WeddingCardData;
   rsvps: RsvpSubmission[];
   wishes: GuestbookWish[];
+  refreshUserCards: () => Promise<void>;
   updateDraft: (updater: Partial<WeddingCardData> | ((prev: WeddingCardData) => WeddingCardData)) => void;
   applyTemplateToDraft: (template: TemplateItem) => void;
   resetDraft: () => void;
@@ -182,34 +192,42 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setPlanTier(user.planTier === 'vip' ? 'vip' : 'free');
   }, [isAuthenticated, user]);
 
-  // Hydrate saved cards from backend API ONLY when authenticated; reset private cards on logout
-  useEffect(() => {
+  const refreshUserCards = useCallback(async () => {
     if (!isAuthenticated || !user?.id) {
       setCards({ ...SEED_CARDS });
       return;
     }
-
-    let active = true;
-    apiClient
-      .listUserCards()
-      .then((list) => {
-        if (!active || !Array.isArray(list)) return;
-        setCards(() => {
-          const next = { ...SEED_CARDS };
-          for (const item of list) {
-            next[item.slug] = item;
-          }
-          return next;
-        });
-      })
-      .catch(() => {
-        // Backend offline -> keep current cards gracefully
+    try {
+      const list = await apiClient.listUserCards();
+      if (!Array.isArray(list)) return;
+      setCards(() => {
+        const next: Record<string, WeddingCardData> = { ...SEED_CARDS };
+        for (const item of list) {
+          next[item.slug] = normalizeCardData(item);
+        }
+        return next;
       });
-
-    return () => {
-      active = false;
-    };
+    } catch {
+      // Backend offline -> keep current cards gracefully
+    }
   }, [isAuthenticated, user?.id]);
+
+  // Hydrate saved cards from backend API ONLY when authenticated; reset private cards on logout
+  useEffect(() => {
+    void refreshUserCards();
+  }, [refreshUserCards]);
+
+  const userCards = useMemo(() => {
+    const owned: WeddingCardData[] = [];
+    for (const [slug, card] of Object.entries(cards)) {
+      if (SEED_CARDS[slug] !== card) {
+        owned.push(card);
+      }
+    }
+    return owned.sort(
+      (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
+    );
+  }, [cards]);
 
   useEffect(() => {
     try {
@@ -704,9 +722,11 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activateVipPlan,
         switchPlanTier,
         cards,
+        userCards,
         draft,
         rsvps,
         wishes,
+        refreshUserCards,
         updateDraft,
         applyTemplateToDraft,
         resetDraft,

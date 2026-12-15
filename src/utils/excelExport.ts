@@ -352,6 +352,7 @@ export interface GuestExcelExportOptions {
   isBirthday?: boolean;
   rsvps: RsvpSubmission[];
   wishes: GuestbookWish[];
+  cardTitleBySlug?: Record<string, string>;
 }
 
 export function exportGuestListToExcel({
@@ -360,24 +361,25 @@ export function exportGuestListToExcel({
   isBirthday = false,
   rsvps,
   wishes,
+  cardTitleBySlug,
 }: GuestExcelExportOptions): void {
   const attending = rsvps.filter((r) => r.status === 'attending');
   const declined = rsvps.filter((r) => r.status !== 'attending');
   const totalGuests = attending.reduce((sum, r) => sum + (Number(r.guestCount) || 0), 0);
   const exportedAt = new Date().toLocaleString('vi-VN');
+  const includeCardCol = Boolean(cardTitleBySlug && Object.keys(cardTitleBySlug).length > 0);
 
-  const rsvpHeaders = isBirthday
-    ? ['STT', 'Họ và tên', 'Số điện thoại', 'Trạng thái', 'Số người', 'Ghi chú', 'Thời gian gửi']
-    : [
-        'STT',
-        'Họ và tên',
-        'Số điện thoại',
-        'Trạng thái',
-        'Số người',
-        'Khách của',
-        'Ghi chú',
-        'Thời gian gửi',
-      ];
+  const rsvpHeaders = [
+    'STT',
+    ...(includeCardCol ? ['Thiệp'] : []),
+    'Họ và tên',
+    'Số điện thoại',
+    'Trạng thái',
+    'Số người',
+    ...(isBirthday ? [] : ['Khách của']),
+    'Ghi chú',
+    'Thời gian gửi',
+  ];
   const rsvpColCount = rsvpHeaders.length;
   const rsvpLastCol = colIndexToLetter(rsvpColCount - 1);
 
@@ -411,8 +413,15 @@ export function exportGuestListToExcel({
     },
     ...rsvps.map((r, idx) => {
       const isAttending = r.status === 'attending';
-      const baseCells: ExcelCell[] = [
-        { value: idx + 1, style: 5, type: 'number' },
+      const baseCells: ExcelCell[] = [{ value: idx + 1, style: 5, type: 'number' }];
+      if (includeCardCol) {
+        baseCells.push({
+          value: safeUserText(cardTitleBySlug?.[r.slug] || r.slug),
+          style: 4,
+          type: 'string',
+        });
+      }
+      baseCells.push(
         { value: safeUserText(r.guestName), style: 4, type: 'string' },
         { value: safeUserText(r.phone), style: 5, type: 'string' },
         {
@@ -420,8 +429,8 @@ export function exportGuestListToExcel({
           style: isAttending ? 6 : 7,
           type: 'string',
         },
-        { value: isAttending ? Number(r.guestCount) || 1 : 0, style: 5, type: 'number' },
-      ];
+        { value: isAttending ? Number(r.guestCount) || 1 : 0, style: 5, type: 'number' }
+      );
       if (!isBirthday) {
         baseCells.push({
           value: r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái',
@@ -442,13 +451,16 @@ export function exportGuestListToExcel({
   ];
 
   // Summary total row
-  const totalCells: ExcelCell[] = [
-    { value: '', style: 9, type: 'string' },
+  const totalCells: ExcelCell[] = [{ value: '', style: 9, type: 'string' }];
+  if (includeCardCol) {
+    totalCells.push({ value: '', style: 8, type: 'string' });
+  }
+  totalCells.push(
     { value: `Tổng cộng (${rsvps.length} lượt xác nhận)`, style: 8, type: 'string' },
     { value: '', style: 8, type: 'string' },
     { value: `${attending.length} tham dự`, style: 9, type: 'string' },
-    { value: totalGuests, style: 9, type: 'number' },
-  ];
+    { value: totalGuests, style: 9, type: 'number' }
+  );
   if (!isBirthday) {
     const groomCount = attending
       .filter((r) => r.side === 'groom')
@@ -468,15 +480,35 @@ export function exportGuestListToExcel({
   );
   rsvpRows.push({ height: 24, cells: totalCells });
 
+  const rsvpColWidths = [
+    7,
+    ...(includeCardCol ? [24] : []),
+    26,
+    16,
+    16,
+    11,
+    ...(isBirthday ? [] : [16]),
+    36,
+    20,
+  ];
+
   const rsvpSheet: ExcelSheetSpec = {
     name: 'Khách mời RSVP',
-    colWidths: isBirthday ? [7, 26, 16, 16, 11, 36, 20] : [7, 26, 16, 16, 11, 16, 36, 20],
+    colWidths: rsvpColWidths,
     rows: rsvpRows,
     merges: [`A1:${rsvpLastCol}1`, `A2:${rsvpLastCol}2`],
     autoFilterRef: `A3:${rsvpLastCol}3`,
   };
 
-  const wishHeaders = ['STT', 'Người gửi', 'Mối quan hệ', 'Lời chúc', 'Thời gian gửi'];
+  const wishHeaders = [
+    'STT',
+    ...(includeCardCol ? ['Thiệp'] : []),
+    'Người gửi',
+    'Mối quan hệ',
+    'Lời chúc',
+    'Thời gian gửi',
+  ];
+  const wishLastCol = colIndexToLetter(wishHeaders.length - 1);
   const wishRows: Array<{ cells: ExcelCell[]; height?: number }> = [
     {
       height: 28,
@@ -502,6 +534,15 @@ export function exportGuestListToExcel({
       height: 24,
       cells: [
         { value: idx + 1, style: 5, type: 'number' as const },
+        ...(includeCardCol
+          ? [
+              {
+                value: safeUserText(cardTitleBySlug?.[w.slug] || w.slug),
+                style: 4,
+                type: 'string' as const,
+              },
+            ]
+          : []),
         { value: safeUserText(w.authorName), style: 4, type: 'string' as const },
         { value: safeUserText(w.relationship), style: 5, type: 'string' as const },
         { value: safeUserText(w.message), style: 4, type: 'string' as const },
@@ -516,10 +557,10 @@ export function exportGuestListToExcel({
 
   const wishSheet: ExcelSheetSpec = {
     name: isBirthday ? 'Lời chúc sinh nhật' : 'Lời chúc phúc',
-    colWidths: [7, 24, 20, 52, 20],
+    colWidths: [7, ...(includeCardCol ? [24] : []), 24, 20, 52, 20],
     rows: wishRows,
-    merges: ['A1:E1', 'A2:E2'],
-    autoFilterRef: 'A3:E3',
+    merges: [`A1:${wishLastCol}1`, `A2:${wishLastCol}2`],
+    autoFilterRef: `A3:${wishLastCol}3`,
   };
 
   const xlsxBytes = buildXlsxBytes([rsvpSheet, wishSheet]);

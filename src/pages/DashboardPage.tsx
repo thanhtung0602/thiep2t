@@ -1,23 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   CalendarClock,
   Check,
+  ChevronRight,
   Copy,
   CreditCard,
   Crown,
+  Download,
   Edit3,
   ExternalLink,
   Heart,
   Lock,
   LogOut,
   MessageCircleHeart,
+  Phone,
   Plus,
   QrCode,
+  RefreshCw,
+  Search,
   ShieldCheck,
   Sparkles,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
@@ -27,12 +33,22 @@ import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { apiClient, VipOrderRecord } from '../services/apiClient';
 import { WeddingCardData } from '../types/wedding';
+import { isBirthdayCard } from '../utils/cardDesignSystem';
+import { exportGuestListToExcel } from '../utils/excelExport';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout, updateProfile } = useAuth();
-  const { cards, draft, updateDraft, isVip, syncCardFeedback, getRsvpsBySlug, getWishesBySlug } =
-    useWedding();
+  const {
+    userCards,
+    draft,
+    updateDraft,
+    isVip,
+    refreshUserCards,
+    syncCardFeedback,
+    getRsvpsBySlug,
+    getWishesBySlug,
+  } = useWedding();
 
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
@@ -42,6 +58,16 @@ export const DashboardPage: React.FC = () => {
   const [billingOrders, setBillingOrders] = useState<VipOrderRecord[]>([]);
   const [vipActivatedAt, setVipActivatedAt] = useState<string | null>(user?.vipActivatedAt || null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [feedbackModalTab, setFeedbackModalTab] = useState<'rsvp' | 'wishes' | null>(null);
+  const [feedbackCardSlug, setFeedbackCardSlug] = useState<string>('all');
+  const [feedbackStatusFilter, setFeedbackStatusFilter] = useState<'all' | 'attending' | 'declined'>('all');
+  const [feedbackSearch, setFeedbackSearch] = useState<string>('');
+  const [isRefreshingFeedback, setIsRefreshingFeedback] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    void refreshUserCards();
+  }, [isAuthenticated, user, refreshUserCards]);
 
   useEffect(() => {
     if (!isAuthenticated || !user) return;
@@ -61,18 +87,171 @@ export const DashboardPage: React.FC = () => {
     };
   }, [isAuthenticated, user, isVip]);
 
-  useEffect(() => {
-    if (!isAuthenticated || !user) return;
-    const slugsToSync = new Set<string>();
-    if (draft.isPublished && draft.slug) slugsToSync.add(draft.slug);
-    for (const c of Object.values(cards)) {
-      if (c.isPublished && c.slug) slugsToSync.add(c.slug);
-      if (slugsToSync.size >= 6) break;
+  const cardList = useMemo<WeddingCardData[]>(() => {
+    const ownedSlugs = new Set(userCards.map((c) => c.slug));
+    const list: WeddingCardData[] = [...userCards];
+    const shouldIncludeDraft =
+      !ownedSlugs.has(draft.slug) &&
+      (userCards.length === 0 || draft.isPublished || draft.slug !== 'hoang-nam-minh-anh');
+    if (shouldIncludeDraft) {
+      list.unshift(draft);
     }
-    slugsToSync.forEach((slug) => {
-      void syncCardFeedback(slug);
+    return list;
+  }, [userCards, draft]);
+
+  const publishedSlugsKey = useMemo(
+    () =>
+      cardList
+        .filter((c) => c.isPublished && c.slug)
+        .map((c) => c.slug)
+        .join('|'),
+    [cardList]
+  );
+
+  useEffect(() => {
+    if (!isAuthenticated || !user || !publishedSlugsKey) return;
+    publishedSlugsKey.split('|').forEach((slug) => {
+      if (slug) void syncCardFeedback(slug);
     });
-  }, [isAuthenticated, user, draft.isPublished, draft.slug, cards, syncCardFeedback]);
+  }, [isAuthenticated, user, publishedSlugsKey, syncCardFeedback]);
+
+  useEffect(() => {
+    if (!feedbackModalTab) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFeedbackModalTab(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [feedbackModalTab]);
+
+  const getCardDisplayName = (card: WeddingCardData): string =>
+    isBirthdayCard(card)
+      ? `Sinh nhật ${card.groom.shortName || card.groom.fullName}`
+      : `${card.groom.shortName || card.groom.fullName} & ${card.bride.shortName || card.bride.fullName}`;
+
+  const cardTitleBySlug = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of cardList) {
+      map[c.slug] = getCardDisplayName(c);
+    }
+    return map;
+  }, [cardList]);
+
+  const allCardRsvps = useMemo(() => {
+    const seen = new Set<string>();
+    const combined = cardList.flatMap((c) => getRsvpsBySlug(c.slug));
+    return combined
+      .filter((r) => {
+        if (seen.has(r.id)) return false;
+        seen.add(r.id);
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [cardList, getRsvpsBySlug]);
+
+  const allCardWishes = useMemo(() => {
+    const seen = new Set<string>();
+    const combined = cardList.flatMap((c) => getWishesBySlug(c.slug));
+    return combined
+      .filter((w) => {
+        if (seen.has(w.id)) return false;
+        seen.add(w.id);
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [cardList, getWishesBySlug]);
+
+  const scopedRsvps = useMemo(() => {
+    const byCard =
+      feedbackCardSlug === 'all'
+        ? allCardRsvps
+        : allCardRsvps.filter((r) => r.slug === feedbackCardSlug);
+    const byStatus =
+      feedbackStatusFilter === 'all'
+        ? byCard
+        : byCard.filter((r) => r.status === feedbackStatusFilter);
+    const q = feedbackSearch.trim().toLowerCase();
+    if (!q) return byStatus;
+    return byStatus.filter((r) =>
+      [r.guestName, r.phone, r.note, cardTitleBySlug[r.slug] || '']
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [allCardRsvps, feedbackCardSlug, feedbackStatusFilter, feedbackSearch, cardTitleBySlug]);
+
+  const scopedWishes = useMemo(() => {
+    const byCard =
+      feedbackCardSlug === 'all'
+        ? allCardWishes
+        : allCardWishes.filter((w) => w.slug === feedbackCardSlug);
+    const q = feedbackSearch.trim().toLowerCase();
+    if (!q) return byCard;
+    return byCard.filter((w) =>
+      [w.authorName, w.relationship, w.message, cardTitleBySlug[w.slug] || '']
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [allCardWishes, feedbackCardSlug, feedbackSearch, cardTitleBySlug]);
+
+  const scopedRsvpsForStats = useMemo(
+    () =>
+      feedbackCardSlug === 'all'
+        ? allCardRsvps
+        : allCardRsvps.filter((r) => r.slug === feedbackCardSlug),
+    [allCardRsvps, feedbackCardSlug]
+  );
+
+  const openFeedbackModal = (tab: 'rsvp' | 'wishes', slug: string = 'all') => {
+    setFeedbackCardSlug(slug);
+    setFeedbackStatusFilter('all');
+    setFeedbackSearch('');
+    setFeedbackModalTab(tab);
+  };
+
+  const handleRefreshFeedback = async () => {
+    setIsRefreshingFeedback(true);
+    try {
+      await refreshUserCards();
+      const slugs = cardList.filter((c) => c.isPublished && c.slug).map((c) => c.slug);
+      await Promise.all(slugs.map((s) => syncCardFeedback(s)));
+    } finally {
+      setIsRefreshingFeedback(false);
+    }
+  };
+
+  const handleExportDashboardExcel = () => {
+    if (!isVip) {
+      setVipModalOpen(true);
+      return;
+    }
+
+    const selectedCard =
+      feedbackCardSlug === 'all'
+        ? undefined
+        : cardList.find((c) => c.slug === feedbackCardSlug);
+
+    const exportRsvps =
+      feedbackCardSlug === 'all'
+        ? allCardRsvps
+        : allCardRsvps.filter((r) => r.slug === feedbackCardSlug);
+    const exportWishes =
+      feedbackCardSlug === 'all'
+        ? allCardWishes
+        : allCardWishes.filter((w) => w.slug === feedbackCardSlug);
+
+    exportGuestListToExcel({
+      slug: selectedCard ? selectedCard.slug : 'tong-hop-thiep-2t',
+      eventTitle: selectedCard
+        ? getCardDisplayName(selectedCard)
+        : `Tổng hợp ${cardList.length} thiệp (${user?.fullName || 'Thiệp 2T'})`,
+      isBirthday: selectedCard ? isBirthdayCard(selectedCard) : false,
+      rsvps: exportRsvps,
+      wishes: exportWishes,
+      cardTitleBySlug: selectedCard ? undefined : cardTitleBySlug,
+    });
+  };
 
   if (!isAuthenticated || !user) {
     return (
@@ -106,13 +285,8 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  const cardList: WeddingCardData[] = [
-    draft,
-    ...Object.values(cards).filter((c) => c.slug !== draft.slug).slice(0, 5),
-  ];
-
-  const totalRsvpCount = cardList.reduce((acc, c) => acc + getRsvpsBySlug(c.slug).length, 0);
-  const totalWishCount = cardList.reduce((acc, c) => acc + getWishesBySlug(c.slug).length, 0);
+  const totalRsvpCount = allCardRsvps.length;
+  const totalWishCount = allCardWishes.length;
   const publishedCardCount = cardList.filter((c) => c.isPublished).length;
 
   const handleCopyCardLink = async (slug: string) => {
@@ -434,27 +608,41 @@ export const DashboardPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="luxury-card-shadow rounded-2xl border border-[#E6DDD3] bg-white p-4">
+          <button
+            type="button"
+            onClick={() => openFeedbackModal('rsvp', 'all')}
+            className="luxury-card-shadow group cursor-pointer rounded-2xl border border-[#E6DDD3] bg-white p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md"
+          >
             <div className="flex items-center justify-between text-[11px] font-medium text-[#6B645C]">
               <span>Tổng xác nhận RSVP</span>
-              <Users className="h-4 w-4 text-[#C5A059]" />
+              <Users className="h-4 w-4 text-[#C5A059] transition group-hover:scale-110" />
             </div>
             <p className="mt-2 font-serif text-2xl font-semibold text-[#1F1F1F]">
               {totalRsvpCount}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#6B645C]">Lượt khách phản hồi</p>
-          </div>
+            <p className="mt-0.5 flex items-center justify-between gap-1 text-[11px] text-[#6B645C] group-hover:text-[#9A7432]">
+              <span>Xem khách &amp; xuất Excel</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+            </p>
+          </button>
 
-          <div className="luxury-card-shadow rounded-2xl border border-[#E6DDD3] bg-white p-4">
+          <button
+            type="button"
+            onClick={() => openFeedbackModal('wishes', 'all')}
+            className="luxury-card-shadow group cursor-pointer rounded-2xl border border-[#E6DDD3] bg-white p-4 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#8B1E24]/50 hover:shadow-md"
+          >
             <div className="flex items-center justify-between text-[11px] font-medium text-[#6B645C]">
               <span>Tổng lời chúc phúc</span>
-              <MessageCircleHeart className="h-4 w-4 text-[#8B1E24]" />
+              <MessageCircleHeart className="h-4 w-4 text-[#8B1E24] transition group-hover:scale-110" />
             </div>
             <p className="mt-2 font-serif text-2xl font-semibold text-[#1F1F1F]">
               {totalWishCount}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#6B645C]">Tin nhắn từ khách mời</p>
-          </div>
+            <p className="mt-0.5 flex items-center justify-between gap-1 text-[11px] text-[#6B645C] group-hover:text-[#8B1E24]">
+              <span>Xem lời chúc &amp; xuất Excel</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+            </p>
+          </button>
 
           <div className="luxury-card-shadow rounded-2xl border border-[#E6DDD3] bg-white p-4">
             <div className="flex items-center justify-between text-[11px] font-medium text-[#6B645C]">
@@ -495,7 +683,7 @@ export const DashboardPage: React.FC = () => {
               const rsvpCount = getRsvpsBySlug(card.slug).length;
               const wishCount = getWishesBySlug(card.slug).length;
               const theme = THEME_TOKENS[card.themeId] || THEME_TOKENS['modern-ivory'];
-              const isCurrentDraft = index === 0;
+              const isCurrentDraft = card.slug === draft.slug;
               const isCopied = copiedSlug === card.slug;
 
               return (
@@ -539,14 +727,24 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div className="flex items-center justify-between text-xs text-[#6B645C]">
-                      <span className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openFeedbackModal('rsvp', card.slug)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 transition hover:bg-[#FAF4E8] hover:text-[#1F1F1F]"
+                        title="Xem danh sách khách RSVP của thiệp này"
+                      >
                         <Users className="h-3.5 w-3.5 text-[#C5A059]" />
-                        {rsvpCount} RSVP
-                      </span>
-                      <span className="inline-flex items-center gap-1">
+                        <span>{rsvpCount} RSVP</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openFeedbackModal('wishes', card.slug)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 transition hover:bg-[#FFF5F5] hover:text-[#8B1E24]"
+                        title="Xem danh sách lời chúc của thiệp này"
+                      >
                         <MessageCircleHeart className="h-3.5 w-3.5 text-[#8B1E24]" />
-                        {wishCount} lời chúc
-                      </span>
+                        <span>{wishCount} lời chúc</span>
+                      </button>
                       <span className="inline-flex items-center gap-1">
                         <Heart className="h-3.5 w-3.5 text-[#C5A059]" />
                         {card.isPublished ? 'Đã xuất bản' : 'Bản nháp'}
@@ -597,6 +795,338 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {feedbackModalTab && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          onClick={() => setFeedbackModalTab(null)}
+        >
+          <div
+            className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-[#E6DDD3] bg-[#FAF8F5] shadow-2xl sm:max-h-[86vh] sm:rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6DDD3] bg-white px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="font-serif text-xl font-semibold text-[#1F1F1F] sm:text-2xl">
+                  Danh Sách Khách Mời &amp; Lời Chúc
+                </h2>
+                <p className="mt-0.5 text-xs text-[#6B645C]">
+                  {feedbackCardSlug === 'all'
+                    ? `Tổng hợp tất cả ${cardList.length} thiệp của bạn`
+                    : `Thiệp: ${cardTitleBySlug[feedbackCardSlug] || feedbackCardSlug}`}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshFeedback()}
+                  disabled={isRefreshingFeedback}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F] disabled:opacity-60"
+                  title="Tải lại dữ liệu mới nhất"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${isRefreshingFeedback ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Làm mới</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleExportDashboardExcel}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold shadow-xs transition ${
+                    isVip
+                      ? 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
+                      : 'border border-[#C5A059] bg-[#F3ECE7] text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
+                  }`}
+                >
+                  {isVip ? (
+                    <Download className="h-3.5 w-3.5 text-[#C5A059]" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5" />
+                  )}
+                  <span>{isVip ? 'Xuất file Excel' : 'Xuất Excel (VIP)'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFeedbackModalTab(null)}
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#1F1F1F] hover:text-[#1F1F1F]"
+                  aria-label="Đóng"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Tabs + Filters */}
+            <div className="space-y-3 border-b border-[#E6DDD3] bg-white/80 px-5 py-3.5 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="inline-flex rounded-full border border-[#E6DDD3] bg-[#FAF8F5] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setFeedbackModalTab('rsvp')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      feedbackModalTab === 'rsvp'
+                        ? 'bg-[#1F1F1F] text-white shadow-xs'
+                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                    }`}
+                  >
+                    <Users className="h-3.5 w-3.5 text-[#C5A059]" />
+                    <span>Khách mời RSVP ({scopedRsvpsForStats.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFeedbackModalTab('wishes')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      feedbackModalTab === 'wishes'
+                        ? 'bg-[#8B1E24] text-white shadow-xs'
+                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                    }`}
+                  >
+                    <MessageCircleHeart className="h-3.5 w-3.5" />
+                    <span>
+                      Lời chúc phúc (
+                      {feedbackCardSlug === 'all'
+                        ? allCardWishes.length
+                        : allCardWishes.filter((w) => w.slug === feedbackCardSlug).length}
+                      )
+                    </span>
+                  </button>
+                </div>
+
+                {cardList.length > 1 && (
+                  <select
+                    value={feedbackCardSlug}
+                    onChange={(e) => setFeedbackCardSlug(e.target.value)}
+                    className="max-w-full rounded-full border border-[#E6DDD3] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1F1F1F] outline-none focus:border-[#C5A059]"
+                  >
+                    <option value="all">Tất cả thiệp ({cardList.length})</option>
+                    {cardList.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {getCardDisplayName(c)} ({getRsvpsBySlug(c.slug).length} RSVP •{' '}
+                        {getWishesBySlug(c.slug).length} chúc)
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A9188]" />
+                  <input
+                    type="text"
+                    value={feedbackSearch}
+                    onChange={(e) => setFeedbackSearch(e.target.value)}
+                    placeholder={
+                      feedbackModalTab === 'rsvp'
+                        ? 'Tìm theo tên khách, số điện thoại, ghi chú...'
+                        : 'Tìm theo tên người gửi, mối quan hệ, nội dung lời chúc...'
+                    }
+                    className="w-full rounded-xl border border-[#E6DDD3] bg-white py-2 pl-9 pr-3 text-xs text-[#1F1F1F] outline-none focus:border-[#C5A059]"
+                  />
+                </div>
+
+                {feedbackModalTab === 'rsvp' && (
+                  <div className="flex items-center gap-1.5">
+                    {(
+                      [
+                        { id: 'all', label: 'Tất cả' },
+                        { id: 'attending', label: 'Sẽ tham dự' },
+                        { id: 'declined', label: 'Không tham dự' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setFeedbackStatusFilter(opt.id)}
+                        className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                          feedbackStatusFilter === opt.id
+                            ? 'bg-[#C5A059] text-white'
+                            : 'border border-[#E6DDD3] bg-white text-[#6B645C] hover:border-[#C5A059]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {feedbackModalTab === 'rsvp' && (() => {
+                const attending = scopedRsvpsForStats.filter((r) => r.status === 'attending');
+                const declinedCount = scopedRsvpsForStats.length - attending.length;
+                const totalGuests = attending.reduce((sum, r) => sum + (Number(r.guestCount) || 0), 0);
+                const groomGuests = attending
+                  .filter((r) => r.side === 'groom')
+                  .reduce((sum, r) => sum + (Number(r.guestCount) || 0), 0);
+                const brideGuests = attending
+                  .filter((r) => r.side === 'bride')
+                  .reduce((sum, r) => sum + (Number(r.guestCount) || 0), 0);
+
+                return (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2">
+                      <p className="text-[10px] font-medium text-emerald-700">Sẽ tham dự</p>
+                      <p className="font-serif text-lg font-semibold text-emerald-800">
+                        {attending.length} <span className="font-sans text-[11px] font-normal">nhóm</span>
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#E6DDD3] bg-[#FAF4E8] px-3 py-2">
+                      <p className="text-[10px] font-medium text-[#8F6E2C]">Tổng số khách</p>
+                      <p className="font-serif text-lg font-semibold text-[#1F1F1F]">
+                        {totalGuests} <span className="font-sans text-[11px] font-normal text-[#6B645C]">người</span>
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#E6DDD3] bg-white px-3 py-2">
+                      <p className="text-[10px] font-medium text-[#6B645C]">Nhà Trai / Nhà Gái</p>
+                      <p className="font-serif text-lg font-semibold text-[#1F1F1F]">
+                        {groomGuests} <span className="text-xs text-[#9A9188]">/</span> {brideGuests}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-red-200/60 bg-red-50/60 px-3 py-2">
+                      <p className="text-[10px] font-medium text-red-700">Không tham dự</p>
+                      <p className="font-serif text-lg font-semibold text-red-800">{declinedCount}</p>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Scrollable List Content */}
+            <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+              {feedbackModalTab === 'rsvp' ? (
+                scopedRsvps.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6DDD3] bg-white px-6 py-12 text-center">
+                    <Users className="h-9 w-9 text-[#C5A059]/60" />
+                    <p className="mt-3 font-serif text-lg font-semibold text-[#1F1F1F]">
+                      Chưa có khách mời xác nhận
+                    </p>
+                    <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6B645C]">
+                      Khi khách mời mở link thiệp và điền biểu mẫu xác nhận tham dự (RSVP), danh sách sẽ tự động cập nhật tại đây để bạn theo dõi và xuất ra file Excel.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {scopedRsvps.map((r) => {
+                      const isAttending = r.status === 'attending';
+                      return (
+                        <div
+                          key={r.id}
+                          className="rounded-2xl border border-[#E6DDD3] bg-white p-4 shadow-2xs transition hover:border-[#C5A059]/60"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-sm font-semibold text-[#1F1F1F]">
+                                  {r.guestName}
+                                </h3>
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                    isAttending
+                                      ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                                      : 'bg-red-50 text-red-700 ring-1 ring-red-200'
+                                  }`}
+                                >
+                                  {isAttending ? `Sẽ tham dự • ${r.guestCount} khách` : 'Không tham dự'}
+                                </span>
+                                <span className="rounded-full bg-[#FAF4E8] px-2.5 py-0.5 text-[10px] font-medium text-[#8F6E2C]">
+                                  {r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái'}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B645C]">
+                                {r.phone && (
+                                  <a
+                                    href={`tel:${r.phone}`}
+                                    className="inline-flex items-center gap-1 font-medium text-[#1F1F1F] hover:text-[#C5A059]"
+                                  >
+                                    <Phone className="h-3 w-3 text-[#C5A059]" />
+                                    {r.phone}
+                                  </a>
+                                )}
+                                {feedbackCardSlug === 'all' && cardTitleBySlug[r.slug] && (
+                                  <span className="rounded bg-[#F3ECE7] px-2 py-0.5 text-[10px] font-medium text-[#6B645C]">
+                                    Thiệp: {cardTitleBySlug[r.slug]}
+                                  </span>
+                                )}
+                                <span className="text-[#8E847A]">
+                                  {new Date(r.createdAt).toLocaleString('vi-VN')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          {r.note && (
+                            <p className="mt-2.5 rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs italic leading-relaxed text-[#5C544D]">
+                              “{r.note}”
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : scopedWishes.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6DDD3] bg-white px-6 py-12 text-center">
+                  <MessageCircleHeart className="h-9 w-9 text-[#8B1E24]/50" />
+                  <p className="mt-3 font-serif text-lg font-semibold text-[#1F1F1F]">
+                    Chưa có lời chúc phúc nào
+                  </p>
+                  <p className="mt-1 max-w-md text-xs leading-relaxed text-[#6B645C]">
+                    Khi khách mời gửi lời chúc trong sổ lưu bút trên thiệp, toàn bộ lời chúc sẽ xuất hiện tại đây và được xuất kèm vào trang tính riêng trong file Excel.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {scopedWishes.map((w) => (
+                    <div
+                      key={w.id}
+                      className="rounded-2xl border border-[#E6DDD3] bg-white p-4 shadow-2xs transition hover:border-[#8B1E24]/30"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm font-semibold text-[#1F1F1F]">{w.authorName}</h3>
+                          {w.relationship && (
+                            <span className="rounded-full bg-[#FFF5F5] px-2.5 py-0.5 text-[10px] font-medium text-[#8B1E24]">
+                              {w.relationship}
+                            </span>
+                          )}
+                          {feedbackCardSlug === 'all' && cardTitleBySlug[w.slug] && (
+                            <span className="rounded bg-[#F3ECE7] px-2 py-0.5 text-[10px] font-medium text-[#6B645C]">
+                              Thiệp: {cardTitleBySlug[w.slug]}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-[#8E847A]">
+                          {new Date(w.createdAt).toLocaleString('vi-VN')}
+                        </span>
+                      </div>
+                      <p className="mt-2.5 rounded-xl bg-[#FAF8F5] px-3.5 py-2.5 text-xs leading-relaxed text-[#2F2A26]">
+                        “{w.message}”
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6DDD3] bg-white px-5 py-3 text-xs text-[#6B645C] sm:px-6">
+              <span>
+                File Excel (.xlsx) bao gồm cả 2 trang tính: <strong>Khách mời RSVP</strong> &amp;{' '}
+                <strong>Lời chúc phúc</strong>.
+              </span>
+              <button
+                type="button"
+                onClick={handleExportDashboardExcel}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#333333] sm:hidden"
+              >
+                <Download className="h-3.5 w-3.5 text-[#C5A059]" />
+                <span>Xuất file Excel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <VipUpgradeModal isOpen={vipModalOpen} onClose={() => setVipModalOpen(false)} />
     </div>

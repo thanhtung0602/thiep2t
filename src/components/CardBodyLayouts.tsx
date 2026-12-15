@@ -199,7 +199,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             {/* Bride Press Column */}
             <GentlePortraitCard
               side="right"
-              delay={0.14}
+              delay={0.28}
               bidirectional={bidirectionalMotion}
               className="flex flex-row-reverse items-start gap-4 p-5 sm:p-6"
             >
@@ -207,7 +207,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 <GentlePortraitPhoto
                   src={card.bride.avatarUrl}
                   alt={card.bride.fullName}
-                  delay={0.22}
+                  delay={0.36}
                   bidirectional={bidirectionalMotion}
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
                 />
@@ -287,7 +287,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               <GentlePortraitCard
                 key={key}
                 side={pIdx === 0 ? 'left' : 'right'}
-                delay={pIdx * 0.14}
+                delay={pIdx * 0.28}
                 bidirectional={bidirectionalMotion}
                 className={`group relative overflow-hidden rounded-3xl border ${
                   isY2k
@@ -299,7 +299,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   <GentlePortraitPhoto
                     src={person.avatarUrl}
                     alt={person.fullName}
-                    delay={0.1 + pIdx * 0.14}
+                    delay={0.16 + pIdx * 0.28}
                     bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
@@ -479,7 +479,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             {/* Bride Character Card + Persistent Theme Character Sticker Pinned at Corner */}
             <GentlePortraitCard
               side="right"
-              delay={0.14}
+              delay={0.28}
               bidirectional={bidirectionalMotion}
               className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}
             >
@@ -496,7 +496,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   <GentlePortraitPhoto
                     src={card.bride.avatarUrl}
                     alt={card.bride.fullName}
-                    delay={0.22}
+                    delay={0.36}
                     bidirectional={bidirectionalMotion}
                     className="h-full w-full rounded-xl object-cover"
                   />
@@ -587,7 +587,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               <GentlePortraitCard
                 key={label}
                 side={pIdx === 0 ? 'left' : 'right'}
-                delay={pIdx * 0.14}
+                delay={pIdx * 0.28}
                 bidirectional={bidirectionalMotion}
                 className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
               >
@@ -613,7 +613,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     <GentlePortraitPhoto
                       src={person.avatarUrl}
                       alt={person.fullName}
-                      delay={0.1 + pIdx * 0.14}
+                      delay={0.16 + pIdx * 0.28}
                       bidirectional={bidirectionalMotion}
                       className="h-full w-full object-cover"
                     />
@@ -665,7 +665,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             <GentlePortraitCard
               key={label}
               side={pIdx === 0 ? 'left' : 'right'}
-              delay={pIdx * 0.14}
+              delay={pIdx * 0.28}
               bidirectional={bidirectionalMotion}
               className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
             >
@@ -677,7 +677,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   <GentlePortraitPhoto
                     src={person.avatarUrl}
                     alt={person.fullName}
-                    delay={0.1 + pIdx * 0.14}
+                    delay={0.16 + pIdx * 0.28}
                     bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover"
                   />

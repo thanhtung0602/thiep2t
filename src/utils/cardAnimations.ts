@@ -23,28 +23,28 @@ export const CARD_ANIMATION_PRESETS: AnimationPresetOption[] = [
     id: 'cinematic-blur',
     label: 'Điện ảnh Mờ → Rõ nét',
     emoji: '🎬',
-    desc: 'Ánh sáng bung tỏa, từng mục rõ dần êm ái như phim điện ảnh',
+    desc: 'Ánh sáng bung tỏa chậm rãi, từng mục rõ dần như phim điện ảnh',
     openingStyleLabel: 'Tỏa sáng & Rõ dần',
   },
   {
     id: 'royal-curtain',
     label: 'Mở Cánh Cổng 3D',
     emoji: '👑',
-    desc: 'Hai cánh rèm tách sang hai bên, thiệp lật 3D sang trọng',
+    desc: 'Hai cánh rèm tách chậm sang hai bên, thiệp lật 3D sang trọng',
     openingStyleLabel: 'Rèm cổng mở đôi 3D',
   },
   {
     id: 'romantic-float',
     label: 'Lãng mạn Lên & Xuống',
     emoji: '🌸',
-    desc: 'Vén màn lụa nhẹ, các khối trôi lên xuống mềm mại',
+    desc: 'Vén màn lụa nhẹ, các khối trôi lên xuống khoan thai',
     openingStyleLabel: 'Vén màn lụa mềm',
   },
   {
     id: 'playful-pop',
     label: 'Bung Nảy Gen Z / Anime',
     emoji: '🎉',
-    desc: 'Vòng sáng bung nổ, thẻ nảy đàn hồi rộn ràng',
+    desc: 'Vòng sáng bung nở, thẻ nảy đàn hồi rõ nhịp rộn ràng',
     openingStyleLabel: 'Bung nổ đàn hồi',
   },
   {
@@ -58,14 +58,11 @@ export const CARD_ANIMATION_PRESETS: AnimationPresetOption[] = [
     id: 'gentle-minimal',
     label: 'Tinh tế Nhẹ nhàng',
     emoji: '🤍',
-    desc: 'Mờ dần rõ nét êm dịu, tiết chế tối giản',
+    desc: 'Mờ dần rõ nét êm dịu, khoan thai tối giản',
     openingStyleLabel: 'Hòa tan dịu nhẹ',
   },
 ];
 
-/**
- * Resolves 'auto' to the signature choreography that best fits each template's visual style.
- */
 export function resolveAnimationPreset(
   preset: CardAnimationPreset | undefined,
   visualStyle: CardVisualStyle,
@@ -136,302 +133,301 @@ const SILK_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 /**
- * Pure GPU-composited (transform + opacity) keyframes for locked 60-120fps silky smoothness on mobile & desktop.
- * Avoids heavy per-frame CSS blur repaints during scroll so every section glides effortlessly.
+ * Unhurried, clearly visible, GPU-composited keyframes (1.25s–1.65s) so every motion is easy to admire.
  */
 export function getRevealMotionSpec(
   preset: ResolvedAnimationPreset,
   role: RevealRole
 ): MotionSpec {
-  // 1. PLAYFUL POP (Gen Z / Anime / Chibi / Birthday — Soft Elastic Spring)
+  // 1. PLAYFUL POP (Gen Z / Anime / Chibi / Birthday — Deliberate Elastic Spring)
   if (preset === 'playful-pop') {
-    const softSpring = { type: 'spring' as const, stiffness: 125, damping: 20, mass: 0.9 };
+    const gentleSpring = { type: 'spring' as const, stiffness: 68, damping: 16, mass: 1.1 };
     switch (role) {
       case 'hero':
         return {
-          hidden: { opacity: 0, scale: 0.94, y: 20 },
+          hidden: { opacity: 0, scale: 0.9, y: 30 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 0.85,
+          duration: 1.35,
           ease: SILK_EASE,
-          spring: softSpring,
+          spring: gentleSpring,
         };
       case 'slide-down':
         return {
-          hidden: { opacity: 0, y: -24, scale: 0.96 },
+          hidden: { opacity: 0, y: -34, scale: 0.94 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.72,
+          duration: 1.25,
           ease: SILK_EASE,
-          spring: { type: 'spring', stiffness: 140, damping: 22, mass: 0.85 },
+          spring: { type: 'spring', stiffness: 76, damping: 18, mass: 1.05 },
         };
       case 'slide-left':
         return {
-          hidden: { opacity: 0, x: -30, rotate: -1.5, scale: 0.96 },
+          hidden: { opacity: 0, x: -42, rotate: -2, scale: 0.94 },
           visible: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-          duration: 0.78,
+          duration: 1.3,
           ease: SILK_EASE,
-          spring: softSpring,
+          spring: gentleSpring,
         };
       case 'slide-right':
         return {
-          hidden: { opacity: 0, x: 30, rotate: 1.5, scale: 0.96 },
+          hidden: { opacity: 0, x: 42, rotate: 2, scale: 0.94 },
           visible: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-          duration: 0.78,
+          duration: 1.3,
           ease: SILK_EASE,
-          spring: softSpring,
+          spring: gentleSpring,
         };
       case 'gallery-item':
         return {
-          hidden: { opacity: 0, scale: 0.88, y: 18 },
+          hidden: { opacity: 0, scale: 0.84, y: 26 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 0.68,
+          duration: 1.15,
           ease: SILK_EASE,
-          spring: { type: 'spring', stiffness: 145, damping: 21, mass: 0.85 },
+          spring: { type: 'spring', stiffness: 82, damping: 18, mass: 1.0 },
         };
       case 'flip-up':
         return {
-          hidden: { opacity: 0, scale: 0.92, y: 26, rotate: 1 },
+          hidden: { opacity: 0, scale: 0.88, y: 36, rotate: 1.5 },
           visible: { opacity: 1, scale: 1, y: 0, rotate: 0 },
-          duration: 0.78,
+          duration: 1.3,
           ease: SILK_EASE,
-          spring: softSpring,
+          spring: gentleSpring,
         };
       default:
         return {
-          hidden: { opacity: 0, scale: 0.93, y: 24 },
+          hidden: { opacity: 0, scale: 0.9, y: 34 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 0.76,
+          duration: 1.28,
           ease: SILK_EASE,
-          spring: softSpring,
+          spring: gentleSpring,
         };
     }
   }
 
-  // 2. ROYAL CURTAIN (Imperial Crimson & Gold — Subtle 3D Unfold + Grand Symmetry)
+  // 2. ROYAL CURTAIN (Imperial Crimson & Gold — Unhurried 3D Unfold + Grand Symmetry)
   if (preset === 'royal-curtain') {
     switch (role) {
       case 'hero':
         return {
-          hidden: { opacity: 0, scale: 1.045, y: 12 },
+          hidden: { opacity: 0, scale: 1.06, y: 20 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 1.05,
+          duration: 1.6,
           ease: SILK_EASE,
         };
       case 'slide-down':
         return {
-          hidden: { opacity: 0, y: -22, scale: 0.97 },
+          hidden: { opacity: 0, y: -32, scale: 0.95 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.82,
+          duration: 1.35,
           ease: SILK_EASE,
         };
       case 'slide-left':
         return {
-          hidden: { opacity: 0, x: -32, rotateY: 6 },
+          hidden: { opacity: 0, x: -44, rotateY: 8 },
           visible: { opacity: 1, x: 0, rotateY: 0 },
-          duration: 0.92,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'slide-right':
         return {
-          hidden: { opacity: 0, x: 32, rotateY: -6 },
+          hidden: { opacity: 0, x: 44, rotateY: -8 },
           visible: { opacity: 1, x: 0, rotateY: 0 },
-          duration: 0.92,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'flip-up':
         return {
-          hidden: { opacity: 0, y: 26, rotateX: 10, scale: 0.97 },
+          hidden: { opacity: 0, y: 38, rotateX: 12, scale: 0.94 },
           visible: { opacity: 1, y: 0, rotateX: 0, scale: 1 },
-          duration: 0.94,
+          duration: 1.48,
           ease: SILK_EASE,
         };
       case 'zoom-blur':
         return {
-          hidden: { opacity: 0, scale: 0.94, y: 20 },
+          hidden: { opacity: 0, scale: 0.91, y: 30 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 0.9,
+          duration: 1.42,
           ease: SILK_EASE,
         };
       case 'gallery-item':
         return {
-          hidden: { opacity: 0, scale: 0.92, y: 20 },
+          hidden: { opacity: 0, scale: 0.88, y: 28 },
           visible: { opacity: 1, scale: 1, y: 0 },
-          duration: 0.82,
+          duration: 1.28,
           ease: SMOOTH_EASE,
         };
       default:
         return {
-          hidden: { opacity: 0, y: 26, rotateX: 5 },
+          hidden: { opacity: 0, y: 38, rotateX: 6 },
           visible: { opacity: 1, y: 0, rotateX: 0 },
-          duration: 0.88,
+          duration: 1.42,
           ease: SILK_EASE,
         };
     }
   }
 
-  // 3. EDITORIAL SLIDE (Newspaper / Monochrome — Crisp Alternating Left/Right)
+  // 3. EDITORIAL SLIDE (Newspaper / Monochrome — Deliberate Alternating Left/Right)
   if (preset === 'editorial-slide') {
     switch (role) {
       case 'hero':
         return {
-          hidden: { opacity: 0, y: -16, scale: 0.985 },
+          hidden: { opacity: 0, y: -24, scale: 0.97 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.88,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'slide-down':
         return {
-          hidden: { opacity: 0, y: -22 },
+          hidden: { opacity: 0, y: -32 },
           visible: { opacity: 1, y: 0 },
-          duration: 0.78,
+          duration: 1.3,
           ease: SILK_EASE,
         };
       case 'slide-left':
       case 'fade-blur':
         return {
-          hidden: { opacity: 0, x: -30 },
+          hidden: { opacity: 0, x: -42 },
           visible: { opacity: 1, x: 0 },
-          duration: 0.84,
+          duration: 1.38,
           ease: SILK_EASE,
         };
       case 'slide-right':
       case 'flip-up':
         return {
-          hidden: { opacity: 0, x: 30 },
+          hidden: { opacity: 0, x: 42 },
           visible: { opacity: 1, x: 0 },
-          duration: 0.84,
+          duration: 1.38,
           ease: SILK_EASE,
         };
       case 'gallery-item':
         return {
-          hidden: { opacity: 0, y: 20, scale: 0.96 },
+          hidden: { opacity: 0, y: 28, scale: 0.93 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.74,
+          duration: 1.22,
           ease: SMOOTH_EASE,
         };
       default:
         return {
-          hidden: { opacity: 0, y: 24 },
+          hidden: { opacity: 0, y: 36 },
           visible: { opacity: 1, y: 0 },
-          duration: 0.8,
+          duration: 1.32,
           ease: SILK_EASE,
         };
     }
   }
 
-  // 4. ROMANTIC FLOAT (Garden / Lotus / Ocean — Gentle Up & Down + Soft Drift)
+  // 4. ROMANTIC FLOAT (Garden / Lotus / Ocean — Slow Airy Up & Down Drift)
   if (preset === 'romantic-float') {
     switch (role) {
       case 'hero':
         return {
-          hidden: { opacity: 0, y: 22, scale: 0.975 },
+          hidden: { opacity: 0, y: 32, scale: 0.95 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 1.0,
+          duration: 1.55,
           ease: SILK_EASE,
         };
       case 'slide-down':
         return {
-          hidden: { opacity: 0, y: -24 },
+          hidden: { opacity: 0, y: -34 },
           visible: { opacity: 1, y: 0 },
-          duration: 0.86,
+          duration: 1.38,
           ease: SILK_EASE,
         };
       case 'slide-left':
         return {
-          hidden: { opacity: 0, x: -26, y: 12 },
+          hidden: { opacity: 0, x: -38, y: 18 },
           visible: { opacity: 1, x: 0, y: 0 },
-          duration: 0.9,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'slide-right':
         return {
-          hidden: { opacity: 0, x: 26, y: 12 },
+          hidden: { opacity: 0, x: 38, y: 18 },
           visible: { opacity: 1, x: 0, y: 0 },
-          duration: 0.9,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'zoom-blur':
         return {
-          hidden: { opacity: 0, y: 22, scale: 0.955 },
+          hidden: { opacity: 0, y: 32, scale: 0.92 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.9,
+          duration: 1.45,
           ease: SILK_EASE,
         };
       case 'gallery-item':
         return {
-          hidden: { opacity: 0, y: 22, scale: 0.94 },
+          hidden: { opacity: 0, y: 30, scale: 0.9 },
           visible: { opacity: 1, y: 0, scale: 1 },
-          duration: 0.8,
+          duration: 1.28,
           ease: SMOOTH_EASE,
         };
       default:
         return {
-          hidden: { opacity: 0, y: 26 },
+          hidden: { opacity: 0, y: 38 },
           visible: { opacity: 1, y: 0 },
-          duration: 0.9,
+          duration: 1.45,
           ease: SILK_EASE,
         };
     }
   }
 
-  // 5. GENTLE MINIMAL (Clean Soft Fade-Up)
+  // 5. GENTLE MINIMAL (Slow Calm Fade-Up)
   if (preset === 'gentle-minimal') {
     return {
-      hidden: { opacity: 0, y: role === 'slide-down' ? -14 : 16 },
+      hidden: { opacity: 0, y: role === 'slide-down' ? -22 : 26 },
       visible: { opacity: 1, y: 0 },
-      duration: 0.78,
+      duration: 1.3,
       ease: SMOOTH_EASE,
     };
   }
 
-  // 6. CINEMATIC BLUR (Default Luxury — Depth Zoom + Airy Dissolve)
+  // 6. CINEMATIC BLUR (Default Luxury — Slow Cinema Depth Zoom + Airy Dissolve)
   switch (role) {
     case 'hero':
       return {
-        hidden: { opacity: 0, scale: 1.05, y: 10 },
+        hidden: { opacity: 0, scale: 1.07, y: 18 },
         visible: { opacity: 1, scale: 1, y: 0 },
-        duration: 1.1,
+        duration: 1.65,
         ease: SILK_EASE,
       };
     case 'slide-down':
       return {
-        hidden: { opacity: 0, y: -24, scale: 0.98 },
+        hidden: { opacity: 0, y: -34, scale: 0.96 },
         visible: { opacity: 1, y: 0, scale: 1 },
-        duration: 0.86,
+        duration: 1.38,
         ease: SILK_EASE,
       };
     case 'slide-left':
       return {
-        hidden: { opacity: 0, x: -30, scale: 0.975 },
+        hidden: { opacity: 0, x: -42, scale: 0.95 },
         visible: { opacity: 1, x: 0, scale: 1 },
-        duration: 0.9,
+        duration: 1.45,
         ease: SILK_EASE,
       };
     case 'slide-right':
       return {
-        hidden: { opacity: 0, x: 30, scale: 0.975 },
+        hidden: { opacity: 0, x: 42, scale: 0.95 },
         visible: { opacity: 1, x: 0, scale: 1 },
-        duration: 0.9,
+        duration: 1.45,
         ease: SILK_EASE,
       };
     case 'flip-up':
       return {
-        hidden: { opacity: 0, y: 26, rotateX: 8, scale: 0.97 },
+        hidden: { opacity: 0, y: 36, rotateX: 10, scale: 0.94 },
         visible: { opacity: 1, y: 0, rotateX: 0, scale: 1 },
-        duration: 0.92,
+        duration: 1.48,
         ease: SILK_EASE,
       };
     case 'gallery-item':
       return {
-        hidden: { opacity: 0, scale: 0.92, y: 20 },
+        hidden: { opacity: 0, scale: 0.88, y: 28 },
         visible: { opacity: 1, scale: 1, y: 0 },
-        duration: 0.82,
+        duration: 1.3,
         ease: SILK_EASE,
       };
     default:
       return {
-        hidden: { opacity: 0, y: 26, scale: 0.975 },
+        hidden: { opacity: 0, y: 38, scale: 0.95 },
         visible: { opacity: 1, y: 0, scale: 1 },
-        duration: 0.92,
+        duration: 1.45,
         ease: SILK_EASE,
       };
   }

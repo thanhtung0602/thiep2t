@@ -636,7 +636,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         preset={resolvedAnimPreset}
         role="hero"
         immediate
-        delay={0.14}
+        delay={0.42}
         replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
       >
         <CardHeroSection
@@ -658,7 +658,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           preset={resolvedAnimPreset}
           role="slide-down"
           immediate
-          delay={0.34}
+          delay={0.78}
           replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
           className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
@@ -956,7 +956,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                             key={item.id}
                             preset={resolvedAnimPreset}
                             role={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
-                            delay={Math.min(idx * 0.07, 0.35)}
+                            delay={Math.min(idx * 0.13, 0.6)}
                             bidirectional={enableBidirectionalScroll}
                             replayNonce={animationReplayNonce}
                             className={`grid ${
@@ -1095,7 +1095,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                         key={`${photoUrl}-${idx}`}
                         preset={resolvedAnimPreset}
                         role="gallery-item"
-                        delay={(idx % 4) * 0.08}
+                        delay={(idx % 4) * 0.14}
                         bidirectional={enableBidirectionalScroll}
                         replayNonce={animationReplayNonce}
                       >
@@ -1349,7 +1349,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
                 <CardMotionReveal
                   preset={resolvedAnimPreset}
                   role="slide-right"
-                  delay={0.08}
+                  delay={0.22}
                   tallSection
                   bidirectional={enableBidirectionalScroll}
                   replayNonce={animationReplayNonce}

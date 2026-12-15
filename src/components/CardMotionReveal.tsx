@@ -96,8 +96,8 @@ function getOpeningThemeColors(themeId: ThemeId): {
 }
 
 /**
- * Dramatic non-blocking transition layer that plays right when the envelope opens
- * (or when the user clicks "Xem lại hiệu ứng mở thiệp" in Studio).
+ * Dramatic non-blocking GPU transition layer that plays right when the envelope opens
+ * (or when the user clicks "Hiệu ứng mở" in Studio).
  */
 export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
   isOpen,
@@ -120,7 +120,7 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
     }
     setPlayId((n) => n + 1);
     setActive(true);
-    const timer = window.setTimeout(() => setActive(false), 1350);
+    const timer = window.setTimeout(() => setActive(false), 1500);
     return () => window.clearTimeout(timer);
   }, [isOpen, replayNonce, prefersReduced]);
 
@@ -143,34 +143,37 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
           <>
             <motion.div
               initial={{ x: '0%', opacity: 1 }}
-              animate={{ x: '-105%', opacity: [1, 1, 0.7] }}
-              transition={{ duration: 1.05, delay: 0.14, ease: [0.77, 0, 0.175, 1] }}
+              animate={{ x: '-104%', opacity: [1, 0.96, 0.4] }}
+              transition={{ duration: 1.2, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background: colors.panelBg,
                 borderRight: `2px solid ${colors.panelBorder}`,
+                willChange: 'transform, opacity',
               }}
-              className="absolute inset-y-0 left-0 w-1/2 shadow-[8px_0_32px_rgba(0,0,0,0.35)]"
+              className="absolute inset-y-0 left-0 w-1/2 shadow-[8px_0_32px_rgba(0,0,0,0.3)]"
             />
             <motion.div
               initial={{ x: '0%', opacity: 1 }}
-              animate={{ x: '105%', opacity: [1, 1, 0.7] }}
-              transition={{ duration: 1.05, delay: 0.14, ease: [0.77, 0, 0.175, 1] }}
+              animate={{ x: '104%', opacity: [1, 0.96, 0.4] }}
+              transition={{ duration: 1.2, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background: colors.panelBg,
                 borderLeft: `2px solid ${colors.panelBorder}`,
+                willChange: 'transform, opacity',
               }}
-              className="absolute inset-y-0 right-0 w-1/2 shadow-[-8px_0_32px_rgba(0,0,0,0.35)]"
+              className="absolute inset-y-0 right-0 w-1/2 shadow-[-8px_0_32px_rgba(0,0,0,0.3)]"
             />
             <motion.div
-              initial={{ scale: 0.75, opacity: 1, rotate: -8 }}
-              animate={{ scale: 1.85, opacity: 0, rotate: 0 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.78, opacity: 1, rotate: -6 }}
+              animate={{ scale: 1.75, opacity: 0, rotate: 0 }}
+              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
               style={{
                 borderColor: colors.panelBorder,
                 color: colors.accentText,
                 boxShadow: `0 0 40px ${colors.glowColor}`,
+                willChange: 'transform, opacity',
               }}
-              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-black/25 font-serif text-xl font-bold backdrop-blur-md"
+              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-black/25 font-serif text-xl font-bold backdrop-blur-sm"
             >
               {monogram}
             </motion.div>
@@ -181,21 +184,23 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
         {preset === 'cinematic-blur' && (
           <>
             <motion.div
-              initial={{ opacity: 0.92 }}
+              initial={{ opacity: 0.88 }}
               animate={{ opacity: 0 }}
-              transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
               style={{
-                background: `radial-gradient(circle at 50% 42%, ${colors.glowColor} 0%, rgba(255,255,255,0.22) 48%, rgba(0,0,0,0) 80%)`,
+                background: `radial-gradient(circle at 50% 42%, ${colors.glowColor} 0%, rgba(255,255,255,0.2) 48%, rgba(0,0,0,0) 80%)`,
+                willChange: 'opacity',
               }}
               className="absolute inset-0"
             />
             <motion.div
-              initial={{ scale: 0.25, opacity: 0.95 }}
-              animate={{ scale: 2.8, opacity: 0 }}
-              transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.3, opacity: 0.9 }}
+              animate={{ scale: 2.7, opacity: 0 }}
+              transition={{ duration: 1.25, ease: [0.16, 1, 0.3, 1] }}
               style={{
                 borderColor: colors.ringColor,
-                boxShadow: `0 0 60px ${colors.glowColor}`,
+                boxShadow: `0 0 56px ${colors.glowColor}`,
+                willChange: 'transform, opacity',
               }}
               className="absolute left-1/2 top-[42%] h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
             />
@@ -205,12 +210,13 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
         {/* 3. ROMANTIC FLOAT: Ethereal silk veil lifting upward with golden rim */}
         {preset === 'romantic-float' && (
           <motion.div
-            initial={{ y: '0%', opacity: 0.96 }}
-            animate={{ y: '-105%', opacity: [0.96, 0.9, 0] }}
-            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: '0%', opacity: 0.95 }}
+            animate={{ y: '-104%', opacity: [0.95, 0.88, 0] }}
+            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             style={{
               background: colors.panelBg,
               borderBottom: `2px solid ${colors.panelBorder}`,
+              willChange: 'transform, opacity',
             }}
             className="absolute inset-0 flex items-end justify-center pb-14 shadow-2xl"
           >
@@ -223,24 +229,25 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
           </motion.div>
         )}
 
-        {/* 4. PLAYFUL POP: Dual vibrant iris burst rings expanding explosively */}
+        {/* 4. PLAYFUL POP: Dual vibrant iris burst rings expanding smoothly */}
         {preset === 'playful-pop' && (
           <>
             <motion.div
-              initial={{ scale: 0.15, opacity: 0.95 }}
-              animate={{ scale: 3.1, opacity: 0 }}
-              transition={{ duration: 0.88, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.2, opacity: 0.9 }}
+              animate={{ scale: 3.0, opacity: 0 }}
+              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
               style={{
                 borderColor: colors.ringColor,
                 boxShadow: `0 0 42px ${colors.glowColor}`,
+                willChange: 'transform, opacity',
               }}
               className="absolute left-1/2 top-[40%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-4"
             />
             <motion.div
-              initial={{ scale: 0.1, opacity: 0.85 }}
+              initial={{ scale: 0.12, opacity: 0.8 }}
               animate={{ scale: 2.3, opacity: 0 }}
-              transition={{ duration: 0.72, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              style={{ borderColor: colors.panelBorder }}
+              transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ borderColor: colors.panelBorder, willChange: 'transform, opacity' }}
               className="absolute left-1/2 top-[40%] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed"
             />
           </>
@@ -250,22 +257,24 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
         {preset === 'editorial-slide' && (
           <>
             <motion.div
-              initial={{ y: '0%' }}
-              animate={{ y: '-104%' }}
-              transition={{ duration: 0.92, delay: 0.08, ease: [0.76, 0, 0.24, 1] }}
+              initial={{ y: '0%', opacity: 1 }}
+              animate={{ y: '-104%', opacity: [1, 0.95, 0.4] }}
+              transition={{ duration: 1.05, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background: colors.panelBg,
                 borderBottom: `2px solid ${colors.panelBorder}`,
+                willChange: 'transform, opacity',
               }}
               className="absolute inset-x-0 top-0 h-1/2"
             />
             <motion.div
-              initial={{ y: '0%' }}
-              animate={{ y: '104%' }}
-              transition={{ duration: 0.92, delay: 0.08, ease: [0.76, 0, 0.24, 1] }}
+              initial={{ y: '0%', opacity: 1 }}
+              animate={{ y: '104%', opacity: [1, 0.95, 0.4] }}
+              transition={{ duration: 1.05, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background: colors.panelBg,
                 borderTop: `2px solid ${colors.panelBorder}`,
+                willChange: 'transform, opacity',
               }}
               className="absolute inset-x-0 bottom-0 h-1/2"
             />
@@ -275,10 +284,11 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
         {/* 6. GENTLE MINIMAL: Soft pearl glow dissolve */}
         {preset === 'gentle-minimal' && (
           <motion.div
-            initial={{ opacity: 0.75 }}
+            initial={{ opacity: 0.72 }}
             animate={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            className="absolute inset-0 bg-white/80 backdrop-blur-xs"
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: 'opacity' }}
+            className="absolute inset-0 bg-white/80"
           />
         )}
       </div>
@@ -290,15 +300,10 @@ interface CardMotionRevealProps {
   preset: ResolvedAnimationPreset;
   role: RevealRole;
   delay?: number;
-  /** When true (e.g. Studio drag-and-drop edit mode is active), bypass scroll-hiding so editing never flickers */
   disabled?: boolean;
-  /** When true, animates immediately on mount/open instead of waiting for IntersectionObserver (ideal for Hero) */
   immediate?: boolean;
-  /** Re-trigger animation when scrolling in & out of view (ra vào, lên xuống, rõ/mờ dần) */
   bidirectional?: boolean;
-  /** For very tall sections (e.g. Gallery, Events), use 'some' threshold so it never gets stuck hidden */
   tallSection?: boolean;
-  /** Changing this key replays the entrance animation (for Studio preview replay) */
   replayNonce?: number;
   className?: string;
   children: React.ReactNode;
@@ -323,8 +328,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   }
 
   const spec = getRevealMotionSpec(preset, role);
-  const needs3D =
-    'rotateX' in spec.hidden || 'rotateY' in spec.hidden;
+  const needs3D = 'rotateX' in spec.hidden || 'rotateY' in spec.hidden;
 
   const transition = spec.spring
     ? { ...spec.spring, delay }
@@ -336,6 +340,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
       initial={spec.hidden}
       animate={spec.visible}
       transition={transition}
+      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
@@ -347,9 +352,11 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
       whileInView={spec.visible}
       viewport={{
         once: !bidirectional,
-        amount: tallSection ? 'some' : 0.12,
+        amount: tallSection ? 'some' : 0.14,
+        margin: '-18px 0px -18px 0px',
       }}
       transition={transition}
+      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
@@ -361,4 +368,83 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   }
 
   return motionEl;
+};
+
+interface GentlePortraitCardProps {
+  side: 'left' | 'right' | 'center';
+  delay?: number;
+  bidirectional?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Dedicated gentle enter/exit motion for Groom & Bride portrait cards.
+ * Glides softly from left/right with silky exponential deceleration and recedes cleanly when scrolled away.
+ */
+export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
+  side,
+  delay = 0,
+  bidirectional = true,
+  className = '',
+  children,
+}) => {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const startX = side === 'left' ? -24 : side === 'right' ? 24 : 0;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: startX, y: 18, scale: 0.965 }}
+      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+      viewport={{ once: !bidirectional, amount: 0.15, margin: '-16px 0px -16px 0px' }}
+      transition={{ duration: 0.95, delay, ease: [0.16, 1, 0.3, 1] }}
+      style={{ willChange: 'transform, opacity' }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface GentlePortraitPhotoProps {
+  src: string;
+  alt: string;
+  delay?: number;
+  bidirectional?: boolean;
+  className?: string;
+}
+
+/**
+ * Cinema-grade subtle Ken Burns settle (scale 1.08 -> 1, opacity 0.2 -> 1) specifically for Groom & Bride portraits.
+ */
+export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
+  src,
+  alt,
+  delay = 0.08,
+  bidirectional = true,
+  className = '',
+}) => {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) {
+    return <img loading="lazy" decoding="async" src={src} alt={alt} className={className} />;
+  }
+
+  return (
+    <motion.img
+      loading="lazy"
+      decoding="async"
+      src={src}
+      alt={alt}
+      initial={{ opacity: 0.25, scale: 1.09 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: !bidirectional, amount: 0.18 }}
+      transition={{ duration: 1.15, delay, ease: [0.16, 1, 0.3, 1] }}
+      style={{ willChange: 'transform, opacity' }}
+      className={className}
+    />
+  );
 };

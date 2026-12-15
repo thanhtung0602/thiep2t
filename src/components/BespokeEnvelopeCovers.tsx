@@ -125,15 +125,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-news"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#0F172A]/88 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[22px] border-[3px] border-[#FACC15] bg-[#111827] text-center text-white shadow-[0_28px_80px_rgba(0,0,0,0.65)]"
             >
               {/* Red Breaking News Header Bar */}
@@ -203,15 +207,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-bill"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#1F1B18]/82 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[22px] border-2 border-dashed border-[#3B2F2F] bg-[#FFFDF5] p-5 text-center text-[#1F1F1F] shadow-[0_26px_70px_rgba(0,0,0,0.45)]"
             >
               <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#1F1F1F] bg-[#FEF08A] px-3.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#1F1F1F]">
@@ -274,15 +282,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-groupchat"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#1E1B4B]/82 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[26px] border-2 border-[#C4B5FD] bg-[#F5F3FF] text-left text-[#1E1B4B] shadow-[0_26px_70px_rgba(30,27,75,0.5)]"
             >
               <div className="flex items-center justify-between bg-gradient-to-r from-[#7C3AED] to-[#EC4899] px-4 py-3 text-white">
@@ -347,15 +359,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-tour"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#070312]/90 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[26px] border-2 border-[#FF3D9A]/80 bg-gradient-to-b from-[#140A29] via-[#1B0F38] to-[#0D0620] p-5 text-center text-white shadow-[0_0_55px_rgba(255,61,154,0.42)]"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/70 bg-[#22D3EE]/15 px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#22D3EE]">
@@ -407,15 +423,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-robocat-door"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#0C4A6E]/80 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-[4px] border-white bg-gradient-to-b from-[#38BDF8] via-[#BAE6FD] to-[#FCE7F3] p-5 text-center text-[#0C4A6E] shadow-[0_28px_75px_rgba(14,165,233,0.45)]"
             >
               <span className="inline-flex items-center gap-1 rounded-full border-2 border-white bg-[#EC4899] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow">
@@ -476,15 +496,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-pirate-wanted"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#2A1405]/88 via-[#451A03]/84 to-[#1F0E03]/92 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.4 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[22px] border-[4px] border-[#78350F] bg-gradient-to-b from-[#F6E3BC] via-[#ECD09B] to-[#DFBC7B] p-4 text-center text-[#451A03] shadow-[0_28px_80px_rgba(30,12,2,0.65)] sm:p-5"
             >
               <div className="pointer-events-none absolute inset-2 rounded-[14px] border border-dashed border-[#78350F]/45" />
@@ -558,15 +582,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-forest-spirit"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#022C22]/88 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-2 border-[#A7F3D0]/70 bg-gradient-to-b from-[#064E3B] via-[#0F5132] to-[#134E4A] p-5 text-center text-[#ECFDF5] shadow-[0_28px_75px_rgba(2,44,34,0.65)]"
             >
               <span className="inline-flex items-center gap-1 rounded-full border border-[#A7F3D0]/55 bg-white/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#FEF08A]">
@@ -622,15 +650,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-magic-moon"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#1E1B4B]/88 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-2 border-[#FEF08A]/70 bg-gradient-to-b from-[#1E1B4B] via-[#4C1D95] to-[#9D174D] p-5 text-center text-white shadow-[0_28px_75px_rgba(76,29,149,0.55)]"
             >
               <span className="inline-flex items-center gap-1 rounded-full border border-[#FEF08A]/55 bg-white/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#FEF08A]">
@@ -686,15 +718,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-electric-card"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#422006]/85 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[26px] border-[4px] border-[#3B2F2F] bg-gradient-to-b from-[#FACC15] via-[#FEF08A] to-[#FEF9C3] p-5 text-center text-[#3B2F2F] shadow-[0_26px_70px_rgba(250,204,21,0.35)]"
             >
               <div className="flex items-center justify-between border-b-2 border-[#3B2F2F]/20 pb-2 text-xs font-black">
@@ -753,15 +789,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-playlist"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#1E1035]/90 via-[#3B175E]/86 to-[#140A24]/92 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-2 border-[#E9D5FF] bg-gradient-to-b from-[#FAF5FF] via-[#FDF2F8] to-[#EEF2FF] p-5 text-center text-[#3B0764] shadow-[0_28px_80px_rgba(30,16,53,0.55)]"
             >
               <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#9333EA]">
@@ -828,15 +868,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-manga-panel"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#111111]/86 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-lg border-[3px] border-[#111111] bg-[#FAFAFA] p-5 text-center text-[#111111] shadow-[8px_8px_0_#111111]"
             >
               <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2 text-[10px] font-black uppercase tracking-widest">
@@ -892,15 +936,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-genz-story"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#2A0E24]/88 via-[#4A1238]/84 to-[#1A0816]/92 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-[28px] border-2 border-[#FBCFE8] bg-gradient-to-b from-[#FFF5F9] via-white to-[#FFF1F2] p-5 text-center text-[#3B1D2E] shadow-[0_28px_80px_rgba(74,18,56,0.5)]"
             >
               {/* Story Progress Bars */}
@@ -972,15 +1020,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-webtoon-chat"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#2D1426]/86 p-3 backdrop-blur-md sm:p-4`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.38 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-2 border-[#F9A8D4] bg-gradient-to-b from-[#FFF7FB] via-white to-[#FDF2F8] p-5 text-center text-[#500724] shadow-[0_28px_80px_rgba(80,7,36,0.45)]"
             >
               <div className="space-y-2 text-left text-xs">
@@ -1033,15 +1085,19 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
       {!isOpen && (
         <motion.div
           key="envelope-cartoon-birthday"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          style={{ perspective: 1100, willChange: 'opacity' }}
           className={`${positionClass} flex items-center justify-center overflow-y-auto bg-[#0369A1]/80 p-3 backdrop-blur-md sm:p-4`}
         >
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 18 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-            transition={{ duration: 0.38 }}
+            initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+            animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+            exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            style={{ willChange: 'transform, opacity' }}
             className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-[4px] border-white bg-gradient-to-b from-[#38BDF8] via-[#E0F2FE] to-[#FEF9C3] p-5 text-center text-[#0C4A6E] shadow-[0_28px_75px_rgba(3,105,161,0.45)]"
           >
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F59E0B] px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow">

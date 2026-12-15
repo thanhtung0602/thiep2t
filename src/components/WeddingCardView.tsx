@@ -828,20 +828,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           twoColClass,
           threeColClass,
           subElementControls: resolvedSubControls,
+          bidirectionalMotion: enableBidirectionalScroll,
         };
 
         if (sectionKey === 'couple') {
-          return wrapInteractive(
-            <CardMotionReveal
-              preset={resolvedAnimPreset}
-              role="slide-up"
-              tallSection
-              bidirectional={enableBidirectionalScroll}
-              replayNonce={animationReplayNonce}
-            >
-              <CardCoupleSection {...sharedBodyProps} />
-            </CardMotionReveal>
-          );
+          return wrapInteractive(<CardCoupleSection {...sharedBodyProps} />);
         }
 
         if (sectionKey === 'story') {

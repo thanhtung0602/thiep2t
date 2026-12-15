@@ -6,6 +6,7 @@ import { WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
+import { GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { ThemeVisualTokens } from './ThemeTokens';
 
@@ -25,6 +26,7 @@ interface SharedBodyProps {
   twoColClass: string;
   threeColClass: string;
   subElementControls?: SubElementControls;
+  bidirectionalMotion?: boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
   cardPadClass,
   twoColClass,
   subElementControls,
+  bidirectionalMotion = true,
 }) => {
   const customDesign = card.customDesign;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
@@ -72,7 +75,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             sectionIndex="01"
           />
 
-          <div
+          <GentlePortraitCard
+            side="center"
+            bidirectional={bidirectionalMotion}
             className={`relative mx-auto mt-8 max-w-xl ${styleSurfaceClass} ${
               isMobileFrame ? 'p-5 text-center' : 'p-6 sm:grid sm:grid-cols-[150px_1fr] sm:items-center sm:gap-6 sm:p-7 sm:text-left'
             }`}
@@ -90,9 +95,10 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             <div className="mx-auto flex flex-col items-center">
               <div className="inline-block rounded-3xl border-2 border-[#C5A059] bg-white p-1.5 shadow-lg">
                 <div className="h-28 w-28 overflow-hidden rounded-2xl">
-                  <img loading="lazy" decoding="async"
+                  <GentlePortraitPhoto
                     src={card.groom.avatarUrl}
                     alt={card.groom.fullName}
+                    bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -127,7 +133,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 </p>
               )}
             </div>
-          </div>
+          </GentlePortraitCard>
         </div>
       </section>
     );
@@ -157,11 +163,17 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             } divide-[#111111]`}
           >
             {/* Groom Press Column */}
-            <div className="flex items-start gap-4 p-5 sm:p-6">
+            <GentlePortraitCard
+              side="left"
+              bidirectional={bidirectionalMotion}
+              className="flex items-start gap-4 p-5 sm:p-6"
+            >
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
-                <img loading="lazy" decoding="async"
+                <GentlePortraitPhoto
                   src={card.groom.avatarUrl}
                   alt={card.groom.fullName}
+                  delay={0.1}
+                  bidirectional={bidirectionalMotion}
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
                 />
               </div>
@@ -182,14 +194,21 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   {card.groom.familyAddress}
                 </p>
               </div>
-            </div>
+            </GentlePortraitCard>
 
             {/* Bride Press Column */}
-            <div className="flex flex-row-reverse items-start gap-4 p-5 sm:p-6">
+            <GentlePortraitCard
+              side="right"
+              delay={0.14}
+              bidirectional={bidirectionalMotion}
+              className="flex flex-row-reverse items-start gap-4 p-5 sm:p-6"
+            >
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
-                <img loading="lazy" decoding="async"
+                <GentlePortraitPhoto
                   src={card.bride.avatarUrl}
                   alt={card.bride.fullName}
+                  delay={0.22}
+                  bidirectional={bidirectionalMotion}
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
                 />
               </div>
@@ -210,7 +229,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   {card.bride.familyAddress}
                 </p>
               </div>
-            </div>
+            </GentlePortraitCard>
           </div>
         </div>
       </section>
@@ -264,9 +283,12 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
           )}
 
           <div className={`mt-8 grid ${twoColClass} gap-5 sm:gap-6`}>
-            {people.map(({ key, sideLabel, person }) => (
-              <div
+            {people.map(({ key, sideLabel, person }, pIdx) => (
+              <GentlePortraitCard
                 key={key}
+                side={pIdx === 0 ? 'left' : 'right'}
+                delay={pIdx * 0.14}
+                bidirectional={bidirectionalMotion}
                 className={`group relative overflow-hidden rounded-3xl border ${
                   isY2k
                     ? 'border-[#FF3D9A]/60 bg-[#140A29] shadow-[0_0_32px_rgba(255,61,154,0.22)]'
@@ -274,9 +296,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 }`}
               >
                 <div className="relative aspect-[4/3.5] w-full overflow-hidden">
-                  <img loading="lazy" decoding="async"
+                  <GentlePortraitPhoto
                     src={person.avatarUrl}
                     alt={person.fullName}
+                    delay={0.1 + pIdx * 0.14}
+                    bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                   <div
@@ -342,7 +366,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     <p className="pt-1 text-[11px] text-white/65">{person.familyAddress}</p>
                   </div>
                 </div>
-              </div>
+              </GentlePortraitCard>
             ))}
           </div>
         </div>
@@ -402,13 +426,19 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             )}
 
             {/* Groom Character Card */}
-            <div className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}>
+            <GentlePortraitCard
+              side="left"
+              bidirectional={bidirectionalMotion}
+              className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}
+            >
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               <div className="flex items-center gap-4">
                 <div className="relative h-20 w-20 shrink-0 -rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#3B2F2F] sm:h-24 sm:w-24">
-                  <img loading="lazy" decoding="async"
+                  <GentlePortraitPhoto
                     src={card.groom.avatarUrl}
                     alt={card.groom.fullName}
+                    delay={0.1}
+                    bidirectional={bidirectionalMotion}
                     className="h-full w-full rounded-xl object-cover"
                   />
                 </div>
@@ -444,10 +474,15 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   📍 {card.groom.familyAddress}
                 </p>
               </div>
-            </div>
+            </GentlePortraitCard>
 
             {/* Bride Character Card + Persistent Theme Character Sticker Pinned at Corner */}
-            <div className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}>
+            <GentlePortraitCard
+              side="right"
+              delay={0.14}
+              bidirectional={bidirectionalMotion}
+              className={`relative ${styleSurfaceClass} ${cardPadClass} text-left`}
+            >
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               {stickerPack?.bodySticker && (
                 <img loading="lazy" decoding="async"
@@ -458,9 +493,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
               )}
               <div className="flex items-center gap-4">
                 <div className="relative h-20 w-20 shrink-0 rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#EC4899] sm:h-24 sm:w-24">
-                  <img loading="lazy" decoding="async"
+                  <GentlePortraitPhoto
                     src={card.bride.avatarUrl}
                     alt={card.bride.fullName}
+                    delay={0.22}
+                    bidirectional={bidirectionalMotion}
                     className="h-full w-full rounded-xl object-cover"
                   />
                 </div>
@@ -496,7 +533,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   📍 {card.bride.familyAddress}
                 </p>
               </div>
-            </div>
+            </GentlePortraitCard>
           </div>
         </div>
       </section>
@@ -546,9 +583,12 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
             {[
               { label: 'NHÀ TRAI', person: card.groom },
               { label: 'NHÀ GÁI', person: card.bride },
-            ].map(({ label, person }) => (
-              <div
+            ].map(({ label, person }, pIdx) => (
+              <GentlePortraitCard
                 key={label}
+                side={pIdx === 0 ? 'left' : 'right'}
+                delay={pIdx * 0.14}
+                bidirectional={bidirectionalMotion}
                 className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
               >
                 <StyleCardDecor visualStyle={visualStyle} variant="family" />
@@ -570,9 +610,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                 </EditableSlot>
                 <div className="mx-auto mt-4 inline-block rounded-t-full border-2 border-[#C5A059] bg-[#FAF3E6] p-1.5 shadow-md">
                   <div className="h-24 w-20 overflow-hidden rounded-t-full">
-                    <img loading="lazy" decoding="async"
+                    <GentlePortraitPhoto
                       src={person.avatarUrl}
                       alt={person.fullName}
+                      delay={0.1 + pIdx * 0.14}
+                      bidirectional={bidirectionalMotion}
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -591,7 +633,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                     {person.familyAddress}
                   </p>
                 </div>
-              </div>
+              </GentlePortraitCard>
             ))}
           </div>
         </div>
@@ -619,19 +661,24 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
           {[
             { label: 'Nhà Trai', person: card.groom, tilt: '-rotate-2' },
             { label: 'Nhà Gái', person: card.bride, tilt: 'rotate-2' },
-          ].map(({ label, person, tilt }) => (
-            <div
+          ].map(({ label, person, tilt }, pIdx) => (
+            <GentlePortraitCard
               key={label}
+              side={pIdx === 0 ? 'left' : 'right'}
+              delay={pIdx * 0.14}
+              bidirectional={bidirectionalMotion}
               className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}
             >
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               <div
-                className={`mx-auto w-36 ${tilt} border border-[#E5DEC9] bg-white p-2 pb-5 shadow-lg transition hover:rotate-0`}
+                className={`mx-auto w-36 ${tilt} border border-[#E5DEC9] bg-white p-2 pb-5 shadow-lg transition duration-500 hover:rotate-0`}
               >
                 <div className="aspect-[3/3.4] overflow-hidden">
-                  <img loading="lazy" decoding="async"
+                  <GentlePortraitPhoto
                     src={person.avatarUrl}
                     alt={person.fullName}
+                    delay={0.1 + pIdx * 0.14}
+                    bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -673,7 +720,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = ({
                   {label}
                 </span>
               )}
-            </div>
+            </GentlePortraitCard>
           ))}
         </div>
       </div>

@@ -146,17 +146,21 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-ocean-boarding"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${
               contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
             } flex items-center justify-center overflow-y-auto bg-gradient-to-b from-[#082F49]/85 via-[#0C4A6E]/80 to-[#082F49]/90 p-4 backdrop-blur-md`}
           >
             <motion.div
-              initial={{ scale: 0.94, opacity: 0, y: 18 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.4 }}
+              initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+              exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+              transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               className="relative my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[24px] border-2 border-[#7DD3FC]/70 bg-white text-left text-[#0C4A6E] shadow-[0_28px_80px_rgba(8,47,73,0.5)] sm:rounded-[26px]"
             >
               {/* Ocean Boarding Pass Header */}
@@ -290,8 +294,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
         {!isOpen && (
           <motion.div
             key="envelope-free-themed"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, filter: 'blur(6px)', transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: 1100, willChange: 'opacity' }}
             className={`${
               contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
             } flex items-center justify-center overflow-y-auto bg-[#1F1B18]/78 p-4 backdrop-blur-md`}
@@ -299,9 +306,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             {/* A. CHIBI CUTE SCRAPBOOK COVER */}
             {isChibi && !isBirthday ? (
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-[28px] border-2 border-[#3B2F2F] bg-[#FFFBF0] p-6 text-center text-[#3B2F2F] shadow-[7px_7px_0_#3B2F2F]"
               >
                 <div className="pointer-events-none absolute -left-3 top-3 h-4 w-16 -rotate-12 bg-[#FDE68A]/85" />
@@ -349,9 +358,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             ) : isGarden && !isBirthday ? (
               /* B. GARDEN FLORAL OLIVE POSTCARD COVER */
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#C8D4BE] bg-gradient-to-b from-[#F5F8F2] to-[#E8F0E3] p-6 text-center text-[#2F3E2E] shadow-2xl"
               >
                 <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#5F6F52]">
@@ -389,9 +400,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             ) : isLotus && !isBirthday ? (
               /* C. LOTUS PASTEL EASTERN MOON GATE COVER */
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#F2CFD7] bg-gradient-to-b from-[#FFF8FA] to-[#FCEEF2] p-6 text-center text-[#5A2936] shadow-2xl"
               >
                 <div className="pointer-events-none absolute right-3 top-4 rounded-full border border-[#D87A90]/40 bg-white/85 px-1.5 py-2 text-[8px] font-bold tracking-widest text-[#B84A66] [writing-mode:vertical-rl]">
@@ -423,9 +436,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             ) : isEspresso && !isBirthday ? (
               /* D. ESPRESSO BROWN VINTAGE KRAFT COVER */
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-2xl border-2 border-[#C5A059]/60 bg-gradient-to-b from-[#4E3829] to-[#36251A] p-6 text-center text-[#FAF3E6] shadow-2xl"
               >
                 <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#E8CFA0]/30" />
@@ -455,9 +470,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             ) : isSakura && !isBirthday ? (
               /* E. ANIME SAKURA COVER */
               <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.08, opacity: 0, y: -34, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#F472B6]/60 bg-gradient-to-b from-[#FFF0F6] via-[#FFF9FC] to-[#FFE2EE] p-5 text-center text-[#5B1D3B] shadow-2xl"
               >
                 <div className="flex items-center justify-between text-[10px] font-bold">
@@ -490,9 +507,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             ) : (
               /* F. MODERN IVORY ARCH / BIRTHDAY FREE COVER */
               <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 1.07, opacity: 0, y: -30, filter: 'blur(4px)', transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
+                initial={{ scale: 0.88, opacity: 0, y: 40, rotateX: 8 }}
+                animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+                exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }}
+                transition={{ duration: 0.92, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ willChange: 'transform, opacity' }}
                 className="relative my-auto w-full max-w-sm overflow-hidden rounded-[26px] border border-[#E6D5BA] bg-[#FFFDF9] p-6 text-center text-[#2C2420] shadow-2xl"
               >
                 <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#C5A059]/30" />
@@ -598,8 +617,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       {!isOpen && (
         <motion.div
           key="envelope-vip"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.7, ease: 'easeInOut' } }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          style={{ perspective: 1100, willChange: 'opacity' }}
           className={`${
             contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
           } flex items-center justify-center overflow-y-auto p-3 sm:p-5 ${backdropClass} backdrop-blur-md`}
@@ -620,10 +642,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
           </div>
 
           <motion.div
-            initial={{ scale: 0.91, opacity: 0, y: 24 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 1.07, opacity: 0, y: -28 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ scale: 0.88, opacity: 0, y: 44, rotateX: 8 }}
+            animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+            exit={{ scale: 1.07, opacity: 0, y: -32, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+            transition={{ duration: 0.95, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            style={{ willChange: 'transform, opacity' }}
             className={`relative my-auto w-full max-w-md overflow-hidden border-2 shadow-[0_32px_90px_rgba(0,0,0,0.6)] ${
               isNoir ? 'rounded-none' : isChibi ? 'rounded-[30px]' : 'rounded-[28px]'
             } ${cardSurfaceClass}`}

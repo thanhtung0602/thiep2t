@@ -1,4 +1,12 @@
-export type StickerCategory = 'all' | 'genz' | 'cartoon' | 'royal' | 'floral' | 'cute' | 'birthday';
+export type StickerCategory =
+  | 'all'
+  | 'icons'
+  | 'genz'
+  | 'cartoon'
+  | 'royal'
+  | 'floral'
+  | 'cute'
+  | 'birthday';
 
 export interface WeddingStickerAsset {
   id: string; // e.g. 'sticker:wax-song-hy'
@@ -12,6 +20,176 @@ function toSvgUri(svg: string): string {
 }
 
 export const WEDDING_STICKER_PACK: WeddingStickerAsset[] = [
+  // === 0B. ICON RỜI KÉO THẢ TỰ DO (STANDALONE WEDDING & PARTY ICONS) ===
+  {
+    id: 'sticker:icon-gold-rings',
+    label: 'Nhẫn cưới đôi',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCE6A6"/><stop offset="50%" stop-color="#C5A059"/><stop offset="100%" stop-color="#9A7426"/></linearGradient></defs>
+        <circle cx="40" cy="52" r="24" fill="none" stroke="url(#rg)" stroke-width="8"/>
+        <circle cx="70" cy="52" r="24" fill="none" stroke="url(#rg)" stroke-width="8"/>
+        <polygon points="70,12 78,24 70,32 62,24" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="2"/>
+        <circle cx="70" cy="18" r="2.5" fill="#FFFFFF"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-red-heart',
+    label: 'Trái tim đỏ',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs><linearGradient id="rh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs>
+        <path d="M50 86 C50 86 12 61 12 35 C12 21 23 12 35 12 C42 12 47 16 50 22 C53 16 58 12 65 12 C77 12 88 21 88 35 C88 61 50 86 50 86 Z" fill="url(#rh)" stroke="#FFFFFF" stroke-width="4"/>
+        <path d="M26 30 C26 24 31 21 36 22" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-gold-heart',
+    label: 'Trái tim vàng',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9A7426"/></linearGradient></defs>
+        <path d="M50 86 C50 86 12 61 12 35 C12 21 23 12 35 12 C42 12 47 16 50 22 C53 16 58 12 65 12 C77 12 88 21 88 35 C88 61 50 86 50 86 Z" fill="url(#gh)" stroke="#FFFBEB" stroke-width="3.5"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-champagne',
+    label: 'Ly Champagne',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <g transform="rotate(-14 38 52)">
+          <path d="M26 20 H46 L42 52 A6 6 0 0 1 30 52 Z" fill="#FEF08A" stroke="#C5A059" stroke-width="3"/>
+          <line x1="36" y1="57" x2="36" y2="82" stroke="#C5A059" stroke-width="3.5"/>
+          <line x1="27" y1="82" x2="45" y2="82" stroke="#C5A059" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <g transform="rotate(14 62 52)">
+          <path d="M54 20 H74 L70 52 A6 6 0 0 1 58 52 Z" fill="#FDE68A" stroke="#C5A059" stroke-width="3"/>
+          <line x1="64" y1="57" x2="64" y2="82" stroke="#C5A059" stroke-width="3.5"/>
+          <line x1="55" y1="82" x2="73" y2="82" stroke="#C5A059" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <circle cx="50" cy="14" r="3.5" fill="#FACC15"/>
+        <circle cx="42" cy="10" r="2" fill="#F472B6"/>
+        <circle cx="59" cy="11" r="2.2" fill="#38BDF8"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-sparkles',
+    label: 'Lấp lánh vàng',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path d="M46 10 L53 38 L81 45 L53 52 L46 80 L39 52 L11 45 L39 38 Z" fill="#FDE047" stroke="#C5A059" stroke-width="2.5"/>
+        <path d="M78 14 L81 24 L91 27 L81 30 L78 40 L75 30 L65 27 L75 24 Z" fill="#FEF08A"/>
+        <path d="M24 64 L27 72 L35 75 L27 78 L24 86 L21 78 L13 75 L21 72 Z" fill="#F59E0B"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-crown',
+    label: 'Vương miện VIP',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 85">
+        <path d="M14 66 L20 26 L42 46 L55 18 L68 46 L90 26 L96 66 Z" fill="#FACC15" stroke="#9A7426" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="14" y="66" width="82" height="10" rx="5" fill="#C5A059"/>
+        <circle cx="20" cy="22" r="4.5" fill="#FEF08A" stroke="#9A7426" stroke-width="2"/>
+        <circle cx="55" cy="14" r="5" fill="#FB7185" stroke="#9A7426" stroke-width="2"/>
+        <circle cx="90" cy="22" r="4.5" fill="#FEF08A" stroke="#9A7426" stroke-width="2"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-ribbon-bow',
+    label: 'Nơ lụa hồng',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+        <path d="M60 40 C42 18 14 20 18 42 C22 58 46 52 60 44 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="3"/>
+        <path d="M60 40 C78 18 106 20 102 42 C98 58 74 52 60 44 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="3"/>
+        <path d="M55 46 L36 78 L48 72 L58 48 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
+        <path d="M65 46 L84 78 L72 72 L62 48 Z" fill="#F472B6" stroke="#DB2777" stroke-width="2.5"/>
+        <circle cx="60" cy="43" r="9" fill="#EC4899" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-butterfly',
+    label: 'Cánh bướm vàng',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90">
+        <path d="M55 44 C38 14 10 18 16 44 C20 56 36 56 55 48 Z" fill="#FDE68A" stroke="#C5A059" stroke-width="2.5"/>
+        <path d="M55 44 C72 14 100 18 94 44 C90 56 74 56 55 48 Z" fill="#FDE68A" stroke="#C5A059" stroke-width="2.5"/>
+        <path d="M55 48 C38 56 26 74 42 78 C50 80 54 68 55 56 Z" fill="#FBCFE8" stroke="#C5A059" stroke-width="2.5"/>
+        <path d="M55 48 C72 56 84 74 68 78 C60 80 56 68 55 56 Z" fill="#FBCFE8" stroke="#C5A059" stroke-width="2.5"/>
+        <ellipse cx="55" cy="50" rx="3.5" ry="16" fill="#78350F"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-music-note',
+    label: 'Nốt nhạc tình yêu',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <path d="M38 72 V26 L78 18 V64" fill="none" stroke="#EC4899" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="30" cy="74" rx="12" ry="9" fill="#F43F5E"/>
+        <ellipse cx="70" cy="66" rx="12" ry="9" fill="#A855F7"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-camera',
+    label: 'Máy ảnh check-in',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90">
+        <rect x="12" y="24" width="86" height="54" rx="14" fill="#FFFDF9" stroke="#2C2420" stroke-width="4"/>
+        <path d="M34 24 L42 14 H68 L76 24" fill="#F3ECE2" stroke="#2C2420" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="55" cy="51" r="17" fill="#E0F2FE" stroke="#2C2420" stroke-width="4"/>
+        <circle cx="55" cy="51" r="8" fill="#38BDF8"/>
+        <circle cx="82" cy="36" r="4.5" fill="#F43F5E"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-calendar-heart',
+    label: 'Lịch ngày cưới',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect x="14" y="20" width="72" height="66" rx="14" fill="#FFFFFF" stroke="#8B1E24" stroke-width="4"/>
+        <path d="M14 34 A14 14 0 0 1 28 20 H72 A14 14 0 0 1 86 34 V38 H14 Z" fill="#8B1E24"/>
+        <line x1="34" y1="12" x2="34" y2="26" stroke="#C5A059" stroke-width="5" stroke-linecap="round"/>
+        <line x1="66" y1="12" x2="66" y2="26" stroke="#C5A059" stroke-width="5" stroke-linecap="round"/>
+        <path d="M50 72 C50 72 34 62 34 52 C34 46 38 43 43 43 C46 43 49 45 50 48 C51 45 54 43 57 43 C62 43 66 46 66 52 C66 62 50 72 50 72 Z" fill="#E11D48"/>
+      </svg>
+    `),
+  },
+  {
+    id: 'sticker:icon-rose-flower',
+    label: 'Bông hoa hồng',
+    category: 'icons',
+    dataUri: toSvgUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="44" r="24" fill="#F43F5E"/>
+        <circle cx="42" cy="38" r="14" fill="#FB7185"/>
+        <circle cx="58" cy="40" r="13" fill="#FDA4AF"/>
+        <circle cx="50" cy="46" r="10" fill="#BE123C"/>
+        <path d="M50 68 V90" stroke="#15803D" stroke-width="5" stroke-linecap="round"/>
+        <path d="M50 78 C36 74 30 66 36 62 C44 62 48 70 50 78 Z" fill="#22C55E"/>
+        <path d="M50 78 C64 74 70 66 64 62 C56 62 52 70 50 78 Z" fill="#16A34A"/>
+      </svg>
+    `),
+  },
   // === 0A. CÂU NÓI GEN Z BẮT TREND (SPEECH BUBBLES & BADGES) ===
   {
     id: 'sticker:genz-het-e',

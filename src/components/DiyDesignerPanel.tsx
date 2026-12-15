@@ -159,9 +159,10 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
     const id = `diy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const nextEl: CanvasElement = {
       ...payload,
+      scope: 'card',
       id,
       x: 50 + (Math.random() * 14 - 7),
-      y: 26 + (Math.random() * 14 - 7),
+      y: 12 + (Math.random() * 6 - 3),
     };
     onChangeCustomDesign((prev) => ({
       ...prev,
@@ -536,6 +537,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               {(
                 [
                   { id: 'all', label: 'Tất cả' },
+                  { id: 'icons', label: 'Icon rời ✨' },
                   { id: 'genz', label: 'Câu nói Gen Z 🔥' },
                   { id: 'cartoon', label: 'Hoạt hình 3D • Anime' },
                   { id: 'royal', label: 'Truyền thống' },

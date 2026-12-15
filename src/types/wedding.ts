@@ -101,9 +101,10 @@ export interface CanvasElement {
   id: string;
   kind: 'text' | 'sticker' | 'image';
   content: string;
-  x: number; // 0..100 percentage of hero canvas width
-  y: number; // 0..100 percentage of hero canvas height
-  scale: number; // 0.5..2.5
+  scope?: 'hero' | 'card'; // 'hero' (default legacy) or 'card' (free drag anywhere across full card!)
+  x: number; // 0..100 percentage of canvas width
+  y: number; // 0..100 percentage of canvas height
+  scale: number; // 0.45..2.6
   rotation: number; // -180..180 deg
   color?: string;
   bgColor?: string;

@@ -78,6 +78,7 @@ import {
   TimelineIconType,
 } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
+import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
@@ -182,26 +183,28 @@ export const CreateEditorPage: React.FC = () => {
   );
   const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
-  const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(
-    searchParams.get('mode') === 'diy'
-  );
+  const [blockEditEnabled, setBlockEditEnabled] = useState<boolean>(true);
   const [dragModeToast, setDragModeToast] = useState<string | null>(null);
   const dragToastTimerRef = useRef<number | null>(null);
   const [quickAddSheetOpen, setQuickAddSheetOpen] = useState(false);
   const [quickAddTab, setQuickAddTab] = useState<'sticker' | 'text'>('sticker');
-  const [quickAddStickerCat, setQuickAddStickerCat] = useState<StickerCategory>('all');
+  const [quickAddStickerCat, setQuickAddStickerCat] = useState<StickerCategory>('icons');
   const [quickAddTextInput, setQuickAddTextInput] = useState('');
+  const [inlineStyleEditorOpen, setInlineStyleEditorOpen] = useState(false);
   const [undoCount, setUndoCount] = useState(0);
   const [redoCount, setRedoCount] = useState(0);
   const undoStackRef = useRef<CustomDesignConfig[]>([]);
   const redoStackRef = useRef<CustomDesignConfig[]>([]);
   const lastHistoryPushAtRef = useRef<number>(0);
+  const mobileCardScrollRef = useRef<HTMLDivElement | null>(null);
+  const desktopPhoneScrollRef = useRef<HTMLDivElement | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(1);
   const [templateFilter, setTemplateFilter] = useState<TemplateCategory>('all');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
   const [previewTierOverride, setPreviewTierOverride] = useState<'free' | 'vip' | null>(null);
-  const [mobileEditorTab, setMobileEditorTab] = useState<'edit' | 'preview'>('edit');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
+  const [mobileDrawerTall, setMobileDrawerTall] = useState<boolean>(false);
   const [previewEnvelopeOpen, setPreviewEnvelopeOpen] = useState(true);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
@@ -306,7 +309,7 @@ export const CreateEditorPage: React.FC = () => {
       observer.disconnect();
       window.removeEventListener('resize', computeScale);
     };
-  }, [previewDevice, mobileEditorTab]);
+  }, [previewDevice, mobileDrawerOpen]);
 
   const toggleSection = (sec: AccordionSection) => {
     setOpenSection((prev) => (prev === sec ? prev : sec));
@@ -785,14 +788,28 @@ export const CreateEditorPage: React.FC = () => {
     showDragToast('Đã nhân bản phần tử');
   };
 
+  const getVisibleCardCenterY = (): number => {
+    const container =
+      window.innerWidth < 1024 ? mobileCardScrollRef.current : desktopPhoneScrollRef.current;
+    if (container && container.scrollHeight > 0) {
+      const centerPx = container.scrollTop + container.clientHeight * 0.42;
+      const pct = Math.round((centerPx / container.scrollHeight) * 1000) / 10;
+      return Math.max(4, Math.min(94, pct));
+    }
+    return 14;
+  };
+
   const handleQuickAddCanvasElement = (payload: Omit<CanvasElement, 'id' | 'x' | 'y'>) => {
     setPreviewEnvelopeOpen(true);
+    setBlockEditEnabled(true);
     const id = `diy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const baseY = getVisibleCardCenterY();
     const nextEl: CanvasElement = {
       ...payload,
+      scope: 'card',
       id,
       x: 50,
-      y: 30 + Math.round((Math.random() * 12 - 6) * 10) / 10,
+      y: Math.max(4, Math.min(95, Math.round((baseY + (Math.random() * 3 - 1.5)) * 10) / 10)),
     };
     updateCustomDesign((prev) => ({
       ...prev,
@@ -801,7 +818,8 @@ export const CreateEditorPage: React.FC = () => {
     setSelectedBlockId(null);
     setSelectedCanvasId(id);
     setQuickAddSheetOpen(false);
-    showDragToast('Đã thêm lên bìa — Kéo di chuyển hoặc xoay góc tự do!');
+    setMobileDrawerOpen(false);
+    showDragToast('Đã dán lên thiệp — Kéo 1 ngón tay để đặt mọi vị trí!');
   };
 
   // Pro Studio Keyboard Shortcuts (Undo/Redo, Arrow Nudge, Duplicate, Delete)
@@ -883,9 +901,10 @@ export const CreateEditorPage: React.FC = () => {
       const newEl: CanvasElement = {
         id,
         kind: 'image',
+        scope: 'card',
         content: url,
         x: 50,
-        y: 28,
+        y: getVisibleCardCenterY(),
         scale: 1,
         rotation: 0,
       };
@@ -893,16 +912,24 @@ export const CreateEditorPage: React.FC = () => {
         ...prev,
         canvasElements: [...(prev.canvasElements || []), newEl],
       }));
+      setPreviewEnvelopeOpen(true);
+      setBlockEditEnabled(true);
       setSelectedCanvasId(id);
+      setQuickAddSheetOpen(false);
+      setMobileDrawerOpen(false);
+      showDragToast('Đã dán ảnh sticker lên thiệp — Kéo tự do bằng 1 ngón!');
     });
   };
 
   const canvasOverlay: HeroCanvasOverlayProps = {
     interactive: previewEnvelopeOpen,
+    instantTouchDrag: blockEditEnabled,
     selectedId: selectedCanvasId,
     onSelect: (id) => {
       setSelectedCanvasId(id);
-      if (id) {
+      if (!id) {
+        setInlineStyleEditorOpen(false);
+      } else {
         setSelectedBlockId(null);
         setOpenSection('diy');
       }
@@ -1353,59 +1380,71 @@ export const CreateEditorPage: React.FC = () => {
         </div>
       )}
 
-      {/* Mobile Tab Switcher + Free/VIP Compare (< lg) */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-[#E6DDD3] bg-white px-2.5 py-1.5 lg:hidden">
-        <div className="grid flex-1 grid-cols-2 rounded-full bg-[#FAF8F5] p-0.5">
+      {/* MAIN SPLIT-SCREEN WORKSPACE (Desktop: Side-by-side | Mobile: Live Full-Screen Canva Canvas + Slide-up Content Drawer!) */}
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[470px_1fr]">
+        {/* Mobile Backdrop Dim when Drawer is open (tap top half to return to full-screen card) */}
+        {mobileDrawerOpen && (
           <button
             type="button"
-            onClick={() => setMobileEditorTab('edit')}
-            className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
-              mobileEditorTab === 'edit' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B645C]'
-            }`}
-          >
-            Chỉnh sửa
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileEditorTab('preview')}
-            className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition ${
-              mobileEditorTab === 'preview' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B645C]'
-            }`}
-          >
-            Xem trước
-          </button>
-        </div>
+            aria-label="Thu gọn bảng chỉnh nội dung"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="fixed inset-x-0 top-0 z-40 h-[46dvh] bg-black/15 backdrop-blur-[1px] lg:hidden"
+          />
+        )}
 
-        <div className="flex shrink-0 items-center rounded-full border border-[#C5A059]/45 bg-[#FAF8F5] p-0.5">
-          <button
-            type="button"
-            onClick={() => setPreviewTierOverride('free')}
-            className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-              !effectivePreviewVip ? 'bg-white text-[#1F1F1F] shadow-sm' : 'text-[#6B645C]'
-            }`}
-          >
-            Free
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreviewTierOverride('vip')}
-            className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-              effectivePreviewVip ? 'bg-[#1F1F1F] text-[#E8CFA0]' : 'text-[#8F6E2C]'
-            }`}
-          >
-            VIP
-          </button>
-        </div>
-      </div>
-
-      {/* MAIN SPLIT-SCREEN WORKSPACE */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[430px_1fr] xl:grid-cols-[470px_1fr]">
-        {/* LEFT PANEL: ACCORDION FORM EDITOR */}
+        {/* LEFT PANEL (Desktop) / LIVE HALF-SCREEN BOTTOM SHEET DRAWER (Mobile) */}
         <aside
           className={`${
-            mobileEditorTab === 'edit' ? 'block' : 'hidden'
-          } h-full overflow-y-auto border-r border-[#E6DDD3] bg-white px-3.5 pb-6 pt-2.5 sm:px-5 lg:block`}
+            mobileDrawerOpen
+              ? `fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[26px] border-t-2 border-[#C5A059]/60 bg-white shadow-[0_-18px_50px_rgba(0,0,0,0.22)] transition-all duration-200 ${
+                  mobileDrawerTall ? 'h-[84dvh]' : 'h-[54dvh]'
+                }`
+              : 'hidden'
+          } overflow-hidden lg:static lg:inset-auto lg:z-auto lg:flex lg:h-full lg:flex-col lg:rounded-none lg:border-r lg:border-t-0 lg:border-[#E6DDD3] lg:bg-white lg:shadow-none`}
         >
+          {/* Mobile Sheet Drag Handle & Quick Controls (< lg) */}
+          <div className="flex shrink-0 items-center justify-between border-b border-[#F3ECE7] bg-[#FDFBF8] px-4 py-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerTall((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#8F6E2C]"
+            >
+              <span className="inline-block h-1.5 w-8 rounded-full bg-[#D8BE84]" />
+              <span>{mobileDrawerTall ? 'Chia đôi màn hình' : 'Mở rộng bảng'}</span>
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center rounded-full border border-[#C5A059]/45 bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPreviewTierOverride('free')}
+                  className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    !effectivePreviewVip ? 'bg-[#FAF8F5] text-[#1F1F1F]' : 'text-[#6B645C]'
+                  }`}
+                >
+                  Free
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewTierOverride('vip')}
+                  className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    effectivePreviewVip ? 'bg-[#1F1F1F] text-[#E8CFA0]' : 'text-[#8F6E2C]'
+                  }`}
+                >
+                  VIP
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-3 py-1 text-[11px] font-semibold text-[#F5DFA9]"
+              >
+                <Check className="h-3 w-3" /> Xem thiệp
+              </button>
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-6 pt-2.5 sm:px-5">
           {/* Sticky Quick-Jump Step Pills */}
           <div className="no-scrollbar sticky top-0 z-20 -mx-1 mb-3 flex items-center gap-1.5 overflow-x-auto border-b border-[#F3ECE7] bg-white/95 px-1 pb-2.5 pt-1 backdrop-blur-md">
             {accordionItems.map((sec) => {
@@ -1485,8 +1524,8 @@ export const CreateEditorPage: React.FC = () => {
                             setBlockEditEnabled(nextVal);
                             if (nextVal && window.innerWidth < 1024) {
                               setPreviewEnvelopeOpen(true);
-                              setMobileEditorTab('preview');
-                              showDragToast('Đã bật chế độ Kéo thả — Chạm hoặc giữ 1s để di chuyển!');
+                              setMobileDrawerOpen(false);
+                              showDragToast('Đã bật Kéo thả trực tiếp — Kéo từng icon & câu chữ bằng 1 ngón!');
                             }
                           }}
                           onChangeCustomDesign={updateCustomDesign}
@@ -3311,14 +3350,13 @@ export const CreateEditorPage: React.FC = () => {
               );
             })}
           </div>
+          </div>
         </aside>
 
-        {/* RIGHT PANEL: REAL-TIME LIVE PREVIEW (WITH ZOOM & INTERACTIVE BLOCK EDITING) */}
+        {/* RIGHT PANEL: ALWAYS-VISIBLE LIVE INTERACTIVE CANVAS (MOBILE FULL-SCREEN + DESKTOP SPLIT-SCREEN) */}
         <main
           ref={previewStageRef}
-          className={`${
-            mobileEditorTab === 'preview' ? 'flex' : 'hidden'
-          } h-full min-h-0 flex-col items-center justify-between overflow-hidden bg-studio-dots lg:flex lg:p-3`}
+          className="flex h-full min-h-0 flex-col items-center justify-between overflow-hidden bg-studio-dots lg:p-3"
         >
           {/* Canvas Zoom + Undo/Redo + Quick Add + Built-in Block Drag/Resize Toolbar */}
           <div className="z-20 flex w-full max-w-5xl shrink-0 items-center justify-between gap-1.5 border-b border-[#E6DDD3] bg-white/95 px-2.5 py-1.5 backdrop-blur sm:gap-2 sm:px-3 lg:mb-2 lg:rounded-full lg:border lg:px-4">
@@ -3343,16 +3381,20 @@ export const CreateEditorPage: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setQuickAddSheetOpen((v) => !v)}
-                className={`hidden cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition sm:inline-flex ${
+                onClick={() => {
+                  setQuickAddSheetOpen((v) => !v);
+                  setInlineStyleEditorOpen(false);
+                }}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                   quickAddSheetOpen
                     ? 'border-[#C5A059] bg-[#C5A059] text-white'
                     : 'border-[#C5A059]/60 bg-[#FFFBF2] text-[#8F6E2C] hover:bg-[#C5A059] hover:text-white'
                 }`}
-                title="Thêm nhanh chữ hoặc sticker trực tiếp lên thiệp"
+                title="Thêm nhanh chữ hoặc icon trực tiếp lên thiệp"
               >
                 <Plus className="h-3 w-3" />
-                <span>Thêm nhanh</span>
+                <span className="hidden sm:inline">Thêm nhanh</span>
+                <span className="sm:hidden">Thêm</span>
               </button>
 
               {/* Undo / Redo Buttons */}
@@ -3421,8 +3463,11 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           )}
 
-          {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale */}
-          <div className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden lg:hidden">
+          {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale & full-card live drag */}
+          <div
+            ref={mobileCardScrollRef}
+            className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden lg:hidden"
+          >
             <div
               style={
                 previewZoom !== 1
@@ -3443,7 +3488,7 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 1-Tap Quick-Add Slide-Up Panel (Add Text / Sticker directly over Live Preview!) */}
+          {/* 1-Tap Quick-Add Slide-Up Panel (Add Individual Icons, Stickers, Photos & Text directly over Live Preview!) */}
           <AnimatePresence>
             {quickAddSheetOpen && (
               <motion.div
@@ -3464,7 +3509,7 @@ export const CreateEditorPage: React.FC = () => {
                           : 'text-[#6B645C]'
                       }`}
                     >
-                      Sticker 3D &amp; Gen Z
+                      Icon &amp; Sticker
                     </button>
                     <button
                       type="button"
@@ -3475,17 +3520,29 @@ export const CreateEditorPage: React.FC = () => {
                           : 'text-[#6B645C]'
                       }`}
                     >
-                      Chữ kéo thả
+                      Câu chữ kéo thả
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setQuickAddSheetOpen(false)}
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#FAF8F5] text-[#6B645C] hover:text-[#1F1F1F]"
-                    aria-label="Đóng bảng thêm nhanh"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C] hover:border-[#C5A059]">
+                      <Upload className="h-3 w-3" />
+                      <span>+ Ảnh</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleUploadCanvasStickerImage}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setQuickAddSheetOpen(false)}
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#FAF8F5] text-[#6B645C] hover:text-[#1F1F1F]"
+                      aria-label="Đóng bảng thêm nhanh"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {quickAddTab === 'sticker' ? (
@@ -3493,8 +3550,9 @@ export const CreateEditorPage: React.FC = () => {
                     <div className="no-scrollbar mb-2 flex gap-1 overflow-x-auto pb-0.5">
                       {(
                         [
+                          { id: 'icons', label: 'Icon rời ✨' },
                           { id: 'all', label: 'Tất cả' },
-                          { id: 'genz', label: 'Câu nói Gen Z 🔥' },
+                          { id: 'genz', label: 'Gen Z 🔥' },
                           { id: 'cartoon', label: 'Hoạt hình 3D' },
                           { id: 'floral', label: 'Hoa lá' },
                           { id: 'royal', label: 'Song Hỷ' },
@@ -3627,36 +3685,119 @@ export const CreateEditorPage: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Mobile Thumb-Friendly Drag & Quick-Edit Bottom Dock (< lg) */}
-          <div className="pb-safe z-30 w-full shrink-0 border-t border-[#E6DDD3] bg-white/96 px-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md lg:hidden">
+          {/* Canva-Style Single-Screen Mobile Bottom Studio Dock (< lg) — Zero 2-Tab Switching! */}
+          <div className="pb-safe z-30 w-full shrink-0 border-t border-[#E6DDD3] bg-white/98 px-2.5 pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
             {selectedCanvasElement ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="truncate font-bold text-[#8F6E2C]">
                     Đang chọn:{' '}
                     {selectedCanvasElement.kind === 'text'
-                      ? `“${selectedCanvasElement.content.slice(0, 18)}”`
+                      ? `“${selectedCanvasElement.content.slice(0, 20)}”`
                       : selectedCanvasElement.kind === 'image'
-                        ? 'Ảnh sticker'
-                        : 'Sticker bìa'}
+                        ? 'Ảnh kéo thả'
+                        : 'Icon / Sticker'}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSelectedCanvasId(null)}
+                    onClick={() => {
+                      setSelectedCanvasId(null);
+                      setInlineStyleEditorOpen(false);
+                    }}
                     className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white"
                   >
                     <Check className="h-3 w-3" /> Xong
                   </button>
                 </div>
-                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+
+                {/* Inline Live Text, Font & Color Editor right over the card! */}
+                {selectedCanvasElement.kind === 'text' && inlineStyleEditorOpen && (
+                  <div className="space-y-2 rounded-2xl border border-[#EFE6DA] bg-[#FDFBF8] p-2.5">
+                    <input
+                      type="text"
+                      value={selectedCanvasElement.content}
+                      onChange={(e) =>
+                        canvasOverlay.onUpdateElement?.(selectedCanvasElement.id, {
+                          content: e.target.value,
+                        })
+                      }
+                      placeholder="Sửa nội dung câu chữ..."
+                      className="w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F1F1F] outline-none focus:border-[#C5A059]"
+                    />
+                    <div className="no-scrollbar flex items-center gap-1 overflow-x-auto pb-0.5">
+                      {CARD_FONT_OPTIONS.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() =>
+                            canvasOverlay.onUpdateElement?.(selectedCanvasElement.id, {
+                              fontFamily: f.id,
+                            })
+                          }
+                          style={{ fontFamily: f.cssFamily }}
+                          className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] transition ${
+                            (selectedCanvasElement.fontFamily || 'dancing-script') === f.id
+                              ? 'bg-[#1F1F1F] text-[#F5DFA9]'
+                              : 'border border-[#E6DDD3] bg-white text-[#2C2420]'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-semibold text-[#756A61]">Màu chữ:</span>
+                        {['#1F1F1F', '#FFFFFF', '#8B1E24', '#C5A059', '#EC4899', '#0284C7'].map(
+                          (col) => (
+                            <button
+                              key={col}
+                              type="button"
+                              onClick={() =>
+                                canvasOverlay.onUpdateElement?.(selectedCanvasElement.id, {
+                                  color: col,
+                                })
+                              }
+                              style={{ backgroundColor: col }}
+                              className={`h-5 w-5 cursor-pointer rounded-full border ${
+                                selectedCanvasElement.color === col
+                                  ? 'scale-110 border-[#C5A059] ring-2 ring-[#C5A059]/40'
+                                  : 'border-black/20'
+                              }`}
+                              aria-label={`Chọn màu ${col}`}
+                            />
+                          )
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          canvasOverlay.onUpdateElement?.(selectedCanvasElement.id, {
+                            transparentBg: !selectedCanvasElement.transparentBg,
+                          })
+                        }
+                        className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                          selectedCanvasElement.transparentBg
+                            ? 'bg-[#C5A059] text-white'
+                            : 'border border-[#E6DDD3] bg-white text-[#6B645C]'
+                        }`}
+                      >
+                        {selectedCanvasElement.transparentBg ? 'Nền: Trong suốt' : 'Nền: Khung thẻ'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
                   {selectedCanvasElement.kind === 'text' && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setOpenSection('diy');
-                        setMobileEditorTab('edit');
-                      }}
-                      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-[#FFFBF2] px-3 text-[11px] font-semibold text-[#8F6E2C]"
+                      onClick={() => setInlineStyleEditorOpen((v) => !v)}
+                      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 text-[11px] font-semibold ${
+                        inlineStyleEditorOpen
+                          ? 'border-[#C5A059] bg-[#1F1F1F] text-[#F5DFA9]'
+                          : 'border-[#C5A059] bg-[#FFFBF2] text-[#8F6E2C]'
+                      }`}
                     >
                       <Type className="h-3.5 w-3.5" /> Sửa chữ &amp; Font
                     </button>
@@ -3852,37 +3993,63 @@ export const CreateEditorPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2">
-                <p className="min-w-0 truncate text-[11px] text-[#6B645C]">
-                  {blockEditEnabled
-                    ? 'Chạm vào ô hoặc giữ 1s để kéo vị trí'
-                    : 'Mẹo: Giữ 1 giây vào bất kỳ khung nào để bật kéo thả'}
-                </p>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setQuickAddSheetOpen((v) => !v)}
-                    className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold ${
-                      quickAddSheetOpen
-                        ? 'border-[#C5A059] bg-[#C5A059] text-white'
-                        : 'border-[#C5A059] bg-[#FFFBF2] text-[#8F6E2C]'
-                    }`}
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Chữ/Sticker
-                  </button>
-                  {blockEditEnabled && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBlockEditEnabled(false);
-                        setSelectedBlockId(null);
-                      }}
-                      className="inline-flex h-8 cursor-pointer items-center rounded-full bg-[#1F1F1F] px-2.5 text-[11px] font-semibold text-white"
-                    >
-                      Xong
-                    </button>
-                  )}
-                </div>
+              <div className="grid grid-cols-4 gap-1.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickAddTab('text');
+                    setQuickAddSheetOpen((v) => (quickAddTab === 'text' ? !v : true));
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border py-1.5 text-[10px] font-semibold transition ${
+                    quickAddSheetOpen && quickAddTab === 'text'
+                      ? 'border-[#C5A059] bg-[#1F1F1F] text-[#F5DFA9]'
+                      : 'border-[#EFE6DA] bg-[#FDFBF8] text-[#2C2420]'
+                  }`}
+                >
+                  <Type className="h-4 w-4 text-[#C5A059]" />
+                  <span>+ Câu chữ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickAddTab('sticker');
+                    setQuickAddSheetOpen((v) => (quickAddTab === 'sticker' ? !v : true));
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border py-1.5 text-[10px] font-semibold transition ${
+                    quickAddSheetOpen && quickAddTab === 'sticker'
+                      ? 'border-[#C5A059] bg-[#1F1F1F] text-[#F5DFA9]'
+                      : 'border-[#EFE6DA] bg-[#FDFBF8] text-[#2C2420]'
+                  }`}
+                >
+                  <Sparkles className="h-4 w-4 text-[#C5A059]" />
+                  <span>+ Icon/Ảnh</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewEnvelopeOpen(true);
+                    setBlockEditEnabled((v) => !v);
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border py-1.5 text-[10px] font-semibold transition ${
+                    blockEditEnabled
+                      ? 'border-[#C5A059] bg-[#FFFBF2] text-[#8F6E2C]'
+                      : 'border-[#EFE6DA] bg-[#FDFBF8] text-[#6B645C]'
+                  }`}
+                >
+                  <Move className="h-4 w-4 text-[#C5A059]" />
+                  <span>{blockEditEnabled ? 'Kéo thả: Bật' : 'Kéo thả: Tắt'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickAddSheetOpen(false);
+                    setMobileDrawerOpen(true);
+                  }}
+                  className="flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-[#C5A059] bg-gradient-to-b from-[#C5A059] to-[#A6823D] py-1.5 text-[10px] font-bold text-white shadow-xs"
+                >
+                  <LayoutTemplate className="h-4 w-4" />
+                  <span>Nội dung</span>
+                </button>
               </div>
             )}
           </div>
@@ -3907,7 +4074,10 @@ export const CreateEditorPage: React.FC = () => {
                   className="flex flex-col rounded-[46px] border-[10px] border-[#1F1F1F] bg-[#1F1F1F] shadow-[0_30px_80px_-15px_rgba(0,0,0,0.35)]"
                 >
                   <div className="mx-auto mb-1.5 mt-1 h-4 w-28 shrink-0 rounded-full bg-[#2E2E2E]" />
-                  <div className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden rounded-[34px] bg-[#FAF8F5]">
+                  <div
+                    ref={desktopPhoneScrollRef}
+                    className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden rounded-[34px] bg-[#FAF8F5]"
+                  >
                     <WeddingCardView
                       card={previewCard}
                       isPreview

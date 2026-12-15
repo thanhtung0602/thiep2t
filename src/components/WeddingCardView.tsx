@@ -49,6 +49,7 @@ import {
   CardGiftBanner,
   CardStorySection,
 } from './CardBodyLayouts';
+import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import {
   getStyleSurfaceClass,
@@ -1318,6 +1319,22 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
           </div>
         )}
       </footer>
+
+      {/* FULL-CARD FREE-DRAG LAYER (Icons, Stickers, Photos & Text Sentences anywhere on the invitation!) */}
+      <CanvasElementsLayer
+        elements={(card.customDesign?.canvasElements || []).filter((el) => el.scope === 'card')}
+        interactive={Boolean(canvasOverlay?.interactive)}
+        instantTouchDrag={Boolean(canvasOverlay?.instantTouchDrag)}
+        selectedId={canvasOverlay?.selectedId}
+        onSelect={canvasOverlay?.onSelect}
+        onLongPressActivate={canvasOverlay?.onLongPressActivate}
+        onMoveElement={canvasOverlay?.onMoveElement}
+        onResizeElement={canvasOverlay?.onResizeElement}
+        onUpdateElement={canvasOverlay?.onUpdateElement}
+        onDuplicateElement={canvasOverlay?.onDuplicateElement}
+        onDropNewElement={canvasOverlay?.onDropNewElement}
+        onDeleteElement={canvasOverlay?.onDeleteElement}
+      />
 
       {/* Digital Gift Modal (lazy-loaded on click) */}
       <Suspense fallback={null}>

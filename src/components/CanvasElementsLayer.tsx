@@ -22,6 +22,7 @@ export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
 interface CanvasElementsLayerProps {
   elements?: CanvasElement[];
   interactive?: boolean;
+  instantTouchDrag?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
   onLongPressActivate?: (id: string) => void;
@@ -37,7 +38,7 @@ interface CanvasElementsLayerProps {
   onDeleteElement?: (id: string) => void;
 }
 
-function clampPercent(val: number, min = 4, max = 96): number {
+function clampPercent(val: number, min = 2, max = 98): number {
   return Math.max(min, Math.min(max, Math.round(val * 10) / 10));
 }
 
@@ -64,6 +65,7 @@ const MAGNETIC_SNAP_THRESHOLD = 1.8;
 export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   elements = [],
   interactive = false,
+  instantTouchDrag = false,
   selectedId = null,
   onSelect,
   onLongPressActivate,
@@ -180,8 +182,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // Desktop mouse OR already-selected touch element: start dragging immediately
-    if (!isTouch || isSelected) {
+    // Desktop mouse, already-selected touch element, OR instantTouchDrag mode: select & drag immediately on 1 finger!
+    if (!isTouch || isSelected || instantTouchDrag) {
       onSelect?.(el.id);
       startElementDrag(el, e.clientX, e.clientY);
       return;
@@ -385,7 +387,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`absolute inset-0 z-20 overflow-hidden pointer-events-none ${
+      className={`absolute inset-0 z-30 overflow-hidden pointer-events-none ${
         dragOverCanvas ? 'pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10' : ''
       }`}
     >
@@ -475,7 +477,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               top: `${el.y}%`,
               zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction: (isSelected && !el.locked) || isDraggingThis ? 'none' : 'pan-y',
+              touchAction:
+                (!el.locked && (isSelected || instantTouchDrag)) || isDraggingThis
+                  ? 'none'
+                  : 'pan-y',
             }}
             className={`group absolute select-none ${
               interactive

@@ -10,6 +10,7 @@ import { ThemeVisualTokens } from './ThemeTokens';
 
 export interface HeroCanvasOverlayProps {
   interactive?: boolean;
+  instantTouchDrag?: boolean;
   selectedId?: string | null;
   onSelect?: (id: string | null) => void;
   onLongPressActivate?: (id: string) => void;
@@ -1624,8 +1625,9 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = ({
         {renderHeroBody()}
       </InteractiveSectionBlock>
       <CanvasElementsLayer
-        elements={card.customDesign?.canvasElements || []}
+        elements={(card.customDesign?.canvasElements || []).filter((el) => el.scope !== 'card')}
         interactive={Boolean(canvasOverlay?.interactive)}
+        instantTouchDrag={Boolean(canvasOverlay?.instantTouchDrag)}
         selectedId={canvasOverlay?.selectedId}
         onSelect={canvasOverlay?.onSelect}
         onLongPressActivate={canvasOverlay?.onLongPressActivate}

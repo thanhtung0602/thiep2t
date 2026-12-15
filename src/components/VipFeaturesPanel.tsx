@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import {
+  AlertCircle,
   Check,
   Copy,
   Crown,
   Download,
+  ExternalLink,
   Film,
   Lock,
   MessageSquareText,
@@ -64,7 +66,18 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      // Ignore clipboard restriction
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Ignore clipboard fallback restriction
+      }
+      document.body.removeChild(textarea);
     }
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2000);
@@ -154,8 +167,18 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
           />
         </div>
 
+        {!card.isPublished && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2 text-[10px] leading-relaxed text-amber-800">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <span>
+              Bạn hãy bấm <strong>Xuất bản thiệp</strong> ở góc trên trước khi gửi link mời riêng
+              để khách mở đúng thiệp của bạn.
+            </span>
+          </div>
+        )}
+
         {guestNames.length > 0 && (
-          <div className="max-h-44 space-y-1.5 overflow-y-auto pr-0.5">
+          <div className="max-h-48 space-y-1.5 overflow-y-auto pr-0.5">
             {guestNames.map((guest, idx) => {
               const personalizedUrl = buildPersonalizedGuestUrl(origin, card.slug, guest);
               const zaloMsg = buildZaloInviteMessage(card, guest, personalizedUrl, isBirthday);
@@ -166,13 +189,37 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
                   key={`${guest}-${idx}`}
                   className="flex items-center justify-between gap-2 rounded-xl border border-[#E6DDD3] bg-white px-2.5 py-1.5"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-[11px] font-semibold text-[#1F1F1F]">{guest}</p>
-                    <p className="truncate text-[9px] text-[#8E847A]">
-                      Link mời cá nhân hóa riêng
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onEnableVipPreview();
+                      onUpdateCustomDesign((prev) => ({
+                        ...prev,
+                        vipGuestPreviewName: guest.slice(0, 64),
+                      }));
+                    }}
+                    className="min-w-0 flex-1 cursor-pointer text-left"
+                    title="Chạm để xem thử tên khách này trên khung thiệp"
+                  >
+                    <p className="truncate text-[11px] font-semibold text-[#1F1F1F] hover:text-[#9A7432]">
+                      {guest}
                     </p>
-                  </div>
+                    <p className="truncate text-[9px] text-[#8E847A]">
+                      Chạm để xem thử • Link mời riêng
+                    </p>
+                  </button>
                   <div className="flex shrink-0 items-center gap-1">
+                    {card.isPublished && isVip && (
+                      <a
+                        href={personalizedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                        title="Mở thử thiệp mời riêng này"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

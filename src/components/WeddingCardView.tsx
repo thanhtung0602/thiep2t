@@ -574,16 +574,22 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
 
       {/* VIP PERSONALIZED GUEST WELCOME STRIP (?khach=...) */}
       {effectiveGuestName && (
-        <div className="relative z-20 px-4 pt-5">
+        <div className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}>
           <div
-            className={`mx-auto flex max-w-xl items-center justify-center gap-2.5 rounded-2xl border border-[#C5A059]/55 px-4 py-3 text-center shadow-md ${
-              tokens.isDark ? 'bg-[#141A2C]/95 text-[#FAF3E6]' : 'bg-[#FFFBF2] text-[#1F1F1F]'
+            className={`mx-auto flex max-w-xl items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center shadow-lg backdrop-blur-md ${
+              tokens.isDark
+                ? 'border-[#E2C275]/65 bg-[#141A2C]/95 text-[#FAF3E6]'
+                : 'border-[#C5A059]/60 bg-[#FFFBF2]/95 text-[#1F1F1F]'
             }`}
           >
-            <Crown className="h-4 w-4 shrink-0 text-[#C5A059]" />
-            <p className="text-xs sm:text-sm">
-              <span className="opacity-80">Trân trọng kính mời riêng:</span>{' '}
-              <strong className="font-serif text-sm font-bold text-[#9B7426] sm:text-base">
+            <Crown className="h-4 w-4 shrink-0 text-[#E2C275]" />
+            <p className="text-xs leading-snug sm:text-sm">
+              <span className="opacity-85">Trân trọng kính mời riêng:</span>{' '}
+              <strong
+                className={`font-serif text-sm font-bold sm:text-base ${
+                  tokens.isDark ? 'text-[#F5DFA9]' : 'text-[#9B7426]'
+                }`}
+              >
                 {effectiveGuestName}
               </strong>
             </p>
@@ -611,7 +617,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = ({
         if (sectionKey === 'countdown') {
           return wrapInteractive(
             <section
-              className={`relative z-20 -mt-6 px-3 ${isMobileFrame ? 'pb-8' : 'px-4 pb-12 sm:pb-14'}`}
+              className={`relative z-20 ${effectiveGuestName ? 'mt-0' : '-mt-6'} px-3 ${
+                isMobileFrame ? 'pb-8' : 'px-4 pb-12 sm:pb-14'
+              }`}
             >
               <div
                 className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${

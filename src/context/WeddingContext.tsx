@@ -325,30 +325,35 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     []
   );
 
-  const applyTemplateToDraft = useCallback((template: TemplateItem) => {
-    setDraft((prev) => {
-      const groomShort = template.preset.groom?.shortName || prev.groom.shortName;
-      const brideShort = template.preset.bride?.shortName || prev.bride.shortName;
-      const nextSlug = template.preset.slug || slugifyVietnamese(`${groomShort}-${brideShort}`);
-      const tplIsVip = Boolean(template.isVip);
-      const isBdayTpl = template.category === 'birthday';
-      const nextCustomDesign = {
-        ...(template.preset.customDesign || {}),
-        cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
-      };
-      return {
-        ...prev,
-        ...template.preset,
-        customDesign: nextCustomDesign,
-        themeId: template.themeId,
-        templateName: template.name,
-        isVip: tplIsVip,
-        hideBranding: tplIsVip ? Boolean(template.preset.hideBranding ?? true) : false,
-        slug: nextSlug,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-  }, []);
+  const applyTemplateToDraft = useCallback(
+    (template: TemplateItem) => {
+      const accountIsVip = Boolean(isAuthenticated && planTier === 'vip');
+      setDraft((prev) => {
+        const groomShort = template.preset.groom?.shortName || prev.groom.shortName;
+        const brideShort = template.preset.bride?.shortName || prev.bride.shortName;
+        const nextSlug = template.preset.slug || slugifyVietnamese(`${groomShort}-${brideShort}`);
+        const tplIsVip = Boolean(template.isVip) || accountIsVip;
+        const isBdayTpl = template.category === 'birthday';
+        const nextCustomDesign = {
+          ...(template.preset.customDesign || {}),
+          cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
+        };
+        return {
+          ...prev,
+          ...template.preset,
+          customDesign: nextCustomDesign,
+          themeId: template.themeId,
+          templateName: template.name,
+          isVip: tplIsVip,
+          hideBranding: tplIsVip ? Boolean(template.preset.hideBranding ?? true) : false,
+          isPublished: false,
+          slug: nextSlug,
+          updatedAt: new Date().toISOString(),
+        };
+      });
+    },
+    [isAuthenticated, planTier]
+  );
 
   const resetDraft = useCallback(() => {
     setDraft(DEFAULT_WEDDING_CARD);

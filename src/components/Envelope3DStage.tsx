@@ -430,20 +430,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // At 520ms: flap has passed 90deg -> switch flap behind card and lift the physical wedding card UP & OUT!
+    // At 560ms: flap has cleanly passed 90deg -> switch flap behind card and lift the physical wedding card UP & OUT!
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
-    }, 520);
+    }, 560);
 
-    // At 1420ms: envelope fades gracefully downward while card illuminates forward
+    // At 1520ms: envelope fades gracefully downward while card illuminates forward
     const t2 = window.setTimeout(() => {
       setPhase('finishing');
-    }, 1420);
+    }, 1520);
 
-    // At 1820ms: hand off seamlessly to the open invitation
+    // At 1920ms: hand off seamlessly to the open invitation
     const t3 = window.setTimeout(() => {
       onOpen();
-    }, 1820);
+    }, 1920);
 
     timersRef.current = [t1, t2, t3];
   };
@@ -468,8 +468,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const isCardRising = phase === 'lifting' || phase === 'finishing';
   const isFinishing = phase === 'finishing';
 
-  const envelopeHeightClass = contained ? 'h-[232px]' : 'h-[258px] sm:h-[296px]';
-  const cardLiftY = contained ? -105 : -138;
+  const envelopeHeightClass = contained ? 'h-[224px]' : 'h-[252px] sm:h-[286px]';
+  const cardLiftY = contained ? -148 : -178;
 
   return (
     <AnimatePresence>
@@ -563,9 +563,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               initial={{ opacity: 0, y: 64, scale: 0.84, rotateX: 22, rotateY: -6 }}
               animate={{
                 opacity: isFinishing ? 0 : 1,
-                y: isFinishing ? 95 : isCardRising ? 36 : 0,
+                y: isFinishing ? 105 : isCardRising ? 68 : 0,
                 scale: isFinishing ? 0.92 : 1,
-                rotateX: isCardRising ? 14 : tilt.rx,
+                rotateX: isCardRising ? 8 : tilt.rx,
                 rotateY: isCardRising ? 0 : tilt.ry,
               }}
               transition={{
@@ -593,10 +593,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 style={{ transformStyle: 'preserve-3d' }}
                 className="relative h-full w-full"
               >
-                {/* LAYER 1 (z-10): Back Wall of Envelope + Ornate Inner Liner */}
+                {/* LAYER 1 (z=-8px, z-10): Back Wall of Envelope + Ornate Inner Liner */}
                 <div
                   style={{
                     background: palette.envBase,
+                    transform: 'translateZ(-8px)',
                     boxShadow:
                       '0 34px 70px -16px rgba(0, 0, 0, 0.65), 0 12px 24px -8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.28)',
                   }}
@@ -614,16 +615,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   />
                 </div>
 
-                {/* LAYER 2 (z-25): Physical Inner Wedding Invitation Card (Slides UP & OUT of Pocket!) */}
+                {/* LAYER 2 (z=0px -> z=18px on finish, z-25): Physical Inner Wedding Invitation Card
+                    Strictly parallel to envelope plane (rotateX: 0) so it NEVER slices through the back wall! */}
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isFinishing ? cardLiftY - 36 : isCardRising ? cardLiftY : 4,
-                    scale: isFinishing ? 1.12 : isCardRising ? 1.05 : 0.94,
-                    rotateX: isCardRising ? -6 : 0,
+                    y: isFinishing ? cardLiftY - 34 : isCardRising ? cardLiftY : 6,
+                    scale: isFinishing ? 1.08 : isCardRising ? 1.02 : 0.94,
+                    z: isFinishing ? 18 : 0,
                   }}
                   transition={{
-                    duration: isFinishing ? 0.5 : 0.95,
+                    duration: isFinishing ? 0.48 : 0.95,
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   style={{
@@ -631,11 +633,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     borderColor: palette.cardBorder,
                     color: palette.cardText,
                     boxShadow: isCardRising
-                      ? `0 28px 65px -10px rgba(0,0,0,0.55), 0 0 42px ${palette.ambientGlow}`
+                      ? `0 24px 60px -10px rgba(0,0,0,0.55), 0 0 38px ${palette.ambientGlow}`
                       : '0 6px 18px rgba(0,0,0,0.22)',
-                    transformStyle: 'preserve-3d',
                   }}
-                  className="absolute inset-x-3.5 bottom-3 top-2.5 z-[25] flex flex-col items-center justify-center overflow-hidden rounded-[12px] border-2 px-4 py-3 text-center"
+                  className="absolute inset-x-3.5 bottom-3 top-2 z-[25] flex flex-col items-center justify-start overflow-hidden rounded-[12px] border-2 px-4 pb-3 pt-4 text-center sm:pt-5"
                 >
                   {/* Double inner foil frame on the rising cardstock */}
                   <div
@@ -644,7 +645,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   />
 
                   {customCardContent ? (
-                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-center">
+                    <div className="relative z-10 flex w-full flex-col items-center">
                       {customCardContent}
                     </div>
                   ) : (
@@ -691,7 +692,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         )}
                       </div>
 
-                      <h3 className="mt-2.5 font-serif text-lg font-bold leading-tight sm:text-2xl">
+                      <h3 className="mt-2 font-serif text-lg font-bold leading-tight sm:text-2xl">
                         {isBirthday ? (
                           groomName
                         ) : (
@@ -707,7 +708,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                       <p
                         style={{ color: palette.cardMuted }}
-                        className="mt-1 text-[11px] font-semibold tracking-wider"
+                        className="mt-0.5 text-[11px] font-semibold tracking-wider"
                       >
                         {shortDate || weddingDateDisplay}
                       </p>
@@ -715,13 +716,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   )}
                 </motion.div>
 
-                {/* LAYER 3 (z-30): Left & Right Folded Diagonal Side Flaps */}
+                {/* LAYER 3 (z=+4px, z-30): Left & Right Folded Diagonal Side Flaps */}
                 <div
                   aria-hidden="true"
                   style={{
                     background: palette.envLeftFlap,
-                    clipPath: 'polygon(0 0, 52% 52%, 0 100%)',
-                    filter: 'drop-shadow(2px 0 4px rgba(0,0,0,0.18))',
+                    clipPath: 'polygon(0 0, 50% 54%, 0 100%)',
+                    transform: 'translateZ(4px)',
                   }}
                   className="pointer-events-none absolute inset-0 z-30 rounded-l-[16px]"
                 />
@@ -729,18 +730,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   aria-hidden="true"
                   style={{
                     background: palette.envRightFlap,
-                    clipPath: 'polygon(100% 0, 48% 52%, 100% 100%)',
-                    filter: 'drop-shadow(-2px 0 4px rgba(0,0,0,0.18))',
+                    clipPath: 'polygon(100% 0, 50% 54%, 100% 100%)',
+                    transform: 'translateZ(4px)',
                   }}
                   className="pointer-events-none absolute inset-0 z-30 rounded-r-[16px]"
                 />
 
-                {/* LAYER 4 (z-32): Bottom Front Pocket Flap + Embossed Gold Trim & Monogram */}
+                {/* LAYER 4 (z=+5px, z-32): Bottom Front Pocket Flap + Embossed Gold Trim & Monogram */}
                 <div
                   style={{
                     background: palette.envBottomFlap,
-                    clipPath: 'polygon(0 100%, 0 38%, 50% 48%, 100% 38%, 100% 100%)',
-                    filter: 'drop-shadow(0 -4px 10px rgba(0,0,0,0.22))',
+                    clipPath: 'polygon(0 100%, 0 42%, 50% 53%, 100% 42%, 100% 100%)',
+                    transform: 'translateZ(5px)',
                   }}
                   className="pointer-events-none absolute inset-0 z-[32] rounded-b-[16px]"
                 >
@@ -753,15 +754,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   />
                 </div>
 
-                {/* Crisp Metallic Crease Lines & Printed Front Pocket Details (z-34) */}
+                {/* Crisp Metallic Crease Lines & Printed Front Pocket Details (z=+6px, z-34) */}
                 <svg
                   viewBox="0 0 400 280"
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  style={{ transform: 'translateZ(6px)' }}
                   className="pointer-events-none absolute inset-0 z-[34] h-full w-full"
                 >
                   <polyline
-                    points="2,108 200,136 398,108"
+                    points="2,118 200,148 398,118"
                     fill="none"
                     stroke={palette.trimColor}
                     strokeWidth="1.4"
@@ -771,7 +773,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     x1="2"
                     y1="278"
                     x2="176"
-                    y2="132"
+                    y2="144"
                     stroke={palette.trimColor}
                     strokeWidth="0.9"
                     strokeOpacity="0.32"
@@ -780,16 +782,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     x1="398"
                     y1="278"
                     x2="224"
-                    y2="132"
+                    y2="144"
                     stroke={palette.trimColor}
                     strokeWidth="0.9"
                     strokeOpacity="0.32"
                   />
                 </svg>
 
-                {/* Front Pocket Typography (Couple Names & Date printed in foil) */}
+                {/* Front Pocket Typography (Couple Names & Date printed in foil, z=+7px) */}
                 <div
-                  style={{ color: palette.textOnEnv }}
+                  style={{ color: palette.textOnEnv, transform: 'translateZ(7px)' }}
                   className="pointer-events-none absolute inset-x-4 bottom-4 z-[35] text-center sm:bottom-5"
                 >
                   <p
@@ -816,22 +818,26 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   </p>
                 </div>
 
-                {/* LAYER 5 (z-40 when sealed -> drops to z-18 once flap swings open behind the card!):
+                {/* LAYER 5 (z=+9px when sealed -> moves to z=-4px behind card once open!):
                     TRUE 3D HINGED TOP TRIANGULAR FLAP WITH FRONT & BACK LINED FACES */}
                 <motion.div
                   initial={false}
                   animate={{
                     rotateX: isFlapOpen ? -178 : 0,
+                    z: isCardRising ? -4 : 9,
                   }}
                   transition={{
-                    duration: 0.92,
-                    delay: isFlapOpen ? 0.14 : 0,
-                    ease: [0.22, 1, 0.36, 1],
+                    rotateX: {
+                      duration: 0.88,
+                      delay: isFlapOpen ? 0.12 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    },
+                    z: { duration: 0.05 },
                   }}
                   style={{
                     transformOrigin: 'top center',
                     transformStyle: 'preserve-3d',
-                    zIndex: isCardRising ? 18 : 40,
+                    zIndex: isCardRising ? 14 : 40,
                   }}
                   className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
                 >
@@ -842,7 +848,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
-                      filter: 'drop-shadow(0 12px 18px rgba(0,0,0,0.34))',
                     }}
                     className="absolute inset-0 rounded-t-[16px]"
                   >
@@ -913,8 +918,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   </div>
                 </motion.div>
 
-                {/* LAYER 6 (z-50): 3D MOLDED WAX SEAL BUTTON + SPARKLE BURST ON BREAK */}
-                <div className="absolute left-1/2 top-[53%] z-50 -translate-x-1/2 -translate-y-1/2">
+                {/* LAYER 6 (z=+14px, z-50): 3D MOLDED WAX SEAL BUTTON + SPARKLE BURST ON BREAK */}
+                <div
+                  style={{ transform: 'translate(-50%, -50%) translateZ(14px)' }}
+                  className="absolute left-1/2 top-[54%] z-50"
+                >
                   {/* Radial Golden Sparkle Burst when wax seal breaks */}
                   {phase === 'unsealing' &&
                     SPARKLE_ANGLES.map((deg) => {

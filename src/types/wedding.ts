@@ -68,6 +68,7 @@ export interface BankAccountInfo {
   bankName: string;
   accountNumber: string;
   accountHolder: string;
+  customQrImageUrl?: string;
 }
 
 export interface MusicConfig {

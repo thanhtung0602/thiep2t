@@ -262,6 +262,7 @@ const CORE_SCHEMA_STATEMENTS = [
     bank_name TEXT NOT NULL,
     account_number TEXT NOT NULL,
     account_holder TEXT NOT NULL,
+    custom_qr_image_url TEXT,
     UNIQUE(card_id, side)
   )`,
   `CREATE TABLE IF NOT EXISTS rsvp_submissions (
@@ -315,6 +316,7 @@ const MIGRATION_ALTERS = [
   'ALTER TABLE wedding_cards ADD COLUMN edit_secret TEXT',
   'ALTER TABLE users ADD COLUMN google_sub TEXT',
   'ALTER TABLE users ADD COLUMN avatar_url TEXT',
+  'ALTER TABLE wedding_bank_accounts ADD COLUMN custom_qr_image_url TEXT',
 ];
 
 export interface CardRecordPayload {
@@ -377,12 +379,14 @@ export interface CardRecordPayload {
     bankName: string;
     accountNumber: string;
     accountHolder: string;
+    customQrImageUrl?: string;
   };
   bankBride: {
     bankId: string;
     bankName: string;
     accountNumber: string;
     accountHolder: string;
+    customQrImageUrl?: string;
   };
   customDesign?: Record<string, unknown>;
   isPublished: boolean;
@@ -483,12 +487,18 @@ export async function hydrateCardRow(row: Record<string, unknown>): Promise<Card
       bankName: groomBank ? String(groomBank.bank_name) : 'Vietcombank',
       accountNumber: groomBank ? String(groomBank.account_number) : '',
       accountHolder: groomBank ? String(groomBank.account_holder) : '',
+      customQrImageUrl: groomBank?.custom_qr_image_url
+        ? String(groomBank.custom_qr_image_url)
+        : undefined,
     },
     bankBride: {
       bankId: brideBank ? String(brideBank.bank_id) : 'TCB',
       bankName: brideBank ? String(brideBank.bank_name) : 'Techcombank',
       accountNumber: brideBank ? String(brideBank.account_number) : '',
       accountHolder: brideBank ? String(brideBank.account_holder) : '',
+      customQrImageUrl: brideBank?.custom_qr_image_url
+        ? String(brideBank.custom_qr_image_url)
+        : undefined,
     },
     customDesign: (() => {
       if (!row.custom_design_json || typeof row.custom_design_json !== 'string') return undefined;
@@ -685,28 +695,30 @@ export async function upsertFullCard(
     await tx.run('DELETE FROM wedding_bank_accounts WHERE card_id = ?', cardId);
     if (card.bankGroom) {
       await tx.run(
-        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder, custom_qr_image_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         crypto.randomUUID(),
         cardId,
         'groom',
         s(card.bankGroom.bankId, 'VCB'),
         s(card.bankGroom.bankName, 'Vietcombank'),
         s(card.bankGroom.accountNumber),
-        s(card.bankGroom.accountHolder)
+        s(card.bankGroom.accountHolder),
+        card.bankGroom.customQrImageUrl ? s(card.bankGroom.customQrImageUrl) : null
       );
     }
     if (card.bankBride) {
       await tx.run(
-        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO wedding_bank_accounts (id, card_id, side, bank_id, bank_name, account_number, account_holder, custom_qr_image_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         crypto.randomUUID(),
         cardId,
         'bride',
         s(card.bankBride.bankId, 'TCB'),
         s(card.bankBride.bankName, 'Techcombank'),
         s(card.bankBride.accountNumber),
-        s(card.bankBride.accountHolder)
+        s(card.bankBride.accountHolder),
+        card.bankBride.customQrImageUrl ? s(card.bankBride.customQrImageUrl) : null
       );
     }
   });

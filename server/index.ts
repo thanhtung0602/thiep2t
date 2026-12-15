@@ -603,6 +603,22 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
             : undefined,
         }
       : payload.music,
+    bankGroom: payload.bankGroom
+      ? {
+          ...payload.bankGroom,
+          customQrImageUrl: payload.bankGroom.customQrImageUrl
+            ? sanitizeCardUrl(payload.bankGroom.customQrImageUrl) || undefined
+            : undefined,
+        }
+      : payload.bankGroom,
+    bankBride: payload.bankBride
+      ? {
+          ...payload.bankBride,
+          customQrImageUrl: payload.bankBride.customQrImageUrl
+            ? sanitizeCardUrl(payload.bankBride.customQrImageUrl) || undefined
+            : undefined,
+        }
+      : payload.bankBride,
     customDesign: cleanCustomDesign,
   };
 }

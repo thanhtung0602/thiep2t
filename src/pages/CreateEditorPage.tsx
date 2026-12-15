@@ -3270,6 +3270,74 @@ export const CreateEditorPage: React.FC = () => {
                                   className={inputClass}
                                 />
                               </div>
+
+                              {/* Custom QR Image Upload from Device (Groom / Birthday Celebrant) */}
+                              <div className="rounded-xl border border-dashed border-[#C5A059]/60 bg-white p-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1F1F1F]">
+                                    <QrCode className="h-3.5 w-3.5 text-[#C5A059]" />
+                                    <span>Ảnh mã QR từ máy (tùy chọn)</span>
+                                  </span>
+                                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-2.5 py-1 text-[10px] font-semibold text-[#F5DFA9] transition hover:bg-[#333]">
+                                    <Upload className="h-3 w-3" />
+                                    <span>
+                                      {draft.bankGroom.customQrImageUrl ? 'Đổi ảnh QR' : 'Tải ảnh QR'}
+                                    </span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) =>
+                                        void handleFileUpload(e, (url) =>
+                                          updateDraft((prev) => ({
+                                            ...prev,
+                                            bankGroom: {
+                                              ...prev.bankGroom,
+                                              customQrImageUrl: url,
+                                            },
+                                          }))
+                                        )
+                                      }
+                                    />
+                                  </label>
+                                </div>
+                                {draft.bankGroom.customQrImageUrl ? (
+                                  <div className="mt-2 flex items-center gap-2.5 rounded-lg bg-[#FAF8F5] p-2">
+                                    <img
+                                      src={draft.bankGroom.customQrImageUrl}
+                                      alt="Ảnh QR đã tải lên"
+                                      className="h-14 w-14 shrink-0 rounded-lg border border-[#E6DDD3] bg-white object-contain p-0.5"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-[10px] font-semibold text-emerald-700">
+                                        Đang hiển thị ảnh QR tải từ máy
+                                      </p>
+                                      <p className="mt-0.5 text-[9.5px] text-[#6B645C]">
+                                        Khách mở hộp quà sẽ thấy ngay ảnh mã QR này.
+                                      </p>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateDraft((prev) => ({
+                                            ...prev,
+                                            bankGroom: {
+                                              ...prev.bankGroom,
+                                              customQrImageUrl: undefined,
+                                            },
+                                          }))
+                                        }
+                                        className="mt-1 inline-flex cursor-pointer items-center gap-1 text-[10px] font-semibold text-rose-600 hover:underline"
+                                      >
+                                        <Trash2 className="h-3 w-3" /> Xóa (dùng VietQR tự động)
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <p className="mt-1 text-[10px] leading-relaxed text-[#6B645C]">
+                                    Hỗ trợ tải ảnh QR Ngân hàng, MoMo, ZaloPay... Nếu bỏ trống, hệ thống tự tạo mã VietQR theo STK ở trên.
+                                  </p>
+                                )}
+                              </div>
                             </div>
                           </div>
 
@@ -3339,6 +3407,74 @@ export const CreateEditorPage: React.FC = () => {
                                   }
                                   className={inputClass}
                                 />
+                              </div>
+
+                              {/* Custom QR Image Upload from Device (Bride) */}
+                              <div className="rounded-xl border border-dashed border-[#8B1E24]/45 bg-white p-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1F1F1F]">
+                                    <QrCode className="h-3.5 w-3.5 text-[#8B1E24]" />
+                                    <span>Ảnh mã QR từ máy (tùy chọn)</span>
+                                  </span>
+                                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#8B1E24] px-2.5 py-1 text-[10px] font-semibold text-white transition hover:brightness-110">
+                                    <Upload className="h-3 w-3" />
+                                    <span>
+                                      {draft.bankBride.customQrImageUrl ? 'Đổi ảnh QR' : 'Tải ảnh QR'}
+                                    </span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) =>
+                                        void handleFileUpload(e, (url) =>
+                                          updateDraft((prev) => ({
+                                            ...prev,
+                                            bankBride: {
+                                              ...prev.bankBride,
+                                              customQrImageUrl: url,
+                                            },
+                                          }))
+                                        )
+                                      }
+                                    />
+                                  </label>
+                                </div>
+                                {draft.bankBride.customQrImageUrl ? (
+                                  <div className="mt-2 flex items-center gap-2.5 rounded-lg bg-[#FAF8F5] p-2">
+                                    <img
+                                      src={draft.bankBride.customQrImageUrl}
+                                      alt="Ảnh QR Cô dâu đã tải lên"
+                                      className="h-14 w-14 shrink-0 rounded-lg border border-[#E6DDD3] bg-white object-contain p-0.5"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-[10px] font-semibold text-emerald-700">
+                                        Đang hiển thị ảnh QR tải từ máy
+                                      </p>
+                                      <p className="mt-0.5 text-[9.5px] text-[#6B645C]">
+                                        Khách chọn tab Cô dâu sẽ thấy ngay ảnh mã QR này.
+                                      </p>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateDraft((prev) => ({
+                                            ...prev,
+                                            bankBride: {
+                                              ...prev.bankBride,
+                                              customQrImageUrl: undefined,
+                                            },
+                                          }))
+                                        }
+                                        className="mt-1 inline-flex cursor-pointer items-center gap-1 text-[10px] font-semibold text-rose-600 hover:underline"
+                                      >
+                                        <Trash2 className="h-3 w-3" /> Xóa (dùng VietQR tự động)
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <p className="mt-1 text-[10px] leading-relaxed text-[#6B645C]">
+                                    Hỗ trợ tải ảnh QR Ngân hàng, MoMo, ZaloPay... Nếu bỏ trống, hệ thống tự tạo mã VietQR theo STK ở trên.
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </div>

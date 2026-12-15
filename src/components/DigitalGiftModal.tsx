@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Download, Gift, Loader2, QrCode, X } from 'lucide-react';
 import { BankAccountInfo, ThemeId } from '../types/wedding';
@@ -35,11 +35,21 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   const tokens = THEME_TOKENS[themeId];
 
   const currentBank = isBirthday || activeTab === 'groom' ? bankGroom : bankBride;
-  const qrUrl = buildVietQrUrl(
-    currentBank.bankId,
-    currentBank.accountNumber,
-    currentBank.accountHolder
-  );
+  const customQrUrl = currentBank.customQrImageUrl?.trim() || '';
+  const hasAutoBank = Boolean(currentBank.accountNumber?.trim());
+  const qrUrl = customQrUrl
+    ? customQrUrl
+    : hasAutoBank
+      ? buildVietQrUrl(
+          currentBank.bankId,
+          currentBank.accountNumber,
+          currentBank.accountHolder
+        )
+      : '';
+
+  useEffect(() => {
+    setImgError(false);
+  }, [qrUrl]);
 
   const handleDownloadVietQr = async () => {
     if (savingQr || imgError || !qrUrl) return;
@@ -178,25 +188,25 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
             {/* QR & Bank Details */}
             <div className="p-4 text-center sm:p-6">
               <div className="mx-auto flex w-48 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#E6DDD3] bg-white p-3 shadow-sm sm:w-56">
-                {!imgError && currentBank.accountNumber ? (
+                {!imgError && qrUrl ? (
                   <img
                     src={qrUrl}
-                    alt={`Mã VietQR ${currentBank.accountHolder}`}
+                    alt={`Mã QR ${currentBank.accountHolder || groomShortName}`}
                     onError={() => setImgError(true)}
-                    className="h-auto w-full rounded-lg object-contain"
+                    className="max-h-56 h-auto w-full rounded-lg object-contain"
                   />
                 ) : (
                   <div className="flex h-44 w-full flex-col items-center justify-center rounded-xl bg-[#FAF8F5] p-4 text-[#6B645C]">
                     <QrCode className="mb-2 h-10 w-10 text-[#C5A059]" />
                     <p className="text-xs font-medium">VietQR {currentBank.bankId}</p>
                     <p className="mt-1 text-[11px] opacity-80">
-                      STK: {currentBank.accountNumber}
+                      STK: {currentBank.accountNumber || 'Chưa cập nhật'}
                     </p>
                   </div>
                 )}
               </div>
 
-              {!imgError && currentBank.accountNumber && (
+              {!imgError && qrUrl && (
                 <div className="mt-3 flex flex-col items-center">
                   <button
                     type="button"
@@ -209,7 +219,13 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                     ) : (
                       <Download className="h-3.5 w-3.5 text-[#C5A059]" />
                     )}
-                    <span>{savingQr ? 'Đang tải ảnh QR...' : 'Tải ảnh VietQR (.PNG)'}</span>
+                    <span>
+                      {savingQr
+                        ? 'Đang tải ảnh QR...'
+                        : customQrUrl
+                          ? 'Tải ảnh mã QR (.PNG)'
+                          : 'Tải ảnh VietQR (.PNG)'}
+                    </span>
                   </button>
                   {qrSaveNote && (
                     <p className="mt-1.5 text-[11px] font-medium text-emerald-700">{qrSaveNote}</p>

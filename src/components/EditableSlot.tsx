@@ -90,15 +90,16 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     (localEditing || (controls?.editingSlotId === slotId && isSelected));
 
   useEffect(() => {
-    if (!editableText && contentRef.current && override?.text === undefined) {
-      const hasImage = Boolean(contentRef.current.querySelector('img'));
-      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!hasImage && txt.length > 0) {
-        setAutoEditable(true);
-        setDetectedText(txt);
-      }
+    if (editableText || autoEditable || !contentRef.current || override?.text !== undefined) {
+      return;
     }
-  }, [editableText, override?.text, children]);
+    const hasImage = Boolean(contentRef.current.querySelector('img'));
+    const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!hasImage && txt.length > 0) {
+      setAutoEditable(true);
+      setDetectedText(txt);
+    }
+  }, [editableText, autoEditable, override?.text]);
 
   useEffect(() => {
     if (!isSelected && localEditing) {
@@ -384,7 +385,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       )}
 
       {/* Canva Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
-      {isSelected && !isInlineEditing && (
+      {isSelected && !isInlineEditing && !dragging && (
         <div data-canva-chrome="true" className="pointer-events-none absolute inset-0 z-50">
           {/* Quick Floating Pill Above Element */}
           <div

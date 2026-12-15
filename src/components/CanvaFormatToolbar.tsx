@@ -5,6 +5,7 @@ import {
   AlignRight,
   Bold,
   Check,
+  EyeOff,
   Italic,
   Minus,
   PaintBucket,
@@ -13,7 +14,7 @@ import {
   Plus,
   RotateCcw,
   RotateCw,
-  Trash2,
+  Sparkles,
   Underline,
 } from 'lucide-react';
 import { CardFontId, SubElementOverride } from '../types/wedding';
@@ -65,6 +66,7 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
 }) => {
   const [openColorMenu, setOpenColorMenu] = useState<'text' | 'bg' | null>(null);
   const slotId = selectedMeta.slotId;
+  const isText = Boolean(selectedMeta.editableText);
   const scale = override.scale ?? 1;
   const rotation = override.rotation || 0;
   const currentText =
@@ -86,245 +88,18 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
     onUpdate(slotId, { opacity: next });
   };
 
+  const controlPillBtn =
+    'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#E7E2F3] bg-[#FAF9FC] px-2.5 text-[11px] font-semibold text-[#1F1F1F] transition-colors hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:text-[#6D28D9]';
+
   return (
-    <div className="z-40 w-full max-w-4xl shrink-0 border-t border-[#7C3AED]/30 bg-white px-2.5 py-2 shadow-[0_-10px_28px_rgba(124,58,237,0.12)] sm:px-3 lg:mb-2 lg:rounded-2xl lg:border lg:shadow-lg">
-      {/* Row 1: Element Label + Direct Text Input + Inline Edit + Done */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F3FF] px-2.5 py-1 text-[10px] font-bold text-[#6D28D9]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#7C3AED]" />
-          <span className="max-w-[120px] truncate">{selectedMeta.label}</span>
-        </span>
-
-        {selectedMeta.editableText && (
-          <div className="flex min-w-[160px] flex-1 items-center gap-1.5">
-            <input
-              type="text"
-              value={currentText}
-              onChange={(e) => onUpdate(slotId, { text: e.target.value })}
-              placeholder="Gõ để sửa nội dung chữ ngay lập tức..."
-              className="min-w-0 flex-1 rounded-xl border border-[#DDD6FE] bg-[#FAF9FF] px-2.5 py-1 text-xs font-medium text-[#1F1F1F] outline-none transition focus:border-[#7C3AED] focus:bg-white"
-            />
-            <button
-              type="button"
-              onClick={onStartInlineEdit}
-              title="Gõ trực tiếp ngay trên vị trí chữ ở thiệp"
-              className="hidden shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] sm:inline-flex"
-            >
-              <Pencil className="h-3 w-3" />
-              <span>Sửa tại chỗ</span>
-            </button>
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#6D28D9]"
-        >
-          <Check className="h-3 w-3" />
-          <span>Xong</span>
-        </button>
-      </div>
-
-      {/* Row 2: Canva Contextual Formatting Controls */}
-      <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        {/* Font Picker (Canva style select) */}
-        <select
-          value={override.fontFamily || ''}
-          onChange={(e) =>
-            onUpdate(slotId, {
-              fontFamily: (e.target.value || undefined) as CardFontId | undefined,
-            })
-          }
-          title="Đổi phông chữ"
-          className="h-8 max-w-[138px] shrink-0 cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-2 text-[11px] font-semibold text-[#1F1F1F] outline-none hover:border-[#7C3AED] focus:border-[#7C3AED]"
-        >
-          <option value="">Font mặc định</option>
-          {CARD_FONT_OPTIONS.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.label}
-            </option>
-          ))}
-        </select>
-
-        {/* Size Stepper (Canva style pill) */}
-        <div className="flex h-8 shrink-0 items-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
-          <button
-            type="button"
-            onClick={() =>
-              onUpdate(slotId, {
-                scale: Math.max(0.45, Math.round((scale - 0.1) * 100) / 100),
-              })
-            }
-            className="flex h-full w-7 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#F5F3FF]"
-            title="Thu nhỏ"
-          >
-            <Minus className="h-3 w-3" />
-          </button>
-          <span className="min-w-[38px] border-x border-[#E5E7EB] px-1.5 text-center text-[11px] font-semibold tabular-nums text-[#1F1F1F]">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              onUpdate(slotId, {
-                scale: Math.min(2.4, Math.round((scale + 0.1) * 100) / 100),
-              })
-            }
-            className="flex h-full w-7 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#F5F3FF]"
-            title="Phóng to"
-          >
-            <Plus className="h-3 w-3" />
-          </button>
-        </div>
-
-        {/* Text Color Trigger */}
-        <button
-          type="button"
-          onClick={() => setOpenColorMenu((m) => (m === 'text' ? null : 'text'))}
-          title="Đổi màu chữ"
-          className={`flex h-8 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-2 text-[11px] font-bold transition ${
-            openColorMenu === 'text'
-              ? 'border-[#7C3AED] bg-[#F5F3FF] text-[#6D28D9]'
-              : 'border-[#E5E7EB] bg-white text-[#1F1F1F] hover:border-[#7C3AED]'
-          }`}
-        >
-          <span className="leading-none">A</span>
-          <span
-            className="mt-0.5 h-1 w-4 rounded-full border border-black/10"
-            style={{ backgroundColor: override.color || '#1F1F1F' }}
-          />
-        </button>
-
-        {/* Background Highlight Color Trigger */}
-        <button
-          type="button"
-          onClick={() => setOpenColorMenu((m) => (m === 'bg' ? null : 'bg'))}
-          title="Đổi màu nền ô chữ"
-          className={`flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold transition ${
-            openColorMenu === 'bg' || override.bgColor
-              ? 'border-[#7C3AED] bg-[#F5F3FF] text-[#6D28D9]'
-              : 'border-[#E5E7EB] bg-white text-[#1F1F1F] hover:border-[#7C3AED]'
-          }`}
-        >
-          <PaintBucket className="h-3.5 w-3.5" />
-          <span
-            className="h-3 w-3 rounded-full border border-black/20"
-            style={{ backgroundColor: override.bgColor || 'transparent' }}
-          />
-        </button>
-
-        {/* Bold / Italic / Underline */}
-        <div className="flex h-8 shrink-0 items-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
-          <button
-            type="button"
-            onClick={() =>
-              onUpdate(slotId, {
-                fontWeight: override.fontWeight === 'bold' ? 'normal' : 'bold',
-              })
-            }
-            title="In đậm"
-            className={`flex h-full w-7 cursor-pointer items-center justify-center transition ${
-              override.fontWeight === 'bold'
-                ? 'bg-[#7C3AED] text-white'
-                : 'text-[#1F1F1F] hover:bg-[#F5F3FF]'
-            }`}
-          >
-            <Bold className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onUpdate(slotId, { italic: !override.italic })}
-            title="In nghiêng"
-            className={`flex h-full w-7 cursor-pointer items-center justify-center border-x border-[#E5E7EB] transition ${
-              override.italic
-                ? 'bg-[#7C3AED] text-white'
-                : 'text-[#1F1F1F] hover:bg-[#F5F3FF]'
-            }`}
-          >
-            <Italic className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onUpdate(slotId, { underline: !override.underline })}
-            title="Gạch chân"
-            className={`flex h-full w-7 cursor-pointer items-center justify-center transition ${
-              override.underline
-                ? 'bg-[#7C3AED] text-white'
-                : 'text-[#1F1F1F] hover:bg-[#F5F3FF]'
-            }`}
-          >
-            <Underline className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Text Align */}
-        <button
-          type="button"
-          onClick={cycleAlign}
-          title="Căn lề (Trái / Giữa / Phải)"
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#1F1F1F] hover:border-[#7C3AED] hover:bg-[#F5F3FF]"
-        >
-          {override.textAlign === 'left' ? (
-            <AlignLeft className="h-3.5 w-3.5" />
-          ) : override.textAlign === 'right' ? (
-            <AlignRight className="h-3.5 w-3.5" />
-          ) : (
-            <AlignCenter className="h-3.5 w-3.5" />
-          )}
-        </button>
-
-        {/* Opacity */}
-        <button
-          type="button"
-          onClick={cycleOpacity}
-          title="Độ mờ (100% / 80% / 60% / 40%)"
-          className="h-8 shrink-0 cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-2 text-[10px] font-semibold tabular-nums text-[#1F1F1F] hover:border-[#7C3AED]"
-        >
-          Mờ {opacityPct}%
-        </button>
-
-        {/* Quick Rotate */}
-        <button
-          type="button"
-          onClick={() =>
-            onUpdate(slotId, {
-              rotation: rotation >= 30 ? -30 : rotation + 10,
-            })
-          }
-          title="Xoay nhanh +10°"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2 text-[11px] font-semibold text-[#1F1F1F] hover:border-[#7C3AED]"
-        >
-          <RotateCw className="h-3.5 w-3.5 text-[#7C3AED]" />
-          <span className="tabular-nums">{rotation}°</span>
-        </button>
-
-        {/* Reset */}
-        <button
-          type="button"
-          onClick={() => onReset(slotId)}
-          title="Khôi phục nguyên bản"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2 text-[11px] font-semibold text-[#1F1F1F] hover:border-[#7C3AED]"
-        >
-          <RotateCcw className="h-3.5 w-3.5 text-[#7C3AED]" />
-          <span>Gốc</span>
-        </button>
-
-        {/* Hide / Delete */}
-        <button
-          type="button"
-          onClick={onHide}
-          title="Ẩn chữ/ô này"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-100"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          <span>Ẩn</span>
-        </button>
-      </div>
-
-      {/* Expandable Canva Color Palette Tray */}
-      {openColorMenu && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-[#EDE9FE] bg-[#FAF9FF] px-2.5 py-2">
+    <div
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      className="relative w-full border-t border-[#E5E0F5] bg-white/96 px-3 py-2.5 shadow-[0_-12px_36px_-8px_rgba(30,27,46,0.18)] backdrop-blur-xl lg:w-auto lg:max-w-[min(92vw,760px)] lg:rounded-2xl lg:border lg:px-3.5 lg:py-2.5 lg:shadow-[0_18px_48px_-12px_rgba(30,27,46,0.26)]"
+    >
+      {/* Floating Upward Color Picker Popover (Zero Height Shift!) */}
+      {isText && openColorMenu && (
+        <div className="absolute bottom-full left-1/2 z-50 mb-2 flex w-[min(94vw,430px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#DDD6FE] bg-white/98 px-3 py-2.5 shadow-2xl backdrop-blur-xl">
           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
             <Palette className="h-3 w-3" />
             {openColorMenu === 'text' ? 'Màu chữ:' : 'Màu nền:'}
@@ -345,15 +120,15 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
                   type="button"
                   onClick={() => onUpdate(slotId, { color: col })}
                   style={{ backgroundColor: col }}
-                  className={`h-5 w-5 cursor-pointer rounded-full border transition ${
+                  className={`h-5 w-5 cursor-pointer rounded-full border transition-transform ${
                     override.color === col
-                      ? 'scale-110 border-[#7C3AED] ring-2 ring-[#7C3AED]/40'
+                      ? 'scale-115 border-[#7C3AED] ring-2 ring-[#7C3AED]/40'
                       : 'border-black/20 hover:scale-105'
                   }`}
                   title={col}
                 />
               ))}
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
+              <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
                 <span>Tự chọn</span>
                 <input
                   type="color"
@@ -371,7 +146,7 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
                   type="button"
                   onClick={() => onUpdate(slotId, { bgColor: col || undefined })}
                   style={col ? { backgroundColor: col } : undefined}
-                  className={`flex h-5 cursor-pointer items-center justify-center rounded-full border px-2 text-[10px] font-semibold transition ${
+                  className={`flex h-5 cursor-pointer items-center justify-center rounded-full border px-2 text-[10px] font-semibold transition-transform ${
                     col ? 'w-5 px-0' : 'bg-white text-[#4B5563]'
                   } ${
                     (override.bgColor || '') === col
@@ -383,7 +158,7 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
                   {!col && 'Không nền'}
                 </button>
               ))}
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
+              <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-2 py-0.5 text-[10px] font-semibold text-[#6D28D9]">
                 <span>Tự chọn</span>
                 <input
                   type="color"
@@ -394,6 +169,341 @@ export const CanvaFormatToolbar: React.FC<CanvaFormatToolbarProps> = ({
               </label>
             </>
           )}
+        </div>
+      )}
+
+      {/* STICKER / IMAGE MODE: Ultra-clean single-row floating pill (no text-only clutter!) */}
+      {!isText ? (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-bold text-[#5B21B6]">
+              <Sparkles className="h-3 w-3 shrink-0 text-[#7C3AED]" />
+              <span className="max-w-[200px] truncate">{selectedMeta.label}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-3 py-1 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#6D28D9]"
+            >
+              <Check className="h-3 w-3" />
+              <span>Xong</span>
+            </button>
+          </div>
+
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {/* Size Stepper */}
+            <div className="flex h-8 shrink-0 items-center overflow-hidden rounded-xl border border-[#E7E2F3] bg-[#FAF9FC]">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(slotId, {
+                    scale: Math.max(0.45, Math.round((scale - 0.1) * 100) / 100),
+                  })
+                }
+                className="flex h-full w-8 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#EDE9FE] hover:text-[#6D28D9]"
+                title="Thu nhỏ"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="min-w-[44px] border-x border-[#E7E2F3] bg-white px-1.5 py-1 text-center text-[11px] font-bold tabular-nums text-[#1F1F1F]">
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(slotId, {
+                    scale: Math.min(2.4, Math.round((scale + 0.1) * 100) / 100),
+                  })
+                }
+                className="flex h-full w-8 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#EDE9FE] hover:text-[#6D28D9]"
+                title="Phóng to"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Rotate */}
+            <button
+              type="button"
+              onClick={() =>
+                onUpdate(slotId, {
+                  rotation: rotation >= 30 ? -30 : rotation + 10,
+                })
+              }
+              title="Xoay nhanh +10°"
+              className={controlPillBtn}
+            >
+              <RotateCw className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span className="tabular-nums">{rotation}°</span>
+            </button>
+
+            {/* Opacity */}
+            <button
+              type="button"
+              onClick={cycleOpacity}
+              title="Độ trong suốt"
+              className={controlPillBtn}
+            >
+              <span className="tabular-nums">Mờ {opacityPct}%</span>
+            </button>
+
+            {/* Reset */}
+            <button
+              type="button"
+              onClick={() => onReset(slotId)}
+              title="Đặt lại vị trí & kích thước gốc"
+              className={controlPillBtn}
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span>Đặt lại</span>
+            </button>
+
+            {/* Hide */}
+            <button
+              type="button"
+              onClick={onHide}
+              title="Ẩn sticker này"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-100"
+            >
+              <EyeOff className="h-3.5 w-3.5" />
+              <span>Ẩn</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* TEXT MODE: Full Canva Typography Floating Bar */
+        <div className="space-y-2">
+          {/* Row 1: Element Badge + Direct Text Input + Inline Edit + Done */}
+          <div className="flex items-center gap-1.5">
+            <span className="hidden shrink-0 items-center gap-1 rounded-full bg-[#F5F3FF] px-2.5 py-1 text-[10px] font-bold text-[#6D28D9] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#7C3AED]" />
+              <span className="max-w-[110px] truncate">{selectedMeta.label}</span>
+            </span>
+
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <input
+                type="text"
+                value={currentText}
+                onChange={(e) => onUpdate(slotId, { text: e.target.value })}
+                placeholder="Gõ để sửa nội dung chữ..."
+                className="min-w-0 flex-1 rounded-xl border border-[#DDD6FE] bg-[#FAF9FF] px-2.5 py-1.5 text-xs font-medium text-[#1F1F1F] outline-none transition-colors focus:border-[#7C3AED] focus:bg-white"
+              />
+              <button
+                type="button"
+                onClick={onStartInlineEdit}
+                title="Gõ trực tiếp ngay trên thiệp"
+                className="hidden shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1.5 text-[11px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE] sm:inline-flex"
+              >
+                <Pencil className="h-3 w-3" />
+                <span>Sửa tại chỗ</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#6D28D9]"
+            >
+              <Check className="h-3 w-3" />
+              <span>Xong</span>
+            </button>
+          </div>
+
+          {/* Row 2: Canva Typography Formatting Controls */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {/* Font Picker */}
+            <select
+              value={override.fontFamily || ''}
+              onChange={(e) =>
+                onUpdate(slotId, {
+                  fontFamily: (e.target.value || undefined) as CardFontId | undefined,
+                })
+              }
+              title="Đổi phông chữ"
+              className="h-8 max-w-[132px] shrink-0 cursor-pointer rounded-xl border border-[#E7E2F3] bg-[#FAF9FC] px-2 text-[11px] font-semibold text-[#1F1F1F] outline-none hover:border-[#7C3AED] focus:border-[#7C3AED]"
+            >
+              <option value="">Font mặc định</option>
+              {CARD_FONT_OPTIONS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+
+            {/* Size Stepper */}
+            <div className="flex h-8 shrink-0 items-center overflow-hidden rounded-xl border border-[#E7E2F3] bg-[#FAF9FC]">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(slotId, {
+                    scale: Math.max(0.45, Math.round((scale - 0.1) * 100) / 100),
+                  })
+                }
+                className="flex h-full w-7 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#EDE9FE]"
+                title="Thu nhỏ"
+              >
+                <Minus className="h-3 w-3" />
+              </button>
+              <span className="min-w-[38px] border-x border-[#E7E2F3] bg-white px-1 py-1 text-center text-[11px] font-bold tabular-nums text-[#1F1F1F]">
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(slotId, {
+                    scale: Math.min(2.4, Math.round((scale + 0.1) * 100) / 100),
+                  })
+                }
+                className="flex h-full w-7 cursor-pointer items-center justify-center text-[#1F1F1F] hover:bg-[#EDE9FE]"
+                title="Phóng to"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
+            </div>
+
+            {/* Text Color Trigger */}
+            <button
+              type="button"
+              onClick={() => setOpenColorMenu((m) => (m === 'text' ? null : 'text'))}
+              title="Đổi màu chữ"
+              className={`flex h-8 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border px-2 text-[11px] font-bold transition-colors ${
+                openColorMenu === 'text'
+                  ? 'border-[#7C3AED] bg-[#F5F3FF] text-[#6D28D9]'
+                  : 'border-[#E7E2F3] bg-[#FAF9FC] text-[#1F1F1F] hover:border-[#7C3AED]'
+              }`}
+            >
+              <span className="leading-none">A</span>
+              <span
+                className="mt-0.5 h-1 w-4 rounded-full border border-black/15"
+                style={{ backgroundColor: override.color || '#1F1F1F' }}
+              />
+            </button>
+
+            {/* Background Color Trigger */}
+            <button
+              type="button"
+              onClick={() => setOpenColorMenu((m) => (m === 'bg' ? null : 'bg'))}
+              title="Đổi màu nền chữ"
+              className={`flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition-colors ${
+                openColorMenu === 'bg' || override.bgColor
+                  ? 'border-[#7C3AED] bg-[#F5F3FF] text-[#6D28D9]'
+                  : 'border-[#E7E2F3] bg-[#FAF9FC] text-[#1F1F1F] hover:border-[#7C3AED]'
+              }`}
+            >
+              <PaintBucket className="h-3.5 w-3.5" />
+              <span
+                className="h-3 w-3 rounded-full border border-black/20"
+                style={{ backgroundColor: override.bgColor || 'transparent' }}
+              />
+            </button>
+
+            {/* Bold / Italic / Underline */}
+            <div className="flex h-8 shrink-0 items-center overflow-hidden rounded-xl border border-[#E7E2F3] bg-[#FAF9FC]">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdate(slotId, {
+                    fontWeight: override.fontWeight === 'bold' ? 'normal' : 'bold',
+                  })
+                }
+                title="In đậm"
+                className={`flex h-full w-7 cursor-pointer items-center justify-center transition-colors ${
+                  override.fontWeight === 'bold'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#1F1F1F] hover:bg-[#EDE9FE]'
+                }`}
+              >
+                <Bold className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdate(slotId, { italic: !override.italic })}
+                title="In nghiêng"
+                className={`flex h-full w-7 cursor-pointer items-center justify-center border-x border-[#E7E2F3] transition-colors ${
+                  override.italic
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#1F1F1F] hover:bg-[#EDE9FE]'
+                }`}
+              >
+                <Italic className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdate(slotId, { underline: !override.underline })}
+                title="Gạch chân"
+                className={`flex h-full w-7 cursor-pointer items-center justify-center transition-colors ${
+                  override.underline
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'text-[#1F1F1F] hover:bg-[#EDE9FE]'
+                }`}
+              >
+                <Underline className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {/* Align */}
+            <button
+              type="button"
+              onClick={cycleAlign}
+              title="Căn lề (Trái / Giữa / Phải)"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E7E2F3] bg-[#FAF9FC] text-[#1F1F1F] hover:border-[#7C3AED] hover:bg-[#F5F3FF]"
+            >
+              {override.textAlign === 'left' ? (
+                <AlignLeft className="h-3.5 w-3.5" />
+              ) : override.textAlign === 'right' ? (
+                <AlignRight className="h-3.5 w-3.5" />
+              ) : (
+                <AlignCenter className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            {/* Opacity */}
+            <button
+              type="button"
+              onClick={cycleOpacity}
+              title="Độ mờ"
+              className={controlPillBtn}
+            >
+              <span className="tabular-nums">Mờ {opacityPct}%</span>
+            </button>
+
+            {/* Rotate */}
+            <button
+              type="button"
+              onClick={() =>
+                onUpdate(slotId, {
+                  rotation: rotation >= 30 ? -30 : rotation + 10,
+                })
+              }
+              title="Xoay nhanh +10°"
+              className={controlPillBtn}
+            >
+              <RotateCw className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span className="tabular-nums">{rotation}°</span>
+            </button>
+
+            {/* Reset */}
+            <button
+              type="button"
+              onClick={() => onReset(slotId)}
+              title="Khôi phục nguyên bản"
+              className={controlPillBtn}
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span>Gốc</span>
+            </button>
+
+            {/* Hide */}
+            <button
+              type="button"
+              onClick={onHide}
+              title="Ẩn dòng chữ này"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 transition-colors hover:bg-rose-100"
+            >
+              <EyeOff className="h-3.5 w-3.5" />
+              <span>Ẩn</span>
+            </button>
+          </div>
         </div>
       )}
     </div>

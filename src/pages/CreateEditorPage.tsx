@@ -3453,7 +3453,7 @@ export const CreateEditorPage: React.FC = () => {
         {/* RIGHT PANEL: ALWAYS-VISIBLE LIVE INTERACTIVE CANVAS (MOBILE FULL-SCREEN + DESKTOP SPLIT-SCREEN) */}
         <main
           ref={previewStageRef}
-          className="flex h-full min-h-0 flex-col items-center justify-between overflow-hidden bg-studio-dots lg:p-3"
+          className="relative flex h-full min-h-0 flex-col items-center overflow-hidden bg-studio-dots lg:p-3"
         >
           {/* Canvas Zoom + Undo/Redo + Quick Add + Built-in Block Drag/Resize Toolbar */}
           <div className="z-20 flex w-full max-w-5xl shrink-0 items-center justify-between gap-1.5 border-b border-[#E6DDD3] bg-white/95 px-2.5 py-1.5 backdrop-blur sm:gap-2 sm:px-3 lg:mb-2 lg:rounded-full lg:border lg:px-4">
@@ -3560,51 +3560,29 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 1-Second Long-Press Toast Notification */}
+          {/* Floating Toast Notification (Absolute positioned — ZERO layout shift!) */}
           {dragModeToast && (
-            <div className="z-30 mx-3 mt-1.5 flex shrink-0 items-center gap-2 rounded-full border border-[#7C3AED]/45 bg-[#1E1B2E] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg">
+            <div className="pointer-events-none absolute left-1/2 top-14 z-50 flex max-w-[92%] -translate-x-1/2 items-center gap-2 rounded-full border border-[#7C3AED]/45 bg-[#1E1B2E]/95 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-xl backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C4B5FD]" />
-              <span>{dragModeToast}</span>
+              <span className="truncate">{dragModeToast}</span>
             </div>
           )}
 
-          {/* Subtle Canva Helper Hint Pill when Canva Mode is active & nothing is selected */}
+          {/* Floating Desktop Helper Pill (Absolute bottom — ZERO layout shift!) */}
           {blockEditEnabled &&
             previewEnvelopeOpen &&
             !selectedSubElement &&
             !selectedCanvasElement &&
-            !quickAddSheetOpen && (
-              <div className="z-20 mx-2 mt-1 hidden shrink-0 items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF]/95 px-3 py-1 text-[11px] font-medium text-[#5B21B6] shadow-xs lg:inline-flex">
+            !quickAddSheetOpen &&
+            hiddenSubElementsCount === 0 && (
+              <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DDD6FE] bg-white/92 px-3.5 py-1 text-[11px] font-medium text-[#5B21B6] shadow-sm backdrop-blur lg:inline-flex">
                 <Sparkles className="h-3 w-3 shrink-0 text-[#7C3AED]" />
                 <span>
-                  Bấm vào <strong>bất kỳ chữ nào</strong> trên thiệp để sửa trực tiếp, đổi font,
-                  màu sắc hoặc kéo thả tự do như Canva
+                  Bấm vào <strong>bất kỳ chữ hoặc sticker nào</strong> trên thiệp để sửa trực tiếp
+                  &amp; kéo thả như Canva
                 </span>
               </div>
             )}
-
-          {/* Desktop Canva Contextual Formatting Bar (Sticky Top Bar right above the canvas, just like Canva!) */}
-          {selectedSubElement && activeSubOverride && (
-            <div className="hidden w-full justify-center lg:flex">
-              <CanvaFormatToolbar
-                selectedMeta={selectedSubElement}
-                override={activeSubOverride}
-                onUpdate={subElementControls.onUpdate}
-                onReset={subElementControls.onReset}
-                onStartInlineEdit={() => setEditingSlotId(selectedSubElement.slotId)}
-                onHide={() => {
-                  subElementControls.onUpdate(selectedSubElement.slotId, { hidden: true });
-                  setSelectedSubElement(null);
-                  setEditingSlotId(null);
-                  showDragToast('Đã ẩn chữ/ô này — Bấm "Hiện lại" bất cứ lúc nào!');
-                }}
-                onClose={() => {
-                  setSelectedSubElement(null);
-                  setEditingSlotId(null);
-                }}
-              />
-            </div>
-          )}
 
           {/* On real mobile/tablet (< lg), stretch fluidly with zoom scale & full-card live drag */}
           <div
@@ -3632,15 +3610,15 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 1-Tap Quick-Add Slide-Up Panel (Add Individual Icons, Stickers, Photos & Text directly over Live Preview!) */}
+          {/* 1-Tap Quick-Add Floating Panel (Absolute positioned — ZERO layout shift!) */}
           <AnimatePresence>
             {quickAddSheetOpen && (
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 18 }}
-                transition={{ duration: 0.2 }}
-                className="z-40 w-full max-w-xl shrink-0 border-t border-[#C5A059]/45 bg-white px-3.5 py-3 shadow-[0_-14px_36px_rgba(0,0,0,0.12)] lg:mb-2 lg:rounded-2xl lg:border"
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.16 }}
+                className="absolute inset-x-0 bottom-14 z-40 w-full border-t border-[#C5A059]/45 bg-white/98 px-3.5 py-3 shadow-[0_-14px_36px_rgba(0,0,0,0.14)] backdrop-blur-xl lg:bottom-4 lg:left-1/2 lg:inset-x-auto lg:max-w-xl lg:-translate-x-1/2 lg:rounded-2xl lg:border"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex rounded-full bg-[#FAF8F5] p-0.5 text-[11px] font-semibold">
@@ -3829,9 +3807,9 @@ export const CreateEditorPage: React.FC = () => {
             )}
           </AnimatePresence>
 
-          {/* Mobile Canva Contextual Formatting Bar (Appears cleanly at bottom on < lg when tapping ANY text/badge/sticker!) */}
+          {/* Unified Floating Canva Contextual Dock (Absolute bottom on BOTH Mobile & Desktop — ZERO Canvas Jitter!) */}
           {selectedSubElement && activeSubOverride && (
-            <div className="w-full lg:hidden">
+            <div className="pb-safe pointer-events-auto absolute inset-x-0 bottom-0 z-40 lg:bottom-4 lg:inset-x-auto lg:left-1/2 lg:-translate-x-1/2 lg:pb-0">
               <CanvaFormatToolbar
                 selectedMeta={selectedSubElement}
                 override={activeSubOverride}
@@ -3852,13 +3830,13 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           )}
 
-          {/* Restore Hidden Built-in Small Elements Pill (when any small badge/sticker/text was hidden) */}
+          {/* Floating Restore Hidden Elements Pill (Absolute positioned — ZERO layout shift!) */}
           {hiddenSubElementsCount > 0 && !selectedSubElement && (
-            <div className="z-30 mb-1 flex justify-center">
+            <div className="pointer-events-auto absolute bottom-16 left-1/2 z-30 -translate-x-1/2 lg:bottom-4">
               <button
                 type="button"
                 onClick={handleRestoreAllHiddenSubElements}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#7C3AED]/45 bg-[#F5F3FF] px-3 py-1 text-[10px] font-semibold text-[#6D28D9] shadow-xs hover:bg-[#EDE9FE]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#7C3AED]/45 bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-[#6D28D9] shadow-md backdrop-blur hover:bg-[#F5F3FF]"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Hiện lại {hiddenSubElementsCount} chữ / ô đã ẩn</span>
@@ -3866,10 +3844,10 @@ export const CreateEditorPage: React.FC = () => {
             </div>
           )}
 
-          {/* Canva-Style Single-Screen Mobile Bottom Studio Dock (< lg) — Zero 2-Tab Switching! */}
+          {/* Canva-Style Single-Screen Mobile Bottom Studio Dock (< lg) — Keeps stable height slot so scroll never jumps */}
           <div
             className={`pb-safe z-30 w-full max-w-full shrink-0 overflow-x-hidden border-t border-[#E6DDD3] bg-white/98 px-2.5 pt-2 shadow-[0_-10px_28px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden ${
-              selectedSubElement ? 'hidden' : ''
+              selectedSubElement ? 'invisible pointer-events-none' : ''
             }`}
           >
             {selectedCanvasElement ? (

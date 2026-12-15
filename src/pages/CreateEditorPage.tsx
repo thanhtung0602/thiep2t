@@ -80,6 +80,7 @@ import {
   TimelineIconType,
 } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
+import { exportGuestListToExcel } from '../utils/excelExport';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
@@ -666,50 +667,23 @@ export const CreateEditorPage: React.FC = () => {
   const attendingRsvps = currentRsvps.filter((r) => r.status === 'attending');
   const totalGuestsCount = attendingRsvps.reduce((sum, r) => sum + r.guestCount, 0);
 
-  const handleExportCsv = () => {
+  const handleExportExcel = () => {
     if (!isVip) {
-      openVipPrompt('Xuất danh sách khách mời RSVP (.CSV / Excel)');
+      openVipPrompt('Xuất danh sách khách mời ra file Excel (.xlsx)');
       return;
     }
 
-    const headers = [
-      'Họ và tên',
-      'Số điện thoại',
-      'Trạng thái',
-      'Số người',
-      'Khách của',
-      'Ghi chú',
-      'Thời gian gửi',
-    ];
-    const csvSafeCell = (raw: string): string => {
-      const str = String(raw ?? '');
-      const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-      return neutralized.replace(/"/g, '""');
-    };
+    const eventTitle = isDraftBirthday
+      ? `Sinh nhật ${draft.groom.shortName || draft.groom.fullName || 'Thiệp 2T'}`
+      : `${draft.groom.shortName || draft.groom.fullName} & ${draft.bride.shortName || draft.bride.fullName}`;
 
-    const rows = currentRsvps.map((r) => [
-      csvSafeCell(r.guestName),
-      csvSafeCell(r.phone),
-      r.status === 'attending' ? 'Sẽ tham dự' : 'Không tham dự',
-      String(r.guestCount),
-      r.side === 'groom' ? 'Nhà Trai' : 'Nhà Gái',
-      csvSafeCell(r.note),
-      csvSafeCell(new Date(r.createdAt).toLocaleString('vi-VN')),
-    ]);
-
-    const csvContent =
-      '\uFEFF' +
-      [headers, ...rows]
-        .map((row) => row.map((cell) => `"${cell}"`).join(','))
-        .join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `khach-moi-${draft.slug || 'thiep-cuoi'}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    exportGuestListToExcel({
+      slug: draft.slug,
+      eventTitle,
+      isBirthday: isDraftBirthday,
+      rsvps: currentRsvps,
+      wishes: currentWishes,
+    });
   };
 
   const effectivePreviewVip =
@@ -3472,7 +3446,7 @@ export const CreateEditorPage: React.FC = () => {
                         </div>
                       )}
 
-                      {/* SECTION 6: GUESTS RSVP & CSV EXPORT (VIP FEATURE) */}
+                      {/* SECTION 6: GUESTS RSVP & EXCEL EXPORT (VIP FEATURE) */}
                       {sec.id === 'guests' && (
                         <div className="space-y-4">
                           <div className="grid grid-cols-3 gap-2 text-center">
@@ -3500,7 +3474,7 @@ export const CreateEditorPage: React.FC = () => {
 
                           <button
                             type="button"
-                            onClick={handleExportCsv}
+                            onClick={handleExportExcel}
                             className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition ${
                               isVip
                                 ? 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
@@ -3514,8 +3488,8 @@ export const CreateEditorPage: React.FC = () => {
                             )}
                             <span>
                               {isVip
-                                ? 'Xuất danh sách khách mời (.CSV / Excel)'
-                                : 'Xuất file Excel/CSV khách mời (VIP)'}
+                                ? 'Xuất danh sách khách mời (Excel)'
+                                : 'Xuất file Excel khách mời (VIP)'}
                             </span>
                           </button>
 

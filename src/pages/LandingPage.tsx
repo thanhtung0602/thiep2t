@@ -964,7 +964,7 @@ export const LandingPage: React.FC = () => {
                   RSVP &amp; Sổ Lưu Bút Trực Tuyến
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#756A61]">
-                  Thống kê khách mời Nhà Trai / Nhà Gái tham dự chính xác, xuất file Excel/CSV một chạm.
+                  Thống kê khách mời Nhà Trai / Nhà Gái tham dự chính xác, xuất file Excel một chạm.
                 </p>
               </div>
             </div>

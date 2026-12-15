@@ -391,7 +391,7 @@ export interface CardRecordPayload {
 
 export async function getFullCardBySlug(slug: string): Promise<CardRecordPayload | null> {
   const row = await dbGet<Record<string, unknown>>(
-    'SELECT * FROM wedding_cards WHERE slug = ? LIMIT 1',
+    'SELECT * FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     slug
   );
   if (!row) return null;

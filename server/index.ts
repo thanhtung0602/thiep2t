@@ -266,6 +266,16 @@ const cardWriteLimiter = createRateLimiter({
   max: 25,
   message: 'Bạn lưu/xuất bản thiệp quá nhanh. Vui lòng thử lại sau ít phút.',
 });
+const anonCardCreateLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Bạn đã tạo quá nhiều thiệp không đăng nhập trong 1 giờ. Vui lòng đăng nhập tài khoản để tiếp tục.',
+});
+const webhookLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 120,
+  message: 'Quá nhiều yêu cầu webhook liên tiếp.',
+});
 
 function sanitizeCardUrl(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -289,47 +299,264 @@ function sanitizeCssHexColor(val: unknown): string | undefined {
   return /^#[0-9a-fA-F]{3,8}$/.test(trimmed) ? trimmed : undefined;
 }
 
+const ALLOWED_FONT_IDS = new Set([
+  'playfair',
+  'cormorant',
+  'lora',
+  'dancing-script',
+  'great-vibes',
+  'pacifico',
+  'be-vietnam',
+  'montserrat',
+]);
+const ALLOWED_SECTION_KEYS = new Set([
+  'countdown',
+  'couple',
+  'story',
+  'events',
+  'gallery',
+  'rsvp',
+  'gift',
+]);
+const ALLOWED_VIP_EFFECTS = new Set([
+  'auto',
+  'petals',
+  'gold-sparkle',
+  'hearts',
+  'snow',
+  'confetti',
+]);
+const FORBIDDEN_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function clampFinite(val: unknown, min: number, max: number, fallback: number): number {
+  const n = Number(val);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+
+function sanitizeBlockTransform(raw: unknown): { scale: number; offsetX: number; offsetY: number } | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Record<string, unknown>;
+  return {
+    scale: Math.round(clampFinite(obj.scale, 0.5, 1.5, 1) * 100) / 100,
+    offsetX: Math.round(clampFinite(obj.offsetX, -200, 200, 0)),
+    offsetY: Math.round(clampFinite(obj.offsetY, -200, 200, 0)),
+  };
+}
+
 function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload {
   const rawCustom = payload.customDesign as Record<string, unknown> | undefined;
-  let cleanCustomDesign = rawCustom;
-  if (rawCustom && typeof rawCustom === 'object') {
-    const rawElements = Array.isArray(rawCustom.canvasElements)
-      ? (rawCustom.canvasElements as Array<Record<string, unknown>>)
-      : undefined;
-    const cleanElements = rawElements
-      ? rawElements
-          .slice(0, 30)
-          .map((el) => {
-            const kind = el.kind === 'image' || el.kind === 'sticker' ? el.kind : 'text';
-            const rawContent = typeof el.content === 'string' ? el.content : '';
-            const content =
-              kind === 'image' ? sanitizeCardUrl(rawContent) : rawContent.slice(0, 160);
-            if (!content) return null;
-            const clampNum = (v: unknown, min: number, max: number, fallback: number) => {
-              const n = Number(v);
-              return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
-            };
-            return {
-              ...el,
-              kind,
-              content,
-              x: clampNum(el.x, 0, 100, 50),
-              y: clampNum(el.y, 0, 100, 30),
-              scale: clampNum(el.scale, 0.4, 3, 1),
-              rotation: clampNum(el.rotation, -180, 180, 0),
-              color: sanitizeCssHexColor(el.color),
-              bgColor: sanitizeCssHexColor(el.bgColor),
-            };
-          })
-          .filter(Boolean)
-      : undefined;
+  let cleanCustomDesign: Record<string, unknown> | undefined = undefined;
+  if (rawCustom && typeof rawCustom === 'object' && !Array.isArray(rawCustom)) {
+    const out: Record<string, unknown> = {};
 
-    cleanCustomDesign = {
-      ...rawCustom,
-      customBgColor: sanitizeCssHexColor(rawCustom.customBgColor) ?? '',
-      customAccentColor: sanitizeCssHexColor(rawCustom.customAccentColor) ?? '',
-      ...(cleanElements !== undefined ? { canvasElements: cleanElements } : {}),
-    };
+    if (rawCustom.cardType === 'wedding' || rawCustom.cardType === 'birthday') {
+      out.cardType = rawCustom.cardType;
+    }
+    if (typeof rawCustom.birthdayAge === 'string' && rawCustom.birthdayAge.trim()) {
+      out.birthdayAge = rawCustom.birthdayAge.trim().slice(0, 40);
+    }
+    if (
+      rawCustom.fontStyle === 'serif' ||
+      rawCustom.fontStyle === 'sans' ||
+      rawCustom.fontStyle === 'handwriting'
+    ) {
+      out.fontStyle = rawCustom.fontStyle;
+    }
+    if (typeof rawCustom.fontFamily === 'string' && ALLOWED_FONT_IDS.has(rawCustom.fontFamily)) {
+      out.fontFamily = rawCustom.fontFamily;
+    }
+    if (rawCustom.fontScope === 'headings' || rawCustom.fontScope === 'all') {
+      out.fontScope = rawCustom.fontScope;
+    }
+    if (rawCustom.fontSizeScale !== undefined) {
+      out.fontSizeScale = Math.round(clampFinite(rawCustom.fontSizeScale, 0.75, 1.35, 1) * 100) / 100;
+    }
+    if (
+      rawCustom.cardRadius === 'default' ||
+      rawCustom.cardRadius === 'sharp' ||
+      rawCustom.cardRadius === 'soft' ||
+      rawCustom.cardRadius === 'playful'
+    ) {
+      out.cardRadius = rawCustom.cardRadius;
+    }
+
+    out.customBgColor = sanitizeCssHexColor(rawCustom.customBgColor) ?? '';
+    out.customAccentColor = sanitizeCssHexColor(rawCustom.customAccentColor) ?? '';
+
+    if (Array.isArray(rawCustom.sectionOrder)) {
+      out.sectionOrder = rawCustom.sectionOrder
+        .filter((k): k is string => typeof k === 'string' && ALLOWED_SECTION_KEYS.has(k))
+        .slice(0, 10);
+    }
+    if (Array.isArray(rawCustom.hiddenSections)) {
+      out.hiddenSections = rawCustom.hiddenSections
+        .filter((k): k is string => typeof k === 'string' && ALLOWED_SECTION_KEYS.has(k))
+        .slice(0, 10);
+    }
+
+    const cleanHeroTransform = sanitizeBlockTransform(rawCustom.heroTransform);
+    if (cleanHeroTransform) {
+      out.heroTransform = cleanHeroTransform;
+    }
+
+    if (rawCustom.sectionTransforms && typeof rawCustom.sectionTransforms === 'object') {
+      const cleanSecTransforms: Record<string, { scale: number; offsetX: number; offsetY: number }> = {};
+      for (const [k, v] of Object.entries(rawCustom.sectionTransforms as Record<string, unknown>)) {
+        if (ALLOWED_SECTION_KEYS.has(k)) {
+          const t = sanitizeBlockTransform(v);
+          if (t) cleanSecTransforms[k] = t;
+        }
+      }
+      if (Object.keys(cleanSecTransforms).length > 0) {
+        out.sectionTransforms = cleanSecTransforms;
+      }
+    }
+
+    if (Array.isArray(rawCustom.canvasElements)) {
+      out.canvasElements = (rawCustom.canvasElements as Array<Record<string, unknown>>)
+        .slice(0, 30)
+        .map((el) => {
+          if (!el || typeof el !== 'object') return null;
+          const kind = el.kind === 'image' || el.kind === 'sticker' ? el.kind : 'text';
+          const rawContent = typeof el.content === 'string' ? el.content : '';
+          const content =
+            kind === 'image' ? sanitizeCardUrl(rawContent) : rawContent.slice(0, 160);
+          if (!content) return null;
+          const id =
+            typeof el.id === 'string' && el.id.trim()
+              ? el.id.trim().slice(0, 64)
+              : `el-${crypto.randomBytes(4).toString('hex')}`;
+          return {
+            id,
+            kind,
+            content,
+            scope: el.scope === 'card' ? 'card' : 'hero',
+            x: clampFinite(el.x, 0, 100, 50),
+            y: clampFinite(el.y, 0, 100, 30),
+            scale: clampFinite(el.scale, 0.4, 3, 1),
+            rotation: clampFinite(el.rotation, -180, 180, 0),
+            color: sanitizeCssHexColor(el.color),
+            bgColor: sanitizeCssHexColor(el.bgColor),
+            transparentBg: Boolean(el.transparentBg),
+            fontStyle:
+              el.fontStyle === 'serif' || el.fontStyle === 'sans' || el.fontStyle === 'handwriting'
+                ? el.fontStyle
+                : undefined,
+            fontFamily:
+              typeof el.fontFamily === 'string' && ALLOWED_FONT_IDS.has(el.fontFamily)
+                ? el.fontFamily
+                : undefined,
+            fontWeight: el.fontWeight === 'bold' || el.fontWeight === 'normal' ? el.fontWeight : undefined,
+            italic: Boolean(el.italic),
+            opacity:
+              el.opacity !== undefined
+                ? Math.round(clampFinite(el.opacity, 0.2, 1, 1) * 100) / 100
+                : undefined,
+            flipX: Boolean(el.flipX),
+            locked: Boolean(el.locked),
+          };
+        })
+        .filter(Boolean);
+    }
+
+    // Strictly sanitize direct-edit `subElementOverrides` (prevent CSS injection, prototype pollution & bloat)
+    if (
+      rawCustom.subElementOverrides &&
+      typeof rawCustom.subElementOverrides === 'object' &&
+      !Array.isArray(rawCustom.subElementOverrides)
+    ) {
+      const cleanOverrides: Record<string, Record<string, unknown>> = {};
+      const entries = Object.entries(rawCustom.subElementOverrides as Record<string, unknown>).slice(
+        0,
+        80
+      );
+      for (const [rawKey, rawVal] of entries) {
+        if (
+          !rawKey ||
+          rawKey.length > 80 ||
+          FORBIDDEN_OBJ_KEYS.has(rawKey) ||
+          !/^[a-zA-Z0-9:_-]+$/.test(rawKey) ||
+          !rawVal ||
+          typeof rawVal !== 'object' ||
+          Array.isArray(rawVal)
+        ) {
+          continue;
+        }
+        const ov = rawVal as Record<string, unknown>;
+        const cleanOv: Record<string, unknown> = {};
+        if (typeof ov.text === 'string') {
+          cleanOv.text = ov.text.slice(0, 400);
+        }
+        if (ov.offsetX !== undefined) {
+          cleanOv.offsetX = Math.round(clampFinite(ov.offsetX, -320, 320, 0));
+        }
+        if (ov.offsetY !== undefined) {
+          cleanOv.offsetY = Math.round(clampFinite(ov.offsetY, -320, 320, 0));
+        }
+        if (ov.scale !== undefined) {
+          cleanOv.scale = Math.round(clampFinite(ov.scale, 0.45, 2.4, 1) * 100) / 100;
+        }
+        if (ov.rotation !== undefined) {
+          cleanOv.rotation = Math.round(clampFinite(ov.rotation, -180, 180, 0));
+        }
+        const safeColor = sanitizeCssHexColor(ov.color);
+        if (safeColor) cleanOv.color = safeColor;
+        const safeBg = sanitizeCssHexColor(ov.bgColor);
+        if (safeBg) cleanOv.bgColor = safeBg;
+        if (typeof ov.fontFamily === 'string' && ALLOWED_FONT_IDS.has(ov.fontFamily)) {
+          cleanOv.fontFamily = ov.fontFamily;
+        }
+        if (ov.fontWeight === 'bold' || ov.fontWeight === 'normal') {
+          cleanOv.fontWeight = ov.fontWeight;
+        }
+        if (ov.italic === true) cleanOv.italic = true;
+        if (ov.underline === true) cleanOv.underline = true;
+        if (ov.textAlign === 'left' || ov.textAlign === 'center' || ov.textAlign === 'right') {
+          cleanOv.textAlign = ov.textAlign;
+        }
+        if (ov.opacity !== undefined) {
+          cleanOv.opacity = Math.round(clampFinite(ov.opacity, 0.15, 1, 1) * 100) / 100;
+        }
+        if (ov.hidden === true) cleanOv.hidden = true;
+        if (Object.keys(cleanOv).length > 0) {
+          cleanOverrides[rawKey] = cleanOv;
+        }
+      }
+      if (Object.keys(cleanOverrides).length > 0) {
+        out.subElementOverrides = cleanOverrides;
+      }
+    }
+
+    // VIP Exclusive Configs
+    if (typeof rawCustom.vipVideoUrl === 'string' && rawCustom.vipVideoUrl.trim()) {
+      const safeVid = sanitizeCardUrl(rawCustom.vipVideoUrl);
+      if (safeVid) out.vipVideoUrl = safeVid.slice(0, 300);
+    }
+    if (typeof rawCustom.vipEffect === 'string' && ALLOWED_VIP_EFFECTS.has(rawCustom.vipEffect)) {
+      out.vipEffect = rawCustom.vipEffect;
+    }
+    if (rawCustom.vipDressCode && typeof rawCustom.vipDressCode === 'object') {
+      const dc = rawCustom.vipDressCode as Record<string, unknown>;
+      const colors = Array.isArray(dc.colors)
+        ? dc.colors.map(sanitizeCssHexColor).filter((c): c is string => Boolean(c)).slice(0, 6)
+        : [];
+      if (colors.length > 0) {
+        out.vipDressCode = {
+          title: typeof dc.title === 'string' ? dc.title.trim().slice(0, 80) : undefined,
+          note: typeof dc.note === 'string' ? dc.note.trim().slice(0, 240) : undefined,
+          colors,
+        };
+      }
+    }
+    if (typeof rawCustom.vipPasscode === 'string' && rawCustom.vipPasscode.trim()) {
+      const cleanPin = rawCustom.vipPasscode.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+      if (cleanPin) out.vipPasscode = cleanPin;
+    }
+    if (typeof rawCustom.vipGuestPreviewName === 'string' && rawCustom.vipGuestPreviewName.trim()) {
+      out.vipGuestPreviewName = rawCustom.vipGuestPreviewName.trim().slice(0, 64);
+    }
+
+    cleanCustomDesign = out;
   }
 
   return {
@@ -465,7 +692,7 @@ function toPublicUser(row: DbUserRow) {
 async function unlockVipForUser(userId: string, orderId: string, cardSlug?: string) {
   const now = new Date().toISOString();
   await dbRun(
-    "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status = 'pending'",
+    "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
     now,
     orderId,
     userId
@@ -519,6 +746,7 @@ async function tryAutoVerifyOrderFromBankFeed(
       )}&limit=20`;
       const resp = await fetch(url, {
         headers: { Authorization: `Bearer ${sepayToken}` },
+        signal: AbortSignal.timeout(8000),
       });
       if (resp.ok) {
         const data = (await resp.json()) as {
@@ -529,10 +757,11 @@ async function tryAutoVerifyOrderFromBankFeed(
           }>;
         };
         const targetCode = order.transfer_content.toUpperCase();
+        const codeRegex = new RegExp(`(?<![A-Z0-9])${targetCode}(?![A-Z0-9])`);
         const matched = (data.transactions || []).find((tx) => {
           const amountIn = Number(tx.amount_in || 0);
           const content = String(tx.transaction_content || tx.content || '').toUpperCase();
-          return amountIn >= order.amount_vnd && content.includes(targetCode);
+          return amountIn >= order.amount_vnd && codeRegex.test(content);
         });
         if (matched) {
           await unlockVipForUser(order.user_id, order.id, cardSlug);
@@ -553,6 +782,7 @@ async function tryAutoVerifyOrderFromBankFeed(
         'https://oauth.casso.vn/v2/transactions?page=1&pageSize=20&sort=DESC',
         {
           headers: { Authorization: `Apikey ${cassoKey}` },
+          signal: AbortSignal.timeout(8000),
         }
       );
       if (resp.ok) {
@@ -565,17 +795,18 @@ async function tryAutoVerifyOrderFromBankFeed(
           };
         };
         const targetCode = order.transfer_content.toUpperCase();
+        const codeRegex = new RegExp(`(?<![A-Z0-9])${targetCode}(?![A-Z0-9])`);
         const matched = (data.data?.records || []).find((tx) => {
           const amount = Number(tx.amount || 0);
           const desc = String(tx.description || '').toUpperCase();
-          return amount >= order.amount_vnd && desc.includes(targetCode);
+          return amount >= order.amount_vnd && codeRegex.test(desc);
         });
         if (matched) {
           await unlockVipForUser(order.user_id, order.id, cardSlug);
           return true;
         }
       } else if (resp.status === 401 || resp.status === 403) {
-        console.warn(`[Thiep 2T Billing] SePay API auth error (${resp.status}). Kiểm tra lại SEPAY_API_TOKEN.`);
+        console.warn(`[Thiep 2T Billing] Casso API auth error (${resp.status}). Kiểm tra lại CASSO_API_KEY.`);
       }
     } catch {
       // Bank feed temporarily unreachable
@@ -782,7 +1013,7 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
 });
 
 app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
-  if (process.env.ENABLE_MOCK_OAUTH !== 'true') {
+  if (IS_PRODUCTION || process.env.ENABLE_MOCK_OAUTH !== 'true') {
     res.status(501).json({
       error:
         'Đăng nhập nhanh qua Google/Zalo chưa được kích hoạt OAuth2 chính thức. Vui lòng sử dụng Email và Mật khẩu để đảm bảo an toàn tài khoản.',
@@ -842,6 +1073,20 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
   const { fullName, phone } = req.body as { fullName?: string; phone?: string };
   const nextName = (fullName || user.full_name).trim().slice(0, 100);
   const nextPhone = (phone !== undefined ? phone : user.phone || '').trim().slice(0, 30);
+
+  if (nextPhone) {
+    const normalizedPhone = nextPhone.replace(/\s+/g, '');
+    const conflict = await dbGet<{ id: string }>(
+      "SELECT id FROM users WHERE replace(coalesce(phone, ''), ' ', '') = ? AND id != ? LIMIT 1",
+      normalizedPhone,
+      user.id
+    );
+    if (conflict) {
+      res.status(409).json({ error: 'Số điện thoại này đã được sử dụng bởi tài khoản khác.' });
+      return;
+    }
+  }
+
   const now = new Date().toISOString();
 
   await dbRun(
@@ -878,7 +1123,7 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
   if (!card.isPublished) {
     const user = await getAuthenticatedUser(req);
     const ownerRow = await dbGet<{ user_id: string | null; edit_secret: string | null }>(
-      'SELECT user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1',
+      'SELECT user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
       slug
     );
     const headerToken = String(req.headers['x-card-edit-token'] || '');
@@ -929,8 +1174,8 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     return;
   }
 
-  const slug = String(req.params.slug || '').trim();
-  if (!slug || !/^[a-zA-Z0-9-_]{1,80}$/.test(slug)) {
+  const slug = String(req.params.slug || '').trim().toLowerCase();
+  if (!slug || !/^[a-z0-9-_]{1,80}$/.test(slug)) {
     res.status(400).json({
       error:
         'Đường dẫn thiệp chỉ được dùng chữ cái không dấu, số, dấu gạch ngang (-) hoặc gạch dưới (_).',
@@ -938,7 +1183,7 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     return;
   }
 
-  if (RESERVED_DEMO_SLUGS.has(slug.toLowerCase())) {
+  if (RESERVED_DEMO_SLUGS.has(slug)) {
     res.status(409).json({
       error: 'Đường dẫn mẫu mặc định không thể bị ghi đè. Vui lòng dùng đường dẫn riêng cho thiệp của bạn.',
     });
@@ -949,7 +1194,7 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     id: string;
     user_id: string | null;
     edit_secret: string | null;
-  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1', slug);
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = ? LIMIT 1', slug);
 
   if (existingOwner) {
     if (existingOwner.user_id) {
@@ -971,6 +1216,20 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
         });
         return;
       }
+    } else {
+      // Seeded/system card with neither user_id nor edit_secret cannot be overwritten
+      res.status(409).json({
+        error: 'Đường dẫn thiệp mẫu hệ thống không thể bị ghi đè. Vui lòng chọn đường dẫn riêng.',
+      });
+      return;
+    }
+  } else if (!user) {
+    if (!anonCardCreateLimiter.checkKey(getClientIp(req))) {
+      res.status(429).json({
+        error:
+          'Bạn đã tạo quá nhiều thiệp không đăng nhập trong 1 giờ. Vui lòng đăng nhập tài khoản để tiếp tục.',
+      });
+      return;
     }
   }
 
@@ -1046,7 +1305,7 @@ app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
     id: string;
     user_id: string | null;
     edit_secret: string | null;
-  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE slug = ? LIMIT 1', slug);
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1', slug);
 
   if (!cardRow) {
     res.json([]);
@@ -1068,8 +1327,8 @@ app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
   }
 
   const rows = await dbAll<Record<string, unknown>>(
-    'SELECT * FROM rsvp_submissions WHERE slug = ? ORDER BY created_at DESC',
-    slug
+    'SELECT * FROM rsvp_submissions WHERE card_id = ? ORDER BY created_at DESC',
+    cardRow.id
   );
 
   res.json(
@@ -1104,7 +1363,7 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
   }
 
   const cardRow = await dbGet<{ id: string; is_vip: number; is_published: number }>(
-    'SELECT id, is_vip, is_published FROM wedding_cards WHERE slug = ? LIMIT 1',
+    'SELECT id, is_vip, is_published FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     slug
   );
 
@@ -1113,18 +1372,19 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
     return;
   }
 
-  if (Number(cardRow.is_vip) === 0) {
-    const countRow = await dbGet<{ cnt: number | string }>(
-      'SELECT COUNT(*) AS cnt FROM rsvp_submissions WHERE slug = ?',
-      slug
-    );
-    if (Number(countRow?.cnt || 0) >= 50) {
-      res.status(403).json({
-        error:
-          'Thiệp Miễn phí đã đạt giới hạn tối đa 50 lượt xác nhận RSVP. Chủ thiệp vui lòng nâng cấp Gói VIP để nhận không giới hạn.',
-      });
-      return;
-    }
+  const maxRsvps = Number(cardRow.is_vip) === 0 ? 50 : 5000;
+  const rsvpCountRow = await dbGet<{ cnt: number | string }>(
+    'SELECT COUNT(*) AS cnt FROM rsvp_submissions WHERE card_id = ?',
+    cardRow.id
+  );
+  if (Number(rsvpCountRow?.cnt || 0) >= maxRsvps) {
+    res.status(403).json({
+      error:
+        Number(cardRow.is_vip) === 0
+          ? 'Thiệp Miễn phí đã đạt giới hạn tối đa 50 lượt xác nhận RSVP. Chủ thiệp vui lòng nâng cấp Gói VIP để nhận không giới hạn.'
+          : 'Thiệp đã đạt giới hạn lưu trữ xác nhận tham dự.',
+    });
+    return;
   }
 
   const id = crypto.randomUUID();
@@ -1175,7 +1435,7 @@ app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
   }
 
   const rows = await dbAll<Record<string, unknown>>(
-    'SELECT * FROM guestbook_wishes WHERE slug = ? AND is_approved = 1 ORDER BY created_at DESC',
+    'SELECT * FROM guestbook_wishes WHERE lower(slug) = lower(?) AND is_approved = 1 ORDER BY created_at DESC',
     slug
   );
 
@@ -1206,13 +1466,28 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
     return;
   }
 
-  const cardRow = await dbGet<{ id: string; is_published: number }>(
-    'SELECT id, is_published FROM wedding_cards WHERE slug = ? LIMIT 1',
+  const cardRow = await dbGet<{ id: string; is_vip: number; is_published: number }>(
+    'SELECT id, is_vip, is_published FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     slug
   );
 
   if (!cardRow || Number(cardRow.is_published) === 0) {
     res.status(404).json({ error: 'Không tìm thấy thiệp cưới.' });
+    return;
+  }
+
+  const maxWishes = Number(cardRow.is_vip) === 0 ? 200 : 2000;
+  const wishCountRow = await dbGet<{ cnt: number | string }>(
+    'SELECT COUNT(*) AS cnt FROM guestbook_wishes WHERE card_id = ?',
+    cardRow.id
+  );
+  if (Number(wishCountRow?.cnt || 0) >= maxWishes) {
+    res.status(403).json({
+      error:
+        Number(cardRow.is_vip) === 0
+          ? 'Sổ lưu bút bản Miễn phí đã đạt tối đa 200 lời chúc. Chủ thiệp vui lòng nâng cấp VIP để mở rộng.'
+          : 'Sổ lưu bút đã đạt giới hạn lưu trữ tối đa.',
+    });
     return;
   }
 
@@ -1368,7 +1643,7 @@ app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, asyn
 });
 
 // Webhook endpoint for real-time bank transaction auto-confirmation (SePay / Casso / MB)
-app.post('/api/v1/billing/webhook/vietqr', async (req, res) => {
+app.post('/api/v1/billing/webhook/vietqr', webhookLimiter, async (req, res) => {
   const webhookSecret = process.env.VIETQR_WEBHOOK_SECRET;
   if (IS_PRODUCTION && !webhookSecret) {
     res.status(503).json({
@@ -1396,24 +1671,34 @@ app.post('/api/v1/billing/webhook/vietqr', async (req, res) => {
     : [body];
 
   const matchedOrders: string[] = [];
+  const GRACE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
   for (const record of rawRecords) {
+    if (!record || typeof record !== 'object') continue;
     if (record.transferType && String(record.transferType).toLowerCase() !== 'in') {
+      continue;
+    }
+    const rawAcc = String(record.accountNumber || record.account_number || '').replace(/\s+/g, '');
+    if (rawAcc && rawAcc !== VIP_MERCHANT_BANK.accountNumber) {
       continue;
     }
     const content = String(
       record.content || record.transaction_content || record.description || ''
     ).toUpperCase();
     const amount = Number(record.transferAmount ?? record.amount_in ?? record.amount ?? 0);
-    const codeMatch = content.match(/VIP[A-Z0-9]{6}/);
+    const codeMatch = content.match(/(?<![A-Z0-9])(VIP[A-Z0-9]{6})(?![A-Z0-9])/);
     if (!codeMatch) continue;
 
     const order = await dbGet<DbVipOrderRow>(
       'SELECT * FROM vip_orders WHERE upper(transfer_content) = ? LIMIT 1',
-      codeMatch[0]
+      codeMatch[1]
     );
 
-    if (!order || order.status !== 'pending') continue;
+    if (!order || (order.status !== 'pending' && order.status !== 'expired')) continue;
+    const orderAge = Date.now() - new Date(order.created_at).getTime();
+    if (order.status === 'expired' && (!Number.isFinite(orderAge) || orderAge > GRACE_WINDOW_MS)) {
+      continue;
+    }
     if (amount >= order.amount_vnd) {
       await unlockVipForUser(order.user_id, order.id);
       matchedOrders.push(order.id);
@@ -1460,7 +1745,7 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
 
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
-  const allowDemoConfirm = !IS_PRODUCTION || process.env.ALLOW_DEMO_VIP_CONFIRM === 'true';
+  const allowDemoConfirm = !IS_PRODUCTION;
 
   if (order.status !== 'paid') {
     if (hasBankApi) {

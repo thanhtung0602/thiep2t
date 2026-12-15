@@ -27,6 +27,11 @@ function resolveJwtSecret(): string {
 }
 
 const JWT_SECRET = resolveJwtSecret();
+if (process.env.NODE_ENV === 'production' && !(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16)) {
+  console.warn(
+    '[Thiep 2T Security] Cảnh báo: Thiếu biến môi trường JWT_SECRET (>=16 ký tự) trên production. Phiên đăng nhập sẽ bị đăng xuất sau mỗi lần máy chủ khởi động lại.'
+  );
+}
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 export interface JwtClaims {
@@ -139,7 +144,9 @@ async function fetchGoogleJwks(forceRefresh = false): Promise<GoogleJwk[]> {
     return cachedGoogleJwks.keys;
   }
 
-  const resp = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+  const resp = await fetch('https://www.googleapis.com/oauth2/v3/certs', {
+    signal: AbortSignal.timeout(8000),
+  });
   if (!resp.ok) {
     throw new Error(`Không thể tải chứng chỉ công khai từ Google (${resp.status}).`);
   }

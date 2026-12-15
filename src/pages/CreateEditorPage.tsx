@@ -216,6 +216,10 @@ export const CreateEditorPage: React.FC = () => {
   const studioMusicMutedRef = useRef(false);
   const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
   const [uploadErrorNote, setUploadErrorNote] = useState<string | null>(null);
+  const [galleryUploadProgress, setGalleryUploadProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
 
   // VIP Upgrade Modal state
   const [vipModalOpen, setVipModalOpen] = useState(false);
@@ -494,6 +498,94 @@ export const CreateEditorPage: React.FC = () => {
       const msg =
         err instanceof Error ? err.message : 'Không thể tải tệp lên máy chủ. Vui lòng thử lại.';
       setUploadErrorNote(msg);
+      window.setTimeout(() => setUploadErrorNote(null), 6000);
+    }
+  };
+
+  const handleGalleryMultiUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(e.target.files || []).filter(
+      (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name)
+    );
+    e.target.value = '';
+    if (selectedFiles.length === 0) return;
+
+    const remainingFreeSlots = isVip
+      ? selectedFiles.length
+      : Math.max(0, FREE_GALLERY_LIMIT - draft.gallery.length);
+
+    if (!isVip && remainingFreeSlots <= 0) {
+      openVipPrompt('Không giới hạn ảnh Album cưới');
+      return;
+    }
+
+    const filesToUpload = isVip ? selectedFiles : selectedFiles.slice(0, remainingFreeSlots);
+    const skippedByFreeLimit = selectedFiles.length - filesToUpload.length;
+
+    setUploadErrorNote(null);
+    setGalleryUploadProgress({ done: 0, total: filesToUpload.length });
+
+    let completed = 0;
+    let addedCount = 0;
+    let failedCount = 0;
+    let firstErrorMsg: string | null = null;
+
+    // Upload in batches of 3 to stay fast while preserving order & avoiding mobile RAM spikes
+    const CONCURRENCY = 3;
+    for (let i = 0; i < filesToUpload.length; i += CONCURRENCY) {
+      const batch = filesToUpload.slice(i, i + CONCURRENCY);
+      const settled = await Promise.allSettled(
+        batch.map(async (file) => {
+          const url = await uploadMediaFile(file);
+          completed += 1;
+          setGalleryUploadProgress({ done: completed, total: filesToUpload.length });
+          return url;
+        })
+      );
+
+      const batchUrls: string[] = [];
+      for (const res of settled) {
+        if (res.status === 'fulfilled') {
+          batchUrls.push(res.value);
+        } else {
+          completed += 1;
+          failedCount += 1;
+          if (!firstErrorMsg) {
+            firstErrorMsg =
+              res.reason instanceof Error
+                ? res.reason.message
+                : 'Một số ảnh không thể tải lên máy chủ.';
+          }
+          setGalleryUploadProgress({ done: completed, total: filesToUpload.length });
+        }
+      }
+
+      if (batchUrls.length > 0) {
+        addedCount += batchUrls.length;
+        updateDraft((prev) => {
+          const combined = [...prev.gallery, ...batchUrls];
+          return {
+            ...prev,
+            gallery: isVip ? combined : combined.slice(0, FREE_GALLERY_LIMIT),
+          };
+        });
+      }
+    }
+
+    setGalleryUploadProgress(null);
+
+    if (addedCount > 0) {
+      showDragToast(`Đã thêm ${addedCount} ảnh vào album!`);
+    }
+
+    if (failedCount > 0) {
+      setUploadErrorNote(
+        `Đã tải ${addedCount}/${filesToUpload.length} ảnh (${failedCount} ảnh lỗi: ${firstErrorMsg})`
+      );
+      window.setTimeout(() => setUploadErrorNote(null), 6500);
+    } else if (skippedByFreeLimit > 0) {
+      setUploadErrorNote(
+        `Đã thêm ${addedCount} ảnh. Gói Thường tối đa ${FREE_GALLERY_LIMIT} ảnh — nâng cấp VIP để tải không giới hạn!`
+      );
       window.setTimeout(() => setUploadErrorNote(null), 6000);
     }
   };
@@ -2856,34 +2948,26 @@ export const CreateEditorPage: React.FC = () => {
                           </div>
 
                           <div>
-                            <div className="mb-1.5 flex items-center justify-between">
+                            <div className="mb-1.5 flex items-center justify-between gap-2">
                               <label className="text-[11px] font-medium text-[#6B645C]">
                                 {isDraftBirthday ? 'Album ảnh kỷ niệm sinh nhật' : 'Album ảnh cưới'} ({draft.gallery.length}
                                 {!isVip ? `/${FREE_GALLERY_LIMIT}` : ' — Không giới hạn VIP'})
                               </label>
-                              {isVip || draft.gallery.length < FREE_GALLERY_LIMIT ? (
+                              {galleryUploadProgress ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C5A059]">
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                  Đang tải {galleryUploadProgress.done}/{galleryUploadProgress.total}...
+                                </span>
+                              ) : isVip || draft.gallery.length < FREE_GALLERY_LIMIT ? (
                                 <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#C5A059] hover:underline">
                                   <Upload className="h-3 w-3" />
-                                  <span>Tải thêm từ máy</span>
+                                  <span>Chọn nhiều ảnh</span>
                                   <input
                                     type="file"
                                     accept="image/*"
+                                    multiple
                                     className="hidden"
-                                    onChange={(e) =>
-                                      handleFileUpload(e, (url) => {
-                                        if (!isVip && draft.gallery.length >= FREE_GALLERY_LIMIT) {
-                                          openVipPrompt('Không giới hạn ảnh Album cưới');
-                                          return;
-                                        }
-                                        updateDraft((prev) => ({
-                                          ...prev,
-                                          gallery:
-                                            !isVip && prev.gallery.length >= FREE_GALLERY_LIMIT
-                                              ? prev.gallery
-                                              : [...prev.gallery, url],
-                                        }));
-                                      })
-                                    }
+                                    onChange={handleGalleryMultiUpload}
                                   />
                                 </label>
                               ) : (
@@ -2918,6 +3002,40 @@ export const CreateEditorPage: React.FC = () => {
                                   </button>
                                 </div>
                               ))}
+
+                              {(isVip || draft.gallery.length < FREE_GALLERY_LIMIT) && (
+                                <label
+                                  className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C5A059]/70 bg-[#FAF8F5] px-2 text-center transition ${
+                                    galleryUploadProgress
+                                      ? 'pointer-events-none opacity-70'
+                                      : 'cursor-pointer hover:border-[#C5A059] hover:bg-[#FAF4E8]'
+                                  }`}
+                                >
+                                  {galleryUploadProgress ? (
+                                    <>
+                                      <Loader2 className="h-4 w-4 animate-spin text-[#C5A059]" />
+                                      <span className="text-[10px] font-semibold text-[#8F6E2C]">
+                                        {galleryUploadProgress.done}/{galleryUploadProgress.total}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Upload className="h-4 w-4 text-[#C5A059]" />
+                                      <span className="text-[10px] font-semibold leading-tight text-[#8F6E2C]">
+                                        Chọn nhiều ảnh
+                                      </span>
+                                    </>
+                                  )}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    disabled={Boolean(galleryUploadProgress)}
+                                    className="hidden"
+                                    onChange={handleGalleryMultiUpload}
+                                  />
+                                </label>
+                              )}
                             </div>
 
                             {!isVip && draft.gallery.length > FREE_GALLERY_LIMIT && (

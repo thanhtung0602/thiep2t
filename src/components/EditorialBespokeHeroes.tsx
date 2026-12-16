@@ -100,7 +100,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover grayscale-[18%] contrast-105" />
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#161513]/30 pt-3 text-left text-xs leading-relaxed text-[#383530] sm:grid-cols-2">
+          <div className={`mt-4 grid grid-cols-1 gap-3 border-t border-[#161513]/30 pt-3 text-left text-xs leading-relaxed text-[#383530] ${isMobileFrame ? '' : 'sm:grid-cols-2'}`}>
             <p className="first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-3xl first-letter:font-bold first-letter:leading-none">
               {card.loveStoryText || 'Sau hành trình dài đồng hành cùng nhau, hai gia đình trân trọng báo tin lễ thành hôn của chúng mình.'}
             </p>
@@ -219,7 +219,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
         <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#D97757]/25" />
         <div className="relative z-10 mx-auto max-w-2xl">
           {freeWatermark}
-          <div className={`grid items-center gap-6 rounded-3xl border border-[#E4C2AE] bg-[#FFFBF7] p-5 shadow-xl sm:p-8 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
+          <div className={`grid items-center gap-6 rounded-3xl border border-[#E4C2AE]/75 bg-[#FFFBF7]/32 p-5 shadow-lg backdrop-blur-[6px] sm:p-8 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
             <div className={`${isMobileFrame ? '' : 'sm:col-span-6'}`}>
               <div className="aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-2xl border-4 border-[#E8B89E]">
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
@@ -516,14 +516,14 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
               <span>FRAME 24A</span>
             </div>
             {/* 3-Frame Film Strip */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-              <div className="relative aspect-[16/11] overflow-hidden border border-[#3A352E] sm:col-span-8">
+            <div className={`grid grid-cols-1 gap-2.5 ${isMobileFrame ? '' : 'sm:grid-cols-12'}`}>
+              <div className={`relative aspect-[16/11] overflow-hidden border border-[#3A352E] ${isMobileFrame ? '' : 'sm:col-span-8'}`}>
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
                 <span className="absolute bottom-2 right-2.5 font-mono text-xs font-bold tracking-widest text-[#FF8A3D] drop-shadow">
                   ’27 • {card.weddingTimeDisplay}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:col-span-4 sm:grid-cols-1">
+              <div className={`grid grid-cols-2 gap-2.5 ${isMobileFrame ? '' : 'sm:col-span-4 sm:grid-cols-1'}`}>
                 <div className="aspect-[4/3] overflow-hidden border border-[#3A352E] sm:aspect-auto">
                   <img src={secondaryPhoto} alt="Film 2" className="h-full w-full object-cover" />
                 </div>
@@ -628,12 +628,12 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
             <span>EST. 2027</span>
           </div>
           <div className={`mt-6 grid items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
-            <div className="sm:col-span-6">
+            <div className={isMobileFrame ? '' : 'sm:col-span-6'}>
               <div className="aspect-[4/5] overflow-hidden rounded-xl border-2 border-[#C8A27A]/70 shadow-lg">
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
               </div>
             </div>
-            <div className="text-center sm:col-span-6 sm:text-left">
+            <div className={`text-center ${isMobileFrame ? '' : 'sm:col-span-6 sm:text-left'}`}>
               <p className="text-[10px] uppercase tracking-[0.26em] text-[#C8A27A]">Warm Espresso Blend</p>
               <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
                 {({ text, color }) => (

@@ -164,9 +164,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <CornerScroll className="absolute bottom-2 left-2 -rotate-90" />
               <CornerScroll className="absolute bottom-2 right-2 rotate-180" />
 
-              <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+              <div className={`grid grid-cols-1 items-center gap-5 ${isMobileFrame ? '' : 'sm:grid-cols-12'}`}>
                 {/* Left Column: Monogram + Heart 囍 + Original Minimalist Couple Line Art */}
-                <div className="flex flex-col items-center justify-center border-b border-[#F3D8DA] pb-4 sm:col-span-5 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-4">
+                <div className={`flex flex-col items-center justify-center border-b border-[#F3D8DA] pb-4 ${isMobileFrame ? '' : 'sm:col-span-5 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-4'}`}>
                   <div className="flex items-center gap-1.5 font-serif text-2xl font-bold tracking-wider text-[#9E1B24]">
                     <span>{gInitial}</span>
                     <span className="text-sm text-[#E11D48]">♥</span>
@@ -206,7 +206,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 </div>
 
                 {/* Right Column: Bữa Cơm Thân Mật Details */}
-                <div className="text-center sm:col-span-7">
+                <div className={`text-center ${isMobileFrame ? '' : 'sm:col-span-7'}`}>
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9E1B24]">
                     TRÂN TRỌNG KÍNH MỜI
                   </p>
@@ -408,28 +408,32 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'}`}
         >
           {/* 3-Panel Scalloped White Foldout Spread */}
-          <div className="relative grid grid-cols-1 overflow-hidden rounded-2xl border border-white/45 bg-white/24 shadow-[0_18px_50px_rgba(43,37,33,0.12)] backdrop-blur-[6px] sm:grid-cols-3">
+          <div className={`relative grid grid-cols-1 overflow-hidden rounded-2xl border border-white/45 bg-white/24 shadow-[0_18px_50px_rgba(43,37,33,0.12)] backdrop-blur-[6px] ${isMobileFrame ? '' : 'sm:grid-cols-3'}`}>
             {/* Scalloped Left Edge SVG Accent (visible on desktop) */}
-            <svg
-              viewBox="0 0 18 360"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
-              fill="currentColor"
-            >
-              <path d="M0 0 H18 C4 12 4 36 18 48 C4 60 4 84 18 96 C4 108 4 132 18 144 C4 156 4 180 18 192 C4 204 4 228 18 240 C4 252 4 276 18 288 C4 300 4 324 18 336 C4 348 4 360 18 360 H0 Z" />
-            </svg>
+            {!isMobileFrame && (
+              <svg
+                viewBox="0 0 18 360"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
+                fill="currentColor"
+              >
+                <path d="M0 0 H18 C4 12 4 36 18 48 C4 60 4 84 18 96 C4 108 4 132 18 144 C4 156 4 180 18 192 C4 204 4 228 18 240 C4 252 4 276 18 288 C4 300 4 324 18 336 C4 348 4 360 18 360 H0 Z" />
+              </svg>
+            )}
             {/* Scalloped Right Edge SVG Accent (visible on desktop) */}
-            <svg
-              viewBox="0 0 18 360"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
-              fill="currentColor"
-            >
-              <path d="M18 0 H0 C14 12 14 36 0 48 C14 60 14 84 0 96 C14 108 14 132 0 144 C14 156 14 180 0 192 C14 204 14 228 0 240 C14 252 14 276 0 288 C14 300 14 324 0 336 C14 348 14 360 0 360 H18 Z" />
-            </svg>
+            {!isMobileFrame && (
+              <svg
+                viewBox="0 0 18 360"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
+                fill="currentColor"
+              >
+                <path d="M18 0 H0 C14 12 14 36 0 48 C14 60 14 84 0 96 C14 108 14 132 0 144 C14 156 14 180 0 192 C14 204 14 228 0 240 C14 252 14 276 0 288 C14 300 14 324 0 336 C14 348 14 360 0 360 H18 Z" />
+              </svg>
+            )}
 
             {/* ===== LEFT SCALLOPED WING: FAMILIES + EDITORIAL ITALIC NAMES ===== */}
-            <div className="relative flex flex-col justify-between border-b border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8">
+            <div className={`relative flex flex-col justify-between border-b border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] ${isMobileFrame ? '' : 'sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8'}`}>
               <div className="space-y-3 text-[10px] leading-relaxed text-[#5C524A]">
                 <div>
                   <p className="font-semibold uppercase tracking-[0.16em] text-[#2B2521]">
@@ -525,7 +529,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
 
             {/* ===== RIGHT SCALLOPED WING: CIRCULAR MONOGRAM + VENUE + DATE ===== */}
-            <div className="relative flex flex-col items-center justify-between border-t border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8">
+            <div className={`relative flex flex-col items-center justify-between border-t border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] ${isMobileFrame ? '' : 'sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8'}`}>
               {/* Circular Dot-Ring Monogram Crest */}
               <div className="relative flex h-16 w-16 items-center justify-center">
                 <svg viewBox="0 0 80 80" className="absolute inset-0 h-full w-full text-[#82776E]" fill="none">
@@ -868,7 +872,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[880px]'}`}
         >
           {/* Dual Fine-Art White Cards */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-5 ${isMobileFrame ? '' : 'md:grid-cols-2'}`}>
             {/* ===== CARD 1: THIỆP MỜI TIỆC — KHUNG ĐA GIÁC ÁNH KIM ===== */}
             <div className="relative overflow-hidden rounded-2xl border border-[#DCE3D2]/75 bg-white/28 px-6 pb-20 pt-10 text-center text-[#243B2B] shadow-[0_16px_45px_rgba(36,59,43,0.1)] backdrop-blur-[6px] sm:px-8 sm:pb-24 sm:pt-12">
               {/* Thin Champagne Gold Polygon SVG Frame */}
@@ -2063,12 +2067,16 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       <section
         className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#831843] sm:px-8 sm:pt-20`}
       >
-        <div className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
-          BÁCH NIÊN GIAI LÃO
-        </div>
-        <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
-          TÌNH THẮM SEN HỒNG
-        </div>
+        {!isMobileFrame && (
+          <>
+            <div className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
+              BÁCH NIÊN GIAI LÃO
+            </div>
+            <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
+              TÌNH THẮM SEN HỒNG
+            </div>
+          </>
+        )}
 
         <div className="relative z-10 mx-auto max-w-xl">
           {freeWatermark}

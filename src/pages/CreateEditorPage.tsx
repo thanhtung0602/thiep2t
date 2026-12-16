@@ -1558,7 +1558,7 @@ export const CreateEditorPage: React.FC = () => {
                       setOpenSection(nextStep);
                       setMobileDrawerOpen(true);
                     }}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
                       readyCount === 4
                         ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                         : 'bg-[#FAF3E6] text-[#8F6E2C] hover:bg-[#F3E5CA]'
@@ -1581,43 +1581,43 @@ export const CreateEditorPage: React.FC = () => {
         </div>
 
         {/* Center Device & Tier Compare Toggle (Desktop only) */}
-        <div className="hidden items-center gap-2 lg:flex">
-          <div className="flex items-center gap-1 rounded-full border border-[#EFE6DA] bg-[#FDFBF8] p-1">
+        <div className="hidden shrink-0 items-center gap-1.5 lg:flex xl:gap-2">
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-[#EFE6DA] bg-[#FDFBF8] p-1">
             <button
               type="button"
               onClick={() => setPreviewDevice('mobile')}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition xl:px-3 ${
                 previewDevice === 'mobile'
                   ? 'bg-[#C5A059] text-white shadow-sm'
                   : 'text-[#756A61] hover:text-[#2C2420]'
               }`}
             >
-              <Smartphone className="h-3.5 w-3.5" />
+              <Smartphone className="h-3.5 w-3.5 shrink-0" />
               <span>Điện thoại</span>
             </button>
             <button
               type="button"
               onClick={() => setPreviewDevice('desktop')}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition xl:px-3 ${
                 previewDevice === 'desktop'
                   ? 'bg-[#C5A059] text-white shadow-sm'
                   : 'text-[#756A61] hover:text-[#2C2420]'
               }`}
             >
-              <Monitor className="h-3.5 w-3.5" />
+              <Monitor className="h-3.5 w-3.5 shrink-0" />
               <span>Máy tính</span>
             </button>
           </div>
 
           {/* Instant Free vs VIP Preview Switch */}
           <div
-            className="flex items-center gap-1 rounded-full border border-[#E6D3B0] bg-[#FFFDF8] p-1"
+            className="flex shrink-0 items-center gap-1 rounded-full border border-[#E6D3B0] bg-[#FFFDF8] p-1"
             title="So sánh trực tiếp giao diện Thiệp Free và Thiệp VIP"
           >
             <button
               type="button"
               onClick={() => setPreviewTierOverride('free')}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition xl:px-3 ${
                 !effectivePreviewVip
                   ? 'bg-white text-[#2C2420] shadow-sm'
                   : 'text-[#756A61] hover:text-[#2C2420]'
@@ -1628,13 +1628,13 @@ export const CreateEditorPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setPreviewTierOverride('vip')}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition xl:px-3 ${
                 effectivePreviewVip
                   ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-sm'
                   : 'text-[#9A7432] hover:text-[#2C2420]'
               }`}
             >
-              <Crown className="h-3 w-3" />
+              <Crown className="h-3 w-3 shrink-0" />
               <span>Thiệp VIP</span>
             </button>
           </div>

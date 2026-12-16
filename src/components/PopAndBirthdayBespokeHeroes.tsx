@@ -148,13 +148,13 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           </div>
           {/* 3-Panel Asymmetric Manga Grid */}
           <div className="grid grid-cols-12 gap-2.5">
-            <div className="relative col-span-12 aspect-[16/10] overflow-hidden border-[3px] border-[#111111] sm:col-span-8 sm:aspect-auto sm:min-h-[290px]">
+            <div className={`relative col-span-12 aspect-[16/10] overflow-hidden border-[3px] border-[#111111] ${isMobileFrame ? '' : 'sm:col-span-8 sm:aspect-auto sm:min-h-[290px]'}`}>
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
               <div className="absolute left-3 top-3 rounded-2xl border-2 border-[#111111] bg-white px-3 py-1.5 text-xs font-black shadow-[3px_3px_0_#111111]">
                 “CHỐT ĐƠN TRĂM NĂM!!” 💥
               </div>
             </div>
-            <div className="col-span-12 grid grid-cols-2 gap-2.5 sm:col-span-4 sm:grid-cols-1">
+            <div className={`col-span-12 grid grid-cols-2 gap-2.5 ${isMobileFrame ? '' : 'sm:col-span-4 sm:grid-cols-1'}`}>
               <div className="aspect-square overflow-hidden border-[3px] border-[#111111] sm:aspect-[4/3]">
                 <img src={secondaryPhoto} alt="Panel 2" className="h-full w-full object-cover" />
               </div>

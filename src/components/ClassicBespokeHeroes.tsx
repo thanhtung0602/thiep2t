@@ -317,7 +317,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
               </h1>
             )}
           </EditableSlot>
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#C5A059]/35 pt-4 text-[11px] text-[#E5C158] sm:grid-cols-2">
+          <div className={`mt-4 grid grid-cols-1 gap-3 border-t border-[#C5A059]/35 pt-4 text-[11px] text-[#E5C158] ${isMobileFrame ? '' : 'sm:grid-cols-2'}`}>
             <div className="min-w-0">
               <p className="text-[9px] uppercase tracking-[0.22em] text-[#B89B6A]">Thời gian</p>
               <p className="mt-0.5 break-words font-semibold">{card.weddingTimeDisplay} • {card.weddingDateDisplay}</p>
@@ -392,7 +392,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
           {/* 3-Card Washi-Taped Polaroid Collage */}
           <div className="relative mx-auto mt-8 flex max-w-lg items-center justify-center">
-            <div className="hidden aspect-[4/5] w-36 -rotate-12 overflow-hidden bg-white p-2 pb-7 shadow-lg sm:block">
+            <div className={`hidden aspect-[4/5] w-36 -rotate-12 overflow-hidden bg-white p-2 pb-7 shadow-lg ${isMobileFrame ? '' : 'sm:block'}`}>
               <img src={secondaryPhoto} alt="Kỷ niệm 1" className="h-full w-full object-cover" />
             </div>
             <div className="relative z-20 -mx-4 w-[270px] -rotate-2 bg-white p-3 pb-10 shadow-[0_24px_55px_rgba(0,0,0,0.18)] sm:w-[310px]">
@@ -416,7 +416,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
                 )}
               </EditableSlot>
             </div>
-            <div className="hidden aspect-[4/5] w-36 rotate-12 overflow-hidden bg-white p-2 pb-7 shadow-lg sm:block">
+            <div className={`hidden aspect-[4/5] w-36 rotate-12 overflow-hidden bg-white p-2 pb-7 shadow-lg ${isMobileFrame ? '' : 'sm:block'}`}>
               <img src={tertiaryPhoto} alt="Kỷ niệm 2" className="h-full w-full object-cover" />
             </div>
           </div>
@@ -433,7 +433,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
           {freeWatermark}
           <div className={`grid items-stretch gap-5 overflow-hidden rounded-2xl border border-[#9B1C26]/35 bg-white/30 shadow-lg backdrop-blur-[6px] ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
             {/* Left Vertical Calligraphy Banner Strip */}
-            <div className="flex flex-col items-center justify-between bg-gradient-to-b from-[#8E1620] to-[#630D14] px-5 py-8 text-center text-[#FBE8C8] sm:col-span-5">
+            <div className={`flex flex-col items-center justify-between bg-gradient-to-b from-[#8E1620] to-[#630D14] px-5 py-8 text-center text-[#FBE8C8] ${isMobileFrame ? '' : 'sm:col-span-5'}`}>
               <span className="rounded-sm border border-[#F2D68A]/70 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
                 THƯ PHÁP HỶ SỰ
               </span>
@@ -466,7 +466,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
             </div>
 
             {/* Right Framed Couple Portrait & Seal */}
-            <div className="relative flex flex-col justify-between p-4 sm:col-span-7 sm:p-5">
+            <div className={`relative flex flex-col justify-between p-4 ${isMobileFrame ? '' : 'sm:col-span-7 sm:p-5'}`}>
               <div className="aspect-[4/4.6] w-full overflow-hidden rounded-xl border border-[#E6C7B8]">
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
               </div>

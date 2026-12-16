@@ -3,6 +3,7 @@ import { Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { createDragAutoScroller } from '../utils/longPressDrag';
+import { KineticTextBlock, KineticTextRole } from './KineticTextMotion';
 import { parseCoupleNamePair, SmartCoupleNames } from './SmartCoupleNames';
 
 function enhanceCoupleNameElement(node: React.ReactNode): React.ReactNode {
@@ -585,6 +586,23 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
 
   const useMultiline = rawInputValue.length > 42 || rawInputValue.includes('\n');
 
+  const kineticRole: KineticTextRole =
+    isCoupleNameSlot || slotId === 'hero-groom' || slotId === 'hero-bride'
+      ? 'hero-name'
+      : /kicker|eyebrow|top|badge|tag/i.test(slotId)
+        ? 'eyebrow'
+        : /title|headline|heading/i.test(slotId)
+          ? 'heading'
+          : 'detail';
+  const kineticDelay =
+    kineticRole === 'eyebrow'
+      ? 0.04
+      : kineticRole === 'heading'
+        ? 0.1
+        : kineticRole === 'hero-name'
+          ? 0.14
+          : 0.2;
+
   return (
     <div
       ref={wrapperRef}
@@ -791,7 +809,13 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           style={contentStyle}
           className={inline ? 'inline-block max-w-full' : 'block w-full max-w-full'}
         >
-          {renderedChildren}
+          {isEnabled ? (
+            renderedChildren
+          ) : (
+            <KineticTextBlock role={kineticRole} delay={kineticDelay} inline={inline}>
+              {renderedChildren}
+            </KineticTextBlock>
+          )}
         </div>
       )}
     </div>

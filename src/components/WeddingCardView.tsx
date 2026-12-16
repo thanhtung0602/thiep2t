@@ -78,6 +78,7 @@ import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { CalendarDateSelection, EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import { CardTextMotionProvider } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
@@ -893,6 +894,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       <CardScrollRootProvider rootRef={scrollContainerRef}>
       <CardMotionPerformanceProvider disabled={false}>
       <CardAutoScrollProvider active={isAutoScrolling}>
+      <CardTextMotionProvider
+        visualStyle={visualStyle}
+        coverLayout={resolvedCoverLayout}
+        isBirthday={isBirthday}
+        bidirectional={enableBidirectionalScroll}
+        replayNonce={animationReplayNonce}
+        disabled={false}
+      >
       {/* Smooth Golden Reading Progress Bar + Back-to-Top (Live Card Only) */}
       {isEnvelopeOpen && !isPreview && (
         <>
@@ -2270,6 +2279,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           </motion.div>
         )}
       </AnimatePresence>
+      </CardTextMotionProvider>
       </CardAutoScrollProvider>
       </CardMotionPerformanceProvider>
       </CardScrollRootProvider>

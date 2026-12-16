@@ -141,7 +141,7 @@ export const LandingPage: React.FC = () => {
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
-  const [visibleTemplateCount, setVisibleTemplateCount] = useState(15);
+  const [visibleTemplateCount, setVisibleTemplateCount] = useState(16);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   usePageSeo({
@@ -736,55 +736,56 @@ export const LandingPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. TRANSPARENT CRYSTAL-GLASS BRIDAL LOOKBOOK GALLERY */}
+      {/* 3. MODERN MINIMALIST GLASS LOOKBOOK GALLERY (67 TEMPLATES) */}
       <section id="mau-thiep" className="relative z-10 bg-transparent py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 rounded-[28px] border border-white/55 bg-white/36 p-5 shadow-[0_18px_48px_-18px_rgba(36,27,22,0.14)] backdrop-blur-xl sm:p-7 lg:flex-row lg:items-end">
-            <div>
-              <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8A6522]">
-                <span className="h-px w-6 bg-[#C5A059]" />
-                <Heart className="h-3 w-3 fill-[#F0C4CE] text-[#C5A059]" />
-                <span>01 / Bộ Sưu Tập Độc Bản</span>
-              </span>
-              <h2 className="mt-2 font-serif text-3xl font-semibold text-[#1E1713] sm:text-5xl">
-                {FULL_TEMPLATE_CATALOG.length} Thiết Kế Bìa &amp; Bố Cục Khác Biệt
-              </h2>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#3E342E]">
-                Mỗi mẫu sở hữu bìa thiệp, cách mở phong bì 3D và bố cục bên trong hoàn toàn riêng biệt: từ
-                Truyền thống Việt Nam, Hiện đại tối giản, Sân vườn màu nước đến Gen Z &amp; Thiệp Sinh Nhật.
-              </p>
-            </div>
+          {/* Clean Centered Section Title (No Cramped Heavy Box) */}
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/55 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6522] shadow-2xs backdrop-blur-md">
+              <Heart className="h-3 w-3 fill-[#F0C4CE] text-[#C5A059]" />
+              <span>Bộ Sưu Tập Độc Bản</span>
+            </span>
+            <h2 className="mt-3.5 font-serif text-3xl font-semibold tracking-tight text-[#1E1713] sm:text-5xl">
+              Kho {FULL_TEMPLATE_CATALOG.length} Mẫu Thiệp Cưới &amp; Sinh Nhật
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4A4039]">
+              Chọn phong cách yêu thích — xem thử trực tiếp hoặc tùy chỉnh ảnh, nhạc và lời mời chỉ trong vài chạm.
+            </p>
+          </div>
 
-            <div className="flex w-full flex-col gap-2.5 lg:w-auto lg:items-end">
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                <div className="relative w-full sm:w-60">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A6E65]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm tên mẫu, Song Hỷ, màu nước..."
-                    className="w-full rounded-full border border-white/70 bg-white/60 py-2 pl-9 pr-8 text-xs text-[#1F1814] placeholder:text-[#7A6E65] backdrop-blur-md focus:border-[#C5A059] focus:bg-white/85 focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Xóa từ khóa"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#7A6E65] hover:text-[#1F1814]"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
+          {/* Sleek Full-Width 2-Row Glass Filter Dock — Zero Cut-Off Tabs! */}
+          <div className="mt-8 rounded-[24px] border border-white/65 bg-white/46 p-3.5 shadow-[0_16px_42px_-18px_rgba(36,27,22,0.14)] backdrop-blur-xl sm:p-4">
+            {/* Row 1: Search Input + Segmented Tier Switch + Live Count */}
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div className="relative flex-1 md:max-w-sm">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A6E65]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm kiếm mẫu thiệp (Song Hỷ, Hoa sen, Tối giản...)"
+                  className="w-full rounded-full border border-white/75 bg-white/70 py-2.5 pl-10 pr-9 text-xs text-[#1F1814] placeholder:text-[#7A6E65] backdrop-blur-md transition focus:border-[#C5A059] focus:bg-white focus:outline-none sm:text-[13px]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Xóa từ khóa"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 text-[#7A6E65] hover:bg-black/5 hover:text-[#1F1814]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
 
-                <div className="inline-flex items-center rounded-full border border-white/65 bg-white/50 p-0.5 shadow-2xs backdrop-blur-md">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 md:justify-end">
+                <div className="inline-flex items-center rounded-full border border-white/75 bg-white/60 p-1 shadow-2xs backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => setTierFilter('all')}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                    className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       tierFilter === 'all'
-                        ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-xs'
+                        ? 'bg-[#1F1814] text-white shadow-xs'
                         : 'text-[#4A4039] hover:text-[#1F1814]'
                     }`}
                   >
@@ -793,7 +794,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTierFilter('free')}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                    className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       tierFilter === 'free'
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-[#4A4039] hover:text-emerald-700'
@@ -804,9 +805,9 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTierFilter('vip')}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       tierFilter === 'vip'
-                        ? 'bg-[#B68D40] text-white shadow-xs'
+                        ? 'bg-gradient-to-r from-[#C5A059] to-[#A67E34] text-white shadow-xs'
                         : 'text-[#8A6522] hover:text-[#1F1814]'
                     }`}
                   >
@@ -814,49 +815,50 @@ export const LandingPage: React.FC = () => {
                     <span>VIP ({vipTemplateCount})</span>
                   </button>
                 </div>
-              </div>
 
-              <div className="no-scrollbar flex w-full gap-2 overflow-x-auto pb-1 lg:w-auto">
-                {CATEGORY_TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(tab.id)}
-                    className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
-                      selectedCategory === tab.id
-                        ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-sm'
-                        : 'border border-white/65 bg-white/52 text-[#4A4039] hover:border-[#C5A059] hover:bg-white/80 hover:text-[#8A6522]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                <div className="flex items-center gap-2 text-xs text-[#4E443D]">
+                  <span className="whitespace-nowrap font-medium">
+                    <strong className="text-[#1E1713]">{filteredTemplates.length}</strong> /{' '}
+                    {FULL_TEMPLATE_CATALOG.length} mẫu
+                  </span>
+                  {(selectedCategory !== 'all' || tierFilter !== 'all' || searchQuery) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory('all');
+                        setTierFilter('all');
+                        setSearchQuery('');
+                      }}
+                      className="cursor-pointer whitespace-nowrap rounded-full border border-[#D8BE84] bg-white/75 px-2.5 py-1 text-[11px] font-semibold text-[#8A6522] transition hover:bg-white"
+                    >
+                      Đặt lại
+                    </button>
+                  )}
+                </div>
               </div>
+            </div>
+
+            {/* Row 2: Full-Width Category Pills (Wraps cleanly on Desktop, smooth scroll on Mobile) */}
+            <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto border-t border-white/55 pt-3 md:flex-wrap md:justify-center md:overflow-visible">
+              {CATEGORY_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(tab.id)}
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    selectedCategory === tab.id
+                      ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-sm'
+                      : 'border border-white/75 bg-white/60 text-[#3E342E] hover:border-[#C5A059] hover:bg-white/90 hover:text-[#8A6522]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between px-1 text-xs font-medium text-[#3E342E]">
-            <span className="rounded-full border border-white/55 bg-white/45 px-3 py-1 backdrop-blur-md">
-              Đang hiển thị <strong className="text-[#1E1713]">{filteredTemplates.length}</strong> /{' '}
-              {FULL_TEMPLATE_CATALOG.length} mẫu thiệp
-            </span>
-            {(selectedCategory !== 'all' || tierFilter !== 'all' || searchQuery) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('all');
-                  setTierFilter('all');
-                  setSearchQuery('');
-                }}
-                className="cursor-pointer rounded-full border border-white/60 bg-white/55 px-3 py-1 font-semibold text-[#8A6522] backdrop-blur-md hover:bg-white/80"
-              >
-                Đặt lại bộ lọc
-              </button>
-            )}
-          </div>
-
           {filteredTemplates.length === 0 ? (
-            <div className="mt-8 rounded-3xl border border-dashed border-white/70 bg-white/45 p-10 text-center backdrop-blur-xl">
+            <div className="mt-8 rounded-3xl border border-dashed border-white/70 bg-white/48 p-12 text-center backdrop-blur-xl">
               <Sparkles className="mx-auto h-8 w-8 text-[#C5A059]" />
               <h3 className="mt-3 font-serif text-xl font-semibold text-[#1E1713]">
                 Không tìm thấy mẫu thiệp phù hợp
@@ -878,91 +880,97 @@ export const LandingPage: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+              {/* Spacious Modern 4-Column Gallery Grid — Unobstructed Artwork + Clean Footer */}
+              <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                 {displayedTemplates.map((tpl) => (
-                  <div
+                  <article
                     key={tpl.id}
-                    className="cv-auto-card group relative flex flex-col overflow-hidden rounded-[22px] border border-white/65 bg-white/40 p-1.5 shadow-[0_14px_34px_-14px_rgba(32,24,18,0.2)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D8BE84] hover:bg-white/60 sm:p-2"
+                    className="cv-auto-card group relative flex flex-col overflow-hidden rounded-[24px] border border-white/70 bg-white/48 p-2 shadow-[0_14px_34px_-16px_rgba(32,24,18,0.18)] backdrop-blur-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D8BE84] hover:bg-white/72 hover:shadow-[0_24px_50px_-18px_rgba(32,24,18,0.24)] sm:p-2.5"
                   >
-                    <div className="relative overflow-hidden rounded-2xl border border-white/50">
-                      <div className="transition-transform duration-500 group-hover:scale-[1.03]">
+                    {/* Pure Unobstructed Invitation Cover Frame */}
+                    <Link
+                      to={`/cuoi/${tpl.slug}`}
+                      className="relative block overflow-hidden rounded-[18px] border border-black/5 bg-white/40"
+                    >
+                      <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03]">
                         <TemplateCoverPreview template={tpl} hideBadge />
                       </div>
 
-                      <div className="absolute right-2 top-2 z-10 flex items-center gap-1">
-                        {tpl.badge && (
-                          <span className="rounded-full border border-white/75 bg-white/88 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#B84A62] shadow-xs backdrop-blur-sm">
-                            {tpl.badge}
-                          </span>
-                        )}
+                      {/* Single Minimal Tier Pill at Top-Right */}
+                      <div className="absolute right-2 top-2 z-10">
                         {tpl.isVip ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#E5C989] bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-sm">
                             <Crown className="h-2.5 w-2.5" />
                             VIP
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full border border-emerald-200/90 bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
+                          <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-white/88 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-xs backdrop-blur-md">
                             Miễn phí
                           </span>
                         )}
                       </div>
 
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/82 via-black/42 to-transparent" />
+                      {/* Subtle Desktop Hover Preview Pill */}
+                      <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/15 opacity-0 backdrop-blur-[1px] transition-opacity duration-300 group-hover:opacity-100 md:flex">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-[#1E1713] shadow-lg">
+                          <Eye className="h-3.5 w-3.5 text-[#B68D40]" />
+                          <span>Xem trực tiếp</span>
+                        </span>
+                      </div>
+                    </Link>
 
-                      <div className="absolute inset-x-2.5 bottom-2.5 z-10">
-                        <h3 className="truncate font-serif text-xs font-semibold text-white drop-shadow-sm sm:text-[13.5px]">
+                    {/* Clean Minimal Metadata & Action Bar Below Artwork */}
+                    <div className="flex flex-1 flex-col justify-between px-1 pb-0.5 pt-2.5 sm:pt-3">
+                      <div>
+                        <h3
+                          title={tpl.name}
+                          className="truncate font-serif text-[13.5px] font-semibold leading-snug text-[#1E1713] sm:text-[15px]"
+                        >
                           {tpl.name}
                         </h3>
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {tpl.tags.slice(0, 2).map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full border border-white/25 bg-black/50 px-2 py-0.5 text-[9px] font-medium text-white/95"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
+                        <p className="mt-0.5 truncate text-[10.5px] text-[#6A5E55] sm:text-[11px]">
+                          {tpl.tags.slice(0, 2).join(' · ')}
+                        </p>
+                      </div>
+
+                      <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:mt-3 sm:gap-2">
+                        <Link
+                          to={`/cuoi/${tpl.slug}`}
+                          className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-white/80 bg-white/75 px-2 py-2 text-[10.5px] font-semibold text-[#2C2420] transition hover:border-[#C5A059] hover:bg-white sm:text-xs"
+                        >
+                          <Eye className="h-3 w-3 shrink-0 text-[#B68D40]" />
+                          <span>Xem thử</span>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => handleUseTemplate(tpl)}
+                          onMouseEnter={prefetchStudioRoute}
+                          className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-2 py-2 text-[10.5px] font-semibold text-white shadow-xs transition hover:brightness-105 sm:text-xs"
+                        >
+                          <Wand2 className="h-3 w-3 shrink-0 text-white" />
+                          <span>Dùng mẫu</span>
+                        </button>
                       </div>
                     </div>
-
-                    <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2">
-                      <Link
-                        to={`/cuoi/${tpl.slug}`}
-                        className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-white/70 bg-white/65 px-1.5 py-2 text-[10px] font-semibold text-[#1F1814] transition hover:border-[#C5A059] hover:bg-white sm:text-[11px]"
-                      >
-                        <Eye className="h-3 w-3 shrink-0 text-[#B68D40]" />
-                        <span>Xem thử</span>
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() => handleUseTemplate(tpl)}
-                        onMouseEnter={prefetchStudioRoute}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#C5A059] to-[#B0873B] px-1.5 py-2 text-[10px] font-semibold text-white shadow-2xs transition hover:brightness-105 sm:text-[11px]"
-                      >
-                        <Wand2 className="h-3 w-3 shrink-0 text-white" />
-                        <span>Dùng mẫu</span>
-                      </button>
-                    </div>
-                  </div>
+                  </article>
                 ))}
               </div>
 
               {remainingTemplatesCount > 0 && (
-                <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setVisibleTemplateCount((c) => c + 15)}
-                    className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition"
+                    onClick={() => setVisibleTemplateCount((c) => c + 16)}
+                    className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-wider shadow-md transition hover:-translate-y-0.5"
                   >
                     <Sparkles className="h-4 w-4 text-white" />
-                    <span>Xem thêm 15 mẫu ({remainingTemplatesCount} mẫu còn lại)</span>
+                    <span>Xem thêm 16 mẫu ({remainingTemplatesCount} mẫu còn lại)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setVisibleTemplateCount(FULL_TEMPLATE_CATALOG.length)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/70 bg-white/58 px-5 py-3 text-xs font-semibold text-[#8A6522] backdrop-blur-md transition hover:bg-white/85"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/75 bg-white/65 px-5 py-3 text-xs font-semibold text-[#8A6522] backdrop-blur-md transition hover:bg-white/90"
                   >
                     <span>Hiển thị tất cả {FULL_TEMPLATE_CATALOG.length} mẫu</span>
                   </button>

@@ -90,6 +90,7 @@ interface WeddingCardViewProps {
   animationReplayNonce?: number;
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   onCalendarDateChange?: (next: CalendarDateSelection) => void;
+  onSelectImageAsset?: (asset: 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`) => void;
 }
 
 const ReadingProgressBar: React.FC<{ isY2k: boolean }> = React.memo(({ isY2k }) => {
@@ -125,6 +126,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   animationReplayNonce = 0,
   scrollContainerRef,
   onCalendarDateChange,
+  onSelectImageAsset,
 }) => {
   const card: WeddingCardData = {
     ...rawCard,
@@ -484,6 +486,34 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         }
         subElementControls.onSelect(null);
         subElementControls.onSetEditingSlotId?.(null);
+      }}
+      onClickCapture={(e) => {
+        if (!isPreview || !onSelectImageAsset) return;
+        const image = e.target instanceof HTMLImageElement ? e.target : null;
+        if (!image) return;
+        const src = image.getAttribute('src');
+        if (!src) return;
+        const markedAsset = image.dataset.imageAsset as
+          | 'hero'
+          | 'groom-avatar'
+          | 'bride-avatar'
+          | undefined;
+        const galleryIndex = card.gallery.indexOf(src);
+        const asset = markedAsset ?? (
+          galleryIndex >= 0
+            ? (`gallery:${galleryIndex}` as const)
+            : src === card.heroPhotoUrl
+              ? ('hero' as const)
+              : src === card.groom.avatarUrl
+                ? ('groom-avatar' as const)
+                : src === card.bride.avatarUrl
+                  ? ('bride-avatar' as const)
+                  : null
+        );
+        if (!asset) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onSelectImageAsset(asset);
       }}
       style={
         {

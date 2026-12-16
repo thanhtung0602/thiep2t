@@ -90,6 +90,7 @@ import { usePageSeo } from '../utils/seo';
 import { slugifyVietnamese } from '../utils/slugify';
 
 type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
+type DirectImageAsset = 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`;
 
 const PHONE_FRAME_WIDTH = 410;
 const PHONE_FRAME_HEIGHT = 780;
@@ -226,6 +227,7 @@ export const CreateEditorPage: React.FC = () => {
   const [animationReplayNonce, setAnimationReplayNonce] = useState(0);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
   const [editingGalleryImageIndex, setEditingGalleryImageIndex] = useState<number | null>(null);
+  const [selectedDirectImage, setSelectedDirectImage] = useState<DirectImageAsset | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
   const studioMusicMutedRef = useRef(false);
   const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
@@ -1119,6 +1121,17 @@ export const CreateEditorPage: React.FC = () => {
       setMobileDrawerOpen(false);
       showDragToast('Đã dán ảnh sticker — Vuốt bình thường • Chạm để chọn rồi kéo di chuyển!');
     });
+  };
+
+  const handleSelectImageAsset = (asset: DirectImageAsset) => {
+    setSelectedDirectImage(asset);
+    if (asset.startsWith('gallery:')) {
+      setEditingGalleryImageIndex(Number(asset.slice('gallery:'.length)));
+    }
+    setOpenSection('media');
+    setMobileDrawerOpen(true);
+    setPreviewEnvelopeOpen(true);
+    showDragToast('Đã chọn ảnh — chỉnh khung hoặc thay ảnh ngay trong bảng Ảnh & Nhạc.');
   };
 
   const canvasOverlay: HeroCanvasOverlayProps = {
@@ -3009,6 +3022,55 @@ export const CreateEditorPage: React.FC = () => {
                       {/* SECTION 4: PHOTOS & MUSIC (VIP LIMITS) */}
                       {sec.id === 'media' && (
                         <div className="space-y-4">
+                          {selectedDirectImage && (() => {
+                            const galleryIndex = selectedDirectImage.startsWith('gallery:')
+                              ? Number(selectedDirectImage.slice('gallery:'.length))
+                              : -1;
+                            const label =
+                              selectedDirectImage === 'hero'
+                                ? 'Ảnh bìa'
+                                : selectedDirectImage === 'groom-avatar'
+                                  ? 'Ảnh đại diện chú rể'
+                                  : selectedDirectImage === 'bride-avatar'
+                                    ? 'Ảnh đại diện cô dâu'
+                                    : `Ảnh album ${galleryIndex + 1}`;
+                            return (
+                              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#C5A059]/55 bg-[#FFFBF2] px-3 py-2.5">
+                                <div className="min-w-0">
+                                  <p className="text-[11px] font-bold text-[#8F6E2C]">Đang sửa: {label}</p>
+                                  <p className="text-[10px] text-[#6B645C]">Chọn ảnh trực tiếp trên thiệp để mở nhanh mục này.</p>
+                                </div>
+                                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#1F1F1F] px-2.5 py-1.5 text-[10px] font-semibold text-white">
+                                  <Upload className="h-3 w-3" /> Thay ảnh
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleFileUpload(e, (url) =>
+                                        updateDraft((prev) => {
+                                          if (selectedDirectImage === 'hero') return { ...prev, heroPhotoUrl: url };
+                                          if (selectedDirectImage === 'groom-avatar') {
+                                            return { ...prev, groom: { ...prev.groom, avatarUrl: url } };
+                                          }
+                                          if (selectedDirectImage === 'bride-avatar') {
+                                            return { ...prev, bride: { ...prev.bride, avatarUrl: url } };
+                                          }
+                                          if (galleryIndex >= 0 && prev.gallery[galleryIndex]) {
+                                            const gallery = [...prev.gallery];
+                                            gallery[galleryIndex] = url;
+                                            return { ...prev, gallery };
+                                          }
+                                          return prev;
+                                        })
+                                      )
+                                    }
+                                  />
+                                </label>
+                                <button type="button" onClick={() => setSelectedDirectImage(null)} className="text-[10px] font-semibold text-[#6B645C] hover:text-[#1F1F1F]">Đóng</button>
+                              </div>
+                            );
+                          })()}
                           <div>
                             <label className={labelClass}>Ảnh bìa chính (tải từ máy hoặc dán link)</label>
                             <div className="flex gap-2">
@@ -3136,7 +3198,10 @@ export const CreateEditorPage: React.FC = () => {
                                   />
                                   <button
                                     type="button"
-                                    onClick={() => setEditingGalleryImageIndex(idx)}
+                                    onClick={() => {
+                                      setEditingGalleryImageIndex(idx);
+                                      setSelectedDirectImage(`gallery:${idx}`);
+                                    }}
                                     className="absolute bottom-1 left-1 rounded-full bg-black/65 px-2 py-1 text-[9px] font-semibold text-white opacity-90 transition hover:bg-[#8F6E2C]"
                                   >
                                     Chỉnh khung
@@ -4070,6 +4135,7 @@ export const CreateEditorPage: React.FC = () => {
                   animationReplayNonce={animationReplayNonce}
                   scrollContainerRef={mobileCardScrollRef}
                   onCalendarDateChange={handleCalendarDirectDateChange}
+                  onSelectImageAsset={handleSelectImageAsset}
                 />
               </div>
             </div>
@@ -4720,6 +4786,7 @@ export const CreateEditorPage: React.FC = () => {
                       animationReplayNonce={animationReplayNonce}
                       scrollContainerRef={desktopPhoneScrollRef}
                       onCalendarDateChange={handleCalendarDirectDateChange}
+                      onSelectImageAsset={handleSelectImageAsset}
                     />
                   </div>
                 </div>
@@ -4766,6 +4833,7 @@ export const CreateEditorPage: React.FC = () => {
                     animationReplayNonce={animationReplayNonce}
                     scrollContainerRef={desktopBrowserScrollRef}
                     onCalendarDateChange={handleCalendarDirectDateChange}
+                    onSelectImageAsset={handleSelectImageAsset}
                   />
                 </div>
               </div>

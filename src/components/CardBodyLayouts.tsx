@@ -98,6 +98,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <div className="h-28 w-28 overflow-hidden rounded-2xl">
                   <GentlePortraitPhoto
                     src={card.groom.avatarUrl}
+                    data-image-asset="groom-avatar"
                     alt={card.groom.fullName}
                     bidirectional={bidirectionalMotion}
                     className="h-full w-full object-cover"
@@ -172,6 +173,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
                 <GentlePortraitPhoto
                   src={card.groom.avatarUrl}
+                  data-image-asset="groom-avatar"
                   alt={card.groom.fullName}
                   delay={0.1}
                   bidirectional={bidirectionalMotion}
@@ -207,6 +209,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               <div className="h-24 w-20 shrink-0 overflow-hidden border-2 border-[#111111] bg-white p-0.5 sm:h-28 sm:w-24">
                 <GentlePortraitPhoto
                   src={card.bride.avatarUrl}
+                  data-image-asset="bride-avatar"
                   alt={card.bride.fullName}
                   delay={0.36}
                   bidirectional={bidirectionalMotion}
@@ -437,6 +440,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <div className="relative h-20 w-20 shrink-0 -rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#3B2F2F] sm:h-24 sm:w-24">
                   <GentlePortraitPhoto
                     src={card.groom.avatarUrl}
+                    data-image-asset="groom-avatar"
                     alt={card.groom.fullName}
                     delay={0.1}
                     bidirectional={bidirectionalMotion}
@@ -496,6 +500,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <div className="relative h-20 w-20 shrink-0 rotate-3 overflow-hidden rounded-2xl border-2 border-[#3B2F2F] bg-white p-0.5 shadow-[4px_4px_0_#EC4899] sm:h-24 sm:w-24">
                   <GentlePortraitPhoto
                     src={card.bride.avatarUrl}
+                    data-image-asset="bride-avatar"
                     alt={card.bride.fullName}
                     delay={0.36}
                     bidirectional={bidirectionalMotion}

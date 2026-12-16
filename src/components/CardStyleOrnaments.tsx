@@ -363,32 +363,32 @@ export function getStyleSurfaceClass(
   switch (visualStyle) {
     case 'editorial-newspaper':
       return translucent
-        ? 'rounded-none border-2 border-[#111111] bg-[#FAF8F4]/78 text-[#111111] shadow-md backdrop-blur-md'
-        : 'rounded-none border-2 border-[#111111] bg-[#FAF8F4]/92 text-[#111111] shadow-none';
+        ? 'rounded-none border-2 border-[#111111]/70 bg-[#FAF8F4]/28 text-[#111111] shadow-sm backdrop-blur-[6px]'
+        : 'rounded-none border-2 border-[#111111]/70 bg-[#FAF8F4]/38 text-[#111111] shadow-none backdrop-blur-xs';
     case 'imperial-royal':
       return translucent
-        ? 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/65 bg-[#FFFDF9]/76 shadow-[0_14px_34px_-14px_rgba(139,30,36,0.28)] backdrop-blur-md'
-        : 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/55 bg-[#FFFDF9]/88 shadow-[0_14px_34px_-14px_rgba(139,30,36,0.22)] backdrop-blur-xs';
+        ? 'rounded-t-[36px] rounded-b-2xl border border-[#C5A059]/55 bg-[#FFFDF9]/26 shadow-[0_12px_30px_-14px_rgba(139,30,36,0.18)] backdrop-blur-[6px]'
+        : 'rounded-t-[36px] rounded-b-2xl border border-[#C5A059]/50 bg-[#FFFDF9]/36 shadow-[0_12px_30px_-14px_rgba(139,30,36,0.16)] backdrop-blur-xs';
     case 'botanical-garden':
       return translucent
-        ? 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7]/76 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.28)] backdrop-blur-md'
-        : 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7]/88 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.22)] backdrop-blur-xs';
+        ? 'rounded-[28px] border border-[#C6D1BC]/70 bg-[#FCFBF7]/26 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.18)] backdrop-blur-[6px]'
+        : 'rounded-[28px] border border-[#C6D1BC]/65 bg-[#FCFBF7]/36 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.16)] backdrop-blur-xs';
     case 'chibi-kawaii':
     case 'birthday-party':
       return translucent
-        ? 'rounded-[26px] border-2 border-[#3B2F2F] bg-white/80 shadow-[5px_5px_0_#3B2F2F] backdrop-blur-md'
-        : 'rounded-[26px] border-2 border-[#3B2F2F] bg-white/92 shadow-[5px_5px_0_#3B2F2F]';
+        ? 'rounded-[26px] border-2 border-[#3B2F2F]/75 bg-white/30 shadow-[4px_4px_0_rgba(59,47,47,0.55)] backdrop-blur-[6px]'
+        : 'rounded-[26px] border-2 border-[#3B2F2F]/75 bg-white/40 shadow-[4px_4px_0_rgba(59,47,47,0.55)] backdrop-blur-xs';
     case 'anime-manga':
       return translucent
-        ? 'rounded-2xl border-2 border-[#4C1D42] bg-white/80 shadow-[5px_5px_0_#EC4899] backdrop-blur-md'
-        : 'rounded-2xl border-2 border-[#4C1D42] bg-white/92 shadow-[5px_5px_0_#EC4899]';
+        ? 'rounded-2xl border-2 border-[#4C1D42]/75 bg-white/30 shadow-[4px_4px_0_rgba(236,72,153,0.55)] backdrop-blur-[6px]'
+        : 'rounded-2xl border-2 border-[#4C1D42]/75 bg-white/40 shadow-[4px_4px_0_rgba(236,72,153,0.55)] backdrop-blur-xs';
     case 'genz-y2k':
-      return 'rounded-2xl border border-[#FF3D9A]/55 bg-[#1B1035]/76 text-[#FDF4FF] shadow-[0_0_24px_rgba(255,61,154,0.25)] backdrop-blur-md';
+      return 'rounded-2xl border border-[#FF3D9A]/50 bg-[#1B1035]/38 text-[#FDF4FF] shadow-[0_0_24px_rgba(255,61,154,0.2)] backdrop-blur-[6px]';
     case 'gala-cinema':
     case 'birthday-luxury':
       return tokens.isDark
-        ? 'rounded-2xl border border-[#E2C275]/50 bg-[#12192A]/74 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-md'
-        : 'rounded-2xl border border-[#C5A059]/50 bg-white/78 shadow-[0_14px_35px_-14px_rgba(197,160,89,0.28)] backdrop-blur-md';
+        ? 'rounded-2xl border border-[#E2C275]/45 bg-[#12192A]/34 shadow-[0_14px_36px_rgba(0,0,0,0.32)] backdrop-blur-[6px]'
+        : 'rounded-2xl border border-[#C5A059]/45 bg-white/26 shadow-[0_12px_30px_-14px_rgba(197,160,89,0.18)] backdrop-blur-[6px]';
     default:
       return `rounded-t-[42px] rounded-b-3xl border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm`;
   }

@@ -160,7 +160,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             <div className="h-1.5 bg-gradient-to-b from-black/25 via-white/30 to-black/15" />
 
             {/* ===== TIER 2: MIDDLE WHITE PANEL — BỮA CƠM THÂN MẬT ===== */}
-            <div className="relative bg-white px-4 py-6 text-[#9E1B24] sm:px-6 sm:py-7">
+            <div className="relative bg-white/36 px-4 py-6 text-[#9E1B24] backdrop-blur-[6px] sm:px-6 sm:py-7">
               <CornerScroll className="absolute bottom-2 left-2 -rotate-90" />
               <CornerScroll className="absolute bottom-2 right-2 rotate-180" />
 
@@ -233,7 +233,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             <div className="h-1.5 bg-gradient-to-b from-black/20 via-white/50 to-black/15" />
 
             {/* ===== TIER 3: BOTTOM WHITE PANEL — LỄ THÀNH HÔN ===== */}
-            <div className="relative rounded-b-xl bg-white px-5 py-7 text-center text-[#9E1B24] sm:px-8 sm:py-8">
+            <div className="relative rounded-b-xl bg-white/36 px-5 py-7 text-center text-[#9E1B24] backdrop-blur-[6px] sm:px-8 sm:py-8">
               <CornerScroll className="absolute left-2 top-2" />
               <CornerScroll className="absolute right-2 top-2 rotate-90" />
               <CornerScroll className="absolute bottom-2 left-2 -rotate-90" />
@@ -408,7 +408,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'}`}
         >
           {/* 3-Panel Scalloped White Foldout Spread */}
-          <div className="relative grid grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-[0_24px_70px_rgba(43,37,33,0.16)] sm:grid-cols-3">
+          <div className="relative grid grid-cols-1 overflow-hidden rounded-2xl border border-white/45 bg-white/24 shadow-[0_18px_50px_rgba(43,37,33,0.12)] backdrop-blur-[6px] sm:grid-cols-3">
             {/* Scalloped Left Edge SVG Accent (visible on desktop) */}
             <svg
               viewBox="0 0 18 360"
@@ -429,7 +429,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </svg>
 
             {/* ===== LEFT SCALLOPED WING: FAMILIES + EDITORIAL ITALIC NAMES ===== */}
-            <div className="relative flex flex-col justify-between border-b border-[#EAE4DC] bg-[#FDFCFB] px-6 py-7 text-center text-[#2B2521] sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8">
+            <div className="relative flex flex-col justify-between border-b border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8">
               <div className="space-y-3 text-[10px] leading-relaxed text-[#5C524A]">
                 <div>
                   <p className="font-semibold uppercase tracking-[0.16em] text-[#2B2521]">
@@ -512,7 +512,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
 
             {/* ===== CENTER PANEL: SQUARE FINE-ART PHOTO ===== */}
-            <div className="relative flex items-center justify-center bg-white p-5 shadow-[inset_10px_0_16px_-14px_rgba(0,0,0,0.18),inset_-10px_0_16px_-14px_rgba(0,0,0,0.18)] sm:p-6">
+            <div className="relative flex items-center justify-center bg-white/14 p-5 sm:p-6">
               <div className="aspect-[4/4.3] w-full overflow-hidden border border-[#EAE4DC] bg-[#F5F2ED] shadow-sm">
                 <img
                   src={card.heroPhotoUrl}
@@ -525,7 +525,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
 
             {/* ===== RIGHT SCALLOPED WING: CIRCULAR MONOGRAM + VENUE + DATE ===== */}
-            <div className="relative flex flex-col items-center justify-between border-t border-[#EAE4DC] bg-[#FDFCFB] px-6 py-7 text-center text-[#2B2521] sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8">
+            <div className="relative flex flex-col items-center justify-between border-t border-[#EAE4DC]/65 bg-white/18 px-6 py-7 text-center text-[#2B2521] sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8">
               {/* Circular Dot-Ring Monogram Crest */}
               <div className="relative flex h-16 w-16 items-center justify-center">
                 <svg viewBox="0 0 80 80" className="absolute inset-0 h-full w-full text-[#82776E]" fill="none">
@@ -641,7 +641,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'}`}
         >
-          <div className="relative overflow-hidden rounded-2xl border border-[#EED2CE] bg-[#FDF4F2] shadow-[0_24px_65px_rgba(92,42,52,0.16)]">
+          <div className="relative overflow-hidden rounded-2xl border border-[#EED2CE]/70 bg-[#FDF4F2]/30 shadow-[0_18px_45px_rgba(92,42,52,0.12)] backdrop-blur-[6px]">
             {/* ===== TOP FULL-BLEED COUPLE PORTRAIT ===== */}
             <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/11]">
               <img
@@ -870,7 +870,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           {/* Dual Fine-Art White Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {/* ===== CARD 1: THIỆP MỜI TIỆC — KHUNG ĐA GIÁC ÁNH KIM ===== */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#DCE3D2] bg-white px-6 pb-20 pt-10 text-center text-[#243B2B] shadow-[0_20px_55px_rgba(36,59,43,0.12)] sm:px-8 sm:pb-24 sm:pt-12">
+            <div className="relative overflow-hidden rounded-2xl border border-[#DCE3D2]/75 bg-white/28 px-6 pb-20 pt-10 text-center text-[#243B2B] shadow-[0_16px_45px_rgba(36,59,43,0.1)] backdrop-blur-[6px] sm:px-8 sm:pb-24 sm:pt-12">
               {/* Thin Champagne Gold Polygon SVG Frame */}
               <svg
                 viewBox="0 0 320 460"
@@ -1037,7 +1037,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
 
             {/* ===== CARD 2: THIỆP BÁO HỶ — KHUNG VÀNG BO GÓC + BÁCH HỢP ===== */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#DCE3D2] bg-white px-6 pb-14 pt-20 text-center text-[#243B2B] shadow-[0_20px_55px_rgba(36,59,43,0.12)] sm:px-8 sm:pt-24">
+            <div className="relative overflow-hidden rounded-2xl border border-[#DCE3D2]/75 bg-white/28 px-6 pb-14 pt-20 text-center text-[#243B2B] shadow-[0_16px_45px_rgba(36,59,43,0.1)] backdrop-blur-[6px] sm:px-8 sm:pt-24">
               {/* Rounded Champagne Gold Double Frame */}
               <div className="pointer-events-none absolute inset-3.5 rounded-xl border border-[#C5A059]" />
               <div className="pointer-events-none absolute inset-4.5 rounded-lg border border-[#E5D2A3]/60" />
@@ -1451,7 +1451,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             <div className="h-px w-full bg-gradient-to-r from-[#E2E8F0] via-[#CBD5E1] to-[#E2E8F0] shadow-[0_3px_8px_rgba(30,58,95,0.12)]" />
 
             {/* ==================== TIER 3: MINIMALIST WEDDING TIMELINE & COUPLE PORTRAIT ==================== */}
-            <div className="relative overflow-hidden bg-white px-5 py-8 text-center sm:px-10 sm:py-10">
+            <div className="relative overflow-hidden bg-white/30 px-5 py-8 text-center backdrop-blur-[6px] sm:px-10 sm:py-10">
               {/* Bottom-Right Watercolor Navy Floral Corner */}
               <img
                 src="/images/stickers/vn-navy-floral.webp"
@@ -1584,7 +1584,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const timeTextVi = `${hhRaw || '11'} giờ ${minRaw || '00'} phút`;
 
     const leftPanel = (
-      <div className="relative flex flex-col items-center justify-between bg-white px-4 pb-0 pt-14 text-center sm:px-6 sm:pt-16">
+      <div className="relative flex flex-col items-center justify-between bg-white/28 px-4 pb-0 pt-14 text-center backdrop-blur-[6px] sm:px-6 sm:pt-16">
         {/* Top Rose Garland overlapping this panel */}
         <img
           src="/images/stickers/vn-rose-garland.webp"
@@ -1719,7 +1719,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
 
     const rightPanel = (
-      <div className="relative flex flex-col justify-between bg-white px-4 pb-6 pt-14 text-center text-[#1F242B] sm:px-7 sm:pt-16">
+      <div className="relative flex flex-col justify-between bg-white/28 px-4 pb-6 pt-14 text-center text-[#1F242B] backdrop-blur-[6px] sm:px-7 sm:pt-16">
         {/* Top Rose Garland continuing across Right Page */}
         <img
           src="/images/stickers/vn-rose-garland.webp"

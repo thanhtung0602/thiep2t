@@ -237,7 +237,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-serif text-[260px] font-bold leading-none text-[#F2D68A]/10 select-none sm:text-[360px]">
           囍
         </span>
-        <div className="relative z-10 mx-auto max-w-xl rounded-2xl border-2 border-[#F2D68A]/65 bg-[#7E111A]/85 p-6 shadow-2xl sm:p-9">
+        <div className="relative z-10 mx-auto max-w-xl rounded-2xl border-2 border-[#F2D68A]/55 bg-[#7E111A]/42 p-6 shadow-xl backdrop-blur-[6px] sm:p-9">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Song Hỷ" defaultText="SONG HỶ LÂM MÔN • BÁCH NIÊN GIAI LÃO" editableText controls={subElementControls}>
             {({ text, color }) => (
@@ -288,7 +288,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   if (layout === 'heritage-gold') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#1D150E]/72 via-[#1D150E]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F6E5BE] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-xl rounded-xl border border-[#C5A059]/60 bg-gradient-to-b from-[#2A1F14] via-[#21170E] to-[#17100A] p-6 shadow-[0_28px_70px_rgba(0,0,0,0.65)] sm:p-10">
+        <div className="mx-auto max-w-xl rounded-xl border border-[#C5A059]/50 bg-gradient-to-b from-[#2A1F14]/48 via-[#21170E]/38 to-[#17100A]/44 p-6 shadow-xl backdrop-blur-[6px] sm:p-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-3 text-[#D4AF37]">
             <span className="h-px w-10 bg-[#D4AF37]/60" />
@@ -431,7 +431,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#6B121A] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl">
           {freeWatermark}
-          <div className={`grid items-stretch gap-5 overflow-hidden rounded-2xl border-2 border-[#9B1C26]/40 bg-white shadow-xl ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
+          <div className={`grid items-stretch gap-5 overflow-hidden rounded-2xl border border-[#9B1C26]/35 bg-white/30 shadow-lg backdrop-blur-[6px] ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
             {/* Left Vertical Calligraphy Banner Strip */}
             <div className="flex flex-col items-center justify-between bg-gradient-to-b from-[#8E1620] to-[#630D14] px-5 py-8 text-center text-[#FBE8C8] sm:col-span-5">
               <span className="rounded-sm border border-[#F2D68A]/70 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
@@ -484,7 +484,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   if (layout === 'sage-lotus') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2B4031] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-[36px] border border-[#C6D6C5] bg-white/90 px-6 py-9 shadow-[0_24px_60px_rgba(43,64,49,0.1)] sm:px-10 sm:py-11">
+        <div className="mx-auto max-w-lg rounded-[36px] border border-[#C6D6C5]/75 bg-white/30 px-6 py-9 shadow-[0_18px_45px_rgba(43,64,49,0.1)] backdrop-blur-[6px] sm:px-10 sm:py-11">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Sen Xanh" defaultText="BOTANICAL LOTUS • SAVE THE DATE" editableText controls={subElementControls}>
             {({ text, color }) => (
@@ -524,7 +524,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   if (layout === 'calligraphy-emerald') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E2F26]/72 via-[#133C31]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F4EFE4] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-3xl border border-[#D4B675]/50 bg-[#0D2B23]/80 px-6 py-9 shadow-2xl sm:px-10">
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#D4B675]/45 bg-[#0D2B23]/42 px-6 py-9 shadow-xl backdrop-blur-[6px] sm:px-10">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Lục Bảo" defaultText="EMERALD COUTURE • WEDDING INVITATION" editableText controls={subElementControls}>
             {({ text, color }) => (

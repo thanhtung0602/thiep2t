@@ -191,20 +191,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     canvasMode === 'unified-card-sheet' || canvasMode === 'illustrated-stationery';
   const tokens = {
     ...baseTokens,
-    // Drop jarring full-width solid stripes so content flows cohesively over the cover-photo backdrop or inside 1 unified designer sheet
+    // Keep every section 100% transparent & airy so the full-bleed cover photo shines seamlessly across all 67 templates
     sectionAltBg: 'bg-transparent',
-    cardBg: isPhotoCanvas
-      ? baseTokens.isDark
-        ? 'bg-[#0E1322]/72 backdrop-blur-md shadow-[0_20px_52px_rgba(0,0,0,0.45)]'
-        : 'bg-white/76 backdrop-blur-md shadow-[0_18px_48px_rgba(32,24,18,0.16)]'
-      : baseTokens.isDark
-        ? 'bg-[#121726]/82 backdrop-blur-sm'
-        : 'bg-white/82 backdrop-blur-sm',
-    wishItemBg: isPhotoCanvas
-      ? baseTokens.isDark
-        ? 'bg-[#161E33]/70'
-        : 'bg-white/70'
-      : baseTokens.wishItemBg,
+    cardBg: baseTokens.isDark
+      ? 'bg-[#0B101E]/32 backdrop-blur-[6px] shadow-[0_14px_38px_rgba(0,0,0,0.26)]'
+      : 'bg-white/24 backdrop-blur-[6px] shadow-[0_12px_32px_rgba(32,24,18,0.08)]',
+    wishItemBg: baseTokens.isDark
+      ? 'bg-[#10182B]/28 backdrop-blur-[5px]'
+      : 'bg-white/26 backdrop-blur-[5px]',
+    inputBg: baseTokens.isDark
+      ? 'bg-[#0C1222]/38 backdrop-blur-xs'
+      : 'bg-white/44 backdrop-blur-xs',
   };
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
   const baseStyleTokens = getStyleTokens(visualStyle);
@@ -880,15 +877,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             className={`absolute inset-0 bg-gradient-to-b ${
               canvasMode === 'photo-magazine-overlay'
                 ? baseTokens.isDark
-                  ? 'from-[#070A12]/54 via-[#070A12]/36 to-[#070A12]/66'
-                  : 'from-[#FFFDF8]/46 via-[#FFFBF5]/34 to-[#FAF4EA]/54'
+                  ? 'from-[#070A12]/44 via-[#070A12]/28 to-[#070A12]/54'
+                  : 'from-[#FFFDF8]/38 via-[#FFFBF5]/26 to-[#FAF4EA]/44'
                 : canvasMode === 'photo-backdrop-full'
                   ? baseTokens.isDark
-                    ? 'from-[#090D18]/50 via-[#090D18]/36 to-[#090D18]/62'
-                    : 'from-[#FFFDF9]/44 via-[#FFFBF6]/32 to-[#FFF8F0]/50'
+                    ? 'from-[#090D18]/44 via-[#090D18]/30 to-[#090D18]/54'
+                    : 'from-[#FFFDF9]/38 via-[#FFFBF6]/26 to-[#FFF8F0]/42'
                   : baseTokens.isDark
-                    ? 'from-black/48 via-black/34 to-black/58'
-                    : 'from-[#2A201A]/30 via-[#2A201A]/20 to-[#2A201A]/38'
+                    ? 'from-black/44 via-black/28 to-black/52'
+                    : 'from-[#2A201A]/26 via-[#2A201A]/18 to-[#2A201A]/34'
             }`}
           />
           {/* Subtle cinema edge vignette */}
@@ -1298,17 +1295,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 <div
                   className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
                     visualStyle === 'editorial-newspaper'
-                      ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4]/78 text-[#1F1F1F] shadow-md backdrop-blur-md'
+                      ? 'border-2 border-[#1F1F1F]/70 bg-[#FAF8F4]/30 text-[#1F1F1F] shadow-sm backdrop-blur-[6px]'
                       : visualStyle === 'genz-y2k'
-                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/78 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-md'
+                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/38 shadow-[0_14px_38px_rgba(255,61,154,0.18)] backdrop-blur-[6px]'
                         : visualStyle === 'chibi-kawaii'
-                          ? 'border-2 border-[#3B2F2F] bg-white/80 shadow-[6px_6px_0_#3B2F2F] backdrop-blur-md'
+                          ? 'border-2 border-[#3B2F2F]/75 bg-white/30 shadow-[5px_5px_0_rgba(59,47,47,0.55)] backdrop-blur-[6px]'
                           : visualStyle === 'anime-manga'
-                            ? 'border-2 border-[#4C1D42] bg-white/80 shadow-[5px_5px_0_#EC4899] backdrop-blur-md'
+                            ? 'border-2 border-[#4C1D42]/75 bg-white/30 shadow-[4px_4px_0_rgba(236,72,153,0.55)] backdrop-blur-[6px]'
                             : isVipCard
                               ? tokens.isDark
-                                ? 'border-[#E2C275]/55 bg-[#111827]/76 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md'
-                                : 'border-[#C5A059]/55 bg-white/78 shadow-[0_20px_50px_rgba(197,160,89,0.22)] backdrop-blur-md'
+                                ? 'border-[#E2C275]/45 bg-[#111827]/34 shadow-[0_16px_42px_rgba(0,0,0,0.32)] backdrop-blur-[6px]'
+                                : 'border-[#C5A059]/45 bg-white/26 shadow-[0_14px_36px_rgba(197,160,89,0.14)] backdrop-blur-[6px]'
                               : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                   } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
                 >
@@ -1504,10 +1501,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   const isDarkTimeline =
                     Boolean(tokens.isDark) || card.themeId === 'royal-crimson';
                   const timelineCardClasses = tokens.isDark
-                    ? 'border-[#E5C67E]/45 bg-gradient-to-b from-[#151D30]/95 to-[#0D1322]/95 text-[#FAF5EB]'
+                    ? 'border-[#E5C67E]/45 bg-gradient-to-b from-[#111828]/42 to-[#0B101D]/34 text-[#FAF5EB]'
                     : card.themeId === 'royal-crimson'
-                      ? 'border-[#DFC27E]/55 bg-gradient-to-b from-[#69121D]/95 to-[#440910]/95 text-[#FAF3E6]'
-                      : 'border-[#D8B978]/75 bg-gradient-to-b from-[#FFFFFF]/96 via-[#FFFDF8]/96 to-[#FAF2E3]/96 text-[#2E231D]';
+                      ? 'border-[#DFC27E]/50 bg-gradient-to-b from-[#69121D]/48 to-[#440910]/38 text-[#FAF3E6]'
+                      : 'border-[#D8B978]/55 bg-gradient-to-b from-white/30 via-[#FFFDF8]/22 to-[#FAF2E3]/28 text-[#2E231D]';
                   const timelineBadgeClass = isDarkTimeline
                     ? 'bg-[#E5C67E]/20 text-[#F2DA9F]'
                     : 'border border-[#E5CFA0] bg-[#FFFBF2] text-[#9A7228]';

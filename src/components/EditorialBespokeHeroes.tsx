@@ -69,7 +69,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'newspaper-vogue') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#161513] sm:px-6 sm:pt-18`}>
-        <div className="mx-auto max-w-2xl border-y-4 border-double border-[#161513] bg-[#FAF8F3] px-4 py-6 shadow-xl sm:px-8 sm:py-8">
+        <div className="mx-auto max-w-2xl border-y-4 border-double border-[#161513]/75 bg-[#FAF8F3]/32 px-4 py-6 shadow-lg backdrop-blur-[6px] sm:px-8 sm:py-8">
           {freeWatermark}
           <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#161513] pb-2 font-mono text-[9px] uppercase tracking-wider sm:text-[9.5px] sm:tracking-widest">
             <span>VOL. 2027 • NO. 01</span>
@@ -119,7 +119,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'wax-seal-kraft') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3F2E1E] sm:px-8 sm:pt-20`}>
-        <div className="relative mx-auto max-w-lg rounded-sm border-2 border-dashed border-[#8D6E4C] bg-[#EFE3CF] p-6 shadow-[0_22px_55px_rgba(63,46,30,0.22)] sm:p-9">
+        <div className="relative mx-auto max-w-lg rounded-sm border-2 border-dashed border-[#8D6E4C]/75 bg-[#EFE3CF]/34 p-6 shadow-lg backdrop-blur-[6px] sm:p-9">
           {/* Vintage Postage Stamp Top Right */}
           <div className="absolute right-2.5 top-2.5 flex h-11 w-10 flex-col items-center justify-center border-2 border-dotted border-[#8D6E4C] bg-[#FAF3E6] text-[7.5px] font-bold uppercase text-[#8D6E4C] sm:right-4 sm:top-4 sm:h-14 sm:w-12 sm:text-[8px]">
             <span>POST</span>
@@ -263,7 +263,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'lavender-blush') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#4C2F5E] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-[40px] border-2 border-[#DFC9EE] bg-white/92 px-6 py-9 shadow-[0_22px_55px_rgba(76,47,94,0.12)] sm:px-10">
+        <div className="mx-auto max-w-lg rounded-[40px] border border-[#DFC9EE]/80 bg-white/30 px-6 py-9 shadow-[0_18px_45px_rgba(76,47,94,0.1)] backdrop-blur-[6px] sm:px-10">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Lavender" defaultText="PROVENCE LAVENDER • ROMANTIC WEDDING" editableText controls={subElementControls}>
             {({ text, color }) => (
@@ -300,7 +300,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'double-happiness-ivory') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2F251E] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-xl rounded-xl border border-[#DFD2BC] bg-white px-6 py-10 shadow-xl sm:px-10">
+        <div className="mx-auto max-w-xl rounded-xl border border-[#DFD2BC]/75 bg-white/28 px-6 py-10 shadow-lg backdrop-blur-[6px] sm:px-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-4">
             <span className="h-px flex-1 bg-[#B91C28]/35" />
@@ -390,7 +390,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'ribbon-champagne') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3D2E20] sm:px-8 sm:pt-20`}>
-        <div className="relative mx-auto max-w-lg overflow-hidden rounded-3xl border border-[#DFCBB0] bg-[#FFFDF9] px-6 py-10 shadow-2xl sm:px-10">
+        <div className="relative mx-auto max-w-lg overflow-hidden rounded-3xl border border-[#DFCBB0]/75 bg-[#FFFDF9]/30 px-6 py-10 shadow-lg backdrop-blur-[6px] sm:px-10">
           {/* Vertical Champagne Satin Ribbon Accent */}
           <div className="pointer-events-none absolute inset-y-0 left-1/2 w-12 -translate-x-1/2 bg-gradient-to-r from-[#EDE0CB]/55 via-[#F6ECDC]/85 to-[#EDE0CB]/55" />
           <div className="relative z-10">
@@ -469,7 +469,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'tropical-palm') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#183C2E] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-[6px] border-[#1E5641] bg-white shadow-2xl">
+        <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-[4px] border-[#1E5641]/75 bg-white/30 shadow-xl backdrop-blur-[6px]">
           <div className="relative aspect-[16/10] w-full overflow-hidden">
             <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
             <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#1E5641]/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#ECFDF5] backdrop-blur-xs">
@@ -507,7 +507,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#181614]/72 via-[#181614]/44 to-transparent px-3 pb-16 pt-16 text-[#F5ECE0] sm:px-6 sm:pt-20`}>
-        <div className="mx-auto max-w-2xl rounded-xl border border-[#3A352E] bg-[#0F0E0C] shadow-2xl">
+        <div className="mx-auto max-w-2xl rounded-xl border border-[#3A352E]/70 bg-[#0F0E0C]/44 shadow-xl backdrop-blur-[6px]">
           <SprocketRow />
           <div className="px-4 py-3 text-center">
             {freeWatermark}
@@ -553,7 +553,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'royal-blue-silver') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0A1931]/72 via-[#12294D]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F1F5F9] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-3xl border border-[#CBD5E1]/40 bg-[#0F2342]/80 px-6 py-9 shadow-[0_28px_70px_rgba(0,0,0,0.55)] sm:px-10">
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#CBD5E1]/35 bg-[#0F2342]/40 px-6 py-9 shadow-xl backdrop-blur-[6px] sm:px-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-2 text-[#CBD5E1]">
             <Star className="h-3.5 w-3.5 fill-current" />
@@ -591,7 +591,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'peach-blossom-tet') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#7E162B] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-3xl border-2 border-[#E11D48]/35 bg-white/95 px-6 py-9 shadow-xl sm:px-10">
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#E11D48]/35 bg-white/30 px-6 py-9 shadow-lg backdrop-blur-[6px] sm:px-10">
           {freeWatermark}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EA] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#BE123C]">
             🌸 XUÂN HỶ ĐOÀN VIÊN
@@ -621,7 +621,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   if (layout === 'coffee-espresso') {
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#2E1E14]/72 via-[#2E1E14]/44 to-transparent px-4 pb-16 pt-16 text-[#F5EAD9] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-xl rounded-2xl border border-[#C8A27A]/55 bg-[#3B271B] p-6 shadow-2xl sm:p-9">
+        <div className="mx-auto max-w-xl rounded-2xl border border-[#C8A27A]/45 bg-[#3B271B]/44 p-6 shadow-xl backdrop-blur-[6px] sm:p-9">
           {freeWatermark}
           <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#C8A27A]/35 pb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#DFC094] sm:tracking-[0.26em]">
             <span className="inline-flex items-center gap-1.5"><Coffee className="h-3.5 w-3.5" /> BREWED FOR LOVE</span>

@@ -744,11 +744,13 @@ export function resolveCardCanvasMode(
     return explicit;
   }
   const coverLayout = resolveTemplateCoverLayout(card);
-  if (coverLayout) {
-    if (PHOTO_BACKDROP_FULL_LAYOUTS.has(coverLayout)) return 'photo-backdrop-full';
-    if (PHOTO_MAGAZINE_OVERLAY_LAYOUTS.has(coverLayout)) return 'photo-magazine-overlay';
-    if (ILLUSTRATED_STATIONERY_LAYOUTS.has(coverLayout)) return 'illustrated-stationery';
-    return 'unified-card-sheet';
+  if (coverLayout && PHOTO_MAGAZINE_OVERLAY_LAYOUTS.has(coverLayout)) {
+    return 'photo-magazine-overlay';
+  }
+  // Default all 67 templates to the airy full-bleed cover-photo transparent backdrop
+  // (users can still manually switch to unified-card-sheet or illustrated-stationery in Studio)
+  if (coverLayout && (PHOTO_BACKDROP_FULL_LAYOUTS.has(coverLayout) || ILLUSTRATED_STATIONERY_LAYOUTS.has(coverLayout))) {
+    return 'photo-backdrop-full';
   }
   return 'photo-backdrop-full';
 }

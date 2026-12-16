@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cake, Crown, Disc3, Heart, Music, Plane, Sparkles, Star } from 'lucide-react';
+import { Cake, Camera, Crown, Disc3, Heart, Music, Plane, Sparkles, Star } from 'lucide-react';
 import { resolveThemeStickerPack, STICKER_IMG } from '../data/themeStickerPacks';
 import { CanvasElement, WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, isBirthdayCard } from '../utils/cardDesignSystem';
@@ -2504,6 +2504,18 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
       >
         {renderHeroBody()}
       </InteractiveSectionBlock>
+      {isPreview && (
+        <button
+          type="button"
+          data-image-asset="hero"
+          data-studio-chrome="true"
+          className="absolute bottom-3 right-3 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/40 bg-[#1F1F1F]/85 px-3 py-1.5 text-[10.5px] font-semibold text-[#F5DFA9] shadow-lg transition hover:bg-[#1F1F1F] active:scale-95"
+          title="Chạm để thay ảnh bìa chính hoặc chỉnh khung"
+        >
+          <Camera className="h-3.5 w-3.5 shrink-0" />
+          <span>Sửa ảnh bìa</span>
+        </button>
+      )}
       <CanvasElementsLayer
         elements={(card.customDesign?.canvasElements || []).filter((el) => el.scope !== 'card')}
         interactive={Boolean(canvasOverlay?.interactive)}

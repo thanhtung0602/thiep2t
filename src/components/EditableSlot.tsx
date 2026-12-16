@@ -83,14 +83,6 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const [localEditing, setLocalEditing] = useState(false);
   const [detectedText, setDetectedText] = useState('');
   const [autoEditable, setAutoEditable] = useState(false);
-  const tapCleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    return () => {
-      tapCleanupRef.current?.();
-      tapCleanupRef.current = null;
-    };
-  }, []);
 
   const override = controls?.overrides?.[slotId];
   const isHidden = Boolean(override?.hidden);
@@ -306,7 +298,6 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!isEnabled || !controls || isInlineEditing) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    e.stopPropagation();
 
     const wasAlreadySelected = isSelected;
     let curDefaultText = effectiveDefaultText;
@@ -322,76 +313,64 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       }
     }
 
-    const selectOrEdit = () => {
-      if (!wasAlreadySelected) {
-        controls.onSelect({
-          slotId,
-          label,
-          defaultText: curDefaultText,
-          editableText: curEditable,
-        });
-      } else if (curEditable) {
-        startInlineEdit();
-      }
-    };
-
     // Desktop mouse OR already-selected non-text sticker (touchAction: none set BEFORE touchstart):
     // Drag immediately at 120fps with zero pointercancel!
     const isDirectDrag = e.pointerType === 'mouse' || (wasAlreadySelected && !curEditable);
-    if (isDirectDrag) {
-      e.preventDefault();
-      if (!wasAlreadySelected) {
-        controls.onSelect({
-          slotId,
-          label,
-          defaultText: curDefaultText,
-          editableText: curEditable,
-        });
-      }
-      startSlotDrag(e.clientX, e.clientY, {
-        immediate: false,
-        captureTarget: e.currentTarget as HTMLElement,
-        pointerId: e.pointerId,
-        onTapNoMove: wasAlreadySelected && curEditable ? startInlineEdit : undefined,
-      });
+    if (!isDirectDrag) {
+      // Mobile touch on unselected slot or selected text:
+      // ZERO listeners on pointerdown -> 100% native 120fps vertical scroll! Selection happens cleanly onClick.
       return;
     }
 
-    // Mobile touch on unselected elements or selected text:
-    // NEVER block vertical scroll! Only treat a clean stationary tap (<8px, no scroll) as select/edit.
-    tapCleanupRef.current?.();
-    const startX = e.clientX;
-    const startY = e.clientY;
-    let cancelled = false;
+    e.stopPropagation();
+    e.preventDefault();
+    if (!wasAlreadySelected) {
+      controls.onSelect({
+        slotId,
+        label,
+        defaultText: curDefaultText,
+        editableText: curEditable,
+      });
+    }
+    startSlotDrag(e.clientX, e.clientY, {
+      immediate: false,
+      captureTarget: e.currentTarget as HTMLElement,
+      pointerId: e.pointerId,
+      onTapNoMove: wasAlreadySelected && curEditable ? startInlineEdit : undefined,
+    });
+  };
 
-    const cleanup = () => {
-      window.removeEventListener('pointermove', onWatchMove);
-      window.removeEventListener('pointerup', onWatchUp);
-      window.removeEventListener('pointercancel', onWatchCancel);
-      window.removeEventListener('scroll', onWatchCancel, true);
-      tapCleanupRef.current = null;
-    };
-    const onWatchMove = (mv: PointerEvent) => {
-      if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 8) {
-        cancelled = true;
-        cleanup();
+  const handleSlotClick = (e: React.MouseEvent) => {
+    if (!isEnabled || !controls || isInlineEditing) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('[data-studio-chrome="true"], input, textarea, [data-image-asset]')) {
+      return;
+    }
+    e.stopPropagation();
+
+    let curDefaultText = effectiveDefaultText;
+    let curEditable = effectiveEditableText;
+    if (!curEditable && contentRef.current) {
+      const hasImage = Boolean(contentRef.current.querySelector('img'));
+      const txt = (contentRef.current.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!hasImage && txt.length > 0) {
+        curEditable = true;
+        curDefaultText = txt;
+        setAutoEditable(true);
+        setDetectedText(txt);
       }
-    };
-    const onWatchCancel = () => {
-      cancelled = true;
-      cleanup();
-    };
-    const onWatchUp = () => {
-      const wasTap = !cancelled;
-      cleanup();
-      if (wasTap) selectOrEdit();
-    };
+    }
 
-    window.addEventListener('pointermove', onWatchMove, { passive: true });
-    window.addEventListener('pointerup', onWatchUp, { passive: true });
-    window.addEventListener('pointercancel', onWatchCancel, { passive: true });
-    window.addEventListener('scroll', onWatchCancel, { capture: true, passive: true });
-    tapCleanupRef.current = cleanup;
+    if (!isSelected) {
+      controls.onSelect({
+        slotId,
+        label,
+        defaultText: curDefaultText,
+        editableText: curEditable,
+      });
+    } else if (curEditable) {
+      startInlineEdit();
+    }
   };
 
   const handleCornerResizeDown = (e: React.PointerEvent) => {
@@ -548,7 +527,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
             }
           : undefined
       }
-      onClick={isEnabled ? (e) => e.stopPropagation() : undefined}
+      onClick={isEnabled ? handleSlotClick : undefined}
       onContextMenu={isEnabled ? (e) => e.preventDefault() : undefined}
       style={transformStyle}
       className={`${inline ? 'inline-block' : 'block'} relative ${

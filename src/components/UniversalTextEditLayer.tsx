@@ -476,13 +476,18 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     });
   }, [isInlineEditing, selectedSlotId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Delegated capture listeners on the card root: hover, click-to-select, drag, double-click inline edit
+  // Delegated capture listeners on the card root: desktop hover/drag + zero-overhead mobile click-to-select
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !enabled) {
       setHoverBox(null);
       return;
     }
+
+    const supportsHover =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     let hoverRafId: number | null = null;
     let scrollClearTimer: number | null = null;
@@ -528,7 +533,10 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     };
 
     const handlePointerDownCapture = (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      // Mobile touch: DO NOTHING on pointerdown! Zero listeners, zero stopPropagation -> 100% native 120fps scroll!
+      // Mobile tap selection happens cleanly in handleClickCapture (browser never fires click after a scroll swipe).
+      if (e.pointerType !== 'mouse') return;
+      if (e.button !== 0) return;
       const ctrl = controlsRef.current;
       if (!ctrl?.enabled) return;
 
@@ -539,160 +547,106 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (!slotId) return;
 
       e.stopPropagation();
+      e.preventDefault();
       const wasAlreadySelected = ctrl.selectedSlotId === slotId;
       const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
       const label = buildReadableLabel(targetEl, origText);
 
-      // Desktop mouse: click to select / edit, or drag immediately (>4px)
-      if (e.pointerType === 'mouse') {
-        e.preventDefault();
-        lastHandledDownAtRef.current = Date.now();
-        if (!wasAlreadySelected) {
-          ctrl.onSelect({
-            slotId,
-            label,
-            defaultText: origText,
-            editableText: true,
-            isAutoText: true,
-          });
-        }
-        const currentOv = ctrl.overrides?.[slotId];
-        const baseOffsetX = currentOv?.offsetX || 0;
-        const baseOffsetY = currentOv?.offsetY || 0;
-        const baseScale = currentOv?.scale ?? 1;
-        const baseRot = currentOv?.rotation || 0;
-        const startX = e.clientX;
-        const startY = e.clientY;
-        const zoom = getZoomScale(root);
-        let liveX = baseOffsetX;
-        let liveY = baseOffsetY;
-        let moved = false;
-        let rafId: number | null = null;
-
-        if (window.getComputedStyle(targetEl).display === 'inline') {
-          if (targetEl.dataset.studioPrevDisplay === undefined) {
-            targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
-          }
-          targetEl.style.display = 'inline-block';
-        }
-
-        const flushMove = () => {
-          rafId = null;
-          targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${baseScale}) rotate(${baseRot}deg)`;
-          if (selectedBoxRef.current) {
-            selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
-          }
-        };
-
-        const applyPointer = (clientX: number, clientY: number) => {
-          const scrollDeltaY = autoScroller.getScrollTop() - startScrollTop;
-          const dx = (clientX - startX) / zoom;
-          const dy = (clientY - startY + scrollDeltaY) / zoom;
-          if (!moved && Math.hypot(dx, dy) < 4) return;
-          if (!moved) {
-            moved = true;
-            setDragging(true);
-            targetEl.style.willChange = 'transform';
-          }
-          let nextX = Math.max(-360, Math.min(360, Math.round(baseOffsetX + dx)));
-          const nextY = Math.max(-900, Math.min(900, Math.round(baseOffsetY + dy)));
-          if (Math.abs(nextX) <= 4) nextX = 0;
-          liveX = nextX;
-          liveY = nextY;
-          if (rafId === null) rafId = window.requestAnimationFrame(flushMove);
-        };
-
-        const autoScroller = createDragAutoScroller(root, (cx, cy) => applyPointer(cx, cy));
-        const startScrollTop = autoScroller.getScrollTop();
-
-        const onMove = (mv: PointerEvent) => {
-          autoScroller.updatePointer(mv.clientX, mv.clientY);
-          applyPointer(mv.clientX, mv.clientY);
-        };
-        const onEnd = () => {
-          autoScroller.stop();
-          if (rafId !== null) window.cancelAnimationFrame(rafId);
-          targetEl.style.willChange = '';
-          if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
-          setDragging(false);
-          setSnappedCenter(false);
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onEnd);
-          window.removeEventListener('pointercancel', onEnd);
-          if (moved) {
-            lastHandledDownAtRef.current = Date.now();
-            controlsRef.current?.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
-          } else if (wasAlreadySelected) {
-            controlsRef.current?.onSetEditingSlotId?.(slotId);
-          }
-        };
-
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onEnd);
-        window.addEventListener('pointercancel', onEnd);
-        return;
+      lastHandledDownAtRef.current = Date.now();
+      if (!wasAlreadySelected) {
+        ctrl.onSelect({
+          slotId,
+          label,
+          defaultText: origText,
+          editableText: true,
+          isAutoText: true,
+        });
       }
-
-      // Mobile touch: NEVER block vertical scroll! Clean stationary tap (<8px, no scroll) selects text.
-      // Once selected, dragging the dedicated gold `Kéo` pill button moves smoothly at 120fps!
-      tapCleanupRef.current?.();
+      const currentOv = ctrl.overrides?.[slotId];
+      const baseOffsetX = currentOv?.offsetX || 0;
+      const baseOffsetY = currentOv?.offsetY || 0;
+      const baseScale = currentOv?.scale ?? 1;
+      const baseRot = currentOv?.rotation || 0;
       const startX = e.clientX;
       const startY = e.clientY;
-      let cancelled = false;
+      const zoom = getZoomScale(root);
+      let liveX = baseOffsetX;
+      let liveY = baseOffsetY;
+      let moved = false;
+      let rafId: number | null = null;
 
-      const cleanup = () => {
-        window.removeEventListener('pointermove', onWatchMove);
-        window.removeEventListener('pointerup', onWatchUp);
-        window.removeEventListener('pointercancel', onWatchCancel);
-        window.removeEventListener('scroll', onWatchCancel, true);
-        tapCleanupRef.current = null;
-      };
-      const onWatchMove = (mv: PointerEvent) => {
-        if (Math.hypot(mv.clientX - startX, mv.clientY - startY) > 8) {
-          cancelled = true;
-          cleanup();
+      if (window.getComputedStyle(targetEl).display === 'inline') {
+        if (targetEl.dataset.studioPrevDisplay === undefined) {
+          targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
         }
-      };
-      const onWatchCancel = () => {
-        cancelled = true;
-        cleanup();
-      };
-      const onWatchUp = () => {
-        const wasTap = !cancelled;
-        cleanup();
-        if (!wasTap) return;
-        lastHandledDownAtRef.current = Date.now();
-        const latest = controlsRef.current;
-        if (!latest?.enabled) return;
-        if (!wasAlreadySelected) {
-          latest.onSelect({
-            slotId,
-            label,
-            defaultText: origText,
-            editableText: true,
-            isAutoText: true,
-          });
-        } else {
-          latest.onSetEditingSlotId?.(slotId);
+        targetEl.style.display = 'inline-block';
+      }
+
+      const flushMove = () => {
+        rafId = null;
+        targetEl.style.transform = `translate3d(${liveX}px, ${liveY}px, 0) scale(${baseScale}) rotate(${baseRot}deg)`;
+        if (selectedBoxRef.current) {
+          selectedBoxRef.current.style.transform = `translate3d(${liveX - baseOffsetX}px, ${liveY - baseOffsetY}px, 0)`;
         }
       };
 
-      window.addEventListener('pointermove', onWatchMove, { passive: true });
-      window.addEventListener('pointerup', onWatchUp, { passive: true });
-      window.addEventListener('pointercancel', onWatchCancel, { passive: true });
-      window.addEventListener('scroll', onWatchCancel, { capture: true, passive: true });
-      tapCleanupRef.current = cleanup;
+      const applyPointer = (clientX: number, clientY: number) => {
+        const scrollDeltaY = autoScroller.getScrollTop() - startScrollTop;
+        const dx = (clientX - startX) / zoom;
+        const dy = (clientY - startY + scrollDeltaY) / zoom;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        if (!moved) {
+          moved = true;
+          setDragging(true);
+          targetEl.style.willChange = 'transform';
+        }
+        let nextX = Math.max(-360, Math.min(360, Math.round(baseOffsetX + dx)));
+        const nextY = Math.max(-900, Math.min(900, Math.round(baseOffsetY + dy)));
+        if (Math.abs(nextX) <= 4) nextX = 0;
+        liveX = nextX;
+        liveY = nextY;
+        if (rafId === null) rafId = window.requestAnimationFrame(flushMove);
+      };
+
+      const autoScroller = createDragAutoScroller(root, (cx, cy) => applyPointer(cx, cy));
+      const startScrollTop = autoScroller.getScrollTop();
+
+      const onMove = (mv: PointerEvent) => {
+        autoScroller.updatePointer(mv.clientX, mv.clientY);
+        applyPointer(mv.clientX, mv.clientY);
+      };
+      const onEnd = () => {
+        autoScroller.stop();
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        targetEl.style.willChange = '';
+        if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
+        setDragging(false);
+        setSnappedCenter(false);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        if (moved) {
+          lastHandledDownAtRef.current = Date.now();
+          controlsRef.current?.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
+        } else if (wasAlreadySelected) {
+          controlsRef.current?.onSetEditingSlotId?.(slotId);
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
     };
 
     const handleClickCapture = (e: MouseEvent) => {
       const ctrl = controlsRef.current;
       if (!ctrl?.enabled) return;
       const targetNode = e.target as HTMLElement | null;
-      // Never block clicks on our own overlay controls (Sửa chữ, Ẩn, inline input, resize/rotate handles)
-      if (targetNode?.closest('[data-studio-overlay="true"]')) {
+      // Never block clicks on our own overlay controls or direct image editing targets
+      if (targetNode?.closest('[data-studio-overlay="true"], [data-image-asset]')) {
         return;
       }
-      // Swallow stray synthetic click right after pointerdown selected an auto-text element
+      // Swallow stray synthetic click right after desktop mouse pointerdown handled it
       if (Date.now() - lastHandledDownAtRef.current < 450) {
         e.stopPropagation();
         e.preventDefault();
@@ -700,9 +654,24 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       }
       const targetEl = findAutoTextTarget(root, e.target);
       if (!targetEl) return;
-      // Stop InteractiveSectionBlock / links / buttons from hijacking clicks on text
+      const slotId = computeAutoTextSlotId(root, targetEl);
+      if (!slotId) return;
+      // Clean mobile tap (browser guarantees no scroll happened!) -> select or start inline edit
       e.stopPropagation();
       e.preventDefault();
+      const origText = targetEl.dataset.studioOrigText ?? getElementDirectText(targetEl);
+      const label = buildReadableLabel(targetEl, origText);
+      if (ctrl.selectedSlotId !== slotId) {
+        ctrl.onSelect({
+          slotId,
+          label,
+          defaultText: origText,
+          editableText: true,
+          isAutoText: true,
+        });
+      } else {
+        ctrl.onSetEditingSlotId?.(slotId);
+      }
     };
 
     const handleDoubleClickCapture = (e: MouseEvent) => {
@@ -725,9 +694,11 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       ctrl.onSetEditingSlotId?.(slotId);
     };
 
-    window.addEventListener('scroll', handleScrollPauseHover, { capture: true, passive: true });
-    root.addEventListener('pointermove', handlePointerMove, { passive: true });
-    root.addEventListener('pointerleave', handlePointerLeave);
+    if (supportsHover) {
+      window.addEventListener('scroll', handleScrollPauseHover, { capture: true, passive: true });
+      root.addEventListener('pointermove', handlePointerMove, { passive: true });
+      root.addEventListener('pointerleave', handlePointerLeave);
+    }
     root.addEventListener('pointerdown', handlePointerDownCapture, true);
     root.addEventListener('click', handleClickCapture, true);
     root.addEventListener('dblclick', handleDoubleClickCapture, true);
@@ -735,9 +706,11 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     return () => {
       if (hoverRafId !== null) window.cancelAnimationFrame(hoverRafId);
       if (scrollClearTimer !== null) window.clearTimeout(scrollClearTimer);
-      window.removeEventListener('scroll', handleScrollPauseHover, true);
-      root.removeEventListener('pointermove', handlePointerMove);
-      root.removeEventListener('pointerleave', handlePointerLeave);
+      if (supportsHover) {
+        window.removeEventListener('scroll', handleScrollPauseHover, true);
+        root.removeEventListener('pointermove', handlePointerMove);
+        root.removeEventListener('pointerleave', handlePointerLeave);
+      }
       root.removeEventListener('pointerdown', handlePointerDownCapture, true);
       root.removeEventListener('click', handleClickCapture, true);
       root.removeEventListener('dblclick', handleDoubleClickCapture, true);

@@ -519,31 +519,84 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       }}
       onClickCapture={(e) => {
         if (!isPreview || !onSelectImageAsset) return;
-        const image = e.target instanceof HTMLImageElement ? e.target : null;
-        if (!image) return;
-        const src = image.getAttribute('src');
-        if (!src) return;
-        const markedAsset = image.dataset.imageAsset as
-          | 'hero'
-          | 'groom-avatar'
-          | 'bride-avatar'
-          | undefined;
-        const galleryIndex = card.gallery.indexOf(src);
-        const asset = markedAsset ?? (
-          galleryIndex >= 0
-            ? (`gallery:${galleryIndex}` as const)
-            : src === card.heroPhotoUrl
-              ? ('hero' as const)
-              : src === card.groom.avatarUrl
-                ? ('groom-avatar' as const)
-                : src === card.bride.avatarUrl
-                  ? ('bride-avatar' as const)
-                  : null
-        );
-        if (!asset) return;
-        e.preventDefault();
-        e.stopPropagation();
-        onSelectImageAsset(asset);
+        const targetEl = e.target instanceof HTMLElement ? e.target : null;
+        if (!targetEl) return;
+
+        // Never hijack clicks on studio text/sticker controls, inputs, or floating chrome (except explicit data-image-asset buttons!)
+        const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+        if (
+          !explicitAssetEl &&
+          targetEl.closest(
+            '[data-studio-overlay="true"], [data-studio-chrome="true"], [data-block-control="true"], [data-canvas-element="true"], [data-editable-slot], input, textarea, select'
+          )
+        ) {
+          return;
+        }
+
+        // 1. Direct explicit asset tag (hero button, portrait frame, album photo button, tagged img)
+        if (explicitAssetEl) {
+          // If clicking an EditableSlot text label inside a portrait card (e.g. "NHÀ TRAI"), let text editing win!
+          if (
+            targetEl.closest('[data-editable-slot]') &&
+            !targetEl.hasAttribute('data-image-asset') &&
+            !(targetEl instanceof HTMLImageElement)
+          ) {
+            return;
+          }
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+            return;
+          }
+        }
+
+        // 2. Direct click on any <img> element (matching hero, groom/bride avatar, or gallery photo)
+        const image =
+          targetEl instanceof HTMLImageElement
+            ? targetEl
+            : (targetEl.closest('button, figure')?.querySelector('img') as HTMLImageElement | null);
+        if (image) {
+          const src = image.getAttribute('src');
+          if (src) {
+            const galleryIndex = card.gallery.indexOf(src);
+            const asset =
+              galleryIndex >= 0
+                ? (`gallery:${galleryIndex}` as const)
+                : src === card.heroPhotoUrl
+                  ? ('hero' as const)
+                  : src === card.groom.avatarUrl
+                    ? ('groom-avatar' as const)
+                    : src === card.bride.avatarUrl
+                      ? ('bride-avatar' as const)
+                      : null;
+            if (asset) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectImageAsset(asset);
+              return;
+            }
+          }
+        }
+
+        // 3. Click on a background/gradient overlay directly inside the Hero image frame (not on text/buttons)
+        if (
+          targetEl.closest('.hero-image-frame') &&
+          !targetEl.closest('button, a, h1, h2, h3, p, span, [data-editable-slot]') &&
+          (targetEl.textContent || '').trim().length === 0
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelectImageAsset('hero');
+        }
       }}
       style={
         {
@@ -1190,9 +1243,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                       >
                         <motion.button
                           type="button"
+                          data-image-asset={`gallery:${idx}`}
                           whileHover={{ scale: 1.03 }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => setLightboxIndex(idx)}
+                          onClick={(e) => {
+                            if (isPreview && onSelectImageAsset) {
+                              e.stopPropagation();
+                              onSelectImageAsset(`gallery:${idx}`);
+                              return;
+                            }
+                            setLightboxIndex(idx);
+                          }}
                           className={`group relative block w-full cursor-pointer overflow-hidden ${
                             isArchAlt ? 'rounded-full' : styleTokens.galleryItemRadiusClass
                           } border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm ${polaroidTilt} ${specialFrame} ${
@@ -1205,6 +1266,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         >
                           <img
                             src={photoUrl}
+                            data-image-asset={`gallery:${idx}`}
                             alt={`Ảnh cưới ${idx + 1}`}
                             loading="lazy"
                             decoding="async"
@@ -1220,7 +1282,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                               #{String(idx + 1).padStart(2, '0')}
                             </span>
                           )}
-                          <div className="absolute inset-0 bg-black/0 transition group-hover:bg-black/15" />
+                          {isPreview && (
+                            <span className="pointer-events-none absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9.5px] font-semibold text-[#F5DFA9] shadow">
+                              <Camera className="h-2.5 w-2.5" />
+                              <span>Đổi ảnh</span>
+                            </span>
+                          )}
+                          <div className="pointer-events-none absolute inset-0 bg-black/0 transition group-hover:bg-black/15" />
                         </motion.button>
                       </CardMotionReveal>
                     );

@@ -267,7 +267,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
         const targetEl = e.target as HTMLElement | null;
         if (
           targetEl?.closest(
-            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-studio-auto-id]'
+            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-studio-auto-id], [data-image-asset]'
           )
         ) {
           return;
@@ -284,24 +284,25 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       style={{
         ...transformStyle,
         touchAction: isDraggingBlock ? 'none' : 'pan-y',
+        contain: 'style',
       }}
-      className={`group/block relative transition-shadow ${
+      className={`group/block relative ${
         isSelected
           ? 'z-30 ring-2 ring-[#C5A059] ring-offset-2'
-          : 'hover:ring-1 hover:ring-dashed hover:ring-[#C5A059]/60'
+          : 'lg:hover:ring-1 lg:hover:ring-dashed lg:hover:ring-[#C5A059]/60'
       } ${isDraggingBlock ? 'select-none shadow-2xl ring-[#C5A059]' : ''} ${
         dragOverReorder ? 'ring-4 ring-emerald-500/80 bg-emerald-50/15' : ''
       }`}
     >
       {holdRingOverlay}
 
-      {/* Floating Top Bar — Hidden on mobile unless this block is explicitly selected (keeps screen uncluttered for scrolling!) */}
+      {/* Floating Top Bar — Rendered cleanly without backdrop-blur GPU stalls during mobile scrolling */}
       <div
         data-block-control="true"
-        className={`absolute left-2 right-2 top-2 z-40 flex flex-wrap items-center gap-1 rounded-2xl bg-[#1F1F1F]/94 px-2 py-1.5 text-[10px] font-semibold text-white shadow-xl backdrop-blur transition sm:right-auto sm:rounded-full sm:py-1 ${
+        className={`absolute left-2 right-2 top-2 z-40 flex-wrap items-center gap-1 rounded-2xl bg-[#1F1F1F]/96 px-2 py-1.5 text-[10px] font-semibold text-white shadow-xl sm:right-auto sm:rounded-full sm:py-1 ${
           isSelected
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0 lg:pointer-events-auto lg:group-hover/block:opacity-100'
+            ? 'flex pointer-events-auto opacity-100'
+            : 'hidden lg:flex lg:pointer-events-none lg:opacity-0 lg:group-hover/block:pointer-events-auto lg:group-hover/block:opacity-100'
         }`}
       >
         {allowReorder && blockId !== 'hero' ? (

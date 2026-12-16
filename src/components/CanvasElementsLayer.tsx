@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Copy,
   FlipHorizontal2,
@@ -17,8 +17,7 @@ import {
 import { CanvasElement } from '../types/wedding';
 import { getWeddingStickerById } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
-import { createDragAutoScroller, HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
-import { LongPressRingOverlay } from './LongPressRingOverlay';
+import { createDragAutoScroller } from '../utils/longPressDrag';
 
 export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
 
@@ -65,10 +64,8 @@ const MAGNETIC_SNAP_THRESHOLD = 1.8;
 export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   elements = [],
   interactive = false,
-  instantTouchDrag = false,
   selectedId = null,
   onSelect,
-  onLongPressActivate,
   onMoveElement,
   onResizeElement,
   onUpdateElement,
@@ -84,15 +81,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   const [rotatingInfo, setRotatingInfo] = useState<{ id: string; angle: number } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState('');
-  const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
-  const holdCleanupRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    return () => {
-      holdCleanupRef.current?.();
-      holdCleanupRef.current = null;
-    };
-  }, []);
 
   if (!interactive && elements.length === 0) {
     return null;
@@ -245,7 +233,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   const handleElementPointerDown = (e: React.PointerEvent, el: CanvasElement) => {
     if (!interactive) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    e.stopPropagation();
 
     const isSelected = selectedId === el.id;
     const isMouse = e.pointerType === 'mouse';
@@ -259,6 +246,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     // Desktop mouse OR ALREADY-SELECTED sticker/icon (touch-action:none is set BEFORE touchstart!):
     // Immediate 120fps drag with ZERO pointercancel & ZERO stutter!
     if (isMouse || isSelected) {
+      e.stopPropagation();
       e.preventDefault();
       if (!isSelected) onSelect?.(el.id);
       startElementDrag(el, e.clientX, e.clientY, currentNode, {
@@ -270,31 +258,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // On a phone, a tap selects without blocking scroll; a brief hold selects and starts
-    // dragging in the same gesture. This is much easier to discover than tap-then-drag.
-    holdCleanupRef.current?.();
-    const cancelHold = startLongPressWatch({
-      startX: e.clientX,
-      startY: e.clientY,
-      onShowRing: (pos) => setHoldIndicator(pos),
-      onClearRing: () => setHoldIndicator(null),
-      onTap: () => onSelect?.(el.id),
-      onActivate: (pos) => {
-        onLongPressActivate?.(el.id);
-        onSelect?.(el.id);
-        if (instantTouchDrag) {
-          startElementDrag(el, pos.x, pos.y, currentNode, {
-            immediate: true,
-            captureTarget: currentNode,
-            pointerId: e.pointerId,
-          });
-        }
-      },
-    });
-    holdCleanupRef.current = () => {
-      cancelHold();
-      holdCleanupRef.current = null;
-    };
+    // Mobile touch on UNSELECTED sticker: ZERO listeners on pointerdown -> 100% native 120fps scroll!
+    // Selection happens cleanly on native click (browser guarantees no scroll happened).
   };
 
   const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
@@ -511,8 +476,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         </div>
       )}
 
-      <LongPressRingOverlay position={holdIndicator} label="Giữ để kéo..." />
-
       {elements.map((el, layerIdx) => {
         const isSelected = interactive && selectedId === el.id;
         const isEditing = interactive && editingId === el.id;
@@ -544,7 +507,12 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             onContextMenu={(e) => {
               if (interactive) e.preventDefault();
             }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (interactive && selectedId !== el.id) {
+                onSelect?.(el.id);
+              }
+            }}
             style={{
               left: `${el.x}%`,
               top: `${el.y}%`,

@@ -5,6 +5,7 @@ import {
   AlignCenterHorizontal,
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUp,
   Calendar,
   Check,
@@ -1128,10 +1129,10 @@ export const CreateEditorPage: React.FC = () => {
     if (asset.startsWith('gallery:')) {
       setEditingGalleryImageIndex(Number(asset.slice('gallery:'.length)));
     }
-    setOpenSection('media');
-    setMobileDrawerOpen(true);
+    setSelectedSubElement(null);
+    setSelectedCanvasId(null);
+    setSelectedBlockId(null);
     setPreviewEnvelopeOpen(true);
-    showDragToast('Đã chọn ảnh — chỉnh khung hoặc thay ảnh ngay trong bảng Ảnh & Nhạc.');
   };
 
   const canvasOverlay: HeroCanvasOverlayProps = {
@@ -3241,20 +3242,45 @@ export const CreateEditorPage: React.FC = () => {
                                   <img
                                     src={url}
                                     alt={`Gallery ${idx + 1}`}
+                                    onClick={() => {
+                                      setEditingGalleryImageIndex(idx);
+                                      setSelectedDirectImage(`gallery:${idx}`);
+                                    }}
                                     style={{
                                       objectPosition: `${draft.customDesign?.galleryImageFocalPoints?.[url]?.x ?? 50}% ${draft.customDesign?.galleryImageFocalPoints?.[url]?.y ?? 50}%`,
                                     }}
-                                    className="h-full w-full object-cover"
+                                    className="h-full w-full cursor-pointer object-cover"
                                   />
+                                  <label
+                                    title="Thay thế ảnh này từ máy"
+                                    className="absolute left-1 top-1 inline-flex cursor-pointer items-center gap-0.5 rounded-full bg-[#C5A059] px-2 py-0.5 text-[9px] font-bold text-white shadow transition hover:bg-[#A6823D]"
+                                  >
+                                    <Upload className="h-2.5 w-2.5" />
+                                    <span>Đổi</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) =>
+                                        handleFileUpload(e, (nextUrl) =>
+                                          updateDraft((prev) => {
+                                            const gallery = [...prev.gallery];
+                                            gallery[idx] = nextUrl;
+                                            return { ...prev, gallery };
+                                          })
+                                        )
+                                      }
+                                    />
+                                  </label>
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setEditingGalleryImageIndex(idx);
                                       setSelectedDirectImage(`gallery:${idx}`);
                                     }}
-                                    className="absolute bottom-1 left-1 rounded-full bg-black/65 px-2 py-1 text-[9px] font-semibold text-white opacity-90 transition hover:bg-[#8F6E2C]"
+                                    className="absolute bottom-1 left-1 cursor-pointer rounded-full bg-black/65 px-2 py-1 text-[9px] font-semibold text-white opacity-95 transition hover:bg-[#8F6E2C]"
                                   >
-                                    Chỉnh khung
+                                    Sửa ảnh
                                   </button>
                                   <button
                                     type="button"
@@ -5153,6 +5179,454 @@ export const CreateEditorPage: React.FC = () => {
             </motion.div>
           </motion.div>
         )}
+      </AnimatePresence>
+
+      {/* DIRECT IMAGE EDITOR MODAL / BOTTOM SHEET (Triggered by tapping Hero, Groom/Bride Portrait, or ANY Album Photo!) */}
+      <AnimatePresence>
+        {selectedDirectImage && (() => {
+          const isGalleryAsset = selectedDirectImage.startsWith('gallery:');
+          const rawGalleryIdx = isGalleryAsset
+            ? Number(selectedDirectImage.slice('gallery:'.length))
+            : -1;
+          const galleryIndex =
+            isGalleryAsset && rawGalleryIdx >= 0 && rawGalleryIdx < draft.gallery.length
+              ? rawGalleryIdx
+              : -1;
+
+          const currentImageUrl =
+            selectedDirectImage === 'hero'
+              ? draft.heroPhotoUrl
+              : selectedDirectImage === 'groom-avatar'
+                ? draft.groom.avatarUrl
+                : selectedDirectImage === 'bride-avatar'
+                  ? draft.bride.avatarUrl
+                  : galleryIndex >= 0
+                    ? draft.gallery[galleryIndex]
+                    : '';
+
+          const assetTitle =
+            selectedDirectImage === 'hero'
+              ? 'Chỉnh sửa Ảnh Bìa Chính'
+              : selectedDirectImage === 'groom-avatar'
+                ? isDraftBirthday
+                  ? 'Chỉnh sửa Ảnh Nhân Vật Chính'
+                  : 'Chỉnh sửa Ảnh Chú Rể'
+                : selectedDirectImage === 'bride-avatar'
+                  ? 'Chỉnh sửa Ảnh Cô Dâu'
+                  : galleryIndex >= 0
+                    ? `Chỉnh sửa Ảnh Album #${galleryIndex + 1} / ${draft.gallery.length}`
+                    : 'Chỉnh sửa Album Ảnh';
+
+          const supportsFocalPoint =
+            selectedDirectImage === 'hero' || (isGalleryAsset && galleryIndex >= 0);
+
+          const activeFocalPoint =
+            selectedDirectImage === 'hero'
+              ? draft.customDesign?.heroImageFocalPoint || { x: 50, y: 50 }
+              : galleryIndex >= 0 && currentImageUrl
+                ? draft.customDesign?.galleryImageFocalPoints?.[currentImageUrl] || { x: 50, y: 50 }
+                : { x: 50, y: 50 };
+
+          const applyDirectImageUrl = (nextUrl: string) => {
+            updateDraft((prev) => {
+              if (selectedDirectImage === 'hero') {
+                return { ...prev, heroPhotoUrl: nextUrl };
+              }
+              if (selectedDirectImage === 'groom-avatar') {
+                return { ...prev, groom: { ...prev.groom, avatarUrl: nextUrl } };
+              }
+              if (selectedDirectImage === 'bride-avatar') {
+                return { ...prev, bride: { ...prev.bride, avatarUrl: nextUrl } };
+              }
+              if (galleryIndex >= 0 && prev.gallery[galleryIndex] !== undefined) {
+                const gallery = [...prev.gallery];
+                gallery[galleryIndex] = nextUrl;
+                return { ...prev, gallery };
+              }
+              return prev;
+            });
+          };
+
+          const setDirectFocalPoint = (nextPoint: { x: number; y: number }) => {
+            if (selectedDirectImage === 'hero') {
+              updateCustomDesign((prev) => ({
+                ...prev,
+                heroImageFocalPoint: nextPoint,
+              }));
+            } else if (galleryIndex >= 0 && currentImageUrl) {
+              updateCustomDesign((prev) => ({
+                ...prev,
+                galleryImageFocalPoints: {
+                  ...(prev.galleryImageFocalPoints || {}),
+                  [currentImageUrl]: nextPoint,
+                },
+              }));
+            }
+          };
+
+          const moveGalleryPhoto = (delta: -1 | 1) => {
+            if (galleryIndex < 0) return;
+            const targetIdx = galleryIndex + delta;
+            if (targetIdx < 0 || targetIdx >= draft.gallery.length) return;
+            updateDraft((prev) => {
+              const gallery = [...prev.gallery];
+              const [moved] = gallery.splice(galleryIndex, 1);
+              gallery.splice(targetIdx, 0, moved);
+              return { ...prev, gallery };
+            });
+            setSelectedDirectImage(`gallery:${targetIdx}`);
+            setEditingGalleryImageIndex(targetIdx);
+          };
+
+          const removeCurrentGalleryPhoto = () => {
+            if (galleryIndex < 0) return;
+            const nextLength = draft.gallery.length - 1;
+            handleRemoveGalleryIndex(galleryIndex);
+            if (nextLength <= 0) {
+              setSelectedDirectImage(null);
+            } else {
+              const nextIdx = Math.min(galleryIndex, nextLength - 1);
+              setSelectedDirectImage(`gallery:${nextIdx}`);
+              setEditingGalleryImageIndex(nextIdx);
+            }
+          };
+
+          return (
+            <motion.div
+              key="direct-image-editor"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedDirectImage(null)}
+              className="fixed inset-0 z-[110] flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"
+            >
+              <motion.div
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 30, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] border border-[#E6D3B0] bg-white shadow-2xl sm:rounded-3xl"
+              >
+                {/* Header */}
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#EFE6DA] bg-[#FFFDF9] px-4 py-3.5 sm:px-5">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B68D40]">
+                      Trình sửa ảnh trực tiếp
+                    </p>
+                    <h3 className="truncate font-serif text-base font-semibold text-[#1F1F1F] sm:text-lg">
+                      {assetTitle}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDirectImage(null)}
+                    aria-label="Đóng trình sửa ảnh"
+                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#EFE6DA] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Quick Asset Switcher Pills */}
+                <div className="no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[#F3ECE7] bg-[#FAF8F5] px-4 py-2 sm:px-5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDirectImage('hero')}
+                    className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      selectedDirectImage === 'hero'
+                        ? 'bg-[#C5A059] text-white shadow-xs'
+                        : 'border border-[#E6DDD3] bg-white text-[#5C544D] hover:border-[#C5A059]'
+                    }`}
+                  >
+                    Ảnh bìa chính
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDirectImage('groom-avatar')}
+                    className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      selectedDirectImage === 'groom-avatar'
+                        ? 'bg-[#C5A059] text-white shadow-xs'
+                        : 'border border-[#E6DDD3] bg-white text-[#5C544D] hover:border-[#C5A059]'
+                    }`}
+                  >
+                    {isDraftBirthday ? 'Ảnh nhân vật' : 'Ảnh chú rể'}
+                  </button>
+                  {!isDraftBirthday && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDirectImage('bride-avatar')}
+                      className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        selectedDirectImage === 'bride-avatar'
+                          ? 'bg-[#C5A059] text-white shadow-xs'
+                          : 'border border-[#E6DDD3] bg-white text-[#5C544D] hover:border-[#C5A059]'
+                      }`}
+                    >
+                      Ảnh cô dâu
+                    </button>
+                  )}
+                  {draft.gallery.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetIdx = galleryIndex >= 0 ? galleryIndex : 0;
+                        setSelectedDirectImage(`gallery:${targetIdx}`);
+                        setEditingGalleryImageIndex(targetIdx);
+                      }}
+                      className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        isGalleryAsset
+                          ? 'bg-[#C5A059] text-white shadow-xs'
+                          : 'border border-[#E6DDD3] bg-white text-[#5C544D] hover:border-[#C5A059]'
+                      }`}
+                    >
+                      Album ({draft.gallery.length})
+                    </button>
+                  )}
+                </div>
+
+                {/* Body */}
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+                  {/* Preview + Primary Upload CTA */}
+                  <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center">
+                    <div className="relative mx-auto h-40 w-40 shrink-0 overflow-hidden rounded-2xl border-2 border-[#E6D3B0] bg-[#FAF8F5] shadow-sm sm:mx-0 sm:h-36 sm:w-36">
+                      {currentImageUrl ? (
+                        <img
+                          src={currentImageUrl}
+                          alt={assetTitle}
+                          style={
+                            supportsFocalPoint
+                              ? { objectPosition: `${activeFocalPoint.x}% ${activeFocalPoint.y}%` }
+                              : undefined
+                          }
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-xs text-[#9A8F86]">
+                          Chưa có ảnh
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 space-y-2.5">
+                      <label className="btn-bridal-gold flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-sm transition active:scale-[0.98]">
+                        <Upload className="h-4 w-4 shrink-0" />
+                        <span>
+                          {isGalleryAsset
+                            ? 'Thay thế ảnh này từ máy'
+                            : 'Tải ảnh mới từ điện thoại / máy tính'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleFileUpload(e, (url) => {
+                              applyDirectImageUrl(url);
+                              showDragToast('Đã cập nhật ảnh mới lên thiệp!');
+                            })
+                          }
+                        />
+                      </label>
+
+                      <div>
+                        <label className="mb-1 block text-[10.5px] font-semibold text-[#6B645C]">
+                          Hoặc dán đường dẫn ảnh (URL)
+                        </label>
+                        <input
+                          type="text"
+                          value={currentImageUrl}
+                          onChange={(e) => applyDirectImageUrl(e.target.value)}
+                          placeholder="https://..."
+                          className="w-full rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 text-xs text-[#1F1F1F] focus:border-[#C5A059] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Focal Point / Framing Editor for Hero & Album Photos */}
+                  {supportsFocalPoint && (
+                    <div className="rounded-2xl border border-[#EFE6DA] bg-[#FFFDF9] p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[#1F1F1F]">
+                          Căn góc hiển thị trong khung ảnh
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDirectFocalPoint({ x: 50, y: 50 })}
+                          className="cursor-pointer text-[10px] font-semibold text-[#9A7432] hover:underline"
+                        >
+                          Đặt giữa (50/50)
+                        </button>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {[
+                          { label: 'Trên', point: { x: 50, y: 20 } },
+                          { label: 'Giữa', point: { x: 50, y: 50 } },
+                          { label: 'Dưới', point: { x: 50, y: 80 } },
+                          { label: 'Trái', point: { x: 20, y: 50 } },
+                          { label: 'Phải', point: { x: 80, y: 50 } },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => setDirectFocalPoint(preset.point)}
+                            className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                              activeFocalPoint.x === preset.point.x &&
+                              activeFocalPoint.y === preset.point.y
+                                ? 'border-[#C5A059] bg-[#C5A059] text-white'
+                                : 'border-[#E6DDD3] bg-white text-[#5C544D] hover:border-[#C5A059]'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-3">
+                        <label className="block text-[10px] font-medium text-[#6B645C]">
+                          <div className="mb-1 flex justify-between">
+                            <span>Ngang</span>
+                            <span className="font-semibold text-[#1F1F1F]">{activeFocalPoint.x}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={activeFocalPoint.x}
+                            onChange={(e) =>
+                              setDirectFocalPoint({
+                                ...activeFocalPoint,
+                                x: Number(e.target.value),
+                              })
+                            }
+                            className="w-full accent-[#C5A059]"
+                          />
+                        </label>
+                        <label className="block text-[10px] font-medium text-[#6B645C]">
+                          <div className="mb-1 flex justify-between">
+                            <span>Dọc</span>
+                            <span className="font-semibold text-[#1F1F1F]">{activeFocalPoint.y}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={activeFocalPoint.y}
+                            onChange={(e) =>
+                              setDirectFocalPoint({
+                                ...activeFocalPoint,
+                                y: Number(e.target.value),
+                              })
+                            }
+                            className="w-full accent-[#C5A059]"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Album-Specific Actions: Reorder, Add More, Delete + Filmstrip Switcher */}
+                  {isGalleryAsset && galleryIndex >= 0 && (
+                    <div className="space-y-3 rounded-2xl border border-[#EFE6DA] bg-[#FAF8F5] p-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={galleryIndex <= 0}
+                            onClick={() => moveGalleryPhoto(-1)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DDD3] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <ArrowLeft className="h-3 w-3" />
+                            <span>Sang trái</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={galleryIndex >= draft.gallery.length - 1}
+                            onClick={() => moveGalleryPhoto(1)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DDD3] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#1F1F1F] transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <span>Sang phải</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          {(isVip || draft.gallery.length < FREE_GALLERY_LIMIT) && (
+                            <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C5A059]/60 bg-[#FFFBF2] px-2.5 py-1.5 text-[11px] font-semibold text-[#8F6E2C] transition hover:bg-[#FAF0DC]">
+                              <Plus className="h-3 w-3" />
+                              <span>Thêm ảnh</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={handleGalleryMultiUpload}
+                              />
+                            </label>
+                          )}
+                          <button
+                            type="button"
+                            onClick={removeCurrentGalleryPhoto}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            <span>Xóa ảnh</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Album Filmstrip Switcher */}
+                      <div>
+                        <p className="mb-1.5 text-[10px] font-semibold text-[#6B645C]">
+                          Chạm ảnh bên dưới để chuyển sửa nhanh trong Album:
+                        </p>
+                        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+                          {draft.gallery.map((gUrl, gIdx) => (
+                            <button
+                              key={`modal-gal-${gIdx}`}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDirectImage(`gallery:${gIdx}`);
+                                setEditingGalleryImageIndex(gIdx);
+                              }}
+                              className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition ${
+                                gIdx === galleryIndex
+                                  ? 'border-[#C5A059] ring-2 ring-[#C5A059]/35'
+                                  : 'border-transparent opacity-75 hover:opacity-100'
+                              }`}
+                            >
+                              <img
+                                src={gUrl}
+                                alt={`Ảnh ${gIdx + 1}`}
+                                className="h-full w-full object-cover"
+                              />
+                              <span className="absolute bottom-0.5 right-0.5 rounded bg-black/65 px-1 text-[8.5px] font-bold text-white">
+                                {gIdx + 1}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#EFE6DA] bg-[#FFFDF9] px-4 py-3 pb-safe sm:px-5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDirectImage(null)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-5 py-2 text-xs font-semibold text-[#F5DFA9] transition hover:bg-[#333333]"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Xong</span>
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
 
       {uploadErrorNote && (

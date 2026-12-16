@@ -297,9 +297,13 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                     : 'border-[#E2C275]/45 bg-[#0D1322] shadow-2xl'
                 }`}
               >
-                <div className="relative aspect-[4/3.5] w-full overflow-hidden">
+                <div
+                  data-image-asset={key === 'groom' ? 'groom-avatar' : 'bride-avatar'}
+                  className="relative aspect-[4/3.5] w-full overflow-hidden"
+                >
                   <GentlePortraitPhoto
                     src={person.avatarUrl}
+                    data-image-asset={key === 'groom' ? 'groom-avatar' : 'bride-avatar'}
                     alt={person.fullName}
                     delay={0.16 + pIdx * 0.28}
                     bidirectional={bidirectionalMotion}
@@ -617,10 +621,14 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                     </span>
                   )}
                 </EditableSlot>
-                <div className="mx-auto mt-4 inline-block rounded-t-full border-2 border-[#C5A059] bg-[#FAF3E6] p-1.5 shadow-md">
+                <div
+                  data-image-asset={pIdx === 0 ? 'groom-avatar' : 'bride-avatar'}
+                  className="mx-auto mt-4 inline-block rounded-t-full border-2 border-[#C5A059] bg-[#FAF3E6] p-1.5 shadow-md"
+                >
                   <div className="h-24 w-20 overflow-hidden rounded-t-full">
                     <GentlePortraitPhoto
                       src={person.avatarUrl}
+                      data-image-asset={pIdx === 0 ? 'groom-avatar' : 'bride-avatar'}
                       alt={person.fullName}
                       delay={0.16 + pIdx * 0.28}
                       bidirectional={bidirectionalMotion}
@@ -680,11 +688,13 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
             >
               <StyleCardDecor visualStyle={visualStyle} variant="family" />
               <div
+                data-image-asset={pIdx === 0 ? 'groom-avatar' : 'bride-avatar'}
                 className={`mx-auto w-36 ${tilt} border border-[#E5DEC9] bg-white p-2 pb-5 shadow-lg transition duration-500 hover:rotate-0`}
               >
                 <div className="aspect-[3/3.4] overflow-hidden">
                   <GentlePortraitPhoto
                     src={person.avatarUrl}
+                    data-image-asset={pIdx === 0 ? 'groom-avatar' : 'bride-avatar'}
                     alt={person.fullName}
                     delay={0.16 + pIdx * 0.28}
                     bidirectional={bidirectionalMotion}

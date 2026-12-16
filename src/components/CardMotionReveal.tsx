@@ -715,6 +715,7 @@ interface GentlePortraitPhotoProps {
   delay?: number;
   bidirectional?: boolean;
   className?: string;
+  "data-image-asset"?: string;
 }
 
 /**
@@ -724,8 +725,9 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   src,
   alt,
   delay = 0.14,
-  bidirectional = false,
+  bidirectional = true,
   className = "",
+  "data-image-asset": dataImageAsset,
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
@@ -745,6 +747,7 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
         decoding="async"
         src={src}
         alt={alt}
+        data-image-asset={dataImageAsset}
         className={className}
       />
     );
@@ -757,6 +760,7 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
       decoding="async"
       src={src}
       alt={alt}
+      data-image-asset={dataImageAsset}
       initial={{ opacity: 0.2, scale: 1.1 }}
       animate={
         isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }

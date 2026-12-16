@@ -2076,6 +2076,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             >
               <CardGiftBanner
                 card={card}
+                coverLayout={resolvedCoverLayout}
                 tokens={tokens}
                 visualStyle={visualStyle}
                 styleSurfaceClass={styleSurfaceClass}

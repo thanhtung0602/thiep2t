@@ -1,13 +1,14 @@
 import React from 'react';
 import { Calendar, CalendarPlus, Clock, Download, ExternalLink, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
 import { ThemeStickerPack } from '../data/themeStickerPacks';
-import { WeddingCardData, WeddingEvent } from '../types/wedding';
+import { TemplateCoverLayout, WeddingCardData, WeddingEvent } from '../types/wedding';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarExport';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { TemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
 import { BidirectionalRevealBox, GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
+import { resolveTemplateGiftSignature } from '../utils/templateGiftSignatures';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { LuckyEnvelope3DCard } from './LuckyEnvelope3DCard';
 import { ThemeVisualTokens } from './ThemeTokens';
@@ -1534,6 +1535,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
  */
 export const CardGiftBanner: React.FC<{
   card: WeddingCardData;
+  coverLayout?: TemplateCoverLayout;
   tokens: ThemeVisualTokens;
   visualStyle: CardVisualStyle;
   styleSurfaceClass: string;
@@ -1544,6 +1546,7 @@ export const CardGiftBanner: React.FC<{
   onOpenGift: () => void;
 }> = React.memo(({
   card,
+  coverLayout,
   tokens,
   visualStyle,
   styleSurfaceClass,
@@ -1555,6 +1558,7 @@ export const CardGiftBanner: React.FC<{
 }) => {
   const customDesign = card.customDesign;
   const stickerSrc = stickerPack?.giftSticker || stickerPack?.primarySticker;
+  const giftSig = resolveTemplateGiftSignature(coverLayout);
 
   const coupleTitle = isBirthday
     ? card.groom.shortName || card.groom.fullName
@@ -1590,19 +1594,20 @@ export const CardGiftBanner: React.FC<{
             isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
           }`}
         >
-          {isBirthday ? 'Lì Xì Mừng Sinh Nhật' : 'Lì Xì Mừng Cưới'}
+          {isBirthday ? 'Hộp Quà & Lì Xì Sinh Nhật' : giftSig.titleLabel}
         </h2>
         <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
           {stickerPack?.genzGiftNote
             ? stickerPack.genzGiftNote
             : isBirthday
-              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và lì xì sinh nhật tới ${card.groom.shortName} qua bao lì xì VietQR bên dưới.`
-              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc phúc và bao lì xì mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
+              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và lì xì sinh nhật tới ${card.groom.shortName} qua hộp quà VietQR bên dưới.`
+              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc phúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
         </p>
 
         <div className="mt-2">
           <LuckyEnvelope3DCard
             coupleTitle={coupleTitle}
+            coverLayout={coverLayout}
             isBirthday={isBirthday}
             isMobileFrame={isMobileFrame}
             accentColor={customDesign?.customAccentColor}

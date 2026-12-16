@@ -204,7 +204,208 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
     }
   })();
 
-  const bespokeInnerCard = bespokeMeta ? (
+  // Bespoke envelope cards for newly designed Vietnamese & signature templates so NONE overlap legacy styles
+  const vnCustomEnvelope = (() => {
+    if (!coverLayout) return null;
+    if (coverLayout === 'vn-hoa-xanh-navy') {
+      return {
+        subtitle: 'WEDDING INVITATION • HOA XANH NAVY TINH KHÔI',
+        buttonLabel: 'Chạm Đôi Tim Mở Thiệp Hoa Xanh Navy',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl bg-[#F8FAFC] px-3 py-2.5 text-center text-[#1E3A5F]">
+            <img
+              src="/images/stickers/vn-navy-floral.webp"
+              alt="Hoa xanh Navy"
+              className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 object-contain opacity-90"
+            />
+            <img
+              src="/images/stickers/vn-navy-floral.webp"
+              alt="Hoa xanh Navy"
+              className="pointer-events-none absolute -bottom-4 -left-4 h-16 w-16 rotate-180 object-contain opacity-85"
+            />
+            <span className="relative z-10 text-[8px] font-bold uppercase tracking-[0.26em] text-[#64748B]">
+              WEDDING INVITATION
+            </span>
+            <h3
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className="relative z-10 mt-1 text-2xl font-normal leading-tight text-[#1E3A5F]"
+            >
+              {groomName} ♡ {brideName}
+            </h3>
+            <span className="relative z-10 mt-1 border-y border-[#1E3A5F]/50 px-3 py-0.5 font-serif text-[11px] font-bold tracking-[0.16em] text-[#0F172A]">
+              {shortDate}
+            </span>
+            <span className="relative z-10 mt-1 text-xs text-[#DC2626]">♥♥</span>
+          </div>
+        ),
+      };
+    }
+
+    if (coverLayout === 'vn-vu-quy-hoa-hong') {
+      return {
+        subtitle: 'LỄ VU QUY • THIỆP GẬP SONG HỶ HOA HỒNG ĐỎ',
+        buttonLabel: 'Mở Cánh Thiệp Song Hỷ Hoa Hồng',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border-2 border-[#D62828] bg-white px-3 pb-2.5 pt-7 text-center text-[#C81E2B]">
+            <img
+              src="/images/stickers/vn-rose-garland.webp"
+              alt="Hoa hồng đỏ trắng"
+              className="pointer-events-none absolute inset-x-0 top-0 h-10 w-full object-cover object-top"
+            />
+            <span className="relative z-10 bg-[#5B4037] px-3 py-0.5 text-[8px] font-bold uppercase tracking-[0.22em] text-white">
+              LỄ VU QUY
+            </span>
+            <h3
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className="relative z-10 mt-1 text-xl font-bold leading-tight text-[#C81E2B]"
+            >
+              {brideName} ♡ {groomName}
+            </h3>
+            <p className="relative z-10 mt-0.5 text-[10px] font-semibold text-[#4B5563]">
+              {shortDate} • {weddingTimeDisplay}
+            </p>
+          </div>
+        ),
+      };
+    }
+
+    const vnHeritageMeta: Partial<
+      Record<
+        TemplateCoverLayout,
+        {
+          subtitle: string;
+          buttonLabel: string;
+          badge: string;
+          bgClass: string;
+          textClass: string;
+          borderClass: string;
+          emblem: string;
+        }
+      >
+    > = {
+      'vn-trau-cau-xanh': {
+        subtitle: 'TRẦU CAU NÊN DUYÊN • QUÊ HƯƠNG BẮC BỘ',
+        buttonLabel: 'Mở Thiệp Trầu Cau Xanh Lá',
+        badge: 'LỄ THÀNH HÔN • TRẦU CAU',
+        bgClass: 'bg-[#FAF6ED]',
+        textClass: 'text-[#1B4332]',
+        borderClass: 'border-[#2D6A4F]',
+        emblem: '🍃',
+      },
+      'vn-sen-hong-thuan-viet': {
+        subtitle: 'HƯƠNG SEN ĐỒNG THÁP • CỬA TRĂNG THUẦN VIỆT',
+        buttonLabel: 'Mở Cánh Thiệp Sen Hồng',
+        badge: 'LỄ VU QUY • SEN HỒNG',
+        bgClass: 'bg-[#FFF5F8]',
+        textClass: 'text-[#831843]',
+        borderClass: 'border-[#EC4899]',
+        emblem: '🪷',
+      },
+      'vn-ao-dai-do-son': {
+        subtitle: 'ÁO DÀI ĐỎ SON • NGHĨA TÌNH TRĂM NĂM',
+        buttonLabel: 'Mở Thiệp Áo Dài Đỏ Son',
+        badge: 'SONG HỶ • ÁO DÀI VIỆT',
+        bgClass: 'bg-[#991B1B]',
+        textClass: 'text-[#FDE68A]',
+        borderClass: 'border-[#FDE68A]/70',
+        emblem: '囍',
+      },
+      'vn-tre-ngoc-lang-que': {
+        subtitle: 'GIẤY DÓ TRÚC XANH • BÌNH YÊN MÁI NHÀ',
+        buttonLabel: 'Trải Cuốn Thư Giấy Dó Trúc Xanh',
+        badge: 'GIẤY DÓ • TRÚC XANH',
+        bgClass: 'bg-[#F5EFE2]',
+        textClass: 'text-[#3E2723]',
+        borderClass: 'border-[#5C4033]',
+        emblem: '🎋',
+      },
+      'vn-hoa-mai-nam-bo': {
+        subtitle: 'SẮC MAI VÀNG PHƯƠNG NAM • LỄ TÂN HÔN',
+        buttonLabel: 'Mở Thiệp Hoa Mai Vàng Nam Bộ',
+        badge: 'VU QUY • MAI VÀNG',
+        bgClass: 'bg-[#B91C1C]',
+        textClass: 'text-[#FEF08A]',
+        borderClass: 'border-[#FACC15]',
+        emblem: '🌼',
+      },
+      'vn-dong-son-lac-viet': {
+        subtitle: 'TRỐNG ĐỒNG ĐÔNG SƠN • HÀO KHÍ LẠC VIỆT',
+        buttonLabel: 'Mở Cổng Hỷ Trống Đồng Đông Sơn',
+        badge: 'ĐẠI LỄ THÀNH HÔN • LẠC VIỆT',
+        bgClass: 'bg-[#3A0A0D]',
+        textClass: 'text-[#F5DFA9]',
+        borderClass: 'border-[#E5C158]',
+        emblem: '☀️',
+      },
+      'vn-cung-dinh-hue': {
+        subtitle: 'HOÀNG THÀNH CỐ ĐÔ HUẾ • PHÁP LAM NGŨ SẮC',
+        buttonLabel: 'Mở Cổng Ngọ Môn Cố Đô Huế',
+        badge: 'PHÁP LAM CUNG ĐÌNH HUẾ',
+        bgClass: 'bg-[#0E223D]',
+        textClass: 'text-[#F5DFA9]',
+        borderClass: 'border-[#E5C158]',
+        emblem: '🏛️',
+      },
+      'vn-long-phung-son-mai': {
+        subtitle: 'SƠN MÀI DÁT VÀNG 24K • LONG PHỤNG SUM VẦY',
+        buttonLabel: 'Mở Hộp Sơn Mài Dát Vàng',
+        badge: 'SƠN MÀI DÁT VÀNG • 24K',
+        bgClass: 'bg-[#0C0A09]',
+        textClass: 'text-[#F5C451]',
+        borderClass: 'border-[#F5C451]',
+        emblem: '囍',
+      },
+      'vn-den-long-hoi-an': {
+        subtitle: 'ĐÊM HỘI AN ĐÈN LỒNG • PHỐ HỘI HOA ĐĂNG',
+        buttonLabel: 'Mở Cánh Thiệp Đêm Hội An',
+        badge: 'PHỐ HỘI • ĐÈN LỒNG',
+        bgClass: 'bg-[#2B1208]',
+        textClass: 'text-[#FDE68A]',
+        borderClass: 'border-[#F59E0B]',
+        emblem: '🏮',
+      },
+      'vn-cuon-thu-hoang-gia': {
+        subtitle: 'CHIẾU THƯ PHƯỢNG HOÀNG • SẮC PHONG ĐẾ ĐÔ',
+        buttonLabel: 'Mở Dây Lụa Trải Chiếu Thư',
+        badge: 'CHIẾU THƯ ĐẠI HỶ',
+        bgClass: 'bg-[#FBF1D4]',
+        textClass: 'text-[#7F1D1D]',
+        borderClass: 'border-[#991B1B]',
+        emblem: '📜',
+      },
+    };
+
+    const m = vnHeritageMeta[coverLayout];
+    if (!m) return null;
+    return {
+      subtitle: m.subtitle,
+      buttonLabel: m.buttonLabel,
+      cardContent: (
+        <div
+          className={`flex w-full flex-col items-center rounded-xl border-2 ${m.borderClass} ${m.bgClass} ${m.textClass} px-3 py-2.5 text-center`}
+        >
+          <span className="text-[8px] font-extrabold uppercase tracking-[0.22em] opacity-85">
+            {m.emblem} {m.badge}
+          </span>
+          <img
+            src={coverPhoto}
+            alt={`${groomName} & ${brideName}`}
+            className={`mt-1.5 h-12 w-12 rounded-full border-2 ${m.borderClass} object-cover shadow`}
+          />
+          <h3 className="mt-1.5 font-serif text-base font-bold leading-tight">
+            {groomName} &amp; {brideName}
+          </h3>
+          <p className="mt-0.5 text-[10px] font-semibold opacity-80">
+            {shortDate} • {weddingTimeDisplay}
+          </p>
+        </div>
+      ),
+    };
+  })();
+
+  const bespokeInnerCard = vnCustomEnvelope
+    ? vnCustomEnvelope.cardContent
+    : bespokeMeta ? (
     <div className="flex w-full flex-col items-center text-center">
       <span className="rounded-full bg-black/10 px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.2em]">
         {bespokeMeta.badge}
@@ -244,6 +445,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       shortDate={shortDate}
       weddingTimeDisplay={weddingTimeDisplay}
       themeId={themeId}
+      coverLayout={coverLayout}
       envelopeStyle={envelopeStyle}
       bespokeVariant={bespokeVariant}
       isVip={isVip}
@@ -261,8 +463,8 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       onValidatePin={validatePin}
       oceanRouteLabel={oceanRouteLabel}
       customCardContent={bespokeInnerCard}
-      customSubtitle={bespokeMeta?.subtitle}
-      customButtonLabel={bespokeMeta?.buttonLabel}
+      customSubtitle={vnCustomEnvelope?.subtitle || bespokeMeta?.subtitle}
+      customButtonLabel={vnCustomEnvelope?.buttonLabel || bespokeMeta?.buttonLabel}
     />
   );
 };

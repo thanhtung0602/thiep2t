@@ -72,7 +72,7 @@ import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { CalendarDateSelection, EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
-import { THEME_TOKENS } from './ThemeTokens';
+import { resolveCardVisualTokens } from './ThemeTokens';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -171,7 +171,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     },
   };
   const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
-  const tokens = THEME_TOKENS[card.themeId];
+  const matchedCatalogTemplate = FULL_TEMPLATE_CATALOG.find(
+    (tpl) => tpl.name === card.templateName || tpl.slug === card.slug
+  );
+  const resolvedCoverLayout = matchedCatalogTemplate?.coverLayout;
+  const tokens = resolveCardVisualTokens(card.themeId, resolvedCoverLayout);
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
   const baseStyleTokens = getStyleTokens(visualStyle);
   const customDesign = card.customDesign;
@@ -653,9 +657,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         guestName={effectiveGuestName}
         vipPasscode={vipPasscode}
         heroFrame={stickerPack?.heroFrame}
-        coverLayout={
-          FULL_TEMPLATE_CATALOG.find((tpl) => tpl.name === card.templateName)?.coverLayout
-        }
+        coverLayout={resolvedCoverLayout}
         venueAddress={card.events[0]?.address}
       />
 

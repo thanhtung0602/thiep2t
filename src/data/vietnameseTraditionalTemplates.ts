@@ -75,7 +75,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideMother: 'Bà Trần Thu Thủy',
     brideAddress: 'Hồng Hải, TP. Hạ Long, Quảng Ninh',
     heroPhoto:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1200&q=85',
     groomAvatar:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
     brideAvatar:
@@ -177,7 +177,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideMother: 'Bà Phạm Thị Hương',
     brideAddress: 'Phường Tiền An, TP. Bắc Ninh',
     heroPhoto:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1200&q=85',
     groomAvatar:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
     brideAvatar:

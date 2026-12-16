@@ -15,7 +15,7 @@ import {
   Star,
   Ticket,
 } from 'lucide-react';
-import { Envelope3DStyleOption, ThemeId } from '../types/wedding';
+import { Envelope3DStyleOption, TemplateCoverLayout, ThemeId } from '../types/wedding';
 import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
 
 export type Envelope3DArchitecture =
@@ -167,6 +167,7 @@ export interface Envelope3DStageProps {
   shortDate: string;
   weddingTimeDisplay?: string;
   themeId: ThemeId;
+  coverLayout?: TemplateCoverLayout;
   envelopeStyle?: Envelope3DStyleOption;
   bespokeVariant?: BespokeEnvelopeVariant | null;
   isVip?: boolean;
@@ -210,7 +211,157 @@ interface EnvelopePalette {
   isDark: boolean;
 }
 
-function getEnvelopePalette(themeId: ThemeId, isBirthday: boolean): EnvelopePalette {
+function getEnvelopePalette(
+  themeId: ThemeId,
+  isBirthday: boolean,
+  coverLayout?: TemplateCoverLayout
+): EnvelopePalette {
+  // Bespoke envelope shell palettes for newly crafted templates so they never look like legacy envelopes
+  if (coverLayout === 'vn-hoa-xanh-navy') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(148,163,184,0.28) 0%, rgba(15,23,42,0.9) 72%)',
+      ambientGlow: 'rgba(147, 197, 253, 0.35)',
+      envBase: 'linear-gradient(155deg, #F8FAFC 0%, #E2E8F0 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #FFFFFF 0%, #EDF2F7 100%)',
+      envRightFlap: 'linear-gradient(225deg, #FFFFFF 0%, #E2E8F0 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%)',
+      envTopFlap: 'linear-gradient(180deg, #FFFFFF 0%, #E8EEF5 100%)',
+      linerBg: 'linear-gradient(135deg, #1E3A5F 0%, #2B4C7E 55%, #0F172A 100%)',
+      linerPatternColor: 'rgba(226,232,240,0.32)',
+      trimColor: '#1E3A5F',
+      textOnEnv: '#1E3A5F',
+      accentText: '#1E3A5F',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #F87171 0%, #DC2626 55%, #991B1B 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #EF4444 0%, #B91C1C 70%, #7F1D1D 100%)',
+      waxText: '#FFFFFF',
+      waxGlow: 'rgba(220, 38, 38, 0.5)',
+      cardBg: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
+      cardBorder: '#CBD5E1',
+      cardText: '#1E3A5F',
+      cardMuted: '#64748B',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#1E3A5F] via-[#2B4C7E] to-[#0F172A] text-white shadow-[0_12px_30px_rgba(30,58,95,0.45)]',
+      isDark: false,
+    };
+  }
+
+  if (coverLayout === 'vn-vu-quy-hoa-hong') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(214,40,40,0.36) 0%, rgba(36,8,10,0.92) 72%)',
+      ambientGlow: 'rgba(248, 113, 113, 0.4)',
+      envBase: 'linear-gradient(160deg, #D62828 0%, #B91C1C 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
+      envRightFlap: 'linear-gradient(225deg, #DC2626 0%, #991B1B 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #E11D2E 0%, #B91C1C 100%)',
+      envTopFlap: 'linear-gradient(180deg, #E53E3E 0%, #C81E2B 100%)',
+      linerBg: 'linear-gradient(135deg, #FFF5F5 0%, #FEE2E2 55%, #FECACA 100%)',
+      linerPatternColor: 'rgba(214,40,40,0.22)',
+      trimColor: '#FFFFFF',
+      textOnEnv: '#FFFFFF',
+      accentText: '#FEF2F2',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FEE2E2 52%, #DC2626 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #E11D2E 0%, #B91C1C 70%, #7F1D1D 100%)',
+      waxText: '#FFFFFF',
+      waxGlow: 'rgba(255, 255, 255, 0.45)',
+      cardBg: 'linear-gradient(180deg, #FFFFFF 0%, #FFF9F8 100%)',
+      cardBorder: '#D62828',
+      cardText: '#B91C1C',
+      cardMuted: '#6B4E4E',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#D62828] via-[#E11D2E] to-[#B91C1C] text-white shadow-[0_12px_30px_rgba(214,40,40,0.5)]',
+      isDark: true,
+    };
+  }
+
+  if (coverLayout === 'vn-cung-dinh-hue') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(20,49,84,0.48) 0%, rgba(7,17,32,0.95) 72%)',
+      ambientGlow: 'rgba(229, 193, 88, 0.42)',
+      envBase: 'linear-gradient(160deg, #143154 0%, #0A182D 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #1B3E69 0%, #0E223D 100%)',
+      envRightFlap: 'linear-gradient(225deg, #16355C 0%, #0A182D 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #1A3A63 0%, #0E223D 100%)',
+      envTopFlap: 'linear-gradient(180deg, #1E4473 0%, #102744 100%)',
+      linerBg: 'linear-gradient(135deg, #991B1B 0%, #7F1D1D 55%, #450A0A 100%)',
+      linerPatternColor: 'rgba(229,193,88,0.35)',
+      trimColor: '#E5C158',
+      textOnEnv: '#F5DFA9',
+      accentText: '#FDE68A',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #FEF08A 0%, #E5C158 52%, #92400E 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #991B1B 0%, #7F1D1D 70%, #450A0A 100%)',
+      waxText: '#FEF08A',
+      waxGlow: 'rgba(229, 193, 88, 0.55)',
+      cardBg: 'linear-gradient(180deg, #163259 0%, #0E223D 100%)',
+      cardBorder: '#E5C158',
+      cardText: '#F5DFA9',
+      cardMuted: '#93C5FD',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#E5C158] via-[#F5DFA9] to-[#C5A059] text-[#0E223D] shadow-[0_12px_30px_rgba(229,193,88,0.45)]',
+      isDark: true,
+    };
+  }
+
+  if (coverLayout === 'vn-den-long-hoi-an') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(180,83,9,0.38) 0%, rgba(23,9,4,0.95) 72%)',
+      ambientGlow: 'rgba(245, 158, 11, 0.45)',
+      envBase: 'linear-gradient(160deg, #4E1F0C 0%, #240F06 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #632810 0%, #361508 100%)',
+      envRightFlap: 'linear-gradient(225deg, #5A240E 0%, #2E1207 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #6B2B11 0%, #3B1709 100%)',
+      envTopFlap: 'linear-gradient(180deg, #753014 0%, #421A0A 100%)',
+      linerBg: 'linear-gradient(135deg, #F59E0B 0%, #D97706 55%, #92400E 100%)',
+      linerPatternColor: 'rgba(254,243,199,0.34)',
+      trimColor: '#F59E0B',
+      textOnEnv: '#FEF3C7',
+      accentText: '#FDE68A',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #FEF08A 0%, #F59E0B 52%, #B45309 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #DC2626 0%, #991B1B 70%, #7F1D1D 100%)',
+      waxText: '#FEF08A',
+      waxGlow: 'rgba(245, 158, 11, 0.55)',
+      cardBg: 'linear-gradient(180deg, #461E0D 0%, #2B1208 100%)',
+      cardBorder: '#F59E0B',
+      cardText: '#FEF3C7',
+      cardMuted: '#FDBA74',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#D97706] text-[#240F06] shadow-[0_12px_30px_rgba(245,158,11,0.45)]',
+      isDark: true,
+    };
+  }
+
+  if (coverLayout === 'vn-trau-cau-xanh') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(45,106,79,0.35) 0%, rgba(16,32,24,0.92) 72%)',
+      ambientGlow: 'rgba(64, 145, 108, 0.4)',
+      envBase: 'linear-gradient(160deg, #2D6A4F 0%, #1B4332 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #357A5B 0%, #214F3B 100%)',
+      envRightFlap: 'linear-gradient(225deg, #2F6F52 0%, #1B4332 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #3B8463 0%, #23553F 100%)',
+      envTopFlap: 'linear-gradient(180deg, #40916C 0%, #265C44 100%)',
+      linerBg: 'linear-gradient(135deg, #FAF6ED 0%, #EFE6D5 55%, #E4D5BC 100%)',
+      linerPatternColor: 'rgba(153,27,27,0.22)',
+      trimColor: '#F5DFA9',
+      textOnEnv: '#FAF6ED',
+      accentText: '#F5DFA9',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #F87171 0%, #991B1B 55%, #7F1D1D 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #B91C1C 0%, #7F1D1D 70%, #5A0E14 100%)',
+      waxText: '#FAF6ED',
+      waxGlow: 'rgba(153, 27, 27, 0.5)',
+      cardBg: 'linear-gradient(180deg, #FAF6ED 0%, #F4ECDC 100%)',
+      cardBorder: '#2D6A4F',
+      cardText: '#1B4332',
+      cardMuted: '#52796F',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#2D6A4F] via-[#40916C] to-[#1B4332] text-white shadow-[0_12px_30px_rgba(45,106,79,0.45)]',
+      isDark: true,
+    };
+  }
+
   if (isBirthday && themeId !== 'midnight-velvet' && themeId !== 'genz-y2k-pop') {
     return {
       backdrop:
@@ -586,6 +737,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   shortDate,
   weddingTimeDisplay = '17:00',
   themeId,
+  coverLayout,
   envelopeStyle = 'auto',
   bespokeVariant = null,
   isVip = false,
@@ -628,7 +780,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     return () => clearTimers();
   }, [isOpen]);
 
-  const palette = getEnvelopePalette(themeId, isBirthday);
+  const palette = getEnvelopePalette(themeId, isBirthday, coverLayout);
   const initials = isBirthday
     ? groomName.trim().charAt(0).toUpperCase() || 'H'
     : `${groomName.trim().charAt(0).toUpperCase() || 'N'} & ${brideName.trim().charAt(0).toUpperCase() || 'A'}`;

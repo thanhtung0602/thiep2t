@@ -18,6 +18,7 @@ import {
   FlipHorizontal2,
   Gift,
   Heart,
+  HelpCircle,
   Image as ImageIcon,
   LayoutTemplate,
   Loader2,
@@ -58,6 +59,10 @@ import {
 import { formatLunarFromYmd } from '../utils/vietnameseLunar';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
+import {
+  STUDIO_TOUR_STORAGE_KEY,
+  StudioOnboardingTour,
+} from '../components/StudioOnboardingTour';
 import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
@@ -261,6 +266,34 @@ export const CreateEditorPage: React.FC = () => {
   // VIP Upgrade Modal state
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [vipHighlight, setVipHighlight] = useState<string | undefined>(undefined);
+
+  // Studio Interactive Onboarding Tour Popup (auto-opens once for first-time users, reopenable anytime)
+  const [studioTourOpen, setStudioTourOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(STUDIO_TOUR_STORAGE_KEY) === '1') {
+        return;
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+    const timer = window.setTimeout(() => {
+      setStudioTourOpen(true);
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleCloseStudioTour = (dontShowAgain: boolean) => {
+    setStudioTourOpen(false);
+    if (dontShowAgain) {
+      try {
+        window.localStorage.setItem(STUDIO_TOUR_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
 
   // Auto-fit scale for desktop mobile-frame preview
   const previewStageRef = useRef<HTMLDivElement | null>(null);
@@ -1638,6 +1671,17 @@ export const CreateEditorPage: React.FC = () => {
             <Crown className="h-3.5 w-3.5 shrink-0" />
             <span className="sm:hidden">VIP</span>
             <span className="hidden sm:inline">{isVip ? 'Gói VIP' : 'Nâng cấp VIP'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudioTourOpen(true)}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F] sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3"
+            title="Xem hướng dẫn sử dụng Studio chỉnh sửa"
+            aria-label="Hướng dẫn sử dụng Studio"
+          >
+            <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+            <span className="hidden text-[11px] font-semibold xl:inline">Hướng dẫn</span>
           </button>
 
           <button
@@ -5837,6 +5881,17 @@ export const CreateEditorPage: React.FC = () => {
           );
         })()}
       </AnimatePresence>
+
+      <StudioOnboardingTour
+        isOpen={studioTourOpen}
+        onClose={handleCloseStudioTour}
+        onJumpToSection={(sectionId) => {
+          setOpenSection(sectionId);
+          if (!isDesktopViewport) {
+            setMobileDrawerOpen(true);
+          }
+        }}
+      />
 
       {uploadErrorNote && (
         <div className="fixed bottom-5 left-1/2 z-[120] flex max-w-md -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 shadow-lg">

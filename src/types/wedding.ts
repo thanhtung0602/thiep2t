@@ -197,7 +197,7 @@ export type CardCanvasMode =
   | 'photo-magazine-overlay'
   | 'illustrated-stationery';
 
-export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'off';
+export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'fast' | 'off';
 
 export interface CustomDesignConfig {
   cardType?: 'wedding' | 'birthday';

@@ -595,9 +595,9 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const spec = getRevealMotionSpec(preset, role);
   const needs3D = "rotateX" in spec.hidden || "rotateY" in spec.hidden;
 
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.72, 0.34) : delay;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.2) : delay;
   const syncedDuration = isAutoScrolling
-    ? Math.min(2.35, spec.duration * 1.56)
+    ? Math.min(1.45, spec.duration * 1.1)
     : spec.duration;
 
   const enterTransition = spec.spring
@@ -605,8 +605,8 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
         ...spec.spring,
         ...(isAutoScrolling
           ? {
-              stiffness: Math.max(36, Math.round(spec.spring.stiffness * 0.66)),
-              damping: spec.spring.damping + 4,
+              stiffness: Math.max(55, Math.round(spec.spring.stiffness * 0.85)),
+              damping: spec.spring.damping + 2,
             }
           : {}),
         delay: syncedDelay,
@@ -712,8 +712,8 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
     y: enterFrom === "top" ? -yOffset : yOffset,
     scale: scaleFrom,
   };
-  const syncedDuration = isAutoScrolling ? Math.min(2.05, duration * 1.65) : duration;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.72, 0.32) : delay;
+  const syncedDuration = isAutoScrolling ? Math.min(1.35, duration * 1.15) : duration;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
 
   return (
     <div ref={outerRef} className={className}>
@@ -779,8 +779,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
     y: enterFrom === "top" ? -26 : 26,
     scale: 0.94,
   };
-  const syncedDuration = isAutoScrolling ? 2.05 : 1.2;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.75, 0.3) : delay;
+  const syncedDuration = isAutoScrolling ? 1.35 : 1.2;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
 
   return (
     <div ref={outerRef} className="min-w-0">

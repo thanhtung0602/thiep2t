@@ -261,7 +261,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       if (!autoScrollUserToggledRef.current) {
         setIsAutoScrolling(true);
       }
-    }, 2350);
+    }, 1550);
     return () => window.clearTimeout(timer);
   }, [isPreview, isEnvelopeOpen, configuredAutoScrollSpeed, card.slug]);
 
@@ -277,7 +277,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       return;
     }
 
-    const basePxPerSec = configuredAutoScrollSpeed === 'gentle' ? 62 : 42;
+    const basePxPerSec =
+      configuredAutoScrollSpeed === 'fast'
+        ? 168
+        : configuredAutoScrollSpeed === 'gentle'
+          ? 128
+          : 88;
     let rafId: number | null = null;
     const startTs = performance.now();
     let lastTs = startTs;
@@ -342,11 +347,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         return;
       }
 
-      // Velvet smoothstep ease-in over first 1.4s + graceful ease-out over final 180px
+      // Velvet smoothstep ease-in over first 0.9s + graceful ease-out over final 160px
       const elapsedSec = (now - startTs) / 1000;
-      const rampT = Math.min(1, elapsedSec / 1.4);
-      const easeInFactor = 0.25 + 0.75 * (rampT * rampT * (3 - 2 * rampT));
-      const easeOutFactor = remaining < 180 ? Math.max(0.28, remaining / 180) : 1;
+      const rampT = Math.min(1, elapsedSec / 0.9);
+      const easeInFactor = 0.3 + 0.7 * (rampT * rampT * (3 - 2 * rampT));
+      const easeOutFactor = remaining < 160 ? Math.max(0.32, remaining / 160) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
       virtualY = Math.min(maxScrollY, virtualY + dt * currentSpeed);

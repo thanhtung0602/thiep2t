@@ -1440,11 +1440,12 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             <p className="mt-0.5 text-[10px] text-[#6B645C]">
               Thiệp tự trượt xuống nhẹ nhàng để khách ngắm ảnh &amp; lời mời (tự dừng ngay khi khách chạm vuốt)
             </p>
-            <div className="mt-2 grid grid-cols-3 gap-1.5">
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
               {(
                 [
-                  { id: 'slow', label: 'Chậm rãi' },
-                  { id: 'gentle', label: 'Vừa êm' },
+                  { id: 'slow', label: 'Êm nhẹ' },
+                  { id: 'gentle', label: 'Vừa nhanh' },
+                  { id: 'fast', label: 'Nhanh mượt' },
                   { id: 'off', label: 'Tắt' },
                 ] as const
               ).map((opt) => {

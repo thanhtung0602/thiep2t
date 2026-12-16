@@ -212,8 +212,8 @@ function getKineticSpec(
   ambientClass: string;
 } {
   const dir = enterFrom === 'top' ? -1 : 1;
-  const speedScale = isAutoScrolling ? 1.45 : 1;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.72, 0.3) : delay;
+  const speedScale = isAutoScrolling ? 1.1 : 1;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
   const isHero = role === 'hero-name';
   const isHeading = role === 'heading' || isHero;
   const easeVelvet: [number, number, number, number] = [0.16, 1, 0.3, 1];

@@ -917,83 +917,83 @@ const STYLE_LABELS: Record<
 > = {
   'classic-envelope': {
     badge: 'Phong Bì Dấu Sáp Lật Nắp',
-    defaultBtn: 'Chạm Dấu Sáp Lật Nắp Thiệp',
-    hint: 'Kéo nắp phong bì lên trên hoặc chạm dấu sáp để mở thiệp',
+    defaultBtn: '↑ Kéo Nắp Phong Bì Lên Để Mở',
+    hint: 'Giữ dấu sáp và kéo lên trên để bẻ dấu sáp, lật nắp phong bì rút thiệp',
   },
   'royal-doors': {
     badge: 'Cổng Hỷ Mở Đôi Hoàng Gia',
-    defaultBtn: 'Tháo Then Vàng Mở Cổng Hỷ',
-    hint: 'Vuốt ngang tách hai cánh cổng hoặc chạm ấn vàng để mở thiệp',
+    defaultBtn: '↔ Vuốt Ngang Tách Hai Cánh Cổng',
+    hint: 'Giữ và vuốt ngang trên cổng để tháo then vàng, mở rộng hai cánh cổng vòm',
   },
   'book-folio': {
     badge: 'Sổ Thiệp Bìa Cứng Lật 2 Lớp',
-    defaultBtn: 'Lật Bìa Cứng & Trang Giấy Can',
-    hint: 'Vuốt sang trái để lật bìa cứng hoặc chạm vào sổ thiệp',
+    defaultBtn: '← Vuốt Sang Trái Để Lật Bìa Thiệp',
+    hint: 'Giữ bìa sổ và vuốt từ phải sang trái để lật mở bìa cứng cùng trang giấy can',
   },
   'gift-box': {
     badge: 'Hộp Quà Bung 4 Vách Bất Ngờ',
-    defaultBtn: 'Mở Nơ Bung 4 Vách Hộp Quà',
-    hint: 'Kéo dây nơ lên trên hoặc chạm vào hộp quà để bung 4 vách kèm pháo giấy',
+    defaultBtn: '↑ Kéo Dây Nơ Lên Mở Hộp Quà',
+    hint: 'Giữ chiếc nơ và kéo lên trên để nhấc nắp, bung 4 vách hộp quà kèm pháo giấy',
   },
   'ticket-sleeve': {
     badge: 'Bao Thư Xé Mép Răng Cưa',
-    defaultBtn: 'Xé Mép Răng Cưa Rút Vé Cưới',
-    hint: 'Kéo dải băng xé từ trái sang phải (hoặc chạm) để xé mở và rút tấm vé cưới',
+    defaultBtn: '→ Kéo Xé Mép Răng Cưa Sang Phải',
+    hint: 'Giữ dải băng trên cùng và kéo từ trái sang phải để xé mở và rút tấm vé cưới',
   },
   'holo-flip': {
     badge: 'Thẻ Bài Lăng Kính Lật Chéo',
-    defaultBtn: 'Quét Sáng & Lật Thẻ Bài 180°',
-    hint: 'Vuốt ngang để xoay lật thẻ lăng kính 180° hoặc chạm nhẹ',
+    defaultBtn: '↔ Vuốt Ngang Xoay Lật Thẻ 180°',
+    hint: 'Giữ thẻ bài ánh kim và vuốt ngang để quét tia lăng kính, xoay lật 180°',
   },
   'trifold-gate': {
     badge: 'Thiệp Xếp Hoa 4 Cánh Bung Tỏa',
-    defaultBtn: 'Tháo Nơ Bung 4 Cánh Hoa',
-    hint: 'Kéo tháo nơ hoặc chạm dấu ấn giữa để 4 cánh hoa đồng loạt nở bung',
+    defaultBtn: '✦ Kéo Tháo Nơ Bung 4 Cánh Hoa',
+    hint: 'Giữ dấu ấn giữa và kéo ra ngoài để 4 cánh hoa đồng loạt nở bung',
   },
   'imperial-scroll': {
     badge: 'Cuốn Thư Cuộn Dọc Cổ Điển',
-    defaultBtn: 'Tháo Dây Lụa Cuộn Mở Thư',
-    hint: 'Kéo dây lụa buộc (hoặc chạm) để 2 trục vàng xoay lăn trải phẳng cuốn thư',
+    defaultBtn: '↕ Kéo Dây Lụa Để Cuộn Mở Thư',
+    hint: 'Giữ dây lụa buộc ở giữa và kéo tháo để 2 trục vàng xoay lăn trải phẳng cuốn thư',
   },
   'vinyl-turntable': {
     badge: 'Máy Đĩa Than Hạ Cần Phát Nhạc',
-    defaultBtn: 'Hạ Cần Kim Quay Đĩa Nhạc Cưới',
-    hint: 'Gạt cần kim vào đĩa than hoặc chạm để quay đĩa phát nhạc mở thiệp',
+    defaultBtn: '↻ Gạt Cần Kim & Quay Đĩa Nhạc',
+    hint: 'Giữ và kéo gạt cần kim vào đĩa than để quay đĩa phát nhạc mở thiệp',
   },
   'crystal-prism': {
     badge: 'Hộp Nhung Kéo Ngăn Pha Lê',
-    defaultBtn: 'Gạt Chốt Kéo Ngăn Hộp Pha Lê',
-    hint: 'Kéo ngăn hộp xuống dưới hoặc gạt chốt pha lê để rút tấm thiệp sáng',
+    defaultBtn: '↓ Kéo Ngăn Hộp Pha Lê Xuống Dưới',
+    hint: 'Giữ chốt pha lê và kéo xuống dưới để trượt khay nhung lộ tấm thiệp sáng',
   },
   'velvet-curtain': {
     badge: 'Rèm Nhung Sân Khấu 3D',
-    defaultBtn: 'Kéo Vén Rèm Nhung Mở Thiệp',
-    hint: 'Kéo dây vén hai cánh rèm sang hai bên hoặc chạm dấu ấn vàng để mở màn',
+    defaultBtn: '↔ Kéo Dây Vén Hai Cánh Rèm Nhung',
+    hint: 'Giữ và kéo dây rèm sang hai bên (hoặc kéo xuống) để vén màn sân khấu',
   },
   'fan-accordion': {
     badge: 'Thiệp Xếp Đàn Z-Fold 3D',
-    defaultBtn: 'Bung Mở 3 Tầng Thiệp Z-Fold',
-    hint: 'Kéo mở lên xuống hoặc chạm khóa giữa để 3 tầng thiệp xếp đàn bung ra',
+    defaultBtn: '↕ Kéo Bung 3 Tầng Thiệp Z-Fold',
+    hint: 'Giữ trên thiệp và kéo lên hoặc xuống để 3 tầng thiệp xếp đàn bung mở',
   },
   'butterfly-wings': {
     badge: 'Cánh Bướm Thủy Tinh 3D',
-    defaultBtn: 'Vỗ Mở Đôi Cánh Bướm Thủy Tinh',
-    hint: 'Vuốt ngang hoặc chạm dấu ấn giữa để đôi cánh bướm thủy tinh vỗ mở',
+    defaultBtn: '↔ Vuốt Ngang Vỗ Mở Cánh Bướm',
+    hint: 'Giữ trên thiệp và vuốt ngang để đôi cánh bướm thủy tinh vỗ mở rực rỡ',
   },
   'camera-shutter': {
     badge: 'Ống Kính Khẩu Độ 3D',
-    defaultBtn: 'Bấm Máy Xoay Mở Ống Kính',
-    hint: 'Xoay vòng ống kính hoặc chạm nút chụp để 6 lá khẩu mở kèm ánh flash',
+    defaultBtn: '↻ Kéo Xoay Vòng Ống Kính Mở Khẩu',
+    hint: 'Giữ và kéo xoay vòng ống kính để 6 lá khẩu mở rộng kèm ánh đèn flash',
   },
   'slider-matchbox': {
     badge: 'Hộp Trượt Ngang 2 Chiều 3D',
-    defaultBtn: 'Kéo Rút Khay Thiệp Trượt Ngang',
-    hint: 'Kéo dải ruy-băng sang phải (hoặc chạm) để trượt mở khay thiệp viền vàng',
+    defaultBtn: '→ Kéo Rút Khay Thiệp Sang Phải',
+    hint: 'Giữ dải ruy-băng và kéo trượt ngang để rút khay thiệp viền vàng ra ngoài',
   },
   'origami-diamond': {
     badge: 'Hộp Kim Cương Tách Đôi Chéo 3D',
-    defaultBtn: 'Tách Đôi Hộp Kim Cương 3D',
-    hint: 'Kéo tách chéo hoặc chạm viên đá quý để hai nửa kim cương trượt mở 45°',
+    defaultBtn: '⤢ Kéo Tách Chéo Hộp Kim Cương',
+    hint: 'Giữ viên đá quý và kéo tách chéo 45° để hai nửa kim cương trượt mở',
   },
 };
 
@@ -1081,16 +1081,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   oceanRouteLabel,
   customCardContent,
   customSubtitle,
-  customButtonLabel,
 }) => {
   const [phase, setPhase] = useState<'sealed' | 'unsealing' | 'lifting' | 'finishing'>('sealed');
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
   const [dragProgress, setDragProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [dragDelta, setDragDelta] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [nudgeCount, setNudgeCount] = useState(0);
+  const [showDragHintToast, setShowDragHintToast] = useState(false);
   const timersRef = useRef<number[]>([]);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const lastTouchOpenAtRef = useRef(0);
+  const nudgeTimerRef = useRef<number | null>(null);
   const openingTriggeredRef = useRef(false);
   const dragPointerRef = useRef<{
     pointerId: number;
@@ -1117,6 +1117,23 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
+    if (nudgeTimerRef.current !== null) {
+      window.clearTimeout(nudgeTimerRef.current);
+      nudgeTimerRef.current = null;
+    }
+  };
+
+  const triggerGestureNudge = () => {
+    if (phase !== 'sealed') return;
+    setNudgeCount((c) => c + 1);
+    setShowDragHintToast(true);
+    if (nudgeTimerRef.current !== null) {
+      window.clearTimeout(nudgeTimerRef.current);
+    }
+    nudgeTimerRef.current = window.setTimeout(() => {
+      setShowDragHintToast(false);
+      nudgeTimerRef.current = null;
+    }, 2200);
   };
 
   useEffect(() => {
@@ -1127,6 +1144,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       setDragProgress(0);
       setIsDragging(false);
       setDragDelta({ x: 0, y: 0 });
+      setShowDragHintToast(false);
       setPhase('sealed');
     }
     return () => clearTimers();
@@ -1204,33 +1222,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     timersRef.current = [t1, t2, t3];
   };
 
-  const handleOpenButtonTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    if (t) {
-      touchStartRef.current = { x: t.clientX, y: t.clientY };
-    }
-  };
-
-  const handleOpenButtonTouchEnd = (e: React.TouchEvent) => {
-    if (phase !== 'sealed') return;
-    const t = e.changedTouches[0];
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (t && start) {
-      const moved = Math.hypot(t.clientX - start.x, t.clientY - start.y);
-      if (moved > 14) return;
-    }
-    // Fire synchronously on touchend so iOS Safari unlocks Web Audio / HTMLAudio immediately!
-    lastTouchOpenAtRef.current = Date.now();
-    e.preventDefault();
-    triggerOpenSequence();
-  };
-
-  const handleOpenButtonClick = () => {
-    if (Date.now() - lastTouchOpenAtRef.current < 650) return;
-    triggerOpenSequence();
-  };
-
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (phase !== 'sealed') return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1289,8 +1280,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setDragProgress(nextProgress);
     setDragDelta({ x: dx, y: dy });
 
-    // Auto-complete opening cleanly once the user tears / pulls past 58%
-    if (nextProgress >= 0.58) {
+    // Auto-complete opening cleanly once the user physically tears / pulls past 62%
+    if (nextProgress >= 0.62) {
       try {
         if (e.currentTarget.hasPointerCapture(e.pointerId)) {
           e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1332,18 +1323,19 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       return;
     }
 
-    if (!cancelled) {
-      // Quick tap / click anywhere on the envelope OR deliberate drag >= 26% opens cleanly!
-      if (st.maxDist <= 12 || st.lastProgress >= 0.26) {
-        triggerOpenSequence();
-        return;
-      }
+    if (!cancelled && st.lastProgress >= 0.36) {
+      // Genuine drag/tear/pull gesture reached threshold -> open smoothly!
+      triggerOpenSequence();
+      return;
     }
 
-    // Snap back gently if the user barely nudged in the wrong direction or cancelled
+    // Snap back gently and show tactile drag hint if user only tapped or released too early
     setIsDragging(false);
     setDragProgress(0);
     setDragDelta({ x: 0, y: 0 });
+    if (!cancelled) {
+      triggerGestureNudge();
+    }
   };
 
   const isStarted = phase !== 'sealed';
@@ -1696,7 +1688,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 isBirthday={isBirthday}
                 dragProgress={p}
                 isDragging={isDragging}
-                triggerOpenSequence={triggerOpenSequence}
                 renderInnerInvitationFace={renderInnerInvitationFace}
                 renderSparkleBurst={renderSparkleBurst}
                 renderWaxEmblem={renderWaxEmblem}
@@ -1914,10 +1905,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="absolute left-1/2 top-[52%] z-50"
                 >
                   {renderSparkleBurst()}
-                  <motion.button
-                    type="button"
-                    onClick={triggerOpenSequence}
-                    disabled={phase !== 'sealed'}
+                  <motion.div
                     animate={
                       isStarted
                         ? { scale: 1.4, rotate: 24, opacity: 0 }
@@ -1928,15 +1916,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         ? { duration: 0.35 }
                         : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                     }
-                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    whileHover={phase === 'sealed' ? { scale: 1.08 } : undefined}
                     style={{
                       background: palette.waxOuter,
                       color: palette.waxText,
                       boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
                     }}
-                    aria-label="Chạm ấn vàng để mở cổng thiệp"
-                    className="flex h-[74px] w-[74px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[82px] sm:w-[82px]"
+                    aria-label="Vuốt ngang để mở cổng thiệp"
+                    className="flex h-[74px] w-[74px] cursor-grab items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 active:cursor-grabbing sm:h-[82px] sm:w-[82px]"
                   >
                     <span
                       style={{ background: palette.waxInner }}
@@ -1944,7 +1931,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     >
                       {renderWaxEmblem()}
                     </span>
-                  </motion.button>
+                  </motion.div>
                 </div>
               </motion.div>
             )}
@@ -2093,7 +2080,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
                   }}
-                  onClick={triggerOpenSequence}
                   className={`absolute inset-0 z-30 ${
                     phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
@@ -2159,7 +2145,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         style={{ borderColor: palette.trimColor, color: palette.accentText }}
                         className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider"
                       >
-                        <BookOpen className="h-3 w-3" /> Chạm Lật Bìa Thiệp
+                        <BookOpen className="h-3 w-3" /> ← Vuốt Lật Bìa Thiệp
                       </span>
                     </div>
                   </div>
@@ -2360,7 +2346,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     z: 12,
                   }}
                   transition={isDragging ? dragTrans : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={triggerOpenSequence}
                   style={{
                     background: palette.envTopFlap,
                     borderColor: palette.trimColor,
@@ -2401,13 +2386,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       style={{ background: palette.linerBg }}
                       className="-ml-2 h-8 w-12 rotate-[22deg] rounded-full border-2 border-white/60 shadow-lg"
                     />
-                    <motion.button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerOpenSequence();
-                      }}
-                      disabled={phase !== 'sealed'}
+                    <motion.div
                       animate={phase === 'sealed' ? { scale: [1, 1.09, 1] } : undefined}
                       transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                       style={{
@@ -2415,11 +2394,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         color: palette.waxText,
                         boxShadow: `0 8px 22px ${palette.waxGlow}`,
                       }}
-                      aria-label="Mở nơ bung hộp quà"
-                      className="absolute -bottom-2 left-1/2 flex h-12 w-12 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-white/75"
+                      aria-label="Kéo nơ lên mở hộp quà"
+                      className="absolute -bottom-2 left-1/2 flex h-12 w-12 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border-2 border-white/75 active:cursor-grabbing"
                     >
                       {renderWaxEmblem()}
-                    </motion.button>
+                    </motion.div>
                   </div>
                 </motion.div>
               </motion.div>
@@ -2484,14 +2463,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     z: 6,
                   }}
                   transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={triggerOpenSequence}
                   style={{
                     background: palette.envBottomFlap,
                     borderColor: palette.trimColor,
                     color: palette.textOnEnv,
                   }}
                   className={`absolute inset-x-0 bottom-0 top-11 z-30 flex flex-col justify-between overflow-hidden rounded-b-[22px] border-2 border-t-0 p-5 shadow-xl ${
-                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -2538,11 +2516,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="pointer-events-none absolute left-0 top-[42px] z-[35] h-1.5 rounded-full transition-[opacity]"
                 />
 
-                {/* TOP PERFORATED TEAR-STRIP (Rips cleanly LEFT → RIGHT live as you drag or tap!) */}
-                <motion.button
-                  type="button"
-                  onClick={triggerOpenSequence}
-                  disabled={phase !== 'sealed'}
+                {/* TOP PERFORATED TEAR-STRIP (Rips cleanly LEFT → RIGHT live as you drag!) */}
+                <motion.div
                   initial={false}
                   animate={
                     isStarted
@@ -2591,7 +2566,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   >
                     XÉ →
                   </motion.span>
-                </motion.button>
+                </motion.div>
               </motion.div>
             )}
 
@@ -2623,9 +2598,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       }
                 }
                 style={{ transformStyle: 'preserve-3d' }}
-                onClick={triggerOpenSequence}
                 className={`relative w-full ${contained ? 'h-[305px] max-w-[252px]' : 'h-[345px] max-w-[285px] sm:h-[375px] sm:max-w-[310px]'} ${
-                  phase === 'sealed' ? 'cursor-pointer' : ''
+                  phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : ''
                 }`}
               >
                 {/* FRONT SEALED HOLOGRAPHIC FACE */}
@@ -2707,7 +2681,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                   <div className="relative z-10 pb-1">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                      <Sparkles className="h-3 w-3" /> Chạm Quét &amp; Lật 180°
+                      <Sparkles className="h-3 w-3" /> ↔ Vuốt Xoay Lật 180°
                     </span>
                   </div>
                 </div>
@@ -2951,10 +2925,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="absolute left-1/2 top-1/2 z-50"
                 >
                   {renderSparkleBurst()}
-                  <motion.button
-                    type="button"
-                    onClick={triggerOpenSequence}
-                    disabled={phase !== 'sealed'}
+                  <motion.div
                     animate={
                       isStarted
                         ? { scale: 1.45, opacity: 0, rotate: 90 }
@@ -2965,15 +2936,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         ? { duration: 0.36 }
                         : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                     }
-                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    whileHover={phase === 'sealed' ? { scale: 1.08 } : undefined}
                     style={{
                       background: palette.waxOuter,
                       color: palette.waxText,
                       boxShadow: `0 10px 28px rgba(0,0,0,0.45), 0 0 26px ${palette.waxGlow}`,
                     }}
-                    aria-label="Mở 4 cánh hoa xếp thiệp"
-                    className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/65 sm:h-[76px] sm:w-[76px]"
+                    aria-label="Kéo mở 4 cánh hoa xếp thiệp"
+                    className="flex h-[70px] w-[70px] cursor-grab items-center justify-center rounded-full border-2 border-white/65 active:cursor-grabbing sm:h-[76px] sm:w-[76px]"
                   >
                     <span
                       style={{ background: palette.waxInner }}
@@ -2981,7 +2951,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     >
                       {renderWaxEmblem()}
                     </span>
-                  </motion.button>
+                  </motion.div>
                 </div>
               </motion.div>
             )}
@@ -3101,13 +3071,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-24 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-95 shadow-md"
                 />
 
-                {/* CENTER SILK TIE SEAL (Pull or tap to unfasten & unroll scroll!) */}
+                {/* CENTER SILK TIE SEAL (Pull to unfasten & unroll scroll!) */}
                 <div className="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2">
                   {renderSparkleBurst()}
-                  <motion.button
-                    type="button"
-                    onClick={triggerOpenSequence}
-                    disabled={phase !== 'sealed'}
+                  <motion.div
                     animate={
                       isStarted
                         ? { scale: 1.4, opacity: 0, rotate: 20 }
@@ -3128,15 +3095,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                           ? { duration: 0.32 }
                           : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                     }
-                    whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-                    whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                    whileHover={phase === 'sealed' ? { scale: 1.08 } : undefined}
                     style={{
                       background: palette.waxOuter,
                       color: palette.waxText,
                       boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
                     }}
-                    aria-label="Mở cuốn thư"
-                    className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[76px] sm:w-[76px]"
+                    aria-label="Kéo dây lụa mở cuốn thư"
+                    className="flex h-[70px] w-[70px] cursor-grab items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 active:cursor-grabbing sm:h-[76px] sm:w-[76px]"
                   >
                     <span
                       style={{ background: palette.waxInner }}
@@ -3144,7 +3110,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     >
                       {renderWaxEmblem()}
                     </span>
-                  </motion.button>
+                  </motion.div>
                 </div>
               </motion.div>
             )}
@@ -3174,14 +3140,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     opacity: isLifting ? 0.18 : 1,
                   }}
                   transition={{ duration: 0.7 }}
-                  onClick={triggerOpenSequence}
                   style={{
                     background: palette.envBase,
                     borderColor: palette.trimColor,
                     boxShadow: '0 28px 64px rgba(0,0,0,0.62)',
                   }}
                   className={`relative flex h-full w-full items-center justify-between overflow-hidden rounded-[26px] border-2 p-4 ${
-                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
                   {/* Turntable Platter Well & Spinning LP Record */}
@@ -3382,7 +3347,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     z: 10,
                   }}
                   transition={isDragging ? dragTrans : { duration: 0.88, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={triggerOpenSequence}
                   style={{
                     background: palette.envTopFlap,
                     borderColor: palette.trimColor,
@@ -3444,13 +3408,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   {/* SLIDING CRYSTAL CLASP LATCH AT BOTTOM (Slides RIGHT to unlock drawer!) */}
                   <div className="relative z-20 flex w-full items-center justify-center pb-1">
                     {renderSparkleBurst()}
-                    <motion.button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerOpenSequence();
-                      }}
-                      disabled={phase !== 'sealed'}
+                    <motion.div
                       animate={
                         isStarted
                           ? { x: 58, opacity: 0, scale: 1.15 }
@@ -3470,12 +3428,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         color: palette.waxText,
                         boxShadow: `0 8px 22px ${palette.waxGlow}`,
                       }}
-                      aria-label="Gạt chốt kéo ngăn hộp pha lê"
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-white/75 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em]"
+                      aria-label="Kéo ngăn hộp pha lê xuống"
+                      className="inline-flex cursor-grab items-center gap-2 rounded-full border-2 border-white/75 px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] active:cursor-grabbing"
                     >
                       <Gem className="h-3.5 w-3.5" />
                       <span>Kéo Ngăn Xuống ↓</span>
-                    </motion.button>
+                    </motion.div>
                   </div>
                 </motion.div>
               </motion.div>
@@ -3750,10 +3708,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         className="pointer-events-none absolute inset-0 rounded-full border-2"
                       />
                     )}
-                    <motion.button
-                      type="button"
-                      onClick={triggerOpenSequence}
-                      disabled={phase !== 'sealed'}
+                    <motion.div
                       animate={
                         isStarted
                           ? { scale: 1.35, y: -18, rotate: -16, opacity: 0 }
@@ -3768,15 +3723,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                             ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
                             : { duration: 2.3, repeat: Infinity, ease: 'easeInOut' }
                       }
-                      whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-                      whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
+                      whileHover={phase === 'sealed' ? { scale: 1.08 } : undefined}
                       style={{
                         background: palette.waxOuter,
                         color: palette.waxText,
                         boxShadow: `0 12px 28px rgba(0,0,0,0.48), 0 0 26px ${palette.waxGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(0,0,0,0.35)`,
                       }}
-                      aria-label="Chạm dấu sáp để mở phong bì thiệp"
-                      className="group relative flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full sm:h-[76px] sm:w-[76px]"
+                      aria-label="Kéo dấu sáp lên để mở phong bì thiệp"
+                      className="group relative flex h-[68px] w-[68px] cursor-grab items-center justify-center rounded-full active:cursor-grabbing sm:h-[76px] sm:w-[76px]"
                     >
                       <span
                         style={{
@@ -3788,7 +3742,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       >
                         {renderWaxEmblem()}
                       </span>
-                    </motion.button>
+                    </motion.div>
                   </div>
                 </motion.div>
               </motion.div>
@@ -3862,7 +3816,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
-                        triggerOpenSequence();
+                        if (onValidatePin()) {
+                          triggerGestureNudge();
+                        }
                       }
                     }}
                     placeholder="Nhập mã khóa thiệp riêng tư..."
@@ -3877,15 +3833,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               </div>
             )}
 
-            <motion.button
-              type="button"
-              onTouchStart={handleOpenButtonTouchStart}
-              onTouchEnd={handleOpenButtonTouchEnd}
-              onClick={handleOpenButtonClick}
-              disabled={phase !== 'sealed'}
-              whileHover={{ y: -2, scale: 1.015 }}
-              whileTap={{ scale: 0.97 }}
-              className={`inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
+            {/* Interactive Tactile Gesture Guide Pill (No 1-tap bypass — guides user to physically tear/pull!) */}
+            <motion.div
+              key={nudgeCount}
+              onClick={triggerGestureNudge}
+              initial={nudgeCount > 0 ? { x: 0, scale: 1 } : false}
+              animate={
+                nudgeCount > 0
+                  ? { x: [0, -7, 7, -5, 5, 0], scale: [1, 1.03, 1] }
+                  : undefined
+              }
+              transition={{ duration: 0.45, ease: 'easeInOut' }}
+              className={`inline-flex min-h-[46px] w-full select-none items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
             >
               {normalizedPasscode ? (
                 <Lock className="h-4 w-4 shrink-0" />
@@ -3893,12 +3852,23 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <Sparkles className="h-4 w-4 shrink-0" />
               )}
               <span>
-                {customButtonLabel ||
-                  (normalizedPasscode ? 'Mở Khóa & Xem Thiệp' : styleMeta.defaultBtn)}
+                {isDragging && p > 0.03
+                  ? `Đang kéo mở... ${Math.min(100, Math.round((p / 0.62) * 100))}%`
+                  : normalizedPasscode
+                    ? `Nhập mã khóa rồi ${styleMeta.defaultBtn.toLowerCase()}`
+                    : styleMeta.defaultBtn}
               </span>
-            </motion.button>
+            </motion.div>
 
-            <p className="mt-2.5 text-[11px] font-medium text-white/80">{styleMeta.hint}</p>
+            <p
+              className={`mt-2.5 text-[11px] font-medium transition ${
+                showDragHintToast ? 'font-bold text-[#FDE68A]' : 'text-white/80'
+              }`}
+            >
+              {showDragHintToast
+                ? `Hãy giữ & kéo trực tiếp trên phong bì phía trên nhé! (${styleMeta.hint})`
+                : styleMeta.hint}
+            </p>
           </motion.div>
         </motion.div>
       )}

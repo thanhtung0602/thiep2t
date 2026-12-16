@@ -43,7 +43,6 @@ interface Envelope3DExtraStylesProps {
   isBirthday: boolean;
   dragProgress?: number;
   isDragging?: boolean;
-  triggerOpenSequence: () => void;
   renderInnerInvitationFace: (compact?: boolean) => React.ReactNode;
   renderSparkleBurst: () => React.ReactNode;
   renderWaxEmblem: () => React.ReactNode;
@@ -63,7 +62,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
   isBirthday,
   dragProgress = 0,
   isDragging = false,
-  triggerOpenSequence,
   renderInnerInvitationFace,
   renderSparkleBurst,
   renderWaxEmblem,
@@ -243,10 +241,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           className="absolute left-1/2 top-[54%] z-50"
         >
           {renderSparkleBurst()}
-          <motion.button
-            type="button"
-            onClick={triggerOpenSequence}
-            disabled={phase !== 'sealed'}
+          <motion.div
             animate={
               isStarted
                 ? { scale: 1.45, opacity: 0, y: -16 }
@@ -255,15 +250,14 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             transition={
               isStarted ? { duration: 0.35 } : { duration: 2.1, repeat: Infinity, ease: 'easeInOut' }
             }
-            whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
-            whileTap={phase === 'sealed' ? { scale: 0.92 } : undefined}
+            whileHover={phase === 'sealed' ? { scale: 1.08 } : undefined}
             style={{
               background: palette.waxOuter,
               color: palette.waxText,
               boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 30px ${palette.waxGlow}`,
             }}
             aria-label="Kéo vén rèm nhung sân khấu"
-            className="flex h-[74px] w-[74px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/80 sm:h-[82px] sm:w-[82px]"
+            className="flex h-[74px] w-[74px] cursor-grab items-center justify-center rounded-full border-2 border-[#FFF1B8]/80 active:cursor-grabbing sm:h-[82px] sm:w-[82px]"
           >
             <span
               style={{ background: palette.waxInner }}
@@ -271,7 +265,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             >
               {renderWaxEmblem()}
             </span>
-          </motion.button>
+          </motion.div>
         </div>
       </motion.div>
     );
@@ -327,7 +321,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               transformOrigin: 'top center',
               transformStyle: 'preserve-3d',
             }}
-            onClick={triggerOpenSequence}
             className={`absolute inset-x-0 top-0 z-30 h-[52%] ${
               phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
             }`}
@@ -385,7 +378,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               transformOrigin: 'bottom center',
               transformStyle: 'preserve-3d',
             }}
-            onClick={triggerOpenSequence}
             className={`absolute inset-x-0 bottom-0 z-30 h-[52%] ${
               phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
             }`}
@@ -408,7 +400,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
                 style={{ color: palette.accentText }}
                 className="mt-1 text-[9px] font-bold uppercase tracking-[0.22em]"
               >
-                Chạm bung 3 tầng đàn ↕
+                ↕ Kéo bung 3 tầng đàn
               </span>
             </div>
             {/* Inner Unfolded Bottom Panel Face */}
@@ -434,10 +426,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             className="absolute left-1/2 top-1/2 z-50"
           >
             {renderSparkleBurst()}
-            <motion.button
-              type="button"
-              onClick={triggerOpenSequence}
-              disabled={phase !== 'sealed'}
+            <motion.div
               animate={
                 isStarted
                   ? { scale: 1.4, opacity: 0, rotate: 180 }
@@ -451,11 +440,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
                 color: palette.waxText,
                 boxShadow: `0 10px 26px rgba(0,0,0,0.45), 0 0 26px ${palette.waxGlow}`,
               }}
-              aria-label="Mở thiệp xếp đàn Z-Fold"
-              className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-white/70 sm:h-16 sm:w-16"
+              aria-label="Kéo mở thiệp xếp đàn Z-Fold"
+              className="flex h-14 w-14 cursor-grab items-center justify-center rounded-full border-2 border-white/70 active:cursor-grabbing sm:h-16 sm:w-16"
             >
               {renderWaxEmblem()}
-            </motion.button>
+            </motion.div>
           </div>
         </motion.div>
       </motion.div>
@@ -510,7 +499,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             z: 12,
           }}
           transition={isDragging ? dragTrans : { duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-          onClick={triggerOpenSequence}
           style={{
             transformOrigin: 'left center',
             transformStyle: 'preserve-3d',
@@ -568,7 +556,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             z: 12,
           }}
           transition={isDragging ? dragTrans : { duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-          onClick={triggerOpenSequence}
           style={{
             transformOrigin: 'right center',
             transformStyle: 'preserve-3d',
@@ -623,10 +610,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           className="absolute left-1/2 top-1/2 z-50"
         >
           {renderSparkleBurst()}
-          <motion.button
-            type="button"
-            onClick={triggerOpenSequence}
-            disabled={phase !== 'sealed'}
+          <motion.div
             animate={
               isStarted
                 ? { scale: 1.5, opacity: 0, y: -24 }
@@ -640,11 +624,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               color: palette.waxText,
               boxShadow: `0 12px 30px rgba(0,0,0,0.45), 0 0 28px ${palette.waxGlow}`,
             }}
-            aria-label="Vỗ mở cánh bướm thủy tinh"
-            className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/75 sm:h-[76px] sm:w-[76px]"
+            aria-label="Vuốt mở cánh bướm thủy tinh"
+            className="flex h-[70px] w-[70px] cursor-grab items-center justify-center rounded-full border-2 border-white/75 active:cursor-grabbing sm:h-[76px] sm:w-[76px]"
           >
             {renderWaxEmblem()}
-          </motion.button>
+          </motion.div>
         </div>
       </motion.div>
     );
@@ -745,10 +729,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             {/* CENTER SHUTTER RELEASE BUTTON */}
             <div className="relative z-40">
               {renderSparkleBurst()}
-              <motion.button
-                type="button"
-                onClick={triggerOpenSequence}
-                disabled={phase !== 'sealed'}
+              <motion.div
                 animate={
                   isStarted
                     ? { scale: 1.5, rotate: 90, opacity: 0 }
@@ -763,11 +744,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
                   boxShadow: `0 10px 28px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
                 }}
                 aria-label="Xoay ống kính mở khẩu độ thiệp"
-                className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-white/75"
+                className="flex h-20 w-20 cursor-grab flex-col items-center justify-center rounded-full border-2 border-white/75 active:cursor-grabbing"
               >
                 <Aperture className="h-7 w-7" />
                 <span className="mt-0.5 text-[8px] font-black uppercase tracking-widest">f/1.4</span>
-              </motion.button>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -802,7 +783,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             z: isLifting ? 26 : -14 + p * 22,
           }}
           transition={isDragging ? dragTrans : { duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
-          onClick={triggerOpenSequence}
           style={{
             background: palette.cardBg,
             borderColor: palette.cardBorder,
@@ -841,7 +821,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             z: 14,
           }}
           transition={isDragging ? dragTrans : { duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
-          onClick={triggerOpenSequence}
           style={{
             background: palette.envTopFlap,
             borderColor: palette.trimColor,
@@ -946,7 +925,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         transition={
           isDragging ? dragTrans : { duration: 0.92, delay: isStarted ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }
         }
-        onClick={triggerOpenSequence}
         style={{
           background: palette.envTopFlap,
           borderColor: palette.trimColor,
@@ -978,7 +956,6 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         transition={
           isDragging ? dragTrans : { duration: 0.92, delay: isStarted ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }
         }
-        onClick={triggerOpenSequence}
         style={{
           background: palette.envBottomFlap,
           borderColor: palette.trimColor,
@@ -1020,10 +997,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         className="absolute left-1/2 top-1/2 z-50"
       >
         {renderSparkleBurst()}
-        <motion.button
-          type="button"
-          onClick={triggerOpenSequence}
-          disabled={phase !== 'sealed'}
+        <motion.div
           animate={
             isStarted
               ? { scale: 1.55, rotate: 180, opacity: 0 }
@@ -1037,13 +1011,13 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             color: palette.waxText,
             boxShadow: `0 12px 30px rgba(0,0,0,0.5), 0 0 30px ${palette.waxGlow}`,
           }}
-          aria-label="Tách đôi hộp kim cương 3D"
-          className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-2xl border-2 border-white/80"
+          aria-label="Kéo tách đôi hộp kim cương 3D"
+          className="flex h-16 w-16 cursor-grab items-center justify-center rounded-2xl border-2 border-white/80 active:cursor-grabbing"
         >
           <span className="-rotate-45">
             <Gem className="h-6 w-6" />
           </span>
-        </motion.button>
+        </motion.div>
       </div>
     </motion.div>
   );

@@ -18,19 +18,14 @@ import {
   Ticket,
 } from 'lucide-react';
 import { Envelope3DStyleOption, TemplateCoverLayout, ThemeId } from '../types/wedding';
+import {
+  Envelope3DArchitectureId,
+  resolveTemplateEnvelopeSignature,
+} from '../utils/templateEnvelopeSignatures';
 import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
+import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
 
-export type Envelope3DArchitecture =
-  | 'classic-envelope'
-  | 'royal-doors'
-  | 'book-folio'
-  | 'gift-box'
-  | 'ticket-sleeve'
-  | 'holo-flip'
-  | 'trifold-gate'
-  | 'imperial-scroll'
-  | 'vinyl-turntable'
-  | 'crystal-prism';
+export type Envelope3DArchitecture = Envelope3DArchitectureId;
 
 export interface Envelope3DStyleCatalogItem {
   id: Envelope3DStyleOption;
@@ -106,16 +101,58 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     label: 'Thẻ bài lăng kính lật chéo 180°',
     desc: 'Quét tia sáng cầu vồng chéo thân thẻ rồi xoay lật 180° không gian để hiện mặt thiệp bên sau',
   },
+  {
+    id: 'velvet-curtain',
+    emoji: '🎭',
+    label: 'Rèm nhung sân khấu kéo vén 3D',
+    desc: 'Hai dải rèm nhung xếp ly buông thả rồi kéo vén sang hai bên dưới luồng ánh đèn sân khấu',
+  },
+  {
+    id: 'fan-accordion',
+    emoji: '🪗',
+    label: 'Thiệp xếp đàn Z-Fold 3 tầng 3D',
+    desc: 'Cánh trên lật ngược lên và cánh dưới lật xuống tạo nếp gập đàn 3D bung mở hoàn hảo',
+  },
+  {
+    id: 'butterfly-wings',
+    emoji: '🦋',
+    label: 'Cánh bướm thủy tinh vỗ mở 3D',
+    desc: 'Đôi cánh bướm ánh ngọc vỗ mở duyên dáng hai bên trong không gian 3D lộ tấm thiệp phát sáng',
+  },
+  {
+    id: 'camera-shutter',
+    emoji: '📷',
+    label: 'Ống kính xoay mở khẩu độ 3D',
+    desc: '6 lá khẩu ống kính máy ảnh xoay giãn tỏa tròn kèm tia đèn flash hé mở khung ảnh cặp đôi',
+  },
+  {
+    id: 'slider-matchbox',
+    emoji: '📦',
+    label: 'Hộp trượt ngang 2 chiều 3D',
+    desc: 'Vỏ hộp trượt sang trái theo góc nghiêng 3D trong khi khay thiệp viền vàng trượt êm sang phải',
+  },
+  {
+    id: 'origami-diamond',
+    emoji: '💠',
+    label: 'Hộp kim cương tách đôi chéo 3D',
+    desc: 'Hai nửa hộp vát cạnh tách trượt theo đường chéo 45° tỏa luồng sáng lăng kính lộ thiệp mời',
+  },
 ];
 
 export function resolveEnvelope3DArchitecture(
   themeId: ThemeId,
   isBirthday: boolean,
   bespokeVariant?: BespokeEnvelopeVariant | null,
-  overrideStyle?: Envelope3DStyleOption
+  overrideStyle?: Envelope3DStyleOption,
+  coverLayout?: TemplateCoverLayout | null
 ): Envelope3DArchitecture {
   if (overrideStyle && overrideStyle !== 'auto') {
     return overrideStyle;
+  }
+
+  const signature = resolveTemplateEnvelopeSignature(coverLayout);
+  if (signature) {
+    return signature.architecture;
   }
 
   if (isBirthday || bespokeVariant === 'cartoon-birthday') return 'gift-box';
@@ -840,6 +877,36 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Gạt Chốt Kéo Ngăn Hộp Pha Lê',
     hint: 'Chạm chốt pha lê để khay nhung trượt êm xuống dưới lộ tấm thiệp sáng',
   },
+  'velvet-curtain': {
+    badge: 'Rèm Nhung Sân Khấu 3D',
+    defaultBtn: 'Kéo Vén Rèm Nhung Mở Thiệp',
+    hint: 'Chạm dấu ấn vàng để kéo vén hai cánh rèm nhung dưới ánh đèn sân khấu',
+  },
+  'fan-accordion': {
+    badge: 'Thiệp Xếp Đàn Z-Fold 3D',
+    defaultBtn: 'Bung Mở 3 Tầng Thiệp Z-Fold',
+    hint: 'Chạm khóa giữa để 3 tầng thiệp xếp đàn lật bung lên xuống trong không gian 3D',
+  },
+  'butterfly-wings': {
+    badge: 'Cánh Bướm Thủy Tinh 3D',
+    defaultBtn: 'Vỗ Mở Đôi Cánh Bướm Thủy Tinh',
+    hint: 'Chạm dấu ấn giữa để đôi cánh bướm thủy tinh vỗ mở tỏa ánh sáng rực rỡ',
+  },
+  'camera-shutter': {
+    badge: 'Ống Kính Khẩu Độ 3D',
+    defaultBtn: 'Bấm Máy Xoay Mở Ống Kính',
+    hint: 'Chạm nút chụp để 6 lá khẩu xoay mở kèm ánh đèn flash hé lộ thiệp cưới',
+  },
+  'slider-matchbox': {
+    badge: 'Hộp Trượt Ngang 2 Chiều 3D',
+    defaultBtn: 'Kéo Rút Khay Thiệp Trượt Ngang',
+    hint: 'Chạm dải kéo để vỏ hộp trượt trái và khay thiệp viền vàng trượt êm sang phải',
+  },
+  'origami-diamond': {
+    badge: 'Hộp Kim Cương Tách Đôi Chéo 3D',
+    defaultBtn: 'Tách Đôi Hộp Kim Cương 3D',
+    hint: 'Chạm viên đá quý để hai nửa hộp kim cương tách trượt theo đường chéo 45°',
+  },
 };
 
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
@@ -877,13 +944,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
   const timersRef = useRef<number[]>([]);
 
+  const templateSignature = resolveTemplateEnvelopeSignature(coverLayout);
   const architecture = resolveEnvelope3DArchitecture(
     themeId,
     isBirthday,
     bespokeVariant,
-    envelopeStyle
+    envelopeStyle,
+    coverLayout
   );
   const styleMeta = STYLE_LABELS[architecture];
+  const cameraEntry = templateSignature?.cameraEntry || 'hero-zoom-forward';
+  const particleTheme = templateSignature?.particleTheme || 'gold-sparks';
+  const revealTransition = templateSignature?.revealTransition || 'zoom-portal';
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -1062,24 +1134,50 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     );
   };
 
-  const renderSparkleBurst = () =>
-    phase === 'unsealing'
-      ? SPARKLE_ANGLES.map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          const tx = Math.cos(rad) * 68;
-          const ty = Math.sin(rad) * 68;
-          return (
-            <motion.span
-              key={deg}
-              initial={{ x: 0, y: 0, scale: 0.4, opacity: 1 }}
-              animate={{ x: tx, y: ty, scale: 1.25, opacity: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              style={{ backgroundColor: palette.trimColor }}
-              className="pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_12px_#F5DFA9]"
-            />
-          );
-        })
-      : null;
+  const renderSparkleBurst = () => {
+    if (!isStarted) return null;
+    const particleColors: Record<string, string[]> = {
+      'gold-sparks': ['#FDE68A', '#F5C451', '#FFF8DC', '#D4AF37'],
+      'rose-petals': ['#FB7185', '#E11D48', '#FDA4AF', '#FFF1F2'],
+      'sakura-blossoms': ['#F9A8D4', '#F472B6', '#FCE7F3', '#FBCFE8'],
+      'starlight-prism': ['#67E8F9', '#C084FC', '#FDE047', '#FFFFFF'],
+      'confetti-ribbon': ['#F43F5E', '#38BDF8', '#FACC15', '#34D399', '#A855F7'],
+      'emerald-leaves': ['#6EE7B7', '#10B981', '#D1FAE5', '#C5A059'],
+    };
+    const colors = particleColors[particleTheme] || particleColors['gold-sparks'];
+    const isPetal = particleTheme === 'rose-petals' || particleTheme === 'sakura-blossoms' || particleTheme === 'emerald-leaves';
+    return SPARKLE_ANGLES.concat([22, 68, 112, 158, 202, 248, 292, 338]).map((deg, idx) => {
+      const rad = (deg * Math.PI) / 180;
+      const dist = idx < 8 ? 115 : 165;
+      const tx = Math.cos(rad) * dist;
+      const ty = Math.sin(rad) * dist;
+      const col = colors[idx % colors.length];
+      return (
+        <motion.span
+          key={deg}
+          initial={{ x: 0, y: 0, scale: 0.3, opacity: 1, rotateX: 0, rotateY: 0, rotateZ: 0 }}
+          animate={{
+            x: tx,
+            y: ty,
+            scale: [0.6, 1.35, 0.2],
+            opacity: [1, 0.95, 0],
+            rotateX: (idx % 2 === 0 ? 1 : -1) * 240,
+            rotateY: (idx % 3 === 0 ? 1 : -1) * 280,
+            rotateZ: deg + 120,
+          }}
+          transition={{ duration: 0.95, delay: (idx % 4) * 0.04, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            backgroundColor: col,
+            boxShadow: `0 0 14px ${col}`,
+            borderRadius: isPetal ? '70% 10% 70% 10%' : particleTheme === 'confetti-ribbon' ? '2px' : '9999px',
+          }}
+          className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${
+            isPetal ? 'h-3 w-2.5' : particleTheme === 'confetti-ribbon' ? 'h-2 w-3.5' : 'h-2.5 w-2.5'
+          }`}
+        />
+      );
+    });
+  };
 
   const renderWaxEmblem = () => {
     if (isBirthday) return <Cake className="h-6 w-6 drop-shadow-sm" />;
@@ -1165,14 +1263,62 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           </motion.div>
 
           {/* ========================================================================
-              3D STAGE — 6 DISTINCT PHYSICAL 3D ARCHITECTURES BY TEMPLATE STYLE
+              3D STAGE — 16 DISTINCT PHYSICAL 3D ARCHITECTURES + UNIQUE CAMERA CHOREOGRAPHY
               ======================================================================== */}
-          <div
-            style={{ perspective: '1600px' }}
+          <motion.div
+            initial={
+              cameraEntry === 'orbital-sweep-left'
+                ? { opacity: 0, x: -48, rotateY: -24, scale: 0.88 }
+                : cameraEntry === 'orbital-sweep-right'
+                  ? { opacity: 0, x: 48, rotateY: 24, scale: 0.88 }
+                  : cameraEntry === 'dramatic-drop-bounce'
+                    ? { opacity: 0, y: -64, rotateX: 28, scale: 0.86 }
+                    : cameraEntry === 'dolly-tilt-up'
+                      ? { opacity: 0, y: 58, rotateX: -22, scale: 0.88 }
+                      : { opacity: 0, scale: 0.82, rotateX: 16 }
+            }
+            animate={
+              isFinishing
+                ? revealTransition === 'spin-bloom'
+                  ? { opacity: 0, scale: 1.22, rotateY: 18, rotateZ: 4, y: -16 }
+                  : revealTransition === 'curtain-lift'
+                    ? { opacity: 0, y: -96, scale: 1.06, rotateX: 14 }
+                    : revealTransition === 'rise-float'
+                      ? { opacity: 0, y: -48, scale: 1.14, rotateX: -8 }
+                      : { opacity: 0, scale: 1.28, y: 0, rotateX: 0 }
+                : { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, rotateZ: 0 }
+            }
+            transition={{ duration: isFinishing ? 0.48 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            style={{ perspective: '1850px', transformStyle: 'preserve-3d' }}
             className={`relative z-20 flex w-full ${
               contained ? 'max-w-[330px]' : 'max-w-[385px] sm:max-w-[430px]'
             } flex-col items-center`}
           >
+            {/* 6 NEW 3D ARCHITECTURES (11..16) */}
+            {(architecture === 'velvet-curtain' ||
+              architecture === 'fan-accordion' ||
+              architecture === 'butterfly-wings' ||
+              architecture === 'camera-shutter' ||
+              architecture === 'slider-matchbox' ||
+              architecture === 'origami-diamond') && (
+              <Envelope3DExtraStyles
+                architecture={architecture}
+                palette={palette}
+                phase={phase}
+                tilt={tilt}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                shortDate={shortDate}
+                weddingDateDisplay={weddingDateDisplay}
+                initials={initials}
+                isBirthday={isBirthday}
+                triggerOpenSequence={triggerOpenSequence}
+                renderInnerInvitationFace={renderInnerInvitationFace}
+                renderSparkleBurst={renderSparkleBurst}
+                renderWaxEmblem={renderWaxEmblem}
+              />
+            )}
             {/* --------------------------------------------------------------------
                 STYLE 1: ROYAL PALACE DOUBLE DOORS 3D (Truyền thống Đỏ Vàng / Cà phê)
                 -------------------------------------------------------------------- */}
@@ -3074,7 +3220,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               }}
               className="pointer-events-none mt-5 h-5 w-[78%] rounded-full blur-xs"
             />
-          </div>
+          </motion.div>
 
           {/* Bottom Controls: PIN Input + Open 3D Button */}
           <motion.div

@@ -170,7 +170,13 @@ export type Envelope3DStyleOption =
   | 'trifold-gate'
   | 'imperial-scroll'
   | 'vinyl-turntable'
-  | 'crystal-prism';
+  | 'crystal-prism'
+  | 'velvet-curtain'
+  | 'fan-accordion'
+  | 'butterfly-wings'
+  | 'camera-shutter'
+  | 'slider-matchbox'
+  | 'origami-diamond';
 
 export interface VipDressCodeConfig {
   title?: string;

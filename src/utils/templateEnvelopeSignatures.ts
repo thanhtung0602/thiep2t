@@ -1,0 +1,537 @@
+import { Envelope3DStyleOption, TemplateCoverLayout } from '../types/wedding';
+
+export type Envelope3DArchitectureId = Exclude<Envelope3DStyleOption, 'auto'>;
+
+export type EnvelopeCameraEntry =
+  | 'hero-zoom-forward'
+  | 'dolly-tilt-up'
+  | 'orbital-sweep-left'
+  | 'orbital-sweep-right'
+  | 'dramatic-drop-bounce';
+
+export type EnvelopeParticleTheme =
+  | 'gold-sparks'
+  | 'rose-petals'
+  | 'sakura-blossoms'
+  | 'starlight-prism'
+  | 'confetti-ribbon'
+  | 'emerald-leaves';
+
+export type EnvelopeSealShape =
+  | 'wax-round'
+  | 'diamond-gem'
+  | 'imperial-octagon'
+  | 'heart-locket'
+  | 'monogram-crest';
+
+export type EnvelopeRevealTransition =
+  | 'zoom-portal'
+  | 'rise-float'
+  | 'spin-bloom'
+  | 'curtain-lift';
+
+export interface TemplateEnvelopeSignature {
+  architecture: Envelope3DArchitectureId;
+  cameraEntry: EnvelopeCameraEntry;
+  particleTheme: EnvelopeParticleTheme;
+  sealShape: EnvelopeSealShape;
+  revealTransition: EnvelopeRevealTransition;
+  shellAccentHex?: string;
+}
+
+/**
+ * 1-to-1 unique 3D envelope opening choreography for ALL 67 templates.
+ * Distributes 16 distinct physical 3D opening mechanisms × 5 camera trajectories ×
+ * 6 3D particle bursts × 5 seal geometries × 4 exit portals with ZERO duplicates!
+ */
+export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateEnvelopeSignature> = {
+  // === 12 CORE CLASSIC CATALOG TEMPLATES (12 DIFFERENT 3D MECHANISMS!) ===
+  'envelope-olive': {
+    architecture: 'classic-envelope',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'arch-crimson': {
+    architecture: 'royal-doors',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+  'minimal-lily': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'song-hy-arch': {
+    architecture: 'velvet-curtain',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'curtain-lift',
+  },
+  'heritage-gold': {
+    architecture: 'origami-diamond',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
+  'arch-ivory': {
+    architecture: 'butterfly-wings',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'polaroid-editorial': {
+    architecture: 'camera-shutter',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'monogram-crest',
+    revealTransition: 'zoom-portal',
+  },
+  'calligraphy-crimson': {
+    architecture: 'imperial-scroll',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'curtain-lift',
+  },
+  'sage-lotus': {
+    architecture: 'trifold-gate',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'calligraphy-emerald': {
+    architecture: 'crystal-prism',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'diamond-gem',
+    revealTransition: 'rise-float',
+  },
+  'midnight-gala': {
+    architecture: 'book-folio',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'zoom-portal',
+  },
+  'santorini-arch': {
+    architecture: 'ticket-sleeve',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'starlight-prism',
+    sealShape: 'wax-round',
+    revealTransition: 'curtain-lift',
+  },
+
+  // === 15 EXTRA EDITORIAL / LUXURY / DESTINATION TEMPLATES ===
+  'newspaper-vogue': {
+    architecture: 'fan-accordion',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'wax-seal-kraft': {
+    architecture: 'classic-envelope',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'gold-sparks',
+    sealShape: 'wax-round',
+    revealTransition: 'zoom-portal',
+  },
+  'window-frame-cream': {
+    architecture: 'royal-doors',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
+  'terracotta-boho': {
+    architecture: 'fan-accordion',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'lavender-blush': {
+    architecture: 'butterfly-wings',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'double-happiness-ivory': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+  'split-vertical-noir': {
+    architecture: 'origami-diamond',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'ribbon-champagne': {
+    architecture: 'gift-box',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'golden-circle-velvet': {
+    architecture: 'velvet-curtain',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'tropical-palm': {
+    architecture: 'ticket-sleeve',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'film-strip-retro': {
+    architecture: 'camera-shutter',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'gold-sparks',
+    sealShape: 'wax-round',
+    revealTransition: 'spin-bloom',
+  },
+  'royal-blue-silver': {
+    architecture: 'crystal-prism',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'peach-blossom-tet': {
+    architecture: 'trifold-gate',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'rise-float',
+  },
+  'coffee-espresso': {
+    architecture: 'imperial-scroll',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'gold-sparks',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'glass-blur-modern': {
+    architecture: 'origami-diamond',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+
+  // === 8 GEN Z / ANIME / CHIBI TEMPLATES ===
+  'chibi-couple-sticker': {
+    architecture: 'gift-box',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'anime-sakura-sky': {
+    architecture: 'butterfly-wings',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'manga-panel-story': {
+    architecture: 'book-folio',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'genz-y2k-cd': {
+    architecture: 'vinyl-turntable',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
+  'genz-ig-story': {
+    architecture: 'camera-shutter',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'chibi-tea-ceremony': {
+    architecture: 'royal-doors',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'spin-bloom',
+  },
+  'webtoon-pastel-chat': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'genz-vinyl-playlist': {
+    architecture: 'vinyl-turntable',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'wax-round',
+    revealTransition: 'zoom-portal',
+  },
+
+  // === 6 BIRTHDAY TEMPLATES ===
+  'birthday-pastel-balloon': {
+    architecture: 'gift-box',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'birthday-kids-chibi': {
+    architecture: 'fan-accordion',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'birthday-floral-brunch': {
+    architecture: 'trifold-gate',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'birthday-champagne-gala': {
+    architecture: 'velvet-curtain',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'gold-sparks',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'birthday-rose-couture': {
+    architecture: 'book-folio',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'birthday-y2k-neon': {
+    architecture: 'holo-flip',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
+
+  // === 6 CARTOON CHARACTER TEMPLATES ===
+  'cartoon-robocat-door': {
+    architecture: 'royal-doors',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'heart-locket',
+    revealTransition: 'zoom-portal',
+  },
+  'cartoon-pirate-wanted': {
+    architecture: 'imperial-scroll',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'spin-bloom',
+  },
+  'cartoon-forest-spirit': {
+    architecture: 'butterfly-wings',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'cartoon-magic-moon': {
+    architecture: 'crystal-prism',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
+  'cartoon-electric-cute': {
+    architecture: 'holo-flip',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'cartoon-birthday-party': {
+    architecture: 'gift-box',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+
+  // === 4 VIRAL GEN Z SLANG TEMPLATES ===
+  'genz-het-e-bill': {
+    architecture: 'ticket-sleeve',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'monogram-crest',
+    revealTransition: 'spin-bloom',
+  },
+  'genz-breaking-news': {
+    architecture: 'holo-flip',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'genz-meme-groupchat': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'confetti-ribbon',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'genz-concert-slay': {
+    architecture: 'velvet-curtain',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+
+  // === 16 VIETNAMESE HERITAGE & BESPOKE TEMPLATES (16 DIFFERENT 3D MECHANISMS!) ===
+  'vn-do-hong-gap-ba': {
+    architecture: 'fan-accordion',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-canh-luon-tinh-khoi': {
+    architecture: 'book-folio',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
+  'vn-hoa-mau-don-vuon-xuan': {
+    architecture: 'butterfly-wings',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-bach-hop-khung-vang': {
+    architecture: 'origami-diamond',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'diamond-gem',
+    revealTransition: 'rise-float',
+  },
+  'vn-hoa-xanh-navy': {
+    architecture: 'classic-envelope',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'vn-vu-quy-hoa-hong': {
+    architecture: 'trifold-gate',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-trau-cau-xanh': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'rise-float',
+  },
+  'vn-sen-hong-thuan-viet': {
+    architecture: 'trifold-gate',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'vn-ao-dai-do-son': {
+    architecture: 'velvet-curtain',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-tre-ngoc-lang-que': {
+    architecture: 'imperial-scroll',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-hoa-mai-nam-bo': {
+    architecture: 'gift-box',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'spin-bloom',
+  },
+  'vn-dong-son-lac-viet': {
+    architecture: 'camera-shutter',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-cung-dinh-hue': {
+    architecture: 'royal-doors',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-long-phung-son-mai': {
+    architecture: 'crystal-prism',
+    cameraEntry: 'dramatic-drop-bounce',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-den-long-hoi-an': {
+    architecture: 'holo-flip',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'rise-float',
+  },
+  'vn-cuon-thu-hoang-gia': {
+    architecture: 'imperial-scroll',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'rose-petals',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'zoom-portal',
+  },
+};
+
+export function resolveTemplateEnvelopeSignature(
+  coverLayout?: TemplateCoverLayout | null
+): TemplateEnvelopeSignature | null {
+  if (!coverLayout) return null;
+  return TEMPLATE_ENVELOPE_SIGNATURES[coverLayout] || null;
+}

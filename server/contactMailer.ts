@@ -11,7 +11,7 @@ export interface ContactEmailPayload {
 
 export interface ContactEmailResult {
   delivered: boolean;
-  provider: 'resend' | 'brevo' | 'smtp' | 'formsubmit' | 'none';
+  provider: 'resend' | 'brevo' | 'web3forms' | 'smtp' | 'none';
   error?: string;
 }
 
@@ -152,7 +152,40 @@ export async function sendContactNotificationEmail(
     }
   }
 
-  // Priority 3: Direct SMTP (OxMail / Gmail / Zoho — e.g. mail.oxmail.vn / mail.thiep2t.id.vn)
+  // Priority 3: Web3Forms HTTPS API (port 443 — works 100% on Render Free Tier, free key at web3forms.com)
+  const web3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim();
+  if (web3FormsKey) {
+    try {
+      const resp = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: web3FormsKey,
+          subject,
+          from_name: `Thiệp 2T — ${payload.name}`,
+          ...(replyTo ? { replyto: replyTo } : {}),
+          'Họ tên khách': payload.name,
+          'Email / Zalo': payload.contact,
+          'Chủ đề': payload.topic,
+          'Nội dung': payload.message,
+          'Mã tin nhắn': payload.id,
+        }),
+      });
+      const json = (await resp.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      if (resp.ok && json?.success) {
+        console.log(`[Thiep2T Contact] Delivered via Web3Forms to ${toEmail}`);
+        return { delivered: true, provider: 'web3forms' };
+      }
+      console.error('[Thiep2T Contact] Web3Forms error:', resp.status, json?.message || '');
+    } catch (err) {
+      console.error('[Thiep2T Contact] Web3Forms exception:', err);
+    }
+  }
+
+  // Priority 4: Direct SMTP (OxMail / Gmail / Zoho — works on VPS or Render Paid plans where ports 465/587 are open)
   const smtpUser = (process.env.SMTP_USER || '').trim();
   const smtpPass = (process.env.SMTP_PASS || '').trim();
   const smtpHost = (
@@ -186,9 +219,9 @@ export async function sendContactNotificationEmail(
             user: smtpUser,
             pass: smtpPass,
           },
-          connectionTimeout: 8000,
-          greetingTimeout: 8000,
-          socketTimeout: 10000,
+          connectionTimeout: 4000,
+          greetingTimeout: 4000,
+          socketTimeout: 5000,
         });
 
         await transporter.sendMail({

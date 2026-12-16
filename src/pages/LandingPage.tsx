@@ -208,24 +208,17 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#F6EFE6] text-[#1F1814]">
-      {/* FULL-PAGE CONTINUOUS FINE-ART WEDDING PHOTO BACKGROUND CANVAS */}
+      {/* FULL-PAGE CONTINUOUS MINIMALIST BRIDAL FLORAL & SILK BACKGROUND */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
           src="/images/landing-wedding-bg.webp"
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full scale-[1.02] object-cover object-[50%_30%]"
+          className="h-full w-full scale-[1.01] object-cover object-bottom"
         />
-        {/* Luminous warm champagne veil: preserves full clarity of bride, groom & floral arch while ensuring crisp text contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/44 via-[#FFFBF5]/30 to-[#FAF4EA]/48" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 24%, rgba(255,253,249,0.16) 0%, rgba(250,244,234,0.34) 100%)',
-          }}
-        />
+        {/* Whisper-light luminous veil keeping the sunlit floral & silk details crystal clear */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/18 via-transparent to-[#FAF4EA]/22" />
       </div>
 
       {/* 1. MODERN TRANSPARENT FROSTED GLASS HEADER */}
@@ -452,89 +445,64 @@ export const LandingPage: React.FC = () => {
         )}
       </header>
 
-      {/* 2. MODERN TRANSPARENT GLASS HERO OVER FULL-BLEED WEDDING PHOTO */}
-      <section className="relative z-10 overflow-hidden bg-transparent pb-14 pt-7 sm:pt-12 lg:pb-20">
+      {/* 2. MINIMALIST TRANSPARENT GLASS HERO OVER CALM WEDDING BACKDROP */}
+      <section className="relative z-10 overflow-hidden bg-transparent pb-14 pt-10 sm:pt-14 lg:pb-20 lg:pt-16">
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Editorial Bridal Invitation Crest Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/50 pb-3.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#4E4239] sm:text-[11px]">
-            <span className="inline-flex items-center gap-2 text-[#7E5B1E]">
-              <span className="h-px w-6 bg-[#C5A059]" />
-              <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
-              <span>BRIDAL STATIONERY ATELIER • 2027</span>
+          {/* Clean, Airy, Focused Hero Header Block */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mx-auto max-w-2xl text-center"
+          >
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/55 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#8A6522] shadow-2xs backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
+              <span>Thiệp Cưới Online • {FULL_TEMPLATE_CATALOG.length} Mẫu Độc Bản</span>
             </span>
-            <span className="hidden items-center gap-2 sm:inline-flex">
-              <span>{FULL_TEMPLATE_CATALOG.length} BỐ CỤC ĐỘC BẢN</span>
-              <span className="text-[#B8903D]">•</span>
-              <span>16 PHONG BÌ 3D</span>
-              <span className="text-[#B8903D]">•</span>
-              <span>TRUYỀN THỐNG &amp; HIỆN ĐẠI</span>
-            </span>
-          </div>
 
-          {/* Monumental Bridal Serif Headline & Invitation CTA Block */}
-          <div className="mt-7 grid grid-cols-1 items-end gap-7 lg:mt-9 lg:grid-cols-12">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="lg:col-span-7"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/65 bg-white/48 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9A475B] shadow-xs backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-[#C5A059]" />
-                <span>Tấm thiệp tinh khôi cho ngày chung đôi</span>
-              </span>
-              <h1 className="mt-4 font-serif text-[2.2rem] font-semibold leading-[1.1] tracking-tight text-[#1E1713] drop-shadow-[0_2px_18px_rgba(255,253,249,0.9)] sm:text-5xl lg:text-[3.95rem]">
-                Gửi Trọn Lời Hẹn Ước
-                <br />
-                Trong Tấm Thiệp{' '}
-                <span className="bridal-foil-text font-normal italic">Tinh Khôi.</span>
-              </h1>
-            </motion.div>
+            <h1 className="mt-5 font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-tight text-[#1E1713] sm:text-5xl lg:text-[3.65rem]">
+              Tạo Thiệp Cưới Online
+              <br />
+              <span className="bridal-foil-text font-normal italic">Tinh Tế</span> Trong 3 Phút
+            </h1>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08 }}
-              className="space-y-4 rounded-3xl border border-white/55 bg-white/38 p-5 shadow-[0_16px_42px_-16px_rgba(36,27,22,0.14)] backdrop-blur-xl lg:col-span-5"
-            >
-              <p className="text-sm leading-relaxed text-[#3A302A]">
-                Tự tay kiến tạo thiệp cưới điện tử mang đậm dấu ấn cá nhân từ{' '}
-                <strong className="font-semibold text-[#1E1713]">
-                  {FULL_TEMPLATE_CATALOG.length} bố cục không trùng lặp
-                </strong>{' '}
-                &amp; <strong className="font-semibold text-[#1E1713]">16 kiểu mở phong bì 3D</strong> — tự động
-                đổi ngày Âm lịch, lưu lịch iPhone/Google Calendar, nhạc hôn lễ &amp; VietQR chỉ trong 3 phút.
-              </p>
-              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-                <Link
-                  to="/create"
-                  onMouseEnter={prefetchStudioRoute}
-                  onFocus={prefetchStudioRoute}
-                  className="btn-bridal-gold col-span-2 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 sm:col-span-1 sm:flex-none"
-                >
-                  <Wand2 className="h-4 w-4 text-white" />
-                  <span>Tạo thiệp miễn phí</span>
-                </Link>
-                <a
-                  href="#mau-thiep"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8BE84]/80 bg-white/55 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#8A6522] backdrop-blur-md transition hover:bg-white/80 sm:px-5 sm:py-3.5 sm:text-xs"
-                >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C5A059] sm:h-4 sm:w-4" />
-                  <span>Xem {FULL_TEMPLATE_CATALOG.length} mẫu</span>
-                </a>
-                <Link
-                  to="/cuoi/hoang-nam-minh-anh"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/65 bg-white/52 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#1F1814] backdrop-blur-md transition hover:border-[#C5A059] hover:bg-white/80 sm:px-5 sm:py-3.5 sm:text-xs"
-                >
-                  <Eye className="h-3.5 w-3.5 shrink-0 text-[#C5A059] sm:h-4 sm:w-4" />
-                  <span>Thiệp mẫu Live</span>
-                </Link>
-              </div>
-            </motion.div>
-          </div>
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#463B34] sm:text-[15px]">
+              16 kiểu mở phong bì 3D, tự đổi Âm lịch, nhạc nền, Google Maps &amp; lì xì VietQR — gửi
+              ngay qua Zalo.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/create"
+                onMouseEnter={prefetchStudioRoute}
+                onFocus={prefetchStudioRoute}
+                className="btn-bridal-gold inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-xs font-semibold uppercase tracking-wider shadow-md transition hover:-translate-y-0.5 sm:text-[13px]"
+              >
+                <Wand2 className="h-4 w-4 text-white" />
+                <span>Tạo thiệp miễn phí</span>
+              </Link>
+              <a
+                href="#mau-thiep"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/62 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#2C2420] shadow-xs backdrop-blur-md transition hover:border-[#C5A059] hover:bg-white/88 sm:text-[13px]"
+              >
+                <span>Xem {FULL_TEMPLATE_CATALOG.length} mẫu</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#C5A059]" />
+              </a>
+            </div>
+
+            <div className="mt-4">
+              <Link
+                to="/cuoi/hoang-nam-minh-anh"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A591E] underline-offset-4 transition hover:text-[#1E1713] hover:underline"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
+                <span>Xem thử thiệp mẫu trực tiếp</span>
+              </Link>
+            </div>
+          </motion.div>
 
           {/* TRANSLUCENT GLASS BRIDAL FOLIO SHOWCASE STAGE */}
-          <div className="mt-9 grid grid-cols-1 gap-5 lg:mt-11 lg:grid-cols-12">
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-12">
             {/* Left Folio (5 cols): Arched Bridal Keepsake Portrait + 2 Glass Stationery Tiles */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
               <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/34 p-3 shadow-[0_22px_55px_-20px_rgba(36,27,22,0.18)] backdrop-blur-xl">

@@ -1102,10 +1102,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => setIsGiftModalOpen(true)}
-                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#C5A059] to-[#E2C275] px-3.5 text-[11px] font-semibold text-[#141414] shadow transition hover:opacity-95 sm:h-8"
+                className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#C81924] to-[#9E0E1A] px-3.5 text-[11px] font-semibold text-[#FFF7E2] shadow transition hover:brightness-110 sm:h-8"
               >
-                <Gift className="h-3.5 w-3.5 shrink-0" />
-                <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
+                <Gift className="h-3.5 w-3.5 shrink-0 text-[#F5D688]" />
+                <span>{isBirthday ? 'Lì xì' : 'Lì xì cưới'}</span>
               </button>
             </div>
           ) : (
@@ -1139,10 +1139,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => setIsGiftModalOpen(true)}
-                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1F1F1F] px-3 text-[11px] font-semibold text-white transition hover:bg-[#333333] sm:h-8 sm:px-3.5 sm:text-xs"
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#C81924] to-[#9E0E1A] px-3 text-[11px] font-semibold text-[#FFF7E2] transition hover:brightness-110 sm:h-8 sm:px-3.5 sm:text-xs"
               >
-                <Gift className="h-3.5 w-3.5 shrink-0 text-[#E8CFA0]" />
-                <span>{isBirthday ? 'Gửi quà' : 'Mừng cưới'}</span>
+                <Gift className="h-3.5 w-3.5 shrink-0 text-[#F5D688]" />
+                <span>{isBirthday ? 'Lì xì' : 'Lì xì cưới'}</span>
               </button>
             </div>
           )}

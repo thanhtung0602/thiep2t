@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Download, Gift, Loader2, QrCode, X } from 'lucide-react';
+import { Check, Copy, Download, Loader2, QrCode, Sparkles, X } from 'lucide-react';
 import { BankAccountInfo, ThemeId } from '../types/wedding';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../utils/qrImageDownload';
 import { buildVietQrUrl } from '../utils/slugify';
-import { THEME_TOKENS } from './ThemeTokens';
 
 interface DigitalGiftModalProps {
   isOpen: boolean;
@@ -24,7 +23,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   bankBride,
   groomShortName,
   brideShortName,
-  themeId,
+  themeId: _themeId,
   isBirthday = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'groom' | 'bride'>('groom');
@@ -32,7 +31,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   const [imgError, setImgError] = useState(false);
   const [savingQr, setSavingQr] = useState(false);
   const [qrSaveNote, setQrSaveNote] = useState<string | null>(null);
-  const tokens = THEME_TOKENS[themeId];
+  void _themeId;
 
   const currentBank = isBirthday || activeTab === 'groom' ? bankGroom : bankBride;
   const customQrUrl = currentBank.customQrImageUrl?.trim() || '';
@@ -98,41 +97,55 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
+          style={{ perspective: '1200px' }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 16 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 16 }}
-            transition={{ duration: 0.25 }}
+            initial={{ scale: 0.88, opacity: 0, y: 42, rotateX: 16 }}
+            animate={{ scale: 1, opacity: 1, y: 0, rotateX: 0 }}
+            exit={{ scale: 0.92, opacity: 0, y: 24, rotateX: -8 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[#C5A059]/30 bg-[#FAF8F5] shadow-2xl"
+            className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[28px] border-2 border-[#E5C16A] bg-[#FFFDF8] shadow-[0_28px_70px_rgba(92,6,13,0.45)]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#E6DDD3] bg-[#F3ECE7]/70 px-5 py-4">
-              <div className="flex items-center gap-2.5">
+            {/* Festive Crimson-Gold Lì Xì Header */}
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #C81924 0%, #960D17 65%, #720811 100%)',
+              }}
+              className="relative flex items-center justify-between overflow-hidden border-b-2 border-[#E5C16A]/75 px-5 py-4 text-[#FFF7E2]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#F5D688]/15 blur-xl"
+              />
+              <div className="relative z-10 flex items-center gap-3">
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${tokens.accentBg} ${tokens.buttonTextOnAccent}`}
+                  style={{
+                    background:
+                      'radial-gradient(circle at 30% 30%, #FFF7D6 0%, #F2C96B 52%, #B47B1B 100%)',
+                  }}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#FFF3C4] font-serif text-lg font-black text-[#8B0E18] shadow-md"
                 >
-                  <Gift className="h-4 w-4" />
+                  {isBirthday ? '福' : '囍'}
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg font-semibold text-[#1F1F1F]">
-                    {isBirthday ? 'Hộp Quà Sinh Nhật' : 'Hộp Mừng Cưới'}
+                  <h3 className="font-serif text-lg font-bold tracking-wide text-[#FFF7E2]">
+                    {isBirthday ? 'Lì Xì Mừng Sinh Nhật' : 'Lì Xì Mừng Cưới'}
                   </h3>
-                  <p className="text-xs text-[#6B645C]">
+                  <p className="text-[11px] text-[#F9DF9B]/90">
                     {isBirthday
-                      ? 'Gửi quà chúc mừng sinh nhật qua VietQR 24/7'
-                      : 'Gửi trao yêu thương qua VietQR 24/7'}
+                      ? 'Gửi lộc chúc mừng tuổi mới qua VietQR 24/7'
+                      : 'Gửi lộc chúc phúc trăm năm qua VietQR 24/7'}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#6B645C] transition hover:bg-black/5 hover:text-[#1F1F1F]"
-                aria-label={isBirthday ? 'Đóng hộp quà sinh nhật' : 'Đóng hộp mừng cưới'}
+                className="relative z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 text-[#FFF7E2] transition hover:bg-white/25"
+                aria-label={isBirthday ? 'Đóng bao lì xì sinh nhật' : 'Đóng bao lì xì mừng cưới'}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -141,16 +154,14 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
             {/* Tabs (Wedding has Groom/Bride tabs; Birthday has single recipient pill) */}
             {isBirthday ? (
               <div className="px-4 pt-4 text-center sm:px-6 sm:pt-5">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold ${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`}
-                >
-                  <Gift className="h-3.5 w-3.5" />
-                  <span>Gửi quà sinh nhật tới {groomShortName}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#C81924] to-[#9E0E1A] px-4 py-1.5 text-xs font-semibold text-[#FFF7E2] shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-[#F5D688]" />
+                  <span>Gửi lì xì sinh nhật tới {groomShortName}</span>
                 </span>
               </div>
             ) : (
               <div className="px-4 pt-4 sm:px-6 sm:pt-5">
-                <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F3ECE7] p-1">
+                <div className="grid grid-cols-2 gap-1 rounded-full border border-[#E6D5B8] bg-[#FBF3E4] p-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -160,8 +171,8 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                     }}
                     className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
                       activeTab === 'groom'
-                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
-                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                        ? 'bg-gradient-to-r from-[#C81924] to-[#9E0E1A] text-[#FFF7E2] shadow-sm'
+                        : 'text-[#7A5B47] hover:text-[#4A1418]'
                     }`}
                   >
                     Chú Rể ({groomShortName})
@@ -175,8 +186,8 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                     }}
                     className={`cursor-pointer truncate rounded-full px-2 py-2 text-[11px] font-semibold transition-all sm:text-xs ${
                       activeTab === 'bride'
-                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-sm`
-                        : 'text-[#6B645C] hover:text-[#1F1F1F]'
+                        ? 'bg-gradient-to-r from-[#C81924] to-[#9E0E1A] text-[#FFF7E2] shadow-sm'
+                        : 'text-[#7A5B47] hover:text-[#4A1418]'
                     }`}
                   >
                     Cô Dâu ({brideShortName})

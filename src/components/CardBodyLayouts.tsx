@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, CalendarPlus, Clock, Download, ExternalLink, Gift, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
+import { Calendar, CalendarPlus, Clock, Download, ExternalLink, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
 import { ThemeStickerPack } from '../data/themeStickerPacks';
 import { WeddingCardData, WeddingEvent } from '../types/wedding';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarExport';
@@ -9,6 +9,7 @@ import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
 import { BidirectionalRevealBox, GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
 import { EditableSlot, SubElementControls } from './EditableSlot';
+import { LuckyEnvelope3DCard } from './LuckyEnvelope3DCard';
 import { ThemeVisualTokens } from './ThemeTokens';
 
 interface SharedBodyProps {
@@ -1555,60 +1556,59 @@ export const CardGiftBanner: React.FC<{
   const customDesign = card.customDesign;
   const stickerSrc = stickerPack?.giftSticker || stickerPack?.primarySticker;
 
+  const coupleTitle = isBirthday
+    ? card.groom.shortName || card.groom.fullName
+    : `${card.groom.shortName || card.groom.fullName} & ${card.bride.shortName || card.bride.fullName}`;
+
   return (
     <section
       className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}
     >
       <div
-        className={`relative mx-auto max-w-2xl ${styleSurfaceClass} ${
-          isMobileFrame ? 'p-5' : 'p-6 sm:p-8'
+        className={`relative mx-auto max-w-2xl overflow-visible ${styleSurfaceClass} ${
+          isMobileFrame ? 'px-4 py-6' : 'px-5 py-7 sm:px-8 sm:py-9'
         } text-center`}
       >
         <StyleCardDecor visualStyle={visualStyle} variant="gift" />
 
-        {stickerSrc ? (
-          <img loading="lazy" decoding="async"
+        {stickerSrc && (
+          <img
+            loading="lazy"
+            decoding="async"
             src={stickerSrc}
-            alt={stickerPack?.label || 'Sticker Quà Mừng'}
-            className="mx-auto -mt-12 h-24 w-24 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] sm:h-28 sm:w-28"
+            alt={stickerPack?.label || 'Sticker Lì Xì'}
+            className="mx-auto -mt-12 mb-1 h-20 w-20 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.22)] sm:h-24 sm:w-24"
           />
-        ) : (
-          <div
-            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${tokens.badgeBg} ${tokens.accentText}`}
-          >
-            <Gift className="h-6 w-6" />
-          </div>
         )}
 
+        <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#B91C1C]">
+          {isBirthday ? 'GỬI LỘC CHÚC MỪNG' : 'GỬI LỘC CHUNG VUI'}
+        </p>
+
         <h2
-          className={`mt-3 font-serif font-semibold ${tokens.headingColor} ${
+          className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${
             isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
           }`}
         >
-          {isBirthday ? 'Gửi Quà Sinh Nhật (VietQR)' : 'Hộp Mừng Cưới Điện Tử'}
+          {isBirthday ? 'Lì Xì Mừng Sinh Nhật' : 'Lì Xì Mừng Cưới'}
         </h2>
         <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
           {stickerPack?.genzGiftNote
             ? stickerPack.genzGiftNote
             : isBirthday
-              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà sinh nhật tới ${card.groom.shortName} qua mã VietQR bên dưới.`
-              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
+              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và lì xì sinh nhật tới ${card.groom.shortName} qua bao lì xì VietQR bên dưới.`
+              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc phúc và bao lì xì mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
         </p>
-        <button
-          type="button"
-          onClick={onOpenGift}
-          style={
-            customDesign?.customAccentColor
-              ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
-              : undefined
-          }
-          className={`mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} px-6 py-3 text-xs font-semibold ${tokens.buttonTextOnAccent} shadow-md transition sm:px-7 sm:text-sm`}
-        >
-          <Gift className="h-4 w-4" />
-          <span>
-            {isBirthday ? 'Mở Hộp Quà Sinh Nhật (VietQR)' : 'Mở Hộp Mừng Cưới (VietQR)'}
-          </span>
-        </button>
+
+        <div className="mt-2">
+          <LuckyEnvelope3DCard
+            coupleTitle={coupleTitle}
+            isBirthday={isBirthday}
+            isMobileFrame={isMobileFrame}
+            accentColor={customDesign?.customAccentColor}
+            onOpened={onOpenGift}
+          />
+        </div>
       </div>
     </section>
   );

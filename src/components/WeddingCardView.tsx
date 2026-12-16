@@ -37,6 +37,7 @@ import {
   isBirthdayCard,
   resolveCardVisualStyle,
 } from '../utils/cardDesignSystem';
+import { resolveTemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
 import { resolveAnimationPreset } from '../utils/cardAnimations';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
@@ -481,13 +482,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       ? `${Math.round(customDesign.fontSizeScale * 100)}%`
       : undefined;
 
+  const bodyBlueprint = resolveTemplateBodyBlueprint(card);
+
   const orderedSections: CardSectionKey[] = (() => {
+    const baseOrder = bodyBlueprint.sectionOrder || DEFAULT_SECTION_ORDER;
     const customOrder = customDesign?.sectionOrder || [];
     const hiddenSet = new Set(customDesign?.hiddenSections || []);
-    const merged = [
-      ...customOrder.filter((k) => DEFAULT_SECTION_ORDER.includes(k)),
-      ...DEFAULT_SECTION_ORDER.filter((k) => !customOrder.includes(k)),
-    ];
+    const merged =
+      customOrder.length > 0
+        ? [
+            ...customOrder.filter((k) => DEFAULT_SECTION_ORDER.includes(k)),
+            ...baseOrder.filter((k) => !customOrder.includes(k)),
+          ]
+        : baseOrder;
     return merged.filter((k) => !hiddenSet.has(k));
   })();
 
@@ -923,6 +930,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                       targetIsoDate={card.targetIsoDate}
                       themeId={card.themeId}
                       compact={isMobileFrame}
+                      variant={bodyBlueprint.countdownLayout}
                     />
                   </div>
                 </div>
@@ -973,6 +981,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           threeColClass,
           subElementControls: resolvedSubControls,
           bidirectionalMotion: enableBidirectionalScroll,
+          blueprint: bodyBlueprint,
         };
 
         if (sectionKey === 'couple') {
@@ -1215,25 +1224,50 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   </CardMotionReveal>
                 )}
 
-                <div className={`mt-7 grid ${galleryGridClass}`}>
+                <div
+                  className={`mt-7 grid ${
+                    bodyBlueprint.galleryLayout === 'editorial-bento'
+                      ? isMobileFrame
+                        ? 'grid-cols-2 gap-2.5'
+                        : 'grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4'
+                      : bodyBlueprint.galleryLayout === 'filmstrip-contact'
+                        ? isMobileFrame
+                          ? 'grid-cols-1 gap-3 rounded-2xl bg-[#11100E] p-3'
+                          : 'grid-cols-2 gap-3 rounded-2xl bg-[#11100E] p-4 sm:grid-cols-3'
+                        : galleryGridClass
+                  }`}
+                >
                   {card.gallery.map((photoUrl, idx) => {
-                    const isArchAlt =
-                      (visualStyle === 'imperial-royal' || visualStyle === 'architectural-arch') &&
-                      idx % 2 === 1;
-                    const polaroidTilt =
-                      visualStyle === 'editorial-newspaper' || visualStyle === 'botanical-garden'
-                        ? idx % 2 === 0
-                          ? '-rotate-2 bg-white p-2 pb-6 shadow-lg'
-                          : 'rotate-2 bg-white p-2 pb-6 shadow-lg'
-                        : '';
-                    const specialFrame =
-                      visualStyle === 'anime-manga'
-                        ? 'border-2 border-[#4C1D42] shadow-[4px_4px_0_#EC4899]'
-                        : visualStyle === 'chibi-kawaii'
-                          ? 'border-2 border-dashed border-[#FB7185] p-1'
-                          : visualStyle === 'genz-y2k'
-                            ? 'border-2 border-[#22D3EE]/55 shadow-[0_0_16px_rgba(34,211,238,0.2)]'
-                            : '';
+                    const gl = bodyBlueprint.galleryLayout;
+                    const isBentoLead = gl === 'editorial-bento' && idx === 0 && !isMobileFrame;
+                    const frameClasses =
+                      gl === 'polaroid-scatter'
+                        ? `${idx % 2 === 0 ? '-rotate-2' : 'rotate-2'} rounded-sm border-[#E5DEC9] bg-white p-2 pb-6 shadow-lg`
+                        : gl === 'arch-arcade'
+                          ? 'rounded-t-full rounded-b-xl border-2 p-1 shadow-md'
+                          : gl === 'filmstrip-contact'
+                            ? 'rounded-none border-[#332E29] bg-[#1C1917] p-1.5 pb-6 shadow-md'
+                            : gl === 'museum-frames'
+                              ? 'rounded-none border-2 bg-white p-2.5 shadow-sm'
+                              : gl === 'masonry-stagger'
+                                ? `${idx % 2 === 1 ? 'sm:translate-y-4' : ''} rounded-2xl shadow-md`
+                                : `${styleTokens.galleryItemRadiusClass} shadow-sm`;
+                    const aspectClass =
+                      isBentoLead
+                        ? 'aspect-[4/5] md:aspect-auto md:h-full'
+                        : gl === 'filmstrip-contact'
+                          ? 'aspect-[16/11]'
+                          : gl === 'arch-arcade'
+                            ? 'aspect-[3/4]'
+                            : gl === 'masonry-stagger'
+                              ? idx % 2 === 0
+                                ? 'aspect-[4/5]'
+                                : 'aspect-[4/3]'
+                              : gl === 'museum-frames'
+                                ? 'aspect-square'
+                                : idx === 0 || idx === 3
+                                  ? 'aspect-[4/5]'
+                                  : 'aspect-square';
                     return (
                       <CardMotionReveal
                         key={`${photoUrl}-${idx}`}
@@ -1242,6 +1276,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         delay={(idx % 4) * 0.14}
                         bidirectional={enableBidirectionalScroll}
                         replayNonce={animationReplayNonce}
+                        className={isBentoLead ? 'md:col-span-2 md:row-span-2' : ''}
                       >
                         <motion.button
                           type="button"
@@ -1256,15 +1291,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                             }
                             setLightboxIndex(idx);
                           }}
-                          className={`group relative block w-full cursor-pointer overflow-hidden ${
-                            isArchAlt ? 'rounded-full' : styleTokens.galleryItemRadiusClass
-                          } border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm ${polaroidTilt} ${specialFrame} ${
-                            visualStyle === 'gala-cinema'
-                              ? 'aspect-[16/11]'
-                              : idx === 0 || idx === 3
-                                ? 'aspect-[4/5]'
-                                : 'aspect-square'
-                          }`}
+                          className={`group relative block w-full cursor-pointer overflow-hidden border ${tokens.cardBorder} ${tokens.cardBg} ${frameClasses} ${aspectClass}`}
                         >
                           <img
                             src={photoUrl}
@@ -1276,11 +1303,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                               objectPosition: `${card.customDesign?.galleryImageFocalPoints?.[photoUrl]?.x ?? 50}% ${card.customDesign?.galleryImageFocalPoints?.[photoUrl]?.y ?? 50}%`,
                             }}
                             className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
-                              visualStyle === 'chibi-kawaii' ? 'rounded-2xl' : ''
+                              gl === 'arch-arcade' ? 'rounded-t-full rounded-b-lg' : ''
                             }`}
                           />
-                          {visualStyle === 'editorial-newspaper' && (
-                            <span className="absolute bottom-1 right-2.5 font-mono text-[9px] font-bold text-[#1F1F1F]/70">
+                          {gl === 'filmstrip-contact' && (
+                            <span className="absolute bottom-1.5 left-2.5 font-mono text-[9px] font-bold tracking-widest text-[#F59E0B]">
+                              FRAME {String(idx + 1).padStart(2, '0')}A
+                            </span>
+                          )}
+                          {gl === 'polaroid-scatter' && (
+                            <span className="absolute bottom-1.5 right-2.5 font-serif text-[10px] italic text-[#6B645C]">
                               #{String(idx + 1).padStart(2, '0')}
                             </span>
                           )}

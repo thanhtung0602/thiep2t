@@ -4,9 +4,25 @@ import { Cake, Camera, Crown, Disc3, Heart, Music, Plane, Sparkles, Star } from 
 import { resolveThemeStickerPack, STICKER_IMG } from '../data/themeStickerPacks';
 import { CanvasElement, WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, isBirthdayCard } from '../utils/cardDesignSystem';
+import { resolveTemplateCoverLayout } from '../utils/templateBodyBlueprints';
 import { CanvasElementsLayer, DIY_DRAG_MIME } from './CanvasElementsLayer';
+import {
+  CLASSIC_BESPOKE_LAYOUTS,
+  ClassicBespokeHero,
+  ClassicBespokeLayout,
+} from './ClassicBespokeHeroes';
+import {
+  EDITORIAL_BESPOKE_LAYOUTS,
+  EditorialBespokeHero,
+  EditorialBespokeLayout,
+} from './EditorialBespokeHeroes';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import {
+  POP_BIRTHDAY_BESPOKE_LAYOUTS,
+  PopAndBirthdayBespokeHero,
+  PopBirthdayBespokeLayout,
+} from './PopAndBirthdayBespokeHeroes';
 import { ThemeVisualTokens } from './ThemeTokens';
 import {
   resolveVnTraditionalHeroLayout,
@@ -85,6 +101,44 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
       return (
         <VietnameseTraditionalHero
           layout={vnTraditionalLayout}
+          card={card}
+          topOffset={topOffset}
+          isMobileFrame={isMobileFrame}
+          freeWatermark={FreeWatermark}
+          subElementControls={subElementControls}
+        />
+      );
+    }
+
+    const coverLayout = resolveTemplateCoverLayout(card);
+    if (coverLayout && CLASSIC_BESPOKE_LAYOUTS.has(coverLayout)) {
+      return (
+        <ClassicBespokeHero
+          layout={coverLayout as ClassicBespokeLayout}
+          card={card}
+          topOffset={topOffset}
+          isMobileFrame={isMobileFrame}
+          freeWatermark={FreeWatermark}
+          subElementControls={subElementControls}
+        />
+      );
+    }
+    if (coverLayout && EDITORIAL_BESPOKE_LAYOUTS.has(coverLayout)) {
+      return (
+        <EditorialBespokeHero
+          layout={coverLayout as EditorialBespokeLayout}
+          card={card}
+          topOffset={topOffset}
+          isMobileFrame={isMobileFrame}
+          freeWatermark={FreeWatermark}
+          subElementControls={subElementControls}
+        />
+      );
+    }
+    if (coverLayout && POP_BIRTHDAY_BESPOKE_LAYOUTS.has(coverLayout)) {
+      return (
+        <PopAndBirthdayBespokeHero
+          layout={coverLayout as PopBirthdayBespokeLayout}
           card={card}
           topOffset={topOffset}
           isMobileFrame={isMobileFrame}

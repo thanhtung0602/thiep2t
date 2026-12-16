@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ThemeId } from '../types/wedding';
+import { CountdownLayoutVariant } from '../utils/templateBodyBlueprints';
 import { THEME_TOKENS } from './ThemeTokens';
 
 interface CountdownTimerProps {
   targetIsoDate: string;
   themeId: ThemeId;
   compact?: boolean;
+  variant?: CountdownLayoutVariant;
 }
 
 interface TimeLeft {
@@ -41,6 +43,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   targetIsoDate,
   themeId,
   compact = false,
+  variant = 'luxury-boxes',
 }) => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(targetIsoDate));
   const tokens = THEME_TOKENS[themeId];
@@ -68,6 +71,75 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
     { label: 'Giây', value: timeLeft.seconds },
   ];
 
+  // Variant 2: Circular Medallion Rings
+  if (variant === 'circular-rings') {
+    return (
+      <div className={`mx-auto grid max-w-md grid-cols-4 ${compact ? 'gap-2' : 'gap-2.5 sm:gap-4'}`}>
+        {items.map((item) => (
+          <div
+            key={item.label}
+            className={`mx-auto flex aspect-square w-full max-w-[82px] flex-col items-center justify-center rounded-full border-2 border-dashed ${tokens.cardBorder} ${tokens.cardBg} shadow-sm`}
+          >
+            <span
+              className={`font-serif font-bold tabular-nums leading-none ${tokens.headingColor} ${
+                compact ? 'text-lg' : 'text-lg sm:text-2xl'
+              }`}
+            >
+              {String(item.value).padStart(2, '0')}
+            </span>
+            <span className={`mt-1 text-[8.5px] font-semibold uppercase tracking-widest ${tokens.mutedColor}`}>
+              {item.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Variant 3: Minimal Hairline Editorial Dividers
+  if (variant === 'minimal-hairline') {
+    return (
+      <div className={`mx-auto grid max-w-md grid-cols-4 divide-x ${tokens.cardBorder} border-y py-3`}>
+        {items.map((item) => (
+          <div key={item.label} className="flex flex-col items-center justify-center px-1">
+            <span
+              className={`font-serif font-light tabular-nums leading-none ${tokens.headingColor} ${
+                compact ? 'text-2xl' : 'text-2xl sm:text-4xl'
+              }`}
+            >
+              {String(item.value).padStart(2, '0')}
+            </span>
+            <span className={`mt-1 text-[9px] font-medium uppercase tracking-[0.22em] ${tokens.mutedColor}`}>
+              {item.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Variant 4: Pill Ribbon Capsules
+  if (variant === 'pill-ribbon') {
+    return (
+      <div className={`mx-auto inline-flex flex-wrap items-center justify-center gap-2 rounded-full border ${tokens.cardBorder} ${tokens.cardBg} px-4 py-2.5 shadow-sm sm:gap-3 sm:px-6`}>
+        {items.map((item, idx) => (
+          <React.Fragment key={item.label}>
+            <div className="flex items-baseline gap-1">
+              <span className={`font-serif font-bold tabular-nums ${tokens.headingColor} ${compact ? 'text-lg' : 'text-xl sm:text-2xl'}`}>
+                {String(item.value).padStart(2, '0')}
+              </span>
+              <span className={`text-[9px] font-bold uppercase tracking-wider ${tokens.mutedColor}`}>
+                {item.label}
+              </span>
+            </div>
+            {idx < items.length - 1 && <span className={`text-xs opacity-40 ${tokens.accentText}`}>•</span>}
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
+
+  // Variant 1: Luxury Boxes (Default)
   return (
     <div className={`grid grid-cols-4 ${compact ? 'gap-1.5' : 'gap-2 sm:gap-4'} mx-auto max-w-md`}>
       {items.map((item) => (

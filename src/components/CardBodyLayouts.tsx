@@ -3,6 +3,7 @@ import { Calendar, Clock, ExternalLink, Gift, Heart, MapPin, Sparkles, Ticket } 
 import { ThemeStickerPack } from '../data/themeStickerPacks';
 import { WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
+import { TemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
 import { BidirectionalRevealBox, GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
@@ -26,6 +27,7 @@ interface SharedBodyProps {
   threeColClass: string;
   subElementControls?: SubElementControls;
   bidirectionalMotion?: boolean;
+  blueprint?: TemplateBodyBlueprint;
 }
 
 /**
@@ -48,8 +50,10 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
   twoColClass,
   subElementControls,
   bidirectionalMotion = true,
+  blueprint,
 }) => {
   const customDesign = card.customDesign;
+  const coupleLayout = blueprint?.coupleLayout;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
   const isPlayfulLayout =
     isCharacterTheme ||
@@ -139,8 +143,183 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
     );
   }
 
+  // === BLUEPRINT LAYOUT 1: SPLIT BANNER — Full-Width Left/Right Contrast Split with Center Crest ===
+  if (coupleLayout === 'split-banner') {
+    return (
+      <section className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}>
+        <div className="mx-auto max-w-4xl">
+          <StyleSectionHeader
+            visualStyle={visualStyle}
+            tokens={tokens}
+            eyebrow="Hai Gia Đình Trân Trọng Báo Tin"
+            title="Chú Rể & Cô Dâu"
+            isMobileFrame={isMobileFrame}
+            customAccentColor={customDesign?.customAccentColor}
+            sectionIndex="01"
+          />
+          <div className={`relative mt-8 overflow-hidden rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} shadow-lg ${isMobileFrame ? 'grid grid-cols-1 divide-y' : 'grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0'} ${tokens.cardBorder}`}>
+            {[
+              { person: card.groom, label: 'Nhà Trai', asset: 'groom-avatar' as const, side: 'left' as const },
+              { person: card.bride, label: 'Nhà Gái', asset: 'bride-avatar' as const, side: 'right' as const },
+            ].map(({ person, label, asset, side }, idx) => (
+              <GentlePortraitCard key={label} side={side} delay={idx * 0.12} bidirectional={bidirectionalMotion} className="flex flex-col items-center p-6 text-center sm:p-8">
+                <span className={`rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.24em]`}>
+                  {label}
+                </span>
+                <div className={`mt-4 h-32 w-32 overflow-hidden rounded-2xl border-2 ${tokens.accentBorder} shadow-md sm:h-36 sm:w-36`}>
+                  <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
+                </div>
+                <h3 className={`mt-4 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                <p className={`mt-1 text-xs font-semibold uppercase tracking-widest ${tokens.accentText}`}>{person.roleTitle}</p>
+                <div className={`mt-3 space-y-0.5 text-xs ${tokens.bodyColor}`}>
+                  <p>{person.fatherName}</p>
+                  <p>{person.motherName}</p>
+                  <p className={`pt-1 text-[11px] ${tokens.mutedColor}`}>{person.familyAddress}</p>
+                </div>
+              </GentlePortraitCard>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // === BLUEPRINT LAYOUT 2: VERTICAL ALTERNATING — Alternating Left/Right Portrait Rows ===
+  if (coupleLayout === 'vertical-alternating') {
+    return (
+      <section className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}>
+        <div className="mx-auto max-w-3xl">
+          <StyleSectionHeader
+            visualStyle={visualStyle}
+            tokens={tokens}
+            eyebrow="Trân Trọng Giới Thiệu"
+            title="Cặp Đôi & Song Thân"
+            isMobileFrame={isMobileFrame}
+            customAccentColor={customDesign?.customAccentColor}
+            sectionIndex="01"
+          />
+          <div className="mt-8 space-y-5">
+            {[
+              { person: card.groom, label: 'Nhà Trai', asset: 'groom-avatar' as const, reverse: false },
+              { person: card.bride, label: 'Nhà Gái', asset: 'bride-avatar' as const, reverse: true },
+            ].map(({ person, label, asset, reverse }, idx) => (
+              <GentlePortraitCard
+                key={label}
+                side={reverse ? 'right' : 'left'}
+                delay={idx * 0.14}
+                bidirectional={bidirectionalMotion}
+                className={`flex flex-col items-center gap-5 rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-md ${isMobileFrame ? 'text-center' : reverse ? 'sm:flex-row-reverse sm:p-6 sm:text-right' : 'sm:flex-row sm:p-6 sm:text-left'}`}
+              >
+                <div className={`h-32 w-32 shrink-0 overflow-hidden rounded-full border-2 ${tokens.accentBorder} p-1 shadow-md sm:h-36 sm:w-36`}>
+                  <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>{label} • {person.roleTitle}</p>
+                  <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                  <div className={`mt-2.5 space-y-0.5 text-xs ${tokens.bodyColor}`}>
+                    <p className="font-medium">{person.fatherName} &amp; {person.motherName}</p>
+                    <p className={`text-[11px] ${tokens.mutedColor}`}>{person.familyAddress}</p>
+                  </div>
+                </div>
+              </GentlePortraitCard>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // === BLUEPRINT LAYOUT 3: CIRCULAR MEDALLIONS — Twin Framed Cameo Medallions + Center Heart ===
+  if (coupleLayout === 'circular-medallions') {
+    return (
+      <section className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}>
+        <div className="mx-auto max-w-4xl text-center">
+          <StyleSectionHeader
+            visualStyle={visualStyle}
+            tokens={tokens}
+            eyebrow="Nhân Duyên Trăm Năm"
+            title="Chú Rể & Cô Dâu"
+            isMobileFrame={isMobileFrame}
+            customAccentColor={customDesign?.customAccentColor}
+            sectionIndex="01"
+          />
+          <div className={`mt-8 grid items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-[1fr_auto_1fr]'}`}>
+            <GentlePortraitCard side="left" bidirectional={bidirectionalMotion} className="flex flex-col items-center">
+              <div className={`h-40 w-40 rounded-full border-2 border-dashed ${tokens.accentBorder} p-2 shadow-lg`}>
+                <GentlePortraitPhoto src={card.groom.avatarUrl} data-image-asset="groom-avatar" alt={card.groom.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
+              </div>
+              <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Trai</p>
+              <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.groom.fullName}</h3>
+              <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.groom.fatherName} · {card.groom.motherName}</p>
+              <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.groom.familyAddress}</p>
+            </GentlePortraitCard>
+
+            <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-md`}>
+              <Heart className="h-5 w-5 fill-current" />
+            </div>
+
+            <GentlePortraitCard side="right" delay={0.14} bidirectional={bidirectionalMotion} className="flex flex-col items-center">
+              <div className={`h-40 w-40 rounded-full border-2 border-dashed ${tokens.accentBorder} p-2 shadow-lg`}>
+                <GentlePortraitPhoto src={card.bride.avatarUrl} data-image-asset="bride-avatar" alt={card.bride.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
+              </div>
+              <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Gái</p>
+              <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.bride.fullName}</h3>
+              <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.bride.fatherName} · {card.bride.motherName}</p>
+              <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.bride.familyAddress}</p>
+            </GentlePortraitCard>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // === BLUEPRINT LAYOUT 4: MAGAZINE MONOGRAM — Clean Editorial Grid with Oversized Watermark Initials ===
+  if (coupleLayout === 'magazine-monogram') {
+    return (
+      <section className={`${sectionPadClass} ${customDesign?.customBgColor ? '' : tokens.sectionAltBg}`}>
+        <div className="mx-auto max-w-4xl">
+          <StyleSectionHeader
+            visualStyle={visualStyle}
+            tokens={tokens}
+            eyebrow="Editorial Profile"
+            title="Hai Gia Đình & Cặp Đôi"
+            isMobileFrame={isMobileFrame}
+            customAccentColor={customDesign?.customAccentColor}
+            sectionIndex="01"
+          />
+          <div className={`mt-8 grid gap-5 ${twoColClass}`}>
+            {[
+              { person: card.groom, label: 'GROOM • NHÀ TRAI', asset: 'groom-avatar' as const, side: 'left' as const },
+              { person: card.bride, label: 'BRIDE • NHÀ GÁI', asset: 'bride-avatar' as const, side: 'right' as const },
+            ].map(({ person, label, asset, side }, idx) => (
+              <GentlePortraitCard key={label} side={side} delay={idx * 0.14} bidirectional={bidirectionalMotion} className={`relative overflow-hidden border ${tokens.cardBorder} ${tokens.cardBg} p-6 text-left shadow-sm`}>
+                <span aria-hidden="true" className={`pointer-events-none absolute -right-2 -top-4 font-serif text-8xl font-light opacity-10 ${tokens.headingColor}`}>
+                  {(person.shortName || 'W').charAt(0)}
+                </span>
+                <p className={`text-[9.5px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}>{label}</p>
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="h-24 w-20 shrink-0 overflow-hidden border border-current/15 shadow-xs">
+                    <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className={`font-serif text-xl font-bold leading-snug ${tokens.headingColor}`}>{person.fullName}</h3>
+                    <p className={`mt-1 text-[11px] italic ${tokens.mutedColor}`}>{person.roleTitle}</p>
+                  </div>
+                </div>
+                <div className={`mt-4 border-t ${tokens.cardBorder} pt-3 text-xs ${tokens.bodyColor}`}>
+                  <p>{person.fatherName} &amp; {person.motherName}</p>
+                  <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{person.familyAddress}</p>
+                </div>
+              </GentlePortraitCard>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // === LAYOUT A: EDITORIAL NEWSPAPER — Horizontal Press Dossier ===
-  if (visualStyle === 'editorial-newspaper') {
+  if (coupleLayout === 'editorial-dossier' || (!coupleLayout && visualStyle === 'editorial-newspaper')) {
     const isNoir = card.themeId === 'monochrome-noir';
     return (
       <section
@@ -760,9 +939,62 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
   isMobileFrame,
   cardPadClass,
   bidirectionalMotion = true,
+  blueprint,
 }) => {
   const secondaryPhoto = card.gallery[1] || card.heroPhotoUrl;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
+  const storyLayout = blueprint?.storyLayout;
+
+  // Dedicated Blueprint Story Layouts (stationery-letter & pullquote-card)
+  if (storyLayout === 'stationery-letter') {
+    return (
+      <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
+        <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
+          <div className={`relative overflow-hidden rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-md`}>
+            <div className="flex items-center justify-between border-b border-dashed border-current/20 pb-3 text-[10px] font-bold uppercase tracking-[0.26em]">
+              <span className={tokens.accentText}>THƯ TAY GỬI BẠN</span>
+              <span className={tokens.mutedColor}>{card.weddingDateDisplay}</span>
+            </div>
+            <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-3xl'}`}>
+              {card.loveStoryTitle}
+            </h3>
+            <p className={`mt-3 text-xs leading-[1.95] sm:text-sm ${tokens.bodyColor}`} style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, rgba(197,160,89,0.14) 28px)' }}>
+              {card.loveStoryText}
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <span className={`font-serif text-base italic ${tokens.headingColor}`}>
+                — {card.groom.shortName} &amp; {card.bride.shortName}
+              </span>
+              <span className={`flex h-7 w-7 items-center justify-center rounded-full ${tokens.accentBg} text-[11px] ${tokens.buttonTextOnAccent}`}>
+                ♥
+              </span>
+            </div>
+          </div>
+        </BidirectionalRevealBox>
+      </section>
+    );
+  }
+
+  if (storyLayout === 'pullquote-card') {
+    return (
+      <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
+        <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
+          <div className={`relative overflow-hidden rounded-3xl border-l-4 ${tokens.accentBorder} ${tokens.cardBg} ${cardPadClass} text-left shadow-md`}>
+            <span className={`font-serif text-5xl leading-none opacity-30 ${tokens.accentText}`}>“</span>
+            <h3 className={`-mt-2 font-serif font-bold ${tokens.headingColor} ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>
+              {card.loveStoryTitle}
+            </h3>
+            <p className={`mt-3 text-xs italic leading-relaxed sm:text-sm ${tokens.bodyColor}`}>
+              {card.loveStoryText}
+            </p>
+            <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>
+              {card.groom.shortName} &amp; {card.bride.shortName} • LOVE STORY
+            </p>
+          </div>
+        </BidirectionalRevealBox>
+      </section>
+    );
+  }
 
   return (
     <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
@@ -774,7 +1006,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
         className="mx-auto max-w-4xl"
       >
         {/* A. EDITORIAL NEWSPAPER — Broadsheet Feature Article */}
-        {visualStyle === 'editorial-newspaper' ? (
+        {storyLayout === 'magazine-columns' || (!storyLayout && visualStyle === 'editorial-newspaper') ? (
           <div className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-left`}>
             <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#404040]">
               <span>FEATURE STORY</span>
@@ -793,7 +1025,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               {card.loveStoryText}
             </p>
           </div>
-        ) : isCharacterTheme || visualStyle === 'chibi-kawaii' || visualStyle === 'anime-manga' || visualStyle === 'birthday-party' ? (
+        ) : storyLayout === 'sticker-chat' || (!storyLayout && (isCharacterTheme || visualStyle === 'chibi-kawaii' || visualStyle === 'anime-manga' || visualStyle === 'birthday-party')) ? (
           /* B. SCRAPBOOK / COMIC STORY PANEL + PERSISTENT CHARACTER STICKER */
           <div
             className={`relative ${styleSurfaceClass} ${cardPadClass} ${
@@ -838,7 +1070,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               )}
             </div>
           </div>
-        ) : visualStyle === 'botanical-garden' || visualStyle === 'architectural-arch' ? (
+        ) : storyLayout === 'photo-split' || (!storyLayout && (visualStyle === 'botanical-garden' || visualStyle === 'architectural-arch')) ? (
           /* C. POSTCARD & LOVE LETTER ASYMMETRIC SPLIT */
           <div
             className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} ${
@@ -939,13 +1171,126 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   cardPadClass,
   threeColClass,
   bidirectionalMotion = true,
+  blueprint,
 }) => {
+  const eventsLayout = blueprint?.eventsLayout;
+
+  // DEDICATED EVENTS LAYOUT A: TIMELINE RAIL (Vertical milestone rail!)
+  if (eventsLayout === 'timeline-rail') {
+    return (
+      <div className="relative mx-auto mt-8 max-w-3xl space-y-5 pl-6 before:absolute before:bottom-4 before:left-2 before:top-4 before:w-0.5 before:bg-[#C5A059]/45 sm:mt-10 sm:pl-9">
+        {card.events.map((ev, idx) => (
+          <BidirectionalRevealBox key={ev.id} delay={idx * 0.1} duration={0.9} yOffset={22} bidirectional={bidirectionalMotion}>
+            <div className={`relative rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm`}>
+              <span className={`absolute -left-[25px] top-6 h-4 w-4 rounded-full border-2 border-white ${tokens.accentBg} shadow sm:-left-[37px]`} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={`rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider`}>
+                  {ev.time} • {ev.date}
+                </span>
+                {ev.lunarDate && <span className={`text-[11px] italic ${tokens.mutedColor}`}>{ev.lunarDate}</span>}
+              </div>
+              <h3 className={`mt-2.5 font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+              <p className={`mt-1 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
+              <p className={`mt-0.5 text-xs ${tokens.mutedColor}`}>{ev.address}</p>
+              {ev.mapUrl && (
+                <a
+                  href={sanitizeExternalUrl(ev.mapUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`mt-3 inline-flex items-center gap-1.5 text-xs font-bold underline-offset-4 hover:underline ${tokens.accentText}`}
+                >
+                  <MapPin className="h-3.5 w-3.5" /> Chỉ đường Google Maps <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          </BidirectionalRevealBox>
+        ))}
+      </div>
+    );
+  }
+
+  // DEDICATED EVENTS LAYOUT B: EDITORIAL ROWS (Crisp Press Schedule Table)
+  if (eventsLayout === 'editorial-rows') {
+    return (
+      <div className={`mx-auto mt-8 max-w-4xl divide-y ${tokens.cardBorder} border-y ${tokens.cardBg} sm:mt-10`}>
+        {card.events.map((ev, idx) => (
+          <BidirectionalRevealBox key={ev.id} delay={idx * 0.08} duration={0.85} yOffset={18} bidirectional={bidirectionalMotion}>
+            <div className={`grid items-center gap-4 px-5 py-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-[140px_1fr_auto]'}`}>
+              <div>
+                <p className={`font-serif text-2xl font-bold leading-none ${tokens.headingColor}`}>{ev.time}</p>
+                <p className={`mt-1 text-[10.5px] font-semibold uppercase tracking-widest ${tokens.accentText}`}>{ev.date}</p>
+              </div>
+              <div>
+                <h3 className={`font-serif text-lg font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                <p className={`mt-0.5 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
+                <p className={`text-xs ${tokens.mutedColor}`}>{ev.address}</p>
+              </div>
+              {ev.mapUrl && (
+                <a
+                  href={sanitizeExternalUrl(ev.mapUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-none border ${tokens.accentBorder} px-4 py-2 text-[11px] font-bold uppercase tracking-wider ${tokens.accentText} transition hover:opacity-80`}
+                >
+                  <MapPin className="h-3.5 w-3.5" /> Bản đồ
+                </a>
+              )}
+            </div>
+          </BidirectionalRevealBox>
+        ))}
+      </div>
+    );
+  }
+
+  // DEDICATED EVENTS LAYOUT C: FEATURED SPLIT (Primary Highlight Banner + Secondary Grid)
+  if (eventsLayout === 'featured-split') {
+    return (
+      <div className="mx-auto mt-8 max-w-4xl space-y-4 sm:mt-10">
+        {card.events.map((ev, idx) => {
+          const isPrimary = idx === card.events.length - 1;
+          return (
+            <BidirectionalRevealBox key={ev.id} delay={idx * 0.1} duration={0.9} yOffset={22} bidirectional={bidirectionalMotion}>
+              <div
+                className={`rounded-3xl border ${isPrimary ? `${tokens.accentBorder} shadow-lg` : tokens.cardBorder} ${tokens.cardBg} p-6 ${isPrimary ? 'sm:p-8' : ''}`}
+              >
+                <div className={`flex flex-col justify-between gap-4 ${isMobileFrame ? '' : 'sm:flex-row sm:items-center'}`}>
+                  <div>
+                    <span className={`inline-block rounded-full ${isPrimary ? `${tokens.accentBg} ${tokens.buttonTextOnAccent}` : `${tokens.badgeBg} ${tokens.badgeText}`} px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest`}>
+                      {isPrimary ? '★ SỰ KIỆN CHÍNH' : `SỰ KIỆN 0${idx + 1}`}
+                    </span>
+                    <h3 className={`mt-2 font-serif text-2xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                    <p className={`mt-1 text-xs font-semibold ${tokens.bodyColor}`}>
+                      {ev.time} • {ev.date} {ev.lunarDate ? `(${ev.lunarDate})` : ''}
+                    </p>
+                    <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>📍 {ev.venueName} — {ev.address}</p>
+                  </div>
+                  {ev.mapUrl && (
+                    <a
+                      href={sanitizeExternalUrl(ev.mapUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full ${tokens.accentBg} ${tokens.buttonTextOnAccent} px-5 py-2.5 text-xs font-bold shadow transition hover:opacity-90`}
+                    >
+                      <MapPin className="h-3.5 w-3.5" /> Mở Google Maps
+                    </a>
+                  )}
+                </div>
+              </div>
+            </BidirectionalRevealBox>
+          );
+        })}
+      </div>
+    );
+  }
+
   const isTicketStyle =
-    Boolean(stickerPack && stickerPack.heroFrame !== 'none') ||
-    visualStyle === 'chibi-kawaii' ||
-    visualStyle === 'anime-manga' ||
-    visualStyle === 'birthday-party' ||
-    visualStyle === 'botanical-garden';
+    eventsLayout === 'ticket-stubs' ||
+    (!eventsLayout &&
+      (Boolean(stickerPack && stickerPack.heroFrame !== 'none') ||
+        visualStyle === 'chibi-kawaii' ||
+        visualStyle === 'anime-manga' ||
+        visualStyle === 'birthday-party' ||
+        visualStyle === 'botanical-garden'));
 
   // TICKET / BOARDING-PASS STUB LAYOUT (Distinct horizontal stub per event!)
   if (isTicketStyle) {

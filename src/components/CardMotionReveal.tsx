@@ -498,6 +498,7 @@ interface CardMotionRevealProps {
   tallSection?: boolean;
   replayNonce?: number;
   className?: string;
+  innerClassName?: string;
   children: React.ReactNode;
 }
 
@@ -511,6 +512,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   tallSection = false,
   replayNonce = 0,
   className = "",
+  innerClassName = "",
   children,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -530,8 +532,10 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
     },
   );
 
+  const combinedClassName = [className, innerClassName].filter(Boolean).join(" ");
+
   if (!active) {
-    return <div className={className}>{children}</div>;
+    return <div className={combinedClassName}>{children}</div>;
   }
 
   const spec = getRevealMotionSpec(preset, role);
@@ -550,7 +554,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
         initial={spec.hidden}
         animate={spec.visible}
         transition={enterTransition}
-        className={className}
+        className={combinedClassName}
       >
         {children}
       </motion.div>
@@ -571,6 +575,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
         animate={isVisible ? spec.visible : directionalHidden}
         transition={isVisible ? enterTransition : exitTransition}
         style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
+        className={innerClassName || undefined}
       >
         {children}
       </motion.div>
@@ -586,6 +591,7 @@ interface BidirectionalRevealBoxProps {
   bidirectional?: boolean;
   tallSection?: boolean;
   className?: string;
+  innerClassName?: string;
   children: React.ReactNode;
 }
 
@@ -600,6 +606,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
   bidirectional = false,
   tallSection = false,
   className = "",
+  innerClassName = "",
   children,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -618,8 +625,17 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
     },
   );
 
+  const stretchFull = /\bh-full\b/.test(className);
+  const resolvedInnerClass = [stretchFull ? "h-full" : "", innerClassName]
+    .filter(Boolean)
+    .join(" ");
+
   if (!active) {
-    return <div className={className}>{children}</div>;
+    return (
+      <div className={[className, innerClassName].filter(Boolean).join(" ")}>
+        {children}
+      </div>
+    );
   }
 
   const hiddenState = {
@@ -639,6 +655,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
             : { duration: 0.22, ease: "easeOut" }
         }
         style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
+        className={resolvedInnerClass || undefined}
       >
         {children}
       </motion.div>
@@ -692,7 +709,7 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   };
 
   return (
-    <div ref={outerRef} className={className}>
+    <div ref={outerRef} className="min-w-0">
       <motion.div
         initial={hiddenState}
         animate={isVisible ? { opacity: 1, x: 0, y: 0, scale: 1 } : hiddenState}
@@ -702,6 +719,7 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
             : { duration: 0.22, ease: "easeOut" }
         }
         style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
+        className={className}
       >
         {children}
       </motion.div>

@@ -1318,68 +1318,74 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     <div
                       className={`mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/45 ${
                         tokens.isDark
-                          ? 'bg-[#161D2C]'
+                          ? 'bg-[#161D2C]/95'
                           : card.themeId === 'royal-crimson'
-                            ? 'bg-[#631318] text-[#FAF3E6]'
-                            : 'bg-[#4E3829] text-[#FAF5EE]'
-                      } ${isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'} shadow-2xl`}
+                            ? 'bg-[#631318]/95 text-[#FAF3E6]'
+                            : 'bg-[#4E3829]/95 text-[#FAF5EE]'
+                      } ${isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'} shadow-2xl backdrop-blur-md`}
                     >
-                    <div className="text-center">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/20 px-3 py-0.5 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#E8CFA0]">
-                        <Crown className="h-2.5 w-2.5" /> Timeline Độc Bản VIP
-                      </span>
-                      <h3
-                        className={`mt-2 font-serif font-semibold tracking-wide text-white ${
-                          isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-                        }`}
-                      >
-                        {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
-                      </h3>
-                      <div className="mx-auto mt-3 h-px w-16 bg-[#C5A059]/70" />
-                    </div>
+                      <div className="text-center">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/20 px-3 py-0.5 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#E8CFA0]">
+                          <Crown className="h-2.5 w-2.5" /> Timeline Độc Bản VIP
+                        </span>
+                        <h3
+                          className={`mt-2 font-serif font-semibold tracking-wide text-white ${
+                            isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                          }`}
+                        >
+                          {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
+                        </h3>
+                        <div className="mx-auto mt-3 h-px w-16 bg-[#C5A059]/70" />
+                      </div>
 
-                    <div className="mt-7 space-y-0">
-                      {timelineItems.map((item, idx) => {
-                        const isLast = idx === timelineItems.length - 1;
-                        return (
-                          <CardMotionReveal
-                            key={item.id}
-                            preset={resolvedAnimPreset}
-                            role={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
-                            delay={Math.min(idx * 0.13, 0.6)}
-                            bidirectional={enableBidirectionalScroll}
-                            replayNonce={animationReplayNonce}
-                            className={`grid ${
-                              isMobileFrame
-                                ? 'grid-cols-[82px_22px_1fr] gap-2.5'
-                                : 'grid-cols-[90px_26px_1fr] gap-3 sm:grid-cols-[1fr_32px_1.35fr] sm:gap-5'
-                            } items-stretch`}
-                          >
-                            <div className="flex items-start justify-end gap-2 pt-0.5 text-right">
-                              {item.icon && item.icon !== 'none' && (
-                                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#E8CFA0]">
-                                  {renderTimelineIcon(item.icon)}
+                      <div className="mx-auto mt-7 max-w-lg">
+                        {timelineItems.map((item, idx) => {
+                          const isFirst = idx === 0;
+                          const isLast = idx === timelineItems.length - 1;
+                          return (
+                            <CardMotionReveal
+                              key={item.id}
+                              preset={resolvedAnimPreset}
+                              role="slide-up"
+                              delay={Math.min(idx * 0.08, 0.48)}
+                              bidirectional={enableBidirectionalScroll}
+                              replayNonce={animationReplayNonce}
+                              innerClassName={`grid ${
+                                isMobileFrame
+                                  ? 'grid-cols-[88px_24px_1fr] gap-2.5'
+                                  : 'grid-cols-[92px_28px_1fr] gap-3 sm:grid-cols-[126px_34px_1fr] sm:gap-5'
+                              } items-stretch`}
+                            >
+                              <div className="flex items-start justify-end gap-1.5 pt-0.5 text-right sm:gap-2">
+                                {item.icon && item.icon !== 'none' && (
+                                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#E8CFA0]">
+                                    {renderTimelineIcon(item.icon)}
+                                  </span>
+                                )}
+                                <span className="whitespace-nowrap font-sans text-xs font-semibold tabular-nums tracking-wide text-[#FAF5EE] sm:text-sm">
+                                  {item.time}
                                 </span>
-                              )}
-                              <span className="font-sans text-xs font-semibold tabular-nums tracking-wide text-[#FAF5EE] sm:text-sm">
-                                {item.time}
-                              </span>
-                            </div>
+                              </div>
 
-                            <div className="flex flex-col items-center">
-                              <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FAF5EE] ring-4 ring-[#C5A059]/30" />
-                              {!isLast && <span className="my-1 w-px flex-1 bg-white/25" />}
-                            </div>
+                              <div className="relative flex justify-center">
+                                {!isFirst && (
+                                  <span className="pointer-events-none absolute top-0 h-2.5 w-px bg-[#C5A059]/50" />
+                                )}
+                                {!isLast && (
+                                  <span className="pointer-events-none absolute bottom-0 top-3.5 w-px bg-gradient-to-b from-[#C5A059]/60 via-white/30 to-[#C5A059]/45" />
+                                )}
+                                <span className="relative z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FAF5EE] ring-4 ring-[#C5A059]/35" />
+                              </div>
 
-                            <div className={`${isLast ? 'pb-1' : 'pb-5 sm:pb-6'} min-w-0`}>
-                              <p className="text-xs leading-relaxed text-[#FAF5EE]/95 sm:text-sm">
-                                {item.title}
-                              </p>
-                            </div>
-                          </CardMotionReveal>
-                        );
-                      })}
-                    </div>
+                              <div className={`${isLast ? 'pb-1' : 'pb-5 sm:pb-6'} min-w-0 text-left`}>
+                                <p className="text-xs leading-relaxed text-[#FAF5EE]/95 sm:text-sm">
+                                  {item.title}
+                                </p>
+                              </div>
+                            </CardMotionReveal>
+                          );
+                        })}
+                      </div>
                     </div>
                   </CardMotionReveal>
                 ) : (
@@ -1390,18 +1396,27 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     replayNonce={animationReplayNonce}
                   >
                     <div
-                      className={`mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm`}
+                      className={`mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm sm:p-6`}
                     >
                       <h3 className={`text-center font-serif text-lg font-semibold ${tokens.headingColor}`}>
-                        Lịch Trình Dự Kiến
+                        {isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Dự Kiến'}
                       </h3>
-                      <div className="mt-4 divide-y divide-[#F0EAE2]">
+                      <div
+                        className={`mt-4 divide-y ${
+                          tokens.isDark ? 'divide-white/12' : 'divide-[#EFE6DA]'
+                        }`}
+                      >
                         {timelineItems.map((item) => (
-                          <div key={item.id} className="flex items-center gap-4 py-2.5 text-xs">
-                            <span className={`w-14 shrink-0 font-semibold tabular-nums ${tokens.accentText}`}>
+                          <div key={item.id} className="flex items-start gap-3 py-2.5 text-xs sm:gap-4 sm:text-sm">
+                            <span
+                              className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${tokens.accentBg}`}
+                            />
+                            <span className={`w-14 shrink-0 whitespace-nowrap font-semibold tabular-nums ${tokens.accentText}`}>
                               {item.time}
                             </span>
-                            <span className={tokens.bodyColor}>{item.title}</span>
+                            <span className={`min-w-0 flex-1 leading-relaxed ${tokens.bodyColor}`}>
+                              {item.title}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -1514,6 +1529,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         bidirectional={enableBidirectionalScroll}
                         replayNonce={animationReplayNonce}
                         className={isBentoLead ? 'md:col-span-2 md:row-span-2' : ''}
+                        innerClassName={isBentoLead ? 'h-full' : ''}
                       >
                         <motion.button
                           type="button"

@@ -752,7 +752,8 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               scaleFrom={0.88}
               duration={0.95}
               bidirectional={bidirectionalMotion}
-              className="mt-6 flex justify-center"
+              className="mt-6"
+              innerClassName="flex justify-center"
             >
               <img
                 loading="lazy"
@@ -1219,7 +1220,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
         {card.events.map((ev, idx) => (
           <BidirectionalRevealBox key={ev.id} delay={idx * 0.1} duration={0.9} yOffset={22} bidirectional={bidirectionalMotion}>
             <div className={`relative rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm`}>
-              <span className={`absolute -left-[25px] top-6 h-4 w-4 rounded-full border-2 border-white ${tokens.accentBg} shadow sm:-left-[37px]`} />
+              <span className={`absolute -left-[23px] top-6 h-4 w-4 rounded-full border-2 border-white ${tokens.accentBg} shadow sm:-left-[35px]`} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider`}>
                   {ev.time} • {ev.date}

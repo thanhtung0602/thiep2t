@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Aperture, Gem, Layers, Sparkles } from 'lucide-react';
 import { Envelope3DArchitectureId } from '../utils/templateEnvelopeSignatures';
+import { SmartCoupleNames } from './SmartCoupleNames';
 
 export interface ExtraEnvelopePalette {
   backdrop: string;
@@ -310,7 +311,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
                 <Layers className="h-3.5 w-3.5" /> Z-FOLD ACCORDION
               </span>
               <p className="mt-1 font-serif text-lg font-bold">
-                {isBirthday ? groomName : `${groomName} & ${brideName}`}
+                {isBirthday ? (
+                  groomName
+                ) : (
+                  <SmartCoupleNames left={groomName} sep="&" sepText="&" right={brideName} />
+                )}
               </p>
             </div>
             {/* Inner Unfolded Top Panel Face */}

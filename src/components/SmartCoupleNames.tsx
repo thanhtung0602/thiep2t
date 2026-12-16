@@ -1,0 +1,210 @@
+import React, { useLayoutEffect, useRef, useState } from 'react';
+
+export interface ParsedCoupleName {
+  left: string;
+  sep: string;
+  right: string;
+}
+
+const COUPLE_SEP_REGEX = /^(.+?)\s+(&|♥|❤|囍|×|—|\+)\s+(.+)$/;
+const HEADLINE_EXCLUDE_REGEX = /\b(SAY|I DO|WEDDING|BIRTHDAY|EDITION|INVITES?)\b/i;
+
+/**
+ * Parses a wedding couple string like "Quốc Huy & Bảo Ngọc" or "Bảo Long 囍 Tường Vy".
+ * Returns null for multi-line manual text, sentences/headlines, or single names.
+ */
+export function parseCoupleNamePair(raw: string): ParsedCoupleName | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.includes('\n')) return null;
+  if (HEADLINE_EXCLUDE_REGEX.test(trimmed)) return null;
+
+  const match = trimmed.match(COUPLE_SEP_REGEX);
+  if (!match) return null;
+
+  const left = match[1].trim();
+  const sep = match[2].trim();
+  const right = match[3].trim();
+
+  if (!left || !right) return null;
+  // Exclude long prose sentences; real Vietnamese full names are at most 5-6 words per person
+  if (left.split(/\s+/).length > 6 || right.split(/\s+/).length > 6) return null;
+
+  return { left, sep, right };
+}
+
+let sharedProbeEl: HTMLSpanElement | null = null;
+
+function getSharedProbe(): HTMLSpanElement {
+  if (!sharedProbeEl || !document.body.contains(sharedProbeEl)) {
+    sharedProbeEl = document.createElement('span');
+    sharedProbeEl.setAttribute('aria-hidden', 'true');
+    sharedProbeEl.style.position = 'fixed';
+    sharedProbeEl.style.left = '-99999px';
+    sharedProbeEl.style.top = '-99999px';
+    sharedProbeEl.style.visibility = 'hidden';
+    sharedProbeEl.style.pointerEvents = 'none';
+    sharedProbeEl.style.whiteSpace = 'nowrap';
+    sharedProbeEl.style.margin = '0';
+    sharedProbeEl.style.padding = '0';
+    document.body.appendChild(sharedProbeEl);
+  }
+  return sharedProbeEl;
+}
+
+function measureStyledTextWidth(styleSource: HTMLElement, text: string): number {
+  const cs = window.getComputedStyle(styleSource);
+  const probe = getSharedProbe();
+  probe.style.fontFamily = cs.fontFamily;
+  probe.style.fontSize = cs.fontSize;
+  probe.style.fontWeight = cs.fontWeight;
+  probe.style.fontStyle = cs.fontStyle;
+  probe.style.fontVariant = cs.fontVariant;
+  probe.style.letterSpacing = cs.letterSpacing;
+  probe.style.textTransform = cs.textTransform;
+  probe.textContent = text;
+  return probe.getBoundingClientRect().width;
+}
+
+function findContainingBlock(el: HTMLElement | null): HTMLElement | null {
+  let cur = el?.parentElement || null;
+  while (cur && cur !== document.body) {
+    const cs = window.getComputedStyle(cur);
+    const isEditableWrapper =
+      cur.hasAttribute('data-editable-slot') ||
+      cur.hasAttribute('data-editable-content');
+    if (
+      !isEditableWrapper &&
+      cs.display !== 'inline' &&
+      cs.display !== 'inline-block' &&
+      cs.display !== 'inline-flex' &&
+      cur.clientWidth > 0
+    ) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return document.documentElement;
+}
+
+interface SmartCoupleNamesProps {
+  left: string;
+  sep?: React.ReactNode;
+  sepText?: string;
+  right: string;
+  align?: 'center' | 'left' | 'right';
+}
+
+/**
+ * Keeps groom & bride names on ONE clean single line whenever they fit,
+ * and automatically stacks them into THREE balanced lines (Groom / & / Bride)
+ * whenever 1 line would wrap awkwardly (e.g. never "Quốc Huy & Bảo / Ngọc").
+ */
+export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
+  left,
+  sep = '&',
+  sepText = '&',
+  right,
+  align = 'center',
+}) => {
+  const rootRef = useRef<HTMLSpanElement | null>(null);
+  const [layout, setLayout] = useState<{
+    stacked: boolean;
+    leftFits: boolean;
+    rightFits: boolean;
+  }>({
+    stacked: false,
+    leftFits: true,
+    rightFits: true,
+  });
+
+  useLayoutEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const container = findContainingBlock(node);
+    const styleSource = node.parentElement || node;
+    if (!container) return;
+
+    const compute = () => {
+      const containerStyle = window.getComputedStyle(container);
+      const padX =
+        (parseFloat(containerStyle.paddingLeft) || 0) +
+        (parseFloat(containerStyle.paddingRight) || 0);
+      const borderX =
+        (parseFloat(containerStyle.borderLeftWidth) || 0) +
+        (parseFloat(containerStyle.borderRightWidth) || 0);
+      const available = Math.max(0, container.clientWidth - padX - borderX - 8);
+      if (available <= 0) return;
+
+      const fullWidth = measureStyledTextWidth(styleSource, `${left} ${sepText} ${right}`);
+      if (fullWidth <= available) {
+        setLayout((prev) =>
+          !prev.stacked && prev.leftFits && prev.rightFits
+            ? prev
+            : { stacked: false, leftFits: true, rightFits: true }
+        );
+      } else {
+        const leftWidth = measureStyledTextWidth(styleSource, left);
+        const rightWidth = measureStyledTextWidth(styleSource, right);
+        const next = {
+          stacked: true,
+          leftFits: leftWidth <= available,
+          rightFits: rightWidth <= available,
+        };
+        setLayout((prev) =>
+          prev.stacked === next.stacked &&
+          prev.leftFits === next.leftFits &&
+          prev.rightFits === next.rightFits
+            ? prev
+            : next
+        );
+      }
+    };
+
+    compute();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(compute);
+      ro.observe(container);
+    }
+
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) compute();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+    };
+  }, [left, sepText, right]);
+
+  const alignItemsClass =
+    align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center';
+
+  if (layout.stacked) {
+    return (
+      <span
+        ref={rootRef}
+        className={`inline-flex max-w-full flex-col ${alignItemsClass} leading-[1.15]`}
+      >
+        <span className={layout.leftFits ? 'whitespace-nowrap' : 'text-balance'}>{left}</span>
+        <span className="my-[0.08em] text-[0.76em] leading-none opacity-90">{sep}</span>
+        <span className={layout.rightFits ? 'whitespace-nowrap' : 'text-balance'}>{right}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      ref={rootRef}
+      className="inline-flex max-w-full items-baseline justify-center whitespace-nowrap"
+    >
+      <span>{left}</span>
+      <span className="mx-[0.22em]">{sep}</span>
+      <span>{right}</span>
+    </span>
+  );
+};

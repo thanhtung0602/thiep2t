@@ -3,6 +3,68 @@ import { Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { createDragAutoScroller } from '../utils/longPressDrag';
+import { parseCoupleNamePair, SmartCoupleNames } from './SmartCoupleNames';
+
+function enhanceCoupleNameElement(node: React.ReactNode): React.ReactNode {
+  if (!React.isValidElement<{ children?: React.ReactNode; className?: string }>(node)) {
+    return node;
+  }
+  const elProps = node.props;
+  const cls = typeof elProps.className === 'string' ? elProps.className : '';
+  const align: 'center' | 'left' | 'right' = /\btext-left\b/.test(cls)
+    ? 'left'
+    : /\btext-right\b/.test(cls)
+      ? 'right'
+      : 'center';
+
+  if (typeof elProps.children === 'string') {
+    const parsed = parseCoupleNamePair(elProps.children);
+    if (parsed) {
+      return React.cloneElement(
+        node,
+        undefined,
+        <SmartCoupleNames
+          left={parsed.left}
+          sep={parsed.sep}
+          sepText={parsed.sep}
+          right={parsed.right}
+          align={align}
+        />
+      );
+    }
+    return node;
+  }
+
+  const rawArr = React.Children.toArray(elProps.children).filter(
+    (c) => !(typeof c === 'string' && c.trim() === '')
+  );
+  if (rawArr.length === 3 && typeof rawArr[0] === 'string' && typeof rawArr[2] === 'string') {
+    const left = rawArr[0].trim();
+    const right = rawArr[2].trim();
+    let sepText = '';
+    if (typeof rawArr[1] === 'string') {
+      sepText = rawArr[1].trim();
+    } else if (React.isValidElement<{ children?: React.ReactNode }>(rawArr[1])) {
+      const inner = rawArr[1].props.children;
+      if (typeof inner === 'string') sepText = inner.trim();
+    }
+    if (left && right && /^(&|♥|❤|囍|×|—|\+)$/.test(sepText)) {
+      return React.cloneElement(
+        node,
+        undefined,
+        <SmartCoupleNames
+          left={left}
+          sep={rawArr[1]}
+          sepText={sepText}
+          right={right}
+          align={align}
+        />
+      );
+    }
+  }
+
+  return node;
+}
 
 export interface SelectedSubElementMeta {
   slotId: string;
@@ -158,7 +220,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     }
   };
 
-  const renderedChildren =
+  const rawRenderedChildren =
     typeof children === 'function'
       ? children({
           text: resolvedText,
@@ -168,6 +230,16 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       : override?.text !== undefined && override.text !== '' && React.isValidElement(children)
         ? React.cloneElement(children, undefined, override.text)
         : children;
+
+  const isCoupleNameSlot =
+    slotId === 'hero-names' ||
+    slotId === 'hero-navy-fullnames' ||
+    slotId === 'hero-vn-right-names' ||
+    slotId.endsWith('-couple-names');
+
+  const renderedChildren = isCoupleNameSlot
+    ? enhanceCoupleNameElement(rawRenderedChildren)
+    : rawRenderedChildren;
 
   const startSlotDrag = (
     startX: number,
@@ -708,6 +780,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       ) : (
         <div
           ref={contentRef}
+          data-editable-content="true"
           data-studio-color={override?.color ? '1' : undefined}
           data-studio-bg={override?.bgColor ? '1' : undefined}
           data-studio-font={fontCss ? '1' : undefined}

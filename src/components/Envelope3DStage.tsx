@@ -24,6 +24,7 @@ import {
 } from '../utils/templateEnvelopeSignatures';
 import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
+import { SmartCoupleNames } from './SmartCoupleNames';
 
 export type Envelope3DArchitecture = Envelope3DArchitectureId;
 
@@ -1259,13 +1260,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           {isBirthday ? (
             groomName
           ) : (
-            <>
-              {groomName}
-              <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
-                &amp;
-              </span>
-              {brideName}
-            </>
+            <SmartCoupleNames
+              left={groomName}
+              sep={
+                <span style={{ color: palette.trimColor }} className="italic">
+                  &amp;
+                </span>
+              }
+              sepText="&"
+              right={brideName}
+            />
           )}
         </h3>
 

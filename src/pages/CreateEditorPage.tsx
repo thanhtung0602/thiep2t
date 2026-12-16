@@ -236,6 +236,10 @@ export const CreateEditorPage: React.FC = () => {
   const [editingGalleryImageIndex, setEditingGalleryImageIndex] = useState<number | null>(null);
   const [selectedDirectImage, setSelectedDirectImage] = useState<DirectImageAsset | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
+  const [musicCategoryFilter, setMusicCategoryFilter] = useState<
+    'all' | 'vocal' | 'classic' | 'instrumental' | 'birthday'
+  >('all');
+  const [musicSearchQuery, setMusicSearchQuery] = useState('');
   const studioMusicMutedRef = useRef(false);
   const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
   const [uploadErrorNote, setUploadErrorNote] = useState<string | null>(null);
@@ -3642,21 +3646,81 @@ export const CreateEditorPage: React.FC = () => {
                               )}
                             </div>
 
-                            {/* Royalty-Free Wedding Music Library */}
+                            {/* Royalty-Free Real Studio & Vocal Music Library */}
                             <div>
-                              <div className="mb-2 flex items-center justify-between">
+                              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                                 <label className="text-[11px] font-semibold text-[#1F1F1F]">
                                   {isDraftBirthday
-                                    ? `Kho nhạc nền sinh nhật & hòa tấu (${MUSIC_TRACKS.length} bản)`
-                                    : `Kho nhạc đám cưới không dính bản quyền (${MUSIC_TRACKS.length} bản)`}
+                                    ? `Kho nhạc miễn phí thu âm thật (${MUSIC_TRACKS.length} bài)`
+                                    : `Kho nhạc miễn phí có lời & hòa tấu thật (${MUSIC_TRACKS.length} bài)`}
                                 </label>
                                 <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
-                                  100% An toàn bản quyền
+                                  Miễn phí • Thu âm thật
                                 </span>
                               </div>
 
-                              <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
-                                {MUSIC_TRACKS.map((track) => {
+                              {/* Category Filter Tabs */}
+                              <div className="mb-2 flex flex-wrap gap-1">
+                                {(
+                                  [
+                                    { id: 'all', label: `Tất cả (${MUSIC_TRACKS.length})` },
+                                    {
+                                      id: 'vocal',
+                                      label: `🎤 Có lời (${MUSIC_TRACKS.filter((t) => t.hasVocals).length})`,
+                                    },
+                                    { id: 'classic', label: '🎻 Lễ đường' },
+                                    { id: 'instrumental', label: '🎹 Hòa tấu' },
+                                    { id: 'birthday', label: '🎂 Sinh nhật' },
+                                  ] as const
+                                ).map((tab) => {
+                                  const activeTab = musicCategoryFilter === tab.id;
+                                  return (
+                                    <button
+                                      key={tab.id}
+                                      type="button"
+                                      onClick={() => setMusicCategoryFilter(tab.id)}
+                                      className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
+                                        activeTab
+                                          ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-2xs'
+                                          : 'border border-[#E6DDD3] bg-white text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
+                                      }`}
+                                    >
+                                      {tab.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Quick Search Bar */}
+                              <input
+                                type="text"
+                                value={musicSearchQuery}
+                                onChange={(e) => setMusicSearchQuery(e.target.value)}
+                                placeholder="Tìm tên bài hát, ca sĩ, nhạc có lời..."
+                                className="mb-2 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-1.5 text-[11px] text-[#1F1F1F] outline-none placeholder:text-[#9A9086] focus:border-[#C5A059]"
+                              />
+
+                              <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                                {MUSIC_TRACKS.filter((track) => {
+                                  if (musicCategoryFilter === 'vocal' && !track.hasVocals) {
+                                    return false;
+                                  }
+                                  if (
+                                    musicCategoryFilter !== 'all' &&
+                                    musicCategoryFilter !== 'vocal' &&
+                                    track.category !== musicCategoryFilter
+                                  ) {
+                                    return false;
+                                  }
+                                  const q = musicSearchQuery.trim().toLowerCase();
+                                  if (!q) return true;
+                                  return (
+                                    track.title.toLowerCase().includes(q) ||
+                                    track.artist.toLowerCase().includes(q) ||
+                                    track.mood.toLowerCase().includes(q) ||
+                                    (track.vocalLabel || '').toLowerCase().includes(q)
+                                  );
+                                }).map((track) => {
                                   const isSelected = draft.music.trackId === track.id;
                                   const isThisPlaying = previewingTrackId === track.id;
                                   return (
@@ -3671,6 +3735,7 @@ export const CreateEditorPage: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => {
+                                          studioMusicMutedRef.current = false;
                                           updateDraft((prev) => ({
                                             ...prev,
                                             music: {
@@ -3680,6 +3745,10 @@ export const CreateEditorPage: React.FC = () => {
                                               trackTitle: track.title,
                                             },
                                           }));
+                                          if (previewingTrackId !== track.id) {
+                                            musicPlayer.start(track.id);
+                                            setPreviewingTrackId(track.id);
+                                          }
                                         }}
                                         className="min-w-0 flex-1 cursor-pointer text-left"
                                       >
@@ -3691,8 +3760,25 @@ export const CreateEditorPage: React.FC = () => {
                                             <Check className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
                                           )}
                                         </div>
-                                        <p className="mt-0.5 truncate text-[10px] text-[#6B645C]">
-                                          {track.artist} • {track.mood}
+                                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                                          {track.hasVocals ? (
+                                            <span className="rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-700">
+                                              {track.vocalLabel || 'Có lời hát'}
+                                            </span>
+                                          ) : (
+                                            <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-[#8F6E2C]">
+                                              Hòa tấu thật
+                                            </span>
+                                          )}
+                                          <span className="font-mono text-[9px] text-[#8A8075]">
+                                            {track.duration}
+                                          </span>
+                                          <span className="truncate text-[9.5px] text-[#6B645C]">
+                                            • {track.artist}
+                                          </span>
+                                        </div>
+                                        <p className="mt-0.5 truncate text-[9.5px] text-[#8A8075]">
+                                          {track.mood} • {track.license}
                                         </p>
                                       </button>
 

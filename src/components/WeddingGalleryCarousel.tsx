@@ -336,7 +336,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     // Monotonic step counter guarantees continuous 120fps 3D physics with ZERO wrap-around jumps!
     const [activeStep, setActiveStep] = useState(0);
     const [isPlaying, setIsPlaying] = useState(true);
-    const [isHoverPaused, setIsHoverPaused] = useState(false);
     const [stageWidth, setStageWidth] = useState(isMobileFrame ? 360 : 760);
 
     // Measure live container width so 3D wing spacing scales identically on 360px phones & 1000px desktops
@@ -391,16 +390,18 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       [total]
     );
 
-    const shouldAutoAdvance =
-      total > 1 && isPlaying && !isHoverPaused && !pauseAutoPlay;
+    // Standardize auto-slide cadence cleanly to 4.2s–5.0s across all invitations
+    const autoIntervalMs = Math.max(4200, Math.min(5000, signature.intervalMs));
+    const shouldAutoAdvance = total > 1 && isPlaying && !pauseAutoPlay;
 
+    // Reset full 4–5s timer after every manual swipe/click or automatic step for exact bar sync
     useEffect(() => {
       if (!shouldAutoAdvance) return;
-      const timer = window.setInterval(() => {
+      const timer = window.setTimeout(() => {
         setActiveStep((s) => s + 1);
-      }, signature.intervalMs);
-      return () => window.clearInterval(timer);
-    }, [shouldAutoAdvance, total, signature.intervalMs]);
+      }, autoIntervalMs);
+      return () => window.clearTimeout(timer);
+    }, [shouldAutoAdvance, activeStep, autoIntervalMs]);
 
     if (total === 0) return null;
 
@@ -452,11 +453,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     };
 
     return (
-      <div
-        className="mx-auto mt-6 w-full max-w-5xl select-none"
-        onMouseEnter={() => setIsHoverPaused(true)}
-        onMouseLeave={() => setIsHoverPaused(false)}
-      >
+      <div className="mx-auto mt-6 w-full max-w-5xl select-none">
         {/* Full-Width 3D Perspective Stage (overflow-hidden prevents horizontal scrollbar!) */}
         <div
           ref={stageRef}
@@ -610,7 +607,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                                       initial={{ scaleX: shouldAutoAdvance ? 0 : 1 }}
                                       animate={{ scaleX: 1 }}
                                       transition={{
-                                        duration: shouldAutoAdvance ? signature.intervalMs / 1000 : 0.2,
+                                        duration: shouldAutoAdvance ? autoIntervalMs / 1000 : 0.2,
                                         ease: 'linear',
                                       }}
                                       style={{ transformOrigin: 'left center' }}
@@ -679,7 +676,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                                 initial={{ scaleX: 0 }}
                                 animate={{ scaleX: 1 }}
                                 transition={{
-                                  duration: signature.intervalMs / 1000,
+                                  duration: autoIntervalMs / 1000,
                                   ease: 'linear',
                                 }}
                                 style={{ transformOrigin: 'left center' }}

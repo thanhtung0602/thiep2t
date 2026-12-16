@@ -132,7 +132,12 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
       const borderX =
         (parseFloat(containerStyle.borderLeftWidth) || 0) +
         (parseFloat(containerStyle.borderRightWidth) || 0);
-      const available = Math.max(0, container.clientWidth - padX - borderX - 8);
+      const styleCs = window.getComputedStyle(styleSource);
+      const italicSafety =
+        styleCs.fontStyle === 'italic' || /script|vibes|dancing/i.test(styleCs.fontFamily)
+          ? 28
+          : 20;
+      const available = Math.max(0, container.clientWidth - padX - borderX - italicSafety);
       if (available <= 0) return;
 
       const fullWidth = measureStyledTextWidth(styleSource, `${left} ${sepText} ${right}`);
@@ -188,11 +193,23 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
     return (
       <span
         ref={rootRef}
-        className={`inline-flex max-w-full flex-col ${alignItemsClass} leading-[1.15]`}
+        className={`inline-flex max-w-full flex-col ${alignItemsClass} px-1 leading-[1.18]`}
       >
-        <span className={layout.leftFits ? 'whitespace-nowrap' : 'text-balance'}>{left}</span>
+        <span
+          className={
+            layout.leftFits ? 'whitespace-nowrap px-0.5' : 'max-w-full break-words text-balance px-0.5'
+          }
+        >
+          {left}
+        </span>
         <span className="my-[0.08em] text-[0.76em] leading-none opacity-90">{sep}</span>
-        <span className={layout.rightFits ? 'whitespace-nowrap' : 'text-balance'}>{right}</span>
+        <span
+          className={
+            layout.rightFits ? 'whitespace-nowrap px-0.5' : 'max-w-full break-words text-balance px-0.5'
+          }
+        >
+          {right}
+        </span>
       </span>
     );
   }
@@ -200,11 +217,11 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
   return (
     <span
       ref={rootRef}
-      className="inline-flex max-w-full items-baseline justify-center whitespace-nowrap"
+      className="inline-flex max-w-full items-baseline justify-center whitespace-nowrap px-1"
     >
-      <span>{left}</span>
-      <span className="mx-[0.22em]">{sep}</span>
-      <span>{right}</span>
+      <span className="px-0.5">{left}</span>
+      <span className="mx-[0.2em]">{sep}</span>
+      <span className="px-0.5">{right}</span>
     </span>
   );
 };

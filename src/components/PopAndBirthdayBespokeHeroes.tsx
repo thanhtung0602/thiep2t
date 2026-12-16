@@ -102,7 +102,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
       <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#38BDF8] via-[#F9A8D4] to-[#FFF1F7] px-4 pb-16 pt-16 text-center text-[#4C1D42] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl">
           {freeWatermark}
-          <p className="text-[10px] font-black uppercase tracking-[0.34em] text-white drop-shadow">
+          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white drop-shadow sm:tracking-[0.34em]">
             🌸 SAKURA SKY CINEMA • YOUR WEDDING NAME 🌸
           </p>
           {/* Widescreen Anime Film Letterbox */}
@@ -142,7 +142,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
       <section className={`relative ${topOffset} overflow-hidden bg-white px-3 pb-14 pt-14 text-[#111111] sm:px-6 sm:pt-18`}>
         <div className="mx-auto max-w-2xl border-[4px] border-[#111111] bg-white p-3 shadow-[10px_10px_0_#111111] sm:p-5">
           {freeWatermark}
-          <div className="mb-3 flex items-center justify-between border-b-2 border-[#111111] pb-2 font-mono text-[10px] font-black uppercase tracking-widest">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[#111111] pb-2 font-mono text-[10px] font-black uppercase tracking-widest">
             <span>CHAP. 999 — FINAL ARC</span>
             <span className="bg-[#111111] px-2 py-0.5 text-white">THE WEDDING MANGA</span>
           </div>
@@ -158,15 +158,15 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
               <div className="aspect-square overflow-hidden border-[3px] border-[#111111] sm:aspect-[4/3]">
                 <img src={secondaryPhoto} alt="Panel 2" className="h-full w-full object-cover" />
               </div>
-              <div className="flex flex-col items-center justify-center border-[3px] border-[#111111] bg-[#FEF08A] p-3 text-center">
+              <div className="flex min-w-0 flex-col items-center justify-center border-[3px] border-[#111111] bg-[#FEF08A] px-2 py-2.5 text-center sm:p-3">
                 <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} × ${bride}`} editableText controls={subElementControls}>
                   {({ text, color }) => (
-                    <h1 style={color ? { color } : undefined} className="font-serif text-xl font-black leading-tight text-[#111111]">
+                    <h1 style={color ? { color } : undefined} className="font-serif text-base font-black leading-tight text-[#111111] sm:text-xl">
                       {text}
                     </h1>
                   )}
                 </EditableSlot>
-                <p className="mt-1.5 font-mono text-[10px] font-bold">{card.weddingDateDisplay}</p>
+                <p className="mt-1.5 font-mono text-[9px] font-bold leading-snug sm:text-[10px]">{card.weddingDateDisplay}</p>
               </div>
             </div>
           </div>
@@ -186,18 +186,18 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           </span>
 
           {/* Jewel Case with Peeking Iridescent CD Disc */}
-          <div className="relative mx-auto mt-8 flex max-w-[320px] items-center justify-center sm:max-w-[360px]">
+          <div className="relative mx-auto mt-8 flex max-w-[270px] items-center justify-center sm:max-w-[360px]">
             {/* Peeking Chrome Disc on Right */}
             <div
-              className="pointer-events-none absolute -right-6 h-52 w-52 rounded-full border-2 border-white/40 opacity-90 shadow-[0_0_40px_rgba(34,211,238,0.4)] sm:h-60 sm:w-60"
+              className="pointer-events-none absolute -right-2 h-44 w-44 rounded-full border-2 border-white/40 opacity-90 shadow-[0_0_40px_rgba(34,211,238,0.4)] sm:-right-6 sm:h-60 sm:w-60"
               style={{
                 background: 'conic-gradient(from 0deg, #E2E8F0, #22D3EE, #F472B6, #FDE047, #A855F7, #E2E8F0)',
               }}
             >
-              <span className="absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white/80 bg-[#16082E]" />
+              <span className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white/80 bg-[#16082E] sm:h-14 sm:w-14" />
             </div>
             {/* Square Translucent Jewel Case Cover */}
-            <div className="relative z-10 w-[240px] overflow-hidden rounded-2xl border-2 border-[#FF3D9A] bg-[#1E0B38] p-2.5 shadow-[0_24px_60px_rgba(255,61,154,0.35)] sm:w-[275px]">
+            <div className="relative z-10 w-[215px] overflow-hidden rounded-2xl border-2 border-[#FF3D9A] bg-[#1E0B38] p-2.5 shadow-[0_24px_60px_rgba(255,61,154,0.35)] sm:w-[275px]">
               <div className="aspect-square w-full overflow-hidden rounded-xl">
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
               </div>
@@ -238,12 +238,12 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
                 <span className="h-1 rounded-full bg-white/80" />
                 <span className="h-1 rounded-full bg-white/35" />
               </div>
-              <div className="mt-2.5 flex items-center justify-between text-white">
-                <div className="flex items-center gap-2">
-                  <img src={card.bride.avatarUrl} alt="avatar" className="h-7 w-7 rounded-full border-2 border-[#EC4899] object-cover" />
-                  <span className="text-xs font-bold">@{groom.toLowerCase().replace(/\s+/g, '')}_{bride.toLowerCase().replace(/\s+/g, '')}</span>
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-white">
+                <div className="flex min-w-0 items-center gap-2">
+                  <img src={card.bride.avatarUrl} alt="avatar" className="h-7 w-7 shrink-0 rounded-full border-2 border-[#EC4899] object-cover" />
+                  <span className="truncate text-xs font-bold">@{groom.toLowerCase().replace(/\s+/g, '')}_{bride.toLowerCase().replace(/\s+/g, '')}</span>
                 </div>
-                <span className="rounded-full bg-[#EC4899] px-2 py-0.5 text-[9px] font-black uppercase">LIVE</span>
+                <span className="shrink-0 rounded-full bg-[#EC4899] px-2 py-0.5 text-[9px] font-black uppercase">LIVE</span>
               </div>
             </div>
             {/* Bottom Story Sticker Overlay */}
@@ -350,8 +350,8 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           <div className="mt-5 aspect-square w-full overflow-hidden rounded-2xl border border-white/20 shadow-xl">
             <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
           </div>
-          <div className="mt-5 flex items-center justify-between text-left">
-            <div>
+          <div className="mt-5 flex items-center justify-between gap-3 text-left">
+            <div className="min-w-0 flex-1">
               <EditableSlot slotId="hero-names" label="Tên bài hát / Cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
                 {({ text, color }) => (
                   <h1 style={color ? { color } : undefined} className="font-serif text-2xl font-bold text-white sm:text-3xl">
@@ -361,7 +361,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
               </EditableSlot>
               <p className="mt-0.5 text-xs text-white/70">{card.weddingDateDisplay} • {card.weddingTimeDisplay}</p>
             </div>
-            <Heart className="h-6 w-6 fill-[#F43F5E] text-[#F43F5E]" />
+            <Heart className="h-6 w-6 shrink-0 fill-[#F43F5E] text-[#F43F5E]" />
           </div>
           {/* Player Scrubber & Controls */}
           <div className="mt-4">
@@ -395,14 +395,14 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           <span className="mt-2 inline-block rounded-full bg-gradient-to-r from-[#EC4899] to-[#F59E0B] px-4 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-white shadow">
             {bdayAge}
           </span>
-          <div className="mx-auto mt-6 w-[250px] rounded-full border-4 border-[#F472B6] p-2 shadow-lg sm:w-[285px]">
+          <div className="mx-auto mt-6 w-[220px] rounded-full border-4 border-[#F472B6] p-2 shadow-lg sm:w-[285px]">
             <div className="aspect-square overflow-hidden rounded-full">
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={groom} className="h-full w-full object-cover" />
             </div>
           </div>
           <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={`Happy Birthday ${groom}!`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Dancing Script", cursive', ...(color ? { color } : {}) }} className="mt-5 text-4xl font-bold text-[#9D174D] sm:text-5xl">
+              <h1 style={{ fontFamily: '"Dancing Script", cursive', ...(color ? { color } : {}) }} className="mt-5 text-3xl font-bold text-[#9D174D] sm:text-5xl">
                 {text}
               </h1>
             )}
@@ -461,7 +461,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           </div>
           <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={groom} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="mt-5 text-4xl italic text-[#5C2B33] sm:text-5xl">
+              <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="mt-5 text-3xl italic text-[#5C2B33] sm:text-5xl">
                 {text}
               </h1>
             )}
@@ -490,7 +490,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
           </div>
           <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={groom} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={color ? { color } : undefined} className="mt-6 font-serif text-4xl font-semibold uppercase tracking-[0.14em] text-[#FFF7E2] sm:text-5xl">
+              <h1 style={color ? { color } : undefined} className="mt-6 font-serif text-3xl font-semibold uppercase tracking-[0.08em] text-[#FFF7E2] sm:text-5xl sm:tracking-[0.14em]">
                 {text}
               </h1>
             )}
@@ -509,7 +509,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
       <section className={`relative ${topOffset} overflow-hidden bg-[#FDF2F5] px-4 pb-16 pt-16 text-center text-[#4A1828] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg overflow-hidden border-2 border-[#C85A78] bg-white p-4 shadow-2xl sm:p-6">
           {freeWatermark}
-          <p className="font-serif text-4xl font-black tracking-[0.16em] text-[#B83B60] sm:text-5xl">
+          <p className="font-serif text-3xl font-black tracking-[0.12em] text-[#B83B60] sm:text-5xl sm:tracking-[0.16em]">
             COUTURE
           </p>
           <div className="mt-1 flex justify-between border-y border-[#EBC5D0] py-1 text-[9.5px] font-bold uppercase tracking-[0.24em] text-[#8E4B5E]">

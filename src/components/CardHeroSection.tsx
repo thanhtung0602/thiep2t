@@ -265,7 +265,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
             <div className="border-y-[3px] border-double border-[#78350F] py-2">
               <p
                 className={`font-serif font-black tracking-[0.26em] text-[#78350F] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 WANTED
@@ -448,7 +448,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif italic font-semibold text-[#FEF9C3] drop-shadow ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} <span className="text-[#6EE7B7]">&amp;</span>{' '}
@@ -543,7 +543,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-bold text-[#FEF9C3] drop-shadow ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} <span className="text-[#F9A8D4]">✦</span>{' '}
@@ -787,7 +787,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-sans font-extrabold tracking-tight text-[#0369A1] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName}
@@ -1254,7 +1254,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                     {({ text, color, bgColor }) => (
                       <span
                         style={{ ...(color ? { color } : {}), ...(bgColor ? { background: bgColor } : {}) }}
-                        className="inline-block whitespace-nowrap rounded-full bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE] px-4 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-lg"
+                        className="inline-block max-w-full rounded-full bg-gradient-to-r from-[#FF3D9A] via-[#A855F7] to-[#22D3EE] px-4 py-1 text-center text-[10px] font-black uppercase leading-snug tracking-wider text-white shadow-lg"
                       >
                         {text}
                       </span>
@@ -1287,7 +1287,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                     <h1
                       style={color ? { color } : undefined}
                       className={`font-sans font-black tracking-tight text-[#FDF4FF] ${
-                        isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                        isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                       }`}
                     >
                       {card.groom.shortName} <span className="text-[#FF3D9A]">×</span>{' '}
@@ -1438,7 +1438,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-bold tracking-tight text-[#4C1D3D] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName}
@@ -1560,7 +1560,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-semibold tracking-tight ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName}
@@ -1640,7 +1640,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                   <h1
                     style={color ? { color } : undefined}
                     className={`font-serif font-bold leading-none tracking-tight ${
-                      isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
+                      isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl md:text-6xl'
                     }`}
                   >
                     {card.groom.shortName}{' '}
@@ -1697,7 +1697,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                   </div>
                 )}
               </div>
-              <div className="mt-2.5 flex items-center justify-between border-t border-[#111111]/20 px-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-[#1F1F1F]">
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-[#111111]/20 px-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-[#1F1F1F] sm:justify-between">
                 <span>TRÂN TRỌNG KÍNH MỜI</span>
                 <span>{card.weddingDateDisplay}</span>
               </div>
@@ -1756,7 +1756,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 {({ text, color }) => (
                   <p
                     style={color ? { color } : undefined}
-                    className="text-[10px] font-bold uppercase tracking-[0.34em] text-[#F2D68A]"
+                    className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F2D68A] sm:tracking-[0.34em]"
                   >
                     {text}
                   </p>
@@ -1827,7 +1827,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-semibold tracking-tight text-[#FFF8EC] drop-shadow-sm ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} <span className="italic text-[#E8CFA0]">&amp;</span>{' '}
@@ -1916,7 +1916,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                     <h1
                       style={color ? { color } : undefined}
                       className={`mt-1 font-serif font-bold text-[#082F49] ${
-                        isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                        isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                       }`}
                     >
                       {card.groom.shortName}{' '}
@@ -1983,7 +1983,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif italic font-semibold ${tokens.headingColor} ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl md:text-6xl'
                   }`}
                 >
                   {card.groom.shortName}{' '}
@@ -2111,7 +2111,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif italic font-semibold ${tokens.headingColor} ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} &amp; {card.bride.shortName}
@@ -2308,7 +2308,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-bold text-[#4C1D42] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} <span className="text-[#EC4899]">✦</span> {card.bride.shortName}
@@ -2385,7 +2385,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-sans font-black tracking-tight text-[#FDF4FF] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {card.groom.shortName} <span className="text-[#FF3D9A]">×</span> {card.bride.shortName}
@@ -2492,7 +2492,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
               <h1
                 style={color ? { color } : undefined}
                 className={`mt-2 font-serif font-semibold leading-tight tracking-tight text-white drop-shadow-md ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-6xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl md:text-6xl'
                 }`}
               >
                 {card.groom.shortName}

@@ -1539,7 +1539,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         </span>
                         <h3
                           className={`mt-2 font-serif font-semibold tracking-wide ${timelineHeadingClass} ${
-                            isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                            isMobileFrame ? 'text-xl' : 'text-xl sm:text-3xl'
                           }`}
                         >
                           {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
@@ -1561,8 +1561,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                               replayNonce={animationReplayNonce}
                               innerClassName={`grid ${
                                 isMobileFrame
-                                  ? 'grid-cols-[88px_24px_1fr] gap-2.5'
-                                  : 'grid-cols-[92px_28px_1fr] gap-3 sm:grid-cols-[126px_34px_1fr] sm:gap-5'
+                                  ? 'grid-cols-[84px_22px_1fr] gap-2'
+                                  : 'grid-cols-[84px_24px_1fr] gap-2.5 sm:grid-cols-[126px_34px_1fr] sm:gap-5'
                               } items-stretch`}
                             >
                               <div className="flex items-start justify-end gap-1.5 pt-0.5 text-right sm:gap-2">
@@ -1592,7 +1592,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                                 />
                               </div>
 
-                              <div className={`${isLast ? 'pb-1' : 'pb-5 sm:pb-6'} min-w-0 text-left`}>
+                              <div className={`${isLast ? 'pb-1' : 'pb-5 sm:pb-6'} min-w-0 break-words text-left`}>
                                 <p className={`text-xs leading-relaxed sm:text-sm ${timelineTitleClass}`}>
                                   {item.title}
                                 </p>

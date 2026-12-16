@@ -602,7 +602,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       onClick={isEnabled ? handleSlotClick : undefined}
       onContextMenu={isEnabled ? (e) => e.preventDefault() : undefined}
       style={transformStyle}
-      className={`${inline ? 'inline-block' : 'block'} relative ${
+      className={`${inline ? 'inline-block max-w-full' : 'block w-full max-w-full'} relative ${
         isEnabled
           ? `pointer-events-auto ${
               isInlineEditing
@@ -789,7 +789,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           data-studio-underline={override?.underline ? '1' : undefined}
           data-studio-align={override?.textAlign ? '1' : undefined}
           style={contentStyle}
-          className={inline ? 'inline-block' : 'block'}
+          className={inline ? 'inline-block max-w-full' : 'block w-full max-w-full'}
         >
           {renderedChildren}
         </div>

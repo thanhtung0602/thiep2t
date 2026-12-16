@@ -756,26 +756,26 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     {({ color }) => (
                       <div
                         style={color ? { color } : undefined}
-                        className="mx-auto mt-6 grid max-w-[340px] grid-cols-3 items-center text-[#5C2A34]"
+                        className="mx-auto mt-6 grid max-w-[340px] grid-cols-[1fr_auto_1fr] items-center text-[#5C2A34]"
                       >
-                        <div className="text-right pr-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.16em]">
+                        <div className="min-w-0 pr-2.5 text-right sm:pr-3">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] sm:text-[11px] sm:tracking-[0.16em]">
                             {weekdayUpper}
                           </p>
                         </div>
-                        <div className="border-x border-[#D9AAA2] px-2 py-0.5 text-center">
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#8C686E]">
+                        <div className="border-x border-[#D9AAA2] px-3 py-0.5 text-center sm:px-4">
+                          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8C686E] sm:tracking-[0.2em]">
                             THÁNG {mm}
                           </p>
                           <p className="font-serif text-3xl font-bold leading-none text-[#5C2A34]">
                             {dd}
                           </p>
-                          <p className="mt-0.5 text-[10px] font-semibold tracking-[0.18em] text-[#8C686E]">
+                          <p className="mt-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#8C686E] sm:tracking-[0.18em]">
                             {yyyy}
                           </p>
                         </div>
-                        <div className="pl-3 text-left">
-                          <p className="text-[12px] font-semibold tracking-[0.12em]">
+                        <div className="min-w-0 pl-2.5 text-left sm:pl-3">
+                          <p className="text-[11px] font-semibold tracking-[0.1em] sm:text-[12px] sm:tracking-[0.12em]">
                             {card.weddingTimeDisplay}
                           </p>
                         </div>
@@ -1140,14 +1140,14 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 </p>
 
                 {/* Nhà Trai | Nhà Gái */}
-                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#E5DEC9] pt-4 text-[10px] leading-snug text-[#334638]">
-                  <div>
-                    <p className="font-bold uppercase tracking-[0.16em] text-[#8C6B28]">NHÀ TRAI</p>
+                <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E5DEC9] pt-4 text-[10px] leading-snug text-[#334638] sm:gap-3">
+                  <div className="min-w-0 break-words px-0.5">
+                    <p className="font-bold uppercase tracking-[0.14em] text-[#8C6B28] sm:tracking-[0.16em]">NHÀ TRAI</p>
                     <p className="mt-1 font-semibold">{card.groom.fatherName}</p>
                     <p className="font-semibold">{card.groom.motherName}</p>
                   </div>
-                  <div className="border-l border-[#E5DEC9] pl-2">
-                    <p className="font-bold uppercase tracking-[0.16em] text-[#8C6B28]">NHÀ GÁI</p>
+                  <div className="min-w-0 break-words border-l border-[#E5DEC9] pl-2.5 sm:pl-3">
+                    <p className="font-bold uppercase tracking-[0.14em] text-[#8C6B28] sm:tracking-[0.16em]">NHÀ GÁI</p>
                     <p className="mt-1 font-semibold">{card.bride.fatherName}</p>
                     <p className="font-semibold">{card.bride.motherName}</p>
                   </div>
@@ -1251,8 +1251,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Great Vibes", "Dancing Script", cursive',
                         ...(color ? { color } : {}),
                       }}
-                      className={`font-normal leading-tight text-[#1E3A5F] ${
-                        isMobileFrame ? 'text-4xl' : 'text-5xl sm:text-6xl'
+                      className={`px-1 font-normal leading-tight text-[#1E3A5F] ${
+                        isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-5xl md:text-6xl'
                       }`}
                     >
                       {text}
@@ -1487,51 +1487,57 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                   )}
                 </EditableSlot>
 
-                {/* Horizontal 4-Milestone Thin-Line Icon Timeline (exact match to reference photo!) */}
+                {/* Responsive 4-Milestone Thin-Line Icon Timeline (2x2 clean grid on mobile, 4-col editorial row on sm+) */}
                 <div className="mt-6">
-                  <div className="grid grid-cols-4 gap-2">
-                    {/* Milestone 1: Glasses / Welcome */}
-                    <div className="flex flex-col items-center">
-                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
-                        <path d="M9 6h6l-1 9a2 2 0 0 1-4 0L9 6Z" />
-                        <path d="M12 17v8M9 25h6" />
-                        <path d="M19 8h5l-1 8a2 2 0 0 1-3.5 0L19 8Z" />
-                        <path d="M21.5 18v7M19 25h5" />
-                      </svg>
-                    </div>
-                    {/* Milestone 2: Wedding Rings */}
-                    <div className="flex flex-col items-center">
-                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
-                        <circle cx="12.5" cy="18" r="5.5" />
-                        <circle cx="20" cy="18" r="5.5" />
-                        <path d="M10.5 11.5L12.5 9l2 2.5" />
-                      </svg>
-                    </div>
-                    {/* Milestone 3: Banquet Plate & Cutlery */}
-                    <div className="flex flex-col items-center">
-                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
-                        <circle cx="14" cy="17" r="6" />
-                        <circle cx="14" cy="17" r="3.5" />
-                        <path d="M24 10v14M22 10v4a2 2 0 0 0 4 0v-4" />
-                      </svg>
-                    </div>
-                    {/* Milestone 4: Polaroid Photos */}
-                    <div className="flex flex-col items-center">
-                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
-                        <rect x="7" y="10" width="10" height="12" rx="1.5" transform="rotate(-8 7 10)" />
-                        <rect x="15" y="10" width="10" height="12" rx="1.5" transform="rotate(8 15 10)" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* Crisp Horizontal Rule with Vertical Ticks */}
-                  <div className="my-2.5 h-px w-full bg-[#334155]/75" />
-
-                  <div className="grid grid-cols-4 divide-x divide-[#CBD5E1] text-center">
-                    {timelineItems.map((item) => (
-                      <div key={item.id} className="px-1">
-                        <p className="text-[10.5px] font-bold text-[#1E3A5F]">{item.time}</p>
-                        <p className="mt-0.5 text-[8.5px] font-semibold uppercase leading-tight tracking-wide text-[#475569] sm:text-[9.5px]">
+                  <div
+                    className={`grid text-center ${
+                      isMobileFrame
+                        ? 'grid-cols-2 gap-2.5'
+                        : 'grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-[#CBD5E1]'
+                    }`}
+                  >
+                    {timelineItems.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        className={`flex min-w-0 flex-col items-center px-2 py-2.5 ${
+                          isMobileFrame
+                            ? 'rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80'
+                            : 'rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/80 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-1.5 sm:py-0'
+                        }`}
+                      >
+                        <div className="flex h-8 items-center justify-center text-[#1E3A5F]">
+                          {idx === 0 && (
+                            <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.4">
+                              <path d="M9 6h6l-1 9a2 2 0 0 1-4 0L9 6Z" />
+                              <path d="M12 17v8M9 25h6" />
+                              <path d="M19 8h5l-1 8a2 2 0 0 1-3.5 0L19 8Z" />
+                              <path d="M21.5 18v7M19 25h5" />
+                            </svg>
+                          )}
+                          {idx === 1 && (
+                            <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.4">
+                              <circle cx="12.5" cy="18" r="5.5" />
+                              <circle cx="20" cy="18" r="5.5" />
+                              <path d="M10.5 11.5L12.5 9l2 2.5" />
+                            </svg>
+                          )}
+                          {idx === 2 && (
+                            <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.4">
+                              <circle cx="14" cy="17" r="6" />
+                              <circle cx="14" cy="17" r="3.5" />
+                              <path d="M24 10v14M22 10v4a2 2 0 0 0 4 0v-4" />
+                            </svg>
+                          )}
+                          {idx >= 3 && (
+                            <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.4">
+                              <rect x="7" y="10" width="10" height="12" rx="1.5" transform="rotate(-8 7 10)" />
+                              <rect x="15" y="10" width="10" height="12" rx="1.5" transform="rotate(8 15 10)" />
+                            </svg>
+                          )}
+                        </div>
+                        <div className="my-2 h-px w-full bg-[#334155]/35 sm:bg-[#334155]/65" />
+                        <p className="text-[11px] font-bold text-[#1E3A5F]">{item.time}</p>
+                        <p className="mt-0.5 break-words text-[9.5px] font-semibold uppercase leading-snug tracking-wide text-[#475569]">
                           {item.title}
                         </p>
                       </div>
@@ -2019,7 +2025,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold tracking-tight text-[#1B4332] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2118,7 +2124,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#831843] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2153,12 +2159,16 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     return (
       <section className={`relative ${topOffset} overflow-hidden bg-[#FAF4EB]`}>
         <div
-          className={`grid min-h-[540px] ${
-            isMobileFrame ? 'grid-cols-12' : 'grid-cols-12 sm:min-h-[600px]'
+          className={`grid ${
+            isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:min-h-[600px] sm:grid-cols-12'
           }`}
         >
-          {/* Left Ceremonial Crimson Pillar */}
-          <div className="col-span-5 flex flex-col items-center justify-between bg-gradient-to-b from-[#991B1B] via-[#7F1D1D] to-[#5B0E0E] px-3 pb-12 pt-16 text-center text-[#FDE68A] sm:px-6">
+          {/* Left Ceremonial Crimson Pillar (Top Crest on Mobile, Left Pillar on sm+) */}
+          <div
+            className={`${
+              isMobileFrame ? '' : 'sm:col-span-5 sm:pb-12 sm:pt-16'
+            } flex flex-col items-center justify-between bg-gradient-to-b from-[#991B1B] via-[#7F1D1D] to-[#5B0E0E] px-5 pb-8 pt-14 text-center text-[#FDE68A] sm:px-6`}
+          >
             <div className="flex flex-col items-center gap-3">
               {freeWatermark}
               <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#FDE68A]/75 font-serif text-2xl font-bold text-[#FDE68A] shadow">
@@ -2174,7 +2184,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 {({ text, color }) => (
                   <p
                     style={color ? { color } : undefined}
-                    className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#FDE68A]"
+                    className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#FDE68A] sm:tracking-[0.28em]"
                   >
                     {text}
                   </p>
@@ -2182,7 +2192,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </EditableSlot>
             </div>
 
-            <div className="my-4 space-y-2">
+            <div className="my-5 space-y-2">
               <EditableSlot
                 slotId="hero-names"
                 label="Tên Cặp Đôi"
@@ -2194,7 +2204,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                   <h1
                     style={color ? { color } : undefined}
                     className={`whitespace-pre-line font-serif font-bold leading-snug text-white ${
-                      isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                      isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-3xl md:text-4xl'
                     }`}
                   >
                     {text}
@@ -2203,7 +2213,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </EditableSlot>
             </div>
 
-            <div className="w-full border-t border-[#FDE68A]/35 pt-3">
+            <div className="w-full max-w-[260px] border-t border-[#FDE68A]/35 pt-3">
               <EditableSlot
                 slotId="hero-date"
                 label="Ngày Cưới"
@@ -2225,7 +2235,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           {/* Right Full-Bleed Portrait */}
-          <div data-image-asset="hero" className="relative col-span-7 overflow-hidden">
+          <div
+            data-image-asset="hero"
+            className={`relative min-h-[320px] overflow-hidden ${
+              isMobileFrame ? '' : 'sm:col-span-7 sm:min-h-0'
+            }`}
+          >
             <img
               src={card.heroPhotoUrl}
               alt={`${groom} & ${bride}`}
@@ -2233,8 +2248,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               style={photoStyle}
               className="h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-[#D4AF37] to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent sm:inset-y-0 sm:inset-x-auto sm:left-0 sm:h-auto sm:w-2 sm:bg-gradient-to-r sm:from-[#D4AF37] sm:to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent" />
           </div>
         </div>
       </section>
@@ -2304,7 +2319,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 <h1
                   style={color ? { color } : undefined}
                   className={`font-serif font-bold text-[#3E2723] ${
-                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                    isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                   }`}
                 >
                   {text}
@@ -2407,7 +2422,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#FEF08A] drop-shadow ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2505,7 +2520,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#661419] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2604,7 +2619,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#FAF5EB] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2706,7 +2721,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#F6E4B8] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2813,7 +2828,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#4F1F16] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'
                 }`}
               >
                 {text}
@@ -2904,7 +2919,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               <h1
                 style={color ? { color } : undefined}
                 className={`font-serif font-bold text-[#6E141B] ${
-                  isMobileFrame ? 'text-3xl' : 'text-4xl'
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl'
                 }`}
               >
                 {text}

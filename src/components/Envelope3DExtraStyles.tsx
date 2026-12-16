@@ -815,7 +815,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           </div>
           <div className="text-left">
             <p className="text-[10px] uppercase tracking-[0.24em] opacity-70">{initials}</p>
-            <h2 className="mt-1 truncate font-serif text-2xl font-bold">
+            <h2 className="mt-1 font-serif text-lg font-bold leading-tight text-balance sm:text-2xl">
               {isBirthday ? groomName : `${groomName} & ${brideName}`}
             </h2>
             <p className="mt-0.5 text-[11px] font-medium opacity-80">

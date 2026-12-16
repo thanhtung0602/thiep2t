@@ -2112,8 +2112,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 opacity-85 shadow-sm"
                   />
                   {/* Front Name Plaque */}
-                  <div className="absolute inset-x-4 bottom-3.5 z-10 rounded-xl border border-white/60 bg-white/92 px-3 py-2 text-center shadow-md">
-                    <h2 className="truncate font-serif text-base font-bold text-[#2C2420] sm:text-lg">
+                  <div className="absolute inset-x-3 bottom-3 z-10 rounded-xl border border-white/60 bg-white/92 px-3 py-2 text-center shadow-md sm:inset-x-4 sm:bottom-3.5">
+                    <h2 className="font-serif text-sm font-bold leading-snug text-balance text-[#2C2420] sm:text-lg">
                       {isBirthday ? `Sinh Nhật ${groomName}` : `${groomName} & ${brideName}`}
                     </h2>
                     <p className="text-[10px] font-semibold text-[#8F6E2C]">{shortDate}</p>
@@ -2282,7 +2282,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     <p className="text-[10px] uppercase tracking-[0.2em] opacity-75">
                       {isVip ? 'VIP BOARDING INVITATION' : 'THƯ MỜI HẠNG NHẤT'}
                     </p>
-                    <h2 className="mt-1 truncate font-serif text-xl font-bold sm:text-2xl">
+                    <h2 className="mt-1 font-serif text-lg font-bold leading-tight text-balance sm:text-2xl">
                       {groomName} &amp; {brideName}
                     </h2>
                     <p className="mt-0.5 text-[11px] font-medium opacity-80">
@@ -2786,7 +2786,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="pointer-events-none absolute inset-x-2 z-30 flex h-8 items-center justify-between rounded-full border border-[#FFF3C4]/60 px-1 sm:h-9"
                 >
                   <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
-                  <span className="truncate px-2 font-serif text-[11px] font-bold text-[#2A1805]">
+                  <span className="truncate px-2 font-serif text-[10px] font-bold text-[#2A1805] sm:text-[11px]">
                     {groomName} &amp; {brideName}
                   </span>
                   <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
@@ -2993,9 +2993,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   {/* Bottom Turntable Nameplate */}
                   <div
                     style={{ color: palette.textOnEnv }}
-                    className="pointer-events-none absolute bottom-2.5 left-4 z-20 rounded-full bg-black/45 px-3 py-1 text-left backdrop-blur-xs"
+                    className="pointer-events-none absolute bottom-2.5 left-3 right-3 z-20 max-w-fit rounded-full bg-black/45 px-3 py-1 text-left backdrop-blur-xs sm:left-4"
                   >
-                    <p className="truncate font-serif text-xs font-bold">
+                    <p className="truncate font-serif text-[11px] font-bold sm:text-xs">
                       {isBirthday ? groomName : `${groomName} × ${brideName}`} • {shortDate}
                     </p>
                   </div>
@@ -3334,7 +3334,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     >
                       {initials}
                     </p>
-                    <h2 className="mt-0.5 truncate font-serif text-lg font-semibold tracking-tight sm:text-[22px]">
+                    <h2 className="mt-0.5 font-serif text-base font-semibold leading-tight tracking-tight text-balance sm:text-[22px]">
                       {groomName}
                       <span style={{ color: palette.trimColor }} className="mx-1.5 italic">
                         &amp;

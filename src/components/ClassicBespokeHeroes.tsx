@@ -93,7 +93,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
               </div>
               <EditableSlot slotId="hero-groom" label="Tên chú rể" defaultText={groom} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+                  <h1 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                     {text}
                   </h1>
                 )}
@@ -101,7 +101,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
               <span className="my-1 block font-serif text-base italic text-[#E9DFC8]">&amp;</span>
               <EditableSlot slotId="hero-bride" label="Tên cô dâu" defaultText={bride} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h2 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+                  <h2 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                     {text}
                   </h2>
                 )}
@@ -148,7 +148,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
           <div className="mx-auto mt-7 max-w-md border-y border-[#E2C275]/45 py-4">
             <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
               {({ text, color }) => (
-                <h1 style={color ? { color } : undefined} className={`font-serif font-semibold text-[#FFF7E8] ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+                <h1 style={color ? { color } : undefined} className={`font-serif font-semibold text-[#FFF7E8] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                   {text}
                 </h1>
               )}
@@ -267,7 +267,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${card.groom.fullName} ♥ ${card.bride.fullName}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={color ? { color } : undefined} className={`mt-5 font-serif font-bold text-[#FFF6E5] ${isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'}`}>
+              <h1 style={color ? { color } : undefined} className={`mt-5 font-serif font-bold text-[#FFF6E5] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
                 {text}
               </h1>
             )}
@@ -312,19 +312,19 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={color ? { color } : undefined} className={`mt-6 font-serif font-semibold tracking-wider text-[#FAF0D7] ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+              <h1 style={color ? { color } : undefined} className={`mt-6 font-serif font-semibold tracking-wider text-[#FAF0D7] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                 {text}
               </h1>
             )}
           </EditableSlot>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#C5A059]/35 pt-4 text-[11px] text-[#E5C158]">
-            <div>
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#C5A059]/35 pt-4 text-[11px] text-[#E5C158] sm:grid-cols-2">
+            <div className="min-w-0">
               <p className="text-[9px] uppercase tracking-[0.22em] text-[#B89B6A]">Thời gian</p>
-              <p className="mt-0.5 font-semibold">{card.weddingTimeDisplay} • {card.weddingDateDisplay}</p>
+              <p className="mt-0.5 break-words font-semibold">{card.weddingTimeDisplay} • {card.weddingDateDisplay}</p>
             </div>
-            <div className="border-l border-[#C5A059]/30 pl-3">
+            <div className="min-w-0 border-t border-[#C5A059]/30 pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
               <p className="text-[9px] uppercase tracking-[0.22em] text-[#B89B6A]">Địa điểm</p>
-              <p className="mt-0.5 truncate font-semibold">{primaryVenue || card.groom.familyAddress}</p>
+              <p className="mt-0.5 break-words font-semibold leading-snug">{primaryVenue || card.groom.familyAddress}</p>
             </div>
           </div>
         </div>
@@ -357,7 +357,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
             <div className="relative z-10 mx-4 -mt-12 rounded-xl border border-[#D8CBB8] bg-[#FFFDF9]/96 px-5 py-4 shadow-xl backdrop-blur-xs">
               <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`italic text-[#2C2420] ${isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'}`}>
+                  <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`italic text-[#2C2420] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
                     {text}
                   </h1>
                 )}
@@ -503,7 +503,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`mt-6 italic text-[#233829] ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+              <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`mt-6 italic text-[#233829] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                 {text}
               </h1>
             )}
@@ -544,7 +544,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive', ...(color ? { color } : {}) }} className="mt-4 text-4xl font-normal text-[#FAF2DE] sm:text-6xl">
+              <h1 style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive', ...(color ? { color } : {}) }} className="mt-4 text-3xl font-normal text-[#FAF2DE] sm:text-5xl md:text-6xl">
                 {text}
               </h1>
             )}
@@ -589,7 +589,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
             <div className="relative -mt-14 px-6 pb-8 pt-4">
               <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className={`font-serif font-semibold uppercase tracking-[0.16em] text-[#FFF8E7] ${isMobileFrame ? 'text-2xl' : 'text-4xl sm:text-5xl'}`}>
+                  <h1 style={color ? { color } : undefined} className={`font-serif font-semibold uppercase tracking-[0.08em] text-[#FFF8E7] sm:tracking-[0.16em] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl md:text-5xl'}`}>
                     {text}
                   </h1>
                 )}
@@ -642,7 +642,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
           <div className="px-6 py-7">
             <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
               {({ text, color }) => (
-                <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`italic text-[#0E4D8A] ${isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+                <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`italic text-[#0E4D8A] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                   {text}
                 </h1>
               )}

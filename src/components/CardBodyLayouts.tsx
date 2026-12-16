@@ -83,7 +83,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
             side="center"
             bidirectional={bidirectionalMotion}
             className={`relative mx-auto mt-8 max-w-xl ${styleSurfaceClass} ${
-              isMobileFrame ? 'p-5 text-center' : 'p-6 sm:grid sm:grid-cols-[150px_1fr] sm:items-center sm:gap-6 sm:p-7 sm:text-left'
+              isMobileFrame ? 'p-5 text-center' : 'p-5 text-center sm:grid sm:grid-cols-[150px_1fr] sm:items-center sm:gap-6 sm:p-7 sm:text-left'
             }`}
           >
             <StyleCardDecor visualStyle={visualStyle} variant="family" />
@@ -209,7 +209,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 side={reverse ? 'right' : 'left'}
                 delay={idx * 0.14}
                 bidirectional={bidirectionalMotion}
-                className={`flex flex-col items-center gap-5 rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-md ${isMobileFrame ? 'text-center' : reverse ? 'sm:flex-row-reverse sm:p-6 sm:text-right' : 'sm:flex-row sm:p-6 sm:text-left'}`}
+                className={`flex flex-col items-center gap-5 rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 text-center shadow-md ${isMobileFrame ? '' : reverse ? 'sm:flex-row-reverse sm:p-6 sm:text-right' : 'sm:flex-row sm:p-6 sm:text-left'}`}
               >
                 <div className={`h-32 w-32 shrink-0 overflow-hidden rounded-full border-2 ${tokens.accentBorder} p-1 shadow-md sm:h-36 sm:w-36`}>
                   <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
@@ -358,7 +358,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
                 />
               </div>
-              <div className="min-w-0 flex-1 text-left">
+              <div className="min-w-0 flex-1 break-words text-left">
                 <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#7A5D24]">
                   GROOM • NHÀ TRAI
                 </p>
@@ -394,7 +394,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                   className={`h-full w-full object-cover ${isNoir ? 'grayscale contrast-115' : ''}`}
                 />
               </div>
-              <div className="min-w-0 flex-1 text-right">
+              <div className="min-w-0 flex-1 break-words text-right">
                 <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#7A5D24]">
                   BRIDE • NHÀ GÁI
                 </p>
@@ -957,7 +957,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               <span className={tokens.accentText}>THƯ TAY GỬI BẠN</span>
               <span className={tokens.mutedColor}>{card.weddingDateDisplay}</span>
             </div>
-            <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-3xl'}`}>
+            <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
               {card.loveStoryTitle}
             </h3>
             <p className={`mt-3 text-xs leading-[1.95] sm:text-sm ${tokens.bodyColor}`} style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, rgba(197,160,89,0.14) 28px)' }}>
@@ -1030,8 +1030,8 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
         ) : storyLayout === 'sticker-chat' || (!storyLayout && (isCharacterTheme || visualStyle === 'chibi-kawaii' || visualStyle === 'anime-manga' || visualStyle === 'birthday-party')) ? (
           /* B. SCRAPBOOK / COMIC STORY PANEL + PERSISTENT CHARACTER STICKER */
           <div
-            className={`relative ${styleSurfaceClass} ${cardPadClass} ${
-              isMobileFrame ? 'text-left' : 'sm:grid sm:grid-cols-[1.25fr_0.9fr] sm:items-center sm:gap-6 sm:text-left'
+            className={`relative ${styleSurfaceClass} ${cardPadClass} text-left ${
+              isMobileFrame ? '' : 'sm:grid sm:grid-cols-[1.25fr_0.9fr] sm:items-center sm:gap-6'
             }`}
           >
             <StyleCardDecor visualStyle={visualStyle} variant="story" />
@@ -1075,8 +1075,8 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
         ) : storyLayout === 'photo-split' || (!storyLayout && (visualStyle === 'botanical-garden' || visualStyle === 'architectural-arch')) ? (
           /* C. POSTCARD & LOVE LETTER ASYMMETRIC SPLIT */
           <div
-            className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} ${
-              isMobileFrame ? 'text-center' : 'sm:grid sm:grid-cols-[0.85fr_1.25fr] sm:items-center sm:gap-8 sm:text-left'
+            className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center ${
+              isMobileFrame ? '' : 'sm:grid sm:grid-cols-[0.85fr_1.25fr] sm:items-center sm:gap-8 sm:text-left'
             }`}
           >
             <StyleCardDecor visualStyle={visualStyle} variant="story" />

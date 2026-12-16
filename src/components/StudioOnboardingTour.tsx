@@ -101,7 +101,7 @@ const STUDIO_TOUR_STEPS: TourStep[] = [
     description:
       'Tạo cảm xúc trọn vẹn khi khách mở thiệp bằng album ảnh 3D chuyển mượt và nhạc nền tự động phát.',
     tips: [
-      'Chọn nhiều ảnh cưới cùng lúc để tải lên nhanh — album sẽ tự động chuyển ảnh 3D mỗi 4–5 giây.',
+      'Chọn nhiều ảnh cưới cùng lúc để tải lên nhanh — album sẽ tự động chuyển ảnh 3D mỗi 2–3 giây.',
       'Kho nhạc miễn phí gồm 24 bản thu âm thật (có cả 14 bài hát có lời giọng nam/nữ & hòa tấu lễ đường).',
       'Tài khoản VIP có thể tải lên file MP3 yêu thích từ máy và gắn video Pre-Wedding.',
     ],

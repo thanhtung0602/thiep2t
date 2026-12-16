@@ -392,11 +392,14 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       [total]
     );
 
-    // Standardize auto-slide cadence cleanly to 4.2s–5.0s across all invitations
-    const autoIntervalMs = Math.max(4200, Math.min(5000, signature.intervalMs));
+    // Standardize auto-slide cadence cleanly to 2.2s–3.0s across all invitations
+    const autoIntervalMs = Math.max(
+      2200,
+      Math.min(3000, Math.round(signature.intervalMs * 0.62))
+    );
     const shouldAutoAdvance = total > 1 && isPlaying && !pauseAutoPlay;
 
-    // Reset full 4–5s timer after every manual swipe/click or automatic step for exact bar sync
+    // Reset full 2–3s timer after every manual swipe/click or automatic step for exact bar sync
     useEffect(() => {
       if (!shouldAutoAdvance) return;
       const timer = window.setTimeout(() => {
@@ -448,7 +451,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     };
 
     const glideTransition = {
-      duration: 0.72,
+      duration: 0.62,
       ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     };
 

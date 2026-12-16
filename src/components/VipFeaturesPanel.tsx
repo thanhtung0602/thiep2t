@@ -132,7 +132,7 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
           </span>
         </div>
         <p className="text-[11px] leading-relaxed text-[#6B645C]">
-          Hiển thị <strong>“Trân trọng kính mời riêng: [Tên khách]”</strong> ngay trên phong bì &amp; đầu thiệp khi gửi link riêng cho từng người.
+          Hiển thị <strong>“Trân trọng kính mời: [Tên khách]”</strong> ngay trên phong bì &amp; đầu thiệp khi gửi link cho từng người.
         </p>
 
         <div>

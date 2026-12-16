@@ -1379,7 +1379,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 q: 'Làm sao gửi link thiệp cưới cá nhân hóa theo tên từng khách mời qua Zalo?',
-                a: 'Trong mục Đặc Quyền VIP tại Studio thiết kế, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn để gửi Zalo, hiển thị trang trọng dòng Trân trọng kính mời riêng [Tên khách] ngay trên phong bì và đầu thiệp.',
+                a: 'Trong mục Đặc Quyền VIP tại Studio thiết kế, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn để gửi Zalo, hiển thị trang trọng dòng Trân trọng kính mời [Tên khách] ngay trên phong bì và đầu thiệp.',
               },
               {
                 q: 'Khách mời xác nhận tham dự (RSVP) và lời chúc phúc có xuất được ra file Excel không?',

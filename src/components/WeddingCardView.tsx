@@ -1227,23 +1227,31 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
           <div
-            className={`mx-auto flex max-w-xl items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-center shadow-lg ${
+            className={`relative mx-auto flex max-w-md flex-col items-center justify-center overflow-hidden rounded-[22px] border px-6 py-3.5 text-center shadow-[0_14px_36px_rgba(0,0,0,0.16)] backdrop-blur-xl ${
               tokens.isDark
-                ? 'border-[#E2C275]/65 bg-[#141A2C]/97 text-[#FAF3E6]'
-                : 'border-[#C5A059]/60 bg-[#FFFBF2]/97 text-[#1F1F1F]'
+                ? 'border-[#F5DFA9]/40 bg-[#141A2C]/75 text-[#FAF3E6]'
+                : 'border-[#C5A059]/45 bg-white/75 text-[#2C2420]'
             }`}
           >
-            <Crown className="h-4 w-4 shrink-0 text-[#E2C275]" />
-            <p className="text-xs leading-snug sm:text-sm">
-              <span className="opacity-85">Trân trọng kính mời riêng:</span>{' '}
-              <strong
-                className={`font-serif text-sm font-bold sm:text-base ${
-                  tokens.isDark ? 'text-[#F5DFA9]' : 'text-[#9B7426]'
+            <div className="flex items-center justify-center gap-2">
+              <span className={`h-px w-6 ${tokens.isDark ? 'bg-[#F5DFA9]/55' : 'bg-[#C5A059]/60'}`} />
+              <span
+                className={`inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] ${
+                  tokens.isDark ? 'text-[#F5DFA9]' : 'text-[#8F6E2C]'
                 }`}
               >
-                {effectiveGuestName}
-              </strong>
-            </p>
+                <Crown className="h-3 w-3 shrink-0" />
+                Trân trọng kính mời
+              </span>
+              <span className={`h-px w-6 ${tokens.isDark ? 'bg-[#F5DFA9]/55' : 'bg-[#C5A059]/60'}`} />
+            </div>
+            <strong
+              className={`mt-1 font-serif text-lg font-bold leading-snug text-balance sm:text-xl ${
+                tokens.isDark ? 'text-white' : 'text-[#2C2420]'
+              }`}
+            >
+              {effectiveGuestName}
+            </strong>
           </div>
         </CardMotionReveal>
       )}

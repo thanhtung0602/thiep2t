@@ -121,6 +121,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             scale: isFinishing ? 1.12 : isLifting ? 1.04 : 0.88 + p * 0.08,
             z: isFinishing ? 46 : isLifting ? 26 : -4 + p * 14,
             y: isLifting ? 0 : 10 - p * 6,
+            opacity: isStarted || p > 0.03 ? 1 : 0,
           }}
           transition={isDragging ? dragTrans : { duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
           style={{
@@ -150,9 +151,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           }
           style={{
             transformOrigin: 'left center',
-            background: palette.envLeftFlap,
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0px, rgba(255,255,255,0.12) 14px, rgba(0,0,0,0.34) 28px)',
+            background: `repeating-linear-gradient(90deg, rgba(0,0,0,0.26) 0px, rgba(255,255,255,0.1) 14px, rgba(0,0,0,0.32) 28px), ${palette.envLeftFlap}`,
             borderColor: palette.trimColor,
           }}
           className={`absolute bottom-0 left-0 top-8 z-30 w-[51%] rounded-bl-[18px] border-r-2 shadow-2xl ${
@@ -184,9 +183,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           }
           style={{
             transformOrigin: 'right center',
-            background: palette.envRightFlap,
-            backgroundImage:
-              'repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0px, rgba(255,255,255,0.12) 14px, rgba(0,0,0,0.34) 28px)',
+            background: `repeating-linear-gradient(90deg, rgba(0,0,0,0.26) 0px, rgba(255,255,255,0.1) 14px, rgba(0,0,0,0.32) 28px), ${palette.envRightFlap}`,
             borderColor: palette.trimColor,
           }}
           className={`absolute bottom-0 right-0 top-8 z-30 w-[51%] rounded-br-[18px] border-l-2 shadow-2xl ${

@@ -102,7 +102,7 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
     );
   };
 
-  const renderGuestPlaque = (dark = false, label = 'Trân Trọng Kính Mời Riêng') => {
+  const renderGuestPlaque = (dark = false, label = 'Trân Trọng Kính Mời') => {
     if (!isVip || !guestName || !guestName.trim()) return null;
     return (
       <div
@@ -181,7 +181,7 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
                   📺 “Tới công chuyện luôn — Không đi là giận tới kiếp sau!”
                 </div>
 
-                {renderGuestPlaque(true, 'Khán Giả VIP Được Mời Riêng')}
+                {renderGuestPlaque(true, 'Trân Trọng Kính Mời')}
                 {renderPinField(true)}
 
                 <motion.button
@@ -556,7 +556,7 @@ export const BespokeEnvelopeCovers: React.FC<BespokeEnvelopeCoverProps> = ({
                   {shortDate} • {weddingTimeDisplay}
                 </p>
 
-                {renderGuestPlaque(false, 'Thư Mời Riêng Đồng Đội')}
+                {renderGuestPlaque(false, 'Trân Trọng Kính Mời')}
                 {renderPinField(false)}
 
                 <motion.button

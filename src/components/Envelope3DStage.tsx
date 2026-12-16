@@ -1592,7 +1592,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
           />
 
-          {/* Top Floating Title Badge */}
+          {/* Top Floating Editorial Header & Personalized Guest Invitation Card */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{
@@ -1600,9 +1600,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               y: isStarted ? -24 : 0,
             }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 mb-5 text-center sm:mb-6"
+            className="relative z-10 mb-5 flex w-full max-w-[440px] flex-col items-center text-center sm:mb-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F5DFA9] backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#F5DFA9]/95 shadow-[0_6px_20px_rgba(0,0,0,0.22)] backdrop-blur-md">
               {isBirthday ? (
                 <Cake className="h-3 w-3 text-[#F5DFA9]" />
               ) : isOcean ? (
@@ -1616,13 +1616,26 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             </div>
 
             {isVip && guestName && guestName.trim().length > 0 && (
-              <div className="mt-2.5 inline-block rounded-2xl border border-[#E8CFA0]/45 bg-black/35 px-4 py-1.5 backdrop-blur-sm">
-                <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#E8CFA0]/90">
-                  Trân Trọng Kính Mời Riêng
-                </p>
-                <p className="font-serif text-base font-bold text-white sm:text-lg">
+              <div className="relative mt-3.5 w-full max-w-[388px] overflow-hidden rounded-[22px] border border-[#F5DFA9]/35 bg-gradient-to-b from-white/[0.13] via-white/[0.06] to-black/30 px-6 py-3.5 shadow-[0_18px_46px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-xl">
+                {/* Delicate champagne filigree corners */}
+                <span className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l border-t border-[#F5DFA9]/60" />
+                <span className="pointer-events-none absolute right-2.5 top-2.5 h-3 w-3 border-r border-t border-[#F5DFA9]/60" />
+                <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b border-l border-[#F5DFA9]/60" />
+                <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b border-r border-[#F5DFA9]/60" />
+
+                <div className="flex items-center justify-center gap-2.5">
+                  <span className="h-px w-7 bg-gradient-to-r from-transparent to-[#F5DFA9]/75" />
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F5DFA9]">
+                    ✦ Trân Trọng Kính Mời ✦
+                  </p>
+                  <span className="h-px w-7 bg-gradient-to-l from-transparent to-[#F5DFA9]/75" />
+                </div>
+
+                <p className="mt-1.5 font-serif text-xl font-bold leading-snug tracking-tight text-balance text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] sm:text-2xl">
                   {guestName.trim()}
                 </p>
+
+                <span className="mx-auto mt-2 block h-[1.5px] w-16 rounded-full bg-gradient-to-r from-transparent via-[#F5DFA9]/80 to-transparent" />
               </div>
             )}
           </motion.div>

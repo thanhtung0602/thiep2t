@@ -48,6 +48,57 @@ interface VnTraditionalSeed {
 }
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
+  // ==================== MẪU ĐẶC BIỆT: THIỆP GẬP SONG HỶ HOA HỒNG ĐỎ TRẮNG ====================
+  {
+    id: 'tpl-vn-vu-quy-hoa-hong',
+    slug: 'tran-dat-nguyen-hang-vu-quy',
+    templateName: 'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
+    subtitle: 'Thiệp gập truyền thống cánh đỏ Song Hỷ, hoa hồng đỏ trắng & bố cục 2 trang lễ Vu Quy',
+    tags: ['Truyền thống', 'Lễ Vu Quy'],
+    coverLayout: 'vn-vu-quy-hoa-hong',
+    themeId: 'royal-crimson',
+    isVip: false,
+    badge: 'Mới',
+    envelopeStyle: 'trifold-gate',
+    groomFull: 'Trần Đạt',
+    groomShort: 'Trần Đạt',
+    groomFather: 'Ông Trần Văn Trọng',
+    groomMother: 'Bà Lê Thị Thoan',
+    groomAddress: 'Huyện Thủy Nguyên, TP. Hải Phòng',
+    brideFull: 'Nguyễn Hằng',
+    brideShort: 'Nguyễn Hằng',
+    brideFather: 'Ông Nguyễn Văn Minh',
+    brideMother: 'Bà Đỗ Thị Lý',
+    brideAddress: 'Thôn 1 - Xã Kỳ Sơn - Thủy Nguyên - Hải Phòng',
+    heroPhoto:
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
+    groomAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    brideAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+    ],
+    dateDisplay: 'Chủ Nhật, 28 Tháng 3, 2027',
+    timeDisplay: '11:00',
+    lunarDate: 'Tức ngày 21 Tháng 02 Năm Đinh Mùi',
+    targetIsoDate: '2027-03-28T11:00:00+07:00',
+    ceremonyTitle: 'Bữa Cơm Thân Mật Mừng Lễ Vu Quy',
+    ceremonyTime: '11:00',
+    venueName: 'GIA ĐÌNH NHÀ GÁI',
+    address: 'Thôn 1 - Xã Kỳ Sơn - Thủy Nguyên - Hải Phòng',
+    storyTitle: 'Sự Hiện Diện Của Quý Khách',
+    storyText:
+      'Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi! Trân trọng kính mời gia đình, anh chị em và bạn bè thân thiết đến dự bữa cơm thân mật mừng Lễ Vu Quy.',
+    trackId: 'se-chi-luon-kim',
+    trackTitle: 'Se Chỉ Luồn Kim (Sáo Trúc & Hòa tấu)',
+    accentColor: '#C81E2B',
+    bgColor: '#FFF9F8',
+  },
+
   // ==================== 5 MẪU TRUYỀN THỐNG VIỆT NAM — MIỄN PHÍ (FREE) ====================
   {
     id: 'tpl-vn-trau-cau-xanh',

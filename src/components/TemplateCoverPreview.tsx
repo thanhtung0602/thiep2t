@@ -1947,6 +1947,58 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* VN-11 (ĐẶC BIỆT): Thiệp Gập Song Hỷ Hoa Hồng Đỏ Trắng — Bố cục 2 trang Lễ Vu Quy */}
+      {layout === 'vn-vu-quy-hoa-hong' && (
+        <div
+          className={`relative flex h-full w-full flex-col overflow-hidden bg-[#D62828] p-2 ${bottomSafe || 'pb-2'} text-center`}
+        >
+          {/* Left folded red flap strip hint with white Song Hy */}
+          <div className="relative flex h-full w-full overflow-hidden rounded-sm bg-white shadow-inner">
+            <div className="flex w-[16%] shrink-0 flex-col items-center justify-center border-r border-[#B91C1C]/40 bg-[#D62828] text-white">
+              <span className="font-serif text-base font-light leading-none tracking-tight text-white/95">
+                囍
+              </span>
+            </div>
+
+            <div className="relative flex flex-1 flex-col items-center justify-between overflow-hidden bg-white px-2 pb-2 pt-8 text-center">
+              {/* Watercolor Red & Blush Rose Garland overlapping top edge */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/stickers/vn-rose-garland.webp"
+                alt="Hoa hồng đỏ trắng"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 w-full object-cover object-top"
+              />
+
+              <div className="relative z-20 mt-2 flex flex-col items-center">
+                <span className="inline-block bg-[#5A3E36] px-2.5 py-0.5 text-[6px] font-bold uppercase tracking-[0.2em] text-white shadow-xs">
+                  LỄ VU QUY
+                </span>
+                <p
+                  style={{ fontFamily: '"Dancing Script", cursive' }}
+                  className={`mt-1 font-bold leading-tight text-[#C81E2B] ${compact ? 'text-[11px]' : 'text-[13px]'}`}
+                >
+                  {brideName} ♡ {groomName}
+                </p>
+                <p className="mt-0.5 text-[5.5px] font-medium text-[#4B5563]">
+                  Chủ Nhật * 28 - 03 - 2027
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-1.5 w-[88%] flex-1 overflow-hidden rounded-md bg-[#FAF8F5]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

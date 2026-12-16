@@ -943,6 +943,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const [phase, setPhase] = useState<'sealed' | 'unsealing' | 'lifting' | 'finishing'>('sealed');
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
   const timersRef = useRef<number[]>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastTouchOpenAtRef = useRef(0);
 
   const templateSignature = resolveTemplateEnvelopeSignature(coverLayout);
   const architecture = resolveEnvelope3DArchitecture(
@@ -984,6 +986,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (phase !== 'sealed') return;
     if (!onValidatePin()) return;
 
+    // Trigger audio unlock + playback synchronously inside the user's onClick / onTouchEnd gesture (iOS Safari compliant!)
     onStartOpen?.();
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
@@ -1027,6 +1030,33 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     }, liftDelay + holdAfterLift + 420);
 
     timersRef.current = [t1, t2, t3];
+  };
+
+  const handleOpenButtonTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (t) {
+      touchStartRef.current = { x: t.clientX, y: t.clientY };
+    }
+  };
+
+  const handleOpenButtonTouchEnd = (e: React.TouchEvent) => {
+    if (phase !== 'sealed') return;
+    const t = e.changedTouches[0];
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (t && start) {
+      const moved = Math.hypot(t.clientX - start.x, t.clientY - start.y);
+      if (moved > 14) return;
+    }
+    // Fire synchronously on touchend so iOS Safari unlocks Web Audio / HTMLAudio immediately!
+    lastTouchOpenAtRef.current = Date.now();
+    e.preventDefault();
+    triggerOpenSequence();
+  };
+
+  const handleOpenButtonClick = () => {
+    if (Date.now() - lastTouchOpenAtRef.current < 650) return;
+    triggerOpenSequence();
   };
 
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -3437,7 +3467,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
             <motion.button
               type="button"
-              onClick={triggerOpenSequence}
+              onTouchStart={handleOpenButtonTouchStart}
+              onTouchEnd={handleOpenButtonTouchEnd}
+              onClick={handleOpenButtonClick}
               disabled={phase !== 'sealed'}
               whileHover={{ y: -2, scale: 1.015 }}
               whileTap={{ scale: 0.97 }}

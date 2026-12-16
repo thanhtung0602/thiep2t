@@ -484,6 +484,14 @@ class RomanticMusicPlayer {
    * Required on iOS Safari & Chrome Mobile to unlock Web Audio inside a user gesture.
    */
   public unlockAudioContext() {
+    try {
+      const navWithSession = navigator as Navigator & { audioSession?: { type: string } };
+      if (navWithSession.audioSession && navWithSession.audioSession.type !== 'playback') {
+        navWithSession.audioSession.type = 'playback';
+      }
+    } catch {
+      // Ignore if AudioSession API is unsupported
+    }
     const graph = this.ensureAudioGraph();
     if (!graph) return;
     try {

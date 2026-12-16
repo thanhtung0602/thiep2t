@@ -1,7 +1,8 @@
 import React from 'react';
-import { Calendar, Clock, ExternalLink, Gift, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
+import { Calendar, CalendarPlus, Clock, Download, ExternalLink, Gift, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
 import { ThemeStickerPack } from '../data/themeStickerPacks';
-import { WeddingCardData } from '../types/wedding';
+import { WeddingCardData, WeddingEvent } from '../types/wedding';
+import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarExport';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { TemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
 import { sanitizeExternalUrl } from '../utils/slugify';
@@ -1175,6 +1176,42 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
 }) => {
   const eventsLayout = blueprint?.eventsLayout;
 
+  const renderCalendarBar = (ev: WeddingEvent, compact = false) => {
+    const coupleLabel = isBirthday
+      ? `Sinh nhật ${card.groom.shortName}`
+      : `Lễ cưới ${card.groom.shortName} & ${card.bride.shortName}`;
+    const payload = {
+      title: `${ev.title} — ${coupleLabel}`,
+      targetIsoDate: card.targetIsoDate,
+      eventTime: ev.time || card.weddingTimeDisplay,
+      venueName: ev.venueName,
+      address: ev.address,
+      description: `Trân trọng kính mời Quý khách tới dự ${ev.title} (${coupleLabel}). Địa điểm: ${ev.venueName}, ${ev.address}`,
+    };
+    const gcalUrl = buildGoogleCalendarUrl(payload);
+    return (
+      <div className={`flex flex-wrap items-center gap-1.5 ${compact ? 'mt-2.5' : 'mt-3'}`}>
+        <a
+          href={gcalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex items-center gap-1.5 rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-3 py-1.5 text-[11px] font-semibold ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
+        >
+          <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+          <span>Lưu Google Calendar</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => downloadIcsFile(payload, `${card.slug}-${ev.id}`)}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-3 py-1.5 text-[11px] font-semibold ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
+        >
+          <Download className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+          <span>Tải lịch (.ics)</span>
+        </button>
+      </div>
+    );
+  };
+
   // DEDICATED EVENTS LAYOUT A: TIMELINE RAIL (Vertical milestone rail!)
   if (eventsLayout === 'timeline-rail') {
     return (
@@ -1192,6 +1229,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
               <h3 className={`mt-2.5 font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
               <p className={`mt-1 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
               <p className={`mt-0.5 text-xs ${tokens.mutedColor}`}>{ev.address}</p>
+              {renderCalendarBar(ev)}
               {ev.mapUrl && (
                 <a
                   href={sanitizeExternalUrl(ev.mapUrl)}
@@ -1224,6 +1262,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 <h3 className={`font-serif text-lg font-bold ${tokens.headingColor}`}>{ev.title}</h3>
                 <p className={`mt-0.5 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
                 <p className={`text-xs ${tokens.mutedColor}`}>{ev.address}</p>
+                {renderCalendarBar(ev, true)}
               </div>
               {ev.mapUrl && (
                 <a
@@ -1263,6 +1302,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                       {ev.time} • {ev.date} {ev.lunarDate ? `(${ev.lunarDate})` : ''}
                     </p>
                     <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>📍 {ev.venueName} — {ev.address}</p>
+                    {renderCalendarBar(ev)}
                   </div>
                   {ev.mapUrl && (
                     <a
@@ -1346,6 +1386,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                     </p>
                   </div>
                 </div>
+                {renderCalendarBar(ev)}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-current/10 pt-3">
@@ -1395,6 +1436,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
               </p>
               <p className="mt-3 text-xs font-semibold text-[#111111]">{ev.venueName}</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-[#525252]">{ev.address}</p>
+              {renderCalendarBar(ev, true)}
             </div>
             <a
               href={sanitizeExternalUrl(ev.mapUrl)}
@@ -1465,6 +1507,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 </div>
               </div>
             </div>
+            {renderCalendarBar(ev)}
           </div>
 
           <a

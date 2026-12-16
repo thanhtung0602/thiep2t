@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Cake, CalendarPlus, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import { Cake, CalendarPlus, ChevronLeft, ChevronRight, Download, Heart } from 'lucide-react';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
+import { downloadIcsFile } from '../utils/calendarExport';
 import { BidirectionalRevealBox } from './CardMotionReveal';
 import { ThemeVisualTokens } from './ThemeTokens';
 import { getStyleSurfaceClass, StyleCardDecor } from './CardStyleOrnaments';
@@ -302,21 +303,47 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
           })}
         </div>
 
-        <a
-          href={calendarInfo.gcalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`mt-5 inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-[11px] font-semibold transition ${
-            visualStyle === 'genz-y2k'
-              ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE] hover:bg-[#22D3EE]/25'
-              : isDarkSurface
-                ? 'border-[#E2C275]/60 bg-white/10 text-[#F5DFA9] hover:bg-white/20'
-                : 'border-[#C5A059]/60 bg-[#FAF8F5] text-[#8F6E2C] hover:bg-[#F3ECE7]'
-          }`}
-        >
-          <CalendarPlus className="h-3.5 w-3.5" />
-          <span>Lưu ngày vào Google Calendar</span>
-        </a>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <a
+            href={calendarInfo.gcalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+              visualStyle === 'genz-y2k'
+                ? 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE] hover:bg-[#22D3EE]/25'
+                : isDarkSurface
+                  ? 'border-[#E2C275]/60 bg-white/10 text-[#F5DFA9] hover:bg-white/20'
+                  : 'border-[#C5A059]/60 bg-[#FAF8F5] text-[#8F6E2C] hover:bg-[#F3ECE7]'
+            }`}
+          >
+            <CalendarPlus className="h-3.5 w-3.5" />
+            <span>Google Calendar</span>
+          </a>
+          <button
+            type="button"
+            onClick={() =>
+              downloadIcsFile(
+                {
+                  title: eventTitle,
+                  targetIsoDate,
+                  venueName,
+                  address,
+                },
+                'ngay-trong-dai'
+              )
+            }
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+              visualStyle === 'genz-y2k'
+                ? 'border-[#FF3D9A]/60 bg-[#FF3D9A]/15 text-[#FBCFE8] hover:bg-[#FF3D9A]/25'
+                : isDarkSurface
+                  ? 'border-[#E2C275]/60 bg-white/10 text-[#F5DFA9] hover:bg-white/20'
+                  : 'border-[#C5A059]/60 bg-[#FAF8F5] text-[#8F6E2C] hover:bg-[#F3ECE7]'
+            }`}
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Tải lịch (.ics)</span>
+          </button>
+        </div>
       </div>
       </div>
     </BidirectionalRevealBox>

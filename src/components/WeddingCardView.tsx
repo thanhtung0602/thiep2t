@@ -228,6 +228,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(() => musicPlayer.getPlayingState());
   const userMutedRef = useRef(false);
+  const lastMusicToggleAtRef = useRef(0);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const lightboxTouchStartXRef = useRef<number | null>(null);
@@ -272,8 +273,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const [wishRelation, setWishRelation] = useState('');
   const [wishMessage, setWishMessage] = useState('');
   const [wishToast, setWishToast] = useState<string | null>(null);
+  const [optimisticWishes, setOptimisticWishes] = useState<GuestbookWish[]>([]);
+  const [latestWishId, setLatestWishId] = useState<string | null>(null);
+  const [wishSubmitting, setWishSubmitting] = useState(false);
 
-  const wishes: GuestbookWish[] = getWishesBySlug(card.slug);
+  const persistedWishes: GuestbookWish[] = getWishesBySlug(card.slug);
+  const wishes: GuestbookWish[] = (() => {
+    const persistedKeys = new Set(
+      persistedWishes.map((w) => `${w.authorName.trim().toLowerCase()}|${w.message.trim()}`)
+    );
+    const pendingOnly = optimisticWishes.filter(
+      (w) => !persistedKeys.has(`${w.authorName.trim().toLowerCase()}|${w.message.trim()}`)
+    );
+    return [...pendingOnly, ...persistedWishes];
+  })();
   const isVipCard = Boolean(card.isVip);
   const isBirthday = isBirthdayCard(card);
   const birthdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
@@ -349,12 +362,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   };
 
   const toggleMusic = () => {
+    const now = Date.now();
+    if (now - lastMusicToggleAtRef.current < 320) return;
+    lastMusicToggleAtRef.current = now;
     if (isPlayingMusic) {
       userMutedRef.current = true;
       musicPlayer.stop();
       setIsPlayingMusic(false);
     } else {
       userMutedRef.current = false;
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
       setIsPlayingMusic(true);
     }
@@ -437,24 +454,50 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
   const handleSubmitWish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!wishAuthor.trim() || !wishMessage.trim()) return;
+    if (wishSubmitting || !wishAuthor.trim() || !wishMessage.trim()) return;
 
-    await submitWish({
+    const cleanAuthor = wishAuthor.trim();
+    const cleanRelation = wishRelation.trim() || 'Khách mời thân thiết';
+    const cleanMessage = wishMessage.trim();
+    const tempId = `optimistic-${Date.now()}`;
+
+    // Instant optimistic append so guest sees their wish immediately with ZERO reload!
+    const optimisticEntry: GuestbookWish = {
+      id: tempId,
       slug: card.slug,
-      authorName: wishAuthor.trim(),
-      relationship: wishRelation.trim() || 'Khách mời thân thiết',
-      message: wishMessage.trim(),
-    });
-
-    setWishToast(
-      isBirthday
-        ? 'Lời chúc sinh nhật của bạn đã được lưu vào sổ lưu bút!'
-        : 'Lời chúc phúc của bạn đã được lưu vào sổ lưu bút!'
-    );
+      authorName: cleanAuthor,
+      relationship: cleanRelation,
+      message: cleanMessage,
+      createdAt: new Date().toISOString(),
+    };
+    setOptimisticWishes((prev) => [optimisticEntry, ...prev]);
+    setLatestWishId(tempId);
+    setWishSubmitting(true);
     setWishAuthor('');
     setWishRelation('');
     setWishMessage('');
-    window.setTimeout(() => setWishToast(null), 4000);
+    handleSendHeartBurst();
+    setWishToast(
+      isBirthday
+        ? `Cảm ơn ${cleanAuthor}! Lời chúc sinh nhật ngọt ngào của bạn đã được lưu giữ ❤️`
+        : `Cảm ơn ${cleanAuthor}! Lời chúc phúc ấm áp của bạn đã được gửi tới ${card.groom.shortName} & ${card.bride.shortName} ❤️`
+    );
+    window.setTimeout(() => setWishToast(null), 5000);
+
+    try {
+      await submitWish({
+        slug: card.slug,
+        authorName: cleanAuthor,
+        relationship: cleanRelation,
+        message: cleanMessage,
+      });
+    } catch {
+      // Even if remote sync is delayed, optimistic entry keeps UX smooth; notify subtly
+      setWishToast('Đã ghi nhận lời chúc của bạn! (Đang đồng bộ máy chủ...)');
+      window.setTimeout(() => setWishToast(null), 4000);
+    } finally {
+      setWishSubmitting(false);
+    }
   };
 
   // Layout helpers that strictly respect BOTH actual mobile viewports AND Mobile Preview Frame (390px)
@@ -761,6 +804,68 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         isBirthday={isBirthday}
         contained={isPreview}
       />
+
+      {/* Compact Floating Corner Music Toggle Button (Top-Right, always accessible on iOS/Android!) */}
+      {isEnvelopeOpen && !isPreview && card.music.enabled && (
+        <button
+          type="button"
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            toggleMusic();
+          }}
+          onClick={toggleMusic}
+          aria-label={isPlayingMusic ? 'Tắt nhạc nền' : 'Mở nhạc nền'}
+          title={isPlayingMusic ? `Đang phát: ${card.music.trackTitle}` : 'Bật nhạc nền'}
+          data-studio-ignore="true"
+          className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2C275]/65 bg-[#141414]/88 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition active:scale-90 sm:right-5 sm:top-5 sm:h-11 sm:w-11"
+        >
+          {isPlayingMusic ? (
+            <div className="relative flex items-center justify-center">
+              <Disc3 className="h-5 w-5 animate-spin-slow text-[#F5DFA9]" />
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              </span>
+            </div>
+          ) : (
+            <VolumeX className="h-4 w-4 text-white/75" />
+          )}
+        </button>
+      )}
+
+      {/* Warm Celebratory Floating Toast Banner when Guest Sends a Wish */}
+      <AnimatePresence>
+        {wishToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -28, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -22, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            data-studio-ignore="true"
+            className="fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-50 w-[calc(100vw-24px)] max-w-md -translate-x-1/2 rounded-2xl border border-[#E2C275]/65 bg-[#1A1412]/94 px-4 py-3 text-white shadow-[0_18px_48px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-300">
+                <Heart className="h-4 w-4 fill-rose-400 text-rose-400" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5DFA9]">
+                  Gửi Lời Chúc Thành Công
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-white/95">{wishToast}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWishToast(null)}
+                aria-label="Đóng thông báo"
+                className="shrink-0 cursor-pointer rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
       {isEnvelopeOpen && (
@@ -1739,36 +1844,62 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     />
                     <button
                       type="submit"
-                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold transition ${
+                      disabled={wishSubmitting}
+                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold transition active:scale-98 disabled:opacity-60 ${
                         tokens.isDark
                           ? 'bg-[#C5A059] text-[#121824] hover:bg-[#D5B26E]'
                           : 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
                       }`}
                     >
                       <Heart className="h-3.5 w-3.5" />
-                      <span>{isBirthday ? 'Gửi Lời Chúc Sinh Nhật' : 'Gửi Lời Chúc Phúc'}</span>
+                      <span>
+                        {wishSubmitting
+                          ? 'Đang gửi lời chúc...'
+                          : isBirthday
+                            ? 'Gửi Lời Chúc Sinh Nhật'
+                            : 'Gửi Lời Chúc Phúc'}
+                      </span>
                     </button>
                   </form>
 
                   <div className="mt-5 max-h-72 space-y-3 overflow-y-auto pr-1">
-                    {wishes.map((wish) => (
-                      <div
-                        key={wish.id}
-                        className={`rounded-2xl border ${tokens.cardBorder} ${tokens.wishItemBg} p-3.5`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className={`text-xs font-semibold ${tokens.headingColor}`}>
-                            {wish.authorName}
-                          </span>
-                          <span className={`text-[10px] ${tokens.mutedColor}`}>
-                            {wish.relationship} • {formatRelativeDateVi(wish.createdAt)}
-                          </span>
-                        </div>
-                        <p className={`mt-1.5 text-xs leading-relaxed ${tokens.bodyColor}`}>
-                          “{wish.message}”
-                        </p>
-                      </div>
-                    ))}
+                    <AnimatePresence initial={false}>
+                      {wishes.map((wish) => {
+                        const isNewest = wish.id === latestWishId;
+                        return (
+                          <motion.div
+                            key={wish.id}
+                            layout
+                            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                            className={`rounded-2xl border ${
+                              isNewest
+                                ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
+                                : tokens.cardBorder
+                            } ${tokens.wishItemBg} p-3.5`}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-1.5">
+                              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${tokens.headingColor}`}>
+                                <span>{wish.authorName}</span>
+                                {isNewest && (
+                                  <span className="rounded-full bg-[#C5A059]/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#9A7432]">
+                                    Vừa gửi ✨
+                                  </span>
+                                )}
+                              </span>
+                              <span className={`text-[10px] ${tokens.mutedColor}`}>
+                                {wish.relationship} • {formatRelativeDateVi(wish.createdAt)}
+                              </span>
+                            </div>
+                            <p className={`mt-1.5 text-xs leading-relaxed ${tokens.bodyColor}`}>
+                              “{wish.message}”
+                            </p>
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
                   </div>
                 </div>
                 </CardMotionReveal>

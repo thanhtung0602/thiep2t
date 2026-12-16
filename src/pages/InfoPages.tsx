@@ -495,38 +495,13 @@ export const ContactPage: React.FC = () => {
       const trimmedContact = contact.trim();
       const trimmedMessage = message.trim();
 
-      const res = await apiClient.submitContactMessage({
+      await apiClient.submitContactMessage({
         name: trimmedName,
         contact: trimmedContact,
         topic,
         message: trimmedMessage,
         website: honeypot,
       });
-
-      // If Render SMTP/Resend isn't configured yet, also dispatch from the browser directly to FormSubmit
-      // (FormSubmit accepts real browser Origin/Referer https://thiep2t.id.vn while blocking datacenter IPs)
-      if (!res.emailDelivered) {
-        const replyToEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmedContact)
-          ? trimmedContact
-          : undefined;
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(SUPPORT_EMAIL)}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            _subject: `[Thiệp 2T] ${topic} — ${trimmedName}`,
-            _template: 'table',
-            _captcha: 'false',
-            'Họ tên khách': trimmedName,
-            'Email hoặc Zalo': trimmedContact,
-            'Chủ đề': topic,
-            'Nội dung chi tiết': trimmedMessage,
-            ...(replyToEmail ? { _replyto: replyToEmail } : {}),
-          }),
-        }).catch(() => undefined);
-      }
 
       setSubmittedNotice(true);
       setName('');

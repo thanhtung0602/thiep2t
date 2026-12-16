@@ -155,44 +155,57 @@ export async function sendContactNotificationEmail(
   // Priority 3: Direct SMTP (OxMail / Gmail / Zoho — e.g. mail.oxmail.vn / mail.thiep2t.id.vn)
   const smtpUser = (process.env.SMTP_USER || '').trim();
   const smtpPass = (process.env.SMTP_PASS || '').trim();
-  const smtpHost = (process.env.SMTP_HOST || (smtpUser.endsWith('@thiep2t.id.vn') ? 'mail.oxmail.vn' : '')).trim();
+  const smtpHost = (
+    process.env.SMTP_HOST ||
+    (smtpUser.endsWith('@thiep2t.id.vn') ? 'mail.oxmail.vn' : '')
+  ).trim();
   if (smtpHost && smtpUser && smtpPass) {
-    try {
-      const smtpPort = Number(process.env.SMTP_PORT || 465);
-      const smtpSecure =
-        process.env.SMTP_SECURE !== undefined
-          ? process.env.SMTP_SECURE === 'true'
-          : smtpPort === 465;
+    const primaryPort = Number(process.env.SMTP_PORT || 465);
+    const primarySecure =
+      process.env.SMTP_SECURE !== undefined
+        ? process.env.SMTP_SECURE === 'true'
+        : primaryPort === 465;
 
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpSecure,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 12000,
-      });
+    const attempts: { port: number; secure: boolean }[] = [
+      { port: primaryPort, secure: primarySecure },
+    ];
+    if (primaryPort === 465) {
+      attempts.push({ port: 587, secure: false });
+    } else if (primaryPort === 587) {
+      attempts.push({ port: 465, secure: true });
+    }
 
-      const fromAddress = (process.env.CONTACT_FROM_EMAIL || `Thiệp 2T <${smtpUser}>`).trim();
-      await transporter.sendMail({
-        from: fromAddress,
-        to: toEmail,
-        subject,
-        text,
-        html,
-        ...(replyTo ? { replyTo } : {}),
-      });
-      return { delivered: true, provider: 'smtp' };
-    } catch (err) {
-      console.error('[Thiep2T Contact] SMTP send failed:', err);
+    const fromAddress = (process.env.CONTACT_FROM_EMAIL || `Thiệp 2T <${smtpUser}>`).trim();
+    for (const attempt of attempts) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: attempt.port,
+          secure: attempt.secure,
+          auth: {
+            user: smtpUser,
+            pass: smtpPass,
+          },
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 10000,
+        });
+
+        await transporter.sendMail({
+          from: fromAddress,
+          to: toEmail,
+          subject,
+          text,
+          html,
+          ...(replyTo ? { replyTo } : {}),
+        });
+        console.log(`[Thiep2T Contact] Delivered via SMTP ${smtpHost}:${attempt.port} to ${toEmail}`);
+        return { delivered: true, provider: 'smtp' };
+      } catch (err) {
+        console.error(`[Thiep2T Contact] SMTP ${smtpHost}:${attempt.port} failed:`, err);
+      }
     }
   }
 
-  // When no server-side mail credentials (RESEND_API_KEY / BREVO_API_KEY / SMTP_*) are configured yet,
-  // return delivered: false so the browser executes the FormSubmit HTTPS fallback with a genuine Origin/Referer.
   return { delivered: false, provider: 'none', error: 'No server email transport configured' };
 }

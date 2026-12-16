@@ -295,6 +295,17 @@ export const CreateEditorPage: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (!studioTourOpen) return;
+    setPreviewEnvelopeOpen(true);
+    setMobileDrawerOpen(false);
+    setQuickAddSheetOpen(false);
+    setSelectedSubElement(null);
+    setEditingSlotId(null);
+    setSelectedCanvasId(null);
+    setSelectedBlockId(null);
+  }, [studioTourOpen]);
+
   // Auto-fit scale for desktop mobile-frame preview
   const previewStageRef = useRef<HTMLDivElement | null>(null);
   const [phoneScale, setPhoneScale] = useState(1);
@@ -1702,6 +1713,7 @@ export const CreateEditorPage: React.FC = () => {
 
           <button
             type="button"
+            data-tour="envelope-preview-btn"
             onClick={() => setPreviewEnvelopeOpen((v) => !v)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DDD3] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#1F1F1F] transition hover:border-[#C5A059] sm:px-3.5 sm:py-2 sm:text-xs"
             title="Xem thử hiệu ứng phong bì mở thiệp"
@@ -1714,6 +1726,7 @@ export const CreateEditorPage: React.FC = () => {
 
           <button
             type="button"
+            data-tour="publish-btn"
             onClick={() => handlePublish()}
             disabled={isPublishing}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 sm:px-5 sm:text-sm ${
@@ -1771,6 +1784,7 @@ export const CreateEditorPage: React.FC = () => {
 
         {/* LEFT PANEL (Desktop) / LIVE HALF-SCREEN BOTTOM SHEET DRAWER (Mobile) */}
         <aside
+          data-tour="editor-sidebar"
           className={`${
             mobileDrawerOpen
               ? `fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[26px] border-t-2 border-[#C5A059]/60 bg-white shadow-[0_-18px_50px_rgba(0,0,0,0.22)] transition-all duration-200 ${
@@ -4264,7 +4278,7 @@ export const CreateEditorPage: React.FC = () => {
         >
           {/* Canvas Zoom + Undo/Redo + Quick Add + Built-in Block Drag/Resize Toolbar */}
           <div className="z-20 flex w-full max-w-5xl shrink-0 items-center justify-between gap-1.5 border-b border-[#E6DDD3] bg-white/95 px-2.5 py-1.5 backdrop-blur sm:gap-2 sm:px-3 lg:mb-2 lg:rounded-full lg:border lg:px-4">
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div data-tour="drag-toolbar" className="flex min-w-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -4441,6 +4455,7 @@ export const CreateEditorPage: React.FC = () => {
           {!isDesktopViewport && (
             <div
               ref={mobileCardScrollRef}
+              data-tour="mobile-preview-stage"
               style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
               className="relative min-h-0 flex-1 w-full overflow-y-auto overflow-x-hidden overscroll-y-contain lg:hidden"
             >
@@ -5016,7 +5031,7 @@ export const CreateEditorPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-4 gap-1.5 pb-1">
+              <div data-tour="mobile-bottom-dock" className="grid grid-cols-4 gap-1.5 pb-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -5064,6 +5079,7 @@ export const CreateEditorPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  data-tour="mobile-content-btn"
                   onClick={() => {
                     setQuickAddSheetOpen(false);
                     setMobileDrawerOpen(true);
@@ -5082,6 +5098,7 @@ export const CreateEditorPage: React.FC = () => {
           <div className="hidden min-h-0 flex-1 w-full items-center justify-center overflow-auto lg:flex">
             {previewDevice === 'mobile' ? (
               <div
+                data-tour="desktop-preview-frame"
                 style={{
                   width: PHONE_FRAME_WIDTH * phoneScale * previewZoom,
                   height: PHONE_FRAME_HEIGHT * phoneScale * previewZoom,
@@ -5123,6 +5140,7 @@ export const CreateEditorPage: React.FC = () => {
             ) : (
               /* Desktop Browser Frame */
               <div
+                data-tour="desktop-preview-frame"
                 style={
                   previewZoom !== 1
                     ? {

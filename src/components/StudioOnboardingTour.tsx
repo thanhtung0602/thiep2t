@@ -1,134 +1,119 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Calendar,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Gift,
-  LayoutTemplate,
-  Move,
-  Music,
-  Share2,
-  Sparkles,
-  Type,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 
-export type StudioTourSectionId = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
+export type StudioTourSectionId =
+  | 'diy'
+  | 'theme'
+  | 'couple'
+  | 'schedule'
+  | 'media'
+  | 'vietqr'
+  | 'guests'
+  | 'vip';
 
-interface TourStep {
+type PopoverSide = 'left' | 'right' | 'top' | 'bottom' | 'center';
+
+interface SpotlightStep {
   id: string;
-  badge: string;
   title: string;
-  description: string;
-  tips: string[];
-  sectionId: StudioTourSectionId;
-  actionLabel: string;
-  icon: React.FC<{ className?: string }>;
-  accentBg: string;
+  descriptionDesktop: string;
+  descriptionMobile?: string;
+  selectorDesktop: string;
+  selectorMobile: string;
+  preferredSideDesktop: Exclude<PopoverSide, 'center'>;
+  preferredSideMobile: Exclude<PopoverSide, 'center'>;
+  padding?: number;
+  radius?: number;
+  clampMobileTopSlice?: boolean;
 }
 
-const STUDIO_TOUR_STEPS: TourStep[] = [
+const SPOTLIGHT_TOUR_STEPS: SpotlightStep[] = [
   {
-    id: 'welcome-theme',
-    badge: 'Bước 1 / 6 • Chọn mẫu thiệp',
-    title: 'Chọn phong cách & xem trước trực tiếp',
-    description:
-      'Khám phá 67 mẫu thiệp cưới & sinh nhật độc bản. Mọi thay đổi ở cột bên trái sẽ hiển thị ngay lập tức trên khung xem trước.',
-    tips: [
-      'Chuyển nhanh giữa khung Điện thoại & Máy tính ở thanh trên cùng.',
-      'Bấm nút "Xem phong bì" để xem thử hiệu ứng mở phong bì 3D trước khi gửi khách.',
-      'Dùng nút Free / VIP để so sánh trực tiếp quyền lợi của từng mẫu.',
-    ],
-    sectionId: 'theme',
-    actionLabel: 'Mở kho mẫu thiệp',
-    icon: LayoutTemplate,
-    accentBg: 'from-[#C5A059] to-[#9E7830]',
+    id: 'welcome-edit',
+    title: 'Chào mừng! Hãy bắt đầu chỉnh sửa',
+    descriptionDesktop:
+      'Nhấn vào bất kỳ mục nào ở cột bên trái để đổi mẫu thiệp, nhập tên Cô dâu – Chú rể, ngày cưới, bản đồ và nhạc nền. Mọi thay đổi được lưu tự động!',
+    descriptionMobile:
+      'Chạm nút “Nội dung” để mở bảng đổi mẫu thiệp, nhập tên Cô dâu – Chú rể, ngày cưới, bản đồ, album ảnh và nhạc nền. Mọi thay đổi được lưu tự động!',
+    selectorDesktop: '[data-tour="editor-sidebar"]',
+    selectorMobile: '[data-tour="mobile-content-btn"]',
+    preferredSideDesktop: 'right',
+    preferredSideMobile: 'top',
+    padding: 6,
+    radius: 14,
   },
   {
-    id: 'direct-edit',
-    badge: 'Bước 2 / 6 • Chạm sửa trực tiếp',
-    title: 'Chạm thẳng vào chữ & ảnh trên thiệp để sửa',
-    description:
-      'Không cần tìm kiếm phức tạp — bạn có thể tương tác trực tiếp ngay trên tấm thiệp xem trước.',
-    tips: [
-      'Chạm vào dòng chữ bất kỳ → bấm nút "Sửa chữ" (hoặc chạm đúp) để nhập nội dung, đổi font và màu sắc.',
-      'Chạm trực tiếp vào ảnh chính, ảnh đại diện Cô dâu/Chú rể hoặc ảnh trong Album để thay ảnh mới từ máy.',
-      'Chạm vào lịch cưới ngay trên thiệp để đổi ngày cưới tức thì.',
-    ],
-    sectionId: 'couple',
-    actionLabel: 'Mở thông tin Cô dâu & Chú rể',
-    icon: Type,
-    accentBg: 'from-[#8B5CF6] to-[#6D28D9]',
+    id: 'direct-canvas',
+    title: 'Chạm trực tiếp lên thiệp để sửa',
+    descriptionDesktop:
+      'Bấm vào bất kỳ dòng chữ, ngày trên lịch hoặc hình ảnh nào ngay trên thiệp xem trước để sửa nội dung, đổi font, đổi màu hay thay ảnh từ máy.',
+    descriptionMobile:
+      'Chạm vào bất kỳ dòng chữ, ngày trên lịch hay ảnh nào ngay trên thiệp để sửa chữ, đổi font màu hoặc thay ảnh mới trực tiếp.',
+    selectorDesktop: '[data-tour="desktop-preview-frame"]',
+    selectorMobile: '[data-tour="mobile-preview-stage"]',
+    preferredSideDesktop: 'left',
+    preferredSideMobile: 'bottom',
+    padding: 8,
+    radius: 18,
+    clampMobileTopSlice: true,
   },
   {
-    id: 'drag-diy',
-    badge: 'Bước 3 / 6 • Tự thiết kế & kéo thả',
-    title: 'Kéo thả, xoay góc & tùy chỉnh hiệu ứng',
-    description:
-      'Cá nhân hóa thiệp theo gu riêng với bộ công cụ thiết kế kéo thả mượt mà trên cả máy tính lẫn điện thoại.',
-    tips: [
-      'Trên điện thoại: chạm chọn phần tử rồi giữ nút "Kéo" màu vàng (hoặc giữ 1 giây) để di chuyển, tránh kéo nhầm khi đang cuộn.',
-      'Dùng 4 chấm tròn ở góc để phóng to/thu nhỏ và nút xoay bên dưới để xoay tự do.',
-      'Vào mục "Tự thiết kế" để thêm Sticker, đổi kiểu mở phong bì 3D, đổi tốc độ tự động cuộn.',
-    ],
-    sectionId: 'diy',
-    actionLabel: 'Mở bảng Tự thiết kế',
-    icon: Move,
-    accentBg: 'from-[#D97706] to-[#B45309]',
+    id: 'drag-and-add',
+    title: 'Kéo thả & thêm chữ, sticker tự do',
+    descriptionDesktop:
+      'Bật chế độ Kéo thả để di chuyển vị trí chữ, thêm câu chữ hoặc sticker trang trí. Luôn có nút Hoàn tác nếu bạn muốn quay lại bước trước.',
+    descriptionMobile:
+      'Dùng thanh công cụ bên dưới để thêm câu chữ, icon/sticker hoặc bật chế độ Kéo thả di chuyển tự do từng chi tiết trên thiệp.',
+    selectorDesktop: '[data-tour="drag-toolbar"]',
+    selectorMobile: '[data-tour="mobile-bottom-dock"]',
+    preferredSideDesktop: 'bottom',
+    preferredSideMobile: 'top',
+    padding: 6,
+    radius: 16,
   },
   {
-    id: 'schedule-maps',
-    badge: 'Bước 4 / 6 • Ngày giờ & Bản đồ',
-    title: 'Tự động đổi Âm lịch & dán link Google Maps',
-    description:
-      'Thiết lập thời gian tổ chức lễ, lịch trình chi tiết và chỉ đường chuẩn xác cho khách mời.',
-    tips: [
-      'Khi bạn chọn ngày Dương lịch, hệ thống tự động quy đổi ngày/tháng/năm Âm lịch tương ứng (vẫn chỉnh tay được).',
-      'Dán thẳng link chia sẻ rút gọn từ ứng dụng Google Maps (maps.app.goo.gl/...) mà không cần nhập tọa độ.',
-      'Khách mời có thể bấm "Lưu vào lịch" (Google Calendar hoặc file .ics) ngay trên thiệp.',
-    ],
-    sectionId: 'schedule',
-    actionLabel: 'Mở Lịch trình & Địa điểm',
-    icon: Calendar,
-    accentBg: 'from-[#0D9488] to-[#0F766E]',
+    id: 'envelope-preview',
+    title: 'Xem thử hiệu ứng mở phong bì 3D',
+    descriptionDesktop:
+      'Bấm vào đây để xem trước hiệu ứng mở phong bì 3D và nhạc nền y hệt trải nghiệm thực tế lúc khách mời mở link thiệp.',
+    selectorDesktop: '[data-tour="envelope-preview-btn"]',
+    selectorMobile: '[data-tour="envelope-preview-btn"]',
+    preferredSideDesktop: 'bottom',
+    preferredSideMobile: 'bottom',
+    padding: 6,
+    radius: 999,
   },
   {
-    id: 'album-music',
-    badge: 'Bước 5 / 6 • Album 3D & Nhạc có lời',
-    title: 'Album ảnh 3D tự lướt & kho nhạc thu âm thật',
-    description:
-      'Tạo cảm xúc trọn vẹn khi khách mở thiệp bằng album ảnh 3D chuyển mượt và nhạc nền tự động phát.',
-    tips: [
-      'Chọn nhiều ảnh cưới cùng lúc để tải lên nhanh — album sẽ tự động chuyển ảnh 3D mỗi 2–3 giây.',
-      'Kho nhạc miễn phí gồm 24 bản thu âm thật (có cả 14 bài hát có lời giọng nam/nữ & hòa tấu lễ đường).',
-      'Tài khoản VIP có thể tải lên file MP3 yêu thích từ máy và gắn video Pre-Wedding.',
-    ],
-    sectionId: 'media',
-    actionLabel: 'Mở Album ảnh & Nhạc nền',
-    icon: Music,
-    accentBg: 'from-[#E11D48] to-[#BE123C]',
-  },
-  {
-    id: 'gift-publish',
-    badge: 'Bước 6 / 6 • Lì xì VietQR & Xuất bản',
-    title: 'Hộp quà / Lì xì 3D VietQR & gửi thiệp mời riêng',
-    description:
-      'Hoàn thiện mã chuyển khoản mừng cưới và xuất bản đường link đẹp để gửi bạn bè qua Zalo, Facebook.',
-    tips: [
-      'Nhập số tài khoản ngân hàng (hoặc tải sẵn ảnh mã QR từ máy) để tạo bao lì xì / hộp quà 3D có hiệu ứng mở cực đẹp.',
-      'Bấm "Xuất bản thiệp" ở góc phải trên cùng để lấy link thiep2t.id.vn và tải ảnh mã QR về máy.',
-      'Vào mục "Khách mời" để tạo link thiệp ghi tên riêng từng người và xuất danh sách xác nhận RSVP ra file Excel.',
-    ],
-    sectionId: 'vietqr',
-    actionLabel: 'Mở Lì xì VietQR',
-    icon: Gift,
-    accentBg: 'from-[#C81924] to-[#960D17]',
+    id: 'publish-share',
+    title: 'Xuất bản & gửi thiệp cho khách mời',
+    descriptionDesktop:
+      'Sau khi ưng ý, nhấn “Xuất bản” để nhận đường link thiep2t.id.vn đẹp, tải ảnh mã QR và tạo link thiệp ghi tên riêng từng khách!',
+    selectorDesktop: '[data-tour="publish-btn"]',
+    selectorMobile: '[data-tour="publish-btn"]',
+    preferredSideDesktop: 'bottom',
+    preferredSideMobile: 'bottom',
+    padding: 6,
+    radius: 999,
   },
 ];
 
-export const STUDIO_TOUR_STORAGE_KEY = 'thiep2t_studio_tour_seen_v1';
+export const STUDIO_TOUR_STORAGE_KEY = 'thiep2t_studio_tour_seen_v2';
+
+interface SpotlightRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius: number;
+}
+
+interface PopoverPlacement {
+  left: number;
+  top: number;
+  side: PopoverSide;
+  arrowOffset: number;
+}
 
 interface StudioOnboardingTourProps {
   isOpen: boolean;
@@ -136,13 +121,122 @@ interface StudioOnboardingTourProps {
   onJumpToSection?: (sectionId: StudioTourSectionId) => void;
 }
 
+function clamp(val: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, val));
+}
+
+function computePopoverPlacement(
+  spot: SpotlightRect | null,
+  preferred: Exclude<PopoverSide, 'center'>,
+  popW: number,
+  popH: number,
+  vw: number,
+  vh: number
+): PopoverPlacement {
+  const margin = 12;
+  const gap = 16;
+
+  if (!spot) {
+    return {
+      left: Math.round((vw - popW) / 2),
+      top: Math.round((vh - popH) / 2),
+      side: 'center',
+      arrowOffset: 0,
+    };
+  }
+
+  const spaceRight = vw - (spot.left + spot.width) - margin;
+  const spaceLeft = spot.left - margin;
+  const spaceBottom = vh - (spot.top + spot.height) - margin;
+  const spaceTop = spot.top - margin;
+
+  const fits: Record<Exclude<PopoverSide, 'center'>, boolean> = {
+    right: spaceRight >= popW + gap,
+    left: spaceLeft >= popW + gap,
+    bottom: spaceBottom >= popH + gap,
+    top: spaceTop >= popH + gap,
+  };
+
+  const fallbackOrder: Record<
+    Exclude<PopoverSide, 'center'>,
+    Array<Exclude<PopoverSide, 'center'>>
+  > = {
+    right: ['right', 'left', 'bottom', 'top'],
+    left: ['left', 'right', 'bottom', 'top'],
+    bottom: ['bottom', 'top', 'left', 'right'],
+    top: ['top', 'bottom', 'left', 'right'],
+  };
+
+  let side: PopoverSide =
+    fallbackOrder[preferred].find((candidate) => fits[candidate]) || preferred;
+
+  if (!fits[side as Exclude<PopoverSide, 'center'>]) {
+    const ranked: Array<{ s: Exclude<PopoverSide, 'center'>; space: number }> = [
+      { s: 'bottom', space: spaceBottom },
+      { s: 'top', space: spaceTop },
+      { s: 'right', space: spaceRight },
+      { s: 'left', space: spaceLeft },
+    ];
+    ranked.sort((a, b) => b.space - a.space);
+    side = ranked[0].space >= 120 ? ranked[0].s : 'center';
+  }
+
+  const targetCenterX = spot.left + spot.width / 2;
+  const targetCenterY = spot.top + Math.min(spot.height * 0.28, 180);
+
+  if (side === 'right') {
+    const left = clamp(spot.left + spot.width + gap, margin, vw - popW - margin);
+    const top = clamp(targetCenterY - popH / 2, margin + 52, vh - popH - margin);
+    const arrowOffset = clamp(targetCenterY - top, 24, popH - 24);
+    return { left, top, side, arrowOffset };
+  }
+
+  if (side === 'left') {
+    const left = clamp(spot.left - popW - gap, margin, vw - popW - margin);
+    const top = clamp(targetCenterY - popH / 2, margin + 52, vh - popH - margin);
+    const arrowOffset = clamp(targetCenterY - top, 24, popH - 24);
+    return { left, top, side, arrowOffset };
+  }
+
+  if (side === 'bottom') {
+    const left = clamp(targetCenterX - popW / 2, margin, vw - popW - margin);
+    const top = clamp(spot.top + spot.height + gap, margin, vh - popH - margin);
+    const arrowOffset = clamp(targetCenterX - left, 24, popW - 24);
+    return { left, top, side, arrowOffset };
+  }
+
+  if (side === 'top') {
+    const left = clamp(targetCenterX - popW / 2, margin, vw - popW - margin);
+    const top = clamp(spot.top - popH - gap, margin, vh - popH - margin);
+    const arrowOffset = clamp(targetCenterX - left, 24, popW - 24);
+    return { left, top, side, arrowOffset };
+  }
+
+  return {
+    left: Math.round((vw - popW) / 2),
+    top: Math.round((vh - popH) / 2),
+    side: 'center',
+    arrowOffset: 0,
+  };
+}
+
 export const StudioOnboardingTour: React.FC<StudioOnboardingTourProps> = ({
   isOpen,
   onClose,
-  onJumpToSection,
 }) => {
   const [stepIndex, setStepIndex] = useState(0);
-  const [dontShowAgain, setDontShowAgain] = useState(true);
+  const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }));
+  const [popoverSize, setPopoverSize] = useState({ w: 332, h: 176 });
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  const isDesktop = viewport.w >= 1024;
+  const step = SPOTLIGHT_TOUR_STEPS[stepIndex] || SPOTLIGHT_TOUR_STEPS[0];
+  const isFirst = stepIndex === 0;
+  const isLast = stepIndex === SPOTLIGHT_TOUR_STEPS.length - 1;
 
   useEffect(() => {
     if (isOpen) {
@@ -150,25 +244,114 @@ export const StudioOnboardingTour: React.FC<StudioOnboardingTourProps> = ({
     }
   }, [isOpen]);
 
+  const measureTarget = useCallback(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    setViewport((prev) => (prev.w === vw && prev.h === vh ? prev : { w: vw, h: vh }));
+
+    const desktopNow = vw >= 1024;
+    const selector = desktopNow ? step.selectorDesktop : step.selectorMobile;
+    const el = document.querySelector(selector) as HTMLElement | null;
+
+    if (!el) {
+      setSpotlight(null);
+      return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      setSpotlight(null);
+      return;
+    }
+
+    const pad = step.padding ?? 8;
+    let left = Math.max(4, rect.left - pad);
+    let top = Math.max(4, rect.top - pad);
+    let right = Math.min(vw - 4, rect.right + pad);
+    let bottom = Math.min(vh - 4, rect.bottom + pad);
+
+    // On mobile full-screen card step, highlight the upper half of the card so the popover sits cleanly below it
+    if (!desktopNow && step.clampMobileTopSlice) {
+      const maxSliceHeight = Math.min(Math.round(vh * 0.42), 310);
+      if (bottom - top > maxSliceHeight) {
+        bottom = top + maxSliceHeight;
+      }
+      left = Math.max(8, left + 4);
+      right = Math.min(vw - 8, right - 4);
+    }
+
+    const width = Math.max(24, right - left);
+    const height = Math.max(24, bottom - top);
+    const radius = Math.min(step.radius ?? 14, Math.floor(Math.min(width, height) / 2));
+
+    setSpotlight({ left, top, width, height, radius });
+  }, [isOpen, step]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    measureTarget();
+    const rafId = window.requestAnimationFrame(measureTarget);
+    const timerId = window.setTimeout(measureTarget, 140);
+
+    const handleSync = () => measureTarget();
+    window.addEventListener('resize', handleSync);
+    window.addEventListener('scroll', handleSync, true);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+      window.removeEventListener('resize', handleSync);
+      window.removeEventListener('scroll', handleSync, true);
+    };
+  }, [isOpen, stepIndex, measureTarget]);
+
+  useLayoutEffect(() => {
+    if (!isOpen || !popoverRef.current) return;
+    const rect = popoverRef.current.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      setPopoverSize((prev) =>
+        Math.abs(prev.w - rect.width) > 2 || Math.abs(prev.h - rect.height) > 2
+          ? { w: Math.round(rect.width), h: Math.round(rect.height) }
+          : prev
+      );
+    }
+  }, [isOpen, stepIndex, viewport.w]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose(dontShowAgain);
-      } else if (e.key === 'ArrowRight') {
-        setStepIndex((i) => Math.min(STUDIO_TOUR_STEPS.length - 1, i + 1));
+        onClose(true);
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        if (isLast) {
+          onClose(true);
+        } else {
+          setStepIndex((i) => Math.min(SPOTLIGHT_TOUR_STEPS.length - 1, i + 1));
+        }
       } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         setStepIndex((i) => Math.max(0, i - 1));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, dontShowAgain, onClose]);
+  }, [isOpen, isLast, onClose]);
 
-  const step = STUDIO_TOUR_STEPS[stepIndex];
-  const Icon = step.icon;
-  const isFirst = stepIndex === 0;
-  const isLast = stepIndex === STUDIO_TOUR_STEPS.length - 1;
+  const effectivePopWidth = Math.min(340, viewport.w - 24);
+  const preferredSide = isDesktop ? step.preferredSideDesktop : step.preferredSideMobile;
+  const placement = computePopoverPlacement(
+    spotlight,
+    preferredSide,
+    effectivePopWidth,
+    popoverSize.h,
+    viewport.w,
+    viewport.h
+  );
+
+  const description =
+    !isDesktop && step.descriptionMobile ? step.descriptionMobile : step.descriptionDesktop;
 
   return (
     <AnimatePresence>
@@ -177,165 +360,167 @@ export const StudioOnboardingTour: React.FC<StudioOnboardingTourProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          onClick={() => onClose(dontShowAgain)}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#14110E]/60 p-3 backdrop-blur-xs sm:p-4"
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-[110]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hướng dẫn chỉnh sửa thiệp"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-[#E6D5B8] bg-[#FFFDF9] shadow-[0_28px_75px_rgba(20,17,14,0.38)]"
+          {/* Click-outside Backdrop with Crisp SVG Spotlight Cutout */}
+          <div
+            onClick={() => onClose(true)}
+            className="fixed inset-0 cursor-pointer"
           >
-            {/* Top Progress Rail */}
-            <div className="flex gap-1 px-6 pt-5">
-              {STUDIO_TOUR_STEPS.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setStepIndex(idx)}
-                  aria-label={`Chuyển đến bước ${idx + 1}`}
-                  className="group relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-[#EFE6D7]"
-                >
-                  <span
-                    className={`absolute inset-0 rounded-full transition-all duration-300 ${
-                      idx <= stepIndex
-                        ? 'bg-gradient-to-r from-[#C5A059] to-[#E2C275]'
-                        : 'opacity-0 group-hover:bg-[#C5A059]/30 group-hover:opacity-100'
-                    }`}
-                  />
-                </button>
-              ))}
+            <svg
+              className="h-full w-full"
+              width={viewport.w}
+              height={viewport.h}
+              aria-hidden="true"
+            >
+              <defs>
+                <mask id="studio-tour-spotlight-mask">
+                  <rect width="100%" height="100%" fill="white" />
+                  {spotlight && (
+                    <rect
+                      x={spotlight.left}
+                      y={spotlight.top}
+                      width={spotlight.width}
+                      height={spotlight.height}
+                      rx={spotlight.radius}
+                      ry={spotlight.radius}
+                      fill="black"
+                      style={{
+                        transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                    />
+                  )}
+                </mask>
+              </defs>
+              <rect
+                width="100%"
+                height="100%"
+                fill="rgba(16, 14, 12, 0.62)"
+                mask="url(#studio-tour-spotlight-mask)"
+              />
+            </svg>
+          </div>
+
+          {/* Subtle Glowing Spotlight Ring around Highlighted UI Element */}
+          {spotlight && (
+            <div
+              aria-hidden="true"
+              style={{
+                left: spotlight.left,
+                top: spotlight.top,
+                width: spotlight.width,
+                height: spotlight.height,
+                borderRadius: spotlight.radius,
+                transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="pointer-events-none fixed z-[111] ring-2 ring-white/90 shadow-[0_0_0_5px_rgba(225,29,72,0.18)]"
+            />
+          )}
+
+          {/* Compact Floating Popover Card with Directional Arrow */}
+          <motion.div
+            ref={popoverRef}
+            key={step.id}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              left: placement.left,
+              top: placement.top,
+            }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: effectivePopWidth }}
+            className="fixed z-[112] rounded-2xl border border-[#ECE4DA] bg-white p-5 text-left shadow-[0_22px_55px_rgba(0,0,0,0.3)]"
+          >
+            {/* Directional Arrow pointing directly at the spotlighted target */}
+            {placement.side === 'right' && (
+              <span
+                aria-hidden="true"
+                style={{ top: placement.arrowOffset - 7 }}
+                className="pointer-events-none absolute -left-[7px] h-3.5 w-3.5 rotate-45 border-b border-l border-[#ECE4DA] bg-white"
+              />
+            )}
+            {placement.side === 'left' && (
+              <span
+                aria-hidden="true"
+                style={{ top: placement.arrowOffset - 7 }}
+                className="pointer-events-none absolute -right-[7px] h-3.5 w-3.5 rotate-45 border-r border-t border-[#ECE4DA] bg-white"
+              />
+            )}
+            {placement.side === 'bottom' && (
+              <span
+                aria-hidden="true"
+                style={{ left: placement.arrowOffset - 7 }}
+                className="pointer-events-none absolute -top-[7px] h-3.5 w-3.5 rotate-45 border-l border-t border-[#ECE4DA] bg-white"
+              />
+            )}
+            {placement.side === 'top' && (
+              <span
+                aria-hidden="true"
+                style={{ left: placement.arrowOffset - 7 }}
+                className="pointer-events-none absolute -bottom-[7px] h-3.5 w-3.5 rotate-45 border-b border-r border-[#ECE4DA] bg-white"
+              />
+            )}
+
+            {/* Header: Crisp Bold Title + Close Icon */}
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-[15px] font-bold leading-snug text-[#1F1F1F]">
+                {step.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => onClose(true)}
+                aria-label="Đóng hướng dẫn"
+                className="-mr-1 -mt-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9CA3AF] transition hover:bg-[#F5F2EE] hover:text-[#1F1F1F]"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => onClose(dontShowAgain)}
-              aria-label="Đóng hướng dẫn Studio"
-              className="absolute right-4 top-8 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F]"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            {/* Concise, Easy-to-Understand Description */}
+            <p className="mt-2 text-[13px] leading-[1.55] text-[#5C5349]">
+              {description}
+            </p>
 
-            {/* Step Content */}
-            <div className="px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={step.id}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
+            {/* Footer: Step Counter + Back / Next Buttons */}
+            <div className="mt-5 flex items-center justify-between gap-3">
+              <span className="text-xs font-medium tabular-nums text-[#8B8178]">
+                {stepIndex + 1} / {SPOTLIGHT_TOUR_STEPS.length}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isFirst}
+                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  className={`rounded-lg border border-[#E5DDD3] bg-white px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isFirst
+                      ? 'cursor-not-allowed text-[#B5ACA3] opacity-65'
+                      : 'cursor-pointer text-[#3A342E] hover:border-[#C5A059] hover:bg-[#FAF7F2]'
+                  }`}
                 >
-                  <div className="flex items-center gap-3 pr-8">
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${step.accentBg} text-white shadow-md`}
-                    >
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF4E8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#9A7432]">
-                        <Sparkles className="h-2.5 w-2.5 text-[#C5A059]" />
-                        {step.badge}
-                      </span>
-                      <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-[#1F1F1F] sm:text-xl">
-                        {step.title}
-                      </h3>
-                    </div>
-                  </div>
+                  Quay lại
+                </button>
 
-                  <p className="mt-3.5 text-xs leading-relaxed text-[#5C5349] sm:text-sm">
-                    {step.description}
-                  </p>
-
-                  {/* Actionable Tips Card */}
-                  <div className="mt-4 space-y-2.5 rounded-2xl border border-[#EFE6D7] bg-[#FAF7F1] p-3.5 sm:p-4">
-                    {step.tips.map((tip, tIdx) => (
-                      <div key={tIdx} className="flex items-start gap-2.5 text-left">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C5A059]/18 text-[10px] font-bold text-[#8F6E2C]">
-                          <Check className="h-3 w-3" />
-                        </span>
-                        <p className="text-xs leading-relaxed text-[#2C2420]">{tip}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Optional Quick Jump to This Studio Section */}
-                  {onJumpToSection && (
-                    <div className="mt-3.5 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onJumpToSection(step.sectionId);
-                          onClose(dontShowAgain);
-                        }}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C5A059]/55 bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#8F6E2C] transition hover:bg-[#FFFBF2]"
-                      >
-                        <Share2 className="h-3 w-3" />
-                        <span>{step.actionLabel} ngay</span>
-                      </button>
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Footer Controls */}
-              <div className="mt-5 flex flex-col gap-3 border-t border-[#EFE6D7] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-medium text-[#6B645C] select-none">
-                  <input
-                    type="checkbox"
-                    checked={dontShowAgain}
-                    onChange={(e) => setDontShowAgain(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-[#D4C5AE] accent-[#C5A059]"
-                  />
-                  <span>Không tự hiện lại lần sau</span>
-                </label>
-
-                <div className="flex items-center justify-between gap-2 sm:justify-end">
-                  {isFirst ? (
-                    <button
-                      type="button"
-                      onClick={() => onClose(dontShowAgain)}
-                      className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium text-[#756A61] transition hover:bg-[#F3ECE7] hover:text-[#1F1F1F]"
-                    >
-                      Bỏ qua
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E6DDD3] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1F1F] transition hover:border-[#C5A059]"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                      <span>Quay lại</span>
-                    </button>
-                  )}
-
-                  {isLast ? (
-                    <button
-                      type="button"
-                      onClick={() => onClose(dontShowAgain)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#C5A059] to-[#A67E34] px-5 py-2 text-xs font-bold text-white shadow-md transition hover:brightness-105"
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                      <span>Bắt đầu thiết kế</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStepIndex((i) => Math.min(STUDIO_TOUR_STEPS.length - 1, i + 1))
-                      }
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-[#F5DFA9] shadow-sm transition hover:bg-[#333333]"
-                    >
-                      <span>Tiếp theo</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isLast) {
+                      onClose(true);
+                    } else {
+                      setStepIndex((i) => Math.min(SPOTLIGHT_TOUR_STEPS.length - 1, i + 1));
+                    }
+                  }}
+                  className="cursor-pointer rounded-lg bg-[#E11D48] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#BE123C] active:scale-[0.98]"
+                >
+                  {isLast ? 'Bắt đầu ngay' : 'Tiếp theo'}
+                </button>
               </div>
             </div>
           </motion.div>

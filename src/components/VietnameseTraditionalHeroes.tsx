@@ -1,0 +1,1050 @@
+import React from 'react';
+import { VN_TRADITIONAL_TEMPLATE_ITEMS } from '../data/vietnameseTraditionalTemplates';
+import { TemplateCoverLayout, WeddingCardData } from '../types/wedding';
+import { EditableSlot, SubElementControls } from './EditableSlot';
+
+export type VnTraditionalLayout =
+  | 'vn-trau-cau-xanh'
+  | 'vn-sen-hong-thuan-viet'
+  | 'vn-ao-dai-do-son'
+  | 'vn-tre-ngoc-lang-que'
+  | 'vn-hoa-mai-nam-bo'
+  | 'vn-dong-son-lac-viet'
+  | 'vn-cung-dinh-hue'
+  | 'vn-long-phung-son-mai'
+  | 'vn-den-long-hoi-an'
+  | 'vn-cuon-thu-hoang-gia';
+
+const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
+  'vn-trau-cau-xanh',
+  'vn-sen-hong-thuan-viet',
+  'vn-ao-dai-do-son',
+  'vn-tre-ngoc-lang-que',
+  'vn-hoa-mai-nam-bo',
+  'vn-dong-son-lac-viet',
+  'vn-cung-dinh-hue',
+  'vn-long-phung-son-mai',
+  'vn-den-long-hoi-an',
+  'vn-cuon-thu-hoang-gia',
+]);
+
+export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
+  const matched = VN_TRADITIONAL_TEMPLATE_ITEMS.find(
+    (tpl) => tpl.name === card.templateName || tpl.slug === card.slug
+  );
+  if (matched && VN_LAYOUT_SET.has(matched.coverLayout)) {
+    return matched.coverLayout as VnTraditionalLayout;
+  }
+  return null;
+}
+
+interface VietnameseTraditionalHeroProps {
+  layout: VnTraditionalLayout;
+  card: WeddingCardData;
+  topOffset: string;
+  isMobileFrame: boolean;
+  freeWatermark: React.ReactNode;
+  subElementControls?: SubElementControls;
+}
+
+export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps> = ({
+  layout,
+  card,
+  topOffset,
+  isMobileFrame,
+  freeWatermark,
+  subElementControls,
+}) => {
+  const groom = card.groom.shortName || card.groom.fullName;
+  const bride = card.bride.shortName || card.bride.fullName;
+  const heroFocalPoint = card.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };
+  const photoStyle: React.CSSProperties = {
+    objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
+  };
+
+  // 1. FREE — TRẦU CAU XANH LÁ (BẮC BỘ)
+  if (layout === 'vn-trau-cau-xanh') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-[#FAF6ED] px-4 pb-16 pt-16 text-center text-[#1B4332] sm:px-8 sm:pt-20`}
+      >
+        <div className="pointer-events-none absolute inset-3 rounded-[28px] border-2 border-[#2D6A4F]/40" />
+        <div className="pointer-events-none absolute inset-5 rounded-[22px] border border-dashed border-[#991B1B]/35" />
+
+        <div className="relative z-10 mx-auto max-w-xl">
+          {freeWatermark}
+
+          <svg viewBox="0 0 180 48" className="mx-auto h-11 w-40" fill="none">
+            <path d="M87 38C65 38 40 28 24 12C48 11 72 17 87 38Z" fill="#2D6A4F" opacity="0.9" />
+            <path d="M93 38C115 38 140 28 156 12C132 11 108 17 93 38Z" fill="#40916C" opacity="0.9" />
+            <circle cx="90" cy="24" r="10" fill="#991B1B" />
+            <circle cx="90" cy="24" r="5" fill="#F5DFA9" opacity="0.4" />
+          </svg>
+
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Tiêu đề Trầu Cau"
+            defaultText="TRẦU CAU NÊN DUYÊN • LỄ THÀNH HÔN"
+            editableText
+            controls={subElementControls}
+            className="mt-2 inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#991B1B]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-5 max-w-[310px] overflow-hidden rounded-t-[150px] rounded-b-2xl border-[3px] border-[#2D6A4F] bg-white p-2 shadow-xl"
+          >
+            <div className="aspect-[3/4] overflow-hidden rounded-t-[140px] rounded-b-xl">
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Chú Rể & Cô Dâu"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold tracking-tight text-[#1B4332] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ Cưới"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#991B1B] sm:text-sm"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <p className="mt-1.5 text-xs italic text-[#52796F]">{card.lunarDateDisplay}</p>
+        </div>
+      </section>
+    );
+  }
+
+  // 2. FREE — SEN HỒNG ĐỒNG THÁP (CỬA TRĂNG MOON GATE)
+  if (layout === 'vn-sen-hong-thuan-viet') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFEBF1] to-[#FFF9FB] px-4 pb-16 pt-16 text-center text-[#831843] sm:px-8 sm:pt-20`}
+      >
+        <div className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
+          BÁCH NIÊN GIAI LÃO
+        </div>
+        <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
+          TÌNH THẮM SEN HỒNG
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-xl">
+          {freeWatermark}
+
+          <svg viewBox="0 0 120 44" className="mx-auto h-10 w-28" fill="none">
+            <path d="M60 4C67 17 67 28 60 38C53 28 53 17 60 4Z" fill="#EC4899" />
+            <path d="M60 36C45 32 34 22 30 11C42 14 52 23 60 36Z" fill="#F472B6" />
+            <path d="M60 36C75 32 86 22 90 11C78 14 68 23 60 36Z" fill="#F472B6" />
+            <path d="M60 38C38 38 22 32 12 22C28 22 44 27 60 38Z" fill="#F9A8D4" />
+            <path d="M60 38C82 38 98 32 108 22C92 22 76 27 60 38Z" fill="#F9A8D4" />
+          </svg>
+
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Sen Hồng"
+            defaultText="LỄ VU QUY • HƯƠNG SEN ĐỒNG THÁP"
+            editableText
+            controls={subElementControls}
+            className="mt-2 inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#BE185D]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-6 flex h-64 w-64 items-center justify-center rounded-full border-[3px] border-[#EC4899]/75 bg-white p-2.5 shadow-[0_14px_40px_rgba(236,72,153,0.2)] sm:h-72 sm:w-72"
+          >
+            <img
+              src={card.heroPhotoUrl}
+              alt={`${groom} & ${bride}`}
+              data-image-asset="hero"
+              style={photoStyle}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} ♡ ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#831843] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ Cưới"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="inline-block rounded-full border border-[#F9A8D4] bg-white/90 px-4 py-1 text-xs font-semibold text-[#BE185D]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+        </div>
+      </section>
+    );
+  }
+
+  // 3. FREE — ÁO DÀI ĐỎ SON (CHIA 2 CỘT BẤT ĐỐI XỨNG)
+  if (layout === 'vn-ao-dai-do-son') {
+    return (
+      <section className={`relative ${topOffset} overflow-hidden bg-[#FAF4EB]`}>
+        <div
+          className={`grid min-h-[540px] ${
+            isMobileFrame ? 'grid-cols-12' : 'grid-cols-12 sm:min-h-[600px]'
+          }`}
+        >
+          {/* Left Ceremonial Crimson Pillar */}
+          <div className="col-span-5 flex flex-col items-center justify-between bg-gradient-to-b from-[#991B1B] via-[#7F1D1D] to-[#5B0E0E] px-3 pb-12 pt-16 text-center text-[#FDE68A] sm:px-6">
+            <div className="flex flex-col items-center gap-3">
+              {freeWatermark}
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#FDE68A]/75 font-serif text-2xl font-bold text-[#FDE68A] shadow">
+                囍
+              </div>
+              <EditableSlot
+                slotId="hero-vn-eyebrow"
+                label="Nhãn Cột Đỏ"
+                defaultText="LỄ THÀNH HÔN"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#FDE68A]"
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
+            </div>
+
+            <div className="my-4 space-y-2">
+              <EditableSlot
+                slotId="hero-names"
+                label="Tên Cặp Đôi"
+                defaultText={`${groom}\n&\n${bride}`}
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <h1
+                    style={color ? { color } : undefined}
+                    className={`whitespace-pre-line font-serif font-bold leading-snug text-white ${
+                      isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
+                    }`}
+                  >
+                    {text}
+                  </h1>
+                )}
+              </EditableSlot>
+            </div>
+
+            <div className="w-full border-t border-[#FDE68A]/35 pt-3">
+              <EditableSlot
+                slotId="hero-date"
+                label="Ngày Cưới"
+                defaultText={card.weddingDateDisplay}
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className="text-[11px] font-semibold text-[#FDE68A]"
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
+              <p className="mt-1 text-[10px] text-[#FDE68A]/80">{card.weddingTimeDisplay}</p>
+            </div>
+          </div>
+
+          {/* Right Full-Bleed Portrait */}
+          <div data-image-asset="hero" className="relative col-span-7 overflow-hidden">
+            <img
+              src={card.heroPhotoUrl}
+              alt={`${groom} & ${bride}`}
+              data-image-asset="hero"
+              style={photoStyle}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-[#D4AF37] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // 4. FREE — TRÚC XANH PHỐ CỔ (GIẤY DÓ SONG GỖ)
+  if (layout === 'vn-tre-ngoc-lang-que') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-[#F5EFE2] px-4 pb-16 pt-16 text-center text-[#3E2723] sm:px-8 sm:pt-20`}
+      >
+        <div className="relative z-10 mx-auto max-w-xl">
+          {freeWatermark}
+
+          {/* Wooden Window Frame Photo */}
+          <div
+            data-image-asset="hero"
+            className="relative overflow-hidden rounded-2xl border-[5px] border-[#5C4033] bg-[#3E2723] p-1.5 shadow-xl"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+              <svg
+                viewBox="0 0 90 90"
+                className="pointer-events-none absolute -right-2 -top-2 h-20 w-20"
+                fill="none"
+              >
+                <path d="M84 6C62 18 48 34 42 54C56 42 72 28 84 6Z" fill="#2D6A4F" opacity="0.9" />
+                <path d="M78 34C56 38 40 48 30 64C48 56 64 48 78 34Z" fill="#40916C" opacity="0.88" />
+              </svg>
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-2xl border border-[#5C4033]/35 bg-[#FAF6EC] px-5 py-6 shadow-sm">
+            <EditableSlot
+              slotId="hero-vn-eyebrow"
+              label="Nhãn Giấy Dó"
+              defaultText="✦ GIẤY DÓ TRÚC XANH • LỄ GIA TIÊN ✦"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#2D6A4F]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
+
+            <EditableSlot
+              slotId="hero-names"
+              label="Tên Cặp Đôi"
+              defaultText={`${groom} & ${bride}`}
+              editableText
+              controls={subElementControls}
+              className="mt-3 inline-block"
+            >
+              {({ text, color }) => (
+                <h1
+                  style={color ? { color } : undefined}
+                  className={`font-serif font-bold text-[#3E2723] ${
+                    isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                  }`}
+                >
+                  {text}
+                </h1>
+              )}
+            </EditableSlot>
+
+            <div className="mx-auto my-3 h-px w-24 bg-[#5C4033]/30" />
+
+            <EditableSlot
+              slotId="hero-date"
+              label="Ngày & Giờ"
+              defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-xs font-semibold text-[#5C4033] sm:text-sm"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
+            <p className="mt-1 text-xs italic text-[#795548]">{card.lunarDateDisplay}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // 5. FREE — VU QUY HOA MAI VÀNG (NAM BỘ)
+  if (layout === 'vn-hoa-mai-nam-bo') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#B91C1C] via-[#DC2626] to-[#991B1B] px-4 pb-16 pt-14 text-center text-[#FEF3C7] sm:px-8 sm:pt-18`}
+      >
+        <div className="relative z-10 mx-auto max-w-xl">
+          {freeWatermark}
+
+          <svg viewBox="0 0 260 54" className="mx-auto h-12 w-full max-w-xs" fill="none">
+            <path d="M10 14C70 20 148 8 250 30" stroke="#78350F" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="48" cy="17" r="10" fill="#FACC15" />
+            <circle cx="48" cy="17" r="3" fill="#B45309" />
+            <circle cx="106" cy="14" r="8" fill="#FDE047" />
+            <circle cx="106" cy="14" r="2.5" fill="#B45309" />
+            <circle cx="168" cy="19" r="11" fill="#FACC15" />
+            <circle cx="168" cy="19" r="3.2" fill="#B45309" />
+            <circle cx="220" cy="27" r="7.5" fill="#FDE047" />
+            <circle cx="220" cy="27" r="2.2" fill="#B45309" />
+          </svg>
+
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Hoa Mai"
+            defaultText="LỄ TÂN HÔN • SẮC MAI VÀNG PHƯƠNG NAM"
+            editableText
+            controls={subElementControls}
+            className="mt-1 inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#FEF08A]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-5 max-w-[320px] overflow-hidden border-[3px] border-[#FACC15] bg-[#FEF3C7] p-2 shadow-2xl"
+            style={{ borderRadius: '44px 10px 44px 10px' }}
+          >
+            <div
+              className="aspect-[4/4.6] overflow-hidden"
+              style={{ borderRadius: '36px 6px 36px 6px' }}
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#FEF08A] drop-shadow ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FDE68A]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+        </div>
+      </section>
+    );
+  }
+
+  // 6. VIP — TRỐNG ĐỒNG ĐÔNG SƠN (HÀO KHÍ LẠC VIỆT)
+  if (layout === 'vn-dong-son-lac-viet') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#3A0A0D] via-[#5E1216] to-[#260608] px-4 pb-16 pt-16 text-center text-[#F5DFA9] sm:px-8 sm:pt-20`}
+      >
+        {/* Monumental Dong Son Bronze Drum Sun SVG */}
+        <svg
+          viewBox="0 0 360 360"
+          className="pointer-events-none absolute left-1/2 top-[43%] h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 opacity-40 sm:h-[440px] sm:w-[440px]"
+          fill="none"
+        >
+          <circle cx="180" cy="180" r="170" stroke="#E5C158" strokeWidth="1.5" strokeDasharray="6 6" />
+          <circle cx="180" cy="180" r="146" stroke="#E5C158" strokeWidth="2" />
+          <circle cx="180" cy="180" r="122" stroke="#F5DFA9" strokeWidth="1" strokeDasharray="3 5" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const ang = (i * 30 * Math.PI) / 180;
+            const x1 = 180 + Math.cos(ang) * 105;
+            const y1 = 180 + Math.sin(ang) * 105;
+            const x2 = 180 + Math.cos(ang) * 144;
+            const y2 = 180 + Math.sin(ang) * 144;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#FDE68A" strokeWidth="2" />;
+          })}
+        </svg>
+
+        <div className="relative z-10 mx-auto max-w-xl">
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Đông Sơn"
+            defaultText="✦ TRỐNG ĐỒNG ĐÔNG SƠN • ĐẠI LỄ THÀNH HÔN ✦"
+            editableText
+            controls={subElementControls}
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#F5DFA9]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-6 flex h-64 w-64 items-center justify-center rounded-full border-[4px] border-[#E5C158] bg-[#2B090C] p-2 shadow-[0_0_45px_rgba(229,193,88,0.45)] sm:h-72 sm:w-72"
+          >
+            <img
+              src={card.heroPhotoUrl}
+              alt={`${groom} & ${bride}`}
+              data-image-asset="hero"
+              style={photoStyle}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-7 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#FDE68A] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5DFA9]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+          <p className="mt-1 text-xs italic text-[#E5C158]/80">{card.lunarDateDisplay}</p>
+        </div>
+      </section>
+    );
+  }
+
+  // 7. VIP — HOÀNG THÀNH CỐ ĐÔ HUẾ (PHÁP LAM NGŨ SẮC)
+  if (layout === 'vn-cung-dinh-hue') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E223D] via-[#143154] to-[#0A182D] px-4 pb-16 pt-14 text-center text-[#F5DFA9] sm:px-8 sm:pt-18`}
+      >
+        <div className="pointer-events-none absolute inset-3 rounded-[28px] border border-[#C5A059]/60" />
+
+        <div className="relative z-10 mx-auto max-w-xl">
+          <svg viewBox="0 0 240 48" className="mx-auto h-11 w-56" fill="none">
+            <path d="M16 40Q60 34 120 8Q180 34 224 40H16Z" fill="#991B1B" stroke="#E5C158" strokeWidth="2" />
+            <path d="M48 40Q84 35 120 18Q156 35 192 40" stroke="#F5DFA9" strokeWidth="1.2" />
+            <circle cx="120" cy="8" r="4.5" fill="#FDE047" />
+          </svg>
+
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Cố Đô Huế"
+            defaultText="HOÀNG THÀNH CỐ ĐÔ HUẾ • PHÁP LAM NGŨ SẮC"
+            editableText
+            controls={subElementControls}
+            className="mt-1 inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
+            <span className="hidden text-[11px] font-bold tracking-[0.28em] text-[#E5C158] [writing-mode:vertical-rl] sm:inline">
+              PHÁP LAM CỐ ĐÔ
+            </span>
+            <div
+              data-image-asset="hero"
+              className="w-full max-w-[300px] overflow-hidden rounded-t-[150px] border-[3px] border-[#E5C158] bg-[#7F1D1D] p-2 shadow-2xl"
+            >
+              <div className="aspect-[3/4] overflow-hidden rounded-t-[140px]">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  data-image-asset="hero"
+                  style={photoStyle}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+            <span className="hidden text-[11px] font-bold tracking-[0.28em] text-[#E5C158] [writing-mode:vertical-rl] sm:inline">
+              DUYÊN ĐỊNH TRĂM NĂM
+            </span>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} 囍 ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-white ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93C5FD]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+        </div>
+      </section>
+    );
+  }
+
+  // 8. VIP — LONG PHỤNG SUM VẦY (SƠN MÀI ĐEN DÁT VÀNG 24K)
+  if (layout === 'vn-long-phung-son-mai') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0C0A09] via-[#1C1412] to-[#090707] px-4 pb-16 pt-16 text-center text-[#F5C451] sm:px-8 sm:pt-20`}
+      >
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(245,196,81,0.2) 0%, transparent 70%)' }}
+        />
+
+        <div className="relative z-10 mx-auto max-w-xl">
+          <div className="flex items-center justify-center gap-3">
+            <EditableSlot
+              slotId="hero-vn-eyebrow"
+              label="Nhãn Sơn Mài"
+              defaultText="SƠN MÀI DÁT VÀNG • LONG PHỤNG SUM VẦY"
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F5C451]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
+            <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[#B91C1C] font-serif text-sm font-bold text-[#FEF08A] shadow">
+              囍
+            </span>
+          </div>
+
+          {/* Octagonal Gold-Leaf Lacquer Frame */}
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-6 max-w-[310px] bg-gradient-to-br from-[#FDE047] via-[#C5A059] to-[#92400E] p-[3px] shadow-[0_0_40px_rgba(245,196,81,0.28)]"
+            style={{
+              clipPath:
+                'polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%)',
+            }}
+          >
+            <div
+              className="aspect-[4/4.6] w-full overflow-hidden bg-[#0C0A09]"
+              style={{
+                clipPath:
+                  'polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%)',
+              }}
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#FEF08A] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+        </div>
+      </section>
+    );
+  }
+
+  // 9. VIP — ĐÊM HỘI AN ĐÈN LỒNG (PHỐ HỘI LÃNG MẠN)
+  if (layout === 'vn-den-long-hoi-an') {
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#2B1208] via-[#4E1F0C] to-[#240F06] px-4 pb-16 pt-12 text-center text-[#FEF3C7] sm:px-8 sm:pt-14`}
+      >
+        <div className="relative z-10 mx-auto max-w-xl">
+          {/* Silk Hoi An Lantern Garland */}
+          <svg viewBox="0 0 280 68" className="mx-auto h-16 w-full max-w-sm" fill="none">
+            <path d="M0 10Q140 34 280 10" stroke="#F59E0B" strokeWidth="1.6" opacity="0.8" />
+            <g>
+              <line x1="42" y1="18" x2="42" y2="26" stroke="#F59E0B" strokeWidth="1.4" />
+              <ellipse cx="42" cy="39" rx="14" ry="12" fill="#DC2626" stroke="#FDE047" strokeWidth="1.4" />
+              <line x1="42" y1="51" x2="42" y2="62" stroke="#FDE047" strokeWidth="1.6" />
+            </g>
+            <g>
+              <line x1="106" y1="23" x2="106" y2="32" stroke="#F59E0B" strokeWidth="1.4" />
+              <ellipse cx="106" cy="45" rx="15" ry="13" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.4" />
+              <line x1="106" y1="58" x2="106" y2="67" stroke="#FEF08A" strokeWidth="1.6" />
+            </g>
+            <g>
+              <line x1="174" y1="23" x2="174" y2="32" stroke="#F59E0B" strokeWidth="1.4" />
+              <ellipse cx="174" cy="45" rx="15" ry="13" fill="#EC4899" stroke="#FDE68A" strokeWidth="1.4" />
+              <line x1="174" y1="58" x2="174" y2="67" stroke="#FDE68A" strokeWidth="1.6" />
+            </g>
+            <g>
+              <line x1="238" y1="18" x2="238" y2="26" stroke="#F59E0B" strokeWidth="1.4" />
+              <ellipse cx="238" cy="39" rx="14" ry="12" fill="#0D9488" stroke="#FDE047" strokeWidth="1.4" />
+              <line x1="238" y1="51" x2="238" y2="62" stroke="#FDE047" strokeWidth="1.6" />
+            </g>
+          </svg>
+
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Hội An"
+            defaultText="ĐÊM HỘI AN ĐÈN LỒNG • LỄ THÀNH HÔN"
+            editableText
+            controls={subElementControls}
+            className="mt-1 inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#FDBA74]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="mx-auto mt-5 max-w-[320px] overflow-hidden rounded-t-[140px] rounded-b-2xl border-[3px] border-[#F59E0B]/85 bg-[#1F0C05] p-2 shadow-[0_0_38px_rgba(245,158,11,0.3)]"
+          >
+            <div className="aspect-[3/3.8] overflow-hidden rounded-t-[130px] rounded-b-xl">
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#FDE68A] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-3 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FDBA74]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+        </div>
+      </section>
+    );
+  }
+
+  // 10. VIP — CHIẾU THƯ PHƯỢNG HOÀNG (SẮC PHONG ĐẾ ĐÔ)
+  return (
+    <section
+      className={`relative ${topOffset} overflow-hidden bg-[#2C1810] px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
+    >
+      <div className="relative z-10 mx-auto max-w-lg">
+        {/* Top Ebony & Gold Roller */}
+        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1.5 shadow-xl">
+          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+        </div>
+
+        {/* Golden Silk Brocade Scroll */}
+        <div className="mx-auto w-[92%] border-x-[3px] border-[#C5A059] bg-gradient-to-b from-[#FBF1D4] via-[#F4E1B2] to-[#EDD293] px-5 py-7 text-[#7F1D1D] shadow-2xl">
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Nhãn Chiếu Thư"
+            defaultText="CHIẾU THƯ ĐẠI HỶ • SẮC PHONG DUYÊN PHẬN"
+            editableText
+            controls={subElementControls}
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-[#991B1B]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            data-image-asset="hero"
+            className="relative mx-auto mt-5 max-w-[280px] overflow-hidden rounded-2xl border-[3px] border-[#991B1B]/80 bg-white p-1.5 shadow-lg"
+          >
+            <div className="aspect-[3/3.6] overflow-hidden rounded-xl">
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-md border-2 border-[#FDE68A] bg-[#991B1B] font-serif text-lg font-bold text-[#FEF08A] shadow-lg">
+              Hỷ
+            </span>
+          </div>
+
+          <EditableSlot
+            slotId="hero-names"
+            label="Tên Cặp Đôi"
+            defaultText={`${groom} & ${bride}`}
+            editableText
+            controls={subElementControls}
+            className="mt-6 inline-block"
+          >
+            {({ text, color }) => (
+              <h1
+                style={color ? { color } : undefined}
+                className={`font-serif font-bold text-[#7F1D1D] ${
+                  isMobileFrame ? 'text-3xl' : 'text-4xl'
+                }`}
+              >
+                {text}
+              </h1>
+            )}
+          </EditableSlot>
+
+          <EditableSlot
+            slotId="hero-date"
+            label="Ngày & Giờ"
+            defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`}
+            editableText
+            controls={subElementControls}
+            className="mt-2.5 block"
+          >
+            {({ text, color }) => (
+              <p
+                style={color ? { color } : undefined}
+                className="text-xs font-bold uppercase tracking-[0.18em] text-[#9A3412]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+          <p className="mt-1 text-xs italic text-[#7C2D12]">{card.lunarDateDisplay}</p>
+        </div>
+
+        {/* Bottom Ebony & Gold Roller */}
+        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1.5 shadow-xl">
+          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+        </div>
+      </div>
+    </section>
+  );
+};

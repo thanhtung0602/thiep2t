@@ -1486,6 +1486,467 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* ==================== 10 MẪU TRUYỀN THỐNG VIỆT NAM ĐỘC BẢN ==================== */}
+
+      {/* VN-1 (FREE): Trầu Cau Xanh Lá - Quê Hương Bắc Bộ */}
+      {layout === 'vn-trau-cau-xanh' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#FAF6ED] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#1B4332]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#2D6A4F]/45" />
+          <div className="pointer-events-none absolute inset-3 rounded-lg border border-dashed border-[#991B1B]/35" />
+          {/* Betel leaf & Areca nut botanical SVG crest */}
+          <div className="relative z-10 flex flex-col items-center">
+            <svg viewBox="0 0 120 34" className="h-7 w-24" fill="none">
+              <path d="M58 26C44 26 28 19 18 9C33 8 49 12 58 26Z" fill="#2D6A4F" opacity="0.88" />
+              <path d="M62 26C76 26 92 19 102 9C87 8 71 12 62 26Z" fill="#40916C" opacity="0.88" />
+              <circle cx="60" cy="18" r="7" fill="#991B1B" />
+              <circle cx="60" cy="18" r="4" fill="#F5DFA9" opacity="0.35" />
+            </svg>
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.26em] text-[#991B1B]">
+              TRẦU CAU NÊN DUYÊN
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[76%] flex-1 overflow-hidden rounded-t-[60px] rounded-b-xl border-2 border-[#2D6A4F] bg-white p-1 shadow-md">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-[54px] rounded-b-lg object-cover"
+            />
+          </div>
+
+          <div className="relative z-10 w-full px-1">
+            <p className={`font-serif font-bold text-[#1B4332] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} <span className="text-[#991B1B]">&amp;</span> {brideName}
+            </p>
+            <p className="text-[6px] font-semibold uppercase tracking-[0.2em] text-[#52796F]">
+              LỄ THÀNH HÔN • QUÊ HƯƠNG BẮC BỘ
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-2 (FREE): Sen Hồng Đồng Tháp - Cửa Trăng Thuần Việt */}
+      {layout === 'vn-sen-hong-thuan-viet' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFEBF1] to-[#FFF9FB] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#831843]`}
+        >
+          {/* Vertical Vietnamese Couple Blessings */}
+          <div className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[6.5px] font-bold tracking-[0.22em] text-[#BE185D]/60 [writing-mode:vertical-rl]">
+            BÁCH NIÊN GIAI LÃO
+          </div>
+          <div className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[6.5px] font-bold tracking-[0.22em] text-[#BE185D]/60 [writing-mode:vertical-rl]">
+            TÌNH THẮM SEN HỒNG
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center">
+            <svg viewBox="0 0 80 30" className="h-6 w-16" fill="none">
+              <path d="M40 3C45 12 45 20 40 26C35 20 35 12 40 3Z" fill="#EC4899" />
+              <path d="M40 25C30 22 22 15 20 8C28 10 35 16 40 25Z" fill="#F472B6" />
+              <path d="M40 25C50 22 58 15 60 8C52 10 45 16 40 25Z" fill="#F472B6" />
+              <path d="M40 26C25 26 14 22 8 16C18 16 29 19 40 26Z" fill="#F9A8D4" />
+              <path d="M40 26C55 26 66 22 72 16C62 16 51 19 40 26Z" fill="#F9A8D4" />
+            </svg>
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.24em] text-[#BE185D]">
+              HƯƠNG SEN ĐỒNG THÁP
+            </p>
+          </div>
+
+          {/* Moon-Gate Circular Frame */}
+          <div className="relative z-10 my-1.5 flex aspect-square w-[70%] items-center justify-center rounded-full border-2 border-[#EC4899]/75 bg-white p-1.5 shadow-[0_8px_20px_rgba(236,72,153,0.18)]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+
+          <div className="relative z-10">
+            <p className={`font-serif font-bold text-[#831843] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} ♡ {brideName}
+            </p>
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#BE185D]/80">
+              LỄ VU QUY THUẦN VIỆT
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-3 (FREE): Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển */}
+      {layout === 'vn-ao-dai-do-son' && (
+        <div className="relative grid h-full w-full grid-cols-12 overflow-hidden bg-[#FAF4EB]">
+          {/* Left Vermilion Ceremonial Column */}
+          <div className="col-span-5 flex flex-col items-center justify-between bg-gradient-to-b from-[#991B1B] via-[#7F1D1D] to-[#631111] px-2 py-4 text-center text-[#FDE68A]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#FDE68A]/70 font-serif text-base font-bold text-[#FDE68A]">
+              囍
+            </div>
+            <p className="font-serif text-[8px] font-bold uppercase tracking-[0.28em] text-[#FDE68A]/90 [writing-mode:vertical-rl]">
+              LỄ THÀNH HÔN • TRĂM NĂM
+            </p>
+            <div className="w-full border-t border-[#FDE68A]/35 pt-1.5">
+              <p className={`truncate font-serif font-bold leading-tight text-white ${compact ? 'text-[9.5px]' : 'text-[10.5px]'}`}>
+                {groomName}
+              </p>
+              <p className="text-[7px] text-[#FDE68A]">&amp;</p>
+              <p className={`truncate font-serif font-bold leading-tight text-white ${compact ? 'text-[9.5px]' : 'text-[10.5px]'}`}>
+                {brideName}
+              </p>
+            </div>
+          </div>
+
+          {/* Right Full-Height Wedding Portrait */}
+          <div className="relative col-span-7 h-full overflow-hidden">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-[#D4AF37]/80 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" />
+          </div>
+        </div>
+      )}
+
+      {/* VN-4 (FREE): Trúc Xanh Phố Cổ - Giấy Dó Song Gỗ */}
+      {layout === 'vn-tre-ngoc-lang-que' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F5EFE2] p-3 ${bottomSafe || 'pb-3'} text-[#3E2723]`}
+        >
+          {/* Traditional Wooden Lattice Window Frame */}
+          <div className="relative z-10 flex h-[54%] w-full flex-col overflow-hidden rounded-lg border-[3px] border-[#5C4033] bg-[#3E2723] p-1 shadow-md">
+            <div className="relative h-full w-full overflow-hidden rounded-sm">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+              {/* Subtle bamboo leaf corner SVG */}
+              <svg viewBox="0 0 60 60" className="pointer-events-none absolute -right-1 -top-1 h-12 w-12" fill="none">
+                <path d="M55 5C42 12 34 22 30 34C38 26 48 18 55 5Z" fill="#2D6A4F" opacity="0.88" />
+                <path d="M52 22C38 24 28 30 22 40C33 36 44 31 52 22Z" fill="#40916C" opacity="0.85" />
+              </svg>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-2 flex flex-1 flex-col items-center justify-center rounded-lg border border-[#5C4033]/35 bg-[#FAF6EC] px-2 py-1.5 text-center">
+            <span className="text-[6px] font-bold uppercase tracking-[0.26em] text-[#2D6A4F]">
+              ✦ GIẤY DÓ • TRÚC XANH ✦
+            </span>
+            <p className={`mt-0.5 font-serif font-bold text-[#3E2723] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <div className="my-1 h-px w-12 bg-[#5C4033]/30" />
+            <p className="text-[6px] italic text-[#6D4C41]">
+              Trăm năm gắn kết • Bình yên mái nhà
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-5 (FREE): Vu Quy Hoa Mai Vàng - Rộn Ràng Nam Bộ */}
+      {layout === 'vn-hoa-mai-nam-bo' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#B91C1C] via-[#DC2626] to-[#991B1B] px-3 pt-2.5 ${bottomSafe || 'pb-3'} text-center text-[#FEF3C7]`}
+        >
+          {/* Yellow Apricot Blossom Branch SVG */}
+          <svg viewBox="0 0 180 42" className="relative z-10 h-9 w-full shrink-0" fill="none">
+            <path d="M8 10C48 14 102 6 172 22" stroke="#78350F" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="34" cy="12" r="7" fill="#FACC15" />
+            <circle cx="34" cy="12" r="2.2" fill="#B45309" />
+            <circle cx="72" cy="11" r="5.5" fill="#FDE047" />
+            <circle cx="72" cy="11" r="1.8" fill="#B45309" />
+            <circle cx="116" cy="14" r="7.5" fill="#FACC15" />
+            <circle cx="116" cy="14" r="2.4" fill="#B45309" />
+            <circle cx="152" cy="20" r="5" fill="#FDE047" />
+            <circle cx="152" cy="20" r="1.6" fill="#B45309" />
+          </svg>
+
+          {/* Traditional Chamfered Diamond/Khánh Frame */}
+          <div
+            className="relative z-10 my-1 w-[78%] flex-1 overflow-hidden border-2 border-[#FACC15] bg-[#FEF3C7] p-1 shadow-lg"
+            style={{ borderRadius: '24px 6px 24px 6px' }}
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full object-cover"
+              style={{ borderRadius: '20px 4px 20px 4px' }}
+            />
+            <span className="absolute right-1.5 top-1.5 rounded-full bg-[#B91C1C] px-2 py-0.5 text-[6px] font-bold text-[#FDE047]">
+              VU QUY
+            </span>
+          </div>
+
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-bold text-[#FEF08A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#FDE68A]/85">
+              MAI VÀNG RỘN RÀNG • NAM BỘ
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-6 (VIP): Trống Đồng Đông Sơn - Hào Khí Lạc Việt */}
+      {layout === 'vn-dong-son-lac-viet' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#3A0A0D] via-[#5E1216] to-[#260608] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#F5DFA9]`}
+        >
+          {/* Dong Son 12-Ray Sun & Lac Bird Concentric SVG Background */}
+          <svg
+            viewBox="0 0 200 200"
+            className="pointer-events-none absolute left-1/2 top-[44%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 opacity-40"
+            fill="none"
+          >
+            <circle cx="100" cy="100" r="92" stroke="#E5C158" strokeWidth="1.2" strokeDasharray="4 4" />
+            <circle cx="100" cy="100" r="78" stroke="#E5C158" strokeWidth="1.5" />
+            <circle cx="100" cy="100" r="64" stroke="#E5C158" strokeWidth="0.9" strokeDasharray="2 3" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const ang = (i * 30 * Math.PI) / 180;
+              const x1 = 100 + Math.cos(ang) * 52;
+              const y1 = 100 + Math.sin(ang) * 52;
+              const x2 = 100 + Math.cos(ang) * 76;
+              const y2 = 100 + Math.sin(ang) * 76;
+              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#F5DFA9" strokeWidth="1.4" />;
+            })}
+          </svg>
+
+          <div className="relative z-10 w-full">
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.28em] text-[#F5DFA9]">
+              ✦ TRỐNG ĐỒNG ĐÔNG SƠN ✦
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 flex aspect-square w-[68%] items-center justify-center rounded-full border-[2.5px] border-[#E5C158] bg-[#2B090C] p-1 shadow-[0_0_24px_rgba(229,193,88,0.45)]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-full object-cover"
+            />
+          </div>
+
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-bold text-[#FDE68A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="text-[6px] uppercase tracking-[0.22em] text-[#E5C158]/80">
+              ĐẠI LỄ THÀNH HÔN • LẠC VIỆT
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-7 (VIP): Hoàng Thành Cố Đô Huế - Pháp Lam Ngũ Sắc */}
+      {layout === 'vn-cung-dinh-hue' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0E223D] via-[#143154] to-[#0A182D] px-3 pt-2.5 ${bottomSafe || 'pb-3'} text-center text-[#F5DFA9]`}
+        >
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#C5A059]/60" />
+          {/* Ngo Mon Imperial Roof Crest SVG */}
+          <div className="relative z-10 flex w-full flex-col items-center">
+            <svg viewBox="0 0 160 32" className="h-7 w-36" fill="none">
+              <path d="M12 26Q40 22 80 6Q120 22 148 26H12Z" fill="#991B1B" stroke="#E5C158" strokeWidth="1.5" />
+              <path d="M30 26Q55 23 80 12Q105 23 130 26" stroke="#F5DFA9" strokeWidth="1" />
+              <circle cx="80" cy="6" r="3" fill="#FDE047" />
+            </svg>
+            <p className="text-[6px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]">
+              HOÀNG THÀNH CỐ ĐÔ HUẾ
+            </p>
+          </div>
+
+          {/* Arched Imperial Gate Frame with Dual Pillars */}
+          <div className="relative z-10 my-1 flex w-full flex-1 items-center justify-center gap-1.5 px-1">
+            <span className="text-[6px] font-bold tracking-[0.2em] text-[#E5C158]/85 [writing-mode:vertical-rl]">
+              PHÁP LAM CỐ ĐÔ
+            </span>
+            <div className="h-full w-[72%] overflow-hidden rounded-t-[60px] border-2 border-[#E5C158] bg-[#7F1D1D] p-1 shadow-xl">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-[54px] object-cover"
+              />
+            </div>
+            <span className="text-[6px] font-bold tracking-[0.2em] text-[#E5C158]/85 [writing-mode:vertical-rl]">
+              DUYÊN ĐỊNH TRĂM NĂM
+            </span>
+          </div>
+
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-bold text-white ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} <span className="text-[#E5C158]">囍</span> {brideName}
+            </p>
+            <p className="text-[6px] uppercase tracking-[0.2em] text-[#93C5FD]">
+              NGŨ SẮC CUNG ĐÌNH
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-8 (VIP): Long Phụng Sum Vầy - Sơn Mài Dát Vàng */}
+      {layout === 'vn-long-phung-son-mai' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0C0A09] via-[#1C1412] to-[#090707] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#F5C451]`}
+        >
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(245,196,81,0.22) 0%, transparent 70%)' }}
+          />
+          <div className="relative z-10 flex w-full items-center justify-between px-1">
+            <span className="text-[6px] font-bold uppercase tracking-[0.24em] text-[#F5C451]">
+              SƠN MÀI DÁT VÀNG
+            </span>
+            <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#B91C1C] font-serif text-[10px] font-bold text-[#FEF08A] shadow">
+              囍
+            </span>
+          </div>
+
+          {/* Octagonal Lacquer Gold-Leaf Frame */}
+          <div
+            className="relative z-10 my-1.5 w-[78%] flex-1 bg-gradient-to-br from-[#FDE047] via-[#C5A059] to-[#92400E] p-[2px] shadow-[0_0_24px_rgba(245,196,81,0.3)]"
+            style={{ clipPath: 'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)' }}
+          >
+            <div
+              className="h-full w-full overflow-hidden bg-[#0C0A09]"
+              style={{ clipPath: 'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)' }}
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-bold text-[#FEF08A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="text-[6px] uppercase tracking-[0.24em] text-[#D4AF37]/85">
+              LONG PHỤNG SUM VẦY • 24K
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-9 (VIP): Đêm Hội An Đèn Lồng - Phố Hội Lãng Mạn */}
+      {layout === 'vn-den-long-hoi-an' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#2B1208] via-[#4E1F0C] to-[#240F06] px-3 pt-1.5 ${bottomSafe || 'pb-3'} text-center text-[#FEF3C7]`}
+        >
+          {/* Hanging Silk Hoi An Lanterns SVG */}
+          <svg viewBox="0 0 180 46" className="relative z-10 h-10 w-full shrink-0" fill="none">
+            <path d="M0 6Q90 22 180 6" stroke="#F59E0B" strokeWidth="1.2" opacity="0.7" />
+            {/* 4 colorful silk lanterns */}
+            <g>
+              <line x1="28" y1="11" x2="28" y2="17" stroke="#F59E0B" strokeWidth="1" />
+              <ellipse cx="28" cy="25" rx="9" ry="8" fill="#DC2626" stroke="#FDE047" strokeWidth="1" />
+              <line x1="28" y1="33" x2="28" y2="39" stroke="#FDE047" strokeWidth="1.2" />
+            </g>
+            <g>
+              <line x1="68" y1="15" x2="68" y2="21" stroke="#F59E0B" strokeWidth="1" />
+              <ellipse cx="68" cy="29" rx="10" ry="8.5" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1" />
+              <line x1="68" y1="37.5" x2="68" y2="44" stroke="#FEF08A" strokeWidth="1.2" />
+            </g>
+            <g>
+              <line x1="112" y1="15" x2="112" y2="21" stroke="#F59E0B" strokeWidth="1" />
+              <ellipse cx="112" cy="29" rx="10" ry="8.5" fill="#EC4899" stroke="#FDE68A" strokeWidth="1" />
+              <line x1="112" y1="37.5" x2="112" y2="44" stroke="#FDE68A" strokeWidth="1.2" />
+            </g>
+            <g>
+              <line x1="152" y1="11" x2="152" y2="17" stroke="#F59E0B" strokeWidth="1" />
+              <ellipse cx="152" cy="25" rx="9" ry="8" fill="#0D9488" stroke="#FDE047" strokeWidth="1" />
+              <line x1="152" y1="33" x2="152" y2="39" stroke="#FDE047" strokeWidth="1.2" />
+            </g>
+          </svg>
+
+          <div className="relative z-10 my-1 w-[80%] flex-1 overflow-hidden rounded-t-[48px] rounded-b-lg border-2 border-[#F59E0B]/80 bg-[#1F0C05] p-1 shadow-[0_0_22px_rgba(245,158,11,0.3)]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full rounded-t-[42px] rounded-b object-cover"
+            />
+          </div>
+
+          <div className="relative z-10 w-full">
+            <p className={`font-serif font-bold text-[#FDE68A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#FDBA74]">
+              ĐÊM PHỐ HỘI • ĐÈN LỒNG HOA ĐĂNG
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* VN-10 (VIP): Chiếu Thư Phượng Hoàng - Sắc Phong Đế Đô */}
+      {layout === 'vn-cuon-thu-hoang-gia' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#2C1810] px-2.5 pt-2 ${bottomSafe || 'pb-2'} text-center`}
+        >
+          {/* Top Ebony & Gold Scroll Roller */}
+          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1 shadow">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+          </div>
+
+          {/* Golden Brocade Silk Scroll Body */}
+          <div className="relative z-10 flex w-[90%] flex-1 flex-col items-center justify-between border-x-2 border-[#C5A059] bg-gradient-to-b from-[#FBF1D4] via-[#F4E1B2] to-[#EDD293] px-2.5 py-2 text-[#7F1D1D] shadow-inner">
+            <div className="flex items-center gap-1 text-[6px] font-extrabold uppercase tracking-[0.24em] text-[#991B1B]">
+              <span>CHIẾU THƯ ĐẠI HỶ</span>
+            </div>
+
+            <div className="relative my-1 w-full flex-1 overflow-hidden rounded-lg border-2 border-[#991B1B]/75 bg-white p-0.5 shadow">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded object-cover"
+              />
+              {/* Red Imperial Stamp Seal */}
+              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-sm border border-[#FDE68A] bg-[#991B1B] font-serif text-[10px] font-bold text-[#FEF08A] shadow">
+                Hỷ
+              </span>
+            </div>
+
+            <div className="w-full pt-0.5">
+              <p className={`font-serif font-bold text-[#7F1D1D] ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
+                {groomName} &amp; {brideName}
+              </p>
+              <p className="text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#9A3412]">
+                SẮC PHONG DUYÊN PHẬN
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom Ebony & Gold Scroll Roller */}
+          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1 shadow">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+          </div>
+        </div>
+      )}
     </div>
   );
 });

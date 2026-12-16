@@ -310,7 +310,17 @@ export type TemplateCoverLayout =
   | 'genz-het-e-bill'
   | 'genz-breaking-news'
   | 'genz-meme-groupchat'
-  | 'genz-concert-slay';
+  | 'genz-concert-slay'
+  | 'vn-trau-cau-xanh'
+  | 'vn-sen-hong-thuan-viet'
+  | 'vn-ao-dai-do-son'
+  | 'vn-tre-ngoc-lang-que'
+  | 'vn-hoa-mai-nam-bo'
+  | 'vn-dong-son-lac-viet'
+  | 'vn-cung-dinh-hue'
+  | 'vn-long-phung-son-mai'
+  | 'vn-den-long-hoi-an'
+  | 'vn-cuon-thu-hoang-gia';
 
 export interface TemplateItem {
   id: string;

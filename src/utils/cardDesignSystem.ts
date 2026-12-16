@@ -130,6 +130,18 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'genz-breaking-news': 'editorial-newspaper',
   'genz-meme-groupchat': 'chibi-kawaii',
   'genz-concert-slay': 'genz-y2k',
+
+  // 10 Traditional Vietnamese Heritage Templates (5 Free + 5 VIP)
+  'vn-trau-cau-xanh': 'botanical-garden',
+  'vn-sen-hong-thuan-viet': 'architectural-arch',
+  'vn-ao-dai-do-son': 'imperial-royal',
+  'vn-tre-ngoc-lang-que': 'editorial-newspaper',
+  'vn-hoa-mai-nam-bo': 'imperial-royal',
+  'vn-dong-son-lac-viet': 'imperial-royal',
+  'vn-cung-dinh-hue': 'gala-cinema',
+  'vn-long-phung-son-mai': 'gala-cinema',
+  'vn-den-long-hoi-an': 'architectural-arch',
+  'vn-cuon-thu-hoang-gia': 'imperial-royal',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

@@ -8,6 +8,10 @@ import { CanvasElementsLayer, DIY_DRAG_MIME } from './CanvasElementsLayer';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { ThemeVisualTokens } from './ThemeTokens';
+import {
+  resolveVnTraditionalHeroLayout,
+  VietnameseTraditionalHero,
+} from './VietnameseTraditionalHeroes';
 
 export interface HeroCanvasOverlayProps {
   interactive?: boolean;
@@ -76,6 +80,20 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
   ) : null;
 
   const renderHeroBody = () => {
+    const vnTraditionalLayout = resolveVnTraditionalHeroLayout(card);
+    if (vnTraditionalLayout) {
+      return (
+        <VietnameseTraditionalHero
+          layout={vnTraditionalLayout}
+          card={card}
+          topOffset={topOffset}
+          isMobileFrame={isMobileFrame}
+          freeWatermark={FreeWatermark}
+          subElementControls={subElementControls}
+        />
+      );
+    }
+
     const isBday = isBirthdayCard(card) || visualStyle === 'birthday-party' || visualStyle === 'birthday-luxury';
     const bdayAge = card.customDesign?.birthdayAge || card.groom.roleTitle || 'Happy Birthday';
     const stickerPack = resolveThemeStickerPack(card);

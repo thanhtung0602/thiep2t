@@ -22,6 +22,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { formatLunarShortFromString } from '../utils/vietnameseLunar';
 import { BrandLogo } from '../components/BrandLogo';
 import { useWedding } from '../context/WeddingContext';
 import {
@@ -236,6 +237,10 @@ export const FacebookInvitePage: React.FC = () => {
     const parts = isoVal.split('-');
     if (parts.length === 3) {
       setDate(`${parts[2]}/${parts[1]}/${parts[0]}`);
+      const autoLunar = formatLunarShortFromString(isoVal);
+      if (autoLunar) {
+        setLunarDate(autoLunar);
+      }
       clearManualOverride();
     }
   };
@@ -466,7 +471,12 @@ export const FacebookInvitePage: React.FC = () => {
                       type="text"
                       value={date}
                       onChange={(e) => {
-                        setDate(e.target.value);
+                        const val = e.target.value;
+                        setDate(val);
+                        const autoLunar = formatLunarShortFromString(val);
+                        if (autoLunar) {
+                          setLunarDate(autoLunar);
+                        }
                         clearManualOverride();
                       }}
                       placeholder="VD: 20/12/2026"

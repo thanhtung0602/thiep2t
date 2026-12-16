@@ -50,6 +50,12 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Link, useSearchParams } from 'react-router-dom';
+import {
+  buildGoogleMapsLinkFromAddress,
+  inspectGoogleMapsInput,
+  normalizeGoogleMapsInput,
+} from '../utils/googleMapsSmartLink';
+import { formatLunarFromYmd } from '../utils/vietnameseLunar';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
 import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
@@ -651,11 +657,13 @@ export const CreateEditorPage: React.FC = () => {
     const localVal = `${year}-${mm}-${dd}T${existingTime}`;
     const nextIso = `${localVal}:00+07:00`;
     const nextDateDisplay = formatDateTimeLocalToViDate(localVal);
+    const nextLunar = !isDraftBirthday ? formatLunarFromYmd(`${year}-${mm}-${dd}`) : null;
 
     updateDraft((prev) => ({
       ...prev,
       targetIsoDate: nextIso,
       weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
+      lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
       events: prev.events.map((ev) => ({
         ...ev,
         date:
@@ -665,11 +673,20 @@ export const CreateEditorPage: React.FC = () => {
             ev.date === prev.weddingDateDisplay)
             ? nextDateDisplay
             : ev.date,
+        lunarDate:
+          nextLunar &&
+          (prev.events.length === 1 ||
+            !ev.lunarDate.trim() ||
+            ev.lunarDate === prev.lunarDateDisplay)
+            ? nextLunar
+            : ev.lunarDate,
       })),
     }));
 
     if (nextDateDisplay) {
-      showDragToast(`Đã đổi lịch: ${nextDateDisplay}`);
+      showDragToast(
+        nextLunar ? `Đã đổi lịch: ${nextDateDisplay} (${nextLunar})` : `Đã đổi lịch: ${nextDateDisplay}`
+      );
     }
   };
 
@@ -2732,11 +2749,13 @@ export const CreateEditorPage: React.FC = () => {
                                 const nextIso = `${rawVal}:00+07:00`;
                                 const nextDateDisplay = formatDateTimeLocalToViDate(rawVal);
                                 const timePart = rawVal.includes('T') ? rawVal.split('T')[1].slice(0, 5) : '';
+                                const nextLunar = !isDraftBirthday ? formatLunarFromYmd(rawVal) : null;
                                 updateDraft((prev) => ({
                                   ...prev,
                                   targetIsoDate: nextIso,
                                   weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
                                   weddingTimeDisplay: timePart || prev.weddingTimeDisplay,
+                                  lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
                                   events: prev.events.map((ev, idx) => ({
                                     ...ev,
                                     date:
@@ -2746,6 +2765,13 @@ export const CreateEditorPage: React.FC = () => {
                                         ev.date === prev.weddingDateDisplay)
                                         ? nextDateDisplay
                                         : ev.date,
+                                    lunarDate:
+                                      nextLunar &&
+                                      (prev.events.length === 1 ||
+                                        !ev.lunarDate.trim() ||
+                                        ev.lunarDate === prev.lunarDateDisplay)
+                                        ? nextLunar
+                                        : ev.lunarDate,
                                     time:
                                       timePart &&
                                       (prev.events.length === 1 ||
@@ -2775,6 +2801,8 @@ export const CreateEditorPage: React.FC = () => {
                                 onChange={(e) => {
                                   const nextDateText = e.target.value;
                                   const parsedYmd = parseVietnameseDateToYmd(nextDateText);
+                                  const nextLunar =
+                                    !isDraftBirthday && parsedYmd ? formatLunarFromYmd(parsedYmd) : null;
                                   updateDraft((prev) => {
                                     const currentTimePart =
                                       prev.targetIsoDate.match(/T(\d{2}:\d{2})/)?.[1] ||
@@ -2786,6 +2814,7 @@ export const CreateEditorPage: React.FC = () => {
                                       targetIsoDate: parsedYmd
                                         ? `${parsedYmd}T${currentTimePart}:00+07:00`
                                         : prev.targetIsoDate,
+                                      lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
                                       events: prev.events.map((ev) => ({
                                         ...ev,
                                         date:
@@ -2794,6 +2823,13 @@ export const CreateEditorPage: React.FC = () => {
                                           ev.date === prev.weddingDateDisplay
                                             ? nextDateText
                                             : ev.date,
+                                        lunarDate:
+                                          nextLunar &&
+                                          (prev.events.length === 1 ||
+                                            !ev.lunarDate.trim() ||
+                                            ev.lunarDate === prev.lunarDateDisplay)
+                                            ? nextLunar
+                                            : ev.lunarDate,
                                       })),
                                     };
                                   });
@@ -2838,9 +2874,34 @@ export const CreateEditorPage: React.FC = () => {
                           </div>
 
                           <div>
-                            <label className={labelClass}>
-                              {isDraftBirthday ? 'Dress code / Thông điệp ngắn' : 'Ngày Âm lịch hiển thị'}
-                            </label>
+                            <div className="mb-1 flex items-center justify-between gap-2">
+                              <label className="text-[11px] font-medium text-[#5F5850]">
+                                {isDraftBirthday
+                                  ? 'Dress code / Thông điệp ngắn'
+                                  : 'Ngày Âm lịch (tự tính từ Dương lịch — có thể sửa tay)'}
+                              </label>
+                              {!isDraftBirthday && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const computed = formatLunarFromYmd(draft.targetIsoDate);
+                                    if (!computed) return;
+                                    updateDraft((prev) => ({
+                                      ...prev,
+                                      lunarDateDisplay: computed,
+                                      events: prev.events.map((ev) => ({
+                                        ...ev,
+                                        lunarDate: computed,
+                                      })),
+                                    }));
+                                    showDragToast(`Đã đồng bộ Âm lịch: ${computed}`);
+                                  }}
+                                  className="shrink-0 cursor-pointer rounded-full border border-[#E6D5B8] bg-[#FFFBF2] px-2 py-0.5 text-[10px] font-semibold text-[#8F6B29] transition hover:border-[#C5A059]"
+                                >
+                                  Tính tự động
+                                </button>
+                              )}
+                            </div>
                             <input
                               type="text"
                               value={draft.lunarDateDisplay}
@@ -2936,15 +2997,77 @@ export const CreateEditorPage: React.FC = () => {
                                   />
                                 </div>
                                 <div>
-                                  <label className={labelClass}>Link Google Maps</label>
+                                  <div className="mb-1 flex items-center justify-between gap-2">
+                                    <label className="text-[11px] font-medium text-[#5F5850]">
+                                      Link Google Maps (hỗ trợ dán link rút gọn maps.app.goo.gl/...)
+                                    </label>
+                                    {(ev.venueName.trim() || ev.address.trim()) && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const autoUrl = buildGoogleMapsLinkFromAddress(
+                                            ev.venueName,
+                                            ev.address
+                                          );
+                                          if (autoUrl) {
+                                            handleEventChange(ev.id, 'mapUrl', autoUrl);
+                                            showDragToast('Đã tự tạo link Google Maps từ địa chỉ!');
+                                          }
+                                        }}
+                                        className="shrink-0 cursor-pointer rounded-full border border-[#E6D5B8] bg-[#FFFBF2] px-2 py-0.5 text-[10px] font-semibold text-[#8F6B29] transition hover:border-[#C5A059]"
+                                      >
+                                        Tạo từ địa chỉ
+                                      </button>
+                                    )}
+                                  </div>
                                   <input
-                                    type="url"
+                                    type="text"
                                     value={ev.mapUrl}
                                     onChange={(e) =>
                                       handleEventChange(ev.id, 'mapUrl', e.target.value)
                                     }
+                                    onPaste={(e) => {
+                                      const pasted = e.clipboardData.getData('text');
+                                      if (!pasted) return;
+                                      const normalized = normalizeGoogleMapsInput(pasted);
+                                      if (normalized && normalized !== pasted) {
+                                        e.preventDefault();
+                                        handleEventChange(ev.id, 'mapUrl', normalized);
+                                        showDragToast('Đã nhận diện & chuẩn hóa link Google Maps!');
+                                      }
+                                    }}
+                                    onBlur={() => {
+                                      if (!ev.mapUrl.trim()) return;
+                                      const normalized = normalizeGoogleMapsInput(ev.mapUrl);
+                                      if (normalized && normalized !== ev.mapUrl) {
+                                        handleEventChange(ev.id, 'mapUrl', normalized);
+                                      }
+                                    }}
+                                    placeholder="Dán link maps.app.goo.gl/... hoặc sao chép chia sẻ từ app Google Maps"
                                     className={inputClass}
                                   />
+                                  {(() => {
+                                    const info = inspectGoogleMapsInput(ev.mapUrl);
+                                    if (info.kind === 'empty') return null;
+                                    return (
+                                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                                        <span className="font-medium text-emerald-700">
+                                          {info.badge}
+                                        </span>
+                                        {info.normalizedUrl && (
+                                          <a
+                                            href={info.normalizedUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 font-semibold text-[#8F6E2C] underline-offset-2 hover:underline"
+                                          >
+                                            <span>Mở thử bản đồ</span>
+                                            <ExternalLink className="h-2.5 w-2.5" />
+                                          </a>
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
                                 </div>
                               </div>
                             ))}

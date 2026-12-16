@@ -49,8 +49,20 @@ export function sanitizeExternalUrl(raw?: string | null): string {
   const trimmed = raw.trim();
   if (!trimmed) return '#';
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+
+  // Smartly extract shortened Google Maps share links (e.g. maps.app.goo.gl/... or multi-line app share text)
+  const mapsShareMatch = trimmed.match(
+    /(?:https?:\/\/)?((?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|www\.google\.[a-z.]+\/maps|google\.[a-z.]+\/maps)[^\s"'<>]*)/i
+  );
+  const candidate = mapsShareMatch
+    ? (/^https?:\/\//i.test(mapsShareMatch[0]) ? mapsShareMatch[0] : `https://${mapsShareMatch[0]}`).replace(
+        /[),.;]+$/,
+        ''
+      )
+    : trimmed;
+
   try {
-    const parsed = new URL(trimmed);
+    const parsed = new URL(candidate);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
       return parsed.toString();
     }

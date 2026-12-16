@@ -45,6 +45,16 @@ export type GalleryIndicatorStyle =
   | 'diamond-dots'
   | 'minimal-fraction';
 
+export type Gallery3DStageMode =
+  | 'coverflow-3d'
+  | 'fan-deck-arc'
+  | 'stacked-depth-deck'
+  | 'cylinder-orbit-3d'
+  | 'tilted-polaroid-rail'
+  | 'filmstrip-panorama'
+  | 'book-spread-3d'
+  | 'vertical-cascade-3d';
+
 export interface TemplateGallerySignature {
   transition: GalleryTransitionStyle;
   frame: GalleryFrameStyle;
@@ -52,6 +62,10 @@ export interface TemplateGallerySignature {
   indicator: GalleryIndicatorStyle;
   captionLabel: string;
   intervalMs: number;
+}
+
+export interface ResolvedTemplateGallerySignature extends TemplateGallerySignature {
+  stageMode: Gallery3DStageMode;
 }
 
 /**
@@ -613,18 +627,55 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
   },
 };
 
+function pickStageMode(sig: TemplateGallerySignature): Gallery3DStageMode {
+  if (sig.frame === 'imperial-lacquer') return 'coverflow-3d';
+  if (sig.frame === 'filmstrip-35mm') return 'filmstrip-panorama';
+  if (sig.frame === 'polaroid-handwritten') return 'tilted-polaroid-rail';
+
+  switch (sig.transition) {
+    case 'curtain-split':
+    case 'diamond-unfold':
+      return 'coverflow-3d';
+    case 'swing-pendulum':
+    case 'iris-circle-bloom':
+      return 'fan-deck-arc';
+    case 'silk-crossfade':
+    case 'diagonal-sweep':
+      return 'stacked-depth-deck';
+    case 'zoom-portal':
+      return 'cylinder-orbit-3d';
+    case 'polaroid-toss':
+      return 'tilted-polaroid-rail';
+    case 'cinema-glide':
+    case 'venetian-shutter':
+      return 'filmstrip-panorama';
+    case 'book-page-turn':
+    case 'accordion-fold':
+      return 'book-spread-3d';
+    case 'vertical-elevator':
+    case 'tilt-card-3d':
+      return 'vertical-cascade-3d';
+    default:
+      return 'coverflow-3d';
+  }
+}
+
 export function resolveTemplateGallerySignature(
   coverLayout?: TemplateCoverLayout | null
-): TemplateGallerySignature {
-  if (coverLayout && TEMPLATE_GALLERY_SIGNATURES[coverLayout]) {
-    return TEMPLATE_GALLERY_SIGNATURES[coverLayout];
-  }
+): ResolvedTemplateGallerySignature {
+  const base: TemplateGallerySignature =
+    coverLayout && TEMPLATE_GALLERY_SIGNATURES[coverLayout]
+      ? TEMPLATE_GALLERY_SIGNATURES[coverLayout]
+      : {
+          transition: 'curtain-split',
+          frame: 'imperial-lacquer',
+          kenBurns: 'zoom-out',
+          indicator: 'gold-capsules',
+          captionLabel: 'Khoảnh Khắc Hạnh Phúc',
+          intervalMs: 4000,
+        };
   return {
-    transition: 'cinema-glide',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'zoom-out',
-    indicator: 'gold-capsules',
-    captionLabel: 'Khoảnh Khắc Hạnh Phúc',
-    intervalMs: 4200,
+    ...base,
+    stageMode: pickStageMode(base),
   };
 }

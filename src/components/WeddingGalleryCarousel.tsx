@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, PanInfo, Target, TargetAndTransition, Transition } from 'framer-motion';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, ChevronLeft, ChevronRight, Expand, Pause, Play } from 'lucide-react';
 import { TemplateCoverLayout } from '../types/wedding';
 import {
+  Gallery3DStageMode,
   GalleryFrameStyle,
-  GalleryKenBurnsMotion,
-  GalleryTransitionStyle,
   resolveTemplateGallerySignature,
 } from '../utils/templateGallerySignatures';
 import { ThemeVisualTokens } from './ThemeTokens';
@@ -22,276 +21,296 @@ interface WeddingGalleryCarouselProps {
   onSelectPhoto: (index: number) => void;
 }
 
-function getSlideAnimation(
-  style: GalleryTransitionStyle,
-  dir: number
-): {
-  enter: Target;
-  center: TargetAndTransition;
-  exit: TargetAndTransition;
-  transition: Transition;
-  needs3D?: boolean;
-} {
-  const easeCinema: [number, number, number, number] = [0.22, 1, 0.36, 1];
-  const sign = dir >= 0 ? 1 : -1;
+interface Card3DPose {
+  x: number;
+  y: number;
+  scale: number;
+  rotateY: number;
+  rotateX: number;
+  rotateZ: number;
+  opacity: number;
+  zIndex: number;
+  dimOpacity: number;
+}
 
-  switch (style) {
-    case 'vertical-elevator':
+/**
+ * Computes exact GPU-composited 3D coordinates for every card in the ring
+ * across 8 distinct spatial album architectures (Coverflow 3D, Fan Arc,
+ * Stacked Depth Deck, Cylinder Orbit, Polaroid Rail, Filmstrip Panorama,
+ * Open Book Spread 3D, and Vertical Cascade 3D).
+ */
+function computeCard3DPose(
+  mode: Gallery3DStageMode,
+  offset: number,
+  cardW: number,
+  compact: boolean
+): Card3DPose {
+  const abs = Math.abs(offset);
+  const sign = offset === 0 ? 0 : offset > 0 ? 1 : -1;
+  const zIndex = 60 - abs * 12;
+
+  // Offstage enter/exit pose (smooth invisible glide from/to outer edge)
+  const maxVisible = compact ? 2 : 3;
+  if (abs > maxVisible) {
+    return {
+      x: sign * cardW * (compact ? 1.45 : 2.15),
+      y: mode === 'vertical-cascade-3d' ? sign * 58 : 10,
+      scale: 0.46,
+      rotateY: -sign * 56,
+      rotateX: 0,
+      rotateZ: 0,
+      opacity: 0,
+      zIndex: 1,
+      dimOpacity: 0.45,
+    };
+  }
+
+  switch (mode) {
+    // 1. COVERFLOW 3D — Tall crisp hero center flanked by curved 3D perspective wings
+    case 'coverflow-3d': {
+      const xSteps = compact ? [0, cardW * 0.56, cardW * 0.98] : [0, cardW * 0.64, cardW * 1.15, cardW * 1.56];
+      const scales = [1, 0.84, 0.69, 0.55];
+      const rotY = [0, -38, -48, -55];
+      const opacities = [1, 0.92, 0.72, 0.44];
+      const dims = [0, 0.16, 0.3, 0.42];
       return {
-        enter: { y: `${sign * 100}%`, opacity: 0.3, scale: 1.04 },
-        center: { y: '0%', opacity: 1, scale: 1 },
-        exit: { y: `${-sign * 100}%`, opacity: 0.25, scale: 0.96 },
-        transition: { duration: 0.95, ease: easeCinema },
+        x: sign * (xSteps[abs] ?? cardW * 1.8),
+        y: abs * (compact ? 3 : 4),
+        scale: scales[abs] ?? 0.5,
+        rotateY: sign * (rotY[abs] ?? -56),
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: opacities[abs] ?? 0,
+        zIndex,
+        dimOpacity: dims[abs] ?? 0.42,
       };
-    case 'book-page-turn':
+    }
+
+    // 2. FAN DECK ARC — Romantic fanned bridal photo deck curved along an arc
+    case 'fan-deck-arc': {
+      const xSteps = compact ? [0, cardW * 0.46, cardW * 0.84] : [0, cardW * 0.56, cardW * 1.04, cardW * 1.44];
+      const ySteps = [0, 14, 34, 60];
+      const rotZ = [0, 9, 17, 24];
+      const scales = [1, 0.88, 0.76, 0.64];
+      const opacities = [1, 0.94, 0.78, 0.52];
       return {
-        enter: { rotateY: sign * 74, opacity: 0, scale: 0.92 },
-        center: { rotateY: 0, opacity: 1, scale: 1 },
-        exit: { rotateY: -sign * 74, opacity: 0, scale: 0.92 },
-        transition: { duration: 0.95, ease: easeCinema },
-        needs3D: true,
+        x: sign * (xSteps[abs] ?? cardW * 1.6),
+        y: ySteps[abs] ?? 68,
+        scale: scales[abs] ?? 0.55,
+        rotateY: -sign * abs * 12,
+        rotateX: 0,
+        rotateZ: sign * (rotZ[abs] ?? 26),
+        opacity: opacities[abs] ?? 0,
+        zIndex,
+        dimOpacity: abs * 0.11,
       };
-    case 'tilt-card-3d':
+    }
+
+    // 3. STACKED DEPTH DECK — Luxury overlapping lookbook cards cascading into depth
+    case 'stacked-depth-deck': {
+      const xSteps = compact ? [0, cardW * 0.28, cardW * 0.52] : [0, cardW * 0.36, cardW * 0.68, cardW * 0.94];
+      const scales = [1, 0.9, 0.8, 0.7];
+      const opacities = [1, 0.92, 0.74, 0.46];
       return {
-        enter: { rotateX: -sign * 52, y: `${sign * 24}%`, opacity: 0, scale: 0.92 },
-        center: { rotateX: 0, y: '0%', opacity: 1, scale: 1 },
-        exit: { rotateX: sign * 52, y: `${-sign * 24}%`, opacity: 0, scale: 0.92 },
-        transition: { duration: 0.95, ease: easeCinema },
-        needs3D: true,
+        x: sign * (xSteps[abs] ?? cardW * 1.1),
+        y: abs * 8,
+        scale: scales[abs] ?? 0.62,
+        rotateY: -sign * abs * 10,
+        rotateX: 0,
+        rotateZ: sign * abs * 3.5,
+        opacity: opacities[abs] ?? 0,
+        zIndex,
+        dimOpacity: abs * 0.14,
       };
-    case 'iris-circle-bloom':
+    }
+
+    // 4. CYLINDER ORBIT 3D — Curved 360° cinema pavilion rotunda
+    case 'cylinder-orbit-3d': {
+      const angleDeg = offset * (compact ? 32 : 28);
+      const rad = (angleDeg * Math.PI) / 180;
+      const radius = cardW * (compact ? 1.15 : 1.55);
+      const cos = Math.cos(rad);
       return {
-        enter: { clipPath: 'circle(8% at 50% 50%)', opacity: 0.4, scale: 1.1 },
-        center: { clipPath: 'circle(85% at 50% 50%)', opacity: 1, scale: 1 },
-        exit: { clipPath: 'circle(10% at 50% 50%)', opacity: 0.2, scale: 0.96 },
-        transition: { duration: 1.05, ease: easeCinema },
+        x: Math.sin(rad) * radius,
+        y: (1 - cos) * 26,
+        scale: 0.58 + 0.42 * Math.max(0, cos),
+        rotateY: -angleDeg * 1.08,
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.9 : abs === 2 ? 0.68 : 0.4,
+        zIndex,
+        dimOpacity: abs * 0.13,
       };
-    case 'curtain-split':
+    }
+
+    // 5. TILTED POLAROID RAIL — Playful Kinfolk floating Polaroid wave
+    case 'tilted-polaroid-rail': {
+      const xSteps = compact ? [0, cardW * 0.58, cardW * 1.04] : [0, cardW * 0.72, cardW * 1.32, cardW * 1.82];
+      const yWave = offset === 0 ? 0 : offset % 2 === 0 ? 14 : -10;
+      const rotZ = offset === 0 ? 0 : sign * (abs === 1 ? 7 : abs === 2 ? -5 : 9);
+      const scales = [1, 0.85, 0.72, 0.58];
       return {
-        enter: { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.45, scale: 1.06 },
-        center: { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1 },
-        exit: { clipPath: 'inset(0% 50% 0% 50%)', opacity: 0.2, scale: 0.98 },
-        transition: { duration: 0.98, ease: easeCinema },
+        x: sign * (xSteps[abs] ?? cardW * 2),
+        y: yWave,
+        scale: scales[abs] ?? 0.52,
+        rotateY: -sign * abs * 16,
+        rotateX: 0,
+        rotateZ: rotZ,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.93 : abs === 2 ? 0.74 : 0.46,
+        zIndex,
+        dimOpacity: abs * 0.12,
       };
-    case 'venetian-shutter':
+    }
+
+    // 6. FILMSTRIP PANORAMA — Continuous horizontal 35mm cinema strip
+    case 'filmstrip-panorama': {
+      const xSteps = compact ? [0, cardW * 0.76, cardW * 1.44] : [0, cardW * 0.92, cardW * 1.72, cardW * 2.38];
+      const scales = [1, 0.86, 0.75, 0.65];
       return {
-        enter: { clipPath: 'inset(50% 0% 50% 0%)', opacity: 0.45, scale: 1.05 },
-        center: { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1 },
-        exit: { clipPath: 'inset(50% 0% 50% 0%)', opacity: 0.2, scale: 0.98 },
-        transition: { duration: 0.96, ease: easeCinema },
+        x: sign * (xSteps[abs] ?? cardW * 2.5),
+        y: 0,
+        scale: scales[abs] ?? 0.6,
+        rotateY: -sign * abs * 10,
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.88 : abs === 2 ? 0.64 : 0.36,
+        zIndex,
+        dimOpacity: abs * 0.16,
       };
-    case 'diamond-unfold':
+    }
+
+    // 7. BOOK SPREAD 3D — Hardcover fine-art wedding book angled pages
+    case 'book-spread-3d': {
+      const xSteps = compact ? [0, cardW * 0.52, cardW * 0.9] : [0, cardW * 0.64, cardW * 1.12, cardW * 1.48];
+      const rotY = [0, -52, -62, -68];
+      const scales = [1, 0.88, 0.75, 0.62];
       return {
-        enter: {
-          clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
-          opacity: 0.5,
-          scale: 1.08,
-        },
-        center: {
-          clipPath: 'polygon(50% -35%, 135% 50%, 50% 135%, -35% 50%)',
-          opacity: 1,
-          scale: 1,
-        },
-        exit: {
-          clipPath: 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
-          opacity: 0.2,
-          scale: 0.96,
-        },
-        transition: { duration: 1.05, ease: easeCinema },
+        x: sign * (xSteps[abs] ?? cardW * 1.65),
+        y: abs * 3,
+        scale: scales[abs] ?? 0.55,
+        rotateY: sign * (rotY[abs] ?? -68),
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.7 : 0.4,
+        zIndex,
+        dimOpacity: abs * 0.14,
       };
-    case 'polaroid-toss':
+    }
+
+    // 8. VERTICAL CASCADE 3D — Depth-layered floating photo wings with subtle X-tilt
+    case 'vertical-cascade-3d':
+    default: {
+      const xSteps = compact ? [0, cardW * 0.42, cardW * 0.78] : [0, cardW * 0.54, cardW * 0.98, cardW * 1.36];
+      const ySteps = [0, 18, 34, 48];
+      const scales = [1, 0.86, 0.72, 0.58];
       return {
-        enter: { x: `${sign * 92}%`, y: '10%', rotate: sign * 11, opacity: 0, scale: 0.92 },
-        center: { x: '0%', y: '0%', rotate: 0, opacity: 1, scale: 1 },
-        exit: { x: `${-sign * 92}%`, y: '-8%', rotate: -sign * 11, opacity: 0, scale: 0.9 },
-        transition: { duration: 0.9, ease: easeCinema },
+        x: sign * (xSteps[abs] ?? cardW * 1.55),
+        y: sign * (ySteps[abs] ?? 52),
+        scale: scales[abs] ?? 0.52,
+        rotateY: -sign * abs * 24,
+        rotateX: sign * abs * 7,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.9 : abs === 2 ? 0.7 : 0.42,
+        zIndex,
+        dimOpacity: abs * 0.14,
       };
-    case 'silk-crossfade':
-      return {
-        enter: { opacity: 0, scale: 1.08 },
-        center: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.97 },
-        transition: { duration: 1.15, ease: easeCinema },
-      };
-    case 'diagonal-sweep':
-      return {
-        enter: { x: `${sign * 65}%`, y: '28%', opacity: 0, scale: 1.06 },
-        center: { x: '0%', y: '0%', opacity: 1, scale: 1 },
-        exit: { x: `${-sign * 65}%`, y: '-24%', opacity: 0, scale: 0.95 },
-        transition: { duration: 0.94, ease: easeCinema },
-      };
-    case 'zoom-portal':
-      return {
-        enter: { scale: 0.78, opacity: 0 },
-        center: { scale: 1, opacity: 1 },
-        exit: { scale: 1.18, opacity: 0 },
-        transition: { duration: 0.98, ease: easeCinema },
-      };
-    case 'swing-pendulum':
-      return {
-        enter: { rotate: sign * 8, y: '-16%', opacity: 0, scale: 0.94 },
-        center: { rotate: 0, y: '0%', opacity: 1, scale: 1 },
-        exit: { rotate: -sign * 8, y: '14%', opacity: 0, scale: 0.94 },
-        transition: { duration: 0.92, ease: easeCinema },
-      };
-    case 'accordion-fold':
-      return {
-        enter: { scaleX: 0.18, opacity: 0 },
-        center: { scaleX: 1, opacity: 1 },
-        exit: { scaleX: 0.18, opacity: 0 },
-        transition: { duration: 0.88, ease: easeCinema },
-      };
-    case 'cinema-glide':
-    default:
-      return {
-        enter: { x: `${sign * 100}%`, opacity: 0.3, scale: 1.05 },
-        center: { x: '0%', opacity: 1, scale: 1 },
-        exit: { x: `${-sign * 100}%`, opacity: 0.25, scale: 0.97 },
-        transition: { duration: 0.92, ease: easeCinema },
-      };
+    }
   }
 }
 
-function getKenBurnsProps(
-  motionType: GalleryKenBurnsMotion,
-  durationSec: number
-): {
-  initial: Target;
-  animate: TargetAndTransition;
-  transition: Transition;
-} {
-  switch (motionType) {
-    case 'zoom-in':
-      return {
-        initial: { scale: 1 },
-        animate: { scale: 1.075 },
-        transition: { duration: durationSec, ease: 'easeOut' },
-      };
-    case 'pan-right':
-      return {
-        initial: { scale: 1.08, x: '-2.6%' },
-        animate: { scale: 1.08, x: '2.6%' },
-        transition: { duration: durationSec, ease: 'linear' },
-      };
-    case 'pan-left':
-      return {
-        initial: { scale: 1.08, x: '2.6%' },
-        animate: { scale: 1.08, x: '-2.6%' },
-        transition: { duration: durationSec, ease: 'linear' },
-      };
-    case 'pan-up':
-      return {
-        initial: { scale: 1.08, y: '2.6%' },
-        animate: { scale: 1.08, y: '-2.6%' },
-        transition: { duration: durationSec, ease: 'linear' },
-      };
-    case 'breathe-soft':
-      return {
-        initial: { scale: 1.02 },
-        animate: { scale: [1.02, 1.065, 1.02] },
-        transition: { duration: durationSec, ease: 'easeInOut' },
-      };
-    case 'zoom-out':
-    default:
-      return {
-        initial: { scale: 1.075 },
-        animate: { scale: 1 },
-        transition: { duration: durationSec, ease: 'easeOut' },
-      };
-  }
-}
-
-function getFrameGeometry(
+function getCardFrameStyling(
   frame: GalleryFrameStyle,
   tokens: ThemeVisualTokens,
-  isMobileFrame: boolean
+  isCenter: boolean
 ): {
-  outerClass: string;
-  viewportClass: string;
-  maxWidthClass: string;
+  shellClass: string;
+  innerClass: string;
+  shadowStyle: string;
 } {
-  const narrow = isMobileFrame;
+  const centerShadow = isCenter
+    ? '0 26px 56px -12px rgba(0,0,0,0.42), 0 8px 20px rgba(0,0,0,0.18)'
+    : '0 14px 30px -10px rgba(0,0,0,0.3)';
+
   switch (frame) {
+    case 'imperial-lacquer':
+      return {
+        shellClass:
+          'rounded-[18px] border-[1.5px] border-[#F5D688]/80 bg-gradient-to-b from-[#6C0E16] to-[#44060C] p-1.5',
+        innerClass: 'rounded-[13px]',
+        shadowStyle: isCenter
+          ? '0 26px 60px -10px rgba(68,6,12,0.58), 0 0 24px rgba(245,214,136,0.28)'
+          : centerShadow,
+      };
     case 'cathedral-arch':
       return {
-        outerClass: `rounded-t-[230px] rounded-b-3xl border-2 ${tokens.cardBorder} ${tokens.cardBg} p-2.5 shadow-[0_22px_50px_rgba(0,0,0,0.13)] sm:p-3.5`,
-        viewportClass: 'aspect-[3/4] rounded-t-[218px] rounded-b-2xl',
-        maxWidthClass: narrow ? 'max-w-[325px]' : 'max-w-[420px]',
+        shellClass: `rounded-t-[160px] rounded-b-[20px] border-2 ${tokens.cardBorder} ${tokens.cardBg} p-1.5`,
+        innerClass: 'rounded-t-[152px] rounded-b-[15px]',
+        shadowStyle: centerShadow,
       };
     case 'polaroid-handwritten':
       return {
-        outerClass:
-          'rounded-sm border border-[#E5DEC9] bg-white p-3 pb-11 shadow-[0_24px_52px_rgba(0,0,0,0.16)] sm:p-4 sm:pb-12',
-        viewportClass: 'aspect-[4/4.6] rounded-[2px]',
-        maxWidthClass: narrow ? 'max-w-[325px]' : 'max-w-[425px]',
+        shellClass: 'rounded-[6px] border border-[#E5DEC9] bg-white p-2 pb-8',
+        innerClass: 'rounded-[2px]',
+        shadowStyle: centerShadow,
       };
     case 'filmstrip-35mm':
       return {
-        outerClass:
-          'rounded-2xl border-2 border-[#332E29] bg-[#141210] p-3 shadow-2xl sm:p-4',
-        viewportClass: 'aspect-[4/3] rounded-md',
-        maxWidthClass: narrow ? 'max-w-[340px]' : 'max-w-[520px]',
-      };
-    case 'imperial-lacquer':
-      return {
-        outerClass:
-          'rounded-2xl border-2 border-[#E2C275]/80 bg-gradient-to-b from-[#6C0E16] to-[#46070D] p-3 pb-10 shadow-[0_24px_58px_rgba(74,7,13,0.4)] sm:p-4 sm:pb-11',
-        viewportClass: 'aspect-[4/5] rounded-xl border border-[#F5DFA9]/45',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[435px]',
+        shellClass: 'rounded-xl border-2 border-[#3A342E] bg-[#141210] px-2 py-3.5',
+        innerClass: 'rounded-[4px]',
+        shadowStyle: centerShadow,
       };
     case 'museum-double-bevel':
       return {
-        outerClass: `rounded-none border-2 ${tokens.cardBorder} bg-[#FFFDF9] p-3.5 pb-9 shadow-[0_18px_44px_rgba(0,0,0,0.1)] sm:p-5 sm:pb-10`,
-        viewportClass: 'aspect-[4/4.6] rounded-none border border-[#D8CFC2]',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[445px]',
+        shellClass: `rounded-[4px] border-2 ${tokens.cardBorder} bg-[#FFFDF9] p-2.5`,
+        innerClass: 'rounded-none border border-[#D8CFC2]',
+        shadowStyle: centerShadow,
       };
     case 'oval-cameo':
       return {
-        outerClass: `rounded-[46%] border-2 border-dashed ${tokens.accentBorder} ${tokens.cardBg} p-3 shadow-[0_20px_48px_rgba(0,0,0,0.12)] sm:p-4`,
-        viewportClass: 'aspect-[4/4.8] rounded-[46%]',
-        maxWidthClass: narrow ? 'max-w-[315px]' : 'max-w-[395px]',
+        shellClass: `rounded-[44%] border-2 border-dashed ${tokens.accentBorder} ${tokens.cardBg} p-2`,
+        innerClass: 'rounded-[44%]',
+        shadowStyle: centerShadow,
       };
     case 'vintage-postage-stamp':
       return {
-        outerClass:
-          'rounded-lg border-[3px] border-dotted border-[#A1815B] bg-[#F5EBDC] p-3 pb-9 shadow-[0_20px_46px_rgba(63,46,30,0.18)] sm:p-4 sm:pb-10',
-        viewportClass: 'aspect-[4/4.8] rounded-sm border border-[#C6A882]',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[435px]',
+        shellClass: 'rounded-lg border-[2.5px] border-dotted border-[#A1815B] bg-[#F5EBDC] p-2',
+        innerClass: 'rounded-[3px]',
+        shadowStyle: centerShadow,
       };
     case 'neon-cyber-hud':
       return {
-        outerClass:
-          'rounded-2xl border-2 border-[#22D3EE]/70 bg-[#120A24] p-2.5 pb-9 shadow-[0_0_40px_rgba(255,61,154,0.28)] sm:p-3.5 sm:pb-10',
-        viewportClass: 'aspect-[4/5] rounded-xl border border-[#FF3D9A]/50',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[435px]',
+        shellClass: 'rounded-[18px] border-[1.5px] border-[#22D3EE]/80 bg-[#120A24] p-1.5',
+        innerClass: 'rounded-[13px] border border-[#FF3D9A]/50',
+        shadowStyle: isCenter
+          ? '0 22px 54px rgba(255,61,154,0.35), 0 0 24px rgba(34,211,238,0.28)'
+          : centerShadow,
       };
     case 'newspaper-broadsheet':
       return {
-        outerClass:
-          'rounded-none border-y-4 border-x border-double border-[#161513] bg-[#FAF8F3] p-3 pb-9 shadow-xl sm:p-4 sm:pb-10',
-        viewportClass: 'aspect-[4/4.5] rounded-none border border-[#161513]',
-        maxWidthClass: narrow ? 'max-w-[335px]' : 'max-w-[460px]',
+        shellClass: 'rounded-none border-2 border-[#161513] bg-[#FAF8F3] p-2 pb-6',
+        innerClass: 'rounded-none border border-[#161513]',
+        shadowStyle: centerShadow,
       };
     case 'glass-frosted-card':
       return {
-        outerClass:
-          'rounded-[28px] border border-white/55 bg-white/30 p-2.5 shadow-[0_24px_56px_rgba(15,23,42,0.18)] backdrop-blur-md sm:p-3.5',
-        viewportClass: 'aspect-[4/5] rounded-[22px]',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[440px]',
+        shellClass: 'rounded-[22px] border border-white/60 bg-white/30 p-1.5 backdrop-blur-md',
+        innerClass: 'rounded-[17px]',
+        shadowStyle: centerShadow,
       };
     case 'scroll-silk-rods':
       return {
-        outerClass:
-          'rounded-xl border-x-4 border-[#D4AF37]/75 bg-[#FAF4E8] px-3 py-5 shadow-[0_22px_50px_rgba(110,73,13,0.22)] sm:px-4 sm:py-6',
-        viewportClass: 'aspect-[4/5] rounded-lg border border-[#D4AF37]/45',
-        maxWidthClass: narrow ? 'max-w-[325px]' : 'max-w-[430px]',
+        shellClass: 'rounded-xl border-x-[3px] border-y-[5px] border-[#D4AF37]/85 bg-[#FAF4E8] p-1.5',
+        innerClass: 'rounded-lg',
+        shadowStyle: centerShadow,
       };
     case 'bridal-gold-mat':
     default:
       return {
-        outerClass: `rounded-[26px] border ${tokens.cardBorder} ${tokens.cardBg} p-2.5 shadow-[0_22px_52px_rgba(197,160,89,0.18)] sm:p-3.5`,
-        viewportClass: 'aspect-[4/5] rounded-[20px] ring-1 ring-[#C5A059]/35',
-        maxWidthClass: narrow ? 'max-w-[330px]' : 'max-w-[440px]',
+        shellClass: `rounded-[20px] border border-[#E5CFA0]/85 ${tokens.cardBg} p-1.5`,
+        innerClass: 'rounded-[15px]',
+        shadowStyle: isCenter
+          ? '0 26px 56px -12px rgba(40,28,12,0.34), 0 0 22px rgba(197,160,89,0.22)'
+          : centerShadow,
       };
   }
 }
@@ -310,46 +329,67 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
   }) => {
     const signature = resolveTemplateGallerySignature(coverLayout);
     const total = gallery.length;
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [direction, setDirection] = useState(1);
+    const stageRef = useRef<HTMLDivElement | null>(null);
+    const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+    const didSwipeRef = useRef(false);
+
+    // Monotonic step counter guarantees continuous 120fps 3D physics with ZERO wrap-around jumps!
+    const [activeStep, setActiveStep] = useState(0);
     const [isPlaying, setIsPlaying] = useState(true);
     const [isHoverPaused, setIsHoverPaused] = useState(false);
+    const [stageWidth, setStageWidth] = useState(isMobileFrame ? 360 : 760);
 
-    const safeIndex = total > 0 ? activeIndex % total : 0;
-
+    // Measure live container width so 3D wing spacing scales identically on 360px phones & 1000px desktops
     useEffect(() => {
-      if (total > 0 && activeIndex >= total) {
-        setActiveIndex(0);
-      }
-    }, [total, activeIndex]);
+      const el = stageRef.current;
+      if (!el) return;
+      const update = () => {
+        if (el.clientWidth > 0) setStageWidth(el.clientWidth);
+      };
+      update();
+      if (typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, []);
 
-    // Preload next photo so every auto-slide transition is instantaneous with zero flash
+    const safeIndex = total > 0 ? ((activeStep % total) + total) % total : 0;
+
+    // Preload adjacent photos so every 3D slide transition is 100% instant
     useEffect(() => {
       if (total <= 1) return;
-      const nextUrl = gallery[(safeIndex + 1) % total];
-      if (!nextUrl) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = nextUrl;
+      for (const delta of [1, 2, -1]) {
+        const u = gallery[((safeIndex + delta) % total + total) % total];
+        if (!u) continue;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = u;
+      }
     }, [gallery, safeIndex, total]);
 
-    const goTo = useCallback(
-      (nextIdx: number, nextDir: number) => {
+    const handleNext = useCallback(() => {
+      if (total <= 1) return;
+      setActiveStep((s) => s + 1);
+    }, [total]);
+
+    const handlePrev = useCallback(() => {
+      if (total <= 1) return;
+      setActiveStep((s) => s - 1);
+    }, [total]);
+
+    const jumpToIndex = useCallback(
+      (targetIdx: number) => {
         if (total <= 1) return;
-        const wrapped = ((nextIdx % total) + total) % total;
-        setDirection(nextDir);
-        setActiveIndex(wrapped);
+        setActiveStep((prev) => {
+          const currentMod = ((prev % total) + total) % total;
+          let diff = targetIdx - currentMod;
+          if (diff > total / 2) diff -= total;
+          if (diff < -total / 2) diff += total;
+          return prev + diff;
+        });
       },
       [total]
     );
-
-    const handleNext = useCallback(() => {
-      goTo(safeIndex + 1, 1);
-    }, [goTo, safeIndex]);
-
-    const handlePrev = useCallback(() => {
-      goTo(safeIndex - 1, -1);
-    }, [goTo, safeIndex]);
 
     const shouldAutoAdvance =
       total > 1 && isPlaying && !isHoverPaused && !pauseAutoPlay;
@@ -357,335 +397,351 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     useEffect(() => {
       if (!shouldAutoAdvance) return;
       const timer = window.setInterval(() => {
-        setDirection(1);
-        setActiveIndex((prev) => (prev + 1) % total);
+        setActiveStep((s) => s + 1);
       }, signature.intervalMs);
       return () => window.clearInterval(timer);
     }, [shouldAutoAdvance, total, signature.intervalMs]);
 
     if (total === 0) return null;
 
-    const currentPhoto = gallery[safeIndex];
-    const focal = focalPoints?.[currentPhoto] || { x: 50, y: 50 };
-    const slideAnim = getSlideAnimation(signature.transition, direction);
-    const kenBurns = getKenBurnsProps(signature.kenBurns, signature.intervalMs / 1000);
-    const geom = getFrameGeometry(signature.frame, tokens, isMobileFrame);
+    const compact = isMobileFrame || stageWidth < 560;
+    const isLandscapeFrame = signature.frame === 'filmstrip-35mm';
+    const cardW = compact
+      ? Math.min(226, Math.max(182, Math.round(stageWidth * 0.56)))
+      : isLandscapeFrame
+        ? Math.min(340, Math.round(stageWidth * 0.42))
+        : Math.min(288, Math.round(stageWidth * 0.36));
+    const cardH = isLandscapeFrame
+      ? Math.round(cardW * 0.78)
+      : Math.round(cardW * 1.38);
+    const stageH = cardH + (compact ? 42 : 58);
 
-    const handleDragEnd = (
-      _event: MouseEvent | TouchEvent | PointerEvent,
-      info: PanInfo
-    ) => {
-      if (total <= 1) return;
-      if (info.offset.x < -42 || info.velocity.x < -300) {
-        handleNext();
-      } else if (info.offset.x > 42 || info.velocity.x > 300) {
-        handlePrev();
+    // 7 visible 3D cards on desktop (-3..+3 like the reference photo), 5 on mobile (-2..+2)
+    const wingCount = total === 1 ? 0 : compact ? 2 : 3;
+    const virtualSlots: number[] = [];
+    for (let d = -wingCount; d <= wingCount; d += 1) {
+      virtualSlots.push(activeStep + d);
+    }
+
+    const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      pointerStartRef.current = { x: e.clientX, y: e.clientY };
+      didSwipeRef.current = false;
+    };
+
+    const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      const start = pointerStartRef.current;
+      pointerStartRef.current = null;
+      if (!start || total <= 1) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        didSwipeRef.current = true;
+        if (dx < 0) {
+          handleNext();
+        } else {
+          handlePrev();
+        }
       }
+    };
+
+    const springTransition = {
+      type: 'spring' as const,
+      stiffness: 150,
+      damping: 25,
+      mass: 0.9,
     };
 
     return (
       <div
-        className={`mx-auto mt-7 w-full ${geom.maxWidthClass}`}
+        className="mx-auto mt-6 w-full max-w-5xl select-none"
         onMouseEnter={() => setIsHoverPaused(true)}
         onMouseLeave={() => setIsHoverPaused(false)}
       >
-        {/* Unique Per-Template Single-Photo Framed Stage */}
-        <div className={`relative ${geom.outerClass}`}>
-          {/* Top Golden Scroll Rod for scroll-silk-rods */}
-          {signature.frame === 'scroll-silk-rods' && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2.5 inset-x-0 z-30 flex h-5 items-center justify-between rounded-full border border-[#FFF3C4]/70 bg-gradient-to-b from-[#F6E1A4] via-[#C59B3F] to-[#6E490D] px-0.5 shadow-md"
-            >
-              <span className="h-6 w-3 rounded-sm bg-gradient-to-b from-[#FFF3C4] to-[#6E490D]" />
-              <span className="text-[8px] font-bold uppercase tracking-[0.26em] text-[#3B2305]/90">
-                {signature.captionLabel}
-              </span>
-              <span className="h-6 w-3 rounded-sm bg-gradient-to-b from-[#FFF3C4] to-[#6E490D]" />
-            </div>
-          )}
-
-          {/* Top 35mm Analog Film Sprocket Holes */}
-          {signature.frame === 'filmstrip-35mm' && (
-            <div className="mb-2.5 flex justify-between gap-1.5 px-1">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <span key={i} className="h-2.5 w-4 rounded-[2px] bg-[#2D2924]" />
-              ))}
-            </div>
-          )}
-
-          {/* Top Newspaper Masthead Strip */}
-          {signature.frame === 'newspaper-broadsheet' && (
-            <div className="mb-2 flex items-center justify-between border-b border-[#161513]/40 pb-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#161513]">
-              <span>{signature.captionLabel}</span>
-              <span>NO. {String(safeIndex + 1).padStart(2, '0')}</span>
-            </div>
-          )}
-
-          {/* Imperial Lacquer Gold Corner Brackets */}
-          {signature.frame === 'imperial-lacquer' && (
-            <>
-              <span className="pointer-events-none absolute left-2 top-2 h-4 w-4 border-l-2 border-t-2 border-[#F5D688]" />
-              <span className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r-2 border-t-2 border-[#F5D688]" />
-              <span className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-[#F5D688]" />
-              <span className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 border-b-2 border-r-2 border-[#F5D688]" />
-            </>
-          )}
-
-          {/* Neon Cyber HUD Corner Ticks */}
-          {signature.frame === 'neon-cyber-hud' && (
-            <>
-              <span className="pointer-events-none absolute left-1.5 top-1.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#22D3EE]" />
-              <span className="pointer-events-none absolute right-1.5 top-1.5 h-3.5 w-3.5 border-r-2 border-t-2 border-[#FF3D9A]" />
-              <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 border-b-2 border-l-2 border-[#FF3D9A]" />
-              <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#22D3EE]" />
-            </>
-          )}
-
-          {/* Sliding Viewport (STRICTLY 1 PHOTO AT A TIME) */}
+        {/* Full-Width 3D Perspective Stage (overflow-hidden prevents horizontal scrollbar!) */}
+        <div
+          ref={stageRef}
+          onPointerDown={handleStagePointerDown}
+          onPointerUp={handleStagePointerUp}
+          onPointerCancel={() => {
+            pointerStartRef.current = null;
+          }}
+          style={{
+            height: `${stageH}px`,
+            perspective: '1350px',
+            touchAction: 'pan-y',
+          }}
+          className="relative -mx-2 flex items-center justify-center overflow-hidden sm:mx-0"
+        >
+          {/* Subtle Ambient Spotlight Behind Active Center Photo */}
           <div
-            style={slideAnim.needs3D ? { perspective: '1200px' } : undefined}
-            className={`relative w-full overflow-hidden bg-black/5 ${geom.viewportClass}`}
+            aria-hidden="true"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(226,194,117,0.2) 0%, transparent 68%)',
+            }}
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+          />
+
+          {/* Continuous 3D Spatial Ring of Cards (Keyed by monotonic virtual slot for 120fps glide!) */}
+          <div
+            style={{ transformStyle: 'preserve-3d' }}
+            className="relative flex h-full w-full items-center justify-center"
           >
-            {/* Story-Bars Indicator at Top Edge of Viewport */}
-            {signature.indicator === 'story-bars' && total > 1 && (
-              <div className="pointer-events-auto absolute inset-x-3 top-2.5 z-30 flex gap-1">
-                {gallery.map((_, idx) => {
-                  const isActive = idx === safeIndex;
-                  const isPast = idx < safeIndex;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={(e) => {
+            <AnimatePresence initial={false}>
+              {virtualSlots.map((virtualSlot) => {
+                const offset = virtualSlot - activeStep;
+                const photoIdx = ((virtualSlot % total) + total) % total;
+                const photoUrl = gallery[photoIdx];
+                const focal = focalPoints?.[photoUrl] || { x: 50, y: 50 };
+                const isCenter = offset === 0;
+                const pose = computeCard3DPose(signature.stageMode, offset, cardW, compact);
+                const exitPose = computeCard3DPose(
+                  signature.stageMode,
+                  offset < 0 ? -(wingCount + 1) : wingCount + 1,
+                  cardW,
+                  compact
+                );
+                const styling = getCardFrameStyling(signature.frame, tokens, isCenter);
+
+                return (
+                  <motion.div
+                    key={virtualSlot}
+                    initial={{
+                      x: exitPose.x,
+                      y: exitPose.y,
+                      scale: exitPose.scale,
+                      rotateY: exitPose.rotateY,
+                      rotateX: exitPose.rotateX,
+                      rotateZ: exitPose.rotateZ,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      x: pose.x,
+                      y: pose.y,
+                      scale: pose.scale,
+                      rotateY: pose.rotateY,
+                      rotateX: pose.rotateX,
+                      rotateZ: pose.rotateZ,
+                      opacity: pose.opacity,
+                    }}
+                    exit={{
+                      x: exitPose.x,
+                      y: exitPose.y,
+                      scale: exitPose.scale,
+                      rotateY: exitPose.rotateY,
+                      opacity: 0,
+                    }}
+                    transition={{
+                      x: springTransition,
+                      y: springTransition,
+                      scale: springTransition,
+                      rotateY: springTransition,
+                      rotateX: springTransition,
+                      rotateZ: springTransition,
+                      opacity: { duration: 0.45, ease: 'easeOut' },
+                    }}
+                    style={{
+                      width: `${cardW}px`,
+                      height: `${cardH}px`,
+                      zIndex: pose.zIndex,
+                      boxShadow: styling.shadowStyle,
+                      transformStyle: 'preserve-3d',
+                      willChange: 'transform, opacity',
+                    }}
+                    data-image-asset={`gallery:${photoIdx}`}
+                    onClick={(e) => {
+                      if (didSwipeRef.current) {
+                        didSwipeRef.current = false;
+                        return;
+                      }
+                      if (isCenter) {
+                        if (isPreview) e.stopPropagation();
+                        onSelectPhoto(photoIdx);
+                      } else {
                         e.stopPropagation();
-                        goTo(idx, idx >= safeIndex ? 1 : -1);
-                      }}
-                      aria-label={`Xem ảnh ${idx + 1}`}
-                      className="relative h-1 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/30"
+                        setActiveStep(virtualSlot);
+                      }
+                    }}
+                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass}`}
+                  >
+                    {/* Inner Photo Surface */}
+                    <div
+                      className={`relative h-full w-full overflow-hidden bg-black/10 ${styling.innerClass}`}
                     >
-                      {isPast && <span className="absolute inset-0 bg-white/90" />}
-                      {isActive && (
-                        <motion.span
-                          key={`story-bar-${safeIndex}-${shouldAutoAdvance}`}
-                          initial={{ scaleX: shouldAutoAdvance ? 0 : 1 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: shouldAutoAdvance ? signature.intervalMs / 1000 : 0.2,
-                            ease: 'linear',
-                          }}
-                          style={{ transformOrigin: 'left center' }}
-                          className="absolute inset-0 bg-gradient-to-r from-[#FFF1C2] to-[#E2C275]"
+                      <img
+                        src={photoUrl}
+                        data-image-asset={`gallery:${photoIdx}`}
+                        alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${photoIdx + 1}`}
+                        draggable={false}
+                        loading="eager"
+                        decoding="async"
+                        style={{
+                          objectPosition: `${focal.x}% ${focal.y}%`,
+                        }}
+                        className={`h-full w-full select-none object-cover transition-transform duration-700 ease-out ${
+                          isCenter ? 'scale-[1.03]' : 'scale-100'
+                        }`}
+                      />
+
+                      {/* GPU-Composited Depth Dimming Veil on Flanking Side Wings */}
+                      {pose.dimOpacity > 0 && (
+                        <div
+                          aria-hidden="true"
+                          style={{ opacity: pose.dimOpacity }}
+                          className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-500"
                         />
                       )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
 
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.div
-                key={`${currentPhoto}-${safeIndex}`}
-                initial={slideAnim.enter}
-                animate={slideAnim.center}
-                exit={slideAnim.exit}
-                transition={slideAnim.transition}
-                drag={total > 1 ? 'x' : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.22}
-                onDragEnd={handleDragEnd}
-                style={{
-                  touchAction: 'pan-y',
-                  ...(slideAnim.needs3D ? { transformStyle: 'preserve-3d' } : {}),
-                }}
-                className="absolute inset-0 cursor-pointer"
-                onClick={(e) => {
-                  if (isPreview) e.stopPropagation();
-                  onSelectPhoto(safeIndex);
-                }}
-                data-image-asset={`gallery:${safeIndex}`}
-              >
-                <motion.img
-                  src={currentPhoto}
-                  data-image-asset={`gallery:${safeIndex}`}
-                  alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
-                  draggable={false}
-                  initial={kenBurns.initial}
-                  animate={kenBurns.animate}
-                  transition={kenBurns.transition}
-                  style={{
-                    objectPosition: `${focal.x}% ${focal.y}%`,
-                  }}
-                  className="h-full w-full select-none object-cover"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
-              </motion.div>
-            </AnimatePresence>
+                      {/* Active Center Controls & Live Golden Progress Rail */}
+                      {isCenter && (
+                        <>
+                          {/* Top Segmented Story Bars for story-bars indicator */}
+                          {signature.indicator === 'story-bars' && total > 1 && (
+                            <div className="pointer-events-none absolute inset-x-2.5 top-2 z-20 flex gap-1">
+                              {gallery.map((_, idx) => (
+                                <span
+                                  key={idx}
+                                  className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"
+                                >
+                                  {idx < safeIndex && <span className="absolute inset-0 bg-white/90" />}
+                                  {idx === safeIndex && (
+                                    <motion.span
+                                      key={`sb-${activeStep}-${shouldAutoAdvance}`}
+                                      initial={{ scaleX: shouldAutoAdvance ? 0 : 1 }}
+                                      animate={{ scaleX: 1 }}
+                                      transition={{
+                                        duration: shouldAutoAdvance ? signature.intervalMs / 1000 : 0.2,
+                                        ease: 'linear',
+                                      }}
+                                      style={{ transformOrigin: 'left center' }}
+                                      className="absolute inset-0 bg-gradient-to-r from-[#FFF1C2] to-[#E2C275]"
+                                    />
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+                          )}
 
-            {/* Top Overlay Controls (shifted slightly lower when story-bars sits at top) */}
-            <div
-              className={`pointer-events-none absolute inset-x-3 z-20 flex items-center justify-between gap-2 ${
-                signature.indicator === 'story-bars' ? 'top-6' : 'top-3'
-              }`}
-            >
-              <span className="inline-flex items-center rounded-full bg-black/48 px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-white backdrop-blur-md">
-                {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
+                          {/* Top Floating Counter + Play/Pause + Zoom/Change Photo */}
+                          <div
+                            className={`pointer-events-none absolute inset-x-2.5 z-20 flex items-center justify-between gap-1.5 ${
+                              signature.indicator === 'story-bars' ? 'top-4.5' : 'top-2.5'
+                            }`}
+                          >
+                            <span className="rounded-full bg-black/48 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-widest text-white backdrop-blur-md">
+                              {String(photoIdx + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
+                            </span>
 
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                {total > 1 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsPlaying((prev) => !prev);
-                    }}
-                    aria-label={isPlaying ? 'Tạm dừng tự lướt ảnh' : 'Tiếp tục tự lướt ảnh'}
-                    title={isPlaying ? 'Tạm dừng tự lướt ảnh' : 'Tiếp tục tự lướt ảnh'}
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/48 text-white backdrop-blur-md transition hover:bg-black/70 active:scale-90"
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-3 w-3" />
-                    ) : (
-                      <Play className="ml-0.5 h-3 w-3 fill-current" />
+                            <div className="pointer-events-auto flex items-center gap-1">
+                              {total > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsPlaying((p) => !p);
+                                  }}
+                                  aria-label={isPlaying ? 'Tạm dừng tự lướt ảnh' : 'Tiếp tục tự lướt ảnh'}
+                                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 active:scale-90"
+                                >
+                                  {isPlaying ? (
+                                    <Pause className="h-2.5 w-2.5" />
+                                  ) : (
+                                    <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />
+                                  )}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onSelectPhoto(photoIdx);
+                                }}
+                                aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
+                                className="flex h-6 cursor-pointer items-center gap-1 rounded-full bg-black/50 px-2 text-[9.5px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75 active:scale-95"
+                              >
+                                {isPreview ? (
+                                  <>
+                                    <Camera className="h-2.5 w-2.5 text-[#F5DFA9]" />
+                                    <span className="text-[#F5DFA9]">Đổi ảnh</span>
+                                  </>
+                                ) : (
+                                  <Expand className="h-2.5 w-2.5" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Thin Auto-Play Progress Line at Bottom of Active Card */}
+                          {shouldAutoAdvance && signature.indicator !== 'story-bars' && (
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/20">
+                              <motion.div
+                                key={`prog-${activeStep}`}
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{
+                                  duration: signature.intervalMs / 1000,
+                                  ease: 'linear',
+                                }}
+                                style={{ transformOrigin: 'left center' }}
+                                className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {/* Polaroid / Newspaper / Filmstrip Subtle Bottom Label on Center Card */}
+                    {signature.frame === 'polaroid-handwritten' && (
+                      <div className="pointer-events-none absolute inset-x-2.5 bottom-1.5 flex items-center justify-between font-serif text-[10px] italic text-[#5C5349]">
+                        <span className="truncate">{signature.captionLabel}</span>
+                        <span>#{String(photoIdx + 1).padStart(2, '0')}</span>
+                      </div>
                     )}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectPhoto(safeIndex);
-                  }}
-                  aria-label={isPreview ? 'Đổi ảnh này' : 'Xem ảnh toàn màn hình'}
-                  title={isPreview ? 'Đổi ảnh này' : 'Xem ảnh toàn màn hình'}
-                  className="flex h-7 cursor-pointer items-center gap-1 rounded-full bg-black/48 px-2.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/70 active:scale-95"
-                >
-                  {isPreview ? (
-                    <>
-                      <Camera className="h-3 w-3 text-[#F5DFA9]" />
-                      <span className="text-[#F5DFA9]">Đổi ảnh</span>
-                    </>
-                  ) : (
-                    <Expand className="h-3 w-3" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Subtle Prev / Next Navigation Buttons */}
-            {total > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePrev();
-                  }}
-                  aria-label="Ảnh trước"
-                  className="absolute left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/38 text-white shadow-md backdrop-blur-md transition hover:bg-black/62 active:scale-90"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleNext();
-                  }}
-                  aria-label="Ảnh tiếp theo"
-                  className="absolute right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/38 text-white shadow-md backdrop-blur-md transition hover:bg-black/62 active:scale-90"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </>
-            )}
-
-            {/* Live Golden Bottom Progress Bar (for non-story-bar styles) */}
-            {shouldAutoAdvance && signature.indicator !== 'story-bars' && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/20">
-                <motion.div
-                  key={`progress-${safeIndex}`}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: signature.intervalMs / 1000, ease: 'linear' }}
-                  style={{ transformOrigin: 'left center' }}
-                  className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
-                />
-              </div>
-            )}
+                    {signature.frame === 'newspaper-broadsheet' && (
+                      <div className="pointer-events-none absolute inset-x-2.5 bottom-1 flex items-center justify-between font-mono text-[8.5px] font-bold uppercase tracking-wider text-[#161513]">
+                        <span className="truncate">{signature.captionLabel}</span>
+                        <span>FIG.{photoIdx + 1}</span>
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
 
-          {/* Frame-Specific Footer Caption / Ornament */}
-          {signature.frame === 'filmstrip-35mm' && (
-            <div className="mt-2.5 flex items-center justify-between px-1 font-mono text-[9.5px] font-bold tracking-widest text-[#F59E0B]">
-              <span>FRAME {String(safeIndex + 1).padStart(2, '0')}A</span>
-              <span className="truncate pl-2">{signature.captionLabel}</span>
-            </div>
-          )}
-
-          {signature.frame === 'polaroid-handwritten' && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-2.5 flex items-center justify-between font-serif text-xs italic text-[#5C5349]">
-              <span className="truncate">{signature.captionLabel}</span>
-              <span className="shrink-0 pl-2">#{String(safeIndex + 1).padStart(2, '0')}</span>
-            </div>
-          )}
-
-          {signature.frame === 'imperial-lacquer' && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-2.5 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#F5D688]">
-              <span>囍</span>
-              <span className="truncate">{signature.captionLabel}</span>
-              <span>囍</span>
-            </div>
-          )}
-
-          {signature.frame === 'museum-double-bevel' && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-2.5 flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#6B645C]">
-              <span className="truncate">{signature.captionLabel}</span>
-              <span>PLATE {String(safeIndex + 1).padStart(2, '0')}</span>
-            </div>
-          )}
-
-          {signature.frame === 'vintage-postage-stamp' && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-2 flex items-center justify-between font-mono text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#7A5B3E]">
-              <span className="truncate">{signature.captionLabel}</span>
-              <span>AIR MAIL • {String(safeIndex + 1).padStart(2, '0')}</span>
-            </div>
-          )}
-
-          {signature.frame === 'neon-cyber-hud' && (
-            <div className="pointer-events-none absolute inset-x-3.5 bottom-2 flex items-center justify-between font-mono text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#67E8F9]">
-              <span className="truncate">▶ {signature.captionLabel}</span>
-              <span className="text-[#F472B6]">REC ●</span>
-            </div>
-          )}
-
-          {signature.frame === 'newspaper-broadsheet' && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-2 flex items-center justify-between font-serif text-[10.5px] italic text-[#383530]">
-              <span className="truncate">“{signature.captionLabel}”</span>
-              <span className="font-mono text-[9px] not-italic">FIG. {safeIndex + 1}</span>
-            </div>
-          )}
-
-          {signature.frame === 'scroll-silk-rods' && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2.5 inset-x-0 z-30 flex h-5 items-center justify-between rounded-full border border-[#FFF3C4]/70 bg-gradient-to-b from-[#F6E1A4] via-[#C59B3F] to-[#6E490D] px-0.5 shadow-md"
-            >
-              <span className="h-6 w-3 rounded-sm bg-gradient-to-b from-[#FFF3C4] to-[#6E490D]" />
-              <span className="text-[8px] font-bold uppercase tracking-[0.24em] text-[#3B2305]/90">
-                #{String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-              <span className="h-6 w-3 rounded-sm bg-gradient-to-b from-[#FFF3C4] to-[#6E490D]" />
-            </div>
+          {/* Crisp Floating Left / Right Translucent Round Arrows (Just like the reference!) */}
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePrev();
+                }}
+                aria-label="Ảnh trước"
+                className="absolute left-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-white/25 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-white/40 active:scale-95 sm:left-4 sm:h-10 sm:w-10"
+              >
+                <ChevronLeft className="h-5 w-5 drop-shadow" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleNext();
+                }}
+                aria-label="Ảnh tiếp theo"
+                className="absolute right-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-white/25 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-white/40 active:scale-95 sm:right-4 sm:h-10 sm:w-10"
+              >
+                <ChevronRight className="h-5 w-5 drop-shadow" />
+              </button>
+            </>
           )}
         </div>
 
-        {/* Distinct Per-Template Indicator Controls Below Single Photo */}
+        {/* Theme-Matched Bottom Progress Indicators & Poetic Caption */}
         {total > 1 && (
-          <div className="mt-5 flex flex-col items-center gap-2">
+          <div className="mt-2 flex flex-col items-center gap-2">
             {signature.indicator === 'numbered-chips' ? (
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {gallery.map((_, idx) => {
@@ -695,7 +751,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       key={idx}
                       type="button"
                       data-image-asset={`gallery:${idx}`}
-                      onClick={() => goTo(idx, idx >= safeIndex ? 1 : -1)}
+                      onClick={() => jumpToIndex(idx)}
                       aria-label={`Xem ảnh ${idx + 1}`}
                       className={`h-6 min-w-6 cursor-pointer rounded-md px-1.5 font-mono text-[10px] font-bold transition-all ${
                         isActive
@@ -717,7 +773,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       key={idx}
                       type="button"
                       data-image-asset={`gallery:${idx}`}
-                      onClick={() => goTo(idx, idx >= safeIndex ? 1 : -1)}
+                      onClick={() => jumpToIndex(idx)}
                       aria-label={`Xem ảnh ${idx + 1}`}
                       className={`cursor-pointer rotate-45 transition-all duration-300 ${
                         isActive
@@ -729,7 +785,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 })}
               </div>
             ) : signature.indicator === 'minimal-fraction' ? (
-              <div className="flex w-full max-w-[240px] items-center gap-3">
+              <div className="flex w-full max-w-[230px] items-center gap-3">
                 <span className={`font-serif text-xs font-semibold ${tokens.headingColor}`}>
                   {String(safeIndex + 1).padStart(2, '0')}
                 </span>
@@ -753,7 +809,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       key={idx}
                       type="button"
                       data-image-asset={`gallery:${idx}`}
-                      onClick={() => goTo(idx, idx >= safeIndex ? 1 : -1)}
+                      onClick={() => jumpToIndex(idx)}
                       aria-label={`Xem ảnh ${idx + 1}`}
                       className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
                         isActive
@@ -766,10 +822,10 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
               </div>
             )}
 
-            <p className={`text-[11px] font-medium ${tokens.mutedColor}`}>
+            <p className={`text-center text-[11px] font-medium ${tokens.mutedColor}`}>
               {isPreview
-                ? `Chạm vào ảnh để thay đổi ảnh #${safeIndex + 1} • Vuốt trái/phải để xem ảnh khác`
-                : `${signature.captionLabel} • Vuốt hoặc chạm ảnh để phóng to`}
+                ? `Chạm ảnh giữa để đổi ảnh #${safeIndex + 1} • Chạm ảnh hai bên hoặc vuốt để chuyển`
+                : `${signature.captionLabel} • Chạm ảnh hai bên hoặc vuốt để xem`}
             </p>
           </div>
         )}

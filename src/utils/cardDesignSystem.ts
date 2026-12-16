@@ -143,6 +143,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-den-long-hoi-an': 'architectural-arch',
   'vn-cuon-thu-hoang-gia': 'imperial-royal',
   'vn-vu-quy-hoa-hong': 'imperial-royal',
+  'vn-hoa-xanh-navy': 'architectural-arch',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

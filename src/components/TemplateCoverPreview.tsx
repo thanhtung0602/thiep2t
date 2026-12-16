@@ -1999,6 +1999,67 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* VN-12 (ĐẶC BIỆT): Thiệp Gập Ba Hoa Xanh Navy Tinh Khôi */}
+      {layout === 'vn-hoa-xanh-navy' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F8FAFC] p-2.5 ${bottomSafe || 'pb-2.5'} text-center text-[#1E3A5F]`}
+        >
+          {/* Top-right watercolor navy floral spray */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-navy-floral.webp"
+            alt="Hoa xanh Navy"
+            className="pointer-events-none absolute -right-3 -top-2 z-10 h-28 w-28 object-contain opacity-95"
+          />
+          {/* Bottom-left watercolor navy floral spray */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-navy-floral.webp"
+            alt="Hoa xanh Navy"
+            className="pointer-events-none absolute -bottom-3 -left-4 z-10 h-24 w-24 rotate-180 object-contain opacity-90"
+          />
+
+          {/* Tier 1: Calligraphy Signature */}
+          <div className="relative z-20 flex flex-col items-start border-b border-[#CBD5E1]/70 pb-2 pt-2 text-left">
+            <span className="text-[5.5px] font-semibold uppercase tracking-[0.28em] text-[#64748B]">
+              WEDDING INVITATION
+            </span>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`mt-1 leading-none text-[#1E3A5F] ${compact ? 'text-lg' : 'text-2xl'}`}
+            >
+              {groomName} <span className="text-xs text-[#64748B]">♡</span> {brideName}
+            </p>
+          </div>
+
+          {/* Tier 2: Formal Navy Center Typography */}
+          <div className="relative z-20 my-1 flex flex-1 flex-col items-center justify-center border-b border-[#CBD5E1]/70 py-1.5">
+            <p className="text-[5.5px] font-bold uppercase tracking-[0.22em] text-[#334155]">
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <div className="my-1.5 border-y border-[#1E3A5F]/65 px-3 py-0.5 font-serif text-xs font-bold tracking-[0.14em] text-[#0F172A]">
+              19.12.2027
+            </div>
+            <p className="text-[5.5px] uppercase tracking-[0.16em] text-[#475569]">
+              WEDDING TIMELINE • 4 MỐC LỄ
+            </p>
+          </div>
+
+          {/* Tier 3: Envelope Flap Accent with Tiny Red Double Hearts */}
+          <div className="relative z-20 flex flex-col items-center pt-1.5">
+            <div className="flex items-center gap-0.5 text-[10px] leading-none text-[#DC2626]">
+              <span>♥</span>
+              <span className="-ml-1 text-[8px] opacity-85">♥</span>
+            </div>
+            <p className="mt-1 text-[5.5px] italic text-[#475569]">
+              Rất hân hạnh được đón tiếp !
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

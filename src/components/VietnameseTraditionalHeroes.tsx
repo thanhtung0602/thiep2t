@@ -14,7 +14,8 @@ export type VnTraditionalLayout =
   | 'vn-long-phung-son-mai'
   | 'vn-den-long-hoi-an'
   | 'vn-cuon-thu-hoang-gia'
-  | 'vn-vu-quy-hoa-hong';
+  | 'vn-vu-quy-hoa-hong'
+  | 'vn-hoa-xanh-navy';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -28,6 +29,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-den-long-hoi-an',
   'vn-cuon-thu-hoang-gia',
   'vn-vu-quy-hoa-hong',
+  'vn-hoa-xanh-navy',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -63,6 +65,393 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const photoStyle: React.CSSProperties = {
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
+
+  // 0B. MẪU ĐẶC BIỆT — THIỆP GẬP BA HOA XANH NAVY TINH KHÔI (3-TIER ACCORDION FOLD)
+  if (layout === 'vn-hoa-xanh-navy') {
+    const parsedDate = new Date(card.targetIsoDate);
+    const validDate = !Number.isNaN(parsedDate.getTime())
+      ? parsedDate
+      : new Date('2027-12-19T11:00:00+07:00');
+    const weekdaysUpper = ['CHỦ NHẬT', 'THỨ HAI', 'THỨ BA', 'THỨ TƯ', 'THỨ NĂM', 'THỨ SÁU', 'THỨ BẢY'];
+    const weekdayUpper = weekdaysUpper[validDate.getDay()];
+    const dd = String(validDate.getDate()).padStart(2, '0');
+    const mm = String(validDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = validDate.getFullYear();
+    const dotDate = `${dd}.${mm}.${yyyy}`;
+    const spacedDate = `${dd} · ${mm} · ${yyyy}`;
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+    const hourOnly = (card.weddingTimeDisplay || '11:00').split(':')[0] || '11';
+
+    const timelineItems =
+      card.timeline && card.timeline.length >= 4
+        ? card.timeline.slice(0, 4)
+        : [
+            { id: 'nv-1', time: '10:30', title: 'ĐÓN KHÁCH' },
+            { id: 'nv-2', time: '11:00', title: 'NGHI THỨC THÀNH HÔN' },
+            { id: 'nv-3', time: '11:30', title: 'KHAI TIỆC' },
+            { id: 'nv-4', time: '12:30', title: 'CHỤP ẢNH' },
+          ];
+
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EFECE6] via-[#F5F3EE] to-[#EEF2F6] px-3 pb-14 pt-14 text-[#1E293B] sm:px-6 sm:pb-18 sm:pt-18`}
+      >
+        <div className="mx-auto max-w-2xl">
+          {freeWatermark}
+
+          {/* Authentic 3-Tier Folded Paper Sheet (exact vertical trifold proportions from photo) */}
+          <div className="relative overflow-hidden rounded-sm border border-[#E2E8F0] bg-white shadow-[0_22px_55px_rgba(30,58,95,0.16)]">
+            {/* ==================== TIER 1: TOP CALLIGRAPHY FLAP ==================== */}
+            <div className="relative overflow-hidden px-5 pb-8 pt-9 sm:px-10 sm:pb-12 sm:pt-12">
+              {/* Top-Right Watercolor Navy Floral Cluster draping across Fold 1 */}
+              <img
+                src="/images/stickers/vn-navy-floral.webp"
+                alt="Hoa hồng xanh Navy"
+                className="pointer-events-none absolute -right-5 -top-3 z-10 h-40 w-40 object-contain sm:-right-4 sm:-top-2 sm:h-56 sm:w-56"
+              />
+
+              <div className="relative z-20 max-w-[68%] text-left">
+                <EditableSlot
+                  slotId="hero-navy-eyebrow"
+                  label="Nhãn Wedding Invitation"
+                  defaultText="WEDDING INVITATION"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#64748B]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <EditableSlot
+                  slotId="hero-names"
+                  label="Chữ ký Chú Rể ♡ Cô Dâu"
+                  defaultText={`${groom}  ♡  ${bride}`}
+                  editableText
+                  controls={subElementControls}
+                  className="mt-2 block"
+                >
+                  {({ text, color }) => (
+                    <h1
+                      style={{
+                        fontFamily: '"Great Vibes", "Dancing Script", cursive',
+                        ...(color ? { color } : {}),
+                      }}
+                      className={`font-normal leading-tight text-[#1E3A5F] ${
+                        isMobileFrame ? 'text-4xl' : 'text-5xl sm:text-6xl'
+                      }`}
+                    >
+                      {text}
+                    </h1>
+                  )}
+                </EditableSlot>
+
+                <div className="mt-2 inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-[#475569]">
+                  <span>{dotDate}</span>
+                  <span className="inline-flex items-center text-sm leading-none text-[#DC2626]">
+                    ♥<span className="-ml-1 text-[11px] opacity-85">♥</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Fold Crease 1 */}
+            <div className="h-px w-full bg-gradient-to-r from-[#E2E8F0] via-[#CBD5E1] to-[#E2E8F0] shadow-[0_3px_8px_rgba(30,58,95,0.12)]" />
+
+            {/* ==================== TIER 2: FORMAL INVITATION & DUAL FAMILY PANEL ==================== */}
+            <div className="relative overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#FBFDFF] to-[#FFFFFF] px-5 py-9 text-center sm:px-10 sm:py-11">
+              {/* Soft Left-Bottom Counterbalancing Navy Floral Spray */}
+              <img
+                src="/images/stickers/vn-navy-floral.webp"
+                alt="Hoa xanh Navy góc trái"
+                className="pointer-events-none absolute -bottom-6 -left-8 z-0 h-36 w-36 rotate-180 object-contain opacity-85 sm:h-48 sm:w-48"
+              />
+              {/* Soft Top-Right Continuation Accent */}
+              <img
+                src="/images/stickers/vn-navy-floral.webp"
+                alt="Hoa xanh Navy góc phải"
+                className="pointer-events-none absolute -right-10 -top-12 z-0 h-32 w-32 object-contain opacity-65 sm:h-44 sm:w-44"
+              />
+
+              <div className="relative z-10 mx-auto max-w-md space-y-2.5">
+                <EditableSlot
+                  slotId="hero-navy-kính-mời"
+                  label="Trân Trọng Kính Mời"
+                  defaultText="TRÂN TRỌNG KÍNH MỜI"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#1E3A5F]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <div className="mx-auto w-3/4 border-b border-dotted border-[#94A3B8] pb-1 text-xs italic text-[#475569]">
+                  Quý Khách &amp; Gia Đình
+                </div>
+
+                <EditableSlot
+                  slotId="hero-navy-sub"
+                  label="Lời mời lễ thành hôn"
+                  defaultText="TỚI DỰ TIỆC MỪNG LỄ THÀNH HÔN CÙNG GIA ĐÌNH CHÚNG TÔI"
+                  editableText
+                  controls={subElementControls}
+                  className="pt-1 block"
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#334155] sm:text-[11px]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <EditableSlot
+                  slotId="hero-navy-fullnames"
+                  label="Họ tên đầy đủ Chú Rể & Cô Dâu"
+                  defaultText={`${card.groom.fullName}  •  ${card.bride.fullName}`}
+                  editableText
+                  controls={subElementControls}
+                  className="py-1 block"
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={{
+                        fontFamily: '"Dancing Script", "Great Vibes", cursive',
+                        ...(color ? { color } : {}),
+                      }}
+                      className="text-xl font-bold text-[#1E3A5F] sm:text-2xl"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <div className="pt-1">
+                  <EditableSlot
+                    slotId="hero-navy-hour"
+                    label="Giờ & Thứ"
+                    defaultText={`VÀO LÚC ${hourOnly} GIỜ | ${weekdayUpper}`}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#334155]"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+
+                  {/* Iconic Double-Ruled Editorial Date */}
+                  <EditableSlot
+                    slotId="hero-date"
+                    label="Ngày cưới nổi bật"
+                    defaultText={dotDate}
+                    editableText
+                    controls={subElementControls}
+                    className="my-2 inline-block"
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className="border-y border-[#1E3A5F]/65 px-5 py-1 font-serif text-xl font-bold tracking-[0.16em] text-[#0F172A] sm:text-2xl"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+
+                  <p className="text-[11px] italic text-[#475569]">({card.lunarDateDisplay})</p>
+                </div>
+
+                <div className="pt-1.5">
+                  <EditableSlot
+                    slotId="hero-navy-venue"
+                    label="Địa điểm tổ chức"
+                    defaultText={`TẠI ${primaryEvent?.venueName || 'KHÁCH SẠN SÀI GÒN - HẠ LONG'}`}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1E3A5F]"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+                  <EditableSlot
+                    slotId="hero-navy-address"
+                    label="Địa chỉ chi tiết"
+                    defaultText={primaryEvent?.address || card.groom.familyAddress}
+                    editableText
+                    controls={subElementControls}
+                    className="mt-0.5 block"
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#475569]"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+                </div>
+
+                <p
+                  style={{ fontFamily: '"Dancing Script", cursive' }}
+                  className="pt-1 text-base font-semibold text-[#1E3A5F]"
+                >
+                  Rất hân hạnh được đón tiếp !
+                </p>
+
+                {/* Dual Family Footer (NHÀ TRAI | NHÀ GÁI) */}
+                <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[#E2E8F0] pt-3.5 text-center text-[9.5px] uppercase tracking-wide text-[#334155] sm:text-[10px]">
+                  <div>
+                    <p className="font-bold text-[#1E3A5F]">NHÀ TRAI</p>
+                    {card.groom.fatherName && <p className="mt-1 font-semibold">{card.groom.fatherName}</p>}
+                    {card.groom.motherName && <p className="mt-0.5 font-semibold">{card.groom.motherName}</p>}
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#1E3A5F]">NHÀ GÁI</p>
+                    {card.bride.fatherName && <p className="mt-1 font-semibold">{card.bride.fatherName}</p>}
+                    {card.bride.motherName && <p className="mt-0.5 font-semibold">{card.bride.motherName}</p>}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Fold Crease 2 */}
+            <div className="h-px w-full bg-gradient-to-r from-[#E2E8F0] via-[#CBD5E1] to-[#E2E8F0] shadow-[0_3px_8px_rgba(30,58,95,0.12)]" />
+
+            {/* ==================== TIER 3: MINIMALIST WEDDING TIMELINE & COUPLE PORTRAIT ==================== */}
+            <div className="relative overflow-hidden bg-white px-5 py-8 text-center sm:px-10 sm:py-10">
+              {/* Bottom-Right Watercolor Navy Floral Corner */}
+              <img
+                src="/images/stickers/vn-navy-floral.webp"
+                alt="Hoa xanh Navy góc dưới"
+                className="pointer-events-none absolute -bottom-6 -right-6 z-0 h-36 w-36 rotate-90 object-contain opacity-90 sm:h-48 sm:w-48"
+              />
+
+              <div className="relative z-10 mx-auto max-w-lg">
+                <p className="font-serif text-sm font-semibold text-[#1E3A5F]">
+                  {groom} &amp; {bride}
+                </p>
+                <div className="mt-1 flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.2em] text-[#334155]">
+                  <span className="h-px w-8 bg-[#94A3B8]" />
+                  <span>{spacedDate}</span>
+                  <span className="h-px w-8 bg-[#94A3B8]" />
+                </div>
+
+                <EditableSlot
+                  slotId="hero-navy-timeline-label"
+                  label="Tiêu đề Timeline"
+                  defaultText="— wedding timeline —"
+                  editableText
+                  controls={subElementControls}
+                  className="mt-2.5 block"
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="font-serif text-xs italic tracking-[0.18em] text-[#475569]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                {/* Horizontal 4-Milestone Thin-Line Icon Timeline (exact match to reference photo!) */}
+                <div className="mt-6">
+                  <div className="grid grid-cols-4 gap-2">
+                    {/* Milestone 1: Glasses / Welcome */}
+                    <div className="flex flex-col items-center">
+                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <path d="M9 6h6l-1 9a2 2 0 0 1-4 0L9 6Z" />
+                        <path d="M12 17v8M9 25h6" />
+                        <path d="M19 8h5l-1 8a2 2 0 0 1-3.5 0L19 8Z" />
+                        <path d="M21.5 18v7M19 25h5" />
+                      </svg>
+                    </div>
+                    {/* Milestone 2: Wedding Rings */}
+                    <div className="flex flex-col items-center">
+                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <circle cx="12.5" cy="18" r="5.5" />
+                        <circle cx="20" cy="18" r="5.5" />
+                        <path d="M10.5 11.5L12.5 9l2 2.5" />
+                      </svg>
+                    </div>
+                    {/* Milestone 3: Banquet Plate & Cutlery */}
+                    <div className="flex flex-col items-center">
+                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <circle cx="14" cy="17" r="6" />
+                        <circle cx="14" cy="17" r="3.5" />
+                        <path d="M24 10v14M22 10v4a2 2 0 0 0 4 0v-4" />
+                      </svg>
+                    </div>
+                    {/* Milestone 4: Polaroid Photos */}
+                    <div className="flex flex-col items-center">
+                      <svg viewBox="0 0 32 32" className="h-7 w-7 text-[#1E3A5F]" fill="none" stroke="currentColor" strokeWidth="1.4">
+                        <rect x="7" y="10" width="10" height="12" rx="1.5" transform="rotate(-8 7 10)" />
+                        <rect x="15" y="10" width="10" height="12" rx="1.5" transform="rotate(8 15 10)" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* Crisp Horizontal Rule with Vertical Ticks */}
+                  <div className="my-2.5 h-px w-full bg-[#334155]/75" />
+
+                  <div className="grid grid-cols-4 divide-x divide-[#CBD5E1] text-center">
+                    {timelineItems.map((item) => (
+                      <div key={item.id} className="px-1">
+                        <p className="text-[10.5px] font-bold text-[#1E3A5F]">{item.time}</p>
+                        <p className="mt-0.5 text-[8.5px] font-semibold uppercase leading-tight tracking-wide text-[#475569] sm:text-[9.5px]">
+                          {item.title}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Clean Editorial Couple Portrait Frame (1-tap editable in Studio!) */}
+                <div
+                  data-image-asset="hero"
+                  className="mx-auto mt-7 max-w-[300px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-2 shadow-sm"
+                >
+                  <div className="aspect-[4/3] overflow-hidden rounded-lg">
+                    <img
+                      src={card.heroPhotoUrl}
+                      alt={`${groom} & ${bride}`}
+                      data-image-asset="hero"
+                      style={photoStyle}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // 0. MẪU ĐẶC BIỆT — THIỆP GẬP SONG HỶ HOA HỒNG ĐỎ TRẮNG (BỐ CỤC 2 TRANG LỄ VU QUY)
   if (layout === 'vn-vu-quy-hoa-hong') {

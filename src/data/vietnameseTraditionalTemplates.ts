@@ -11,6 +11,8 @@ interface VnTraditionalSeed {
   slug: string;
   templateName: string;
   subtitle: string;
+  category?: 'traditional' | 'modern' | 'floral';
+  categoryLabel?: string;
   tags: string[];
   coverLayout: TemplateCoverLayout;
   themeId: ThemeId;
@@ -48,6 +50,59 @@ interface VnTraditionalSeed {
 }
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
+  // ==================== MẪU ĐẶC BIỆT: THIỆP GẬP BA HOA XANH NAVY TINH KHÔI ====================
+  {
+    id: 'tpl-vn-hoa-xanh-navy',
+    slug: 'van-nam-huyen-trang-navy',
+    templateName: 'Hoa Xanh Navy - Thiệp Gập Ba Tinh Khôi',
+    subtitle: 'Thiệp giấy mỹ thuật trắng sứ gập 3 tầng, hoa hồng xanh Navy màu nước & timeline 4 mốc thanh lịch',
+    category: 'modern',
+    categoryLabel: 'Hiện đại Tối giản',
+    tags: ['Hiện đại', 'Hoa Xanh Navy'],
+    coverLayout: 'vn-hoa-xanh-navy',
+    themeId: 'modern-ivory',
+    isVip: false,
+    badge: 'Mới',
+    envelopeStyle: 'classic-envelope',
+    groomFull: 'Nguyễn Văn Nam',
+    groomShort: 'Nam',
+    groomFather: 'Ông Nguyễn Văn Trường',
+    groomMother: 'Bà Phạm Minh Hường',
+    groomAddress: 'Bãi Cháy, TP. Hạ Long, Quảng Ninh',
+    brideFull: 'Nguyễn Thị Huyền Trang',
+    brideShort: 'Trang',
+    brideFather: 'Ông Nguyễn Quang Hải',
+    brideMother: 'Bà Trần Thu Thủy',
+    brideAddress: 'Hồng Hải, TP. Hạ Long, Quảng Ninh',
+    heroPhoto:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    groomAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    brideAvatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+    ],
+    dateDisplay: 'Chủ Nhật, 19 Tháng 12, 2027',
+    timeDisplay: '11:00',
+    lunarDate: 'Tức ngày 22 tháng 11 năm Đinh Mùi',
+    targetIsoDate: '2027-12-19T11:00:00+07:00',
+    ceremonyTitle: 'Tiệc Mừng Lễ Thành Hôn',
+    ceremonyTime: '11:00',
+    venueName: 'KHÁCH SẠN SÀI GÒN - HẠ LONG',
+    address: '168 Đường Hạ Long - Bãi Cháy - TP. Hạ Long - Quảng Ninh',
+    storyTitle: 'Rất Hân Hạnh Được Đón Tiếp',
+    storyText:
+      'Trân trọng kính mời Quý khách tới dự tiệc mừng Lễ Thành Hôn cùng gia đình chúng tôi trong không gian tinh khôi bên vịnh Hạ Long.',
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    accentColor: '#1E3A5F',
+    bgColor: '#F8FAFC',
+  },
+
   // ==================== MẪU ĐẶC BIỆT: THIỆP GẬP SONG HỶ HOA HỒNG ĐỎ TRẮNG ====================
   {
     id: 'tpl-vn-vu-quy-hoa-hong',
@@ -687,8 +742,8 @@ export const VN_TRADITIONAL_TEMPLATE_ITEMS: TemplateItem[] = VN_TRADITIONAL_SEED
     slug: seed.slug,
     name: seed.templateName,
     subtitle: seed.subtitle,
-    category: 'traditional',
-    categoryLabel: 'Truyền thống Đỏ Vàng',
+    category: seed.category || 'traditional',
+    categoryLabel: seed.categoryLabel || 'Truyền thống Đỏ Vàng',
     tags: seed.tags,
     coverLayout: seed.coverLayout,
     themeId: seed.themeId,

@@ -152,7 +152,7 @@ export async function sendContactNotificationEmail(
     }
   }
 
-  // Priority 3: Web3Forms HTTPS API (port 443 — works 100% on Render Free Tier, free key at web3forms.com)
+  // Priority 3: Web3Forms HTTPS API (port 443 — works on Pro server-side; Free plan falls back to browser submit)
   const web3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim();
   if (web3FormsKey) {
     try {
@@ -161,17 +161,19 @@ export async function sendContactNotificationEmail(
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
+          Origin: 'https://thiep2t.id.vn',
+          Referer: 'https://thiep2t.id.vn/lien-he',
         },
         body: JSON.stringify({
           access_key: web3FormsKey,
           subject,
           from_name: `Thiệp 2T — ${payload.name}`,
+          name: payload.name,
+          email: replyTo || toEmail,
+          contact_info: payload.contact,
+          topic: payload.topic,
+          message: `Họ tên: ${payload.name}\nEmail / Zalo: ${payload.contact}\nChủ đề: ${payload.topic}\n\nNội dung:\n${payload.message}\n\nMã tin nhắn: ${payload.id}`,
           ...(replyTo ? { replyto: replyTo } : {}),
-          'Họ tên khách': payload.name,
-          'Email / Zalo': payload.contact,
-          'Chủ đề': payload.topic,
-          'Nội dung': payload.message,
-          'Mã tin nhắn': payload.id,
         }),
       });
       const json = (await resp.json().catch(() => null)) as { success?: boolean; message?: string } | null;
@@ -179,7 +181,7 @@ export async function sendContactNotificationEmail(
         console.log(`[Thiep2T Contact] Delivered via Web3Forms to ${toEmail}`);
         return { delivered: true, provider: 'web3forms' };
       }
-      console.error('[Thiep2T Contact] Web3Forms error:', resp.status, json?.message || '');
+      console.error('[Thiep2T Contact] Web3Forms server response:', resp.status, json?.message || '');
     } catch (err) {
       console.error('[Thiep2T Contact] Web3Forms exception:', err);
     }

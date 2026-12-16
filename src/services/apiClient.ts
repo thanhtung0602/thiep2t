@@ -334,6 +334,7 @@ export class RestWeddingApiClient {
       id: string;
       saved: boolean;
       emailDelivered: boolean;
+      clientWeb3FormsKey?: string;
       createdAt: string;
     }>('/contact', {
       method: 'POST',

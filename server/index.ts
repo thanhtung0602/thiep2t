@@ -2128,10 +2128,15 @@ app.post('/api/v1/contact', contactSubmitLimiter, async (req, res) => {
     ).catch(() => undefined);
   }
 
+  const publicWeb3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim();
+
   res.status(201).json({
     id,
     saved: true,
     emailDelivered: mailResult.delivered,
+    ...(mailResult.delivered || !publicWeb3FormsKey
+      ? {}
+      : { clientWeb3FormsKey: publicWeb3FormsKey }),
     createdAt,
   });
 });

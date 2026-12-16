@@ -495,13 +495,44 @@ export const ContactPage: React.FC = () => {
       const trimmedContact = contact.trim();
       const trimmedMessage = message.trim();
 
-      await apiClient.submitContactMessage({
+      const res = await apiClient.submitContactMessage({
         name: trimmedName,
         contact: trimmedContact,
         topic,
         message: trimmedMessage,
         website: honeypot,
       });
+
+      // Web3Forms Free Plan requires client-side browser submission (public access key by design)
+      if (!res.emailDelivered && res.clientWeb3FormsKey) {
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+        try {
+          const replyToEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmedContact)
+            ? trimmedContact
+            : SUPPORT_EMAIL;
+          const formData = new FormData();
+          formData.append('access_key', res.clientWeb3FormsKey);
+          formData.append('subject', `[Thiệp 2T] ${topic} — ${trimmedName}`);
+          formData.append('from_name', `Thiệp 2T — ${trimmedName}`);
+          formData.append('name', trimmedName);
+          formData.append('email', replyToEmail);
+          formData.append('replyto', replyToEmail);
+          formData.append('Họ tên khách', trimmedName);
+          formData.append('Email / Zalo', trimmedContact);
+          formData.append('Chủ đề', topic);
+          formData.append('message', trimmedMessage);
+          await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: formData,
+            signal: controller.signal,
+          });
+        } catch {
+          // Message is already safely stored in database
+        } finally {
+          window.clearTimeout(timeoutId);
+        }
+      }
 
       setSubmittedNotice(true);
       setName('');

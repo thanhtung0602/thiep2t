@@ -1049,45 +1049,73 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const isLifting = phase === 'lifting' || phase === 'finishing';
   const isFinishing = phase === 'finishing';
 
-  // Reusable Inner Invitation Card Artwork (shown inside Doors, Book, Gift Box, Ticket, Holo Flip, and Envelope!)
+  // Reusable Museum-Grade Embossed Inner Invitation Card Artwork
   const renderInnerInvitationFace = (compact = false) => {
     if (customCardContent) {
       return <div className="relative z-10 flex w-full flex-col items-center">{customCardContent}</div>;
     }
 
     return (
-      <div className="relative z-10 flex w-full flex-col items-center text-center">
-        <p
-          style={{ color: palette.cardMuted }}
-          className="text-[9px] font-bold uppercase tracking-[0.26em]"
-        >
-          {isBirthday
-            ? birthdayAge || 'Happy Birthday'
-            : isOcean && oceanRouteLabel
-              ? oceanRouteLabel
-              : isCrimson
-                ? 'Lễ Thành Hôn'
-                : 'Save The Date'}
-        </p>
+      <div className="relative z-10 flex w-full flex-col items-center px-1 text-center">
+        {/* Delicate Gold Filigree Corner Brackets */}
+        <span
+          style={{ borderColor: palette.cardBorder }}
+          className="pointer-events-none absolute -left-1 -top-1 h-3.5 w-3.5 border-l-2 border-t-2 opacity-65"
+        />
+        <span
+          style={{ borderColor: palette.cardBorder }}
+          className="pointer-events-none absolute -right-1 -top-1 h-3.5 w-3.5 border-r-2 border-t-2 opacity-65"
+        />
+        <span
+          style={{ borderColor: palette.cardBorder }}
+          className="pointer-events-none absolute -bottom-1 -left-1 h-3.5 w-3.5 border-b-2 border-l-2 opacity-65"
+        />
+        <span
+          style={{ borderColor: palette.cardBorder }}
+          className="pointer-events-none absolute -bottom-1 -right-1 h-3.5 w-3.5 border-b-2 border-r-2 opacity-65"
+        />
 
-        <div className="mt-2 flex items-center justify-center">
+        <div className="flex items-center justify-center gap-2">
+          <span style={{ backgroundColor: palette.trimColor }} className="h-px w-5 opacity-60" />
+          <p
+            style={{ color: palette.cardMuted }}
+            className="text-[8.5px] font-bold uppercase tracking-[0.28em]"
+          >
+            {isBirthday
+              ? birthdayAge || 'Happy Birthday'
+              : isOcean && oceanRouteLabel
+                ? oceanRouteLabel
+                : isCrimson
+                  ? 'Lễ Thành Hôn'
+                  : 'Save The Date'}
+          </p>
+          <span style={{ backgroundColor: palette.trimColor }} className="h-px w-5 opacity-60" />
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-center">
           {groomAvatarUrl && brideAvatarUrl && !isBirthday ? (
-            <div className="flex items-center -space-x-2.5">
+            <div className="relative flex items-center -space-x-3">
               <img
                 src={groomAvatarUrl}
                 alt={groomName}
                 style={{ borderColor: palette.cardBorder }}
                 className={`${
                   compact ? 'h-12 w-12' : 'h-14 w-14 sm:h-16 sm:w-16'
-                } rounded-full border-2 object-cover shadow-md`}
+                } rounded-full border-2 object-cover shadow-md ring-2 ring-white/40`}
               />
+              <span
+                style={{ backgroundColor: palette.trimColor }}
+                className="relative z-10 flex h-5 w-5 items-center justify-center rounded-full text-[9px] text-white shadow"
+              >
+                ♥
+              </span>
               <img
                 src={brideAvatarUrl}
                 alt={brideName}
                 style={{ borderColor: palette.cardBorder }}
                 className={`${
                   compact ? 'h-12 w-12' : 'h-14 w-14 sm:h-16 sm:w-16'
-                } rounded-full border-2 object-cover shadow-md`}
+                } rounded-full border-2 object-cover shadow-md ring-2 ring-white/40`}
               />
             </div>
           ) : (
@@ -1095,19 +1123,19 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               style={{ borderColor: palette.cardBorder }}
               className={`${
                 compact ? 'h-14 w-22' : 'h-16 w-24 sm:h-20 sm:w-28'
-              } overflow-hidden rounded-xl border-2 shadow-md`}
+              } overflow-hidden rounded-xl border-2 p-0.5 shadow-md`}
             >
               <img
                 src={coverPhoto}
                 alt={`${groomName} ${brideName}`}
-                className="h-full w-full object-cover"
+                className="h-full w-full rounded-[9px] object-cover"
               />
             </div>
           )}
         </div>
 
         <h3
-          className={`mt-2 font-serif font-bold leading-tight ${
+          className={`mt-2.5 font-serif font-bold leading-tight ${
             compact ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'
           }`}
         >
@@ -1125,8 +1153,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
         </h3>
 
         <p
-          style={{ color: palette.cardMuted }}
-          className="mt-0.5 text-[11px] font-semibold tracking-wider"
+          style={{ color: palette.cardMuted, borderColor: palette.cardBorder }}
+          className="mt-1.5 inline-block rounded-full border px-3 py-0.5 text-[10px] font-semibold tracking-wider opacity-90"
         >
           {shortDate || weddingDateDisplay} • {weddingTimeDisplay}
         </p>
@@ -1209,6 +1237,45 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
           } flex flex-col items-center justify-center overflow-y-auto px-4 py-6 backdrop-blur-md`}
         >
+          {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage */}
+          {coverPhoto && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <img
+                src={coverPhoto}
+                alt=""
+                className="h-full w-full scale-110 object-cover opacity-25 blur-xl"
+              />
+              <div
+                style={{ background: palette.backdrop }}
+                className="absolute inset-0 opacity-78"
+              />
+            </div>
+          )}
+
+          {/* Floating Soft Golden Bokeh Light Orbs */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {[
+              { left: '14%', top: '18%', size: 90, dur: 6.5 },
+              { left: '82%', top: '24%', size: 120, dur: 7.8 },
+              { left: '20%', top: '76%', size: 105, dur: 7.2 },
+              { left: '78%', top: '74%', size: 84, dur: 6.1 },
+            ].map((orb, idx) => (
+              <motion.span
+                key={idx}
+                animate={{ y: [0, -16, 0], opacity: [0.16, 0.34, 0.16] }}
+                transition={{ duration: orb.dur, repeat: Infinity, ease: 'easeInOut' }}
+                style={{
+                  left: orb.left,
+                  top: orb.top,
+                  width: orb.size,
+                  height: orb.size,
+                  background: `radial-gradient(circle, ${palette.ambientGlow} 0%, transparent 70%)`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+              />
+            ))}
+          </div>
+
           {/* Ambient spotlight */}
           <motion.div
             aria-hidden="true"
@@ -1370,6 +1437,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   className="pointer-events-none absolute inset-0 z-0 rounded-t-[150px] rounded-b-[20px] border-2 shadow-[0_32px_70px_rgba(0,0,0,0.65)]"
                 />
 
+                {/* Center Threshold Light Seeping Through Palace Doors as Latch Opens */}
+                <motion.div
+                  animate={{ opacity: isStarted ? 0.95 : 0, scaleX: isLifting ? 3.2 : 0.4 }}
+                  transition={{ duration: 0.7 }}
+                  style={{
+                    background: `linear-gradient(180deg, transparent, ${palette.ambientGlow}, transparent)`,
+                    transform: 'translateZ(4px)',
+                  }}
+                  className="pointer-events-none absolute inset-y-4 left-1/2 z-20 w-4 -translate-x-1/2 blur-md"
+                />
+
                 {/* LEFT 3D SWINGING GATE DOOR */}
                 <motion.div
                   initial={false}
@@ -1395,6 +1473,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       style={{ borderColor: palette.trimColor }}
                       className="absolute inset-2.5 rounded-tl-[138px] rounded-bl-xl border opacity-55"
                     />
+                    {/* Gilded Cloud-Scroll Filigree Relief on Left Door */}
+                    <svg
+                      viewBox="0 0 80 120"
+                      className="pointer-events-none absolute left-3 top-12 h-24 w-16 opacity-35"
+                      fill="none"
+                      stroke={palette.trimColor}
+                      strokeWidth="1.2"
+                    >
+                      <path d="M12 20 C28 12, 48 16, 56 32 C42 36, 30 46, 36 62 C44 76, 62 74, 68 88" />
+                      <circle cx="42" cy="40" r="3" fill={palette.trimColor} />
+                    </svg>
                     {/* Left Brass Ring Knocker */}
                     <span
                       style={{ borderColor: palette.trimColor }}
@@ -1552,7 +1641,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 style={{ transformStyle: 'preserve-3d' }}
                 className={`relative w-full ${contained ? 'h-[300px] max-w-[248px]' : 'h-[345px] max-w-[275px] sm:h-[375px] sm:max-w-[300px]'}`}
               >
-                {/* 3D Book Spine (Left edge thickness) */}
+                {/* 3D Book Spine (Left edge thickness with 5 raised leather binding ribs!) */}
                 <div
                   style={{
                     background: palette.envBase,
@@ -1560,7 +1649,23 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     transform: 'rotateY(-90deg) translateZ(10px)',
                     transformOrigin: 'left center',
                   }}
-                  className="pointer-events-none absolute bottom-0 left-0 top-0 w-5 border-y border-l opacity-95"
+                  className="pointer-events-none absolute bottom-0 left-0 top-0 flex w-5 flex-col justify-evenly border-y border-l py-6 opacity-95"
+                >
+                  {[0, 1, 2, 3, 4].map((rib) => (
+                    <span key={rib} style={{ backgroundColor: palette.trimColor }} className="h-0.5 w-full opacity-75" />
+                  ))}
+                </div>
+
+                {/* Dangling Silk Bookmark Ribbon Peeking Under Book */}
+                <motion.div
+                  animate={{ y: isStarted ? -18 : 0, opacity: isFinishing ? 0 : 1 }}
+                  transition={{ duration: 0.6 }}
+                  style={{
+                    background: palette.linerBg,
+                    clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)',
+                    transform: 'translateZ(-4px)',
+                  }}
+                  className="pointer-events-none absolute -bottom-7 left-10 z-0 h-10 w-5 shadow-md"
                 />
 
                 {/* Right Page Stack Thickness */}
@@ -1927,9 +2032,23 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     className="absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 opacity-95"
                   />
 
-                  {/* Sculpted Bow Loops on top of Lid */}
+                  {/* Sculpted Bow Loops + Flowing Satin Ribbon Tails on top of Lid */}
                   <div className="absolute -top-7 left-1/2 flex -translate-x-1/2 items-end justify-center">
                     {renderSparkleBurst()}
+                    <span
+                      style={{
+                        background: palette.linerBg,
+                        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)',
+                      }}
+                      className="pointer-events-none absolute -bottom-8 left-1 h-9 w-4 -rotate-12 opacity-90 shadow"
+                    />
+                    <span
+                      style={{
+                        background: palette.linerBg,
+                        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)',
+                      }}
+                      className="pointer-events-none absolute -bottom-8 right-1 h-9 w-4 rotate-12 opacity-90 shadow"
+                    />
                     <span
                       style={{ background: palette.linerBg }}
                       className="-mr-2 h-8 w-12 -rotate-[22deg] rounded-full border-2 border-white/60 shadow-lg"
@@ -2562,6 +2681,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     {groomName} &amp; {brideName}
                   </span>
                   <span className="h-10 w-4 rounded-md bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#6E490D] shadow-md" />
+                  {/* Hanging Silk Tassels under Lower Scroll Roller */}
+                  <span className="pointer-events-none absolute -bottom-7 left-2 flex flex-col items-center">
+                    <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
+                    <span className="h-5 w-1.5 rounded-b-full bg-gradient-to-b from-[#DC2626] to-[#7F1D1D] shadow" />
+                  </span>
+                  <span className="pointer-events-none absolute -bottom-7 right-2 flex flex-col items-center">
+                    <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
+                    <span className="h-5 w-1.5 rounded-b-full bg-gradient-to-b from-[#DC2626] to-[#7F1D1D] shadow" />
+                  </span>
                 </motion.div>
 
                 {/* VERTICAL SILK TIE CORD (Unties & parts cleanly before scroll unfurls!) */}
@@ -2650,7 +2778,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 >
                   {/* Turntable Platter Well & Spinning LP Record */}
                   <div className="relative flex flex-1 items-center justify-center">
-                    {/* Expanding Soundwave Ripples when needle hits the record! */}
+                    {/* Expanding Soundwave Ripples + Floating Musical Notes when needle hits the record! */}
                     {isStarted &&
                       [0, 1, 2].map((wave) => (
                         <motion.span
@@ -2665,6 +2793,19 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                           style={{ borderColor: palette.trimColor }}
                           className="pointer-events-none absolute h-44 w-44 rounded-full border-2 sm:h-52 sm:w-52"
                         />
+                      ))}
+                    {isStarted &&
+                      ['♪', '♫', '♪'].map((note, idx) => (
+                        <motion.span
+                          key={idx}
+                          initial={{ opacity: 0, y: 12, x: (idx - 1) * 28, scale: 0.7 }}
+                          animate={{ opacity: [0, 1, 0], y: -78 - idx * 14, x: (idx - 1) * 52, scale: 1.15 }}
+                          transition={{ duration: 1.05, delay: 0.22 + idx * 0.16, ease: 'easeOut' }}
+                          style={{ color: palette.trimColor }}
+                          className="pointer-events-none absolute z-30 font-serif text-xl font-bold drop-shadow"
+                        >
+                          {note}
+                        </motion.span>
                       ))}
 
                     {/* Vinyl Disc */}
@@ -2844,7 +2985,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
                   }`}
                 >
-                  {/* Prismatic Glass Diagonal Shimmer */}
+                  {/* Prismatic Glass Diagonal Shimmer + Faceted Crystal Bevel SVG */}
+                  <svg
+                    viewBox="0 0 360 280"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+                    fill="none"
+                  >
+                    <polygon points="0,0 180,36 360,0" stroke={palette.trimColor} strokeWidth="1" />
+                    <polygon points="0,280 180,244 360,280" stroke={palette.trimColor} strokeWidth="1" />
+                    <line x1="0" y1="0" x2="48" y2="280" stroke="white" strokeWidth="0.7" opacity="0.45" />
+                    <line x1="360" y1="0" x2="312" y2="280" stroke="white" strokeWidth="0.7" opacity="0.45" />
+                  </svg>
                   <motion.div
                     aria-hidden="true"
                     animate={{ x: ['-130%', '220%'] }}
@@ -3124,6 +3276,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                           strokeWidth="2.2"
                           strokeOpacity="0.78"
                         />
+                        <polyline
+                          points="18,4 200,152 382,4"
+                          fill="none"
+                          stroke={palette.trimColor}
+                          strokeWidth="0.9"
+                          strokeDasharray="4 4"
+                          strokeOpacity="0.55"
+                        />
                       </svg>
                       <div
                         style={{ color: palette.accentText }}
@@ -3155,12 +3315,21 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     />
                   </motion.div>
 
-                  {/* LAYER 6 (z=+14px): 3D Wax Seal Button */}
+                  {/* LAYER 6 (z=+14px): Sculpted 3D Wax Seal Button with Pulsing Aura Ring */}
                   <div
                     style={{ transform: 'translate(-50%, -50%) translateZ(14px)' }}
                     className="absolute left-1/2 top-[54%] z-50"
                   >
                     {renderSparkleBurst()}
+                    {phase === 'sealed' && (
+                      <motion.span
+                        aria-hidden="true"
+                        animate={{ scale: [1, 1.42, 1.55], opacity: [0.6, 0.18, 0] }}
+                        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+                        style={{ borderColor: palette.trimColor }}
+                        className="pointer-events-none absolute inset-0 rounded-full border-2"
+                      />
+                    )}
                     <motion.button
                       type="button"
                       onClick={triggerOpenSequence}

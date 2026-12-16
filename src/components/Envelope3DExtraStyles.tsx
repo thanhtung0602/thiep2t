@@ -168,7 +168,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           className="pointer-events-none absolute bottom-0 right-0 top-8 z-30 w-[51%] rounded-br-[18px] border-l-2 shadow-2xl"
         />
 
-        {/* TOP GILDED PROSCENIUM PELMET VALANCE */}
+        {/* TOP GILDED PROSCENIUM PELMET VALANCE WITH SCALLOPED GOLD FRINGE */}
         <div
           style={{
             background: palette.envTopFlap,
@@ -181,7 +181,23 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           <span className="text-[9.5px] font-extrabold uppercase tracking-[0.28em]">
             ★ GRAND PREMIERE • {initials} ★
           </span>
+          {/* Golden Fringe Trim under Valance */}
+          <span
+            style={{
+              backgroundImage: `repeating-linear-gradient(90deg, ${palette.trimColor} 0 4px, transparent 4px 8px)`,
+            }}
+            className="absolute -bottom-2 inset-x-3 h-2 opacity-85"
+          />
         </div>
+
+        {/* WARM STAGE FOOTLIGHTS AT BOTTOM */}
+        <div
+          style={{
+            background: `radial-gradient(ellipse at bottom, ${palette.ambientGlow} 0%, transparent 72%)`,
+            transform: 'translateZ(12px)',
+          }}
+          className="pointer-events-none absolute inset-x-4 bottom-0 z-35 h-8 opacity-75 blur-sm"
+        />
 
         {/* CENTER GOLDEN TASSEL TIEBACK BUTTON */}
         <div
@@ -470,6 +486,14 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             className="absolute inset-0 border-2 shadow-2xl"
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_35%_35%,rgba(255,255,255,0.34),transparent_60%)]" />
+            {/* Intricate Stained-Glass Butterfly Wing Veins SVG */}
+            <svg viewBox="0 0 140 260" className="pointer-events-none absolute inset-0 h-full w-full opacity-55" fill="none" stroke={palette.trimColor} strokeWidth="1.2">
+              <path d="M136 130 C95 85, 55 48, 14 36" />
+              <path d="M136 130 C92 108, 48 92, 12 104" />
+              <path d="M136 130 C96 156, 56 190, 18 214" />
+              <ellipse cx="64" cy="76" rx="22" ry="14" transform="rotate(-22 64 76)" strokeOpacity="0.65" />
+              <ellipse cx="68" cy="186" rx="18" ry="12" transform="rotate(18 68 186)" strokeOpacity="0.65" />
+            </svg>
             <span
               style={{ color: palette.accentText }}
               className="absolute left-4 top-1/2 -translate-y-1/2 font-serif text-sm font-bold italic"
@@ -520,6 +544,14 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             className="absolute inset-0 border-2 shadow-2xl"
           >
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_65%_35%,rgba(255,255,255,0.34),transparent_60%)]" />
+            {/* Intricate Stained-Glass Butterfly Wing Veins SVG */}
+            <svg viewBox="0 0 140 260" className="pointer-events-none absolute inset-0 h-full w-full opacity-55" fill="none" stroke={palette.trimColor} strokeWidth="1.2">
+              <path d="M4 130 C45 85, 85 48, 126 36" />
+              <path d="M4 130 C48 108, 92 92, 128 104" />
+              <path d="M4 130 C44 156, 84 190, 122 214" />
+              <ellipse cx="76" cy="76" rx="22" ry="14" transform="rotate(22 76 76)" strokeOpacity="0.65" />
+              <ellipse cx="72" cy="186" rx="18" ry="12" transform="rotate(-18 72 186)" strokeOpacity="0.65" />
+            </svg>
             <span
               style={{ color: palette.accentText }}
               className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-sm font-bold italic"
@@ -613,8 +645,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           }}
           className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-4 p-3.5"
         >
-          {/* Red Lens Mount Dot & F-Stop Ring */}
+          {/* Red Lens Mount Dot & Engraved Vintage Optical Markings */}
           <span className="pointer-events-none absolute top-1.5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#EF4444] shadow" />
+          <span className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[7px] font-bold uppercase tracking-[0.26em] text-white/60">
+            50MM • f/1.4 • FOREVER
+          </span>
           <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-white/25 bg-[#0A0A0A]">
             {/* INNER INVITATION CARD (Zooms forward through open aperture!) */}
             <motion.div
@@ -900,6 +935,24 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           </p>
         </div>
       </motion.div>
+
+      {/* Glowing 45° Diagonal Gold Seam Line (Flares right before Vault splits!) */}
+      <motion.svg
+        viewBox="0 0 200 200"
+        animate={{ opacity: isLifting ? 0 : isStarted ? 1 : 0.75 }}
+        transition={{ duration: 0.3 }}
+        style={{ transform: 'translateZ(12px)' }}
+        className="pointer-events-none absolute inset-0 z-40 h-full w-full"
+      >
+        <line
+          x1="196"
+          y1="4"
+          x2="4"
+          y2="196"
+          stroke={palette.trimColor}
+          strokeWidth={isStarted ? '3' : '1.6'}
+        />
+      </motion.svg>
 
       {/* CENTER FACETED DIAMOND GEM LOCK */}
       <div

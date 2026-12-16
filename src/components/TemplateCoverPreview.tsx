@@ -45,6 +45,16 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
 
   return (
     <div className="relative aspect-[9/14] w-full overflow-hidden select-none">
+      {/* Signature VIP Haute-Couture Gold Hairline Inner Frame */}
+      {template.isVip && !compact && (
+        <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
+          <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
+          <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
+          <span className="absolute -bottom-px -left-px h-2.5 w-2.5 border-b-[1.5px] border-l-[1.5px] border-[#E8C97E]" />
+          <span className="absolute -bottom-px -right-px h-2.5 w-2.5 border-b-[1.5px] border-r-[1.5px] border-[#E8C97E]" />
+        </div>
+      )}
+
       {!compact && !hideBadge && (
         <div className="absolute right-2.5 top-2.5 z-20">{renderBadge()}</div>
       )}
@@ -360,25 +370,27 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 13. Báo Cưới Đen Trắng - Cổ Điển */}
+      {/* 13. Báo Cưới Đen Trắng - Cổ Điển (VIP Parisian Ivory & Gold Foil) */}
       {layout === 'newspaper-vogue' && (
-        <div className="relative flex h-full w-full flex-col justify-between bg-[#F4F3EF] p-3 text-[#111111]">
-          <div className="border-y-2 border-[#111111] py-1 text-center">
-            <p className="font-serif text-[9px] font-bold uppercase tracking-[0.18em]">
+        <div
+          className={`relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#FBF9F4] to-[#F2EDE4] px-3 pt-3 ${bottomSafe || 'pb-3'} text-[#141414]`}
+        >
+          <div className="border-y-2 border-[#141414] py-1 text-center">
+            <p className="font-serif text-[9px] font-bold uppercase tracking-[0.2em]">
               THE WEDDING TIMES
             </p>
-            <p className="text-[6px] uppercase tracking-widest text-[#555]">
-              SPECIAL EDITION • 2027
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#9B752E]">
+              COUTURE EDITION • 2027
             </p>
           </div>
-          <div className="my-2 flex-1 overflow-hidden border border-[#111111]">
+          <div className="my-2 flex-1 overflow-hidden border border-[#141414] bg-white p-0.5 shadow-sm">
             <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full object-cover grayscale contrast-115"
             />
           </div>
-          <div className="border-t border-[#111111] pt-1.5 text-center">
+          <div className="border-t border-[#C5A059] pt-1.5 text-center">
             <p className={`font-serif font-bold uppercase leading-tight ${compact ? 'text-[10px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>
@@ -480,29 +492,33 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 18. Chữ Hỷ Lớn Nền Kem - Tối Giản */}
+      {/* 18. Chữ Hỷ Lớn Nền Kem - Tối Giản (VIP Alabaster Silk & Gold-Garnet Seal) */}
       {layout === 'double-happiness-ivory' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FBF9F4] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#1F1F1F]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EC] to-[#F3E9DA] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#2E1818]`}
         >
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-8">
-            <span className="font-serif text-[120px] font-bold leading-none text-[#9B1C23]/12">
+            <span className="font-serif text-[122px] font-bold leading-none text-[#A31F28]/[0.09]">
               囍
             </span>
           </div>
-          <p className="relative z-10 text-[7px] font-semibold uppercase tracking-[0.25em] text-[#9B1C23]">
-            SONG HỶ LÂM MÔN
+          <p className="relative z-10 text-[6.5px] font-bold uppercase tracking-[0.28em] text-[#9E7227]">
+            ✦ SONG HỶ LÂM MÔN ✦
           </p>
           <div className="relative z-10 my-1">
-            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-lg'}`}>
+            <p className={`font-serif font-semibold text-[#3A1718] ${compact ? 'text-base' : 'text-lg'}`}>
               {groomName}
             </p>
-            <p className="my-0.5 text-xs font-semibold text-[#9B1C23]">&amp;</p>
-            <p className={`font-serif font-semibold ${compact ? 'text-base' : 'text-lg'}`}>
+            <div className="my-0.5 flex items-center justify-center gap-1.5">
+              <span className="h-px w-4 bg-[#C8A157]/70" />
+              <span className="font-serif text-xs italic text-[#A31F28]">&amp;</span>
+              <span className="h-px w-4 bg-[#C8A157]/70" />
+            </div>
+            <p className={`font-serif font-semibold text-[#3A1718] ${compact ? 'text-base' : 'text-lg'}`}>
               {brideName}
             </p>
           </div>
-          <div className="relative z-10 h-14 w-14 overflow-hidden rounded-full border-2 border-[#9B1C23]/45 bg-white p-0.5 shadow-sm">
+          <div className="relative z-10 h-16 w-16 overflow-hidden rounded-full border-2 border-[#C8A157] bg-white p-0.5 shadow-md">
             <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
@@ -512,21 +528,27 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 19. Chia Đôi Dọc Đen & Kem */}
+      {/* 19. Chia Đôi Dọc Đen & Kem (VIP Tuxedo Noir & Champagne Foil) */}
       {layout === 'split-vertical-noir' && (
-        <div className="relative grid h-full w-full grid-cols-[44%_56%] overflow-hidden bg-[#FAF8F5]">
-          <div className="flex flex-col justify-between bg-[#141414] p-2.5 text-[#FAF8F5]">
-            <p className="text-[7px] uppercase tracking-[0.2em] text-[#C5A059]">2027</p>
+        <div className="relative grid h-full w-full grid-cols-[46%_54%] overflow-hidden bg-[#FCFAF7]">
+          <div
+            className={`flex flex-col justify-between border-r border-[#C8A35A]/60 bg-gradient-to-b from-[#1A1A1E] via-[#131317] to-[#0B0B0E] px-2.5 pt-3 ${bottomSafe || 'pb-3'} text-[#FAF7F2]`}
+          >
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.24em] text-[#E6C77E]">
+              ✦ 2027 ✦
+            </p>
             <div className="space-y-1">
-              <p className={`font-serif leading-tight ${compact ? 'text-xs' : 'text-sm'}`}>
+              <p className={`font-serif font-semibold leading-tight text-[#FFFBF4] ${compact ? 'text-xs' : 'text-sm'}`}>
                 {groomName}
               </p>
-              <p className="text-[10px] italic text-[#C5A059]">&amp;</p>
-              <p className={`font-serif leading-tight ${compact ? 'text-xs' : 'text-sm'}`}>
+              <p className="font-serif text-[11px] italic text-[#E6C77E]">&amp;</p>
+              <p className={`font-serif font-semibold leading-tight text-[#FFFBF4] ${compact ? 'text-xs' : 'text-sm'}`}>
                 {brideName}
               </p>
             </div>
-            <p className="text-[6px] uppercase tracking-widest text-white/60">LỄ CƯỚI</p>
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#C8A35A]">
+              COUTURE
+            </p>
           </div>
           <div className="h-full w-full overflow-hidden">
             <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
@@ -534,29 +556,29 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 20. Nơ Lụa Champagne & Ngọc Trai */}
+      {/* 20. Nơ Lụa Champagne & Ngọc Trai (VIP Pearl Blush & Satin Silk) */}
       {layout === 'ribbon-champagne' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between bg-[#FCFBF8] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#3D3222]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#FFFDFB] via-[#FCF3F1] to-[#F6E8E2] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#422B30]`}
         >
-          <div className="relative flex w-full flex-col items-center pt-1">
+          <div className="relative z-10 flex w-full flex-col items-center">
             <div className="flex items-center gap-1">
-              <span className="h-3 w-5 rounded-full border border-[#C5A059] bg-[#F3E6CE]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#C5A059]" />
-              <span className="h-3 w-5 rounded-full border border-[#C5A059] bg-[#F3E6CE]" />
+              <span className="h-3 w-5 -rotate-6 rounded-full border border-[#C9A258] bg-gradient-to-r from-[#F9EFE0] to-[#EAD3A6] shadow-2xs" />
+              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-[#DFBE77] to-[#A67D33] shadow-2xs" />
+              <span className="h-3 w-5 rotate-6 rounded-full border border-[#C9A258] bg-gradient-to-l from-[#F9EFE0] to-[#EAD3A6] shadow-2xs" />
             </div>
-            <p className="mt-1.5 text-[7px] uppercase tracking-[0.24em] text-[#A6823D]">
-              PEARL &amp; SILK
+            <p className="mt-1.5 text-[6.5px] font-bold uppercase tracking-[0.28em] text-[#A27932]">
+              PEARL &amp; CHAMPAGNE
             </p>
           </div>
-          <div className="my-1.5 w-[78%] flex-1 overflow-hidden rounded-2xl border-2 border-[#E6D6B8] bg-white p-1 shadow-sm">
+          <div className="relative z-10 my-1.5 w-[78%] flex-1 overflow-hidden rounded-t-full rounded-b-xl border-2 border-[#D9B87A] bg-white p-1 shadow-lg">
             <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
-              className="h-full w-full rounded-xl object-cover"
+              className="h-full w-full rounded-t-full rounded-b-lg object-cover"
             />
           </div>
-          <p className={`font-serif italic ${compact ? 'text-xs' : 'text-sm'}`}>
+          <p className={`relative z-10 font-serif italic font-semibold text-[#422B30] ${compact ? 'text-xs' : 'text-sm'}`}>
             {groomName} &amp; {brideName}
           </p>
         </div>
@@ -690,17 +712,19 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 26. Nâu Cà Phê Trầm - Khung Vuông */}
+      {/* 26. Nâu Cà Phê Trầm - Khung Vuông (VIP Cashmere Latte & Espresso Foil) */}
       {layout === 'coffee-espresso' && (
-        <div className="relative flex h-full w-full flex-col items-center justify-between bg-[#4E3829] p-3 text-center text-[#FAF5EE]">
-          <div className="flex h-full w-full flex-col items-center justify-between border border-[#E6D5C3]/40 px-2.5 py-3">
-            <p className="text-[7px] uppercase tracking-[0.22em] text-[#E8CFA0]">
-              LỊCH TRÌNH &amp; LỄ CƯỚI
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#FAF5EE] via-[#F2E8DC] to-[#E9DAC8] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#382115]`}
+        >
+          <div className="relative z-10 flex h-full w-full flex-col items-center justify-between rounded-xl border border-[#C79B56]/60 bg-white/65 px-2.5 py-3 shadow-inner">
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.26em] text-[#9B6D2E]">
+              ✦ ESPRESSO VELVET ✦
             </p>
-            <div className="my-2 aspect-square w-[82%] overflow-hidden border-2 border-[#FAF5EE]/80 shadow-md">
-              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
+            <div className="my-1.5 aspect-square w-[80%] overflow-hidden rounded-lg border-2 border-[#C79B56]/75 bg-white p-0.5 shadow-md">
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded object-cover" />
             </div>
-            <p className={`font-serif font-semibold ${compact ? 'text-xs' : 'text-sm'}`}>
+            <p className={`font-serif font-semibold text-[#362014] ${compact ? 'text-xs' : 'text-sm'}`}>
               {groomName} &amp; {brideName}
             </p>
           </div>
@@ -1102,28 +1126,29 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* 41. Sinh Nhật Gen Z Neon Party & Disco (VIP Couture) */}
+      {/* 41. Sinh Nhật Gen Z Neon Party & Disco (VIP Iridescent Aurora Velvet) */}
       {layout === 'birthday-y2k-neon' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#120726] via-[#2A0E59] to-[#58105C] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-white`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-[#17102E] via-[#2B174D] to-[#4A1C54] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-white`}
         >
-          <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#22D3EE]/30 blur-xl" />
-          <div className="relative z-10 flex w-full items-center justify-between font-mono text-[7px] font-bold text-[#22D3EE]">
-            <span>● PARTY PASS</span>
-            <span className="rounded border border-[#FF3D9A]/70 bg-[#FF3D9A]/20 px-1 text-[#FF9CE3]">
+          <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-[#67E8F9]/25 blur-xl" />
+          <div className="pointer-events-none absolute -bottom-6 -left-6 h-28 w-28 rounded-full bg-[#F472B6]/25 blur-xl" />
+          <div className="relative z-10 flex w-full items-center justify-between font-mono text-[6.5px] font-bold text-[#A5F3FC]">
+            <span>✦ AURORA PASS</span>
+            <span className="rounded-full border border-[#F9A8D4]/60 bg-[#F472B6]/20 px-1.5 text-[#FBCFE8]">
               {brideName}
             </span>
           </div>
-          <div className="relative z-10 my-1.5 aspect-square w-[78%] overflow-hidden rounded-2xl border-2 border-[#FF3D9A] p-0.5 shadow-[0_0_24px_rgba(255,61,154,0.55)]">
+          <div className="relative z-10 my-1.5 aspect-square w-[78%] overflow-hidden rounded-2xl border-2 border-[#F9A8D4]/80 bg-white/10 p-0.5 shadow-[0_0_24px_rgba(244,114,182,0.35)]">
             <img loading="lazy" decoding="async"
               src={photo}
               alt={template.name}
               className="h-full w-full rounded-xl object-cover"
             />
           </div>
-          <div className="relative z-10 w-full rounded-xl border border-[#22D3EE]/50 bg-black/65 px-2 py-1">
-            <p className={`font-extrabold tracking-wide text-[#FDE047] ${compact ? 'text-[10px]' : 'text-xs'}`}>
-              {groomName} ⚡ BDAY
+          <div className="relative z-10 w-full rounded-xl border border-[#A5F3FC]/40 bg-[#120B24]/70 px-2 py-1">
+            <p className={`font-serif font-bold tracking-wide text-[#F6E2AE] ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
+              {groomName} ✦ BDAY
             </p>
           </div>
         </div>
@@ -1700,37 +1725,37 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* VN-6 (VIP): Trống Đồng Đông Sơn - Hào Khí Lạc Việt */}
+      {/* VN-6 (VIP): Trống Đồng Đông Sơn - Imperial Ivory Silk & 24K Antique Bronze */}
       {layout === 'vn-dong-son-lac-viet' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#3A0A0D] via-[#5E1216] to-[#260608] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#F5DFA9]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FAF2E1] to-[#F1E1C2] px-3 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#5A151B]`}
         >
-          {/* Dong Son 12-Ray Sun & Lac Bird Concentric SVG Background */}
+          {/* Dong Son 12-Ray Sun & Lac Bird Concentric Gold Foil SVG Background */}
           <svg
             viewBox="0 0 200 200"
-            className="pointer-events-none absolute left-1/2 top-[44%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 opacity-40"
+            className="pointer-events-none absolute left-1/2 top-[46%] h-48 w-48 -translate-x-1/2 -translate-y-1/2 opacity-45"
             fill="none"
           >
-            <circle cx="100" cy="100" r="92" stroke="#E5C158" strokeWidth="1.2" strokeDasharray="4 4" />
-            <circle cx="100" cy="100" r="78" stroke="#E5C158" strokeWidth="1.5" />
-            <circle cx="100" cy="100" r="64" stroke="#E5C158" strokeWidth="0.9" strokeDasharray="2 3" />
+            <circle cx="100" cy="100" r="92" stroke="#C59B43" strokeWidth="1.2" strokeDasharray="4 4" />
+            <circle cx="100" cy="100" r="78" stroke="#B68934" strokeWidth="1.4" />
+            <circle cx="100" cy="100" r="64" stroke="#C59B43" strokeWidth="0.9" strokeDasharray="2 3" />
             {Array.from({ length: 12 }, (_, i) => {
               const ang = (i * 30 * Math.PI) / 180;
               const x1 = 100 + Math.cos(ang) * 52;
               const y1 = 100 + Math.sin(ang) * 52;
               const x2 = 100 + Math.cos(ang) * 76;
               const y2 = 100 + Math.sin(ang) * 76;
-              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#F5DFA9" strokeWidth="1.4" />;
+              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#C59B43" strokeWidth="1.3" />;
             })}
           </svg>
 
           <div className="relative z-10 w-full">
-            <p className="text-[6.5px] font-bold uppercase tracking-[0.28em] text-[#F5DFA9]">
+            <p className="text-[6.5px] font-bold uppercase tracking-[0.28em] text-[#9E7022]">
               ✦ TRỐNG ĐỒNG ĐÔNG SƠN ✦
             </p>
           </div>
 
-          <div className="relative z-10 my-1.5 flex aspect-square w-[68%] items-center justify-center rounded-full border-[2.5px] border-[#E5C158] bg-[#2B090C] p-1 shadow-[0_0_24px_rgba(229,193,88,0.45)]">
+          <div className="relative z-10 my-1.5 flex aspect-square w-[68%] items-center justify-center rounded-full border-2 border-[#C89E4C] bg-white p-1 shadow-[0_10px_28px_rgba(168,123,40,0.28)]">
             <img
               loading="lazy"
               decoding="async"
@@ -1741,40 +1766,40 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
 
           <div className="relative z-10 w-full">
-            <p className={`font-serif font-bold text-[#FDE68A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            <p className={`font-serif font-bold text-[#661419] ${compact ? 'text-[11px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>
-            <p className="text-[6px] uppercase tracking-[0.22em] text-[#E5C158]/80">
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#9E7022]">
               ĐẠI LỄ THÀNH HÔN • LẠC VIỆT
             </p>
           </div>
         </div>
       )}
 
-      {/* VN-7 (VIP): Hoàng Thành Cố Đô Huế - Pháp Lam Ngũ Sắc */}
+      {/* VN-7 (VIP): Hoàng Thành Cố Đô Huế - Royal Midnight Sapphire & Champagne Gold */}
       {layout === 'vn-cung-dinh-hue' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0E223D] via-[#143154] to-[#0A182D] px-3 pt-2.5 ${bottomSafe || 'pb-3'} text-center text-[#F5DFA9]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0E1E38] via-[#13294B] to-[#0A1528] px-3 pt-2.5 ${bottomSafe || 'pb-3'} text-center text-[#F2D99B]`}
         >
-          <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#C5A059]/60" />
+          <div className="pointer-events-none absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(230,201,131,0.22) 0%, transparent 70%)' }} />
           {/* Ngo Mon Imperial Roof Crest SVG */}
           <div className="relative z-10 flex w-full flex-col items-center">
             <svg viewBox="0 0 160 32" className="h-7 w-36" fill="none">
-              <path d="M12 26Q40 22 80 6Q120 22 148 26H12Z" fill="#991B1B" stroke="#E5C158" strokeWidth="1.5" />
-              <path d="M30 26Q55 23 80 12Q105 23 130 26" stroke="#F5DFA9" strokeWidth="1" />
-              <circle cx="80" cy="6" r="3" fill="#FDE047" />
+              <path d="M12 26Q40 22 80 6Q120 22 148 26H12Z" fill="#7F1D24" stroke="#E6C983" strokeWidth="1.4" />
+              <path d="M30 26Q55 23 80 12Q105 23 130 26" stroke="#F5E1AF" strokeWidth="1" />
+              <circle cx="80" cy="6" r="2.8" fill="#F5E1AF" />
             </svg>
-            <p className="text-[6px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]">
+            <p className="text-[6px] font-bold uppercase tracking-[0.26em] text-[#F2D99B]">
               HOÀNG THÀNH CỐ ĐÔ HUẾ
             </p>
           </div>
 
           {/* Arched Imperial Gate Frame with Dual Pillars */}
           <div className="relative z-10 my-1 flex w-full flex-1 items-center justify-center gap-1.5 px-1">
-            <span className="text-[6px] font-bold tracking-[0.2em] text-[#E5C158]/85 [writing-mode:vertical-rl]">
+            <span className="text-[6px] font-semibold tracking-[0.2em] text-[#DFC27E]/85 [writing-mode:vertical-rl]">
               PHÁP LAM CỐ ĐÔ
             </span>
-            <div className="h-full w-[72%] overflow-hidden rounded-t-[60px] border-2 border-[#E5C158] bg-[#7F1D1D] p-1 shadow-xl">
+            <div className="h-full w-[72%] overflow-hidden rounded-t-[60px] border-2 border-[#E6C983] bg-[#0B172B] p-1 shadow-xl">
               <img
                 loading="lazy"
                 decoding="async"
@@ -1783,47 +1808,47 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 className="h-full w-full rounded-t-[54px] object-cover"
               />
             </div>
-            <span className="text-[6px] font-bold tracking-[0.2em] text-[#E5C158]/85 [writing-mode:vertical-rl]">
+            <span className="text-[6px] font-semibold tracking-[0.2em] text-[#DFC27E]/85 [writing-mode:vertical-rl]">
               DUYÊN ĐỊNH TRĂM NĂM
             </span>
           </div>
 
           <div className="relative z-10 w-full">
-            <p className={`font-serif font-bold text-white ${compact ? 'text-[11px]' : 'text-xs'}`}>
-              {groomName} <span className="text-[#E5C158]">囍</span> {brideName}
+            <p className={`font-serif font-bold text-[#FAF5EB] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+              {groomName} <span className="text-[#E6C983]">囍</span> {brideName}
             </p>
-            <p className="text-[6px] uppercase tracking-[0.2em] text-[#93C5FD]">
-              NGŨ SẮC CUNG ĐÌNH
+            <p className="text-[6px] uppercase tracking-[0.22em] text-[#C8D6E8]">
+              CUNG ĐÌNH HOÀNG GIA
             </p>
           </div>
         </div>
       )}
 
-      {/* VN-8 (VIP): Long Phụng Sum Vầy - Sơn Mài Dát Vàng */}
+      {/* VN-8 (VIP): Long Phụng Sum Vầy - Obsidian Lacquer & Brushed 24K Champagne */}
       {layout === 'vn-long-phung-son-mai' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0C0A09] via-[#1C1412] to-[#090707] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#F5C451]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#171311] via-[#211A16] to-[#110D0B] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#E8C980]`}
         >
           <div
             className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(245,196,81,0.22) 0%, transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(232,201,128,0.22) 0%, transparent 70%)' }}
           />
           <div className="relative z-10 flex w-full items-center justify-between px-1">
-            <span className="text-[6px] font-bold uppercase tracking-[0.24em] text-[#F5C451]">
+            <span className="text-[6px] font-bold uppercase tracking-[0.24em] text-[#E8C980]">
               SƠN MÀI DÁT VÀNG
             </span>
-            <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#B91C1C] font-serif text-[10px] font-bold text-[#FEF08A] shadow">
+            <span className="flex h-5 w-5 items-center justify-center rounded-sm border border-[#E8C980]/60 bg-[#7A1820] font-serif text-[10px] font-bold text-[#F8E7BE] shadow">
               囍
             </span>
           </div>
 
-          {/* Octagonal Lacquer Gold-Leaf Frame */}
+          {/* Octagonal Lacquer Champagne-Leaf Frame */}
           <div
-            className="relative z-10 my-1.5 w-[78%] flex-1 bg-gradient-to-br from-[#FDE047] via-[#C5A059] to-[#92400E] p-[2px] shadow-[0_0_24px_rgba(245,196,81,0.3)]"
+            className="relative z-10 my-1.5 w-[78%] flex-1 bg-gradient-to-br from-[#F3DC9E] via-[#C8A152] to-[#8C6726] p-[2px] shadow-[0_0_24px_rgba(232,201,128,0.25)]"
             style={{ clipPath: 'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)' }}
           >
             <div
-              className="h-full w-full overflow-hidden bg-[#0C0A09]"
+              className="h-full w-full overflow-hidden bg-[#14100E]"
               style={{ clipPath: 'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)' }}
             >
               <img
@@ -1837,48 +1862,47 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
 
           <div className="relative z-10 w-full">
-            <p className={`font-serif font-bold text-[#FEF08A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            <p className={`font-serif font-bold text-[#F6E4B8] ${compact ? 'text-[11px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>
-            <p className="text-[6px] uppercase tracking-[0.24em] text-[#D4AF37]/85">
+            <p className="text-[6px] uppercase tracking-[0.24em] text-[#C2B097]">
               LONG PHỤNG SUM VẦY • 24K
             </p>
           </div>
         </div>
       )}
 
-      {/* VN-9 (VIP): Đêm Hội An Đèn Lồng - Phố Hội Lãng Mạn */}
+      {/* VN-9 (VIP): Đêm Hội An Đèn Lồng - Warm Silk Ivory & Glowing Rosewood Lanterns */}
       {layout === 'vn-den-long-hoi-an' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#2B1208] via-[#4E1F0C] to-[#240F06] px-3 pt-1.5 ${bottomSafe || 'pb-3'} text-center text-[#FEF3C7]`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FBF1E3] to-[#F3E1CA] px-3 pt-1.5 ${bottomSafe || 'pb-3'} text-center text-[#4F1F16]`}
         >
-          {/* Hanging Silk Hoi An Lanterns SVG */}
+          {/* Hanging Pastel-Gold & Silk Hoi An Lanterns SVG */}
           <svg viewBox="0 0 180 46" className="relative z-10 h-10 w-full shrink-0" fill="none">
-            <path d="M0 6Q90 22 180 6" stroke="#F59E0B" strokeWidth="1.2" opacity="0.7" />
-            {/* 4 colorful silk lanterns */}
+            <path d="M0 6Q90 22 180 6" stroke="#C59142" strokeWidth="1.2" opacity="0.75" />
             <g>
-              <line x1="28" y1="11" x2="28" y2="17" stroke="#F59E0B" strokeWidth="1" />
-              <ellipse cx="28" cy="25" rx="9" ry="8" fill="#DC2626" stroke="#FDE047" strokeWidth="1" />
-              <line x1="28" y1="33" x2="28" y2="39" stroke="#FDE047" strokeWidth="1.2" />
+              <line x1="28" y1="11" x2="28" y2="17" stroke="#C59142" strokeWidth="1" />
+              <ellipse cx="28" cy="25" rx="9" ry="8" fill="#B5383B" stroke="#EED29A" strokeWidth="1" />
+              <line x1="28" y1="33" x2="28" y2="39" stroke="#C59142" strokeWidth="1.2" />
             </g>
             <g>
-              <line x1="68" y1="15" x2="68" y2="21" stroke="#F59E0B" strokeWidth="1" />
-              <ellipse cx="68" cy="29" rx="10" ry="8.5" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1" />
-              <line x1="68" y1="37.5" x2="68" y2="44" stroke="#FEF08A" strokeWidth="1.2" />
+              <line x1="68" y1="15" x2="68" y2="21" stroke="#C59142" strokeWidth="1" />
+              <ellipse cx="68" cy="29" rx="10" ry="8.5" fill="#D99B38" stroke="#FAF0D1" strokeWidth="1" />
+              <line x1="68" y1="37.5" x2="68" y2="44" stroke="#C59142" strokeWidth="1.2" />
             </g>
             <g>
-              <line x1="112" y1="15" x2="112" y2="21" stroke="#F59E0B" strokeWidth="1" />
-              <ellipse cx="112" cy="29" rx="10" ry="8.5" fill="#EC4899" stroke="#FDE68A" strokeWidth="1" />
-              <line x1="112" y1="37.5" x2="112" y2="44" stroke="#FDE68A" strokeWidth="1.2" />
+              <line x1="112" y1="15" x2="112" y2="21" stroke="#C59142" strokeWidth="1" />
+              <ellipse cx="112" cy="29" rx="10" ry="8.5" fill="#C96F7C" stroke="#FAF0D1" strokeWidth="1" />
+              <line x1="112" y1="37.5" x2="112" y2="44" stroke="#C59142" strokeWidth="1.2" />
             </g>
             <g>
-              <line x1="152" y1="11" x2="152" y2="17" stroke="#F59E0B" strokeWidth="1" />
-              <ellipse cx="152" cy="25" rx="9" ry="8" fill="#0D9488" stroke="#FDE047" strokeWidth="1" />
-              <line x1="152" y1="33" x2="152" y2="39" stroke="#FDE047" strokeWidth="1.2" />
+              <line x1="152" y1="11" x2="152" y2="17" stroke="#C59142" strokeWidth="1" />
+              <ellipse cx="152" cy="25" rx="9" ry="8" fill="#3D7A6E" stroke="#EED29A" strokeWidth="1" />
+              <line x1="152" y1="33" x2="152" y2="39" stroke="#C59142" strokeWidth="1.2" />
             </g>
           </svg>
 
-          <div className="relative z-10 my-1 w-[80%] flex-1 overflow-hidden rounded-t-[48px] rounded-b-lg border-2 border-[#F59E0B]/80 bg-[#1F0C05] p-1 shadow-[0_0_22px_rgba(245,158,11,0.3)]">
+          <div className="relative z-10 my-1 w-[80%] flex-1 overflow-hidden rounded-t-[48px] rounded-b-lg border-2 border-[#D49E50] bg-white p-1 shadow-[0_10px_24px_rgba(180,115,40,0.22)]">
             <img
               loading="lazy"
               decoding="async"
@@ -1889,34 +1913,34 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
 
           <div className="relative z-10 w-full">
-            <p className={`font-serif font-bold text-[#FDE68A] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+            <p className={`font-serif font-bold text-[#4F1F16] ${compact ? 'text-[11px]' : 'text-xs'}`}>
               {groomName} &amp; {brideName}
             </p>
-            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#FDBA74]">
-              ĐÊM PHỐ HỘI • ĐÈN LỒNG HOA ĐĂNG
+            <p className="text-[6px] font-semibold uppercase tracking-[0.22em] text-[#A86220]">
+              PHỐ HỘI ĐÈN LỒNG • LỤA VÀNG
             </p>
           </div>
         </div>
       )}
 
-      {/* VN-10 (VIP): Chiếu Thư Phượng Hoàng - Sắc Phong Đế Đô */}
+      {/* VN-10 (VIP): Chiếu Thư Phượng Hoàng - Luminous Imperial Ivory Brocade */}
       {layout === 'vn-cuon-thu-hoang-gia' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#2C1810] px-2.5 pt-2 ${bottomSafe || 'pb-2'} text-center`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#3A1914] to-[#26100D] px-2.5 pt-2 ${bottomSafe || 'pb-2'} text-center`}
         >
-          {/* Top Ebony & Gold Scroll Roller */}
-          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1 shadow">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+          {/* Top Ebony & Champagne Scroll Roller */}
+          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#D4B062] via-[#2C1511] to-[#D4B062] px-1 shadow">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F6E4B8]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F6E4B8]" />
           </div>
 
-          {/* Golden Brocade Silk Scroll Body */}
-          <div className="relative z-10 flex w-[90%] flex-1 flex-col items-center justify-between border-x-2 border-[#C5A059] bg-gradient-to-b from-[#FBF1D4] via-[#F4E1B2] to-[#EDD293] px-2.5 py-2 text-[#7F1D1D] shadow-inner">
-            <div className="flex items-center gap-1 text-[6px] font-extrabold uppercase tracking-[0.24em] text-[#991B1B]">
-              <span>CHIẾU THƯ ĐẠI HỶ</span>
+          {/* Luminous Porcelain Ivory Silk Scroll Body */}
+          <div className="relative z-10 flex w-[90%] flex-1 flex-col items-center justify-between border-x-2 border-[#D4B062] bg-gradient-to-b from-[#FFFDF9] via-[#FCF6E8] to-[#F4E7CC] px-2.5 py-2 text-[#6E141B] shadow-inner">
+            <div className="flex items-center gap-1 text-[6px] font-extrabold uppercase tracking-[0.24em] text-[#9A6E24]">
+              <span>✦ CHIẾU THƯ ĐẠI HỶ ✦</span>
             </div>
 
-            <div className="relative my-1 w-full flex-1 overflow-hidden rounded-lg border-2 border-[#991B1B]/75 bg-white p-0.5 shadow">
+            <div className="relative my-1 w-full flex-1 overflow-hidden rounded-lg border-2 border-[#C8A152] bg-white p-0.5 shadow-sm">
               <img
                 loading="lazy"
                 decoding="async"
@@ -1925,25 +1949,25 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 className="h-full w-full rounded object-cover"
               />
               {/* Red Imperial Stamp Seal */}
-              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-sm border border-[#FDE68A] bg-[#991B1B] font-serif text-[10px] font-bold text-[#FEF08A] shadow">
+              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-sm border border-[#F5E1AF] bg-[#8C1D24] font-serif text-[10px] font-bold text-[#FBF2DC] shadow">
                 Hỷ
               </span>
             </div>
 
             <div className="w-full pt-0.5">
-              <p className={`font-serif font-bold text-[#7F1D1D] ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
+              <p className={`font-serif font-bold text-[#6E141B] ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
                 {groomName} &amp; {brideName}
               </p>
-              <p className="text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#9A3412]">
+              <p className="text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#9A6E24]">
                 SẮC PHONG DUYÊN PHẬN
               </p>
             </div>
           </div>
 
-          {/* Bottom Ebony & Gold Scroll Roller */}
-          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1 shadow">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F5DFA9]" />
+          {/* Bottom Ebony & Champagne Scroll Roller */}
+          <div className="relative z-10 flex h-3 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#D4B062] via-[#2C1511] to-[#D4B062] px-1 shadow">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F6E4B8]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F6E4B8]" />
           </div>
         </div>
       )}

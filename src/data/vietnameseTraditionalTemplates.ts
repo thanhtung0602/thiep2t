@@ -153,8 +153,8 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Hai gia đình trân trọng kính mời Quý khách tới dự bữa tiệc chung vui cùng hai con chúng tôi trong không gian tối giản, tinh khôi và ấm cúng.',
     trackId: 'canon-ivory',
     trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
-    accentColor: '#3B342F',
-    bgColor: '#FAF9F7',
+    accentColor: '#B58E47',
+    bgColor: '#FCFBF9',
   },
 
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)
@@ -657,7 +657,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Tự hào bản sắc Lạc Việt ngàn đời, chúng mình viết nên chương mới hạnh phúc dưới ánh mặt trời Đông Sơn rực rỡ và sự chứng giám của gia đình hai bên.',
     trackId: 'qua-cau-gio-bay',
     trackTitle: 'Qua Cầu Gió Bay (Đàn Tranh Rộn Ràng)',
-    accentColor: '#E5C158',
+    accentColor: '#B0822D',
   },
   {
     id: 'tpl-vn-cung-dinh-hue',
@@ -705,7 +705,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Như nét pháp lam ngũ sắc bền màu cùng năm tháng Cố Đô, tình duyên đôi lứa kết chặt trong lễ nghi trang trọng và lời chúc phúc ấm áp của người thân.',
     trackId: 'beo-dat-may-troi',
     trackTitle: 'Bèo Dạt Mây Trôi (Hòa tấu Sâu Lắng)',
-    accentColor: '#E2C275',
+    accentColor: '#E6C983',
   },
   {
     id: 'tpl-vn-long-phung-son-mai',
@@ -753,7 +753,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Như từng lớp sơn mài mài giũa công phu để tỏa sáng ánh vàng 24K, tình yêu của chúng mình đi qua thời gian càng thêm son sắt và trân quý.',
     trackId: 'eternal-vow',
     trackTitle: 'Lời Hứa Trăm Năm (Ngũ Cung Nhẹ Nhàng)',
-    accentColor: '#F5C451',
+    accentColor: '#E4C47A',
   },
   {
     id: 'tpl-vn-den-long-hoi-an',
@@ -801,7 +801,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Một đêm thả hoa đăng bên sông Hoài nên duyên định mệnh — kính mời những người thương yêu đến chia sẻ ánh sáng ấm áp của ngày hạnh phúc nhất đời chúng mình.',
     trackId: 'qua-cau-gio-bay',
     trackTitle: 'Qua Cầu Gió Bay (Đàn Tranh Rộn Ràng)',
-    accentColor: '#F59E0B',
+    accentColor: '#B56724',
   },
   {
     id: 'tpl-vn-cuon-thu-hoang-gia',
@@ -849,8 +849,8 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Trân trọng mở cuốn thư hồng báo tin đại hỷ của hai gia đình. Sự hiện diện quý báu của Quý khách là niềm vinh dự lớn lao của đôi tân lang – tân nương.',
     trackId: 'se-chi-luon-kim',
     trackTitle: 'Se Chỉ Luồn Kim (Sáo Trúc & Hòa tấu)',
-    accentColor: '#991B1B',
-    bgColor: '#FBF5E6',
+    accentColor: '#8C1D24',
+    bgColor: '#FCF9F1',
   },
 ];
 

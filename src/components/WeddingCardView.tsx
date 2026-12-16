@@ -1307,7 +1307,32 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   </CardMotionReveal>
                 )}
 
-                {isVipCard ? (
+                {isVipCard ? (() => {
+                  const isDarkTimeline =
+                    Boolean(tokens.isDark) || card.themeId === 'royal-crimson';
+                  const timelineCardClasses = tokens.isDark
+                    ? 'border-[#E5C67E]/45 bg-gradient-to-b from-[#151D30]/95 to-[#0D1322]/95 text-[#FAF5EB]'
+                    : card.themeId === 'royal-crimson'
+                      ? 'border-[#DFC27E]/55 bg-gradient-to-b from-[#69121D]/95 to-[#440910]/95 text-[#FAF3E6]'
+                      : 'border-[#D8B978]/75 bg-gradient-to-b from-[#FFFFFF]/96 via-[#FFFDF8]/96 to-[#FAF2E3]/96 text-[#2E231D]';
+                  const timelineBadgeClass = isDarkTimeline
+                    ? 'bg-[#E5C67E]/20 text-[#F2DA9F]'
+                    : 'border border-[#E5CFA0] bg-[#FFFBF2] text-[#9A7228]';
+                  const timelineHeadingClass = isDarkTimeline ? 'text-white' : 'text-[#2C211B]';
+                  const timelineIconClass = isDarkTimeline
+                    ? 'bg-white/10 text-[#F0D594]'
+                    : 'border border-[#EAD6AE] bg-[#FFFBF2] text-[#A87D2E]';
+                  const timelineTimeClass = isDarkTimeline ? 'text-[#FAF3E6]' : 'text-[#8C6420]';
+                  const timelineTitleClass = isDarkTimeline ? 'text-[#FAF5EE]/95' : 'text-[#3A2E27]';
+                  const timelineDotClass = isDarkTimeline
+                    ? 'bg-[#FAF5EE] ring-[#E5C67E]/35'
+                    : 'bg-[#C5A059] ring-[#C5A059]/25';
+                  const timelineLineTopClass = isDarkTimeline ? 'bg-[#E5C67E]/50' : 'bg-[#D5B472]/65';
+                  const timelineLineBottomClass = isDarkTimeline
+                    ? 'bg-gradient-to-b from-[#E5C67E]/60 via-white/30 to-[#E5C67E]/45'
+                    : 'bg-gradient-to-b from-[#C5A059]/70 via-[#DFC48C]/55 to-[#C5A059]/45';
+
+                  return (
                   <CardMotionReveal
                     preset={resolvedAnimPreset}
                     role="flip-up"
@@ -1316,29 +1341,32 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     replayNonce={animationReplayNonce}
                   >
                     <div
-                      className={`mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 border-[#C5A059]/45 ${
-                        tokens.isDark
-                          ? 'bg-[#161D2C]/95'
-                          : card.themeId === 'royal-crimson'
-                            ? 'bg-[#631318]/95 text-[#FAF3E6]'
-                            : 'bg-[#4E3829]/95 text-[#FAF5EE]'
-                      } ${isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'} shadow-2xl backdrop-blur-md`}
+                      className={`relative mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 ${timelineCardClasses} ${
+                        isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'
+                      } shadow-[0_24px_60px_-20px_rgba(36,24,18,0.28)] backdrop-blur-md`}
                     >
-                      <div className="text-center">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/20 px-3 py-0.5 text-[9px] font-semibold uppercase tracking-[0.24em] text-[#E8CFA0]">
+                      <div
+                        className={`pointer-events-none absolute inset-2.5 rounded-[20px] border ${
+                          isDarkTimeline ? 'border-[#E5C67E]/25' : 'border-[#E2C896]/55'
+                        }`}
+                      />
+                      <div className="relative z-10 text-center">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[9px] font-semibold uppercase tracking-[0.24em] ${timelineBadgeClass}`}
+                        >
                           <Crown className="h-2.5 w-2.5" /> Timeline Độc Bản VIP
                         </span>
                         <h3
-                          className={`mt-2 font-serif font-semibold tracking-wide text-white ${
+                          className={`mt-2 font-serif font-semibold tracking-wide ${timelineHeadingClass} ${
                             isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
                           }`}
                         >
                           {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
                         </h3>
-                        <div className="mx-auto mt-3 h-px w-16 bg-[#C5A059]/70" />
+                        <div className="mx-auto mt-3 h-px w-16 bg-[#C5A059]/75" />
                       </div>
 
-                      <div className="mx-auto mt-7 max-w-lg">
+                      <div className="relative z-10 mx-auto mt-7 max-w-lg">
                         {timelineItems.map((item, idx) => {
                           const isFirst = idx === 0;
                           const isLast = idx === timelineItems.length - 1;
@@ -1358,27 +1386,33 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                             >
                               <div className="flex items-start justify-end gap-1.5 pt-0.5 text-right sm:gap-2">
                                 {item.icon && item.icon !== 'none' && (
-                                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#E8CFA0]">
+                                  <span
+                                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${timelineIconClass}`}
+                                  >
                                     {renderTimelineIcon(item.icon)}
                                   </span>
                                 )}
-                                <span className="whitespace-nowrap font-sans text-xs font-semibold tabular-nums tracking-wide text-[#FAF5EE] sm:text-sm">
+                                <span
+                                  className={`whitespace-nowrap font-sans text-xs font-semibold tabular-nums tracking-wide sm:text-sm ${timelineTimeClass}`}
+                                >
                                   {item.time}
                                 </span>
                               </div>
 
                               <div className="relative flex justify-center">
                                 {!isFirst && (
-                                  <span className="pointer-events-none absolute top-0 h-2.5 w-px bg-[#C5A059]/50" />
+                                  <span className={`pointer-events-none absolute top-0 h-2.5 w-px ${timelineLineTopClass}`} />
                                 )}
                                 {!isLast && (
-                                  <span className="pointer-events-none absolute bottom-0 top-3.5 w-px bg-gradient-to-b from-[#C5A059]/60 via-white/30 to-[#C5A059]/45" />
+                                  <span className={`pointer-events-none absolute bottom-0 top-3.5 w-px ${timelineLineBottomClass}`} />
                                 )}
-                                <span className="relative z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FAF5EE] ring-4 ring-[#C5A059]/35" />
+                                <span
+                                  className={`relative z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ${timelineDotClass}`}
+                                />
                               </div>
 
                               <div className={`${isLast ? 'pb-1' : 'pb-5 sm:pb-6'} min-w-0 text-left`}>
-                                <p className="text-xs leading-relaxed text-[#FAF5EE]/95 sm:text-sm">
+                                <p className={`text-xs leading-relaxed sm:text-sm ${timelineTitleClass}`}>
                                   {item.title}
                                 </p>
                               </div>
@@ -1388,7 +1422,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                       </div>
                     </div>
                   </CardMotionReveal>
-                ) : (
+                  );
+                })() : (
                   <CardMotionReveal
                     preset={resolvedAnimPreset}
                     role="slide-up"

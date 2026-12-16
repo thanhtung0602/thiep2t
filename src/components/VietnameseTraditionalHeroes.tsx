@@ -2437,28 +2437,28 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // 6. VIP — TRỐNG ĐỒNG ĐÔNG SƠN (HÀO KHÍ LẠC VIỆT)
+  // 6. VIP — TRỐNG ĐỒNG ĐÔNG SƠN (IMPERIAL IVORY SILK & ANTIQUE 24K BRONZE)
   if (layout === 'vn-dong-son-lac-viet') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#3A0A0D] via-[#5E1216] to-[#260608] px-4 pb-16 pt-16 text-center text-[#F5DFA9] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FAF2E2] to-[#F3E5CA] px-4 pb-16 pt-16 text-center text-[#5A151B] sm:px-8 sm:pt-20`}
       >
-        {/* Monumental Dong Son Bronze Drum Sun SVG */}
+        {/* Monumental Dong Son Bronze Drum Sun Gold Foil SVG */}
         <svg
           viewBox="0 0 360 360"
-          className="pointer-events-none absolute left-1/2 top-[43%] h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 opacity-40 sm:h-[440px] sm:w-[440px]"
+          className="pointer-events-none absolute left-1/2 top-[44%] h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 opacity-40 sm:h-[440px] sm:w-[440px]"
           fill="none"
         >
-          <circle cx="180" cy="180" r="170" stroke="#E5C158" strokeWidth="1.5" strokeDasharray="6 6" />
-          <circle cx="180" cy="180" r="146" stroke="#E5C158" strokeWidth="2" />
-          <circle cx="180" cy="180" r="122" stroke="#F5DFA9" strokeWidth="1" strokeDasharray="3 5" />
+          <circle cx="180" cy="180" r="170" stroke="#C59B43" strokeWidth="1.4" strokeDasharray="6 6" />
+          <circle cx="180" cy="180" r="146" stroke="#B68934" strokeWidth="1.8" />
+          <circle cx="180" cy="180" r="122" stroke="#C59B43" strokeWidth="1" strokeDasharray="3 5" />
           {Array.from({ length: 12 }, (_, i) => {
             const ang = (i * 30 * Math.PI) / 180;
             const x1 = 180 + Math.cos(ang) * 105;
             const y1 = 180 + Math.sin(ang) * 105;
             const x2 = 180 + Math.cos(ang) * 144;
             const y2 = 180 + Math.sin(ang) * 144;
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#FDE68A" strokeWidth="2" />;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#C89E4C" strokeWidth="1.8" />;
           })}
         </svg>
 
@@ -2473,7 +2473,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#F5DFA9]"
+                className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#9E7022]"
               >
                 {text}
               </p>
@@ -2482,7 +2482,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
           <div
             data-image-asset="hero"
-            className="mx-auto mt-6 flex h-64 w-64 items-center justify-center rounded-full border-[4px] border-[#E5C158] bg-[#2B090C] p-2 shadow-[0_0_45px_rgba(229,193,88,0.45)] sm:h-72 sm:w-72"
+            className="mx-auto mt-6 flex h-64 w-64 items-center justify-center rounded-full border-[3px] border-[#C89E4C] bg-white p-2 shadow-[0_18px_46px_rgba(168,123,40,0.28)] sm:h-72 sm:w-72"
           >
             <img
               src={card.heroPhotoUrl}
@@ -2504,7 +2504,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <h1
                 style={color ? { color } : undefined}
-                className={`font-serif font-bold text-[#FDE68A] ${
+                className={`font-serif font-bold text-[#661419] ${
                   isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
                 }`}
               >
@@ -2524,37 +2524,37 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5DFA9]"
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7022]"
               >
                 {text}
               </p>
             )}
           </EditableSlot>
-          <p className="mt-1 text-xs italic text-[#E5C158]/80">{card.lunarDateDisplay}</p>
+          <p className="mt-1 text-xs italic text-[#7F6248]">{card.lunarDateDisplay}</p>
         </div>
       </section>
     );
   }
 
-  // 7. VIP — HOÀNG THÀNH CỐ ĐÔ HUẾ (PHÁP LAM NGŨ SẮC)
+  // 7. VIP — HOÀNG THÀNH CỐ ĐÔ HUẾ (ROYAL MIDNIGHT SAPPHIRE & CHAMPAGNE)
   if (layout === 'vn-cung-dinh-hue') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E223D] via-[#143154] to-[#0A182D] px-4 pb-16 pt-14 text-center text-[#F5DFA9] sm:px-8 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E1E38] via-[#13294B] to-[#0B172C] px-4 pb-16 pt-14 text-center text-[#F2D99B] sm:px-8 sm:pt-18`}
       >
-        <div className="pointer-events-none absolute inset-3 rounded-[28px] border border-[#C5A059]/60" />
+        <div className="pointer-events-none absolute inset-3 rounded-[28px] border border-[#E6C983]/45" />
 
         <div className="relative z-10 mx-auto max-w-xl">
           <svg viewBox="0 0 240 48" className="mx-auto h-11 w-56" fill="none">
-            <path d="M16 40Q60 34 120 8Q180 34 224 40H16Z" fill="#991B1B" stroke="#E5C158" strokeWidth="2" />
-            <path d="M48 40Q84 35 120 18Q156 35 192 40" stroke="#F5DFA9" strokeWidth="1.2" />
-            <circle cx="120" cy="8" r="4.5" fill="#FDE047" />
+            <path d="M16 40Q60 34 120 8Q180 34 224 40H16Z" fill="#7A1822" stroke="#E6C983" strokeWidth="1.8" />
+            <path d="M48 40Q84 35 120 18Q156 35 192 40" stroke="#F5E1AF" strokeWidth="1.1" />
+            <circle cx="120" cy="8" r="4" fill="#F5E1AF" />
           </svg>
 
           <EditableSlot
             slotId="hero-vn-eyebrow"
             label="Nhãn Cố Đô Huế"
-            defaultText="HOÀNG THÀNH CỐ ĐÔ HUẾ • PHÁP LAM NGŨ SẮC"
+            defaultText="HOÀNG THÀNH CỐ ĐÔ HUẾ • PHÁP LAM CUNG ĐÌNH"
             editableText
             controls={subElementControls}
             className="mt-1 inline-block"
@@ -2562,7 +2562,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]"
+                className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F2D99B]"
               >
                 {text}
               </p>
@@ -2570,12 +2570,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </EditableSlot>
 
           <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5">
-            <span className="hidden text-[11px] font-bold tracking-[0.28em] text-[#E5C158] [writing-mode:vertical-rl] sm:inline">
+            <span className="hidden text-[11px] font-semibold tracking-[0.28em] text-[#DFC27E]/85 [writing-mode:vertical-rl] sm:inline">
               PHÁP LAM CỐ ĐÔ
             </span>
             <div
               data-image-asset="hero"
-              className="w-full max-w-[300px] overflow-hidden rounded-t-[150px] border-[3px] border-[#E5C158] bg-[#7F1D1D] p-2 shadow-2xl"
+              className="w-full max-w-[300px] overflow-hidden rounded-t-[150px] border-[3px] border-[#E6C983] bg-[#0B172B] p-2 shadow-2xl"
             >
               <div className="aspect-[3/4] overflow-hidden rounded-t-[140px]">
                 <img
@@ -2587,7 +2587,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 />
               </div>
             </div>
-            <span className="hidden text-[11px] font-bold tracking-[0.28em] text-[#E5C158] [writing-mode:vertical-rl] sm:inline">
+            <span className="hidden text-[11px] font-semibold tracking-[0.28em] text-[#DFC27E]/85 [writing-mode:vertical-rl] sm:inline">
               DUYÊN ĐỊNH TRĂM NĂM
             </span>
           </div>
@@ -2603,7 +2603,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <h1
                 style={color ? { color } : undefined}
-                className={`font-serif font-bold text-white ${
+                className={`font-serif font-bold text-[#FAF5EB] ${
                   isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
                 }`}
               >
@@ -2623,7 +2623,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93C5FD]"
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C8D6E8]"
               >
                 {text}
               </p>
@@ -2634,15 +2634,15 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // 8. VIP — LONG PHỤNG SUM VẦY (SƠN MÀI ĐEN DÁT VÀNG 24K)
+  // 8. VIP — LONG PHỤNG SUM VẦY (OBSIDIAN LACQUER & BRUSHED 24K CHAMPAGNE)
   if (layout === 'vn-long-phung-son-mai') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0C0A09] via-[#1C1412] to-[#090707] px-4 pb-16 pt-16 text-center text-[#F5C451] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#171311] via-[#211A16] to-[#110D0B] px-4 pb-16 pt-16 text-center text-[#E8C980] sm:px-8 sm:pt-20`}
       >
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(245,196,81,0.2) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(232,201,128,0.2) 0%, transparent 70%)' }}
         />
 
         <div className="relative z-10 mx-auto max-w-xl">
@@ -2657,28 +2657,28 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               {({ text, color }) => (
                 <p
                   style={color ? { color } : undefined}
-                  className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F5C451]"
+                  className="text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#E8C980]"
                 >
                   {text}
                 </p>
               )}
             </EditableSlot>
-            <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[#B91C1C] font-serif text-sm font-bold text-[#FEF08A] shadow">
+            <span className="flex h-7 w-7 items-center justify-center rounded-sm border border-[#E8C980]/60 bg-[#7A1820] font-serif text-sm font-bold text-[#F8E7BE] shadow">
               囍
             </span>
           </div>
 
-          {/* Octagonal Gold-Leaf Lacquer Frame */}
+          {/* Octagonal Champagne-Leaf Lacquer Frame */}
           <div
             data-image-asset="hero"
-            className="mx-auto mt-6 max-w-[310px] bg-gradient-to-br from-[#FDE047] via-[#C5A059] to-[#92400E] p-[3px] shadow-[0_0_40px_rgba(245,196,81,0.28)]"
+            className="mx-auto mt-6 max-w-[310px] bg-gradient-to-br from-[#F3DC9E] via-[#C8A152] to-[#8C6726] p-[3px] shadow-[0_0_40px_rgba(232,201,128,0.24)]"
             style={{
               clipPath:
                 'polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%)',
             }}
           >
             <div
-              className="aspect-[4/4.6] w-full overflow-hidden bg-[#0C0A09]"
+              className="aspect-[4/4.6] w-full overflow-hidden bg-[#14100E]"
               style={{
                 clipPath:
                   'polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%)',
@@ -2705,7 +2705,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <h1
                 style={color ? { color } : undefined}
-                className={`font-serif font-bold text-[#FEF08A] ${
+                className={`font-serif font-bold text-[#F6E4B8] ${
                   isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
                 }`}
               >
@@ -2725,7 +2725,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]"
+                className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C2B097]"
               >
                 {text}
               </p>
@@ -2736,42 +2736,42 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // 9. VIP — ĐÊM HỘI AN ĐÈN LỒNG (PHỐ HỘI LÃNG MẠN)
+  // 9. VIP — ĐÊM HỘI AN ĐÈN LỒNG (WARM SILK IVORY & ROSEWOOD LANTERNS)
   if (layout === 'vn-den-long-hoi-an') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#2B1208] via-[#4E1F0C] to-[#240F06] px-4 pb-16 pt-12 text-center text-[#FEF3C7] sm:px-8 sm:pt-14`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FBF1E3] to-[#F3E1CA] px-4 pb-16 pt-12 text-center text-[#4F1F16] sm:px-8 sm:pt-14`}
       >
         <div className="relative z-10 mx-auto max-w-xl">
           {/* Silk Hoi An Lantern Garland */}
           <svg viewBox="0 0 280 68" className="mx-auto h-16 w-full max-w-sm" fill="none">
-            <path d="M0 10Q140 34 280 10" stroke="#F59E0B" strokeWidth="1.6" opacity="0.8" />
+            <path d="M0 10Q140 34 280 10" stroke="#C59142" strokeWidth="1.6" opacity="0.8" />
             <g>
-              <line x1="42" y1="18" x2="42" y2="26" stroke="#F59E0B" strokeWidth="1.4" />
-              <ellipse cx="42" cy="39" rx="14" ry="12" fill="#DC2626" stroke="#FDE047" strokeWidth="1.4" />
-              <line x1="42" y1="51" x2="42" y2="62" stroke="#FDE047" strokeWidth="1.6" />
+              <line x1="42" y1="18" x2="42" y2="26" stroke="#C59142" strokeWidth="1.4" />
+              <ellipse cx="42" cy="39" rx="14" ry="12" fill="#B5383B" stroke="#EED29A" strokeWidth="1.4" />
+              <line x1="42" y1="51" x2="42" y2="62" stroke="#C59142" strokeWidth="1.6" />
             </g>
             <g>
-              <line x1="106" y1="23" x2="106" y2="32" stroke="#F59E0B" strokeWidth="1.4" />
-              <ellipse cx="106" cy="45" rx="15" ry="13" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.4" />
-              <line x1="106" y1="58" x2="106" y2="67" stroke="#FEF08A" strokeWidth="1.6" />
+              <line x1="106" y1="23" x2="106" y2="32" stroke="#C59142" strokeWidth="1.4" />
+              <ellipse cx="106" cy="45" rx="15" ry="13" fill="#D99B38" stroke="#FAF0D1" strokeWidth="1.4" />
+              <line x1="106" y1="58" x2="106" y2="67" stroke="#C59142" strokeWidth="1.6" />
             </g>
             <g>
-              <line x1="174" y1="23" x2="174" y2="32" stroke="#F59E0B" strokeWidth="1.4" />
-              <ellipse cx="174" cy="45" rx="15" ry="13" fill="#EC4899" stroke="#FDE68A" strokeWidth="1.4" />
-              <line x1="174" y1="58" x2="174" y2="67" stroke="#FDE68A" strokeWidth="1.6" />
+              <line x1="174" y1="23" x2="174" y2="32" stroke="#C59142" strokeWidth="1.4" />
+              <ellipse cx="174" cy="45" rx="15" ry="13" fill="#C96F7C" stroke="#FAF0D1" strokeWidth="1.4" />
+              <line x1="174" y1="58" x2="174" y2="67" stroke="#C59142" strokeWidth="1.6" />
             </g>
             <g>
-              <line x1="238" y1="18" x2="238" y2="26" stroke="#F59E0B" strokeWidth="1.4" />
-              <ellipse cx="238" cy="39" rx="14" ry="12" fill="#0D9488" stroke="#FDE047" strokeWidth="1.4" />
-              <line x1="238" y1="51" x2="238" y2="62" stroke="#FDE047" strokeWidth="1.6" />
+              <line x1="238" y1="18" x2="238" y2="26" stroke="#C59142" strokeWidth="1.4" />
+              <ellipse cx="238" cy="39" rx="14" ry="12" fill="#3D7A6E" stroke="#EED29A" strokeWidth="1.4" />
+              <line x1="238" y1="51" x2="238" y2="62" stroke="#C59142" strokeWidth="1.6" />
             </g>
           </svg>
 
           <EditableSlot
             slotId="hero-vn-eyebrow"
             label="Nhãn Hội An"
-            defaultText="ĐÊM HỘI AN ĐÈN LỒNG • LỄ THÀNH HÔN"
+            defaultText="PHỐ HỘI ĐÈN LỒNG • LỄ THÀNH HÔN"
             editableText
             controls={subElementControls}
             className="mt-1 inline-block"
@@ -2779,7 +2779,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#FDBA74]"
+                className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#A8601E]"
               >
                 {text}
               </p>
@@ -2788,7 +2788,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
           <div
             data-image-asset="hero"
-            className="mx-auto mt-5 max-w-[320px] overflow-hidden rounded-t-[140px] rounded-b-2xl border-[3px] border-[#F59E0B]/85 bg-[#1F0C05] p-2 shadow-[0_0_38px_rgba(245,158,11,0.3)]"
+            className="mx-auto mt-5 max-w-[320px] overflow-hidden rounded-t-[140px] rounded-b-2xl border-[3px] border-[#D49E50] bg-white p-2 shadow-[0_18px_42px_rgba(180,115,40,0.22)]"
           >
             <div className="aspect-[3/3.8] overflow-hidden rounded-t-[130px] rounded-b-xl">
               <img
@@ -2812,7 +2812,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <h1
                 style={color ? { color } : undefined}
-                className={`font-serif font-bold text-[#FDE68A] ${
+                className={`font-serif font-bold text-[#4F1F16] ${
                   isMobileFrame ? 'text-3xl' : 'text-4xl sm:text-5xl'
                 }`}
               >
@@ -2832,7 +2832,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FDBA74]"
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A8601E]"
               >
                 {text}
               </p>
@@ -2843,31 +2843,31 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // 10. VIP — CHIẾU THƯ PHƯỢNG HOÀNG (SẮC PHONG ĐẾ ĐÔ)
+  // 10. VIP — CHIẾU THƯ PHƯỢNG HOÀNG (PORCELAIN IVORY SILK & GOLD FOIL)
   return (
     <section
-      className={`relative ${topOffset} overflow-hidden bg-[#2C1810] px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
+      className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#3A1914] to-[#26100D] px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
     >
       <div className="relative z-10 mx-auto max-w-lg">
-        {/* Top Ebony & Gold Roller */}
-        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1.5 shadow-xl">
-          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
-          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+        {/* Top Ebony & Champagne Roller */}
+        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#D4B062] via-[#2C1511] to-[#D4B062] px-1.5 shadow-xl">
+          <span className="h-4 w-4 rounded-full bg-[#F6E4B8]" />
+          <span className="h-4 w-4 rounded-full bg-[#F6E4B8]" />
         </div>
 
-        {/* Golden Silk Brocade Scroll */}
-        <div className="mx-auto w-[92%] border-x-[3px] border-[#C5A059] bg-gradient-to-b from-[#FBF1D4] via-[#F4E1B2] to-[#EDD293] px-5 py-7 text-[#7F1D1D] shadow-2xl">
+        {/* Luminous Porcelain Silk Brocade Scroll */}
+        <div className="mx-auto w-[92%] border-x-[3px] border-[#D4B062] bg-gradient-to-b from-[#FFFDF9] via-[#FCF6E8] to-[#F4E7CC] px-5 py-7 text-[#6E141B] shadow-2xl">
           <EditableSlot
             slotId="hero-vn-eyebrow"
             label="Nhãn Chiếu Thư"
-            defaultText="CHIẾU THƯ ĐẠI HỶ • SẮC PHONG DUYÊN PHẬN"
+            defaultText="✦ CHIẾU THƯ ĐẠI HỶ • SẮC PHONG DUYÊN PHẬN ✦"
             editableText
             controls={subElementControls}
           >
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-[#991B1B]"
+                className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-[#9A6E24]"
               >
                 {text}
               </p>
@@ -2876,7 +2876,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
           <div
             data-image-asset="hero"
-            className="relative mx-auto mt-5 max-w-[280px] overflow-hidden rounded-2xl border-[3px] border-[#991B1B]/80 bg-white p-1.5 shadow-lg"
+            className="relative mx-auto mt-5 max-w-[280px] overflow-hidden rounded-2xl border-[3px] border-[#C8A152] bg-white p-1.5 shadow-lg"
           >
             <div className="aspect-[3/3.6] overflow-hidden rounded-xl">
               <img
@@ -2887,7 +2887,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-md border-2 border-[#FDE68A] bg-[#991B1B] font-serif text-lg font-bold text-[#FEF08A] shadow-lg">
+            <span className="pointer-events-none absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-md border-2 border-[#F5E1AF] bg-[#8C1D24] font-serif text-lg font-bold text-[#FBF2DC] shadow-lg">
               Hỷ
             </span>
           </div>
@@ -2903,7 +2903,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <h1
                 style={color ? { color } : undefined}
-                className={`font-serif font-bold text-[#7F1D1D] ${
+                className={`font-serif font-bold text-[#6E141B] ${
                   isMobileFrame ? 'text-3xl' : 'text-4xl'
                 }`}
               >
@@ -2923,19 +2923,19 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <p
                 style={color ? { color } : undefined}
-                className="text-xs font-bold uppercase tracking-[0.18em] text-[#9A3412]"
+                className="text-xs font-bold uppercase tracking-[0.18em] text-[#9A6E24]"
               >
                 {text}
               </p>
             )}
           </EditableSlot>
-          <p className="mt-1 text-xs italic text-[#7C2D12]">{card.lunarDateDisplay}</p>
+          <p className="mt-1 text-xs italic text-[#7D5B3B]">{card.lunarDateDisplay}</p>
         </div>
 
-        {/* Bottom Ebony & Gold Roller */}
-        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#C5A059] via-[#1C120E] to-[#C5A059] px-1.5 shadow-xl">
-          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
-          <span className="h-4 w-4 rounded-full bg-[#F5DFA9]" />
+        {/* Bottom Ebony & Champagne Roller */}
+        <div className="flex h-5 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#D4B062] via-[#2C1511] to-[#D4B062] px-1.5 shadow-xl">
+          <span className="h-4 w-4 rounded-full bg-[#F6E4B8]" />
+          <span className="h-4 w-4 rounded-full bg-[#F6E4B8]" />
         </div>
       </div>
     </section>

@@ -918,84 +918,139 @@ const STYLE_LABELS: Record<
   'classic-envelope': {
     badge: 'Phong Bì Dấu Sáp Lật Nắp',
     defaultBtn: 'Chạm Dấu Sáp Lật Nắp Thiệp',
-    hint: 'Bẻ dấu sáp để lật nắp phong bì lên trên và rút tấm thiệp mời',
+    hint: 'Kéo nắp phong bì lên trên hoặc chạm dấu sáp để mở thiệp',
   },
   'royal-doors': {
     badge: 'Cổng Hỷ Mở Đôi Hoàng Gia',
     defaultBtn: 'Tháo Then Vàng Mở Cổng Hỷ',
-    hint: 'Chạm ấn vàng để tách then cài, mở rộng hai cánh cổng vòm đón khách',
+    hint: 'Vuốt ngang tách hai cánh cổng hoặc chạm ấn vàng để mở thiệp',
   },
   'book-folio': {
     badge: 'Sổ Thiệp Bìa Cứng Lật 2 Lớp',
     defaultBtn: 'Lật Bìa Cứng & Trang Giấy Can',
-    hint: 'Chạm bìa sổ để lật vòng cung bìa cứng cùng lớp giấy can mờ bên trong',
+    hint: 'Vuốt sang trái để lật bìa cứng hoặc chạm vào sổ thiệp',
   },
   'gift-box': {
     badge: 'Hộp Quà Bung 4 Vách Bất Ngờ',
     defaultBtn: 'Mở Nơ Bung 4 Vách Hộp Quà',
-    hint: 'Chạm vào chiếc nơ để 4 vách hộp quà bung phẳng kèm pháo giấy rực rỡ',
+    hint: 'Kéo dây nơ lên trên hoặc chạm vào hộp quà để bung 4 vách kèm pháo giấy',
   },
   'ticket-sleeve': {
     badge: 'Bao Thư Xé Mép Răng Cưa',
     defaultBtn: 'Xé Mép Răng Cưa Rút Vé Cưới',
-    hint: 'Chạm dải băng xé để mở dọc đỉnh bao và rút tấm vé hạng nhất',
+    hint: 'Kéo dải băng xé từ trái sang phải (hoặc chạm) để xé mở và rút tấm vé cưới',
   },
   'holo-flip': {
     badge: 'Thẻ Bài Lăng Kính Lật Chéo',
     defaultBtn: 'Quét Sáng & Lật Thẻ Bài 180°',
-    hint: 'Chạm thẻ bài ánh kim để quét tia lăng kính và xoay lật không gian',
+    hint: 'Vuốt ngang để xoay lật thẻ lăng kính 180° hoặc chạm nhẹ',
   },
   'trifold-gate': {
     badge: 'Thiệp Xếp Hoa 4 Cánh Bung Tỏa',
     defaultBtn: 'Tháo Nơ Bung 4 Cánh Hoa',
-    hint: 'Chạm dấu ấn giữa để 4 cánh thiệp nở bung đồng loạt theo 4 hướng',
+    hint: 'Kéo tháo nơ hoặc chạm dấu ấn giữa để 4 cánh hoa đồng loạt nở bung',
   },
   'imperial-scroll': {
     badge: 'Cuốn Thư Cuộn Dọc Cổ Điển',
     defaultBtn: 'Tháo Dây Lụa Cuộn Mở Thư',
-    hint: 'Chạm dây buộc để 2 trục vàng xoay lăn lên xuống trải phẳng tấm lụa',
+    hint: 'Kéo dây lụa buộc (hoặc chạm) để 2 trục vàng xoay lăn trải phẳng cuốn thư',
   },
   'vinyl-turntable': {
     badge: 'Máy Đĩa Than Hạ Cần Phát Nhạc',
     defaultBtn: 'Hạ Cần Kim Quay Đĩa Nhạc Cưới',
-    hint: 'Chạm vào đĩa than để cần kim hạ xuống, quay đĩa phát sóng âm mở thiệp',
+    hint: 'Gạt cần kim vào đĩa than hoặc chạm để quay đĩa phát nhạc mở thiệp',
   },
   'crystal-prism': {
     badge: 'Hộp Nhung Kéo Ngăn Pha Lê',
     defaultBtn: 'Gạt Chốt Kéo Ngăn Hộp Pha Lê',
-    hint: 'Chạm chốt pha lê để khay nhung trượt êm xuống dưới lộ tấm thiệp sáng',
+    hint: 'Kéo ngăn hộp xuống dưới hoặc gạt chốt pha lê để rút tấm thiệp sáng',
   },
   'velvet-curtain': {
     badge: 'Rèm Nhung Sân Khấu 3D',
     defaultBtn: 'Kéo Vén Rèm Nhung Mở Thiệp',
-    hint: 'Chạm dấu ấn vàng để kéo vén hai cánh rèm nhung dưới ánh đèn sân khấu',
+    hint: 'Kéo dây vén hai cánh rèm sang hai bên hoặc chạm dấu ấn vàng để mở màn',
   },
   'fan-accordion': {
     badge: 'Thiệp Xếp Đàn Z-Fold 3D',
     defaultBtn: 'Bung Mở 3 Tầng Thiệp Z-Fold',
-    hint: 'Chạm khóa giữa để 3 tầng thiệp xếp đàn lật bung lên xuống trong không gian 3D',
+    hint: 'Kéo mở lên xuống hoặc chạm khóa giữa để 3 tầng thiệp xếp đàn bung ra',
   },
   'butterfly-wings': {
     badge: 'Cánh Bướm Thủy Tinh 3D',
     defaultBtn: 'Vỗ Mở Đôi Cánh Bướm Thủy Tinh',
-    hint: 'Chạm dấu ấn giữa để đôi cánh bướm thủy tinh vỗ mở tỏa ánh sáng rực rỡ',
+    hint: 'Vuốt ngang hoặc chạm dấu ấn giữa để đôi cánh bướm thủy tinh vỗ mở',
   },
   'camera-shutter': {
     badge: 'Ống Kính Khẩu Độ 3D',
     defaultBtn: 'Bấm Máy Xoay Mở Ống Kính',
-    hint: 'Chạm nút chụp để 6 lá khẩu xoay mở kèm ánh đèn flash hé lộ thiệp cưới',
+    hint: 'Xoay vòng ống kính hoặc chạm nút chụp để 6 lá khẩu mở kèm ánh flash',
   },
   'slider-matchbox': {
     badge: 'Hộp Trượt Ngang 2 Chiều 3D',
     defaultBtn: 'Kéo Rút Khay Thiệp Trượt Ngang',
-    hint: 'Chạm dải kéo để vỏ hộp trượt trái và khay thiệp viền vàng trượt êm sang phải',
+    hint: 'Kéo dải ruy-băng sang phải (hoặc chạm) để trượt mở khay thiệp viền vàng',
   },
   'origami-diamond': {
     badge: 'Hộp Kim Cương Tách Đôi Chéo 3D',
     defaultBtn: 'Tách Đôi Hộp Kim Cương 3D',
-    hint: 'Chạm viên đá quý để hai nửa hộp kim cương tách trượt theo đường chéo 45°',
+    hint: 'Kéo tách chéo hoặc chạm viên đá quý để hai nửa kim cương trượt mở 45°',
   },
 };
+
+function computeInteractivePullProgress(
+  architecture: Envelope3DArchitecture,
+  dx: number,
+  dy: number
+): number {
+  let raw = 0;
+  switch (architecture) {
+    case 'ticket-sleeve':
+      // Rip top perforated tear-strip left -> right
+      raw = dx / 135;
+      break;
+    case 'slider-matchbox':
+      // Slide tray right OR slide outer sleeve left
+      raw = Math.abs(dx) / 115;
+      break;
+    case 'crystal-prism':
+      // Pull velvet drawer downward OR slide clasp right
+      raw = Math.max(dy, dx * 0.85) / 105;
+      break;
+    case 'gift-box':
+    case 'classic-envelope':
+      // Lift ribbon lid / top flap upward (or tug sideways)
+      raw = Math.max(-dy, Math.abs(dx) * 0.72) / 95;
+      break;
+    case 'book-folio':
+      // Turn hardcover right -> left (or horizontal swipe)
+      raw = Math.max(-dx, Math.abs(dx) * 0.65) / 105;
+      break;
+    case 'fan-accordion':
+      // Unfold Z-Fold up or down
+      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.65) / 100;
+      break;
+    case 'royal-doors':
+    case 'butterfly-wings':
+    case 'holo-flip':
+      // Part doors / wings / flip card horizontally
+      raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.55) / 105;
+      break;
+    case 'velvet-curtain':
+      // Part curtains sideways OR pull tassel cord downward
+      raw = Math.max(Math.abs(dx), Math.max(0, dy)) / 100;
+      break;
+    case 'imperial-scroll':
+    case 'trifold-gate':
+    case 'vinyl-turntable':
+    case 'camera-shutter':
+    case 'origami-diamond':
+    default:
+      // Pull silk cord / untie bow / move tonearm / twist aperture / split diagonally in any direction
+      raw = Math.hypot(dx, dy) / 95;
+      break;
+  }
+  return Math.max(0, Math.min(1, raw));
+}
 
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   isOpen,
@@ -1030,9 +1085,21 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 }) => {
   const [phase, setPhase] = useState<'sealed' | 'unsealing' | 'lifting' | 'finishing'>('sealed');
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 4, ry: 0 });
+  const [dragProgress, setDragProgress] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragDelta, setDragDelta] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const timersRef = useRef<number[]>([]);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const lastTouchOpenAtRef = useRef(0);
+  const openingTriggeredRef = useRef(false);
+  const dragPointerRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    captured: boolean;
+    maxDist: number;
+    lastProgress: number;
+  } | null>(null);
 
   const templateSignature = resolveTemplateEnvelopeSignature(coverLayout);
   const architecture = resolveEnvelope3DArchitecture(
@@ -1055,6 +1122,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   useEffect(() => {
     if (!isOpen) {
       clearTimers();
+      openingTriggeredRef.current = false;
+      dragPointerRef.current = null;
+      setDragProgress(0);
+      setIsDragging(false);
+      setDragDelta({ x: 0, y: 0 });
       setPhase('sealed');
     }
     return () => clearTimers();
@@ -1071,10 +1143,22 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const isNoir = themeId === 'monochrome-noir';
 
   const triggerOpenSequence = () => {
-    if (phase !== 'sealed') return;
-    if (!onValidatePin()) return;
+    if (phase !== 'sealed' || openingTriggeredRef.current) return;
+    if (!onValidatePin()) {
+      dragPointerRef.current = null;
+      setIsDragging(false);
+      setDragProgress(0);
+      setDragDelta({ x: 0, y: 0 });
+      return;
+    }
 
-    // Trigger audio unlock + playback synchronously inside the user's onClick / onTouchEnd gesture (iOS Safari compliant!)
+    openingTriggeredRef.current = true;
+    dragPointerRef.current = null;
+    setIsDragging(false);
+    setDragProgress(0);
+    setDragDelta({ x: 0, y: 0 });
+
+    // Trigger audio unlock + playback synchronously inside the user's onClick / onTouchEnd / pointer gesture (iOS Safari compliant!)
     onStartOpen?.();
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
@@ -1163,9 +1247,110 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 4, ry: 0 });
   };
 
+  // Unified interactive drag / tear / pull / swipe + tap engine for ALL 16 3D envelopes
+  const handleEnvelopePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (phase !== 'sealed' || openingTriggeredRef.current) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragPointerRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      captured: false,
+      maxDist: 0,
+      lastProgress: 0,
+    };
+  };
+
+  const handleEnvelopePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const st = dragPointerRef.current;
+    if (!st || st.pointerId !== e.pointerId || phase !== 'sealed' || openingTriggeredRef.current) {
+      return;
+    }
+
+    const dx = e.clientX - st.startX;
+    const dy = e.clientY - st.startY;
+    const dist = Math.hypot(dx, dy);
+    if (dist > st.maxDist) st.maxDist = dist;
+
+    if (!st.captured && dist > 6) {
+      st.captured = true;
+      setIsDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore pointer capture errors on older browsers
+      }
+    }
+
+    if (!st.captured) return;
+
+    const nextProgress = computeInteractivePullProgress(architecture, dx, dy);
+    st.lastProgress = nextProgress;
+    setDragProgress(nextProgress);
+    setDragDelta({ x: dx, y: dy });
+
+    // Auto-complete opening cleanly once the user tears / pulls past 58%
+    if (nextProgress >= 0.58) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      triggerOpenSequence();
+    }
+  };
+
+  const finishEnvelopePointer = (
+    e: React.PointerEvent<HTMLDivElement>,
+    cancelled: boolean
+  ) => {
+    const st = dragPointerRef.current;
+    if (st && st.captured) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+
+    // Re-invoke audio unlock synchronously on pointerup if opening was already triggered mid-drag (iOS Safari)
+    if (openingTriggeredRef.current && !cancelled) {
+      onStartOpen?.();
+    }
+
+    if (!st || st.pointerId !== e.pointerId) return;
+    dragPointerRef.current = null;
+
+    if (phase !== 'sealed' || openingTriggeredRef.current) {
+      setIsDragging(false);
+      setDragProgress(0);
+      setDragDelta({ x: 0, y: 0 });
+      return;
+    }
+
+    if (!cancelled) {
+      // Quick tap / click anywhere on the envelope OR deliberate drag >= 26% opens cleanly!
+      if (st.maxDist <= 12 || st.lastProgress >= 0.26) {
+        triggerOpenSequence();
+        return;
+      }
+    }
+
+    // Snap back gently if the user barely nudged in the wrong direction or cancelled
+    setIsDragging(false);
+    setDragProgress(0);
+    setDragDelta({ x: 0, y: 0 });
+  };
+
   const isStarted = phase !== 'sealed';
   const isLifting = phase === 'lifting' || phase === 'finishing';
   const isFinishing = phase === 'finishing';
+  const p = isStarted ? 0 : Math.max(0, Math.min(1, dragProgress));
+  const dragTrans = { duration: 0.04, ease: 'linear' as const };
 
   // Reusable Museum-Grade Embossed Inner Invitation Card Artwork
   const renderInnerInvitationFace = (compact = false) => {
@@ -1477,8 +1662,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 : { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, rotateZ: 0 }
             }
             transition={{ duration: isFinishing ? 0.48 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            onPointerDown={handleEnvelopePointerDown}
+            onPointerMove={handleEnvelopePointerMove}
+            onPointerUp={(e) => finishEnvelopePointer(e, false)}
+            onPointerCancel={(e) => finishEnvelopePointer(e, true)}
             style={{ perspective: '1850px', transformStyle: 'preserve-3d' }}
-            className={`relative z-20 flex w-full ${
+            className={`relative z-20 flex w-full select-none ${
+              phase === 'sealed'
+                ? 'touch-none cursor-grab active:cursor-grabbing'
+                : ''
+            } ${
               contained ? 'max-w-[330px]' : 'max-w-[385px] sm:max-w-[430px]'
             } flex-col items-center`}
           >
@@ -1501,6 +1694,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 weddingDateDisplay={weddingDateDisplay}
                 initials={initials}
                 isBirthday={isBirthday}
+                dragProgress={p}
+                isDragging={isDragging}
                 triggerOpenSequence={triggerOpenSequence}
                 renderInnerInvitationFace={renderInnerInvitationFace}
                 renderSparkleBurst={renderSparkleBurst}
@@ -1560,8 +1755,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                 {/* Center Threshold Light Seeping Through Palace Doors as Latch Opens */}
                 <motion.div
-                  animate={{ opacity: isStarted ? 0.95 : 0, scaleX: isLifting ? 3.2 : 0.4, z: 4 }}
-                  transition={{ duration: 0.7 }}
+                  animate={{
+                    opacity: isStarted ? 0.95 : p * 0.78,
+                    scaleX: isLifting ? 3.2 : 0.4 + p * 1.4,
+                    z: 4,
+                  }}
+                  transition={isDragging ? dragTrans : { duration: 0.7 }}
                   style={{
                     background: `linear-gradient(180deg, transparent, ${palette.ambientGlow}, transparent)`,
                   }}
@@ -1571,8 +1770,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* LEFT 3D SWINGING GATE DOOR */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -144 : 0, z: 8 }}
-                  transition={{ duration: 1.02, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateY: isStarted ? -144 : -(p * 68), z: 8 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 1.02, delay: isStarted ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
@@ -1630,8 +1833,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* RIGHT 3D SWINGING GATE DOOR */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? 144 : 0, z: 8 }}
-                  transition={{ duration: 1.02, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateY: isStarted ? 144 : p * 68, z: 8 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 1.02, delay: isStarted ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'right center',
                     transformStyle: 'preserve-3d',
@@ -1678,11 +1885,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* TWO-PIECE GOLDEN PALACE LATCH BAR (Slides apart horizontally before doors swing!) */}
                 <motion.div
                   animate={{
-                    x: isStarted ? -56 : 0,
-                    opacity: isStarted ? 0 : 1,
+                    x: isStarted ? -56 : -(p * 42),
+                    opacity: isStarted ? 0 : 1 - p * 0.45,
                     z: 12,
                   }}
-                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     background: 'linear-gradient(90deg, #9A7228 0%, #F5DFA9 60%, #C59B3F 100%)',
                   }}
@@ -1690,11 +1897,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 />
                 <motion.div
                   animate={{
-                    x: isStarted ? 56 : 0,
-                    opacity: isStarted ? 0 : 1,
+                    x: isStarted ? 56 : p * 42,
+                    opacity: isStarted ? 0 : 1 - p * 0.45,
                     z: 12,
                   }}
-                  transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     background: 'linear-gradient(270deg, #9A7228 0%, #F5DFA9 60%, #C59B3F 100%)',
                   }}
@@ -1876,14 +2083,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* FRONT 3D HARDCOVER (Flips left to -168deg!) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -168 : 0, z: 10 }}
-                  transition={{ duration: 0.98, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateY: isStarted ? -168 : -(p * 95), z: 10 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.98, delay: isStarted ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
                   }}
                   onClick={triggerOpenSequence}
-                  className={`absolute inset-0 z-30 ${phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'}`}
+                  className={`absolute inset-0 z-30 ${
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+                  }`}
                 >
                   {/* Front Cover Face */}
                   <div
@@ -2027,11 +2240,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    rotateY: isLifting ? -105 : isStarted ? -35 : 0,
+                    rotateY: isLifting ? -105 : isStarted ? -35 : -(p * 28),
                     opacity: isFinishing ? 0 : 1,
                     z: 4,
                   }}
-                  transition={{ duration: 0.78, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.78, delay: isStarted ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     background: palette.envLeftFlap,
                     borderColor: palette.trimColor,
@@ -2044,11 +2261,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    rotateY: isLifting ? 105 : isStarted ? 35 : 0,
+                    rotateY: isLifting ? 105 : isStarted ? 35 : p * 28,
                     opacity: isFinishing ? 0 : 1,
                     z: 4,
                   }}
-                  transition={{ duration: 0.78, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.78, delay: isStarted ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     background: palette.envRightFlap,
                     borderColor: palette.trimColor,
@@ -2061,16 +2282,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isFinishing ? -55 : isLifting ? -34 : 18,
-                    scale: isFinishing ? 1.12 : isLifting ? 1.05 : 0.86,
-                    z: isLifting ? 28 : -4,
+                    y: isFinishing ? -55 : isLifting ? -34 : 18 - p * 30,
+                    scale: isFinishing ? 1.12 : isLifting ? 1.05 : 0.86 + p * 0.1,
+                    z: isLifting ? 28 : -4 + p * 14,
                   }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 170,
-                    damping: 16,
-                    delay: isLifting ? 0.08 : 0,
-                  }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : {
+                          type: 'spring',
+                          stiffness: 170,
+                          damping: 16,
+                          delay: isLifting ? 0.08 : 0,
+                        }
+                  }
                   style={{
                     background: palette.cardBg,
                     borderColor: palette.cardBorder,
@@ -2088,11 +2313,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    rotateX: isLifting ? -104 : isStarted ? -32 : 0,
+                    rotateX: isLifting ? -104 : isStarted ? -32 : -(p * 24),
                     opacity: isLifting ? 0.2 : 1,
                     z: 9,
                   }}
-                  transition={{ duration: 0.82, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.82, delay: isStarted ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     background: palette.envBottomFlap,
                     borderColor: palette.trimColor,
@@ -2124,13 +2353,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isStarted ? -165 : 0,
-                    rotateX: isStarted ? 48 : 0,
-                    rotateZ: isStarted ? -14 : 0,
-                    opacity: isStarted ? 0 : 1,
+                    y: isStarted ? -165 : -(p * 86),
+                    rotateX: isStarted ? 48 : p * 26,
+                    rotateZ: isStarted ? -14 : -(p * 9),
+                    opacity: isStarted ? 0 : 1 - p * 0.15,
                     z: 12,
                   }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                   onClick={triggerOpenSequence}
                   style={{
                     background: palette.envTopFlap,
@@ -2138,7 +2367,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     transformStyle: 'preserve-3d',
                   }}
                   className={`absolute inset-x-0 top-4 z-40 h-16 rounded-2xl border-2 shadow-[0_14px_28px_rgba(0,0,0,0.32)] ${
-                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
                   {/* Vertical Ribbon across Lid */}
@@ -2222,13 +2451,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isFinishing ? -125 : isLifting ? -82 : 12,
-                    x: isFinishing ? 0 : isLifting ? 14 : 0,
-                    rotateZ: isFinishing ? 0 : isLifting ? -4 : 0,
-                    scale: isFinishing ? 1.08 : isLifting ? 1.03 : 0.92,
-                    z: isLifting ? 20 : 0,
+                    y: isFinishing ? -125 : isLifting ? -82 : 12 - p * 28,
+                    x: isFinishing ? 0 : isLifting ? 14 : p * 6,
+                    rotateZ: isFinishing ? 0 : isLifting ? -4 : -(p * 2),
+                    scale: isFinishing ? 1.08 : isLifting ? 1.03 : 0.92 + p * 0.05,
+                    z: isLifting ? 20 : p * 8,
                   }}
-                  transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     background: palette.cardBg,
                     borderColor: palette.cardBorder,
@@ -2296,7 +2525,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   </div>
                 </motion.div>
 
-                {/* TOP PERFORATED TEAR-STRIP (Rips cleanly LEFT → RIGHT off the envelope!) */}
+                {/* EXPOSED SERRATED TEAR EDGE (Revealed progressively Left -> Right while dragging!) */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(135deg, rgba(255,255,255,0.92) 0 5px, transparent 5px 10px)',
+                    opacity: isStarted ? 0.9 : p > 0.02 ? 0.95 : 0.25,
+                    width: isStarted ? '100%' : `${Math.min(100, Math.round(p * 130))}%`,
+                    transform: 'translateZ(9px)',
+                  }}
+                  className="pointer-events-none absolute left-0 top-[42px] z-[35] h-1.5 rounded-full transition-[opacity]"
+                />
+
+                {/* TOP PERFORATED TEAR-STRIP (Rips cleanly LEFT → RIGHT live as you drag or tap!) */}
                 <motion.button
                   type="button"
                   onClick={triggerOpenSequence}
@@ -2305,27 +2547,47 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={
                     isStarted
                       ? { x: 290, y: -26, rotateZ: 16, opacity: 0, z: 12 }
-                      : { x: 0, y: 0, rotateZ: 0, opacity: 1, z: 12 }
+                      : {
+                          x: p * 175,
+                          y: -(p * 14),
+                          rotateZ: p * 11,
+                          opacity: 1 - p * 0.22,
+                          z: 12,
+                        }
                   }
-                  transition={{ duration: 0.62, ease: [0.32, 0, 0.2, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.62, ease: [0.32, 0, 0.2, 1] }}
                   style={{
                     background: palette.linerBg,
                     borderColor: palette.trimColor,
                     color: '#FFFFFF',
                     transformOrigin: 'right center',
                   }}
-                  aria-label="Xé dải băng mở bao thư"
-                  className={`absolute inset-x-0 top-0 z-40 flex h-11 items-center justify-between rounded-t-[18px] border-2 border-b-2 border-dashed px-4 shadow-lg ${
-                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                  aria-label="Kéo xé dải băng mở bao thư"
+                  className={`absolute inset-x-0 top-0 z-40 flex h-11 items-center justify-between overflow-hidden rounded-t-[18px] border-2 border-b-2 border-dashed px-4 shadow-lg ${
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em]">
-                    <Scissors className="h-3.5 w-3.5" /> KÉO XÉ MỞ THƯ
+                  {/* Live Golden Tear Progress Shimmer inside Tear Strip */}
+                  {p > 0.02 && !isStarted && (
+                    <span
+                      style={{ width: `${Math.round(p * 100)}%` }}
+                      className="pointer-events-none absolute inset-y-0 left-0 bg-white/30"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em]">
+                    <Scissors className="h-3.5 w-3.5" />
+                    {isDragging && p > 0.08 ? 'ĐANG XÉ MỞ THƯ...' : 'KÉO XÉ MỞ THƯ'}
                   </span>
                   <motion.span
-                    animate={phase === 'sealed' ? { x: [0, 6, 0] } : undefined}
-                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="rounded-full bg-white/25 px-2.5 py-0.5 text-[10px] font-black tracking-widest"
+                    animate={
+                      phase === 'sealed' && !isDragging ? { x: [0, 6, 0] } : { x: p * 8 }
+                    }
+                    transition={
+                      isDragging
+                        ? dragTrans
+                        : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    className="relative z-10 rounded-full bg-white/25 px-2.5 py-0.5 text-[10px] font-black tracking-widest"
                   >
                     XÉ →
                   </motion.span>
@@ -2341,15 +2603,25 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 initial={{ opacity: 0, y: 56, scale: 0.85, rotateY: -22 }}
                 animate={{
                   opacity: isFinishing ? 0 : 1,
-                  scale: isFinishing ? 1.12 : isLifting ? 1.06 : isStarted ? 1.04 : 1,
+                  scale: isFinishing ? 1.12 : isLifting ? 1.06 : isStarted ? 1.04 : 1 + p * 0.05,
                   rotateX: isStarted ? 8 : tilt.rx,
-                  rotateY: isLifting ? 180 : isStarted ? 18 : tilt.ry,
-                  rotateZ: isLifting ? 0 : isStarted ? -6 : 0,
+                  rotateY: isLifting
+                    ? 180
+                    : isStarted
+                      ? 18
+                      : isDragging
+                        ? (dragDelta.x >= 0 ? 1 : -1) * p * 86
+                        : tilt.ry,
+                  rotateZ: isLifting ? 0 : isStarted ? -6 : -(p * 4),
                 }}
-                transition={{
-                  duration: phase === 'sealed' ? 0.55 : 0.85,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : {
+                        duration: phase === 'sealed' ? 0.55 : 0.85,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
+                }
                 style={{ transformStyle: 'preserve-3d' }}
                 onClick={triggerOpenSequence}
                 className={`relative w-full ${contained ? 'h-[305px] max-w-[252px]' : 'h-[345px] max-w-[285px] sm:h-[375px] sm:max-w-[310px]'} ${
@@ -2507,8 +2779,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* TOP PETAL FLAP (Folds UPWARD +162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateX: isStarted ? 162 : 0, z: 10 }}
-                  transition={{ duration: 0.96, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateX: isStarted ? 162 : p * 74, z: 10 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.96, delay: isStarted ? 0.14 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'top center',
                     transformStyle: 'preserve-3d',
@@ -2546,8 +2822,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* BOTTOM PETAL FLAP (Folds DOWNWARD -162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateX: isStarted ? -162 : 0, z: 8 }}
-                  transition={{ duration: 0.96, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateX: isStarted ? -162 : -(p * 74), z: 8 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.96, delay: isStarted ? 0.2 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'bottom center',
                     transformStyle: 'preserve-3d',
@@ -2585,8 +2865,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* LEFT PETAL FLAP (Folds LEFT -162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -162 : 0, z: 6 }}
-                  transition={{ duration: 0.96, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateY: isStarted ? -162 : -(p * 74), z: 6 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.96, delay: isStarted ? 0.26 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
@@ -2617,8 +2901,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* RIGHT PETAL FLAP (Folds RIGHT +162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? 162 : 0, z: 5 }}
-                  transition={{ duration: 0.96, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ rotateY: isStarted ? 162 : p * 74, z: 5 }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 0.96, delay: isStarted ? 0.26 : 0, ease: [0.22, 1, 0.36, 1] }
+                  }
                   style={{
                     transformOrigin: 'right center',
                     transformStyle: 'preserve-3d',
@@ -2720,10 +3008,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    scaleY: isLifting ? 1 : isStarted ? 0.45 : 0.16,
-                    opacity: isStarted ? 1 : 0.35,
+                    scaleY: isLifting ? 1 : isStarted ? 0.45 : 0.16 + p * 0.46,
+                    opacity: isStarted ? 1 : 0.35 + p * 0.65,
                   }}
-                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     background: palette.cardBg,
                     borderColor: palette.cardBorder,
@@ -2740,8 +3028,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     className="pointer-events-none absolute inset-2 border opacity-40"
                   />
                   <motion.div
-                    animate={{ opacity: isLifting ? 1 : 0 }}
-                    transition={{ duration: 0.45, delay: isLifting ? 0.12 : 0 }}
+                    animate={{ opacity: isLifting ? 1 : p * 0.85 }}
+                    transition={isDragging ? dragTrans : { duration: 0.45, delay: isLifting ? 0.12 : 0 }}
                     className="w-full"
                   >
                     {renderInnerInvitationFace(contained)}
@@ -2752,10 +3040,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isLifting ? (contained ? -128 : -154) : isStarted ? -70 : -24,
-                    rotateX: isLifting ? 360 : isStarted ? 150 : 0,
+                    y: isLifting ? (contained ? -128 : -154) : isStarted ? -70 : -(24 + p * 66),
+                    rotateX: isLifting ? 360 : isStarted ? 150 : p * 125,
                   }}
-                  transition={{ duration: 0.98, ease: [0.16, 1, 0.3, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.98, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     background:
                       'linear-gradient(180deg, #F6E1A4 0%, #C59B3F 36%, #7A5414 78%, #3F2806 100%)',
@@ -2774,10 +3062,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isLifting ? (contained ? 128 : 154) : isStarted ? 70 : 24,
-                    rotateX: isLifting ? -360 : isStarted ? -150 : 0,
+                    y: isLifting ? (contained ? 128 : 154) : isStarted ? 70 : 24 + p * 66,
+                    rotateX: isLifting ? -360 : isStarted ? -150 : -(p * 125),
                   }}
-                  transition={{ duration: 0.98, ease: [0.16, 1, 0.3, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.98, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     background:
                       'linear-gradient(180deg, #F6E1A4 0%, #C59B3F 36%, #7A5414 78%, #3F2806 100%)',
@@ -2801,18 +3089,19 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   </span>
                 </motion.div>
 
-                {/* VERTICAL SILK TIE CORD (Unties & parts cleanly before scroll unfurls!) */}
+                {/* VERTICAL SILK TIE CORD (Unties & slides cleanly as you pull!) */}
                 <motion.div
                   animate={{
-                    scaleY: isStarted ? 0 : 1,
-                    opacity: isStarted ? 0 : 1,
+                    scaleY: isStarted ? 0 : Math.max(0.15, 1 - p * 0.72),
+                    x: isStarted ? 0 : Math.max(-44, Math.min(44, dragDelta.x * 0.45)),
+                    opacity: isStarted ? 0 : 1 - p * 0.65,
                   }}
-                  transition={{ duration: 0.3 }}
+                  transition={isDragging ? dragTrans : { duration: 0.3 }}
                   style={{ background: palette.waxOuter }}
-                  className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-20 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-95 shadow"
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-24 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-95 shadow-md"
                 />
 
-                {/* CENTER SILK TIE SEAL (Unfastens to unroll scroll!) */}
+                {/* CENTER SILK TIE SEAL (Pull or tap to unfasten & unroll scroll!) */}
                 <div className="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2">
                   {renderSparkleBurst()}
                   <motion.button
@@ -2822,12 +3111,22 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     animate={
                       isStarted
                         ? { scale: 1.4, opacity: 0, rotate: 20 }
-                        : { scale: [1, 1.07, 1], opacity: 1 }
+                        : isDragging
+                          ? {
+                              x: Math.max(-42, Math.min(42, dragDelta.x * 0.45)),
+                              y: Math.max(-42, Math.min(42, dragDelta.y * 0.45)),
+                              scale: 1 + p * 0.14,
+                              rotate: p * 18,
+                              opacity: 1 - p * 0.28,
+                            }
+                          : { x: 0, y: 0, scale: [1, 1.07, 1], rotate: 0, opacity: 1 }
                     }
                     transition={
-                      isStarted
-                        ? { duration: 0.32 }
-                        : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+                      isDragging
+                        ? dragTrans
+                        : isStarted
+                          ? { duration: 0.32 }
+                          : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
                     }
                     whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
                     whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
@@ -2920,10 +3219,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     {/* Vinyl Disc */}
                     <motion.div
                       animate={{
-                        rotate: isLifting ? 560 : isStarted ? 190 : 0,
-                        scale: isLifting ? 1.06 : 1,
+                        rotate: isLifting ? 560 : isStarted ? 190 : p * 145,
+                        scale: isLifting ? 1.06 : 1 + p * 0.03,
                       }}
-                      transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                      transition={isDragging ? dragTrans : { duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
                       style={{
                         background:
                           'repeating-radial-gradient(circle at center, #0F0F0F 0px, #0F0F0F 3px, #242424 4px, #121212 6px)',
@@ -2962,8 +3261,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       {/* Swinging Metallic Tonearm (Rotates +26deg onto the vinyl!) */}
                       <motion.div
                         initial={false}
-                        animate={{ rotate: isStarted ? 27 : 2 }}
-                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        animate={{ rotate: isStarted ? 27 : 2 + p * 24 }}
+                        transition={isDragging ? dragTrans : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         style={{ transformOrigin: 'top center' }}
                         className="pointer-events-none absolute top-4 flex flex-col items-center"
                       >
@@ -3047,11 +3346,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isFinishing ? 102 : isLifting ? 88 : 4,
-                    scale: isLifting ? 1.03 : 0.94,
-                    z: isLifting ? 20 : -6,
+                    y: isFinishing ? 102 : isLifting ? 88 : 4 + p * 78,
+                    scale: isLifting ? 1.03 : 0.94 + p * 0.08,
+                    z: isLifting ? 20 : -6 + p * 20,
                   }}
-                  transition={{ duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     background: palette.cardBg,
                     borderColor: palette.cardBorder,
@@ -3078,11 +3377,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 <motion.div
                   initial={false}
                   animate={{
-                    y: isLifting ? -68 : 0,
-                    opacity: isFinishing ? 0 : isLifting ? 0.3 : 1,
+                    y: isLifting ? -68 : -(p * 36),
+                    opacity: isFinishing ? 0 : isLifting ? 0.3 : 1 - p * 0.14,
                     z: 10,
                   }}
-                  transition={{ duration: 0.88, ease: [0.22, 1, 0.36, 1] }}
+                  transition={isDragging ? dragTrans : { duration: 0.88, ease: [0.22, 1, 0.36, 1] }}
                   onClick={triggerOpenSequence}
                   style={{
                     background: palette.envTopFlap,
@@ -3091,7 +3390,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     boxShadow: '0 24px 58px rgba(0,0,0,0.52), inset 0 2px 14px rgba(255,255,255,0.4)',
                   }}
                   className={`absolute inset-0 z-30 flex flex-col items-center justify-between overflow-hidden rounded-[24px] border-2 p-5 text-center ${
-                    phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+                    phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
                   {/* Prismatic Glass Diagonal Shimmer + Faceted Crystal Bevel SVG */}
@@ -3155,12 +3454,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       animate={
                         isStarted
                           ? { x: 58, opacity: 0, scale: 1.15 }
-                          : { x: [0, 4, 0], opacity: 1 }
+                          : isDragging
+                            ? { x: p * 46, y: p * 10, opacity: 1 - p * 0.25 }
+                            : { x: [0, 4, 0], y: 0, opacity: 1 }
                       }
                       transition={
-                        isStarted
-                          ? { duration: 0.36 }
-                          : { duration: 2, repeat: Infinity, ease: 'easeInOut' }
+                        isDragging
+                          ? dragTrans
+                          : isStarted
+                            ? { duration: 0.36 }
+                            : { duration: 2, repeat: Infinity, ease: 'easeInOut' }
                       }
                       style={{
                         background: palette.waxOuter,
@@ -3244,14 +3547,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                           ? contained
                             ? -148
                             : -178
-                          : 6,
-                      scale: isFinishing ? 1.08 : isLifting ? 1.02 : 0.94,
+                          : 6 - p * 38,
+                      scale: isFinishing ? 1.08 : isLifting ? 1.02 : 0.94 + p * 0.04,
                       z: isFinishing ? 18 : 0,
                     }}
-                    transition={{
-                      duration: isFinishing ? 0.48 : 0.95,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
+                    transition={
+                      isDragging
+                        ? dragTrans
+                        : {
+                            duration: isFinishing ? 0.48 : 0.95,
+                            ease: [0.16, 1, 0.3, 1],
+                          }
+                    }
                     style={{
                       background: palette.cardBg,
                       borderColor: palette.cardBorder,
@@ -3350,17 +3657,21 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   <motion.div
                     initial={false}
                     animate={{
-                      rotateX: isStarted ? -178 : 0,
+                      rotateX: isStarted ? -178 : -(p * 112),
                       z: isLifting ? -4 : 9,
                     }}
-                    transition={{
-                      rotateX: {
-                        duration: 0.88,
-                        delay: isStarted ? 0.12 : 0,
-                        ease: [0.22, 1, 0.36, 1],
-                      },
-                      z: { duration: 0.05 },
-                    }}
+                    transition={
+                      isDragging
+                        ? dragTrans
+                        : {
+                            rotateX: {
+                              duration: 0.88,
+                              delay: isStarted ? 0.12 : 0,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                            z: { duration: 0.05 },
+                          }
+                    }
                     style={{
                       transformOrigin: 'top center',
                       transformStyle: 'preserve-3d',
@@ -3446,12 +3757,16 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       animate={
                         isStarted
                           ? { scale: 1.35, y: -18, rotate: -16, opacity: 0 }
-                          : { scale: [1, 1.06, 1], opacity: 1 }
+                          : isDragging
+                            ? { scale: 1 + p * 0.14, y: -(p * 22), rotate: -(p * 12), opacity: 1 - p * 0.25 }
+                            : { scale: [1, 1.06, 1], y: 0, rotate: 0, opacity: 1 }
                       }
                       transition={
-                        isStarted
-                          ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
-                          : { duration: 2.3, repeat: Infinity, ease: 'easeInOut' }
+                        isDragging
+                          ? dragTrans
+                          : isStarted
+                            ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+                            : { duration: 2.3, repeat: Infinity, ease: 'easeInOut' }
                       }
                       whileHover={phase === 'sealed' ? { scale: 1.12 } : undefined}
                       whileTap={phase === 'sealed' ? { scale: 0.93 } : undefined}
@@ -3498,6 +3813,24 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               }}
               className="pointer-events-none mt-5 h-5 w-[78%] rounded-full blur-xs"
             />
+
+            {/* Live Tactile Pull / Tear Progress Pill (appears dynamically while user drags!) */}
+            {phase === 'sealed' && isDragging && p > 0.03 && (
+              <div className="pointer-events-none mt-1 flex w-48 items-center gap-2 rounded-full border border-white/25 bg-black/50 px-3 py-1 backdrop-blur-md">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    style={{
+                      width: `${Math.min(100, Math.round((p / 0.58) * 100))}%`,
+                      background: palette.trimColor,
+                    }}
+                    className="h-full rounded-full transition-[width] duration-75"
+                  />
+                </div>
+                <span className="text-[10px] font-bold text-white/95">
+                  {Math.min(100, Math.round((p / 0.58) * 100))}%
+                </span>
+              </div>
+            )}
           </motion.div>
 
           {/* Bottom Controls: PIN Input + Open 3D Button */}

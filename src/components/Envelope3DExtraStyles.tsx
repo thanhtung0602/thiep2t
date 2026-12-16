@@ -41,6 +41,8 @@ interface Envelope3DExtraStylesProps {
   weddingDateDisplay: string;
   initials: string;
   isBirthday: boolean;
+  dragProgress?: number;
+  isDragging?: boolean;
   triggerOpenSequence: () => void;
   renderInnerInvitationFace: (compact?: boolean) => React.ReactNode;
   renderSparkleBurst: () => React.ReactNode;
@@ -59,6 +61,8 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
   weddingDateDisplay,
   initials,
   isBirthday,
+  dragProgress = 0,
+  isDragging = false,
   triggerOpenSequence,
   renderInnerInvitationFace,
   renderSparkleBurst,
@@ -67,6 +71,8 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
   const isStarted = phase !== 'sealed';
   const isLifting = phase === 'lifting' || phase === 'finishing';
   const isFinishing = phase === 'finishing';
+  const p = isStarted ? 0 : Math.max(0, Math.min(1, dragProgress));
+  const dragTrans = { duration: 0.04, ease: 'linear' as const };
 
   // --------------------------------------------------------------------
   // STYLE 11: 3D THEATER VELVET CURTAIN PARTING (Rèm nhung sân khấu kéo vén 3D)
@@ -99,8 +105,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         >
           {/* Warm Volumetric Stage Spotlight Cone */}
           <motion.div
-            animate={{ opacity: isStarted ? 0.95 : 0.2, scaleY: isLifting ? 1.2 : 0.7 }}
-            transition={{ duration: 0.85 }}
+            animate={{
+              opacity: isStarted ? 0.95 : 0.2 + p * 0.65,
+              scaleY: isLifting ? 1.2 : 0.7 + p * 0.35,
+            }}
+            transition={isDragging ? dragTrans : { duration: 0.85 }}
             style={{
               background: `conic-gradient(from 180deg at 50% 0%, transparent 140deg, ${palette.ambientGlow} 180deg, transparent 220deg)`,
             }}
@@ -111,11 +120,11 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         {/* CENTER STAGE ILLUMINATED INVITATION CARD (Glides forward in 3D Z-space!) */}
         <motion.div
           animate={{
-            scale: isFinishing ? 1.12 : isLifting ? 1.04 : 0.88,
-            z: isFinishing ? 46 : isLifting ? 26 : -4,
-            y: isLifting ? 0 : 10,
+            scale: isFinishing ? 1.12 : isLifting ? 1.04 : 0.88 + p * 0.08,
+            z: isFinishing ? 46 : isLifting ? 26 : -4 + p * 14,
+            y: isLifting ? 0 : 10 - p * 6,
           }}
-          transition={{ duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
+          transition={isDragging ? dragTrans : { duration: 0.92, ease: [0.16, 1, 0.3, 1] }}
           style={{
             background: palette.cardBg,
             borderColor: palette.cardBorder,
@@ -133,12 +142,14 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         <motion.div
           initial={false}
           animate={{
-            scaleX: isStarted ? 0.16 : 1,
-            x: isStarted ? -12 : 0,
-            rotateY: isStarted ? -28 : 0,
+            scaleX: isStarted ? 0.16 : 1 - p * 0.56,
+            x: isStarted ? -12 : -(p * 8),
+            rotateY: isStarted ? -28 : -(p * 18),
             z: 12,
           }}
-          transition={{ duration: 1.02, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          transition={
+            isDragging ? dragTrans : { duration: 1.02, delay: isStarted ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }
+          }
           style={{
             transformOrigin: 'left center',
             background: palette.envLeftFlap,
@@ -146,19 +157,33 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               'repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0px, rgba(255,255,255,0.12) 14px, rgba(0,0,0,0.34) 28px)',
             borderColor: palette.trimColor,
           }}
-          className="pointer-events-none absolute bottom-0 left-0 top-8 z-30 w-[51%] rounded-bl-[18px] border-r-2 shadow-2xl"
-        />
+          className={`absolute bottom-0 left-0 top-8 z-30 w-[51%] rounded-bl-[18px] border-r-2 shadow-2xl ${
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+          }`}
+        >
+          {/* Left Golden Silk Pull Cord & Tassel */}
+          <span
+            style={{ background: palette.trimColor }}
+            className="pointer-events-none absolute right-2 top-6 h-[56%] w-1 rounded-full opacity-80 shadow"
+          />
+          <span
+            style={{ background: palette.waxOuter }}
+            className="pointer-events-none absolute right-1 top-[64%] h-7 w-3 rounded-b-full border border-white/40 shadow-md"
+          />
+        </motion.div>
 
         {/* RIGHT PLEATED 3D VELVET CURTAIN DRAPE */}
         <motion.div
           initial={false}
           animate={{
-            scaleX: isStarted ? 0.16 : 1,
-            x: isStarted ? 12 : 0,
-            rotateY: isStarted ? 28 : 0,
+            scaleX: isStarted ? 0.16 : 1 - p * 0.56,
+            x: isStarted ? 12 : p * 8,
+            rotateY: isStarted ? 28 : p * 18,
             z: 12,
           }}
-          transition={{ duration: 1.02, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          transition={
+            isDragging ? dragTrans : { duration: 1.02, delay: isStarted ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }
+          }
           style={{
             transformOrigin: 'right center',
             background: palette.envRightFlap,
@@ -166,8 +191,20 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               'repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0px, rgba(255,255,255,0.12) 14px, rgba(0,0,0,0.34) 28px)',
             borderColor: palette.trimColor,
           }}
-          className="pointer-events-none absolute bottom-0 right-0 top-8 z-30 w-[51%] rounded-br-[18px] border-l-2 shadow-2xl"
-        />
+          className={`absolute bottom-0 right-0 top-8 z-30 w-[51%] rounded-br-[18px] border-l-2 shadow-2xl ${
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
+          }`}
+        >
+          {/* Right Golden Silk Pull Cord & Tassel */}
+          <span
+            style={{ background: palette.trimColor }}
+            className="pointer-events-none absolute left-2 top-6 h-[56%] w-1 rounded-full opacity-80 shadow"
+          />
+          <span
+            style={{ background: palette.waxOuter }}
+            className="pointer-events-none absolute left-1 top-[64%] h-7 w-3 rounded-b-full border border-white/40 shadow-md"
+          />
+        </motion.div>
 
         {/* TOP GILDED PROSCENIUM PELMET VALANCE WITH SCALLOPED GOLD FRINGE */}
         <div
@@ -282,15 +319,17 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           {/* TOP ACCORDION Z-PANEL (Folded OVER top half -> hinges UP +174deg!) */}
           <motion.div
             initial={false}
-            animate={{ rotateX: isStarted ? 174 : 0, z: 10 }}
-            transition={{ duration: 0.92, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ rotateX: isStarted ? 174 : p * 92, z: 10 }}
+            transition={
+              isDragging ? dragTrans : { duration: 0.92, delay: isStarted ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }
+            }
             style={{
               transformOrigin: 'top center',
               transformStyle: 'preserve-3d',
             }}
             onClick={triggerOpenSequence}
             className={`absolute inset-x-0 top-0 z-30 h-[52%] ${
-              phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+              phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
             }`}
           >
             {/* Front Folded Face */}
@@ -338,15 +377,17 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           {/* BOTTOM ACCORDION Z-PANEL (Folded OVER bottom half -> hinges DOWN -174deg!) */}
           <motion.div
             initial={false}
-            animate={{ rotateX: isStarted ? -174 : 0, z: 8 }}
-            transition={{ duration: 0.96, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ rotateX: isStarted ? -174 : -(p * 92), z: 8 }}
+            transition={
+              isDragging ? dragTrans : { duration: 0.96, delay: isStarted ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }
+            }
             style={{
               transformOrigin: 'bottom center',
               transformStyle: 'preserve-3d',
             }}
             onClick={triggerOpenSequence}
             className={`absolute inset-x-0 bottom-0 z-30 h-[52%] ${
-              phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+              phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
             }`}
           >
             {/* Front Folded Face */}
@@ -464,18 +505,18 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         <motion.div
           initial={false}
           animate={{
-            rotateY: isLifting ? -156 : isStarted ? -64 : 0,
-            rotateZ: isStarted ? -6 : 0,
+            rotateY: isLifting ? -156 : isStarted ? -64 : -(p * 74),
+            rotateZ: isStarted ? -6 : -(p * 5),
             z: 12,
           }}
-          transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          transition={isDragging ? dragTrans : { duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
           onClick={triggerOpenSequence}
           style={{
             transformOrigin: 'left center',
             transformStyle: 'preserve-3d',
           }}
           className={`absolute inset-y-1 left-0 z-30 w-[52%] ${
-            phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
           }`}
         >
           <div
@@ -522,18 +563,18 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         <motion.div
           initial={false}
           animate={{
-            rotateY: isLifting ? 156 : isStarted ? 64 : 0,
-            rotateZ: isStarted ? 6 : 0,
+            rotateY: isLifting ? 156 : isStarted ? 64 : p * 74,
+            rotateZ: isStarted ? 6 : p * 5,
             z: 12,
           }}
-          transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          transition={isDragging ? dragTrans : { duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
           onClick={triggerOpenSequence}
           style={{
             transformOrigin: 'right center',
             transformStyle: 'preserve-3d',
           }}
           className={`absolute inset-y-1 right-0 z-30 w-[52%] ${
-            phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
           }`}
         >
           <div
@@ -678,12 +719,20 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
                 key={deg}
                 initial={false}
                 animate={{
-                  rotate: isStarted ? deg + 78 : deg,
-                  x: isStarted ? Math.cos(((deg + 45) * Math.PI) / 180) * 155 : 0,
-                  y: isStarted ? Math.sin(((deg + 45) * Math.PI) / 180) * 155 : 0,
+                  rotate: isStarted ? deg + 78 : deg + p * 44,
+                  x: isStarted
+                    ? Math.cos(((deg + 45) * Math.PI) / 180) * 155
+                    : Math.cos(((deg + 45) * Math.PI) / 180) * (p * 74),
+                  y: isStarted
+                    ? Math.sin(((deg + 45) * Math.PI) / 180) * 155
+                    : Math.sin(((deg + 45) * Math.PI) / 180) * (p * 74),
                   opacity: isLifting ? 0 : 1,
                 }}
-                transition={{ duration: 0.78, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : { duration: 0.78, delay: isStarted ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }
+                }
                 style={{
                   background: palette.envTopFlap,
                   borderColor: palette.trimColor,
@@ -747,12 +796,12 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         <motion.div
           initial={false}
           animate={{
-            x: isFinishing ? 0 : isLifting ? 24 : 14,
-            scale: isFinishing ? 1.1 : isLifting ? 1.04 : 0.94,
+            x: isFinishing ? 0 : isLifting ? 24 : 14 + p * 54,
+            scale: isFinishing ? 1.1 : isLifting ? 1.04 : 0.94 + p * 0.07,
             rotateY: 0,
-            z: isLifting ? 26 : -14,
+            z: isLifting ? 26 : -14 + p * 22,
           }}
-          transition={{ duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
+          transition={isDragging ? dragTrans : { duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
           onClick={triggerOpenSequence}
           style={{
             background: palette.cardBg,
@@ -763,14 +812,18 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
               : '0 12px 28px rgba(0,0,0,0.35)',
           }}
           className={`absolute inset-y-2 left-4 right-2 z-20 flex flex-col items-center justify-center overflow-hidden rounded-2xl border-2 px-5 py-4 ${
-            phase === 'sealed' ? 'cursor-pointer' : ''
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : ''
           }`}
         >
           {renderInnerInvitationFace(true)}
           {/* Satin Ribbon Pull Tab sticking out on the right edge */}
           <motion.span
-            animate={phase === 'sealed' ? { x: [0, 5, 0] } : { opacity: 0 }}
-            transition={{ duration: 1.6, repeat: phase === 'sealed' ? Infinity : 0 }}
+            animate={phase === 'sealed' ? { x: isDragging ? p * 12 : [0, 5, 0] } : { opacity: 0 }}
+            transition={
+              isDragging
+                ? dragTrans
+                : { duration: 1.6, repeat: phase === 'sealed' ? Infinity : 0 }
+            }
             style={{ background: palette.linerBg }}
             className="pointer-events-none absolute -right-1 top-1/2 flex h-12 w-7 -translate-y-1/2 items-center justify-center rounded-l-full text-xs font-black text-white shadow-md"
           >
@@ -782,12 +835,12 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
         <motion.div
           initial={false}
           animate={{
-            x: isLifting ? -225 : isStarted ? -85 : 0,
-            rotateY: isLifting ? -24 : isStarted ? -8 : 0,
-            opacity: isLifting ? 0 : 1,
+            x: isLifting ? -225 : isStarted ? -85 : -(p * 110),
+            rotateY: isLifting ? -24 : isStarted ? -8 : -(p * 12),
+            opacity: isLifting ? 0 : 1 - p * 0.12,
             z: 14,
           }}
-          transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+          transition={isDragging ? dragTrans : { duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
           onClick={triggerOpenSequence}
           style={{
             background: palette.envTopFlap,
@@ -796,7 +849,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
             boxShadow: '16px 28px 60px rgba(0,0,0,0.55)',
           }}
           className={`absolute inset-y-0 left-0 right-8 z-30 flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-5 ${
-            phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+            phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -884,13 +937,15 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
       <motion.div
         initial={false}
         animate={{
-          x: isLifting ? -125 : isStarted ? -45 : 0,
-          y: isLifting ? -125 : isStarted ? -45 : 0,
-          rotateZ: isLifting ? -14 : 0,
+          x: isLifting ? -125 : isStarted ? -45 : -(p * 52),
+          y: isLifting ? -125 : isStarted ? -45 : -(p * 52),
+          rotateZ: isLifting ? -14 : -(p * 6),
           opacity: isLifting ? 0 : 1,
           z: 12,
         }}
-        transition={{ duration: 0.92, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        transition={
+          isDragging ? dragTrans : { duration: 0.92, delay: isStarted ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }
+        }
         onClick={triggerOpenSequence}
         style={{
           background: palette.envTopFlap,
@@ -899,7 +954,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           clipPath: 'polygon(0 0, 100% 0, 0 100%)',
         }}
         className={`absolute inset-0 z-30 rounded-3xl border-2 shadow-2xl ${
-          phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+          phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
         }`}
       >
         <div className="p-5 text-left">
@@ -914,13 +969,15 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
       <motion.div
         initial={false}
         animate={{
-          x: isLifting ? 125 : isStarted ? 45 : 0,
-          y: isLifting ? 125 : isStarted ? 45 : 0,
-          rotateZ: isLifting ? 14 : 0,
+          x: isLifting ? 125 : isStarted ? 45 : p * 52,
+          y: isLifting ? 125 : isStarted ? 45 : p * 52,
+          rotateZ: isLifting ? 14 : p * 6,
           opacity: isLifting ? 0 : 1,
           z: 12,
         }}
-        transition={{ duration: 0.92, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        transition={
+          isDragging ? dragTrans : { duration: 0.92, delay: isStarted ? 0.12 : 0, ease: [0.22, 1, 0.36, 1] }
+        }
         onClick={triggerOpenSequence}
         style={{
           background: palette.envBottomFlap,
@@ -929,7 +986,7 @@ export const Envelope3DExtraStyles: React.FC<Envelope3DExtraStylesProps> = ({
           clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
         }}
         className={`absolute inset-0 z-30 flex items-end justify-end rounded-3xl border-2 p-5 text-right shadow-2xl ${
-          phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'
+          phase === 'sealed' ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
         }`}
       >
         <div>

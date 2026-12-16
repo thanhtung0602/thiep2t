@@ -64,7 +64,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 1. ENVELOPE OLIVE — Olive Pocket Envelope with Twin Tilted Polaroids + Gold Heart Seal
   if (layout === 'envelope-olive') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F5F4EE] px-4 pb-16 pt-16 text-center text-[#3E4C34] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3E4C34] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Save The Date" defaultText="SAVE THE DATE • GARDEN INVITATION" editableText controls={subElementControls}>
@@ -123,7 +123,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 2. ARCH CRIMSON — Velvet Imperial Keyhole Arch + Gold Corner Brackets + Song Hỷ Crest
   if (layout === 'arch-crimson') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#6C0E16] via-[#4A070D] to-[#2C0408] px-4 pb-16 pt-16 text-center text-[#FAF0DC] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#6C0E16]/72 via-[#4A070D]/46 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF0DC] sm:px-8 sm:pt-20`}>
         <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#E2C275]/35 sm:inset-5" />
         <div className="relative z-10 mx-auto max-w-lg">
           {freeWatermark}
@@ -170,7 +170,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 3. MINIMAL LILY — Asymmetric Swiss Fine-Art Spread (Giant Monogram Left + Floating Portrait Right)
   if (layout === 'minimal-lily') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F7F6F1] px-4 pb-16 pt-16 text-[#252420] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#252420] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-3xl">
           {freeWatermark}
           <div className={`grid items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12 sm:gap-8'}`}>
@@ -232,7 +232,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 4. SONG HỶ ARCH — Scarlet Vermilion Gate with Giant Translucent 囍 Backdrop & Twin Circular Cameos
   if (layout === 'song-hy-arch') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#9B1822] px-4 pb-16 pt-16 text-center text-[#FFF6E5] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#9B1822]/72 via-[#9B1822]/45 to-transparent px-4 pb-16 pt-16 text-center text-[#FFF6E5] sm:px-8 sm:pt-20`}>
         {/* Giant Architectural 囍 Watermark */}
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-serif text-[260px] font-bold leading-none text-[#F2D68A]/10 select-none sm:text-[360px]">
           囍
@@ -287,7 +287,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 5. HERITAGE GOLD — Embossed Antique Brass Relief Plaque with Octagonal Medallion
   if (layout === 'heritage-gold') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#1D150E] px-4 pb-16 pt-16 text-center text-[#F6E5BE] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#1D150E]/72 via-[#1D150E]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F6E5BE] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-xl rounded-xl border border-[#C5A059]/60 bg-gradient-to-b from-[#2A1F14] via-[#21170E] to-[#17100A] p-6 shadow-[0_28px_70px_rgba(0,0,0,0.65)] sm:p-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-3 text-[#D4AF37]">
@@ -335,7 +335,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 6. ARCH IVORY — Neo-Classical Marble Cathedral Archway with Floating Ivory Ribbon Banner
   if (layout === 'arch-ivory') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FBF9F5] px-4 pb-16 pt-16 text-center text-[#2E2722] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2E2722] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Thánh Đường" defaultText="TOGETHER FOREVER • TRÂN TRỌNG KÍNH MỜI" editableText controls={subElementControls}>
@@ -379,7 +379,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 7. POLAROID EDITORIAL — Kinfolk Tactile Collage Desk with Washi-Taped Polaroid Stack
   if (layout === 'polaroid-editorial') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#EFECE6] px-4 pb-16 pt-16 text-[#23201D] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#23201D] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl text-center">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Nhãn Polaroid" defaultText="INSTANT LOVE ARCHIVE • KINFOLK STORY" editableText controls={subElementControls}>
@@ -428,7 +428,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 8. CALLIGRAPHY CRIMSON — Vertical Hanging Silk Banner (Trướng Cưới Thư Pháp)
   if (layout === 'calligraphy-crimson') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FDF6F0] px-4 pb-16 pt-16 text-[#6B121A] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#6B121A] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl">
           {freeWatermark}
           <div className={`grid items-stretch gap-5 overflow-hidden rounded-2xl border-2 border-[#9B1C26]/40 bg-white shadow-xl ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
@@ -483,7 +483,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 9. SAGE LOTUS — Pressed-Paper Oval Cameo Window Framed by Soft Botanical Mist
   if (layout === 'sage-lotus') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EDF2EC] via-[#F5F8F4] to-[#E6EFE5] px-4 pb-16 pt-16 text-center text-[#2B4031] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2B4031] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-[36px] border border-[#C6D6C5] bg-white/90 px-6 py-9 shadow-[0_24px_60px_rgba(43,64,49,0.1)] sm:px-10 sm:py-11">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Sen Xanh" defaultText="BOTANICAL LOTUS • SAVE THE DATE" editableText controls={subElementControls}>
@@ -523,7 +523,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 10. CALLIGRAPHY EMERALD — Deep Emerald Velvet Jewelry Frame + Diamond Bevel Portrait
   if (layout === 'calligraphy-emerald') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E2F26] via-[#133C31] to-[#0A221C] px-4 pb-16 pt-16 text-center text-[#F4EFE4] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E2F26]/72 via-[#133C31]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F4EFE4] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-3xl border border-[#D4B675]/50 bg-[#0D2B23]/80 px-6 py-9 shadow-2xl sm:px-10">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Lục Bảo" defaultText="EMERALD COUTURE • WEDDING INVITATION" editableText controls={subElementControls}>
@@ -564,7 +564,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
   // 11. MIDNIGHT GALA — Cinema Red-Carpet Premiere Poster with Starry Spotlight
   if (layout === 'midnight-gala') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#080C18] px-4 pb-16 pt-16 text-center text-[#FAF3E6] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#080C18]/72 via-[#080C18]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF3E6] sm:px-8 sm:pt-20`}>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(226,194,117,0.22),transparent_70%)]" />
         <div className="relative z-10 mx-auto max-w-2xl">
           {freeWatermark}
@@ -614,7 +614,7 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
 
   // 12. SANTORINI ARCH — Aegean Whitewashed Dome Window + Cobalt Mediterranean Tile Accent
   return (
-    <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E4D8A] via-[#1C6FB8] to-[#F3F8FC] px-4 pb-16 pt-16 text-center text-[#0F355C] sm:px-8 sm:pt-20`}>
+    <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E4D8A]/45 via-[#1C6FB8]/22 to-transparent px-4 pb-16 pt-16 text-center text-[#0F355C] sm:px-8 sm:pt-20`}>
       <div className="mx-auto max-w-lg">
         {freeWatermark}
         <EditableSlot slotId="hero-kicker" label="Tiêu đề Santorini" defaultText="DESTINATION WEDDING • AEGEAN BLUE" editableText controls={subElementControls}>

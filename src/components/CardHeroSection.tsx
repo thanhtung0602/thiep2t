@@ -160,7 +160,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'robocat-door') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0EA5E9] via-[#7DD3FC] to-[#FCE7F3] px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0EA5E9]/40 via-[#7DD3FC]/20 to-transparent px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
         >
           {/* Soft Sky Clouds */}
           <div className="pointer-events-none absolute -left-10 top-12 h-24 w-40 rounded-full bg-white/45 blur-md" />
@@ -256,7 +256,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'pirate-wanted') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#F4DFB6] via-[#E9CC96] to-[#DCBA7C] px-4 pb-16 pt-16 text-center text-[#451A03] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#F4DFB6]/44 via-[#E9CC96]/22 to-transparent px-4 pb-16 pt-16 text-center text-[#451A03] sm:px-8 sm:pt-20`}
         >
           <div className="pointer-events-none absolute inset-3 border-2 border-[#78350F]/45" />
           <div className="pointer-events-none absolute inset-5 border border-dashed border-[#78350F]/35" />
@@ -366,7 +366,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'forest-spirit') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#064E3B] via-[#0F5132] to-[#134E4A] px-4 pb-16 pt-16 text-center text-[#ECFDF5] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#064E3B]/72 via-[#0F5132]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#ECFDF5] sm:px-8 sm:pt-20`}
         >
           {/* Firefly Glow Orbs */}
           <div className="pointer-events-none absolute left-10 top-20 h-3 w-3 rounded-full bg-[#FEF08A] shadow-[0_0_24px_8px_rgba(254,240,138,0.65)]" />
@@ -482,7 +482,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'magic-moon') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#1E1B4B] via-[#4C1D95] to-[#9D174D] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#1E1B4B]/74 via-[#4C1D95]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
         >
           <div className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#F472B6]/25 blur-[95px]" />
           <div className="relative z-10 mx-auto max-w-lg">
@@ -577,7 +577,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'electric-card') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FEF9C3] via-[#FDE047] to-[#FACC15] px-4 pb-16 pt-16 text-center text-[#422006] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FEF9C3]/46 via-[#FDE047]/22 to-transparent px-4 pb-16 pt-16 text-center text-[#422006] sm:px-8 sm:pt-20`}
         >
           <div className="relative z-10 mx-auto max-w-md">
             {FreeWatermark}
@@ -697,7 +697,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'cartoon-birthday') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#BAE6FD] via-[#FDF2F8] to-[#FEF3C7] px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#BAE6FD]/40 via-[#FDF2F8]/20 to-transparent px-4 pb-16 pt-16 text-center text-[#0C4A6E] sm:px-8 sm:pt-20`}
         >
           {/* Decorative Festive Bunting */}
           <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-3 opacity-85">
@@ -822,7 +822,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'genz-bill') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FEF9C3] via-[#FFFDF7] to-[#FFE4E6] px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
         >
           <div className="relative z-10 mx-auto max-w-md">
             {FreeWatermark}
@@ -951,7 +951,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'genz-news') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0F172A] via-[#1E1B4B] to-[#312E81] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0F172A]/74 via-[#1E1B4B]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
         >
           <div className="relative z-10 mx-auto max-w-lg">
             {FreeWatermark}
@@ -1055,7 +1055,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'genz-groupchat') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EDE9FE] via-[#FDF2F8] to-[#FEF9C3] px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
         >
           <div className="relative z-10 mx-auto max-w-lg">
             {FreeWatermark}
@@ -1180,7 +1180,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (heroFrame === 'genz-tour') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-br from-[#0B041A] via-[#26074D] to-[#6B126E] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0B041A]/74 via-[#26074D]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
         >
           <div className="pointer-events-none absolute -left-16 top-16 h-60 w-60 rounded-full bg-[#22D3EE]/25 blur-[90px]" />
           <div className="pointer-events-none absolute -right-16 bottom-12 h-60 w-60 rounded-full bg-[#FF3D9A]/35 blur-[90px]" />
@@ -1356,7 +1356,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (isBday && (visualStyle === 'birthday-party' || !isVipCard)) {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFF6F9] via-[#FFFDF7] to-[#FEF3C7]/45 px-4 pb-16 pt-16 text-center text-[#3D2332] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3D2332] sm:px-8 sm:pt-20`}
         >
           {/* Decorative Pastel Balloons & Confetti */}
           <div className="pointer-events-none absolute -left-8 top-10 h-28 w-20 rounded-full bg-[#FDA4AF]/35 blur-[1px]" />
@@ -1463,10 +1463,10 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
         <section
           className={`relative ${topOffset} overflow-hidden px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20 ${
             isY2kBday
-              ? 'bg-gradient-to-br from-[#120726] via-[#2A0E59] to-[#58105C] text-white'
+              ? 'bg-gradient-to-b from-[#120726]/74 via-[#2A0E59]/46 to-transparent text-white'
               : isDarkBday
-                ? 'bg-gradient-to-b from-[#0E1426] via-[#090D18] to-[#05070D] text-[#FAF3E6]'
-                : 'bg-gradient-to-b from-[#FCF7F2] via-[#FAF1EB] to-[#F4E6DD] text-[#3D252B]'
+                ? 'bg-gradient-to-b from-[#0E1426]/74 via-[#090D18]/46 to-transparent text-[#FAF3E6]'
+                : 'bg-transparent text-[#3D252B]'
           }`}
         >
           <div
@@ -1587,8 +1587,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
       return (
         <section
           className={`relative ${topOffset} ${
-            isNoir ? 'bg-[#F5F3EE] text-[#111111]' : `${tokens.pageBg} ${tokens.headingColor}`
-          } border-b-2 border-current/25 px-4 pb-16 pt-16 sm:px-8 sm:pt-20`}
+            isNoir ? 'bg-transparent text-[#111111]' : `bg-transparent ${tokens.headingColor}`
+          } px-4 pb-16 pt-16 sm:px-8 sm:pt-20`}
         >
           <div className="mx-auto max-w-2xl text-center">
             {!isVipCard ? (
@@ -1712,7 +1712,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (visualStyle === 'imperial-royal') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#6B0D15] via-[#53080F] to-[#380408] px-4 pb-16 pt-16 text-center text-[#FAF3E6] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#6B0D15]/72 via-[#53080F]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF3E6] sm:px-8 sm:pt-20`}
         >
           {/* Radial Velvet Spotlight */}
           <div className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#D4AF37]/20 blur-[90px]" />
@@ -1856,7 +1856,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
       if (isOcean) {
         return (
           <section
-            className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0369A1] via-[#0EA5E9] to-[#E0F2FE] px-4 pb-16 pt-16 text-center text-[#082F49] sm:px-8 sm:pt-20`}
+            className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0369A1]/45 via-[#0EA5E9]/22 to-transparent px-4 pb-16 pt-16 text-center text-[#082F49] sm:px-8 sm:pt-20`}
           >
             <div className="relative z-10 mx-auto max-w-lg">
               {FreeWatermark}
@@ -2033,7 +2033,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (visualStyle === 'botanical-garden') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden ${tokens.pageBg} px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
         >
           {/* Twin Botanical Corner Watercolors */}
           <svg
@@ -2134,7 +2134,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (visualStyle === 'chibi-kawaii') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFFDF2] via-[#FFEBF2]/70 to-[#FFFDF4] px-4 pb-16 pt-16 text-center text-[#3B2F2F] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3B2F2F] sm:px-8 sm:pt-20`}
         >
           <div className="mx-auto max-w-lg">
             {FreeWatermark}
@@ -2239,7 +2239,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (visualStyle === 'anime-manga') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#DBEAFE]/70 via-[#FCE7F3] to-[#FFF5F9] px-4 pb-16 pt-16 text-center text-[#4C1D42] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#4C1D42] sm:px-8 sm:pt-20`}
         >
           {/* Floating Sakura Petals SVG */}
           <svg
@@ -2329,7 +2329,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
     if (visualStyle === 'genz-y2k') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-gradient-to-br from-[#120826] via-[#260D4F] to-[#4A0D4E] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#120826]/74 via-[#260D4F]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}
         >
           <div className="pointer-events-none absolute -left-16 top-16 h-56 w-56 rounded-full bg-[#22D3EE]/25 blur-[90px]" />
           <div className="pointer-events-none absolute -right-16 bottom-12 h-56 w-56 rounded-full bg-[#FF3D9A]/30 blur-[90px]" />
@@ -2413,7 +2413,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
             : isVipCard
               ? 'min-h-[560px] sm:min-h-[690px]'
               : 'min-h-[440px] sm:min-h-[540px]'
-        } flex items-end justify-center overflow-hidden bg-[#0A0E1A]`}
+        } flex items-end justify-center overflow-hidden bg-transparent`}
       >
         <motion.img
           src={card.heroPhotoUrl}

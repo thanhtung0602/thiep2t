@@ -340,7 +340,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
           />
 
           <div
-            className={`mt-8 grid ${twoColClass} divide-y-2 border-y-2 border-[#111111] bg-[#FAF8F4] text-[#111111] ${
+            className={`mt-8 grid ${twoColClass} divide-y-2 border-y-2 border-[#111111] bg-[#FAF8F4]/86 text-[#111111] backdrop-blur-sm ${
               isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
             } divide-[#111111]`}
           >
@@ -475,8 +475,8 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 bidirectional={bidirectionalMotion}
                 className={`group relative overflow-hidden rounded-3xl border ${
                   isY2k
-                    ? 'border-[#FF3D9A]/60 bg-[#140A29] shadow-[0_0_32px_rgba(255,61,154,0.22)]'
-                    : 'border-[#E2C275]/45 bg-[#0D1322] shadow-2xl'
+                    ? 'border-[#FF3D9A]/60 bg-[#140A29]/82 backdrop-blur-md shadow-[0_0_32px_rgba(255,61,154,0.22)]'
+                    : 'border-[#E2C275]/45 bg-[#0D1322]/82 backdrop-blur-md shadow-2xl'
                 }`}
               >
                 <div
@@ -1361,7 +1361,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 visualStyle === 'anime-manga'
                   ? 'bg-[#FCE7F3]/75 text-[#4C1D42]'
                   : visualStyle === 'botanical-garden'
-                    ? 'bg-[#EEF3EA] text-[#2F3E2E]'
+                    ? 'bg-[#EEF3EA]/80 text-[#2F3E2E] backdrop-blur-sm'
                     : 'bg-[#FEF9C3]/75 text-[#3B2F2F]'
               }`}
             >
@@ -1419,7 +1419,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   if (visualStyle === 'editorial-newspaper') {
     return (
       <div
-        className={`mt-8 grid ${threeColClass} divide-y-2 border-y-2 border-[#111111] bg-[#FAF8F4] text-[#111111] ${
+        className={`mt-8 grid ${threeColClass} divide-y-2 border-y-2 border-[#111111] bg-[#FAF8F4]/86 text-[#111111] backdrop-blur-sm ${
           isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
         } divide-[#111111]`}
       >

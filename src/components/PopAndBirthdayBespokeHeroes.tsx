@@ -69,7 +69,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 1. CHIBI COUPLE STICKER — Pastel Scrapbook Sticker Board
   if (layout === 'chibi-couple-sticker') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FFF9EC] px-4 pb-16 pt-16 text-center text-[#3B2F2F] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3B2F2F] sm:px-8 sm:pt-20`}>
         <div className="relative mx-auto max-w-lg rounded-[32px] border-[3px] border-[#3B2F2F] bg-white p-6 shadow-[8px_8px_0_#FF6B8B] sm:p-8">
           {freeWatermark}
           <span className="inline-block rounded-full border-2 border-[#3B2F2F] bg-[#FEF08A] px-4 py-1 text-[10px] font-black uppercase tracking-wider">
@@ -99,7 +99,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 2. ANIME SAKURA SKY — Shinkai Sunset Widescreen Cinema Frame + Subtitle Bar
   if (layout === 'anime-sakura-sky') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#38BDF8] via-[#F9A8D4] to-[#FFF1F7] px-4 pb-16 pt-16 text-center text-[#4C1D42] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#38BDF8]/36 via-[#F9A8D4]/20 to-transparent px-4 pb-16 pt-16 text-center text-[#4C1D42] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl">
           {freeWatermark}
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-white drop-shadow sm:tracking-[0.34em]">
@@ -139,7 +139,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 3. MANGA PANEL STORY — Dynamic 3-Panel Black-Ink Manga Page
   if (layout === 'manga-panel-story') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-white px-3 pb-14 pt-14 text-[#111111] sm:px-6 sm:pt-18`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#111111] sm:px-6 sm:pt-18`}>
         <div className="mx-auto max-w-2xl border-[4px] border-[#111111] bg-white p-3 shadow-[10px_10px_0_#111111] sm:p-5">
           {freeWatermark}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[#111111] pb-2 font-mono text-[10px] font-black uppercase tracking-widest">
@@ -178,7 +178,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 4. GENZ Y2K CD — Iridescent Chrome Jewel-Case CD Cover
   if (layout === 'genz-y2k-cd') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#16082E] via-[#220B45] to-[#0E051E] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#16082E]/74 via-[#220B45]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/50 bg-[#22D3EE]/15 px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-[#67E8F9]">
@@ -226,7 +226,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 5. GENZ IG STORY — Full-Screen Social Story UI Card
   if (layout === 'genz-ig-story') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-br from-[#FDE2E4] via-[#FCE7F3] to-[#E0E7FF] px-4 pb-16 pt-16 sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FDE2E4]/38 via-[#FCE7F3]/20 to-transparent px-4 pb-16 pt-16 sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-[370px] overflow-hidden rounded-[34px] border-[5px] border-[#1F1F1F] bg-[#111111] shadow-2xl">
           <div className="relative aspect-[9/14] w-full overflow-hidden">
             <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
@@ -272,7 +272,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 6. CHIBI TEA CEREMONY — Festive Red-Gold Chibi Vu Quy Card
   if (layout === 'chibi-tea-ceremony') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#991B1B] via-[#B91C1C] to-[#FFF7ED] px-4 pb-16 pt-16 text-center text-[#7F1D1D] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#991B1B]/66 via-[#B91C1C]/36 to-transparent px-4 pb-16 pt-16 text-center text-[#7F1D1D] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-[30px] border-4 border-[#FACC15] bg-[#FFFBEB] p-6 shadow-2xl sm:p-8">
           {freeWatermark}
           <div className="inline-flex items-center gap-2 rounded-full bg-[#B91C1C] px-4 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-[#FEF08A]">
@@ -302,7 +302,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 7. WEBTOON PASTEL CHAT — K-Webtoon Phone Chat Thread
   if (layout === 'webtoon-pastel-chat') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EDE9FE] via-[#FCE7F3] to-[#F5F3FF] px-4 pb-16 pt-16 text-[#3B1E54] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#3B1E54] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-md overflow-hidden rounded-[32px] border-2 border-[#C4B5FD] bg-white shadow-2xl">
           <div className="flex items-center justify-between bg-gradient-to-r from-[#A855F7] to-[#EC4899] px-5 py-3.5 text-white">
             <div className="flex items-center gap-2">
@@ -340,7 +340,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 8. GENZ VINYL PLAYLIST — Streaming Music Player Now-Playing Card
   if (layout === 'genz-vinyl-playlist') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#111827] via-[#1E1B4B] to-[#090D16] px-4 pb-16 pt-16 text-white sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#111827]/74 via-[#1E1B4B]/46 to-transparent px-4 pb-16 pt-16 text-white sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-md rounded-[30px] border border-white/15 bg-white/8 p-6 shadow-2xl backdrop-blur-md">
           {freeWatermark}
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.24em] text-[#A5B4FC]">
@@ -388,7 +388,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 9. BIRTHDAY PASTEL BALLOON — Floating Pastel Bunting & Balloon Celebration
   if (layout === 'birthday-pastel-balloon') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FCE7F3] via-[#FEF9C3] to-[#E0F2FE] px-4 pb-16 pt-16 text-center text-[#4A1D4B] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FCE7F3]/42 via-[#FEF9C3]/22 to-transparent px-4 pb-16 pt-16 text-center text-[#4A1D4B] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-[34px] border-4 border-white bg-white/92 p-6 shadow-2xl sm:p-9">
           {freeWatermark}
           <div className="flex justify-center gap-2 text-2xl">🎈 🎉 🎂 🎊 🎈</div>
@@ -418,7 +418,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 10. BIRTHDAY KIDS CHIBI — Storybook Pop-Up Party Ticket
   if (layout === 'birthday-kids-chibi') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FFFBEB] px-4 pb-16 pt-16 text-center text-[#431407] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#431407] sm:px-8 sm:pt-20`}>
         <div className="relative mx-auto max-w-lg rounded-[30px] border-[3px] border-dashed border-[#F97316] bg-white p-6 shadow-[8px_8px_0_#FDE047] sm:p-8">
           {freeWatermark}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF08A] px-4 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-[#9A3412]">
@@ -448,7 +448,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 11. BIRTHDAY FLORAL BRUNCH — Garden Tea-Party Brunch Arch Card
   if (layout === 'birthday-floral-brunch') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FBF4F0] px-4 pb-16 pt-16 text-center text-[#5C2B33] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#5C2B33] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-t-[200px] rounded-b-3xl border border-[#EBC9C2] bg-white px-6 pb-9 pt-10 shadow-xl sm:px-10">
           {freeWatermark}
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B85D6E]">
@@ -477,7 +477,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 12. BIRTHDAY CHAMPAGNE GALA — Black-Tie Champagne Tower VIP Gala
   if (layout === 'birthday-champagne-gala') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#0D0B0E] px-4 pb-16 pt-16 text-center text-[#FAF1DC] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0D0B0E]/74 via-[#0D0B0E]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF1DC] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-3xl border border-[#E5C158]/55 bg-gradient-to-b from-[#1B161C] to-[#0D0B0E] px-6 py-10 shadow-2xl sm:px-10">
           {freeWatermark}
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C158]/60 bg-[#E5C158]/15 px-4 py-1 text-[10px] font-bold uppercase tracking-[0.28em] text-[#F2D68A]">
@@ -506,7 +506,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
   // 13. BIRTHDAY ROSE COUTURE — Haute Couture Birthday Magazine Cover
   if (layout === 'birthday-rose-couture') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FDF2F5] px-4 pb-16 pt-16 text-center text-[#4A1828] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#4A1828] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg overflow-hidden border-2 border-[#C85A78] bg-white p-4 shadow-2xl sm:p-6">
           {freeWatermark}
           <p className="font-serif text-3xl font-black tracking-[0.12em] text-[#B83B60] sm:text-5xl sm:tracking-[0.16em]">
@@ -538,7 +538,7 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
 
   // 14. BIRTHDAY Y2K NEON — Cyber Club VIP Pass + Neon Grid
   return (
-    <section className={`relative ${topOffset} overflow-hidden bg-[#0B041A] px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}>
+    <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0B041A]/74 via-[#0B041A]/46 to-transparent px-4 pb-16 pt-16 text-center text-white sm:px-8 sm:pt-20`}>
       <div className="mx-auto max-w-lg rounded-3xl border-2 border-[#22D3EE] bg-gradient-to-b from-[#1C0938] to-[#0E0520] p-6 shadow-[0_0_50px_rgba(34,211,238,0.28)] sm:p-8">
         {freeWatermark}
         <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF3D9A] to-[#22D3EE] px-4 py-1 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-white">

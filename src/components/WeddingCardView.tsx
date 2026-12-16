@@ -1171,11 +1171,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       <div
         className={`relative z-10 ${
           isUnifiedSheet
-            ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border-2 ${baseTokens.cardBorder} ${
+            ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                 baseTokens.isDark
-                  ? 'bg-[#111522]/76 backdrop-blur-md'
-                  : 'bg-[#FFFDF9]/72 backdrop-blur-md'
-              } shadow-[0_32px_95px_rgba(0,0,0,0.34)] ring-1 ring-inset ring-[#C5A059]/40`
+                  ? 'bg-[#0F1320]/56 backdrop-blur-md'
+                  : 'bg-[#FFFDF9]/54 backdrop-blur-md'
+              } shadow-[0_28px_85px_rgba(0,0,0,0.28)] ring-1 ring-inset ring-[#C5A059]/30`
             : ''
         }`}
         style={
@@ -1199,17 +1199,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         <div
           className={
             isPhotoCanvas
-              ? `mx-auto ${isMobileFrame ? 'px-2 pt-2' : 'max-w-[820px] px-2.5 pt-3 sm:px-4 sm:pt-5'}`
+              ? `mx-auto ${isMobileFrame ? 'px-1 pt-1' : 'max-w-[860px] px-2 pt-2 sm:px-4 sm:pt-3'}`
               : ''
           }
         >
-          <div
-            className={
-              isPhotoCanvas
-                ? `overflow-hidden ${isMobileFrame ? 'rounded-[22px]' : 'rounded-[22px] sm:rounded-[28px]'} border border-white/40 shadow-[0_26px_75px_rgba(0,0,0,0.28)]`
-                : ''
-            }
-          >
+          <div className={isPhotoCanvas ? 'overflow-hidden' : ''}>
             <CardHeroSection
               card={card}
               tokens={tokens}
@@ -2113,9 +2107,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       >
       <footer
         data-card-section="footer"
-        className={`px-4 pt-10 text-center ${
+        className={`border-t px-4 pt-12 text-center ${
           isPreview ? 'pb-16' : 'pb-24 sm:pb-14'
-        } ${tokens.footerBg} ${tokens.footerText}`}
+        } ${
+          tokens.isDark
+            ? 'border-white/12 bg-gradient-to-t from-[#090C14]/75 via-[#090C14]/42 to-transparent text-[#FAF5EC]'
+            : 'border-[#C5A059]/20 bg-gradient-to-t from-[#1E1915]/68 via-[#1E1915]/36 to-transparent text-[#FAF5EC]'
+        }`}
       >
         <p className="font-serif text-xl italic">
           {isBirthday

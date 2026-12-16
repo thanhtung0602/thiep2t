@@ -107,7 +107,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
 
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#690D14] via-[#8E1621] to-[#690D14] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#690D14]/68 via-[#8E1621]/40 to-transparent px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'}`}
         >
@@ -403,7 +403,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const bInitial = (bride.trim().split(' ').pop() || 'L').charAt(0).toUpperCase();
 
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#ECE8E1] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'}`}
         >
@@ -637,7 +637,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];
 
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F9EAE7] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'}`}
         >
@@ -863,7 +863,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const brideSplit = splitTwoTierName(card.bride.fullName);
 
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#EFF4EE] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[880px]'}`}
         >
@@ -1203,7 +1203,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#EFECE6] via-[#F5F3EE] to-[#EEF2F6] px-3 pb-14 pt-14 text-[#1E293B] sm:px-6 sm:pb-18 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#1E293B] sm:px-6 sm:pb-18 sm:pt-18`}
       >
         <div className="mx-auto max-w-2xl">
           {freeWatermark}
@@ -1901,7 +1901,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FAF3F0] via-[#FFF6F4] to-[#FAF3F0] px-2.5 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-2.5 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-18`}
       >
         <div className="mx-auto max-w-5xl">
           {freeWatermark}
@@ -1965,7 +1965,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-trau-cau-xanh') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-[#FAF6ED] px-4 pb-16 pt-16 text-center text-[#1B4332] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#1B4332] sm:px-8 sm:pt-20`}
       >
         <div className="pointer-events-none absolute inset-3 rounded-[28px] border-2 border-[#2D6A4F]/40" />
         <div className="pointer-events-none absolute inset-5 rounded-[22px] border border-dashed border-[#991B1B]/35" />
@@ -2061,7 +2061,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-sen-hong-thuan-viet') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFF5F8] via-[#FFEBF1] to-[#FFF9FB] px-4 pb-16 pt-16 text-center text-[#831843] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#831843] sm:px-8 sm:pt-20`}
       >
         <div className="pointer-events-none absolute left-3 top-1/2 hidden -translate-y-1/2 text-[11px] font-bold tracking-[0.32em] text-[#BE185D]/55 [writing-mode:vertical-rl] sm:block">
           BÁCH NIÊN GIAI LÃO
@@ -2157,7 +2157,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   // 3. FREE — ÁO DÀI ĐỎ SON (CHIA 2 CỘT BẤT ĐỐI XỨNG)
   if (layout === 'vn-ao-dai-do-son') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FAF4EB]`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent`}>
         <div
           className={`grid ${
             isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:min-h-[600px] sm:grid-cols-12'
@@ -2260,7 +2260,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-tre-ngoc-lang-que') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-[#F5EFE2] px-4 pb-16 pt-16 text-center text-[#3E2723] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3E2723] sm:px-8 sm:pt-20`}
       >
         <div className="relative z-10 mx-auto max-w-xl">
           {freeWatermark}
@@ -2356,7 +2356,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-hoa-mai-nam-bo') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#B91C1C] via-[#DC2626] to-[#991B1B] px-4 pb-16 pt-14 text-center text-[#FEF3C7] sm:px-8 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#B91C1C]/70 via-[#DC2626]/42 to-transparent px-4 pb-16 pt-14 text-center text-[#FEF3C7] sm:px-8 sm:pt-18`}
       >
         <div className="relative z-10 mx-auto max-w-xl">
           {freeWatermark}
@@ -2456,7 +2456,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-dong-son-lac-viet') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FAF2E2] to-[#F3E5CA] px-4 pb-16 pt-16 text-center text-[#5A151B] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#5A151B] sm:px-8 sm:pt-20`}
       >
         {/* Monumental Dong Son Bronze Drum Sun Gold Foil SVG */}
         <svg
@@ -2555,7 +2555,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-cung-dinh-hue') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E1E38] via-[#13294B] to-[#0B172C] px-4 pb-16 pt-14 text-center text-[#F2D99B] sm:px-8 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0E1E38]/74 via-[#13294B]/46 to-transparent px-4 pb-16 pt-14 text-center text-[#F2D99B] sm:px-8 sm:pt-18`}
       >
         <div className="pointer-events-none absolute inset-3 rounded-[28px] border border-[#E6C983]/45" />
 
@@ -2653,7 +2653,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-long-phung-son-mai') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#171311] via-[#211A16] to-[#110D0B] px-4 pb-16 pt-16 text-center text-[#E8C980] sm:px-8 sm:pt-20`}
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#171311]/74 via-[#211A16]/46 to-transparent px-4 pb-16 pt-16 text-center text-[#E8C980] sm:px-8 sm:pt-20`}
       >
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -2755,7 +2755,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   if (layout === 'vn-den-long-hoi-an') {
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FBF1E3] to-[#F3E1CA] px-4 pb-16 pt-12 text-center text-[#4F1F16] sm:px-8 sm:pt-14`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-12 text-center text-[#4F1F16] sm:px-8 sm:pt-14`}
       >
         <div className="relative z-10 mx-auto max-w-xl">
           {/* Silk Hoi An Lantern Garland */}
@@ -2861,7 +2861,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   // 10. VIP — CHIẾU THƯ PHƯỢNG HOÀNG (PORCELAIN IVORY SILK & GOLD FOIL)
   return (
     <section
-      className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#3A1914] to-[#26100D] px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
+      className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#3A1914]/72 via-[#26100D]/44 to-transparent px-4 pb-16 pt-16 text-center sm:px-8 sm:pt-20`}
     >
       <div className="relative z-10 mx-auto max-w-lg">
         {/* Top Ebony & Champagne Roller */}

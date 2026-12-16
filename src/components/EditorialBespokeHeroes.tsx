@@ -68,7 +68,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 1. NEWSPAPER VOGUE — Authentic Broadsheet Front Page
   if (layout === 'newspaper-vogue') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F5F2EB] px-3 pb-14 pt-14 text-[#161513] sm:px-6 sm:pt-18`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#161513] sm:px-6 sm:pt-18`}>
         <div className="mx-auto max-w-2xl border-y-4 border-double border-[#161513] bg-[#FAF8F3] px-4 py-6 shadow-xl sm:px-8 sm:py-8">
           {freeWatermark}
           <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#161513] pb-2 font-mono text-[9px] uppercase tracking-wider sm:text-[9.5px] sm:tracking-widest">
@@ -118,7 +118,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 2. WAX SEAL KRAFT — Handmade Kraft Paper Mailer + Twine Ribbon + Red Wax Stamp
   if (layout === 'wax-seal-kraft') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#DFCDB4] px-4 pb-16 pt-16 text-center text-[#3F2E1E] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3F2E1E] sm:px-8 sm:pt-20`}>
         <div className="relative mx-auto max-w-lg rounded-sm border-2 border-dashed border-[#8D6E4C] bg-[#EFE3CF] p-6 shadow-[0_22px_55px_rgba(63,46,30,0.22)] sm:p-9">
           {/* Vintage Postage Stamp Top Right */}
           <div className="absolute right-2.5 top-2.5 flex h-11 w-10 flex-col items-center justify-center border-2 border-dotted border-[#8D6E4C] bg-[#FAF3E6] text-[7.5px] font-bold uppercase text-[#8D6E4C] sm:right-4 sm:top-4 sm:h-14 sm:w-12 sm:text-[8px]">
@@ -169,7 +169,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 3. WINDOW FRAME CREAM — French Mullioned Courtyard Window Opening
   if (layout === 'window-frame-cream') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F7F1E7] px-4 pb-16 pt-16 text-center text-[#3D3127] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3D3127] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Khung Cửa Sổ" defaultText="OPEN THE WINDOW TO OUR FOREVER" editableText controls={subElementControls}>
@@ -214,7 +214,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 4. TERRACOTTA BOHO — Sun-Baked Desert Clay Half-Sun Arch
   if (layout === 'terracotta-boho') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F7EDE4] px-4 pb-16 pt-16 text-[#6B3222] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#6B3222] sm:px-8 sm:pt-20`}>
         {/* Warm Terracotta Rising Sun Semi-Circle */}
         <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-[#D97757]/25" />
         <div className="relative z-10 mx-auto max-w-2xl">
@@ -262,7 +262,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 5. LAVENDER BLUSH — Scalloped Provence Cameo & Watercolor Lavender Mist
   if (layout === 'lavender-blush') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#F5EFFB] via-[#FDF7FB] to-[#F3E9F8] px-4 pb-16 pt-16 text-center text-[#4C2F5E] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#4C2F5E] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-[40px] border-2 border-[#DFC9EE] bg-white/92 px-6 py-9 shadow-[0_22px_55px_rgba(76,47,94,0.12)] sm:px-10">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Lavender" defaultText="PROVENCE LAVENDER • ROMANTIC WEDDING" editableText controls={subElementControls}>
@@ -299,7 +299,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 6. DOUBLE HAPPINESS IVORY — Sculptural Ivory Card with Bold Vermilion 囍 Cutout
   if (layout === 'double-happiness-ivory') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#FAF6EE] px-4 pb-16 pt-16 text-center text-[#2F251E] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2F251E] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-xl rounded-xl border border-[#DFD2BC] bg-white px-6 py-10 shadow-xl sm:px-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-4">
@@ -340,7 +340,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 7. SPLIT VERTICAL NOIR — High-Fashion 50/50 Vertical Split (Obsidian Spine Left + Monochrome Photo Right)
   if (layout === 'split-vertical-noir') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#111111] text-white`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#111111]/74 via-[#111111]/48 to-transparent text-white`}>
         <div className={`mx-auto grid max-w-5xl ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
           {/* Left Stark Obsidian Editorial Panel */}
           <div className="flex flex-col justify-between px-6 py-14 text-left sm:px-12 sm:py-18">
@@ -389,7 +389,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 8. RIBBON CHAMPAGNE — Couture Satin Ribbon Sash Tying Vertical Portrait
   if (layout === 'ribbon-champagne') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#F7F1E8] px-4 pb-16 pt-16 text-center text-[#3D2E20] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3D2E20] sm:px-8 sm:pt-20`}>
         <div className="relative mx-auto max-w-lg overflow-hidden rounded-3xl border border-[#DFCBB0] bg-[#FFFDF9] px-6 py-10 shadow-2xl sm:px-10">
           {/* Vertical Champagne Satin Ribbon Accent */}
           <div className="pointer-events-none absolute inset-y-0 left-1/2 w-12 -translate-x-1/2 bg-gradient-to-r from-[#EDE0CB]/55 via-[#F6ECDC]/85 to-[#EDE0CB]/55" />
@@ -430,7 +430,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 9. GOLDEN CIRCLE VELVET — Art-Deco Midnight Concentric Sunburst Rings
   if (layout === 'golden-circle-velvet') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#12101A] px-4 pb-16 pt-16 text-center text-[#FAF3E0] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#12101A]/72 via-[#12101A]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF3E0] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Vòng Tròn Vàng" defaultText="ART DECO VELVET • GOLDEN HALO" editableText controls={subElementControls}>
@@ -468,7 +468,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 10. TROPICAL PALM — Resort Destination Postcard with Emerald Border & Travel Stamp
   if (layout === 'tropical-palm') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#EAF4EC] px-4 pb-16 pt-16 text-[#183C2E] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-[#183C2E] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-[6px] border-[#1E5641] bg-white shadow-2xl">
           <div className="relative aspect-[16/10] w-full overflow-hidden">
             <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
@@ -506,7 +506,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
       </div>
     );
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#181614] px-3 pb-16 pt-16 text-[#F5ECE0] sm:px-6 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#181614]/72 via-[#181614]/44 to-transparent px-3 pb-16 pt-16 text-[#F5ECE0] sm:px-6 sm:pt-20`}>
         <div className="mx-auto max-w-2xl rounded-xl border border-[#3A352E] bg-[#0F0E0C] shadow-2xl">
           <SprocketRow />
           <div className="px-4 py-3 text-center">
@@ -552,7 +552,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 12. ROYAL BLUE SILVER — Starlight Sapphire Shield & Sterling Silver Constellation
   if (layout === 'royal-blue-silver') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0A1931] via-[#12294D] to-[#0A1931] px-4 pb-16 pt-16 text-center text-[#F1F5F9] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#0A1931]/72 via-[#12294D]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#F1F5F9] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-3xl border border-[#CBD5E1]/40 bg-[#0F2342]/80 px-6 py-9 shadow-[0_28px_70px_rgba(0,0,0,0.55)] sm:px-10">
           {freeWatermark}
           <div className="flex items-center justify-center gap-2 text-[#CBD5E1]">
@@ -590,7 +590,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 13. PEACH BLOSSOM TET — Spring Crimson-Blush Scroll Panel
   if (layout === 'peach-blossom-tet') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FCE7EC] via-[#FFF6F8] to-[#FDE2E8] px-4 pb-16 pt-16 text-center text-[#7E162B] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#7E162B] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-lg rounded-3xl border-2 border-[#E11D48]/35 bg-white/95 px-6 py-9 shadow-xl sm:px-10">
           {freeWatermark}
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE4EA] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#BE123C]">
@@ -620,7 +620,7 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
   // 14. COFFEE ESPRESSO — Artisan Roastery Menu Card
   if (layout === 'coffee-espresso') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-[#2E1E14] px-4 pb-16 pt-16 text-[#F5EAD9] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#2E1E14]/72 via-[#2E1E14]/44 to-transparent px-4 pb-16 pt-16 text-[#F5EAD9] sm:px-8 sm:pt-20`}>
         <div className="mx-auto max-w-xl rounded-2xl border border-[#C8A27A]/55 bg-[#3B271B] p-6 shadow-2xl sm:p-9">
           {freeWatermark}
           <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#C8A27A]/35 pb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#DFC094] sm:tracking-[0.26em]">

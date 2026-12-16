@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ChevronsDown,
   Crown,
   Disc3,
   Gem,
@@ -236,6 +237,135 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const [heartCount, setHeartCount] = useState(0);
   const heartIdRef = useRef(1);
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  // Gentle cinematic auto-scroll (live guest card only, auto-pauses on any user scroll/touch/typing)
+  const configuredAutoScrollSpeed = card.customDesign?.autoScrollSpeed || 'slow';
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const autoScrollSubPxRef = useRef(0);
+  const autoScrollUserToggledRef = useRef(false);
+
+  // Start gentle slow auto-scroll ~1.8s after opening the 3D envelope so guests enjoy the Hero first
+  useEffect(() => {
+    if (isPreview || !isEnvelopeOpen || configuredAutoScrollSpeed === 'off') {
+      setIsAutoScrolling(false);
+      return;
+    }
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    autoScrollUserToggledRef.current = false;
+    const timer = window.setTimeout(() => {
+      if (!autoScrollUserToggledRef.current) {
+        setIsAutoScrolling(true);
+      }
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [isPreview, isEnvelopeOpen, configuredAutoScrollSpeed, card.slug]);
+
+  // Smooth 60-120fps delta-time scroll loop (uses behavior:'instant' per frame to bypass CSS smooth-scroll lag)
+  useEffect(() => {
+    if (
+      !isAutoScrolling ||
+      isPreview ||
+      !isEnvelopeOpen ||
+      isGiftModalOpen ||
+      lightboxIndex !== null
+    ) {
+      return;
+    }
+
+    const pxPerSec = configuredAutoScrollSpeed === 'gentle' ? 56 : 34;
+    let rafId: number | null = null;
+    let lastTs = performance.now();
+    autoScrollSubPxRef.current = 0;
+
+    const pauseOnUserInteract = (ev: Event) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('[data-autoscroll-control="true"]')) return;
+      autoScrollUserToggledRef.current = true;
+      setIsAutoScrolling(false);
+    };
+
+    const pauseOnKey = (ev: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End'].includes(ev.code)) {
+        autoScrollUserToggledRef.current = true;
+        setIsAutoScrolling(false);
+      }
+    };
+
+    const pauseOnFormFocus = (ev: FocusEvent) => {
+      const tag = (ev.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        autoScrollUserToggledRef.current = true;
+        setIsAutoScrolling(false);
+      }
+    };
+
+    window.addEventListener('wheel', pauseOnUserInteract, { passive: true });
+    window.addEventListener('touchstart', pauseOnUserInteract, { passive: true });
+    window.addEventListener('keydown', pauseOnKey, { passive: true });
+    document.addEventListener('focusin', pauseOnFormFocus, { passive: true });
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+      lastTs = now;
+
+      const maxScrollY = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (window.scrollY >= maxScrollY - 3) {
+        setIsAutoScrolling(false);
+        return;
+      }
+
+      autoScrollSubPxRef.current += dt * pxPerSec;
+      const wholePx = Math.floor(autoScrollSubPxRef.current);
+      if (wholePx >= 1) {
+        autoScrollSubPxRef.current -= wholePx;
+        const nextY = Math.min(maxScrollY, window.scrollY + wholePx);
+        window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', pauseOnUserInteract);
+      window.removeEventListener('touchstart', pauseOnUserInteract);
+      window.removeEventListener('keydown', pauseOnKey);
+      document.removeEventListener('focusin', pauseOnFormFocus);
+    };
+  }, [
+    isAutoScrolling,
+    isPreview,
+    isEnvelopeOpen,
+    isGiftModalOpen,
+    lightboxIndex,
+    configuredAutoScrollSpeed,
+  ]);
+
+  const toggleAutoScroll = () => {
+    autoScrollUserToggledRef.current = true;
+    setIsAutoScrolling((prev) => {
+      if (!prev) {
+        const maxScrollY = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        if (window.scrollY >= maxScrollY - 12) {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
+      }
+      return !prev;
+    });
+  };
 
   const handleSendHeartBurst = () => {
     const colors =
@@ -805,32 +935,65 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         contained={isPreview}
       />
 
-      {/* Compact Floating Corner Music Toggle Button (Top-Right, always accessible on iOS/Android!) */}
-      {isEnvelopeOpen && !isPreview && card.music.enabled && (
-        <button
-          type="button"
-          onTouchEnd={(e) => {
-            e.preventDefault();
-            toggleMusic();
-          }}
-          onClick={toggleMusic}
-          aria-label={isPlayingMusic ? 'Tắt nhạc nền' : 'Mở nhạc nền'}
-          title={isPlayingMusic ? `Đang phát: ${card.music.trackTitle}` : 'Bật nhạc nền'}
+      {/* Compact Floating Corner Controls Stack (Top-Right: Music + Gentle Auto-Scroll) */}
+      {isEnvelopeOpen && !isPreview && (
+        <div
           data-studio-ignore="true"
-          className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2C275]/65 bg-[#141414]/88 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition active:scale-90 sm:right-5 sm:top-5 sm:h-11 sm:w-11"
+          className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2 sm:right-5 sm:top-5"
         >
-          {isPlayingMusic ? (
-            <div className="relative flex items-center justify-center">
-              <Disc3 className="h-5 w-5 animate-spin-slow text-[#F5DFA9]" />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              </span>
-            </div>
-          ) : (
-            <VolumeX className="h-4 w-4 text-white/75" />
+          {card.music.enabled && (
+            <button
+              type="button"
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                toggleMusic();
+              }}
+              onClick={toggleMusic}
+              aria-label={isPlayingMusic ? 'Tắt nhạc nền' : 'Mở nhạc nền'}
+              title={isPlayingMusic ? `Đang phát: ${card.music.trackTitle}` : 'Bật nhạc nền'}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2C275]/65 bg-[#141414]/88 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition active:scale-90 sm:h-11 sm:w-11"
+            >
+              {isPlayingMusic ? (
+                <div className="relative flex items-center justify-center">
+                  <Disc3 className="h-5 w-5 animate-spin-slow text-[#F5DFA9]" />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  </span>
+                </div>
+              ) : (
+                <VolumeX className="h-4 w-4 text-white/75" />
+              )}
+            </button>
           )}
-        </button>
+
+          <button
+            type="button"
+            data-autoscroll-control="true"
+            onClick={toggleAutoScroll}
+            aria-label={isAutoScrolling ? 'Tạm dừng tự động cuộn' : 'Bật tự động cuộn chậm'}
+            title={
+              isAutoScrolling
+                ? 'Đang tự động cuộn chậm — Chạm để tạm dừng'
+                : 'Bật tự động cuộn chậm'
+            }
+            className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition active:scale-90 sm:h-11 sm:w-11 ${
+              isAutoScrolling
+                ? 'border-[#E2C275]/80 bg-[#141414]/90 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.38)]'
+                : 'border-white/25 bg-[#141414]/72 text-white/70 shadow-[0_6px_18px_rgba(0,0,0,0.28)] hover:border-[#E2C275]/60 hover:text-[#F5DFA9]'
+            }`}
+          >
+            <ChevronsDown
+              className={`h-4 w-4 sm:h-4.5 sm:w-4.5 ${isAutoScrolling ? 'animate-bounce' : ''}`}
+            />
+            {isAutoScrolling && (
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E2C275] opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E2C275]" />
+              </span>
+            )}
+          </button>
+        </div>
       )}
 
       {/* Warm Celebratory Floating Toast Banner when Guest Sends a Wish */}

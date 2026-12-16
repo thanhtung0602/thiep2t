@@ -1432,6 +1432,43 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             </div>
           </div>
 
+          {/* AUTO-SCROLL CINEMA SPEED SELECTOR */}
+          <div className="rounded-2xl border border-[#E6DDD3] bg-[#FDFBF8] p-3">
+            <p className="text-[11px] font-bold text-[#1F1F1F]">
+              Tự động cuộn thiệp chậm rãi khi khách mở
+            </p>
+            <p className="mt-0.5 text-[10px] text-[#6B645C]">
+              Thiệp tự trượt xuống nhẹ nhàng để khách ngắm ảnh &amp; lời mời (tự dừng ngay khi khách chạm vuốt)
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'slow', label: 'Chậm rãi' },
+                  { id: 'gentle', label: 'Vừa êm' },
+                  { id: 'off', label: 'Tắt' },
+                ] as const
+              ).map((opt) => {
+                const active = (customDesign?.autoScrollSpeed || 'slow') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() =>
+                      onChangeCustomDesign((prev) => ({ ...prev, autoScrollSpeed: opt.id }))
+                    }
+                    className={`cursor-pointer rounded-xl border px-2 py-1.5 text-[10.5px] font-semibold transition ${
+                      active
+                        ? 'border-[#C5A059] bg-[#C5A059] text-white shadow-xs'
+                        : 'border-[#E6DDD3] bg-white text-[#4A413A] hover:border-[#C5A059]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* 3D ENVELOPE OPENING STYLE SELECTOR (16 STYLES + LIVE 3D PREVIEW) */}
           <div className="rounded-2xl border border-[#C5A059]/50 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
             <div className="flex items-center justify-between gap-2">

@@ -197,10 +197,13 @@ export type CardCanvasMode =
   | 'photo-magazine-overlay'
   | 'illustrated-stationery';
 
+export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'off';
+
 export interface CustomDesignConfig {
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
   canvasMode?: CardCanvasMode;
+  autoScrollSpeed?: CardAutoScrollSpeed;
   fontStyle?: 'serif' | 'sans' | 'handwriting';
   fontFamily?: CardFontId;
   fontScope?: 'headings' | 'all';

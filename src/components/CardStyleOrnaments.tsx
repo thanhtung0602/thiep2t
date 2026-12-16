@@ -292,27 +292,38 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
 
 export function getStyleSurfaceClass(
   visualStyle: CardVisualStyle,
-  tokens: ThemeVisualTokens
+  tokens: ThemeVisualTokens,
+  translucent = false
 ): string {
   switch (visualStyle) {
     case 'editorial-newspaper':
-      return 'rounded-none border-2 border-[#111111] bg-[#FAF8F4] text-[#111111] shadow-none';
+      return translucent
+        ? 'rounded-none border-2 border-[#111111] bg-[#FAF8F4]/78 text-[#111111] shadow-md backdrop-blur-md'
+        : 'rounded-none border-2 border-[#111111] bg-[#FAF8F4]/92 text-[#111111] shadow-none';
     case 'imperial-royal':
-      return 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/55 bg-[#FFFDF9] shadow-[0_14px_34px_-14px_rgba(139,30,36,0.22)]';
+      return translucent
+        ? 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/65 bg-[#FFFDF9]/76 shadow-[0_14px_34px_-14px_rgba(139,30,36,0.28)] backdrop-blur-md'
+        : 'rounded-t-[36px] rounded-b-2xl border-2 border-[#C5A059]/55 bg-[#FFFDF9]/88 shadow-[0_14px_34px_-14px_rgba(139,30,36,0.22)] backdrop-blur-xs';
     case 'botanical-garden':
-      return 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7] shadow-[0_12px_28px_-14px_rgba(95,111,82,0.22)]';
+      return translucent
+        ? 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7]/76 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.28)] backdrop-blur-md'
+        : 'rounded-[28px] border border-[#C6D1BC] bg-[#FCFBF7]/88 shadow-[0_12px_28px_-14px_rgba(95,111,82,0.22)] backdrop-blur-xs';
     case 'chibi-kawaii':
     case 'birthday-party':
-      return 'rounded-[26px] border-2 border-[#3B2F2F] bg-white shadow-[5px_5px_0_#3B2F2F]';
+      return translucent
+        ? 'rounded-[26px] border-2 border-[#3B2F2F] bg-white/80 shadow-[5px_5px_0_#3B2F2F] backdrop-blur-md'
+        : 'rounded-[26px] border-2 border-[#3B2F2F] bg-white/92 shadow-[5px_5px_0_#3B2F2F]';
     case 'anime-manga':
-      return 'rounded-2xl border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]';
+      return translucent
+        ? 'rounded-2xl border-2 border-[#4C1D42] bg-white/80 shadow-[5px_5px_0_#EC4899] backdrop-blur-md'
+        : 'rounded-2xl border-2 border-[#4C1D42] bg-white/92 shadow-[5px_5px_0_#EC4899]';
     case 'genz-y2k':
-      return 'rounded-2xl border border-[#FF3D9A]/55 bg-[#1B1035]/95 text-[#FDF4FF] shadow-[0_0_24px_rgba(255,61,154,0.2)]';
+      return 'rounded-2xl border border-[#FF3D9A]/55 bg-[#1B1035]/76 text-[#FDF4FF] shadow-[0_0_24px_rgba(255,61,154,0.25)] backdrop-blur-md';
     case 'gala-cinema':
     case 'birthday-luxury':
       return tokens.isDark
-        ? 'rounded-2xl border border-[#E2C275]/45 bg-[#12192A]/90 shadow-[0_16px_40px_rgba(0,0,0,0.4)] backdrop-blur-md'
-        : 'rounded-2xl border border-[#C5A059]/45 bg-white/95 shadow-[0_14px_35px_-14px_rgba(197,160,89,0.28)]';
+        ? 'rounded-2xl border border-[#E2C275]/50 bg-[#12192A]/74 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-md'
+        : 'rounded-2xl border border-[#C5A059]/50 bg-white/78 shadow-[0_14px_35px_-14px_rgba(197,160,89,0.28)] backdrop-blur-md';
     default:
       return `rounded-t-[42px] rounded-b-3xl border ${tokens.cardBorder} ${tokens.cardBg} shadow-sm`;
   }

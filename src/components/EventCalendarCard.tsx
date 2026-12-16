@@ -104,7 +104,7 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }, [calendarInfo.year]);
 
-  const surfaceClass = getStyleSurfaceClass(visualStyle, tokens);
+  const surfaceClass = getStyleSurfaceClass(visualStyle, tokens, true);
   const isDarkSurface =
     visualStyle === 'genz-y2k' ||
     ((visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') && tokens.isDark);

@@ -675,7 +675,17 @@ export const CARD_CANVAS_MODE_OPTIONS: Array<{
 
 const PHOTO_BACKDROP_FULL_LAYOUTS = new Set<TemplateCoverLayout>([
   'vn-hoa-mau-don-vuon-xuan',
+  'vn-ao-dai-do-son',
+  'vn-sen-hong-thuan-viet',
+  'vn-hoa-mai-nam-bo',
+  'vn-trau-cau-xanh',
+  'vn-den-long-hoi-an',
   'arch-ivory',
+  'arch-crimson',
+  'song-hy-arch',
+  'envelope-olive',
+  'sage-lotus',
+  'calligraphy-emerald',
   'santorini-arch',
   'midnight-gala',
   'golden-circle-velvet',
@@ -686,6 +696,9 @@ const PHOTO_BACKDROP_FULL_LAYOUTS = new Set<TemplateCoverLayout>([
   'polaroid-editorial',
   'royal-blue-silver',
   'film-strip-retro',
+  'terracotta-boho',
+  'peach-blossom-tet',
+  'window-frame-cream',
   'anime-sakura-sky',
   'genz-ig-story',
   'genz-vinyl-playlist',
@@ -693,7 +706,6 @@ const PHOTO_BACKDROP_FULL_LAYOUTS = new Set<TemplateCoverLayout>([
   'birthday-rose-couture',
   'birthday-y2k-neon',
   'birthday-floral-brunch',
-  'vn-den-long-hoi-an',
 ]);
 
 const PHOTO_MAGAZINE_OVERLAY_LAYOUTS = new Set<TemplateCoverLayout>([

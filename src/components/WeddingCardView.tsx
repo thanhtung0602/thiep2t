@@ -191,13 +191,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     sectionAltBg: 'bg-transparent',
     cardBg: isPhotoCanvas
       ? baseTokens.isDark
-        ? 'bg-[#0E1322]/78 backdrop-blur-md shadow-[0_20px_52px_rgba(0,0,0,0.45)]'
-        : 'bg-white/84 backdrop-blur-md shadow-[0_18px_48px_rgba(32,24,18,0.14)]'
-      : baseTokens.cardBg,
+        ? 'bg-[#0E1322]/72 backdrop-blur-md shadow-[0_20px_52px_rgba(0,0,0,0.45)]'
+        : 'bg-white/76 backdrop-blur-md shadow-[0_18px_48px_rgba(32,24,18,0.16)]'
+      : baseTokens.isDark
+        ? 'bg-[#121726]/82 backdrop-blur-sm'
+        : 'bg-white/82 backdrop-blur-sm',
     wishItemBg: isPhotoCanvas
       ? baseTokens.isDark
-        ? 'bg-[#161E33]/75'
-        : 'bg-white/75'
+        ? 'bg-[#161E33]/70'
+        : 'bg-white/70'
       : baseTokens.wishItemBg,
   };
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
@@ -283,7 +285,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   );
   // Always replay smooth direction-aware animations on both scroll down and scroll up (flicker-free IntersectionObserver)
   const enableBidirectionalScroll = true;
-  const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
+  const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens, true);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
     ? (guestName?.trim() || (isPreview ? card.customDesign?.vipGuestPreviewName?.trim() : '') || '')
@@ -634,20 +636,23 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       }}
       style={
         {
-          ...(customDesign?.customBgColor ? { backgroundColor: customDesign.customBgColor } : {}),
           ...(customHeadingFontCss ? { '--diy-font-family': customHeadingFontCss } : {}),
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
         } as React.CSSProperties
       }
-      className={`relative min-h-full w-full overflow-x-clip ${
-        customDesign?.customBgColor ? '' : isPhotoCanvas ? 'bg-[#121014]' : baseTokens.pageBg
-      } ${tokens.bodyColor}`}
+      className={`relative min-h-full w-full overflow-x-clip bg-[#121014] ${tokens.bodyColor}`}
     >
-      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Sticky GPU-safe on iOS, Android, Desktop & Preview!) */}
-      {!customDesign?.customBgColor && card.heroPhotoUrl && (
+      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS
+          - Live public page (!isPreview): fixed inset-0 (rock-solid 60fps on iOS Safari & Android Chrome!)
+          - Studio preview (isPreview): sticky top-0 inside the preview scroll container */}
+      {card.heroPhotoUrl && (
         <div
           aria-hidden="true"
-          className="pointer-events-none sticky top-0 z-0 -mb-[100dvh] h-[100dvh] w-full overflow-hidden"
+          className={
+            isPreview
+              ? 'pointer-events-none sticky top-0 z-0 -mb-[100dvh] h-[100dvh] w-full overflow-hidden'
+              : 'pointer-events-none fixed inset-0 z-0 overflow-hidden'
+          }
         >
           <img
             src={card.heroPhotoUrl}
@@ -657,34 +662,41 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             }}
             className={`h-full w-full object-cover ${
               canvasMode === 'photo-magazine-overlay'
-                ? 'scale-[1.03]'
+                ? 'scale-[1.02]'
                 : canvasMode === 'photo-backdrop-full'
-                  ? 'scale-105 blur-[2px]'
-                  : 'scale-110 blur-md brightness-90'
+                  ? 'scale-[1.03] blur-[1px]'
+                  : 'scale-105 blur-[3px] brightness-95'
             }`}
           />
-          {/* Carefully tuned theme-aware atmospheric scrim so cover photo glows while every text remains crisp */}
+          {/* Optional subtle custom color wash (never blocks the cover photo!) */}
+          {customDesign?.customBgColor && (
+            <div
+              className="absolute inset-0 opacity-38"
+              style={{ backgroundColor: customDesign.customBgColor }}
+            />
+          )}
+          {/* Balanced atmospheric veil so the couple's cover photo is UNMISTAKABLY visible on mobile while text stays crisp */}
           <div
             className={`absolute inset-0 bg-gradient-to-b ${
               canvasMode === 'photo-magazine-overlay'
                 ? baseTokens.isDark
-                  ? 'from-[#070A12]/66 via-[#070A12]/46 to-[#070A12]/76'
-                  : 'from-[#FFFDF8]/72 via-[#FFFBF5]/58 to-[#FAF4EA]/78'
+                  ? 'from-[#070A12]/54 via-[#070A12]/36 to-[#070A12]/66'
+                  : 'from-[#FFFDF8]/46 via-[#FFFBF5]/34 to-[#FAF4EA]/54'
                 : canvasMode === 'photo-backdrop-full'
                   ? baseTokens.isDark
-                    ? 'from-[#090D18]/62 via-[#090D18]/48 to-[#090D18]/74'
-                    : 'from-[#FFFDF9]/66 via-[#FFFBF6]/54 to-[#FFF8F0]/72'
+                    ? 'from-[#090D18]/50 via-[#090D18]/36 to-[#090D18]/62'
+                    : 'from-[#FFFDF9]/44 via-[#FFFBF6]/32 to-[#FFF8F0]/50'
                   : baseTokens.isDark
-                    ? 'from-black/58 via-black/48 to-black/68'
-                    : 'from-[#2A201A]/42 via-[#2A201A]/32 to-[#2A201A]/48'
+                    ? 'from-black/48 via-black/34 to-black/58'
+                    : 'from-[#2A201A]/30 via-[#2A201A]/20 to-[#2A201A]/38'
             }`}
           />
-          {/* Subtle luxury radial vignette */}
+          {/* Subtle cinema edge vignette */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 50% 30%, transparent 35%, rgba(0,0,0,0.22) 100%)',
+                'radial-gradient(circle at 50% 35%, transparent 32%, rgba(0,0,0,0.22) 100%)',
             }}
           />
         </div>
@@ -854,12 +866,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {/* UNIFIED CONTINUOUS DESIGNER CANVAS SHELL (Holds Hero + All Sections + Footer seamlessly!) */}
       <div
         className={`relative z-10 ${
-          isUnifiedSheet && !customDesign?.customBgColor
-            ? `mx-auto ${isMobileFrame ? 'my-2 max-w-[374px] rounded-[22px]' : 'my-3 max-w-[820px] rounded-[24px] sm:my-7 sm:rounded-[30px]'} overflow-hidden border-2 ${baseTokens.cardBorder} ${baseTokens.pageBg} shadow-[0_32px_95px_rgba(0,0,0,0.34)] ring-1 ring-inset ring-[#C5A059]/35`
+          isUnifiedSheet
+            ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border-2 ${baseTokens.cardBorder} ${
+                baseTokens.isDark
+                  ? 'bg-[#111522]/76 backdrop-blur-md'
+                  : 'bg-[#FFFDF9]/72 backdrop-blur-md'
+              } shadow-[0_32px_95px_rgba(0,0,0,0.34)] ring-1 ring-inset ring-[#C5A059]/40`
             : ''
         }`}
         style={
-          canvasMode === 'illustrated-stationery' && !customDesign?.customBgColor
+          canvasMode === 'illustrated-stationery'
             ? {
                 backgroundImage:
                   'radial-gradient(rgba(197,160,89,0.16) 1.2px, transparent 1.2px)',
@@ -878,15 +894,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       >
         <div
           className={
-            isPhotoCanvas && !customDesign?.customBgColor
-              ? `mx-auto ${isMobileFrame ? 'px-2 pt-2' : 'max-w-[820px] sm:px-4 sm:pt-5'}`
+            isPhotoCanvas
+              ? `mx-auto ${isMobileFrame ? 'px-2 pt-2' : 'max-w-[820px] px-2.5 pt-3 sm:px-4 sm:pt-5'}`
               : ''
           }
         >
           <div
             className={
-              isPhotoCanvas && !customDesign?.customBgColor
-                ? `overflow-hidden ${isMobileFrame ? 'rounded-[22px]' : 'sm:rounded-[28px]'} border border-white/35 shadow-[0_26px_75px_rgba(0,0,0,0.28)]`
+              isPhotoCanvas
+                ? `overflow-hidden ${isMobileFrame ? 'rounded-[22px]' : 'rounded-[22px] sm:rounded-[28px]'} border border-white/40 shadow-[0_26px_75px_rgba(0,0,0,0.28)]`
                 : ''
             }
           >
@@ -984,17 +1000,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 <div
                   className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
                     visualStyle === 'editorial-newspaper'
-                      ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4] text-[#1F1F1F] shadow-md'
+                      ? 'border-2 border-[#1F1F1F] bg-[#FAF8F4]/78 text-[#1F1F1F] shadow-md backdrop-blur-md'
                       : visualStyle === 'genz-y2k'
-                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/97 shadow-[0_18px_45px_rgba(255,61,154,0.22)]'
+                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/78 shadow-[0_18px_45px_rgba(255,61,154,0.22)] backdrop-blur-md'
                         : visualStyle === 'chibi-kawaii'
-                          ? 'border-2 border-[#3B2F2F] bg-white shadow-[6px_6px_0_#3B2F2F]'
+                          ? 'border-2 border-[#3B2F2F] bg-white/80 shadow-[6px_6px_0_#3B2F2F] backdrop-blur-md'
                           : visualStyle === 'anime-manga'
-                            ? 'border-2 border-[#4C1D42] bg-white shadow-[5px_5px_0_#EC4899]'
+                            ? 'border-2 border-[#4C1D42] bg-white/80 shadow-[5px_5px_0_#EC4899] backdrop-blur-md'
                             : isVipCard
                               ? tokens.isDark
-                                ? 'border-[#E2C275]/55 bg-[#111827]/96 shadow-[0_24px_60px_rgba(0,0,0,0.45)]'
-                                : 'border-[#C5A059]/55 bg-white/97 shadow-[0_20px_50px_rgba(197,160,89,0.18)]'
+                                ? 'border-[#E2C275]/55 bg-[#111827]/76 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md'
+                                : 'border-[#C5A059]/55 bg-white/78 shadow-[0_20px_50px_rgba(197,160,89,0.22)] backdrop-blur-md'
                               : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                   } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
                 >

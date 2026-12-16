@@ -935,7 +935,6 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
     customDesign: {
       envelopeStyle: seed.envelopeStyle,
       customAccentColor: seed.accentColor,
-      ...(seed.bgColor ? { customBgColor: seed.bgColor } : {}),
     },
     isPublished: true,
     updatedAt: '2026-12-16T05:00:00.000Z',

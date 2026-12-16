@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Copy,
   FlipHorizontal2,
@@ -76,6 +76,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   const layerRef = useRef<HTMLDivElement | null>(null);
   const snapXRef = useRef<HTMLDivElement | null>(null);
   const snapYRef = useRef<HTMLDivElement | null>(null);
+  const activeCleanupRef = useRef<(() => void) | null>(null);
+
   const [dragOverCanvas, setDragOverCanvas] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [rotatingInfo, setRotatingInfo] = useState<{
@@ -84,6 +86,25 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState("");
+
+  const clearActiveInteraction = () => {
+    if (activeCleanupRef.current) {
+      activeCleanupRef.current();
+      activeCleanupRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearActiveInteraction();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!interactive) {
+      clearActiveInteraction();
+    }
+  }, [interactive]);
 
   if (!interactive && elements.length === 0) {
     return null;
@@ -115,6 +136,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const initRect = layerRef.current?.getBoundingClientRect();
     if (!initRect || initRect.width === 0 || initRect.height === 0) return;
 
+    clearActiveInteraction();
+
     const targetNode =
       elDomNode ||
       (layerRef.current?.querySelector(
@@ -135,7 +158,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       if (targetNode) targetNode.style.willChange = "left, top";
     }
 
-    // Preserve exact grab offset so auto-scrolling across sections keeps element locked under the finger
     const grabOffsetXPct =
       el.x - ((startClientX - initRect.left) / initRect.width) * 100;
     const grabOffsetYPct =
@@ -147,10 +169,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     let liveSnapY = false;
     let moved = false;
     let rafId: number | null = null;
-
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
 
     const flushPos = () => {
       rafId = null;
@@ -188,7 +206,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         ((clientY - curRect.top) / curRect.height) * 100 + grabOffsetYPct,
       );
 
-      // Smart magnetic center snap (pure DOM ref — ZERO React re-renders during drag)
       liveSnapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
       liveSnapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
       if (liveSnapX) nextX = 50;
@@ -229,7 +246,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleEnd);
       window.removeEventListener("pointercancel", handleEnd);
-      window.removeEventListener("touchmove", preventTouchScroll);
+      window.removeEventListener("blur", handleEnd);
+      if (activeCleanupRef.current === handleEnd) {
+        activeCleanupRef.current = null;
+      }
       if (moved) {
         onMoveElement?.(el.id, liveX, liveY);
       } else {
@@ -237,12 +257,11 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       }
     };
 
+    activeCleanupRef.current = handleEnd;
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleEnd);
-    window.addEventListener("touchmove", preventTouchScroll, {
-      passive: false,
-    });
+    window.addEventListener("blur", handleEnd);
   };
 
   const handleElementPointerDown = (
@@ -261,8 +280,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // Desktop mouse: cho phép kéo trực tiếp trên thân icon
-    // Mobile touch: KHÔNG kích hoạt kéo trên thân icon để ưu tiên 100% cuộn trang mượt, chỉ kéo qua nút tay cầm
     if (isMouse) {
       e.stopPropagation();
       e.preventDefault();
@@ -279,7 +296,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // Trên mobile, chạm vào icon chữ đang được chọn sẽ mở sửa chữ trực tiếp
     if (isSelected && el.kind === "text") {
       e.stopPropagation();
       startInlineEdit(el);
@@ -293,6 +309,16 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     if (!interactive || el.locked) return;
     e.stopPropagation();
     e.preventDefault();
+    clearActiveInteraction();
+
+    const captureTarget = e.currentTarget as HTMLElement;
+    const pointerId = e.pointerId;
+    try {
+      captureTarget.setPointerCapture(pointerId);
+    } catch {
+      // Ignore capture errors
+    }
+
     const targetNode = layerRef.current?.querySelector(
       `[data-canvas-id="${el.id}"]`,
     ) as HTMLElement | null;
@@ -308,10 +334,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       24,
       Math.hypot(e.clientX - centerX, e.clientY - centerY),
     );
-
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
 
     const flushScale = () => {
       rafId = null;
@@ -332,23 +354,32 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     };
 
     const handleEnd = () => {
+      try {
+        if (captureTarget.hasPointerCapture(pointerId)) {
+          captureTarget.releasePointerCapture(pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetNode) targetNode.style.willChange = "";
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleEnd);
       window.removeEventListener("pointercancel", handleEnd);
-      window.removeEventListener("touchmove", preventTouchScroll);
+      window.removeEventListener("blur", handleEnd);
+      if (activeCleanupRef.current === handleEnd) {
+        activeCleanupRef.current = null;
+      }
       if (liveScale !== startScale) {
         onResizeElement?.(el.id, liveScale);
       }
     };
 
+    activeCleanupRef.current = handleEnd;
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleEnd);
-    window.addEventListener("touchmove", preventTouchScroll, {
-      passive: false,
-    });
+    window.addEventListener("blur", handleEnd);
   };
 
   const handleRotatePointerDown = (
@@ -358,6 +389,15 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     if (!interactive || el.locked) return;
     e.stopPropagation();
     e.preventDefault();
+    clearActiveInteraction();
+
+    const captureTarget = e.currentTarget as HTMLElement;
+    const pointerId = e.pointerId;
+    try {
+      captureTarget.setPointerCapture(pointerId);
+    } catch {
+      // Ignore capture errors
+    }
 
     const rect = layerRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
@@ -375,10 +415,6 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     if (targetNode) targetNode.style.willChange = "transform";
 
     setRotatingInfo({ id: el.id, angle: baseRotation });
-
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
 
     const flushRot = () => {
       rafId = null;
@@ -404,24 +440,33 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     };
 
     const handleEnd = () => {
+      try {
+        if (captureTarget.hasPointerCapture(pointerId)) {
+          captureTarget.releasePointerCapture(pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetNode) targetNode.style.willChange = "";
       setRotatingInfo(null);
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleEnd);
       window.removeEventListener("pointercancel", handleEnd);
-      window.removeEventListener("touchmove", preventTouchScroll);
+      window.removeEventListener("blur", handleEnd);
+      if (activeCleanupRef.current === handleEnd) {
+        activeCleanupRef.current = null;
+      }
       if (liveAngle !== baseRotation) {
         onUpdateElement?.(el.id, { rotation: liveAngle });
       }
     };
 
+    activeCleanupRef.current = handleEnd;
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleEnd);
-    window.addEventListener("touchmove", preventTouchScroll, {
-      passive: false,
-    });
+    window.addEventListener("blur", handleEnd);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -566,7 +611,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               top: `${el.y}%`,
               zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction: "pan-y", // Luôn ưu tiên cuộn dọc trên thân icon, không bao giờ cướp thao tác vuốt
+              touchAction: "pan-y",
             }}
             className={`group absolute select-none ${
               interactive

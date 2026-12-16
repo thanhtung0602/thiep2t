@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -9,27 +9,33 @@ import {
   Move,
   Plus,
   RotateCcw,
-} from 'lucide-react';
-import { BlockTransform, CardSectionKey } from '../types/wedding';
-import { HoldPoint, startLongPressWatch } from '../utils/longPressDrag';
-import { LongPressRingOverlay } from './LongPressRingOverlay';
+} from "lucide-react";
+import { BlockTransform, CardSectionKey } from "../types/wedding";
+import { HoldPoint, startLongPressWatch } from "../utils/longPressDrag";
+import { LongPressRingOverlay } from "./LongPressRingOverlay";
 
-export const BLOCK_REORDER_MIME = 'application/x-cuoionline-block';
+export const BLOCK_REORDER_MIME = "application/x-cuoionline-block";
 
 export interface InteractiveBlockControls {
   enabled: boolean;
   canLongPressActivate?: boolean;
   selectedBlockId: string | null;
   onSelectBlock: (blockId: string | null) => void;
-  onLongPressActivate?: (blockId: 'hero' | CardSectionKey) => void;
-  onUpdateTransform: (blockId: 'hero' | CardSectionKey, next: BlockTransform) => void;
-  onResetTransform: (blockId: 'hero' | CardSectionKey) => void;
-  onReorderSection?: (sourceKey: CardSectionKey, targetKey: CardSectionKey) => void;
+  onLongPressActivate?: (blockId: "hero" | CardSectionKey) => void;
+  onUpdateTransform: (
+    blockId: "hero" | CardSectionKey,
+    next: BlockTransform,
+  ) => void;
+  onResetTransform: (blockId: "hero" | CardSectionKey) => void;
+  onReorderSection?: (
+    sourceKey: CardSectionKey,
+    targetKey: CardSectionKey,
+  ) => void;
   onMoveSectionStep?: (sectionKey: CardSectionKey, delta: -1 | 1) => void;
 }
 
 interface InteractiveSectionBlockProps {
-  blockId: 'hero' | CardSectionKey;
+  blockId: "hero" | CardSectionKey;
   label: string;
   transform?: BlockTransform;
   controls?: InteractiveBlockControls;
@@ -47,7 +53,9 @@ function clampOffset(val: number): number {
   return Math.max(-140, Math.min(140, Math.round(val)));
 }
 
-export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = ({
+export const InteractiveSectionBlock: React.FC<
+  InteractiveSectionBlockProps
+> = ({
   blockId,
   label,
   transform,
@@ -62,6 +70,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
   const [holdIndicator, setHoldIndicator] = useState<HoldPoint | null>(null);
 
   const cancelHoldRef = useRef<(() => void) | null>(null);
+  const activeInteractionCleanupRef = useRef<(() => void) | null>(null);
 
   const clearHoldTimers = () => {
     if (cancelHoldRef.current) {
@@ -71,11 +80,26 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
     setHoldIndicator(null);
   };
 
+  const clearActiveInteraction = () => {
+    if (activeInteractionCleanupRef.current) {
+      activeInteractionCleanupRef.current();
+      activeInteractionCleanupRef.current = null;
+    }
+  };
+
   useEffect(() => {
     return () => {
       clearHoldTimers();
+      clearActiveInteraction();
     };
   }, []);
+
+  // Tự động hủy mọi thao tác kéo/phóng to nếu người dùng tắt chế độ chỉnh sửa
+  useEffect(() => {
+    if (!controls?.enabled) {
+      clearActiveInteraction();
+    }
+  }, [controls?.enabled]);
 
   const scale = transform?.scale ?? 1;
   const offsetX = transform?.offsetX ?? 0;
@@ -85,19 +109,30 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
   const transformStyle: React.CSSProperties | undefined = hasCustomTransform
     ? {
         transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})`,
-        transformOrigin: 'top center',
+        transformOrigin: "top center",
       }
     : undefined;
 
-  const startActiveDrag = (startX: number, startY: number) => {
+  const startActiveDrag = (
+    startX: number,
+    startY: number,
+    captureTarget?: HTMLElement | null,
+    pointerId?: number,
+  ) => {
     if (!controls) return;
+    clearActiveInteraction();
+
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
     setIsDraggingBlock(true);
 
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
+    if (captureTarget && pointerId !== undefined) {
+      try {
+        captureTarget.setPointerCapture(pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+    }
 
     const handleMove = (mv: PointerEvent) => {
       controls.onUpdateTransform(blockId, {
@@ -107,32 +142,44 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       });
     };
 
-    const handleEnd = () => {
+    const cleanup = () => {
       setIsDraggingBlock(false);
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleEnd);
-      window.removeEventListener('pointercancel', handleEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
+      if (captureTarget && pointerId !== undefined) {
+        try {
+          if (captureTarget.hasPointerCapture(pointerId)) {
+            captureTarget.releasePointerCapture(pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      window.removeEventListener("blur", cleanup);
+      if (activeInteractionCleanupRef.current === cleanup) {
+        activeInteractionCleanupRef.current = null;
+      }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleEnd);
-    window.addEventListener('pointercancel', handleEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    activeInteractionCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+    window.addEventListener("blur", cleanup);
   };
 
-  // Long-press 1s anywhere on the block (even when edit mode is OFF!) -> auto-activates drag-and-drop mode
+  // Long-press 1s anywhere on the block (even when edit mode is OFF) -> auto-activates drag-and-drop mode
   const handleSurfacePointerDown = (e: React.PointerEvent) => {
     if (!controls) return;
     if (!controls.enabled && !controls.canLongPressActivate) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
 
-    // Don't hijack typing inside inputs/textareas/selects, canvas stickers, or Studio text slots
     const targetEl = e.target as HTMLElement | null;
     if (
       targetEl &&
       targetEl.closest(
-        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"], [data-editable-slot], [data-studio-overlay="true"]'
+        'input, textarea, select, [data-canvas-element="true"], [data-block-control="true"], [data-editable-slot], [data-studio-overlay="true"]',
       )
     ) {
       return;
@@ -140,8 +187,6 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 
     clearHoldTimers();
 
-    // Only use long-press on empty block surface to enable edit mode when it was OFF —
-    // NEVER lock the screen into a whole-block scroll-blocking drag when edit mode is already ON!
     if (controls.enabled) {
       return;
     }
@@ -162,15 +207,19 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
   };
 
   const holdRingOverlay = (
-    <LongPressRingOverlay position={holdIndicator} label="Giữ để chọn khối..." />
+    <LongPressRingOverlay
+      position={holdIndicator}
+      label="Giữ để chọn khối..."
+    />
   );
 
-  // When edit mode is OFF, still allow 1s long-press in Studio preview to auto-activate!
   if (!controls?.enabled) {
     return (
       <div
         data-card-section={blockId}
-        onPointerDown={controls?.canLongPressActivate ? handleSurfacePointerDown : undefined}
+        onPointerDown={
+          controls?.canLongPressActivate ? handleSurfacePointerDown : undefined
+        }
         onContextMenu={(e) => {
           if (holdIndicator) e.preventDefault();
         }}
@@ -189,20 +238,31 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
     e.stopPropagation();
     e.preventDefault();
     controls.onSelectBlock(blockId);
-    startActiveDrag(e.clientX, e.clientY);
+    startActiveDrag(
+      e.clientX,
+      e.clientY,
+      e.currentTarget as HTMLElement,
+      e.pointerId,
+    );
   };
 
   const handleResizePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    clearActiveInteraction();
     controls.onSelectBlock(blockId);
+
+    const captureTarget = e.currentTarget as HTMLElement;
+    const pointerId = e.pointerId;
+    try {
+      captureTarget.setPointerCapture(pointerId);
+    } catch {
+      // Ignore capture errors
+    }
+
     const startX = e.clientX;
     const startY = e.clientY;
     const baseScale = scale;
-
-    const preventTouchScroll = (te: TouchEvent) => {
-      if (te.cancelable) te.preventDefault();
-    };
 
     const handleMove = (mv: PointerEvent) => {
       const delta = (mv.clientX - startX + (mv.clientY - startY)) / 200;
@@ -213,50 +273,66 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       });
     };
 
-    const handleEnd = () => {
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleEnd);
-      window.removeEventListener('pointercancel', handleEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
+    const cleanup = () => {
+      try {
+        if (captureTarget.hasPointerCapture(pointerId)) {
+          captureTarget.releasePointerCapture(pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      window.removeEventListener("blur", cleanup);
+      if (activeInteractionCleanupRef.current === cleanup) {
+        activeInteractionCleanupRef.current = null;
+      }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleEnd);
-    window.addEventListener('pointercancel', handleEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    activeInteractionCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", cleanup);
+    window.addEventListener("pointercancel", cleanup);
+    window.addEventListener("blur", cleanup);
   };
 
   const handleReorderDragStart = (e: React.DragEvent) => {
-    if (!allowReorder || blockId === 'hero') return;
+    if (!allowReorder || blockId === "hero") return;
     e.dataTransfer.setData(BLOCK_REORDER_MIME, blockId);
-    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.effectAllowed = "move";
   };
 
   const handleReorderDragOver = (e: React.DragEvent) => {
-    if (!allowReorder || blockId === 'hero') return;
+    if (!allowReorder || blockId === "hero") return;
     if (e.dataTransfer.types.includes(BLOCK_REORDER_MIME)) {
       e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
+      e.dataTransfer.dropEffect = "move";
       if (!dragOverReorder) setDragOverReorder(true);
     }
   };
 
   const handleReorderDrop = (e: React.DragEvent) => {
-    if (!allowReorder || blockId === 'hero') return;
+    if (!allowReorder || blockId === "hero") return;
     setDragOverReorder(false);
-    const sourceKey = e.dataTransfer.getData(BLOCK_REORDER_MIME) as CardSectionKey;
+    const sourceKey = e.dataTransfer.getData(
+      BLOCK_REORDER_MIME,
+    ) as CardSectionKey;
     if (!sourceKey || sourceKey === blockId) return;
     e.preventDefault();
     controls.onReorderSection?.(sourceKey, blockId as CardSectionKey);
   };
 
   const canMoveUp =
-    allowReorder && blockId !== 'hero' && typeof sectionIndex === 'number' && sectionIndex > 0;
+    allowReorder &&
+    blockId !== "hero" &&
+    typeof sectionIndex === "number" &&
+    sectionIndex > 0;
   const canMoveDown =
     allowReorder &&
-    blockId !== 'hero' &&
-    typeof sectionIndex === 'number' &&
-    typeof sectionCount === 'number' &&
+    blockId !== "hero" &&
+    typeof sectionIndex === "number" &&
+    typeof sectionCount === "number" &&
     sectionIndex < sectionCount - 1;
 
   return (
@@ -267,7 +343,7 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
         const targetEl = e.target as HTMLElement | null;
         if (
           targetEl?.closest(
-            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-studio-auto-id], [data-image-asset]'
+            '[data-editable-slot], [data-canvas-element="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-studio-auto-id], [data-image-asset]',
           )
         ) {
           return;
@@ -283,29 +359,29 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
       onDrop={handleReorderDrop}
       style={{
         ...transformStyle,
-        touchAction: isDraggingBlock ? 'none' : 'pan-y',
-        contain: 'style',
+        touchAction: "pan-y", // Luôn ưu tiên cuộn dọc trên thân khối, chỉ khóa cuộn ở nút Kéo & Phóng to
+        contain: "style",
       }}
       className={`group/block relative ${
         isSelected
-          ? 'z-30 ring-2 ring-[#C5A059] ring-offset-2'
-          : 'lg:hover:ring-1 lg:hover:ring-dashed lg:hover:ring-[#C5A059]/60'
-      } ${isDraggingBlock ? 'select-none shadow-2xl ring-[#C5A059]' : ''} ${
-        dragOverReorder ? 'ring-4 ring-emerald-500/80 bg-emerald-50/15' : ''
+          ? "z-30 ring-2 ring-[#C5A059] ring-offset-2"
+          : "lg:hover:ring-1 lg:hover:ring-dashed lg:hover:ring-[#C5A059]/60"
+      } ${isDraggingBlock ? "select-none shadow-2xl ring-[#C5A059]" : ""} ${
+        dragOverReorder ? "ring-4 ring-emerald-500/80 bg-emerald-50/15" : ""
       }`}
     >
       {holdRingOverlay}
 
-      {/* Floating Top Bar — Rendered cleanly without backdrop-blur GPU stalls during mobile scrolling */}
+      {/* Floating Top Bar */}
       <div
         data-block-control="true"
         className={`absolute left-2 right-2 top-2 z-40 flex-wrap items-center gap-1 rounded-2xl bg-[#1F1F1F]/96 px-2 py-1.5 text-[10px] font-semibold text-white shadow-xl sm:right-auto sm:rounded-full sm:py-1 ${
           isSelected
-            ? 'flex pointer-events-auto opacity-100'
-            : 'hidden lg:flex lg:pointer-events-none lg:opacity-0 lg:group-hover/block:pointer-events-auto lg:group-hover/block:opacity-100'
+            ? "flex pointer-events-auto opacity-100"
+            : "hidden lg:flex lg:pointer-events-none lg:opacity-0 lg:group-hover/block:pointer-events-auto lg:group-hover/block:opacity-100"
         }`}
       >
-        {allowReorder && blockId !== 'hero' ? (
+        {allowReorder && blockId !== "hero" ? (
           <span
             draggable
             onDragStart={handleReorderDragStart}
@@ -325,14 +401,14 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
           onPointerDown={handleMovePointerDown}
           onClick={(e) => e.stopPropagation()}
           title="Giữ và kéo để dịch chuyển vị trí ô"
-          style={{ touchAction: 'none' }}
+          style={{ touchAction: "none" }}
           className="inline-flex h-7 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] shadow-sm hover:brightness-105 active:cursor-grabbing sm:h-6 sm:px-2"
         >
           <Move className="h-3 w-3" />
           <span>Kéo</span>
         </button>
 
-        {allowReorder && blockId !== 'hero' && controls.onMoveSectionStep && (
+        {allowReorder && blockId !== "hero" && controls.onMoveSectionStep && (
           <div className="flex items-center gap-0.5">
             <button
               type="button"
@@ -429,14 +505,14 @@ export const InteractiveSectionBlock: React.FC<InteractiveSectionBlockProps> = (
 
       {children}
 
-      {/* Bottom-Right Corner Resize Handle (Thumb-friendly on mobile) */}
+      {/* Bottom-Right Corner Resize Handle */}
       {isSelected && (
         <button
           type="button"
           data-block-control="true"
           onPointerDown={handleResizePointerDown}
           onClick={(e) => e.stopPropagation()}
-          style={{ touchAction: 'none' }}
+          style={{ touchAction: "none" }}
           title="Kéo góc để phóng to / thu nhỏ ô này"
           className="absolute bottom-2 right-2 z-40 flex h-9 w-9 cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-[#C5A059] text-white shadow-xl sm:h-7 sm:w-7"
         >

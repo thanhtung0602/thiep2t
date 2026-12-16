@@ -280,11 +280,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       return;
     }
 
-    const basePxPerSec = configuredAutoScrollSpeed === 'gentle' ? 58 : 38;
+    const basePxPerSec = configuredAutoScrollSpeed === 'gentle' ? 62 : 42;
     let rafId: number | null = null;
     const startTs = performance.now();
     let lastTs = startTs;
     let firedNearBottom = false;
+    let virtualY = window.scrollY;
+    let lastWrittenY = Math.round(virtualY);
+    const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
     autoScrollSubPxRef.current = 0;
 
     const pauseOnUserInteract = (ev: Event) => {
@@ -334,6 +338,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         return;
       }
 
+      // If user dragged scrollbar directly, pause immediately without fighting them
+      if (Math.abs(window.scrollY - lastWrittenY) > 14) {
+        autoScrollUserToggledRef.current = true;
+        setIsAutoScrolling(false);
+        return;
+      }
+
       // Velvet smoothstep ease-in over first 1.4s + graceful ease-out over final 180px
       const elapsedSec = (now - startTs) / 1000;
       const rampT = Math.min(1, elapsedSec / 1.4);
@@ -341,12 +352,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       const easeOutFactor = remaining < 180 ? Math.max(0.28, remaining / 180) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
-      autoScrollSubPxRef.current += dt * currentSpeed;
-      const wholePx = Math.floor(autoScrollSubPxRef.current);
-      if (wholePx >= 1) {
-        autoScrollSubPxRef.current -= wholePx;
-        const nextY = Math.min(maxScrollY, window.scrollY + wholePx);
-        window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+      virtualY = Math.min(maxScrollY, virtualY + dt * currentSpeed);
+      const targetIntY = Math.round(virtualY);
+      if (targetIntY !== lastWrittenY) {
+        lastWrittenY = targetIntY;
+        document.documentElement.scrollTop = targetIntY;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -356,6 +366,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      document.documentElement.style.scrollBehavior = prevScrollBehavior;
       window.removeEventListener('wheel', pauseOnUserInteract);
       window.removeEventListener('touchstart', pauseOnUserInteract);
       window.removeEventListener('keydown', pauseOnKey);

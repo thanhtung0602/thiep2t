@@ -21,7 +21,6 @@
     font-family: var(--font-sans);
     background-color: #FFFFFF;
     color: #2C2420;
-    scroll-behavior: smooth;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
@@ -319,72 +318,44 @@
   contain: layout style;
 }
 
-/* Theme-tailored subtle ambient typography motion for invitation hero titles & headings */
-@keyframes thiep-text-float {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -3px, 0);
-  }
-}
-
+/* Theme-tailored subtle ambient typography sheen (pure text-shadow, ZERO transform/filter conflict with Framer Motion!) */
 @keyframes thiep-text-gold-glow {
   0%, 100% {
-    transform: translate3d(0, 0, 0);
-    filter: drop-shadow(0 0 0px rgba(229, 193, 88, 0));
+    text-shadow: 0 0 0px rgba(229, 193, 88, 0);
   }
   50% {
-    transform: translate3d(0, -2px, 0);
-    filter: drop-shadow(0 0 10px rgba(229, 193, 88, 0.38));
+    text-shadow: 0 0 12px rgba(229, 193, 88, 0.36);
   }
 }
 
 @keyframes thiep-text-spotlight {
   0%, 100% {
-    filter: drop-shadow(0 0 2px rgba(255, 244, 214, 0.14));
+    text-shadow: 0 0 2px rgba(255, 244, 214, 0.12);
   }
   50% {
-    filter: drop-shadow(0 0 14px rgba(245, 223, 169, 0.45));
+    text-shadow: 0 0 14px rgba(245, 223, 169, 0.42);
   }
 }
 
 @keyframes thiep-text-neon {
   0%, 100% {
-    filter: drop-shadow(0 0 5px rgba(34, 211, 238, 0.45));
+    text-shadow: 0 0 6px rgba(34, 211, 238, 0.42);
   }
   50% {
-    filter: drop-shadow(0 0 12px rgba(255, 61, 154, 0.6));
+    text-shadow: 0 0 12px rgba(255, 61, 154, 0.55);
   }
-}
-
-@keyframes thiep-text-pop {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -3px, 0) scale(1.018);
-  }
-}
-
-.thiep-text-float {
-  animation: thiep-text-float 4.8s ease-in-out infinite;
 }
 
 .thiep-text-gold-glow {
-  animation: thiep-text-gold-glow 4.2s ease-in-out infinite;
+  animation: thiep-text-gold-glow 4.6s ease-in-out infinite;
 }
 
 .thiep-text-spotlight {
-  animation: thiep-text-spotlight 4.6s ease-in-out infinite;
+  animation: thiep-text-spotlight 4.8s ease-in-out infinite;
 }
 
 .thiep-text-neon {
-  animation: thiep-text-neon 3.2s ease-in-out infinite;
-}
-
-.thiep-text-pop {
-  animation: thiep-text-pop 3.6s ease-in-out infinite;
+  animation: thiep-text-neon 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -393,11 +364,9 @@
   .animate-float-gentle-alt,
   .animate-marquee,
   .animate-spin-slow,
-  .thiep-text-float,
   .thiep-text-gold-glow,
   .thiep-text-spotlight,
-  .thiep-text-neon,
-  .thiep-text-pop {
+  .thiep-text-neon {
     animation: none !important;
   }
 }

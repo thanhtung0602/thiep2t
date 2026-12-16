@@ -129,8 +129,8 @@ export function useBidirectionalInView(
       },
     );
 
-    // Separate full-viewport exit observer gives clean hysteresis in bidirectional mode:
-    // elements only reset to hidden once 100% outside the real viewport (zero flicker during auto-scroll).
+    // Separate padded exit observer gives wide hysteresis (80px beyond real viewport):
+    // immune to mobile browser URL-bar resize & subpixel edge oscillation (zero shaking/flicker!).
     let exitObserver: IntersectionObserver | null = null;
     if (bidirectional) {
       exitObserver = new IntersectionObserver(
@@ -149,7 +149,7 @@ export function useBidirectionalInView(
         },
         {
           root: rootEl,
-          rootMargin: "0px",
+          rootMargin: "80px 0px 80px 0px",
           threshold: 0,
         },
       );

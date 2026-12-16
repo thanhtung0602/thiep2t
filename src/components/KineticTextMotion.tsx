@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useRef } from 'react';
+import React, { createContext, useContext, useMemo, useRef } from 'react';
 import { motion, Target, TargetAndTransition, Transition, useReducedMotion } from 'framer-motion';
 import { TemplateCoverLayout } from '../types/wedding';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
@@ -184,10 +184,12 @@ export const CardTextMotionProvider: React.FC<{
   children,
 }) => {
   const style = resolveTemplateTextMotionStyle(visualStyle, coverLayout, isBirthday);
+  const value = useMemo(
+    () => ({ style, bidirectional, replayNonce, disabled }),
+    [style, bidirectional, replayNonce, disabled]
+  );
   return (
-    <CardTextMotionContext.Provider
-      value={{ style, bidirectional, replayNonce, disabled }}
-    >
+    <CardTextMotionContext.Provider value={value}>
       {children}
     </CardTextMotionContext.Provider>
   );
@@ -235,7 +237,7 @@ function getKineticSpec(
           delay: syncedDelay,
           ease: easeCinema,
         },
-        ambientClass: isHero ? 'thiep-text-float' : '',
+        ambientClass: '',
       };
 
     case 'gold-shimmer-rise':
@@ -243,7 +245,7 @@ function getKineticSpec(
         hidden: {
           opacity: 0,
           y: dir * (isHero ? 24 : 16),
-          scale: isHeading ? 0.95 : 0.98,
+          scale: isHeading ? 0.96 : 0.98,
         },
         visible: {
           opacity: 1,
@@ -263,7 +265,7 @@ function getKineticSpec(
         hidden: {
           opacity: 0,
           y: dir * (isHero ? 20 : 14),
-          scale: isHero ? 0.9 : 0.95,
+          scale: isHero ? 0.92 : 0.96,
         },
         visible: {
           opacity: 1,
@@ -275,14 +277,14 @@ function getKineticSpec(
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: isHero ? 'thiep-text-float' : '',
+        ambientClass: '',
       };
 
     case 'cinema-spotlight-glow':
       return {
         hidden: {
           opacity: 0,
-          scale: isHeading ? 1.08 : 1.03,
+          scale: isHeading ? 1.06 : 1.02,
           y: dir * 12,
         },
         visible: {
@@ -302,9 +304,9 @@ function getKineticSpec(
       return {
         hidden: {
           opacity: 0,
-          scale: isHeading ? 0.84 : 0.92,
+          scale: isHeading ? 0.88 : 0.94,
           y: dir * 16,
-          rotate: isHero ? -2.2 : 0,
+          rotate: isHero ? -2 : 0,
         },
         visible: {
           opacity: 1,
@@ -312,32 +314,23 @@ function getKineticSpec(
           y: 0,
           rotate: 0,
         },
-        transition: isAutoScrolling
-          ? {
-              duration: (isHero ? 1.2 : 0.95) * speedScale,
-              delay: syncedDelay,
-              ease: easeVelvet,
-            }
-          : {
-              type: 'spring',
-              stiffness: 170,
-              damping: 15,
-              delay: syncedDelay,
-            },
-        ambientClass: isHero ? 'thiep-text-pop' : '',
+        transition: {
+          duration: (isHero ? 1.05 : 0.85) * speedScale,
+          delay: syncedDelay,
+          ease: easeVelvet,
+        },
+        ambientClass: '',
       };
 
     case 'neon-cyber-pulse':
       return {
         hidden: {
           opacity: 0,
-          x: -20,
-          skewX: isHeading ? -6 : -3,
+          x: -18,
         },
         visible: {
           opacity: 1,
           x: 0,
-          skewX: 0,
         },
         transition: {
           duration: (isHero ? 0.95 : 0.78) * speedScale,
@@ -373,19 +366,17 @@ function getKineticSpec(
         hidden: {
           opacity: 0,
           y: dir * (isHero ? 20 : 14),
-          scaleX: isHeading ? 1.04 : 1,
         },
         visible: {
           opacity: 1,
           y: 0,
-          scaleX: 1,
         },
         transition: {
           duration: (isHero ? 1.25 : 0.96) * speedScale,
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: isHero ? 'thiep-text-float' : '',
+        ambientClass: '',
       };
   }
 }

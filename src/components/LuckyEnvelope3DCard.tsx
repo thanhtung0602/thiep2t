@@ -290,7 +290,6 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
   const glyph = getEmblemGlyph(signature.emblem, isBirthday);
 
   const [phase, setPhase] = useState<PacketPhase>('sealed');
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const timersRef = useRef<number[]>([]);
 
   const clearAllTimers = () => {
@@ -305,7 +304,6 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
   const triggerOpen = () => {
     if (phase !== 'sealed') return;
     clearAllTimers();
-    setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
     const t1 = window.setTimeout(() => setPhase('opening'), 170);
@@ -314,21 +312,6 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
     const t4 = window.setTimeout(() => setPhase('sealed'), 1550);
 
     timersRef.current = [t1, t2, t3, t4];
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (phase !== 'sealed' || e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: Math.max(-11, Math.min(11, -ny * 18)),
-      ry: Math.max(-13, Math.min(13, nx * 22)),
-    });
-  };
-
-  const handlePointerLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
   };
 
   const isStarted = phase !== 'sealed';
@@ -344,8 +327,6 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
     <div className="flex flex-col items-center">
       {/* 3D Interactive Stage */}
       <div
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
         style={{ perspective: '1200px' }}
         className="relative mx-auto flex min-h-[305px] w-full max-w-[360px] items-center justify-center pb-5 pt-10"
       >
@@ -452,7 +433,7 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
                 ? { y: 12, scale: 1.02, rotateX: 6, rotateY: 0 }
                 : isFlapOpen
                   ? { y: 4, scale: 1.04, rotateX: 8, rotateY: 0 }
-                  : { y: [0, -7, 0], rotateX: tilt.rx, rotateY: tilt.ry, scale: 1 }
+                  : { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
             }
             whileTap={phase === 'sealed' ? { scale: 0.96 } : undefined}
             transition={
@@ -643,7 +624,7 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
                   ? { rotateX: 11, rotateY: 0, y: 4, scale: 1.03 }
                   : isStarted
                     ? { rotateX: 5, rotateY: 0, y: -4, scale: 1.04 }
-                    : { rotateX: tilt.rx, rotateY: tilt.ry, y: [0, -6, 0], scale: 1 }
+                    : { rotateX: 0, rotateY: 0, y: 0, scale: 1 }
             }
             whileTap={phase === 'sealed' ? { scale: 0.97 } : undefined}
             transition={
@@ -830,7 +811,7 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
             animate={
               isStarted
                 ? { y: 0, rotateX: 4, rotateY: 0, scale: 1.03 }
-                : { y: [0, -6, 0], rotateX: tilt.rx, rotateY: tilt.ry, scale: 1 }
+                : { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
             }
             transition={
               isStarted
@@ -962,7 +943,7 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
             animate={
               isStarted
                 ? { y: 0, rotateX: 3, rotateY: 0, scale: 1.02 }
-                : { y: [0, -5, 0], rotateX: tilt.rx, rotateY: tilt.ry, scale: 1 }
+                : { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
             }
             transition={
               isStarted
@@ -1062,7 +1043,7 @@ export const LuckyEnvelope3DCard: React.FC<LuckyEnvelope3DCardProps> = ({
             animate={
               isStarted
                 ? { y: 8, scale: 1.03, rotateX: 5, rotateY: 0 }
-                : { y: [0, -7, 0], rotateX: tilt.rx, rotateY: tilt.ry, scale: 1 }
+                : { y: 0, rotateX: 0, rotateY: 0, scale: 1 }
             }
             transition={
               isStarted

@@ -343,7 +343,9 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       const el = stageRef.current;
       if (!el) return;
       const update = () => {
-        if (el.clientWidth > 0) setStageWidth(el.clientWidth);
+        if (el.clientWidth > 0) {
+          setStageWidth((prev) => (Math.abs(el.clientWidth - prev) >= 6 ? el.clientWidth : prev));
+        }
       };
       update();
       if (typeof ResizeObserver === 'undefined') return;
@@ -445,11 +447,9 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       }
     };
 
-    const springTransition = {
-      type: 'spring' as const,
-      stiffness: 150,
-      damping: 25,
-      mass: 0.9,
+    const glideTransition = {
+      duration: 0.72,
+      ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     };
 
     return (
@@ -529,12 +529,12 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       opacity: 0,
                     }}
                     transition={{
-                      x: springTransition,
-                      y: springTransition,
-                      scale: springTransition,
-                      rotateY: springTransition,
-                      rotateX: springTransition,
-                      rotateZ: springTransition,
+                      x: glideTransition,
+                      y: glideTransition,
+                      scale: glideTransition,
+                      rotateY: glideTransition,
+                      rotateX: glideTransition,
+                      rotateZ: glideTransition,
                       opacity: { duration: 0.45, ease: 'easeOut' },
                     }}
                     style={{
@@ -542,8 +542,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       height: `${cardH}px`,
                       zIndex: pose.zIndex,
                       boxShadow: styling.shadowStyle,
-                      transformStyle: 'preserve-3d',
-                      willChange: 'transform, opacity',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
                     }}
                     data-image-asset={`gallery:${photoIdx}`}
                     onClick={(e) => {

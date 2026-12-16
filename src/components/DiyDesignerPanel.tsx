@@ -553,7 +553,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   { id: 'all', label: 'Tất cả' },
                   { id: 'icons', label: 'Icon rời ✨' },
                   { id: 'genz', label: 'Câu nói Gen Z 🔥' },
-                  { id: 'cartoon', label: 'Hoạt hình 3D • Anime' },
+                  { id: 'cartoon', label: 'Hoạt hình • Anime' },
                   { id: 'royal', label: 'Truyền thống' },
                   { id: 'floral', label: 'Hoa lá & Sáp' },
                   { id: 'cute', label: 'Cute • Gen Z' },
@@ -1387,7 +1387,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold text-[#1F1F1F]">
-                  Kiểu mở phong bì 3D (10 phong cách)
+                  Kiểu mở phong bì (10 phong cách)
                 </p>
                 <p className="text-[10px] text-[#6B645C]">
                   Chọn kiểu mở cổng, sổ lật, hộp quà, cuốn thư, đĩa than, pha lê hoặc thẻ 180°
@@ -1405,7 +1405,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
               )}
             </div>
 
-            <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {ENVELOPE_3D_STYLE_OPTIONS.map((opt) => {
                 const active = (customDesign?.envelopeStyle || 'auto') === opt.id;
                 return (
@@ -1419,15 +1419,24 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                       }));
                       onPreviewEnvelope3D?.();
                     }}
-                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2 text-left transition ${
+                    className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
                       active
-                        ? 'border-[#C5A059] bg-white ring-2 ring-[#C5A059]/30'
-                        : 'border-[#E6DDD3] bg-white/80 hover:border-[#C5A059]'
+                        ? 'border-[#C5A059] bg-white shadow-sm ring-2 ring-[#C5A059]/25'
+                        : 'border-[#E6DDD3] bg-white/85 hover:-translate-y-0.5 hover:border-[#C5A059] hover:bg-white'
                     }`}
                   >
-                    <span className="mt-0.5 text-sm leading-none">{opt.emoji}</span>
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAF5EC] text-sm leading-none">
+                      {opt.emoji}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="truncate text-[11px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                        {active && (
+                          <span className="shrink-0 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8.5px] font-bold text-white">
+                            Đang chọn
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
                     </div>
                   </button>
@@ -1444,7 +1453,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   Hiệu ứng mở thiệp &amp; chuyển động ra vào
                 </p>
                 <p className="text-[10px] text-[#6B645C]">
-                  Chọn kiểu mở cổng 3D, mờ → rõ dần, lên xuống, trượt trái phải hoặc bung nảy
+                  Chọn kiểu mở cổng hoàng gia, mờ → rõ dần, lên xuống, trượt trái phải hoặc bung nảy
                 </p>
               </div>
               {onReplayOpeningAnimation && (

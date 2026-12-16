@@ -132,7 +132,7 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
           </span>
         </div>
         <p className="text-[11px] leading-relaxed text-[#6B645C]">
-          Hiển thị <strong>“Trân trọng kính mời riêng: [Tên khách]”</strong> ngay trên phong bì 3D &amp; đầu thiệp khi gửi link riêng cho từng người.
+          Hiển thị <strong>“Trân trọng kính mời riêng: [Tên khách]”</strong> ngay trên phong bì &amp; đầu thiệp khi gửi link riêng cho từng người.
         </p>
 
         <div>
@@ -492,7 +492,7 @@ export const VipFeaturesPanel: React.FC<VipFeaturesPanelProps> = ({
           </div>
           {activePasscode && (
             <p className="mt-1 text-[10px] text-amber-700">
-              🔒 Khi xuất bản, khách cần nhập mã <strong>{activePasscode}</strong> trên phong bì 3D để mở thiệp.
+              🔒 Khi xuất bản, khách cần nhập mã <strong>{activePasscode}</strong> trên phong bì để mở thiệp.
             </p>
           )}
         </div>

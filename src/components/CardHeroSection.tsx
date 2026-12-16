@@ -1070,13 +1070,13 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
                 </div>
                 <EditableSlot
                   slotId="hero-chat-sticker"
-                  label="Sticker Chibi 3D"
+                  label="Sticker Chibi"
                   controls={subElementControls}
                   className="absolute -bottom-7 -right-5 z-20"
                 >
                   <img
                     src={STICKER_IMG.weddingChibi}
-                    alt="Sticker Chibi 3D"
+                    alt="Sticker Chibi"
                     decoding="async"
                   className="animate-float-gentle-alt h-26 w-26 object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.3)] sm:h-30 sm:w-30"
                   />
@@ -2095,7 +2095,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
               {stickerPack?.primarySticker && (
                 <EditableSlot
                   slotId="hero-chibi-sticker"
-                  label="Sticker Chibi 3D"
+                  label="Sticker Chibi"
                   controls={subElementControls}
                   className="absolute -bottom-7 -right-6 z-20"
                 >

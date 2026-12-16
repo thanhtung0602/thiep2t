@@ -1457,10 +1457,60 @@ export const CreateEditorPage: React.FC = () => {
                 {THEME_TOKENS[draft.themeId].shortLabel}
               </span>
             </div>
-            <p className="hidden items-center gap-1.5 text-[11px] text-[#6B645C] sm:flex">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span>Tự động lưu bản nháp • Thay đổi hiển thị tức thì</span>
-            </p>
+            <div className="hidden items-center gap-2 text-[11px] text-[#6B645C] sm:flex">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span>Đã lưu nháp tự động</span>
+              </span>
+              {(() => {
+                const hasNames = Boolean(
+                  draft.groom.fullName.trim() && (isDraftBirthday || draft.bride.fullName.trim())
+                );
+                const hasSchedule = Boolean(
+                  draft.weddingDateDisplay.trim() && draft.events[0]?.venueName?.trim()
+                );
+                const hasPhotos = Boolean(draft.heroPhotoUrl && draft.gallery.length > 0);
+                const hasGiftOrMusic = Boolean(
+                  draft.bankGroom.accountNumber.trim() ||
+                    draft.bankGroom.customQrImageUrl ||
+                    draft.music.enabled
+                );
+                const readyCount = [hasNames, hasSchedule, hasPhotos, hasGiftOrMusic].filter(
+                  Boolean
+                ).length;
+                const nextStep: AccordionSection = !hasNames
+                  ? 'couple'
+                  : !hasSchedule
+                    ? 'schedule'
+                    : !hasPhotos
+                      ? 'media'
+                      : 'vietqr';
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenSection(nextStep);
+                      setMobileDrawerOpen(true);
+                    }}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                      readyCount === 4
+                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        : 'bg-[#FAF3E6] text-[#8F6E2C] hover:bg-[#F3E5CA]'
+                    }`}
+                    title={
+                      readyCount === 4
+                        ? 'Thiệp đã đầy đủ thông tin, sẵn sàng xuất bản!'
+                        : 'Bấm để điền nốt mục còn thiếu'
+                    }
+                  >
+                    <Check className="h-3 w-3" />
+                    <span>
+                      {readyCount === 4 ? 'Sẵn sàng xuất bản' : `Hoàn thiện ${readyCount}/4`}
+                    </span>
+                  </button>
+                );
+              })()}
+            </div>
           </div>
         </div>
 
@@ -4206,7 +4256,7 @@ export const CreateEditorPage: React.FC = () => {
                           { id: 'icons', label: 'Icon rời ✨' },
                           { id: 'all', label: 'Tất cả' },
                           { id: 'genz', label: 'Gen Z 🔥' },
-                          { id: 'cartoon', label: 'Hoạt hình 3D' },
+                          { id: 'cartoon', label: 'Hoạt hình' },
                           { id: 'floral', label: 'Hoa lá' },
                           { id: 'royal', label: 'Song Hỷ' },
                           { id: 'birthday', label: 'Sinh nhật' },

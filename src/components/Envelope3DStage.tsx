@@ -42,18 +42,18 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     id: 'auto',
     emoji: '✨',
     label: 'Tự động theo mẫu',
-    desc: 'Tự chọn kiểu mở 3D hợp nhất với phong cách thiệp đang dùng',
+    desc: 'Tự chọn kiểu mở phong bì hợp nhất với phong cách thiệp đang dùng',
   },
   {
     id: 'classic-envelope',
     emoji: '💌',
-    label: 'Phong bì dấu sáp 3D',
+    label: 'Phong bì dấu sáp',
     desc: 'Nắp tam giác 2 mặt lật ngửa 180°, ruột thiệp trượt lên khỏi khe túi',
   },
   {
     id: 'royal-doors',
     emoji: '🏛️',
-    label: 'Cổng Hỷ mở 2 cánh 3D',
+    label: 'Cổng Hỷ mở 2 cánh',
     desc: 'Ấn vàng Song Hỷ tách mở 2 cánh cổng vòm hoàng gia sang hai bên',
   },
   {
@@ -71,13 +71,13 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   {
     id: 'book-folio',
     emoji: '📖',
-    label: 'Sổ thiệp bìa cứng 3D',
-    desc: 'Gáy sách nổi 3D, lật mở bìa cứng 165° sang trái như sách cưới couture',
+    label: 'Sổ thiệp bìa cứng',
+    desc: 'Gáy sách nổi tinh xảo, lật mở bìa cứng 165° sang trái như sách cưới couture',
   },
   {
     id: 'gift-box',
     emoji: '🎁',
-    label: 'Hộp quà thắt nơ 3D',
+    label: 'Hộp quà thắt nơ',
     desc: 'Nắp hộp quà buộc nơ bật bay lên, thiệp mời nảy bật từ trong hộp',
   },
   {
@@ -89,13 +89,13 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   {
     id: 'ticket-sleeve',
     emoji: '🎫',
-    label: 'Bao vé hạng nhất 3D',
+    label: 'Bao vé hạng nhất',
     desc: 'Bao vé nghiêng trượt sang trái, tấm vé mời rút ngang mượt mà',
   },
   {
     id: 'vinyl-turntable',
     emoji: '💿',
-    label: 'Vỏ đĩa than Vinyl 3D',
+    label: 'Vỏ đĩa than Vinyl',
     desc: 'Đĩa than in ảnh cặp đôi xoay trượt ra từ vỏ đĩa nhạc cổ điển',
   },
   {
@@ -522,54 +522,54 @@ const STYLE_LABELS: Record<
   { badge: string; defaultBtn: string; hint: string }
 > = {
   'classic-envelope': {
-    badge: 'Phong Bì Dấu Sáp 3D',
-    defaultBtn: 'Chạm Dấu Sáp Mở Phong Bì 3D',
-    hint: 'Chạm vào dấu sáp nổi để lật nắp phong bì 3D & nghe nhạc',
+    badge: 'Phong Bì Dấu Sáp',
+    defaultBtn: 'Chạm Dấu Sáp Mở Thiệp',
+    hint: 'Chạm vào dấu sáp nổi để lật nắp phong bì & nghe nhạc',
   },
   'royal-doors': {
-    badge: 'Cổng Hỷ Nhị Bảo 3D',
-    defaultBtn: 'Chạm Ấn Song Hỷ Mở Cổng 3D',
-    hint: 'Chạm vào ấn vàng để mở rộng 2 cánh cổng 3D & nghe nhạc',
+    badge: 'Cổng Hỷ Nhị Bảo',
+    defaultBtn: 'Chạm Ấn Song Hỷ Mở Cổng',
+    hint: 'Chạm vào ấn vàng để mở rộng 2 cánh cổng & nghe nhạc',
   },
   'book-folio': {
-    badge: 'Sổ Thiệp Bìa Cứng 3D',
-    defaultBtn: 'Chạm Lật Trang Sổ Thiệp 3D',
-    hint: 'Chạm vào bìa sổ để lật mở trang thiệp 3D & nghe nhạc',
+    badge: 'Sổ Thiệp Bìa Cứng',
+    defaultBtn: 'Chạm Lật Trang Sổ Thiệp',
+    hint: 'Chạm vào bìa sổ để lật mở trang thiệp & nghe nhạc',
   },
   'gift-box': {
-    badge: 'Hộp Quà Thắt Nơ 3D',
-    defaultBtn: 'Chạm Mở Nơ Hộp Quà 3D',
-    hint: 'Chạm vào chiếc nơ 3D để bật nắp hộp quà & nghe nhạc',
+    badge: 'Hộp Quà Thắt Nơ',
+    defaultBtn: 'Chạm Mở Nơ Hộp Quà',
+    hint: 'Chạm vào chiếc nơ để bật nắp hộp quà & nghe nhạc',
   },
   'ticket-sleeve': {
-    badge: 'Bao Vé Hạng Nhất 3D',
-    defaultBtn: 'Rút Vé Mời Từ Bao 3D',
-    hint: 'Chạm vào vé mời để rút trượt ngang 3D & nghe nhạc',
+    badge: 'Bao Vé Hạng Nhất',
+    defaultBtn: 'Rút Vé Mời Từ Bao',
+    hint: 'Chạm vào vé mời để rút trượt ngang & nghe nhạc',
   },
   'holo-flip': {
-    badge: 'Thẻ Bài Hologram 3D',
-    defaultBtn: 'Chạm Lật Thẻ Bài 3D',
-    hint: 'Chạm vào thẻ bài ánh kim để xoay lật 180° 3D & nghe nhạc',
+    badge: 'Thẻ Bài Hologram',
+    defaultBtn: 'Chạm Lật Thẻ Bài',
+    hint: 'Chạm vào thẻ bài ánh kim để xoay lật 180° & nghe nhạc',
   },
   'trifold-gate': {
-    badge: 'Thiệp Gập Ba Cánh Bướm 3D',
-    defaultBtn: 'Mở Dải Lụa Bung Cánh Thiệp 3D',
-    hint: 'Chạm vào dấu sáp để bung mở 2 cánh thiệp gập ba 3D & nghe nhạc',
+    badge: 'Thiệp Gập Ba Cánh Bướm',
+    defaultBtn: 'Mở Dải Lụa Bung Cánh Thiệp',
+    hint: 'Chạm vào dấu sáp để bung mở 2 cánh thiệp gập ba & nghe nhạc',
   },
   'imperial-scroll': {
-    badge: 'Cuốn Thư Cổ Điển 3D',
-    defaultBtn: 'Mở Dây Lụa Trải Cuốn Thư 3D',
-    hint: 'Chạm vào dấu ấn để trải rộng cuốn thư lụa 3D & nghe nhạc',
+    badge: 'Cuốn Thư Cổ Điển',
+    defaultBtn: 'Mở Dây Lụa Trải Cuốn Thư',
+    hint: 'Chạm vào dấu ấn để trải rộng cuốn thư lụa & nghe nhạc',
   },
   'vinyl-turntable': {
-    badge: 'Vỏ Đĩa Than Vinyl 3D',
-    defaultBtn: 'Rút Đĩa Than Phát Nhạc Cưới 3D',
-    hint: 'Chạm vào đĩa than để xoay trượt ra khỏi vỏ đĩa 3D & nghe nhạc',
+    badge: 'Vỏ Đĩa Than Vinyl',
+    defaultBtn: 'Rút Đĩa Than Phát Nhạc Cưới',
+    hint: 'Chạm vào đĩa than để xoay trượt ra khỏi vỏ đĩa & nghe nhạc',
   },
   'crystal-prism': {
-    badge: 'Hộp Trang Sức Pha Lê 3D',
-    defaultBtn: 'Mở Khóa Hộp Pha Lê 3D',
-    hint: 'Chạm nút pha lê để bật nắp hộp nhung 3D & nghe nhạc',
+    badge: 'Hộp Trang Sức Pha Lê',
+    defaultBtn: 'Mở Khóa Hộp Pha Lê',
+    hint: 'Chạm nút pha lê để bật nắp hộp nhung & nghe nhạc',
   },
 };
 
@@ -1056,7 +1056,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       color: palette.waxText,
                       boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
                     }}
-                    aria-label="Chạm ấn vàng để mở cổng 3D"
+                    aria-label="Chạm ấn vàng để mở cổng thiệp"
                     className="flex h-[74px] w-[74px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[82px] sm:w-[82px]"
                   >
                     <span
@@ -1210,7 +1210,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         style={{ borderColor: palette.trimColor, color: palette.accentText }}
                         className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider"
                       >
-                        <BookOpen className="h-3 w-3" /> Chạm Lật Bìa 3D
+                        <BookOpen className="h-3 w-3" /> Chạm Lật Bìa Thiệp
                       </span>
                     </div>
                   </div>
@@ -1369,7 +1369,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         color: palette.waxText,
                         boxShadow: `0 8px 22px ${palette.waxGlow}`,
                       }}
-                      aria-label="Mở nơ hộp quà 3D"
+                      aria-label="Mở nơ hộp quà"
                       className="absolute -bottom-2 left-1/2 flex h-12 w-12 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-white/75"
                     >
                       {renderWaxEmblem()}
@@ -1489,7 +1489,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                   <div className="flex items-center justify-between border-t border-white/20 pt-2.5 text-[10px] font-bold uppercase tracking-wider">
                     <span style={{ color: palette.accentText }}>PULL TO OPEN →</span>
-                    <span className="opacity-70">3D PASS</span>
+                    <span className="opacity-70">VIP PASS</span>
                   </div>
                 </motion.div>
               </motion.div>
@@ -1547,7 +1547,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       style={{ background: palette.linerBg }}
                       className="inline-block rounded-full px-3 py-0.5 text-[9px] font-black uppercase tracking-[0.22em] text-white shadow"
                     >
-                      LIMITED EDITION • 3D CARD
+                      LIMITED EDITION • VIP CARD
                     </span>
                   </div>
 
@@ -1787,7 +1787,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       color: palette.waxText,
                       boxShadow: `0 10px 28px rgba(0,0,0,0.45), 0 0 26px ${palette.waxGlow}`,
                     }}
-                    aria-label="Mở dải lụa thiệp gập ba 3D"
+                    aria-label="Mở dải lụa thiệp gập ba"
                     className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-white/60 sm:h-[76px] sm:w-[76px]"
                   >
                     <span
@@ -1917,7 +1917,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       color: palette.waxText,
                       boxShadow: `0 12px 30px rgba(0,0,0,0.55), 0 0 28px ${palette.waxGlow}`,
                     }}
-                    aria-label="Mở cuốn thư 3D"
+                    aria-label="Mở cuốn thư"
                     className="flex h-[70px] w-[70px] cursor-pointer items-center justify-center rounded-full border-2 border-[#FFF1B8]/70 sm:h-[76px] sm:w-[76px]"
                   >
                     <span
@@ -2039,7 +2039,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                   <div className="flex items-center justify-between border-t border-white/20 pt-2 text-[9px] font-bold uppercase tracking-wider">
                     <span style={{ color: palette.accentText }}>PLAY RECORD →</span>
-                    <span className="opacity-70">HI-FI 3D</span>
+                    <span className="opacity-70">HI-FI STEREO</span>
                   </div>
                 </motion.div>
               </motion.div>
@@ -2172,7 +2172,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     >
                       <Gem className="h-5 w-5 opacity-90" />
                       <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.28em]">
-                        CRYSTAL KEEPSAKE 3D
+                        CRYSTAL KEEPSAKE
                       </span>
                     </div>
                   </div>
@@ -2215,7 +2215,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       color: palette.waxText,
                       boxShadow: `0 10px 26px rgba(0,0,0,0.45), 0 0 28px ${palette.waxGlow}`,
                     }}
-                    aria-label="Mở khóa hộp pha lê 3D"
+                    aria-label="Mở khóa hộp pha lê"
                     className="flex h-14 w-14 rotate-45 cursor-pointer items-center justify-center rounded-2xl border-2 border-white/75 sm:h-16 sm:w-16"
                   >
                     <span className="-rotate-45">{renderWaxEmblem()}</span>
@@ -2489,7 +2489,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                         color: palette.waxText,
                         boxShadow: `0 12px 28px rgba(0,0,0,0.48), 0 0 26px ${palette.waxGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 6px rgba(0,0,0,0.35)`,
                       }}
-                      aria-label="Chạm dấu sáp 3D để mở phong bì thiệp"
+                      aria-label="Chạm dấu sáp để mở phong bì thiệp"
                       className="group relative flex h-[68px] w-[68px] cursor-pointer items-center justify-center rounded-full sm:h-[76px] sm:w-[76px]"
                     >
                       <span
@@ -2577,22 +2577,22 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               type="button"
               onClick={triggerOpenSequence}
               disabled={phase !== 'sealed'}
-              whileHover={{ y: -2, scale: 1.01 }}
+              whileHover={{ y: -2, scale: 1.015 }}
               whileTap={{ scale: 0.97 }}
-              className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-xs font-bold tracking-wide transition sm:text-sm ${palette.btnClass}`}
+              className={`inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
             >
               {normalizedPasscode ? (
-                <Lock className="h-4 w-4" />
+                <Lock className="h-4 w-4 shrink-0" />
               ) : (
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 shrink-0" />
               )}
               <span>
                 {customButtonLabel ||
-                  (normalizedPasscode ? 'Mở Khóa & Xem Thiệp 3D' : styleMeta.defaultBtn)}
+                  (normalizedPasscode ? 'Mở Khóa & Xem Thiệp' : styleMeta.defaultBtn)}
               </span>
             </motion.button>
 
-            <p className="mt-2.5 text-[11px] text-white/70">{styleMeta.hint}</p>
+            <p className="mt-2.5 text-[11px] font-medium text-white/80">{styleMeta.hint}</p>
           </motion.div>
         </motion.div>
       )}

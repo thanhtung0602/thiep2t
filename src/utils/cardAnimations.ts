@@ -28,10 +28,10 @@ export const CARD_ANIMATION_PRESETS: AnimationPresetOption[] = [
   },
   {
     id: 'royal-curtain',
-    label: 'Mở Cánh Cổng 3D',
+    label: 'Mở Cánh Cổng Hoàng Gia',
     emoji: '👑',
-    desc: 'Hai cánh rèm tách chậm sang hai bên, thiệp lật 3D sang trọng',
-    openingStyleLabel: 'Rèm cổng mở đôi 3D',
+    desc: 'Hai cánh rèm tách chậm sang hai bên, thiệp mở sang trọng',
+    openingStyleLabel: 'Rèm cổng mở đôi',
   },
   {
     id: 'romantic-float',

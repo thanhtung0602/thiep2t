@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Check,
   Clock,
@@ -39,6 +40,34 @@ const AuthModal = lazy(() =>
 const VipUpgradeModal = lazy(() =>
   import('../components/VipUpgradeModal').then((m) => ({ default: m.VipUpgradeModal }))
 );
+
+const LandingBackToTopButton: React.FC = React.memo(() => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 640;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Lên đầu trang"
+      title="Lên đầu trang"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#D8BE84] bg-white/95 text-[#9A7432] shadow-[0_8px_24px_rgba(184,142,65,0.22)] transition hover:-translate-y-0.5 hover:bg-[#FFFBF2] active:scale-95 sm:bottom-6 sm:right-6"
+    >
+      <ArrowUp className="h-4 w-4" />
+    </button>
+  );
+});
 
 let studioPrefetched = false;
 function prefetchStudioRoute() {
@@ -104,7 +133,7 @@ export const LandingPage: React.FC = () => {
   usePageSeo({
     title: 'Thiệp 2T — Tạo Thiệp Cưới Online & Thiệp Sinh Nhật Điện Tử Đẹp, Miễn Phí',
     description:
-      'Tạo thiệp cưới online và thiệp sinh nhật điện tử sang trọng tại Thiệp 2T (thiep2t.id.vn) chỉ trong 3 phút. Hơn 50 mẫu thiệp tinh tế, phong bì mở 3D, nhạc hôn lễ, bản đồ Google Maps, xác nhận RSVP xuất Excel và hộp mừng cưới VietQR.',
+      'Tạo thiệp cưới online và thiệp sinh nhật điện tử sang trọng tại Thiệp 2T (thiep2t.id.vn) chỉ trong 3 phút. Hơn 50 mẫu thiệp tinh tế, phong bì mở sống động, nhạc hôn lễ, bản đồ Google Maps, xác nhận RSVP xuất Excel và hộp mừng cưới VietQR.',
     canonicalPath: '/',
   });
 
@@ -449,7 +478,7 @@ export const LandingPage: React.FC = () => {
             >
               <p className="text-sm leading-relaxed text-[#6E635B]">
                 Tự tay tạo thiệp cưới điện tử mang dấu ấn riêng từ {THEME_LIST.length} phong cách nghệ
-                thuật — kèm phong bì 3D, nhạc hôn lễ du dương, RSVP tự động &amp; VietQR chỉ trong 3 phút.
+                thuật — kèm phong bì dấu sáp, nhạc hôn lễ du dương, RSVP tự động &amp; VietQR chỉ trong 3 phút.
               </p>
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
                 <Link
@@ -924,7 +953,7 @@ export const LandingPage: React.FC = () => {
                   Nhập Thông Tin &amp; Xem Trước Tức Thì
                 </h3>
                 <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#756A61]">
-                  Chỉnh sửa tên hai họ, ảnh đại diện Cô dâu / Chú rể, kéo thả sticker 3D, chọn hiệu ứng rơi và xuất bản đường dẫn cá nhân hóa chỉ trong 3 phút.
+                  Chỉnh sửa tên hai họ, ảnh đại diện Cô dâu / Chú rể, kéo thả sticker tinh xảo, chọn hiệu ứng rơi và xuất bản đường dẫn cá nhân hóa chỉ trong 3 phút.
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
@@ -1060,7 +1089,7 @@ export const LandingPage: React.FC = () => {
 
                 <ul className="mt-6 space-y-3 text-sm text-[#4A413A]">
                   {[
-                    'Phong bì mở thiệp 2D phẳng tối giản (không sáp vàng 3D)',
+                    'Phong bì mở thiệp tối giản (không dấu sáp vàng)',
                     'Bố cục tiêu chuẩn — Lịch trình dạng danh sách đơn giản',
                     'Kho nhạc hòa tấu có sẵn & tối đa 6 ảnh album cưới',
                     'Hộp mừng cưới VietQR & xác nhận RSVP cơ bản (50 lượt)',
@@ -1116,7 +1145,7 @@ export const LandingPage: React.FC = () => {
 
                 <ul className="mt-6 space-y-3 text-sm text-[#3B322C]">
                   {[
-                    'Cá nhân hóa tên từng khách mời trên phong bì 3D & tạo link Zalo hàng loạt',
+                    'Cá nhân hóa tên từng khách mời trên phong bì & tạo link Zalo hàng loạt',
                     'Nhúng Video Pre-Wedding / Kỷ niệm HD & Bảng màu Dress Code sang trọng',
                     'Chọn 5 hiệu ứng rơi độc quyền (Hoa rơi, Bụi sao vàng, Mưa tim, Tuyết, Pháo giấy)',
                     'Khóa thiệp riêng tư bằng Mã PIN + Xóa logo Thiệp 2T + Tải nhạc MP3 riêng',
@@ -1205,7 +1234,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 q: 'Làm sao gửi link thiệp cưới cá nhân hóa theo tên từng khách mời qua Zalo?',
-                a: 'Trong mục Đặc Quyền VIP tại Studio thiết kế, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn để gửi Zalo, hiển thị trang trọng dòng Trân trọng kính mời riêng [Tên khách] ngay trên phong bì 3D và đầu thiệp.',
+                a: 'Trong mục Đặc Quyền VIP tại Studio thiết kế, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn để gửi Zalo, hiển thị trang trọng dòng Trân trọng kính mời riêng [Tên khách] ngay trên phong bì và đầu thiệp.',
               },
               {
                 q: 'Khách mời xác nhận tham dự (RSVP) có xuất được ra file Excel không?',
@@ -1213,7 +1242,7 @@ export const LandingPage: React.FC = () => {
               },
               {
                 q: 'Ngoài thiệp cưới, Thiệp 2T có mẫu thiệp sinh nhật và mẫu Gen Z / hoạt hình không?',
-                a: 'Có. Kho mẫu của Thiệp 2T có hơn 50 thiết kế đa dạng gồm thiệp cưới hiện đại tối giản, truyền thống Đỏ Vàng Song Hỷ, sân vườn hoa lá, dạ tiệc sang trọng, phong cách Gen Z bắt trend, hoạt hình Chibi 3D và bộ sưu tập thiệp sinh nhật riêng biệt.',
+                a: 'Có. Kho mẫu của Thiệp 2T có hơn 50 thiết kế đa dạng gồm thiệp cưới hiện đại tối giản, truyền thống Đỏ Vàng Song Hỷ, sân vườn hoa lá, dạ tiệc sang trọng, phong cách Gen Z bắt trend, hoạt hình Chibi và bộ sưu tập thiệp sinh nhật riêng biệt.',
               },
               {
                 q: 'Tôi có thể tự chỉnh sửa từng câu chữ, ảnh và nhạc nền trên điện thoại không?',
@@ -1289,6 +1318,8 @@ export const LandingPage: React.FC = () => {
           </nav>
         </div>
       </footer>
+
+      <LandingBackToTopButton />
     </div>
   );
 };

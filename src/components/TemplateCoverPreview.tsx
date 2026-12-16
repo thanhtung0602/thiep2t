@@ -739,7 +739,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
             <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
-              alt="Sticker Chibi 3D Cặp Đôi"
+              alt="Sticker Chibi Cặp Đôi"
               className="pointer-events-none absolute -bottom-3 -right-2.5 h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.24)]"
             />
           </div>
@@ -889,7 +889,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
             <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
-              alt="Sticker Chibi 3D Áo Dài Cưới"
+              alt="Sticker Chibi Áo Dài Cưới"
               className="pointer-events-none absolute -bottom-3 -right-3 h-16 w-16 object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
             />
           </div>
@@ -1431,7 +1431,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </span>
             <img loading="lazy" decoding="async"
               src={STICKER_IMG.weddingChibi}
-              alt="Sticker Chibi 3D"
+              alt="Sticker Chibi"
               className="pointer-events-none absolute -bottom-2 -right-2 h-13 w-13 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]"
             />
           </div>

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
+  ArrowUp,
   Camera,
   Car,
   CheckCircle2,
@@ -113,6 +114,34 @@ const ReadingProgressBar: React.FC<{ isY2k: boolean }> = React.memo(({ isY2k }) 
   );
 });
 
+const LiveScrollToTopButton: React.FC = React.memo(() => {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 560;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Lên đầu thiệp"
+      title="Lên đầu thiệp"
+      className="fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C5A059]/60 bg-white/95 text-[#9A7432] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFFBF2] active:scale-95 sm:bottom-20 sm:right-5"
+    >
+      <ArrowUp className="h-4 w-4" />
+    </button>
+  );
+});
+
 export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   card: rawCard,
   isPreview = false,
@@ -171,6 +200,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const userMutedRef = useRef(false);
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightboxTouchStartXRef = useRef<number | null>(null);
   const [floatingHearts, setFloatingHearts] = useState<FloatingHeartItem[]>([]);
   const [heartCount, setHeartCount] = useState(0);
   const heartIdRef = useRef(1);
@@ -528,9 +558,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     >
       <CardScrollRootProvider rootRef={scrollContainerRef}>
       <CardMotionPerformanceProvider disabled={false}>
-      {/* Smooth Golden Reading Progress Bar (Live Card Only — zero useScroll overhead in Studio Preview) */}
+      {/* Smooth Golden Reading Progress Bar + Back-to-Top (Live Card Only) */}
       {isEnvelopeOpen && !isPreview && (
-        <ReadingProgressBar isY2k={visualStyle === 'genz-y2k'} />
+        <>
+          <ReadingProgressBar isY2k={visualStyle === 'genz-y2k'} />
+          <LiveScrollToTopButton />
+        </>
       )}
 
       {/* Celebratory Reveal Burst + Gentle Theme Ambient Drift + Tap-to-Rise Hearts */}
@@ -1613,63 +1646,111 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         )}
       </Suspense>
 
-      {/* Photo Lightbox */}
+      {/* Photo Lightbox with Mobile Touch Swipe & Indicator Dots */}
       <AnimatePresence>
         {lightboxIndex !== null && card.gallery[lightboxIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4"
             onClick={() => setLightboxIndex(null)}
+            onTouchStart={(e) => {
+              lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = lightboxTouchStartXRef.current;
+              lightboxTouchStartXRef.current = null;
+              const endX = e.changedTouches[0]?.clientX;
+              if (startX === null || endX === undefined || card.gallery.length < 2) return;
+              const delta = endX - startX;
+              if (Math.abs(delta) < 42) return;
+              if (delta < 0) {
+                setLightboxIndex((lightboxIndex + 1) % card.gallery.length);
+              } else {
+                setLightboxIndex(
+                  (lightboxIndex - 1 + card.gallery.length) % card.gallery.length
+                );
+              }
+            }}
           >
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
               aria-label="Đóng xem ảnh"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex(
-                  (lightboxIndex - 1 + card.gallery.length) % card.gallery.length
-                );
-              }}
-              className="absolute left-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6"
-              aria-label="Ảnh trước"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
+            {card.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(
+                    (lightboxIndex - 1 + card.gallery.length) % card.gallery.length
+                  );
+                }}
+                className="absolute left-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95 sm:left-6"
+                aria-label="Ảnh trước"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+            )}
 
             <motion.img
               key={card.gallery[lightboxIndex]}
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               src={card.gallery[lightboxIndex]}
-              alt={`Ảnh cưới ${lightboxIndex + 1}`}
+              alt={`Ảnh kỷ niệm ${lightboxIndex + 1}`}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+              className="max-h-[80vh] max-w-[92vw] select-none rounded-2xl object-contain shadow-2xl"
             />
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIndex((lightboxIndex + 1) % card.gallery.length);
-              }}
-              className="absolute right-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6"
-              aria-label="Ảnh tiếp theo"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
+            {card.gallery.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex((lightboxIndex + 1) % card.gallery.length);
+                }}
+                className="absolute right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95 sm:right-6"
+                aria-label="Ảnh tiếp theo"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            )}
 
-            <div className="absolute bottom-5 rounded-full bg-white/10 px-4 py-1 text-xs text-white/90">
-              {lightboxIndex + 1} / {card.gallery.length}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="absolute bottom-5 flex flex-col items-center gap-2"
+            >
+              {card.gallery.length > 1 && card.gallery.length <= 12 && (
+                <div className="flex items-center gap-1.5">
+                  {card.gallery.map((_, dotIdx) => (
+                    <button
+                      key={`lb-dot-${dotIdx}`}
+                      type="button"
+                      onClick={() => setLightboxIndex(dotIdx)}
+                      aria-label={`Xem ảnh ${dotIdx + 1}`}
+                      className={`h-2 cursor-pointer rounded-full transition-all ${
+                        dotIdx === lightboxIndex
+                          ? 'w-5 bg-[#E8CFA0]'
+                          : 'w-2 bg-white/40 hover:bg-white/70'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="rounded-full bg-white/15 px-4 py-1 text-[11px] font-medium text-white/95">
+                {lightboxIndex + 1} / {card.gallery.length}
+                {card.gallery.length > 1 && (
+                  <span className="ml-1.5 text-white/70 sm:hidden">• Vuốt trái/phải</span>
+                )}
+              </div>
             </div>
           </motion.div>
         )}

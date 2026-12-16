@@ -491,7 +491,7 @@ export const DashboardPage: React.FC = () => {
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {(isVip
                   ? [
-                      { label: 'Mẫu thiệp & Phong bì 3D', value: 'Mở khóa 50+ mẫu + sáp vàng', unlocked: true },
+                      { label: 'Mẫu thiệp & Phong bì cao cấp', value: 'Mở khóa 50+ mẫu + dấu sáp vàng', unlocked: true },
                       { label: 'Album ảnh cưới HD', value: 'Không giới hạn số ảnh', unlocked: true },
                       { label: 'Xác nhận RSVP & Excel', value: 'Không giới hạn + Xuất Excel', unlocked: true },
                       { label: 'Nhạc MP3 & Xóa logo', value: 'Đã mở khóa toàn bộ', unlocked: true },

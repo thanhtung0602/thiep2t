@@ -652,7 +652,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
               />
               <img
                 src={STICKER_IMG.weddingChibi}
-                alt="Sticker Chibi 3D Cặp Đôi"
+                alt="Sticker Chibi Cặp Đôi"
                 className="z-10 -mx-2 h-18 w-18 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)]"
               />
               <img

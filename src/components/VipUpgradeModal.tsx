@@ -345,7 +345,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                 <div className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-left text-xs text-emerald-200">
                   <p className="font-semibold text-emerald-300">Quyền lợi đã được kích hoạt:</p>
                   <ul className="mt-2 space-y-1.5">
-                    <li>✓ Mở khóa toàn bộ 50+ mẫu VIP, phong bì 3D dấu sáp &amp; xóa logo Thiệp 2T</li>
+                    <li>✓ Mở khóa toàn bộ 50+ mẫu VIP, phong bì dấu sáp cao cấp &amp; xóa logo Thiệp 2T</li>
                     <li>✓ Cá nhân hóa tên từng khách mời, tạo link Zalo hàng loạt &amp; khóa PIN riêng tư</li>
                     <li>✓ Nhúng Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi, nhạc MP3 &amp; xuất Excel</li>
                   </ul>

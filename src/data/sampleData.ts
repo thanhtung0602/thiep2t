@@ -511,7 +511,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     subtitle: 'Phong bì xanh olive mở sáp kèm hai khung ảnh đôi tối giản',
     category: 'floral',
     categoryLabel: 'Sân vườn / Floral',
-    tags: ['Hiện đại', 'Phong bì 3D'],
+    tags: ['Hiện đại', 'Phong bì dấu sáp'],
     coverLayout: 'envelope-olive',
     themeId: 'garden-floral',
     previewImage:

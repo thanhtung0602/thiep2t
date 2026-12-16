@@ -508,23 +508,25 @@ export const ContactPage: React.FC = () => {
         const controller = new AbortController();
         const timeoutId = window.setTimeout(() => controller.abort(), 8000);
         try {
-          const replyToEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmedContact)
-            ? trimmedContact
-            : SUPPORT_EMAIL;
-          const formData = new FormData();
-          formData.append('access_key', res.clientWeb3FormsKey);
-          formData.append('subject', `[Thiệp 2T] ${topic} — ${trimmedName}`);
-          formData.append('from_name', `Thiệp 2T — ${trimmedName}`);
-          formData.append('name', trimmedName);
-          formData.append('email', replyToEmail);
-          formData.append('replyto', replyToEmail);
-          formData.append('Họ tên khách', trimmedName);
-          formData.append('Email / Zalo', trimmedContact);
-          formData.append('Chủ đề', topic);
-          formData.append('message', trimmedMessage);
+          const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmedContact);
+          const sentAt = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
           await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
-            body: formData,
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              access_key: res.clientWeb3FormsKey,
+              subject: `[Thiep 2T] ${topic} - ${trimmedName}`,
+              from_name: `Thiep 2T - ${trimmedName}`,
+              ...(isValidEmail ? { replyto: trimmedContact } : {}),
+              'Khach hang': trimmedName,
+              'Zalo / Email': trimmedContact,
+              'Chu de': topic,
+              'Noi dung': trimmedMessage,
+              'Thoi gian': sentAt,
+            }),
             signal: controller.signal,
           });
         } catch {

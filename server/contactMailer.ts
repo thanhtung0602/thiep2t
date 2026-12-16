@@ -166,14 +166,14 @@ export async function sendContactNotificationEmail(
         },
         body: JSON.stringify({
           access_key: web3FormsKey,
-          subject,
-          from_name: `Thiệp 2T — ${payload.name}`,
-          name: payload.name,
-          email: replyTo || toEmail,
-          contact_info: payload.contact,
-          topic: payload.topic,
-          message: `Họ tên: ${payload.name}\nEmail / Zalo: ${payload.contact}\nChủ đề: ${payload.topic}\n\nNội dung:\n${payload.message}\n\nMã tin nhắn: ${payload.id}`,
+          subject: `[Thiep 2T] ${payload.topic} - ${payload.name}`,
+          from_name: `Thiep 2T - ${payload.name}`,
           ...(replyTo ? { replyto: replyTo } : {}),
+          'Khach hang': payload.name,
+          'Zalo / Email': payload.contact,
+          'Chu de': payload.topic,
+          'Noi dung': payload.message,
+          'Ma tin nhan': payload.id,
         }),
       });
       const json = (await resp.json().catch(() => null)) as { success?: boolean; message?: string } | null;

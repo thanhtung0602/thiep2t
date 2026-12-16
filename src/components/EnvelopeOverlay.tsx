@@ -207,6 +207,119 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   // Bespoke envelope cards for newly designed Vietnamese & signature templates so NONE overlap legacy styles
   const vnCustomEnvelope = (() => {
     if (!coverLayout) return null;
+    if (coverLayout === 'vn-do-hong-gap-ba') {
+      return {
+        subtitle: 'THIỆP ĐỎ NHUNG GẬP BA • HẠNH PHÚC VIÊN MÃN',
+        buttonLabel: 'Mở Nắp Thiệp Hồng Nhung',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#A61C28]/40 bg-white text-center shadow-inner">
+            <div className="relative flex w-full items-center justify-between overflow-hidden bg-gradient-to-r from-[#8E1621] via-[#A61C28] to-[#7D121C] px-3 py-2 text-white">
+              <span
+                style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+                className="text-lg leading-none text-white/95"
+              >
+                Cảm Ơn
+              </span>
+              <img
+                src="/images/stickers/vn-rose-garland.webp"
+                alt="Hoa hồng đỏ"
+                className="pointer-events-none h-7 w-16 object-cover opacity-90"
+              />
+            </div>
+            <div className="flex w-full flex-col items-center px-3 py-2.5 text-[#9E1B24]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B91C28] text-[10px] font-bold text-white shadow-sm">
+                囍
+              </span>
+              <h3 className="mt-1 font-serif text-base font-bold leading-tight text-[#8E1621]">
+                {groomName} &amp; {brideName}
+              </h3>
+              <p className="mt-0.5 text-[10px] font-semibold text-[#8C5B60]">
+                {shortDate} • {weddingTimeDisplay}
+              </p>
+            </div>
+          </div>
+        ),
+      };
+    }
+
+    if (coverLayout === 'vn-canh-luon-tinh-khoi') {
+      const gInit = (groomName.trim().split(' ').pop() || 'G').charAt(0).toUpperCase();
+      const bInit = (brideName.trim().split(' ').pop() || 'K').charAt(0).toUpperCase();
+      return {
+        subtitle: 'THIỆP CÁNH LƯỢN TINH KHÔI • GẬP BA ĐƯƠNG ĐẠI',
+        buttonLabel: 'Mở Cánh Thiệp Tinh Khôi',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#E5DFD7] bg-white px-3 py-3 text-center text-[#2B2521]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-[#82776E]/70 font-serif text-xs tracking-widest text-[#3B342F]">
+              {gInit}/{bInit}
+            </div>
+            <h3
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className="mt-1.5 text-lg italic leading-tight text-[#241F1C]"
+            >
+              {groomName} &amp; {brideName}
+            </h3>
+            <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#82776E]">
+              {shortDate} • {weddingTimeDisplay}
+            </p>
+          </div>
+        ),
+      };
+    }
+
+    if (coverLayout === 'vn-hoa-mau-don-vuon-xuan') {
+      return {
+        subtitle: 'VƯỜN XUÂN MẪU ĐƠN HỒNG PHẤN • YOU ARE INVITED',
+        buttonLabel: 'Mở Thiệp Mẫu Đơn Hồng Phấn',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#EED2CE] bg-[#FDF4F2] px-3 pb-3 pt-7 text-center text-[#5C2A34]">
+            <img
+              src="/images/stickers/vn-peony-blush.webp"
+              alt="Hoa mẫu đơn hồng phấn"
+              className="pointer-events-none absolute inset-x-0 top-0 h-9 w-full object-contain object-top"
+            />
+            <span className="relative z-10 text-[8px] font-bold uppercase tracking-[0.24em] text-[#8C686E]">
+              TRÂN TRỌNG KÍNH MỜI
+            </span>
+            <h3
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className="relative z-10 mt-1 text-lg italic leading-tight text-[#5C2A34]"
+            >
+              {groomName} &amp; {brideName}
+            </h3>
+            <p className="relative z-10 mt-1 border-y border-[#B85D6E]/35 px-3 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#9B4858]">
+              {shortDate} • {weddingTimeDisplay}
+            </p>
+          </div>
+        ),
+      };
+    }
+
+    if (coverLayout === 'vn-bach-hop-khung-vang') {
+      return {
+        subtitle: 'BÁCH HỢP TRẮNG • KHUNG ĐA GIÁC ÁNH KIM',
+        buttonLabel: 'Mở Thiệp Bách Hợp Ánh Kim',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#C5A059] bg-white px-3 py-3 text-center text-[#243B2B]">
+            <img
+              src="/images/stickers/vn-white-lily.webp"
+              alt="Hoa bách hợp trắng"
+              className="pointer-events-none absolute -bottom-3 -right-3 h-16 w-16 -scale-x-100 object-contain opacity-95"
+            />
+            <span className="relative z-10 text-[8px] font-bold uppercase tracking-[0.24em] text-[#8C6B28]">
+              LỄ THÀNH HÔN
+            </span>
+            <h3 className="relative z-10 mt-1 font-serif text-base font-bold uppercase tracking-wider text-[#243B2B]">
+              {groomName} &amp; {brideName}
+            </h3>
+            <p className="relative z-10 mt-1 border-t border-[#C5A059]/45 pt-1 text-[10px] font-semibold text-[#3D5A45]">
+              {shortDate} • {weddingTimeDisplay}
+            </p>
+          </div>
+        ),
+      };
+    }
+
     if (coverLayout === 'vn-hoa-xanh-navy') {
       return {
         subtitle: 'WEDDING INVITATION • HOA XANH NAVY TINH KHÔI',

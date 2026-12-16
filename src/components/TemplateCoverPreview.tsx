@@ -2060,6 +2060,250 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* VN-13: Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn */}
+      {layout === 'vn-do-hong-gap-ba' && (
+        <div
+          className={`relative flex h-full w-full flex-col overflow-hidden bg-[#9E1B24] p-1.5 ${bottomSafe || 'pb-1.5'} text-center`}
+        >
+          {/* Top Burgundy Flap */}
+          <div className="relative flex h-[28%] w-full items-center justify-between overflow-hidden rounded-t-md bg-gradient-to-br from-[#7D121B] via-[#9E1B24] to-[#690D14] px-2.5 text-left text-white">
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`relative z-10 leading-none text-white/95 ${compact ? 'text-base' : 'text-xl'}`}
+            >
+              Cảm Ơn
+            </p>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/stickers/vn-rose-garland.webp"
+              alt="Hoa hồng đỏ"
+              className="pointer-events-none absolute -right-2 -top-1 h-14 w-24 object-cover opacity-90"
+            />
+          </div>
+
+          {/* Middle White Panel: Monogram + Heart 囍 + Bữa Cơm Thân Mật */}
+          <div className="relative flex h-[34%] w-full items-center justify-between border-b border-dashed border-[#E6C3C5] bg-white px-2 py-1.5 text-[#9E1B24]">
+            <div className="flex w-[40%] flex-col items-center justify-center border-r border-[#F3D8DA] pr-1">
+              <span className="font-serif text-[10px] font-bold tracking-wider text-[#9E1B24]">
+                {groomName.charAt(0)}♥{brideName.charAt(0)}
+              </span>
+              <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#B91C28] text-[9px] font-bold text-white">
+                囍
+              </span>
+              <span className="mt-0.5 text-[5px] italic text-[#9E1B24]/80">Hạnh Phúc</span>
+            </div>
+            <div className="flex w-[58%] flex-col items-center justify-center pl-1">
+              <p className="text-[5px] font-bold uppercase tracking-[0.14em] text-[#9E1B24]">
+                TRÂN TRỌNG KÍNH MỜI
+              </p>
+              <p className="mt-0.5 text-[5.5px] leading-tight text-[#6E262C]">
+                Bữa cơm thân mật
+              </p>
+              <p className="mt-0.5 text-[5.5px] font-bold text-[#9E1B24]">21 · 03 · 2027</p>
+            </div>
+          </div>
+
+          {/* Bottom White Panel: Lễ Thành Hôn */}
+          <div className="relative flex flex-1 flex-col items-center justify-center rounded-b-md bg-white px-2 py-1.5 text-[#9E1B24]">
+            <div className="pointer-events-none absolute inset-1 rounded-sm border border-[#E6C3C5]" />
+            <p className="text-[5px] font-bold uppercase tracking-[0.18em] text-[#9E1B24]/85">
+              LỄ THÀNH HÔN
+            </p>
+            <p className={`mt-0.5 font-serif font-bold leading-tight text-[#7D131B] ${compact ? 'text-[10px]' : 'text-xs'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <div className="mt-1 flex w-full justify-around border-t border-[#F3D8DA] pt-1 text-[5px] font-semibold uppercase tracking-wider text-[#8C5B60]">
+              <span>Nhà Trai</span>
+              <span>•</span>
+              <span>Nhà Gái</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VN-14: Cánh Lượn Tinh Khôi - Gập Ba Đương Đại (VIP) */}
+      {layout === 'vn-canh-luon-tinh-khoi' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#ECE8E1] px-2 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#2B2521]`}
+        >
+          {/* Minimalist 3-panel scalloped card preview */}
+          <div className="relative flex w-full flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#DFD8CE] bg-white px-2.5 py-2.5 shadow-md">
+            {/* Scallop side accent dots */}
+            <div
+              className="pointer-events-none absolute inset-y-2 left-0 w-1.5 opacity-60"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 0 50%, #ECE8E1 3.5px, transparent 4px)',
+                backgroundSize: '6px 12px',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-y-2 right-0 w-1.5 opacity-60"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 100% 50%, #ECE8E1 3.5px, transparent 4px)',
+                backgroundSize: '6px 12px',
+              }}
+            />
+
+            {/* Top circular monogram */}
+            <div className="flex flex-col items-center">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-[#82776E] font-serif text-[8px] tracking-widest text-[#3B342F]">
+                {groomName.charAt(0)}/{brideName.charAt(0)}
+              </div>
+              <p
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                className={`mt-1 italic leading-tight text-[#241F1C] ${compact ? 'text-xs' : 'text-sm'}`}
+              >
+                {groomName} &amp; {brideName}
+              </p>
+            </div>
+
+            {/* Center crisp square photo */}
+            <div className="mx-auto my-1.5 aspect-square w-[74%] overflow-hidden border border-[#E5DFD7] bg-[#F5F2ED] p-0.5 shadow-sm">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* Bottom minimal editorial date */}
+            <div>
+              <p className="text-[5.5px] uppercase tracking-[0.2em] text-[#82776E]">
+                TRÂN TRỌNG KÍNH MỜI
+              </p>
+              <p className="mt-0.5 font-serif text-[10px] font-semibold tracking-[0.14em] text-[#2B2521]">
+                11:30 · 28.03.2027
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VN-15: Mẫu Đơn Hồng Phấn - Vườn Xuân Lãng Mạn */}
+      {layout === 'vn-hoa-mau-don-vuon-xuan' && (
+        <div
+          className={`relative flex h-full w-full flex-col overflow-hidden bg-[#FDF3F1] ${bottomSafe || 'pb-2'} text-center text-[#5C2A34]`}
+        >
+          {/* Full-bleed Top Photo */}
+          <div className="relative h-[44%] w-full overflow-hidden">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#FDF3F1] to-transparent" />
+          </div>
+
+          {/* Overlapping Horizontal Blush Peony Garland */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-peony-blush.webp"
+            alt="Hoa mẫu đơn hồng phấn"
+            className="pointer-events-none relative z-20 -mt-6 w-full scale-105 object-contain drop-shadow-sm"
+          />
+
+          {/* Framed Blush Card Body */}
+          <div className="relative z-10 mx-2 -mt-1 flex flex-1 flex-col items-center justify-center rounded-b-lg border border-t-0 border-[#E8C5C0] bg-[#FDF4F2]/95 px-2 pb-2 pt-1">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#8C686E]">
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <p
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className={`mt-0.5 italic leading-tight text-[#5C2A34] ${compact ? 'text-xs' : 'text-[15px]'}`}
+            >
+              {groomName}
+            </p>
+            <span className="font-serif text-[8px] italic text-[#B85D6E]">và</span>
+            <p
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className={`italic leading-tight text-[#5C2A34] ${compact ? 'text-xs' : 'text-[15px]'}`}
+            >
+              {brideName}
+            </p>
+            <div className="mt-1.5 flex items-center gap-1.5 border-y border-[#E8C5C0] px-2 py-0.5 text-[6px] font-bold uppercase tracking-[0.12em] text-[#7D3A47]">
+              <span>CN</span>
+              <span className="h-2.5 w-px bg-[#D9AAA2]" />
+              <span>15 · 06 · 2027</span>
+              <span className="h-2.5 w-px bg-[#D9AAA2]" />
+              <span>18:00</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VN-16: Bách Hợp Trắng - Khung Đa Giác Ánh Kim (VIP) */}
+      {layout === 'vn-bach-hop-khung-vang' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#F1F5EF] p-2 ${bottomSafe || 'pb-2'} text-center text-[#243B2B]`}
+        >
+          <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-xl border border-[#DCE3D2] bg-white px-2.5 py-3 shadow-sm">
+            {/* Geometric Gold Polygon SVG Frame */}
+            <svg
+              viewBox="0 0 180 260"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)]"
+              fill="none"
+            >
+              <polygon
+                points="36,4 144,4 176,42 176,218 144,256 36,256 4,218 4,42"
+                stroke="#C5A059"
+                strokeWidth="1.2"
+              />
+              <polygon
+                points="44,8 136,8 171,48 171,212 136,252 44,252 9,212 9,48"
+                stroke="#D4B97B"
+                strokeWidth="0.7"
+                opacity="0.7"
+              />
+            </svg>
+
+            {/* White Lily Watercolor at Bottom Right */}
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/stickers/vn-white-lily.webp"
+              alt="Hoa bách hợp trắng"
+              className="pointer-events-none absolute -bottom-2 -right-2 z-10 h-24 w-24 -scale-x-100 object-contain"
+            />
+
+            <div className="relative z-20 pt-2">
+              <p className="text-[5.5px] font-bold uppercase tracking-[0.22em] text-[#8C6B28]">
+                LỄ THÀNH HÔN
+              </p>
+              <p className={`mt-1 font-serif font-bold uppercase tracking-wider text-[#243B2B] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+                {groomName}
+              </p>
+              <span className="font-serif text-[8px] italic text-[#B8934A]">&amp;</span>
+              <p className={`font-serif font-bold uppercase tracking-wider text-[#243B2B] ${compact ? 'text-[11px]' : 'text-xs'}`}>
+                {brideName}
+              </p>
+            </div>
+
+            <div className="relative z-20 my-1 flex items-center gap-1.5 rounded bg-white/85 px-2 py-1 backdrop-blur-[1px]">
+              <div className="border-x border-[#3D5A45]/40 px-1.5 text-center">
+                <p className="text-[5px] font-bold uppercase text-[#6B7D6F]">CN</p>
+                <p className="font-serif text-sm font-bold leading-none text-[#243B2B]">23</p>
+                <p className="text-[5px] font-semibold uppercase text-[#6B7D6F]">05·2027</p>
+              </div>
+              <div className="text-left text-[5.5px] leading-tight text-[#3D5A45]">
+                <p className="font-bold">17:00</p>
+                <p className="text-[#6B7D6F]">Bách Hợp</p>
+              </div>
+            </div>
+
+            <div className="relative z-20 h-4" />
+          </div>
+        </div>
+      )}
     </div>
   );
 });

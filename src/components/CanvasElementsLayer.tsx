@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from "react";
 import {
   Copy,
   FlipHorizontal2,
@@ -13,13 +13,13 @@ import {
   Type,
   Unlock,
   X,
-} from 'lucide-react';
-import { CanvasElement } from '../types/wedding';
-import { getWeddingStickerById } from '../data/weddingStickers';
-import { CARD_FONT_OPTIONS, resolveCardFontCss } from '../utils/fontCatalog';
-import { createDragAutoScroller } from '../utils/longPressDrag';
+} from "lucide-react";
+import { CanvasElement } from "../types/wedding";
+import { getWeddingStickerById } from "../data/weddingStickers";
+import { CARD_FONT_OPTIONS, resolveCardFontCss } from "../utils/fontCatalog";
+import { createDragAutoScroller } from "../utils/longPressDrag";
 
-export const DIY_DRAG_MIME = 'application/x-cuoionline-diy';
+export const DIY_DRAG_MIME = "application/x-cuoionline-diy";
 
 interface CanvasElementsLayerProps {
   elements?: CanvasElement[];
@@ -33,9 +33,9 @@ interface CanvasElementsLayerProps {
   onUpdateElement?: (id: string, patch: Partial<CanvasElement>) => void;
   onDuplicateElement?: (id: string) => void;
   onDropNewElement?: (
-    payload: Omit<CanvasElement, 'id' | 'x' | 'y'>,
+    payload: Omit<CanvasElement, "id" | "x" | "y">,
     x: number,
-    y: number
+    y: number,
   ) => void;
   onDeleteElement?: (id: string) => void;
 }
@@ -49,7 +49,7 @@ function clampScale(val: number, min = 0.45, max = 2.6): number {
 }
 
 function snapAngle(deg: number): number {
-  const normalized = ((deg + 180) % 360 + 360) % 360 - 180;
+  const normalized = ((((deg + 180) % 360) + 360) % 360) - 180;
   const targets = [0, 45, -45, 90, -90, 180, -180];
   for (const t of targets) {
     if (Math.abs(normalized - t) <= 4) {
@@ -78,9 +78,12 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   const snapYRef = useRef<HTMLDivElement | null>(null);
   const [dragOverCanvas, setDragOverCanvas] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [rotatingInfo, setRotatingInfo] = useState<{ id: string; angle: number } | null>(null);
+  const [rotatingInfo, setRotatingInfo] = useState<{
+    id: string;
+    angle: number;
+  } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editingValue, setEditingValue] = useState('');
+  const [editingValue, setEditingValue] = useState("");
 
   if (!interactive && elements.length === 0) {
     return null;
@@ -106,7 +109,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       captureTarget?: HTMLElement | null;
       pointerId?: number;
       onTapNoMove?: () => void;
-    }
+    },
   ) => {
     if (el.locked) return;
     const initRect = layerRef.current?.getBoundingClientRect();
@@ -114,7 +117,9 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     const targetNode =
       elDomNode ||
-      (layerRef.current?.querySelector(`[data-canvas-id="${el.id}"]`) as HTMLElement | null);
+      (layerRef.current?.querySelector(
+        `[data-canvas-id="${el.id}"]`,
+      ) as HTMLElement | null);
 
     const immediate = options?.immediate ?? true;
     if (options?.captureTarget && options.pointerId !== undefined) {
@@ -127,12 +132,14 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     if (immediate) {
       setDraggingId(el.id);
-      if (targetNode) targetNode.style.willChange = 'left, top';
+      if (targetNode) targetNode.style.willChange = "left, top";
     }
 
-    // Preserve exact grab offset so auto-scrolling across sections keeps element locked under the finger!
-    const grabOffsetXPct = el.x - ((startClientX - initRect.left) / initRect.width) * 100;
-    const grabOffsetYPct = el.y - ((startClientY - initRect.top) / initRect.height) * 100;
+    // Preserve exact grab offset so auto-scrolling across sections keeps element locked under the finger
+    const grabOffsetXPct =
+      el.x - ((startClientX - initRect.left) / initRect.width) * 100;
+    const grabOffsetYPct =
+      el.y - ((startClientY - initRect.top) / initRect.height) * 100;
 
     let liveX = el.x;
     let liveY = el.y;
@@ -151,8 +158,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         targetNode.style.left = `${liveX}%`;
         targetNode.style.top = `${liveY}%`;
       }
-      if (snapXRef.current) snapXRef.current.style.opacity = liveSnapX ? '1' : '0';
-      if (snapYRef.current) snapYRef.current.style.opacity = liveSnapY ? '1' : '0';
+      if (snapXRef.current)
+        snapXRef.current.style.opacity = liveSnapX ? "1" : "0";
+      if (snapYRef.current)
+        snapYRef.current.style.opacity = liveSnapY ? "1" : "0";
     };
 
     const applyClientPoint = (clientX: number, clientY: number) => {
@@ -169,13 +178,17 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       if (!moved) {
         moved = true;
         setDraggingId(el.id);
-        if (targetNode) targetNode.style.willChange = 'left, top';
+        if (targetNode) targetNode.style.willChange = "left, top";
       }
 
-      let nextX = clampPercent(((clientX - curRect.left) / curRect.width) * 100 + grabOffsetXPct);
-      let nextY = clampPercent(((clientY - curRect.top) / curRect.height) * 100 + grabOffsetYPct);
+      let nextX = clampPercent(
+        ((clientX - curRect.left) / curRect.width) * 100 + grabOffsetXPct,
+      );
+      let nextY = clampPercent(
+        ((clientY - curRect.top) / curRect.height) * 100 + grabOffsetYPct,
+      );
 
-      // Smart magnetic center snap (pure DOM ref — ZERO React re-renders during drag!)
+      // Smart magnetic center snap (pure DOM ref — ZERO React re-renders during drag)
       liveSnapX = Math.abs(nextX - 50) <= MAGNETIC_SNAP_THRESHOLD;
       liveSnapY = Math.abs(nextY - 50) <= MAGNETIC_SNAP_THRESHOLD;
       if (liveSnapX) nextX = 50;
@@ -209,14 +222,14 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         }
       }
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (targetNode) targetNode.style.willChange = '';
-      if (snapXRef.current) snapXRef.current.style.opacity = '0';
-      if (snapYRef.current) snapYRef.current.style.opacity = '0';
+      if (targetNode) targetNode.style.willChange = "";
+      if (snapXRef.current) snapXRef.current.style.opacity = "0";
+      if (snapYRef.current) snapYRef.current.style.opacity = "0";
       setDraggingId(null);
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleEnd);
-      window.removeEventListener('pointercancel', handleEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleEnd);
+      window.removeEventListener("touchmove", preventTouchScroll);
       if (moved) {
         onMoveElement?.(el.id, liveX, liveY);
       } else {
@@ -224,18 +237,23 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleEnd);
-    window.addEventListener('pointercancel', handleEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointercancel", handleEnd);
+    window.addEventListener("touchmove", preventTouchScroll, {
+      passive: false,
+    });
   };
 
-  const handleElementPointerDown = (e: React.PointerEvent, el: CanvasElement) => {
+  const handleElementPointerDown = (
+    e: React.PointerEvent,
+    el: CanvasElement,
+  ) => {
     if (!interactive) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
 
     const isSelected = selectedId === el.id;
-    const isMouse = e.pointerType === 'mouse';
+    const isMouse = e.pointerType === "mouse";
     const currentNode = e.currentTarget as HTMLElement;
 
     if (el.locked) {
@@ -243,9 +261,9 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       return;
     }
 
-    // Desktop mouse OR ALREADY-SELECTED sticker/icon (touch-action:none is set BEFORE touchstart!):
-    // Immediate 120fps drag with ZERO pointercancel & ZERO stutter!
-    if (isMouse || isSelected) {
+    // Desktop mouse: cho phép kéo trực tiếp trên thân icon
+    // Mobile touch: KHÔNG kích hoạt kéo trên thân icon để ưu tiên 100% cuộn trang mượt, chỉ kéo qua nút tay cầm
+    if (isMouse) {
       e.stopPropagation();
       e.preventDefault();
       if (!isSelected) onSelect?.(el.id);
@@ -253,33 +271,42 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         immediate: false,
         captureTarget: currentNode,
         pointerId: e.pointerId,
-        onTapNoMove: isSelected && el.kind === 'text' ? () => startInlineEdit(el) : undefined,
+        onTapNoMove:
+          isSelected && el.kind === "text"
+            ? () => startInlineEdit(el)
+            : undefined,
       });
       return;
     }
 
-    // Mobile touch on UNSELECTED sticker: ZERO listeners on pointerdown -> 100% native 120fps scroll!
-    // Selection happens cleanly on native click (browser guarantees no scroll happened).
+    // Trên mobile, chạm vào icon chữ đang được chọn sẽ mở sửa chữ trực tiếp
+    if (isSelected && el.kind === "text") {
+      e.stopPropagation();
+      startInlineEdit(el);
+    }
   };
 
-  const handleResizePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
+  const handleResizePointerDown = (
+    e: React.PointerEvent,
+    el: CanvasElement,
+  ) => {
     if (!interactive || el.locked) return;
     e.stopPropagation();
     e.preventDefault();
     const targetNode = layerRef.current?.querySelector(
-      `[data-canvas-id="${el.id}"]`
+      `[data-canvas-id="${el.id}"]`,
     ) as HTMLElement | null;
     const startScale = el.scale;
     let liveScale = startScale;
     let rafId: number | null = null;
-    if (targetNode) targetNode.style.willChange = 'transform';
+    if (targetNode) targetNode.style.willChange = "transform";
     const rect = layerRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
     const centerX = rect.left + (el.x / 100) * rect.width;
     const centerY = rect.top + (el.y / 100) * rect.height;
     const startDistance = Math.max(
       24,
-      Math.hypot(e.clientX - centerX, e.clientY - centerY)
+      Math.hypot(e.clientX - centerX, e.clientY - centerY),
     );
 
     const preventTouchScroll = (te: TouchEvent) => {
@@ -294,7 +321,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     };
 
     const handleMove = (moveEvt: PointerEvent) => {
-      const distance = Math.hypot(moveEvt.clientX - centerX, moveEvt.clientY - centerY);
+      const distance = Math.hypot(
+        moveEvt.clientX - centerX,
+        moveEvt.clientY - centerY,
+      );
       liveScale = clampScale(startScale * (distance / startDistance));
       if (rafId === null) {
         rafId = window.requestAnimationFrame(flushScale);
@@ -303,23 +333,28 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     const handleEnd = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (targetNode) targetNode.style.willChange = '';
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleEnd);
-      window.removeEventListener('pointercancel', handleEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
+      if (targetNode) targetNode.style.willChange = "";
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleEnd);
+      window.removeEventListener("touchmove", preventTouchScroll);
       if (liveScale !== startScale) {
         onResizeElement?.(el.id, liveScale);
       }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleEnd);
-    window.addEventListener('pointercancel', handleEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointercancel", handleEnd);
+    window.addEventListener("touchmove", preventTouchScroll, {
+      passive: false,
+    });
   };
 
-  const handleRotatePointerDown = (e: React.PointerEvent, el: CanvasElement) => {
+  const handleRotatePointerDown = (
+    e: React.PointerEvent,
+    el: CanvasElement,
+  ) => {
     if (!interactive || el.locked) return;
     e.stopPropagation();
     e.preventDefault();
@@ -327,7 +362,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const rect = layerRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
     const targetNode = layerRef.current?.querySelector(
-      `[data-canvas-id="${el.id}"]`
+      `[data-canvas-id="${el.id}"]`,
     ) as HTMLElement | null;
 
     const centerX = rect.left + (el.x / 100) * rect.width;
@@ -337,7 +372,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     const baseRotation = el.rotation || 0;
     let liveAngle = baseRotation;
     let rafId: number | null = null;
-    if (targetNode) targetNode.style.willChange = 'transform';
+    if (targetNode) targetNode.style.willChange = "transform";
 
     setRotatingInfo({ id: el.id, angle: baseRotation });
 
@@ -351,13 +386,17 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         targetNode.style.transform = `translate(-50%, -50%) scale(${el.scale}) rotate(${liveAngle}deg)`;
       }
       setRotatingInfo((prev) =>
-        prev && prev.angle === liveAngle ? prev : { id: el.id, angle: liveAngle }
+        prev && prev.angle === liveAngle
+          ? prev
+          : { id: el.id, angle: liveAngle },
       );
     };
 
     const handleMove = (moveEvt: PointerEvent) => {
       const currentAngle =
-        (Math.atan2(moveEvt.clientY - centerY, moveEvt.clientX - centerX) * 180) / Math.PI;
+        (Math.atan2(moveEvt.clientY - centerY, moveEvt.clientX - centerX) *
+          180) /
+        Math.PI;
       liveAngle = snapAngle(baseRotation + (currentAngle - startPointerAngle));
       if (rafId === null) {
         rafId = window.requestAnimationFrame(flushRot);
@@ -366,28 +405,30 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
     const handleEnd = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (targetNode) targetNode.style.willChange = '';
+      if (targetNode) targetNode.style.willChange = "";
       setRotatingInfo(null);
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleEnd);
-      window.removeEventListener('pointercancel', handleEnd);
-      window.removeEventListener('touchmove', preventTouchScroll);
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleEnd);
+      window.removeEventListener("touchmove", preventTouchScroll);
       if (liveAngle !== baseRotation) {
         onUpdateElement?.(el.id, { rotation: liveAngle });
       }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleEnd);
-    window.addEventListener('pointercancel', handleEnd);
-    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointercancel", handleEnd);
+    window.addEventListener("touchmove", preventTouchScroll, {
+      passive: false,
+    });
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     if (!interactive) return;
     if (e.dataTransfer.types.includes(DIY_DRAG_MIME)) {
       e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
+      e.dataTransfer.dropEffect = "copy";
       if (!dragOverCanvas) setDragOverCanvas(true);
     }
   };
@@ -403,7 +444,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
     if (!raw) return;
     e.preventDefault();
     try {
-      const parsed = JSON.parse(raw) as Omit<CanvasElement, 'id' | 'x' | 'y'>;
+      const parsed = JSON.parse(raw) as Omit<CanvasElement, "id" | "x" | "y">;
       const { x, y } = getCoordsPercent(e.clientX, e.clientY);
       onDropNewElement?.(parsed, x, y);
     } catch {
@@ -412,14 +453,17 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   };
 
   const getFontStyle = (el: CanvasElement) => {
-    const resolved = resolveCardFontCss(el.fontFamily, el.fontStyle || 'handwriting');
+    const resolved = resolveCardFontCss(
+      el.fontFamily,
+      el.fontStyle || "handwriting",
+    );
     return {
       fontFamily: resolved || '"Dancing Script", "Playfair Display", cursive',
     };
   };
 
   const startInlineEdit = (el: CanvasElement) => {
-    if (!interactive || el.kind !== 'text' || el.locked) return;
+    if (!interactive || el.kind !== "text" || el.locked) return;
     setEditingId(el.id);
     setEditingValue(el.content);
   };
@@ -433,7 +477,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
   };
 
   const cycleElementFont = (el: CanvasElement) => {
-    const currentId = el.fontFamily || 'dancing-script';
+    const currentId = el.fontFamily || "dancing-script";
     const idx = CARD_FONT_OPTIONS.findIndex((f) => f.id === currentId);
     const nextFont = CARD_FONT_OPTIONS[(idx + 1) % CARD_FONT_OPTIONS.length];
     onUpdateElement?.(el.id, { fontFamily: nextFont.id });
@@ -447,10 +491,12 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={`absolute inset-0 z-30 overflow-hidden pointer-events-none ${
-        dragOverCanvas ? 'pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10' : ''
+        dragOverCanvas
+          ? "pointer-events-auto ring-4 ring-inset ring-[#C5A059]/75 bg-[#C5A059]/10"
+          : ""
       }`}
     >
-      {/* Smart Magnetic Alignment Guides (Pure DOM ref — ZERO React re-renders during drag!) */}
+      {/* Smart Magnetic Alignment Guides */}
       {interactive && (
         <>
           <div
@@ -483,7 +529,9 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
         const isRotatingThis = rotatingInfo?.id === el.id;
         const placeToolbarBelow = el.y < 24;
         const resolvedOpacity =
-          typeof el.opacity === 'number' ? Math.max(0.2, Math.min(1, el.opacity)) : 1;
+          typeof el.opacity === "number"
+            ? Math.max(0.2, Math.min(1, el.opacity))
+            : 1;
 
         return (
           <div
@@ -499,7 +547,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               handleElementPointerDown(e, el);
             }}
             onDoubleClick={(e) => {
-              if (el.kind === 'text' && interactive && !el.locked) {
+              if (el.kind === "text" && interactive && !el.locked) {
                 e.stopPropagation();
                 startInlineEdit(el);
               }
@@ -518,28 +566,28 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
               top: `${el.y}%`,
               zIndex: isSelected ? 40 : 10 + layerIdx,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
-              touchAction: isSelected && !el.locked && !isEditing ? 'none' : 'pan-y',
+              touchAction: "pan-y", // Luôn ưu tiên cuộn dọc trên thân icon, không bao giờ cướp thao tác vuốt
             }}
             className={`group absolute select-none ${
               interactive
                 ? el.locked
-                  ? 'pointer-events-auto cursor-default'
+                  ? "pointer-events-auto cursor-default"
                   : isEditing
-                    ? 'pointer-events-auto cursor-text'
+                    ? "pointer-events-auto cursor-text"
                     : isDraggingThis
-                      ? 'pointer-events-auto cursor-grabbing'
-                      : 'pointer-events-auto cursor-pointer'
-                : 'pointer-events-none'
+                      ? "pointer-events-auto cursor-grabbing"
+                      : "pointer-events-auto cursor-pointer"
+                : "pointer-events-none"
             } ${
               isDraggingThis
-                ? 'rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent'
+                ? "rounded-xl ring-2 ring-[#C5A059] ring-offset-2 ring-offset-transparent"
                 : isSelected
                   ? el.locked
-                    ? 'rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent'
-                    : 'rounded-xl ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent'
+                    ? "rounded-xl ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent"
+                    : "rounded-xl ring-2 ring-[#7C3AED] ring-offset-2 ring-offset-transparent"
                   : interactive
-                    ? 'rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]'
-                    : ''
+                    ? "rounded-xl hover:ring-1 hover:ring-dashed hover:ring-[#8B5CF6]"
+                    : ""
             }`}
           >
             {isDraggingThis && (
@@ -556,9 +604,10 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
 
             {isSelected && !isDraggingThis && (
               <>
+                {/* Desktop Toolbar */}
                 <div
                   className={`pointer-events-auto absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1F1F1F]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl sm:flex ${
-                    placeToolbarBelow ? 'top-full mt-2.5' : '-top-10'
+                    placeToolbarBelow ? "top-full mt-2.5" : "-top-10"
                   }`}
                 >
                   <GripHorizontal className="h-3 w-3 text-[#E8CFA0]" />
@@ -590,13 +639,13 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                           });
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        style={{ touchAction: 'none' }}
+                        style={{ touchAction: "none" }}
                         className="inline-flex h-6 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] active:cursor-grabbing sm:h-5"
                         title="Giữ và kéo để di chuyển tự do"
                       >
                         <Move className="h-2.5 w-2.5" /> Kéo
                       </button>
-                      {el.kind === 'text' && onUpdateElement && (
+                      {el.kind === "text" && onUpdateElement && (
                         <>
                           <button
                             type="button"
@@ -625,7 +674,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                         </>
                       )}
 
-                      {el.kind !== 'text' && onUpdateElement && (
+                      {el.kind !== "text" && onUpdateElement && (
                         <button
                           type="button"
                           onPointerDown={(e) => e.stopPropagation()}
@@ -635,8 +684,8 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                           }}
                           className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full sm:h-5 sm:w-5 ${
                             el.flipX
-                              ? 'bg-[#C5A059] text-[#141414]'
-                              : 'bg-white/15 text-white hover:bg-white/30'
+                              ? "bg-[#C5A059] text-[#141414]"
+                              : "bg-white/15 text-white hover:bg-white/30"
                           }`}
                           title="Lật ngang"
                         >
@@ -718,13 +767,35 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                   )}
                 </div>
 
-                {/* Bottom-Left Direct Drag-to-Rotate Handle */}
+                {/* Mobile Drag Handle — chỉ kéo được khi chạm đúng nút này */}
+                {!el.locked && !isEditing && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      startElementDrag(el, e.clientX, e.clientY, null, {
+                        immediate: true,
+                        captureTarget: e.currentTarget,
+                        pointerId: e.pointerId,
+                      });
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ touchAction: "none" }}
+                    className="pointer-events-auto absolute -bottom-5 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#C5A059] px-3 text-[11px] font-bold text-[#141414] shadow-lg active:scale-105 sm:hidden"
+                    aria-label="Giữ và kéo để di chuyển"
+                  >
+                    <Move className="h-3.5 w-3.5" /> Kéo
+                  </button>
+                )}
+
+                {/* Bottom-Left Direct Drag-to-Rotate Handle (Desktop) */}
                 {!el.locked && (
                   <button
                     type="button"
                     onPointerDown={(e) => handleRotatePointerDown(e, el)}
                     onClick={(e) => e.stopPropagation()}
-                    style={{ touchAction: 'none' }}
+                    style={{ touchAction: "none" }}
                     title="Kéo xoay góc tự do"
                     className="pointer-events-auto absolute -bottom-3 -left-3 hidden h-7 w-7 cursor-grab items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg active:cursor-grabbing sm:flex sm:-bottom-2 sm:-left-2 sm:h-5 sm:w-5"
                   >
@@ -732,13 +803,13 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                   </button>
                 )}
 
-                {/* Bottom-Right Corner Drag-to-Resize Handle */}
+                {/* Bottom-Right Corner Drag-to-Resize Handle (Desktop) */}
                 {!el.locked && (
                   <button
                     type="button"
                     onPointerDown={(e) => handleResizePointerDown(e, el)}
                     onClick={(e) => e.stopPropagation()}
-                    style={{ touchAction: 'none' }}
+                    style={{ touchAction: "none" }}
                     title="Kéo góc để phóng to / thu nhỏ"
                     className="pointer-events-auto absolute -bottom-3 -right-3 hidden h-7 w-7 cursor-nwse-resize items-center justify-center rounded-full border-2 border-[#7C3AED] bg-white text-[#7C3AED] shadow-lg sm:flex sm:-bottom-2 sm:-right-2 sm:h-5 sm:w-5"
                   >
@@ -751,21 +822,21 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             <div
               style={{
                 opacity: resolvedOpacity,
-                transform: el.flipX ? 'scaleX(-1)' : undefined,
+                transform: el.flipX ? "scaleX(-1)" : undefined,
               }}
             >
-              {el.kind === 'sticker' &&
+              {el.kind === "sticker" &&
                 (() => {
                   const svgSticker = getWeddingStickerById(el.content);
                   if (svgSticker) {
-                    const isWideBadge = svgSticker.category === 'genz';
+                    const isWideBadge = svgSticker.category === "genz";
                     return (
                       <img
                         src={svgSticker.dataUri}
                         alt={svgSticker.label}
                         draggable={false}
                         className={`${
-                          isWideBadge ? 'h-14 w-36' : 'h-20 w-20'
+                          isWideBadge ? "h-14 w-36" : "h-20 w-20"
                         } object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.24)]`}
                       />
                     );
@@ -777,7 +848,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                   );
                 })()}
 
-              {el.kind === 'text' &&
+              {el.kind === "text" &&
                 (isEditing ? (
                   <input
                     type="text"
@@ -786,45 +857,49 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                     onChange={(e) => setEditingValue(e.target.value)}
                     onBlur={() => commitInlineEdit(el.id)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
+                      if (e.key === "Enter") {
                         e.preventDefault();
                         commitInlineEdit(el.id);
-                      } else if (e.key === 'Escape') {
+                      } else if (e.key === "Escape") {
                         setEditingId(null);
                       }
                     }}
                     style={{
-                      color: el.color || '#1F1F1F',
+                      color: el.color || "#1F1F1F",
                       backgroundColor: el.transparentBg
-                        ? 'rgba(255,255,255,0.85)'
-                        : el.bgColor || 'rgba(255,255,255,0.95)',
-                      fontWeight: el.fontWeight || 'bold',
-                      fontStyle: el.italic ? 'italic' : 'normal',
+                        ? "rgba(255,255,255,0.85)"
+                        : el.bgColor || "rgba(255,255,255,0.95)",
+                      fontWeight: el.fontWeight || "bold",
+                      fontStyle: el.italic ? "italic" : "normal",
                       ...getFontStyle(el),
                     }}
-                    className="min-w-[140px] rounded-full border-2 border-[#C5A059] px-3.5 py-1 text-center text-sm outline-none shadow-lg"
+                    className="min-w-[140px] rounded-full border-2 border-[#C5A059] px-3.5 py-1 text-center text-base outline-none shadow-lg sm:text-sm"
                   />
                 ) : (
                   <div
                     style={{
-                      color: el.color || '#1F1F1F',
+                      color: el.color || "#1F1F1F",
                       backgroundColor: el.transparentBg
-                        ? 'transparent'
-                        : el.bgColor || 'rgba(255,255,255,0.9)',
-                      fontWeight: el.fontWeight || 'bold',
-                      fontStyle: el.italic ? 'italic' : 'normal',
-                      textShadow: el.transparentBg ? '0 2px 10px rgba(0,0,0,0.42)' : undefined,
+                        ? "transparent"
+                        : el.bgColor || "rgba(255,255,255,0.9)",
+                      fontWeight: el.fontWeight || "bold",
+                      fontStyle: el.italic ? "italic" : "normal",
+                      textShadow: el.transparentBg
+                        ? "0 2px 10px rgba(0,0,0,0.42)"
+                        : undefined,
                       ...getFontStyle(el),
                     }}
                     className={`whitespace-nowrap px-3.5 py-1 text-sm ${
-                      el.transparentBg ? '' : 'rounded-full shadow-md backdrop-blur-sm'
+                      el.transparentBg
+                        ? ""
+                        : "rounded-full shadow-md backdrop-blur-sm"
                     }`}
                   >
                     {el.content}
                   </div>
                 ))}
 
-              {el.kind === 'image' && (
+              {el.kind === "image" && (
                 <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-white p-0.5 shadow-xl">
                   <img
                     src={el.content}

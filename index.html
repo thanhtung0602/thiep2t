@@ -209,6 +209,40 @@
   </head>
   <body class="bg-white text-[#2C2420] antialiased selection:bg-[#C5A059]/20 selection:text-[#2C2420]">
     <div id="root"></div>
+    <script>
+      (function () {
+        var KEY = 'thiep2t_asset_reload_ts';
+        function recoverStaleAssets() {
+          if (window.__THIEP2T_BOOTED__) return;
+          try {
+            var last = Number(sessionStorage.getItem(KEY) || '0');
+            if (Date.now() - last < 15000) return;
+            sessionStorage.setItem(KEY, String(Date.now()));
+          } catch (e) {}
+          var url = new URL(window.location.href);
+          url.searchParams.set('_v', String(Date.now()));
+          window.location.replace(url.toString());
+        }
+        window.addEventListener(
+          'error',
+          function (ev) {
+            var t = ev && ev.target;
+            if (!t) return;
+            var src = t.src || t.href || '';
+            if (src && src.indexOf('/assets/') !== -1) {
+              recoverStaleAssets();
+            }
+          },
+          true
+        );
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!window.__THIEP2T_BOOTED__ && root && root.childElementCount === 0) {
+            recoverStaleAssets();
+          }
+        }, 4500);
+      })();
+    </script>
     <noscript>
       <main style="max-width:720px;margin:40px auto;padding:0 16px;font-family:sans-serif;line-height:1.6;">
         <h1>Thiệp 2T — Tạo Thiệp Cưới Online &amp; Thiệp Sinh Nhật Điện Tử Đẹp, Miễn Phí</h1>

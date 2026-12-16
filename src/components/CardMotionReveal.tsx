@@ -1,11 +1,17 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ThemeId } from '../types/wedding';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ThemeId } from "../types/wedding";
 import {
   getRevealMotionSpec,
   ResolvedAnimationPreset,
   RevealRole,
-} from '../utils/cardAnimations';
+} from "../utils/cardAnimations";
 
 type ScrollRootRef = React.RefObject<Element | null> | undefined;
 
@@ -16,7 +22,9 @@ export const CardScrollRootProvider: React.FC<{
   rootRef?: React.RefObject<Element | null>;
   children: React.ReactNode;
 }> = ({ rootRef, children }) => (
-  <CardScrollRootContext.Provider value={rootRef}>{children}</CardScrollRootContext.Provider>
+  <CardScrollRootContext.Provider value={rootRef}>
+    {children}
+  </CardScrollRootContext.Provider>
 );
 
 /** Studio previews can opt out of scroll-triggered animation work while editing. */
@@ -34,10 +42,10 @@ export function useCardScrollRoot(): ScrollRootRef {
 }
 
 /**
- * Flicker-free bidirectional IntersectionObserver hook.
- * - Observes a static outer wrapper (never transformed), so animations can NEVER push themselves out of view.
- * - Enters cleanly when >= 5% visible (or any part of a tall section), and ONLY resets to hidden once 100% outside the viewport.
- * - Tracks whether the element exited above ('top') or below ('bottom') so scrolling UP glides in from top and scrolling DOWN glides in from bottom!
+ * Optimized IntersectionObserver hook:
+ * - Defaults to one-shot reveal (bidirectional = false) and disconnects immediately once visible
+ *   to eliminate continuous scroll callbacks and re-renders on mobile.
+ * - Supports bidirectional mode when explicitly enabled.
  */
 export function useBidirectionalInView(
   ref: React.RefObject<HTMLElement | null>,
@@ -47,34 +55,40 @@ export function useBidirectionalInView(
     bidirectional?: boolean;
     tallSection?: boolean;
     replayNonce?: number;
-  } = {}
-): { isVisible: boolean; enterFrom: 'top' | 'bottom' } {
+  } = {},
+): { isVisible: boolean; enterFrom: "top" | "bottom" } {
   const {
     enabled = true,
-    bidirectional = true,
+    bidirectional = false,
     tallSection = false,
     replayNonce = 0,
   } = options;
-  const [state, setState] = useState<{ isVisible: boolean; enterFrom: 'top' | 'bottom' }>({
+
+  const [state, setState] = useState<{
+    isVisible: boolean;
+    enterFrom: "top" | "bottom";
+  }>({
     isVisible: !enabled,
-    enterFrom: 'bottom',
+    enterFrom: "bottom",
   });
   const hasEnteredRef = useRef(false);
 
   useEffect(() => {
     if (!enabled) {
-      setState({ isVisible: true, enterFrom: 'bottom' });
+      setState({ isVisible: true, enterFrom: "bottom" });
       return;
     }
 
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setState({ isVisible: true, enterFrom: 'bottom' });
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setState({ isVisible: true, enterFrom: "bottom" });
       return;
     }
 
     hasEnteredRef.current = false;
-    setState((prev) => ({ isVisible: false, enterFrom: prev.enterFrom }));
+    setState((prev) =>
+      prev.isVisible ? { isVisible: false, enterFrom: prev.enterFrom } : prev,
+    );
 
     const rootEl = scrollRoot?.current ?? null;
     const observer = new IntersectionObserver(
@@ -82,30 +96,30 @@ export function useBidirectionalInView(
         const entry = entries[entries.length - 1];
         if (!entry) return;
 
-        const rootBounds = entry.rootBounds;
-        const rootTop = rootBounds ? rootBounds.top : 0;
-        const rootHeight = rootBounds ? rootBounds.height : window.innerHeight || 800;
-        const isTall = tallSection || entry.boundingClientRect.height > rootHeight * 0.72;
-        const ratioThreshold = isTall ? 0.01 : 0.05;
-
-        if (entry.isIntersecting && entry.intersectionRatio >= ratioThreshold) {
+        if (entry.isIntersecting) {
           hasEnteredRef.current = true;
-          setState((prev) => (prev.isVisible ? prev : { ...prev, isVisible: true }));
-        } else if (!entry.isIntersecting) {
-          if (!bidirectional && hasEnteredRef.current) return;
+          setState((prev) =>
+            prev.isVisible ? prev : { ...prev, isVisible: true },
+          );
+          if (!bidirectional) {
+            observer.disconnect();
+          }
+        } else if (bidirectional) {
+          const rootBounds = entry.rootBounds;
+          const rootTop = rootBounds ? rootBounds.top : 0;
           const exitedAbove = entry.boundingClientRect.bottom <= rootTop + 2;
-          const nextFrom: 'top' | 'bottom' = exitedAbove ? 'top' : 'bottom';
+          const nextFrom: "top" | "bottom" = exitedAbove ? "top" : "bottom";
           setState((prev) =>
             !prev.isVisible && prev.enterFrom === nextFrom
               ? prev
-              : { isVisible: false, enterFrom: nextFrom }
+              : { isVisible: false, enterFrom: nextFrom },
           );
         }
       },
       {
         root: rootEl,
-        threshold: [0, 0.05, 0.12],
-      }
+        threshold: tallSection ? 0.01 : 0.05,
+      },
     );
 
     observer.observe(node);
@@ -117,14 +131,14 @@ export function useBidirectionalInView(
 
 function adaptHiddenForDirection(
   hidden: Record<string, number | string>,
-  enterFrom: 'top' | 'bottom'
+  enterFrom: "top" | "bottom",
 ): Record<string, number | string> {
-  if (enterFrom !== 'top') return hidden;
+  if (enterFrom !== "top") return hidden;
   const next: Record<string, number | string> = { ...hidden };
-  if (typeof next.y === 'number' && next.y !== 0) {
+  if (typeof next.y === "number" && next.y !== 0) {
     next.y = -next.y;
   }
-  if (typeof next.rotateX === 'number' && next.rotateX !== 0) {
+  if (typeof next.rotateX === "number" && next.rotateX !== 0) {
     next.rotateX = -next.rotateX;
   }
   return next;
@@ -149,71 +163,79 @@ function getOpeningThemeColors(themeId: ThemeId): {
   accentText: string;
 } {
   switch (themeId) {
-    case 'royal-crimson':
+    case "royal-crimson":
       return {
-        panelBg: 'linear-gradient(135deg, #5A0E14 0%, #8B1E24 55%, #4A0B10 100%)',
-        panelBorder: '#E5C158',
-        glowColor: 'rgba(245, 223, 169, 0.85)',
-        ringColor: '#F5DFA9',
-        accentText: '#F5DFA9',
+        panelBg:
+          "linear-gradient(135deg, #5A0E14 0%, #8B1E24 55%, #4A0B10 100%)",
+        panelBorder: "#E5C158",
+        glowColor: "rgba(245, 223, 169, 0.85)",
+        ringColor: "#F5DFA9",
+        accentText: "#F5DFA9",
       };
-    case 'midnight-velvet':
+    case "midnight-velvet":
       return {
-        panelBg: 'linear-gradient(135deg, #090E1A 0%, #141E36 55%, #080C17 100%)',
-        panelBorder: '#E2C275',
-        glowColor: 'rgba(226, 194, 117, 0.78)',
-        ringColor: '#E2C275',
-        accentText: '#F5DFA9',
+        panelBg:
+          "linear-gradient(135deg, #090E1A 0%, #141E36 55%, #080C17 100%)",
+        panelBorder: "#E2C275",
+        glowColor: "rgba(226, 194, 117, 0.78)",
+        ringColor: "#E2C275",
+        accentText: "#F5DFA9",
       };
-    case 'genz-y2k-pop':
+    case "genz-y2k-pop":
       return {
-        panelBg: 'linear-gradient(135deg, #160A2C 0%, #3B125E 55%, #0F172A 100%)',
-        panelBorder: '#FF3D9A',
-        glowColor: 'rgba(255, 61, 154, 0.72)',
-        ringColor: '#22D3EE',
-        accentText: '#FEF08A',
+        panelBg:
+          "linear-gradient(135deg, #160A2C 0%, #3B125E 55%, #0F172A 100%)",
+        panelBorder: "#FF3D9A",
+        glowColor: "rgba(255, 61, 154, 0.72)",
+        ringColor: "#22D3EE",
+        accentText: "#FEF08A",
       };
-    case 'anime-sakura':
-    case 'chibi-pastel':
-    case 'lotus-pastel':
+    case "anime-sakura":
+    case "chibi-pastel":
+    case "lotus-pastel":
       return {
-        panelBg: 'linear-gradient(135deg, #FFF5F8 0%, #FCE7F3 55%, #FFFDF9 100%)',
-        panelBorder: '#F472B6',
-        glowColor: 'rgba(244, 114, 182, 0.55)',
-        ringColor: '#EC4899',
-        accentText: '#BE185D',
+        panelBg:
+          "linear-gradient(135deg, #FFF5F8 0%, #FCE7F3 55%, #FFFDF9 100%)",
+        panelBorder: "#F472B6",
+        glowColor: "rgba(244, 114, 182, 0.55)",
+        ringColor: "#EC4899",
+        accentText: "#BE185D",
       };
-    case 'ocean-azure':
+    case "ocean-azure":
       return {
-        panelBg: 'linear-gradient(135deg, #0C4A6E 0%, #0284C7 55%, #082F49 100%)',
-        panelBorder: '#BAE6FD',
-        glowColor: 'rgba(186, 230, 253, 0.75)',
-        ringColor: '#7DD3FC',
-        accentText: '#E0F2FE',
+        panelBg:
+          "linear-gradient(135deg, #0C4A6E 0%, #0284C7 55%, #082F49 100%)",
+        panelBorder: "#BAE6FD",
+        glowColor: "rgba(186, 230, 253, 0.75)",
+        ringColor: "#7DD3FC",
+        accentText: "#E0F2FE",
       };
-    case 'garden-floral':
+    case "garden-floral":
       return {
-        panelBg: 'linear-gradient(135deg, #2D3A27 0%, #4A5D41 55%, #24301F 100%)',
-        panelBorder: '#DFC07D',
-        glowColor: 'rgba(223, 192, 125, 0.72)',
-        ringColor: '#E8CFA0',
-        accentText: '#F5E6C4',
+        panelBg:
+          "linear-gradient(135deg, #2D3A27 0%, #4A5D41 55%, #24301F 100%)",
+        panelBorder: "#DFC07D",
+        glowColor: "rgba(223, 192, 125, 0.72)",
+        ringColor: "#E8CFA0",
+        accentText: "#F5E6C4",
       };
-    case 'monochrome-noir':
+    case "monochrome-noir":
       return {
-        panelBg: 'linear-gradient(135deg, #121212 0%, #262626 55%, #0D0D0D 100%)',
-        panelBorder: '#D4D4D4',
-        glowColor: 'rgba(255, 255, 255, 0.65)',
-        ringColor: '#FFFFFF',
-        accentText: '#FAFAFA',
+        panelBg:
+          "linear-gradient(135deg, #121212 0%, #262626 55%, #0D0D0D 100%)",
+        panelBorder: "#D4D4D4",
+        glowColor: "rgba(255, 255, 255, 0.65)",
+        ringColor: "#FFFFFF",
+        accentText: "#FAFAFA",
       };
     default:
       return {
-        panelBg: 'linear-gradient(135deg, #FAF6EE 0%, #F3E9D8 55%, #FFFDF9 100%)',
-        panelBorder: '#C5A059',
-        glowColor: 'rgba(212, 175, 55, 0.68)',
-        ringColor: '#C5A059',
-        accentText: '#8F6E2C',
+        panelBg:
+          "linear-gradient(135deg, #FAF6EE 0%, #F3E9D8 55%, #FFFDF9 100%)",
+        panelBorder: "#C5A059",
+        glowColor: "rgba(212, 175, 55, 0.68)",
+        ringColor: "#C5A059",
+        accentText: "#8F6E2C",
       };
   }
 }
@@ -251,95 +273,123 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
 
   const colors = getOpeningThemeColors(themeId);
   const wrapperClass = contained
-    ? 'pointer-events-none absolute inset-0 z-40 overflow-hidden'
-    : 'pointer-events-none fixed inset-0 z-50 overflow-hidden';
+    ? "pointer-events-none absolute inset-0 z-40 overflow-hidden"
+    : "pointer-events-none fixed inset-0 z-50 overflow-hidden";
 
   const monogram = isBirthday
-    ? `🎂 ${groomName.trim().charAt(0).toUpperCase() || 'H'}`
-    : `${groomName.trim().charAt(0).toUpperCase() || 'N'} & ${brideName.trim().charAt(0).toUpperCase() || 'A'}`;
+    ? `🎂 ${groomName.trim().charAt(0).toUpperCase() || "H"}`
+    : `${groomName.trim().charAt(0).toUpperCase() || "N"} & ${brideName.trim().charAt(0).toUpperCase() || "A"}`;
 
   return (
     <AnimatePresence>
-      <div key={`open-fx-${playId}-${preset}`} className={wrapperClass} aria-hidden="true">
-        {/* 1. ROYAL CURTAIN: Grand double doors smoothly parting left & right + golden seal bloom */}
-        {preset === 'royal-curtain' && (
+      <div
+        key={`open-fx-${playId}-${preset}`}
+        className={wrapperClass}
+        aria-hidden="true"
+      >
+        {/* 1. ROYAL CURTAIN */}
+        {preset === "royal-curtain" && (
           <>
             <motion.div
-              initial={{ x: '0%', opacity: 1 }}
-              animate={{ x: '-104%', opacity: [1, 0.98, 0.35] }}
-              transition={{ duration: 1.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ x: "0%", opacity: 1 }}
+              animate={{ x: "-104%", opacity: [1, 0.98, 0.35] }}
+              transition={{
+                duration: 1.8,
+                delay: 0.22,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               style={{
                 background: colors.panelBg,
                 borderRight: `2px solid ${colors.panelBorder}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute inset-y-0 left-0 w-1/2 shadow-[8px_0_32px_rgba(0,0,0,0.3)]"
             />
             <motion.div
-              initial={{ x: '0%', opacity: 1 }}
-              animate={{ x: '104%', opacity: [1, 0.98, 0.35] }}
-              transition={{ duration: 1.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ x: "0%", opacity: 1 }}
+              animate={{ x: "104%", opacity: [1, 0.98, 0.35] }}
+              transition={{
+                duration: 1.8,
+                delay: 0.22,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               style={{
                 background: colors.panelBg,
                 borderLeft: `2px solid ${colors.panelBorder}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute inset-y-0 right-0 w-1/2 shadow-[-8px_0_32px_rgba(0,0,0,0.3)]"
             />
             <motion.div
               initial={{ scale: 0.78, opacity: 1, rotate: -6 }}
               animate={{ scale: 1.85, opacity: 0, rotate: 0 }}
-              transition={{ duration: 1.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 1.55,
+                delay: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               style={{
                 borderColor: colors.panelBorder,
                 color: colors.accentText,
                 boxShadow: `0 0 40px ${colors.glowColor}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
-              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-black/25 font-serif text-xl font-bold backdrop-blur-sm"
+              className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 bg-black/35 font-serif text-xl font-bold"
             >
               {monogram}
             </motion.div>
           </>
         )}
 
-        {/* 2. CINEMATIC BLUR: Golden radial light bloom + dreamy glow dissolve */}
-        {preset === 'cinematic-blur' && (
+        {/* 2. CINEMATIC BLUR */}
+        {preset === "cinematic-blur" && (
           <>
             <motion.div
               initial={{ opacity: 0.92 }}
               animate={{ opacity: 0 }}
-              transition={{ duration: 1.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: 1.75,
+                delay: 0.1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               style={{
                 background: `radial-gradient(circle at 50% 42%, ${colors.glowColor} 0%, rgba(255,255,255,0.22) 48%, rgba(0,0,0,0) 80%)`,
-                willChange: 'opacity',
+                willChange: "opacity",
               }}
               className="absolute inset-0"
             />
             <motion.div
               initial={{ scale: 0.28, opacity: 0.92 }}
               animate={{ scale: 2.8, opacity: 0 }}
-              transition={{ duration: 1.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 1.85,
+                delay: 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               style={{
                 borderColor: colors.ringColor,
                 boxShadow: `0 0 56px ${colors.glowColor}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute left-1/2 top-[42%] h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
             />
           </>
         )}
 
-        {/* 3. ROMANTIC FLOAT: Ethereal silk veil lifting upward with golden rim */}
-        {preset === 'romantic-float' && (
+        {/* 3. ROMANTIC FLOAT */}
+        {preset === "romantic-float" && (
           <motion.div
-            initial={{ y: '0%', opacity: 0.96 }}
-            animate={{ y: '-104%', opacity: [0.96, 0.92, 0] }}
-            transition={{ duration: 1.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: "0%", opacity: 0.96 }}
+            animate={{ y: "-104%", opacity: [0.96, 0.92, 0] }}
+            transition={{
+              duration: 1.8,
+              delay: 0.16,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             style={{
               background: colors.panelBg,
               borderBottom: `2px solid ${colors.panelBorder}`,
-              willChange: 'transform, opacity',
+              willChange: "transform, opacity",
             }}
             className="absolute inset-0 flex items-end justify-center pb-14 shadow-2xl"
           >
@@ -352,65 +402,84 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
           </motion.div>
         )}
 
-        {/* 4. PLAYFUL POP: Dual vibrant iris burst rings expanding smoothly */}
-        {preset === 'playful-pop' && (
+        {/* 4. PLAYFUL POP */}
+        {preset === "playful-pop" && (
           <>
             <motion.div
               initial={{ scale: 0.2, opacity: 0.92 }}
               animate={{ scale: 3.1, opacity: 0 }}
-              transition={{ duration: 1.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 1.55,
+                delay: 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               style={{
                 borderColor: colors.ringColor,
                 boxShadow: `0 0 42px ${colors.glowColor}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute left-1/2 top-[40%] h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-4"
             />
             <motion.div
               initial={{ scale: 0.12, opacity: 0.84 }}
               animate={{ scale: 2.4, opacity: 0 }}
-              transition={{ duration: 1.4, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              style={{ borderColor: colors.panelBorder, willChange: 'transform, opacity' }}
+              transition={{
+                duration: 1.4,
+                delay: 0.22,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={{
+                borderColor: colors.panelBorder,
+                willChange: "transform, opacity",
+              }}
               className="absolute left-1/2 top-[40%] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed"
             />
           </>
         )}
 
-        {/* 5. EDITORIAL SLIDE: Crisp magazine double-shutter parting top & bottom */}
-        {preset === 'editorial-slide' && (
+        {/* 5. EDITORIAL SLIDE */}
+        {preset === "editorial-slide" && (
           <>
             <motion.div
-              initial={{ y: '0%', opacity: 1 }}
-              animate={{ y: '-104%', opacity: [1, 0.96, 0.35] }}
-              transition={{ duration: 1.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ y: "0%", opacity: 1 }}
+              animate={{ y: "-104%", opacity: [1, 0.96, 0.35] }}
+              transition={{
+                duration: 1.65,
+                delay: 0.16,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               style={{
                 background: colors.panelBg,
                 borderBottom: `2px solid ${colors.panelBorder}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute inset-x-0 top-0 h-1/2"
             />
             <motion.div
-              initial={{ y: '0%', opacity: 1 }}
-              animate={{ y: '104%', opacity: [1, 0.96, 0.35] }}
-              transition={{ duration: 1.65, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ y: "0%", opacity: 1 }}
+              animate={{ y: "104%", opacity: [1, 0.96, 0.35] }}
+              transition={{
+                duration: 1.65,
+                delay: 0.16,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               style={{
                 background: colors.panelBg,
                 borderTop: `2px solid ${colors.panelBorder}`,
-                willChange: 'transform, opacity',
+                willChange: "transform, opacity",
               }}
               className="absolute inset-x-0 bottom-0 h-1/2"
             />
           </>
         )}
 
-        {/* 6. GENTLE MINIMAL: Soft pearl glow dissolve */}
-        {preset === 'gentle-minimal' && (
+        {/* 6. GENTLE MINIMAL */}
+        {preset === "gentle-minimal" && (
           <motion.div
             initial={{ opacity: 0.78 }}
             animate={{ opacity: 0 }}
             transition={{ duration: 1.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            style={{ willChange: 'opacity' }}
+            style={{ willChange: "opacity" }}
             className="absolute inset-0 bg-white/80"
           />
         )}
@@ -438,10 +507,10 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   delay = 0,
   disabled = false,
   immediate = false,
-  bidirectional = true,
+  bidirectional = false,
   tallSection = false,
   replayNonce = 0,
-  className = '',
+  className = "",
   children,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -450,25 +519,29 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !disabled && !motionDisabled && !prefersReduced;
 
-  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
-    enabled: active && !immediate,
-    bidirectional,
-    tallSection,
-    replayNonce,
-  });
+  const { isVisible, enterFrom } = useBidirectionalInView(
+    outerRef,
+    scrollRoot,
+    {
+      enabled: active && !immediate,
+      bidirectional,
+      tallSection,
+      replayNonce,
+    },
+  );
 
   if (!active) {
     return <div className={className}>{children}</div>;
   }
 
   const spec = getRevealMotionSpec(preset, role);
-  const needs3D = 'rotateX' in spec.hidden || 'rotateY' in spec.hidden;
+  const needs3D = "rotateX" in spec.hidden || "rotateY" in spec.hidden;
 
   const enterTransition = spec.spring
     ? { ...spec.spring, delay }
     : { duration: spec.duration, delay, ease: spec.ease };
 
-  const exitTransition = { duration: 0.24, ease: 'easeOut' as const };
+  const exitTransition = { duration: 0.24, ease: "easeOut" as const };
 
   if (immediate) {
     const immEl = (
@@ -497,6 +570,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
         initial={directionalHidden}
         animate={isVisible ? spec.visible : directionalHidden}
         transition={isVisible ? enterTransition : exitTransition}
+        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
       >
         {children}
       </motion.div>
@@ -516,17 +590,16 @@ interface BidirectionalRevealBoxProps {
 }
 
 /**
- * Reusable flicker-free bidirectional scroll reveal container (for Calendar, Story, Events, Stickers).
- * Glides upward when scrolling down, and glides downward when scrolling back up.
+ * Reusable scroll reveal container (for Calendar, Story, Events, Stickers).
  */
 export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
   delay = 0,
   duration = 0.9,
   yOffset = 26,
   scaleFrom = 0.96,
-  bidirectional = true,
+  bidirectional = false,
   tallSection = false,
-  className = '',
+  className = "",
   children,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -535,11 +608,15 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !motionDisabled && !prefersReduced;
 
-  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
-    enabled: active,
-    bidirectional,
-    tallSection,
-  });
+  const { isVisible, enterFrom } = useBidirectionalInView(
+    outerRef,
+    scrollRoot,
+    {
+      enabled: active,
+      bidirectional,
+      tallSection,
+    },
+  );
 
   if (!active) {
     return <div className={className}>{children}</div>;
@@ -547,7 +624,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
 
   const hiddenState = {
     opacity: 0,
-    y: enterFrom === 'top' ? -yOffset : yOffset,
+    y: enterFrom === "top" ? -yOffset : yOffset,
     scale: scaleFrom,
   };
 
@@ -559,8 +636,9 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
         transition={
           isVisible
             ? { duration, delay, ease: [0.16, 1, 0.3, 1] }
-            : { duration: 0.22, ease: 'easeOut' }
+            : { duration: 0.22, ease: "easeOut" }
         }
+        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
       >
         {children}
       </motion.div>
@@ -569,7 +647,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
 };
 
 interface GentlePortraitCardProps {
-  side: 'left' | 'right' | 'center';
+  side: "left" | "right" | "center";
   delay?: number;
   bidirectional?: boolean;
   className?: string;
@@ -577,14 +655,13 @@ interface GentlePortraitCardProps {
 }
 
 /**
- * Dedicated gentle enter/exit motion for Groom & Bride portrait cards.
- * Glides softly from left/right + direction-aware vertical float on both scroll down AND scroll up.
+ * Dedicated gentle enter motion for Groom & Bride portrait cards.
  */
 export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   side,
   delay = 0,
-  bidirectional = true,
-  className = '',
+  bidirectional = false,
+  className = "",
   children,
 }) => {
   const prefersReduced = useReducedMotion();
@@ -593,20 +670,24 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !motionDisabled && !prefersReduced;
 
-  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
-    enabled: active,
-    bidirectional,
-  });
+  const { isVisible, enterFrom } = useBidirectionalInView(
+    outerRef,
+    scrollRoot,
+    {
+      enabled: active,
+      bidirectional,
+    },
+  );
 
   if (!active) {
     return <div className={className}>{children}</div>;
   }
 
-  const startX = side === 'left' ? -34 : side === 'right' ? 34 : 0;
+  const startX = side === "left" ? -34 : side === "right" ? 34 : 0;
   const hiddenState = {
     opacity: 0,
     x: startX,
-    y: enterFrom === 'top' ? -26 : 26,
+    y: enterFrom === "top" ? -26 : 26,
     scale: 0.94,
   };
 
@@ -618,8 +699,9 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
         transition={
           isVisible
             ? { duration: 1.2, delay, ease: [0.16, 1, 0.3, 1] }
-            : { duration: 0.22, ease: 'easeOut' }
+            : { duration: 0.22, ease: "easeOut" }
         }
+        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
       >
         {children}
       </motion.div>
@@ -636,15 +718,14 @@ interface GentlePortraitPhotoProps {
 }
 
 /**
- * Cinema-grade subtle Ken Burns settle (scale 1.12 -> 1, opacity 0.2 -> 1) specifically for Groom & Bride portraits.
- * Replays smoothly whenever scrolling down or back up into view.
+ * Cinema-grade subtle Ken Burns settle (scale 1.1 -> 1, opacity 0.2 -> 1) specifically for Groom & Bride portraits.
  */
 export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   src,
   alt,
   delay = 0.14,
-  bidirectional = true,
-  className = '',
+  bidirectional = false,
+  className = "",
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
@@ -658,7 +739,15 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   });
 
   if (!active) {
-    return <img loading="lazy" decoding="async" src={src} alt={alt} className={className} />;
+    return (
+      <img
+        loading="lazy"
+        decoding="async"
+        src={src}
+        alt={alt}
+        className={className}
+      />
+    );
   }
 
   return (
@@ -669,12 +758,15 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
       src={src}
       alt={alt}
       initial={{ opacity: 0.2, scale: 1.1 }}
-      animate={isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }}
+      animate={
+        isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }
+      }
       transition={
         isVisible
           ? { duration: 1.4, delay, ease: [0.16, 1, 0.3, 1] }
-          : { duration: 0.22, ease: 'easeOut' }
+          : { duration: 0.22, ease: "easeOut" }
       }
+      style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
       className={className}
     />
   );

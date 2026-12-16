@@ -595,16 +595,19 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const spec = getRevealMotionSpec(preset, role);
   const needs3D = "rotateX" in spec.hidden || "rotateY" in spec.hidden;
 
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.6, 0.26) : delay;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.72, 0.34) : delay;
   const syncedDuration = isAutoScrolling
-    ? Math.min(1.85, spec.duration * 1.24)
+    ? Math.min(2.35, spec.duration * 1.56)
     : spec.duration;
 
   const enterTransition = spec.spring
     ? {
         ...spec.spring,
         ...(isAutoScrolling
-          ? { stiffness: Math.max(48, Math.round(spec.spring.stiffness * 0.82)), damping: spec.spring.damping + 2 }
+          ? {
+              stiffness: Math.max(36, Math.round(spec.spring.stiffness * 0.66)),
+              damping: spec.spring.damping + 4,
+            }
           : {}),
         delay: syncedDelay,
       }
@@ -709,8 +712,8 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
     y: enterFrom === "top" ? -yOffset : yOffset,
     scale: scaleFrom,
   };
-  const syncedDuration = isAutoScrolling ? Math.min(1.55, duration * 1.32) : duration;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.6, 0.24) : delay;
+  const syncedDuration = isAutoScrolling ? Math.min(2.05, duration * 1.65) : duration;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.72, 0.32) : delay;
 
   return (
     <div ref={outerRef} className={className}>
@@ -776,8 +779,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
     y: enterFrom === "top" ? -26 : 26,
     scale: 0.94,
   };
-  const syncedDuration = isAutoScrolling ? 1.55 : 1.2;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.65, 0.22) : delay;
+  const syncedDuration = isAutoScrolling ? 2.05 : 1.2;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.75, 0.3) : delay;
 
   return (
     <div ref={outerRef} className="min-w-0">
@@ -858,8 +861,8 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
       transition={
         isVisible
           ? {
-              duration: isAutoScrolling ? 1.75 : 1.4,
-              delay: isAutoScrolling ? Math.min(delay * 0.65, 0.2) : delay,
+              duration: isAutoScrolling ? 2.25 : 1.4,
+              delay: isAutoScrolling ? Math.min(delay * 0.75, 0.28) : delay,
               ease: [0.16, 1, 0.3, 1],
             }
           : { duration: 0.22, ease: "easeOut" }

@@ -152,10 +152,10 @@ export async function sendContactNotificationEmail(
     }
   }
 
-  // Priority 3: Direct SMTP (OxMail / Gmail / Zoho — e.g. mail.thiep2t.id.vn)
-  const smtpHost = (process.env.SMTP_HOST || '').trim();
+  // Priority 3: Direct SMTP (OxMail / Gmail / Zoho — e.g. mail.oxmail.vn / mail.thiep2t.id.vn)
   const smtpUser = (process.env.SMTP_USER || '').trim();
   const smtpPass = (process.env.SMTP_PASS || '').trim();
+  const smtpHost = (process.env.SMTP_HOST || (smtpUser.endsWith('@thiep2t.id.vn') ? 'mail.oxmail.vn' : '')).trim();
   if (smtpHost && smtpUser && smtpPass) {
     try {
       const smtpPort = Number(process.env.SMTP_PORT || 465);
@@ -192,47 +192,7 @@ export async function sendContactNotificationEmail(
     }
   }
 
-  // Priority 4: Zero-config HTTPS relay to target inbox (works immediately after 1-click inbox activation)
-  if (process.env.DISABLE_FORMSUBMIT_FALLBACK !== 'true') {
-    try {
-      const resp = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Origin: 'https://thiep2t.id.vn',
-          Referer: 'https://thiep2t.id.vn/lien-he',
-        },
-        body: JSON.stringify({
-          _subject: subject,
-          _template: 'table',
-          _captcha: 'false',
-          'Họ tên khách': payload.name,
-          'Email hoặc Zalo': payload.contact,
-          'Chủ đề': payload.topic,
-          'Nội dung chi tiết': payload.message,
-          ...(replyTo ? { _replyto: replyTo } : {}),
-        }),
-      });
-      if (resp.ok) {
-        return { delivered: true, provider: 'formsubmit' };
-      }
-      const errText = await resp.text().catch(() => '');
-      console.error('[Thiep2T Contact] FormSubmit fallback error:', resp.status, errText);
-      return {
-        delivered: false,
-        provider: 'formsubmit',
-        error: `HTTP ${resp.status}`,
-      };
-    } catch (err) {
-      console.error('[Thiep2T Contact] FormSubmit fallback exception:', err);
-      return {
-        delivered: false,
-        provider: 'none',
-        error: err instanceof Error ? err.message : 'Unknown error',
-      };
-    }
-  }
-
-  return { delivered: false, provider: 'none', error: 'No email transport configured' };
+  // When no server-side mail credentials (RESEND_API_KEY / BREVO_API_KEY / SMTP_*) are configured yet,
+  // return delivered: false so the browser executes the FormSubmit HTTPS fallback with a genuine Origin/Referer.
+  return { delivered: false, provider: 'none', error: 'No server email transport configured' };
 }

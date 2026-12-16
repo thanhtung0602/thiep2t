@@ -208,17 +208,17 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#F6EFE6] text-[#1F1814]">
-      {/* FULL-PAGE CONTINUOUS MINIMALIST BRIDAL FLORAL & SILK BACKGROUND */}
+      {/* FULL-PAGE CONTINUOUS SOFT-BLURRED WEDDING VENUE BACKGROUND (NO PEOPLE) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
-          src="/images/landing-wedding-bg.webp"
+          src="/images/landing-wedding-venue-bg.webp"
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full scale-[1.01] object-cover object-bottom"
+          className="h-full w-full scale-105 object-cover object-center blur-[3px]"
         />
-        {/* Whisper-light luminous veil keeping the sunlit floral & silk details crystal clear */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/18 via-transparent to-[#FAF4EA]/22" />
+        {/* Soft luminous champagne veil for calm dreamy depth & crisp typography contrast */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/52 via-[#FFFBF5]/40 to-[#FAF4EA]/54" />
       </div>
 
       {/* 1. MODERN TRANSPARENT FROSTED GLASS HEADER */}

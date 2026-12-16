@@ -1072,12 +1072,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           data-studio-ignore="true"
           className={`${
             isPreview
-              ? 'sticky top-3 z-30 ml-auto mr-3 flex justify-end pt-3'
+              ? 'pointer-events-none sticky top-2 z-30 flex w-full justify-end px-2.5 pb-1 pt-2'
               : 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100vw-20px)] -translate-x-1/2 sm:bottom-5 sm:left-auto sm:right-5 sm:translate-x-0'
           }`}
         >
           {isVipCard ? (
-            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/94 p-1 text-white shadow-2xl sm:gap-1.5 sm:p-1.5 md:bg-[#141414]/90 md:backdrop-blur-md">
+            <div className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/94 p-1 text-white shadow-2xl sm:gap-1.5 sm:p-1.5 md:bg-[#141414]/90 md:backdrop-blur-md">
               {card.music.enabled && (
                 <button
                   type="button"
@@ -1127,7 +1127,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               </button>
             </div>
           ) : (
-            <div className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/97 p-1 shadow-lg sm:gap-1.5 md:bg-white/94 md:backdrop-blur-md">
+            <div className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/97 p-1 shadow-lg sm:gap-1.5 md:bg-white/94 md:backdrop-blur-md">
               {card.music.enabled && (
                 <button
                   type="button"

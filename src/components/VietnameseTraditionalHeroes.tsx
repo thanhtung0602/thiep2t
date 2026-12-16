@@ -107,9 +107,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
 
     return (
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#690D14] via-[#8E1621] to-[#690D14] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8">
+      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#690D14] via-[#8E1621] to-[#690D14] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
         <div
-          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'} ${topOffset}`}
+          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'}`}
         >
           {/* Outer Crimson Velvet 3-Fold Card Sheet */}
           <div className="overflow-hidden rounded-2xl border-2 border-[#C81E2B]/60 bg-[#9E1B24] p-2.5 shadow-[0_26px_70px_rgba(30,4,7,0.55)] sm:p-3.5">
@@ -403,9 +403,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const bInitial = (bride.trim().split(' ').pop() || 'L').charAt(0).toUpperCase();
 
     return (
-      <section className="relative overflow-hidden bg-[#ECE8E1] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
+      <section className={`relative ${topOffset} overflow-hidden bg-[#ECE8E1] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
         <div
-          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'} ${topOffset}`}
+          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'}`}
         >
           {/* 3-Panel Scalloped White Foldout Spread */}
           <div className="relative grid grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-[0_24px_70px_rgba(43,37,33,0.16)] sm:grid-cols-3">
@@ -462,7 +462,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         ...(color ? { color } : {}),
                       }}
-                      className="text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
+                      className="px-1 text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
                     >
                       {text}
                     </h1>
@@ -482,7 +482,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         ...(color ? { color } : {}),
                       }}
-                      className="text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
+                      className="px-1 text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
                     >
                       {text}
                     </h2>
@@ -637,9 +637,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];
 
     return (
-      <section className="relative overflow-hidden bg-[#F9EAE7] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8">
+      <section className={`relative ${topOffset} overflow-hidden bg-[#F9EAE7] px-3 pb-12 pt-5 sm:px-6 sm:pb-16 sm:pt-8`}>
         <div
-          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'} ${topOffset}`}
+          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[560px]'}`}
         >
           <div className="relative overflow-hidden rounded-2xl border border-[#EED2CE] bg-[#FDF4F2] shadow-[0_24px_65px_rgba(92,42,52,0.16)]">
             {/* ===== TOP FULL-BLEED COUPLE PORTRAIT ===== */}
@@ -863,9 +863,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const brideSplit = splitTwoTierName(card.bride.fullName);
 
     return (
-      <section className="relative overflow-hidden bg-[#EFF4EE] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
+      <section className={`relative ${topOffset} overflow-hidden bg-[#EFF4EE] px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
         <div
-          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[880px]'} ${topOffset}`}
+          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[880px]'}`}
         >
           {/* Dual Fine-Art White Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

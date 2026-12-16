@@ -82,7 +82,8 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
   blockControls,
   subElementControls,
 }) => {
-  const topOffset = isPreview ? '-mt-14' : '';
+  // Keep hero flush inside the rounded overflow-hidden card shell so Studio preview never clips top text
+  const topOffset = '';
   const secondaryPhoto = card.gallery[1] || card.bride.avatarUrl || card.heroPhotoUrl;
   const monogram = `${card.groom.shortName.charAt(0)} & ${card.bride.shortName.charAt(0)}`;
   const heroFocalPoint = card.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };

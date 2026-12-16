@@ -4,23 +4,47 @@ import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
+// Retry lazy-loaded route chunks cleanly once if a new deploy just replaced chunk hashes
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) {
+  return lazy(async () => {
+    try {
+      return await importer();
+    } catch (err) {
+      try {
+        const key = 'thiep2t_chunk_reload_ts';
+        const last = Number(sessionStorage.getItem(key) || '0');
+        if (Date.now() - last > 15000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+          return await new Promise<{ default: T }>(() => {});
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+      throw err;
+    }
+  });
+}
+
 // Route-level code splitting so each page downloads only what it needs
-const LandingPage = lazy(() =>
+const LandingPage = lazyWithRetry(() =>
   import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
-const AuthPage = lazy(() =>
+const AuthPage = lazyWithRetry(() =>
   import('./pages/AuthPage').then((m) => ({ default: m.AuthPage }))
 );
-const DashboardPage = lazy(() =>
+const DashboardPage = lazyWithRetry(() =>
   import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
-const CreateEditorPage = lazy(() =>
+const CreateEditorPage = lazyWithRetry(() =>
   import('./pages/CreateEditorPage').then((m) => ({ default: m.CreateEditorPage }))
 );
-const PublicInvitationPage = lazy(() =>
+const PublicInvitationPage = lazyWithRetry(() =>
   import('./pages/PublicInvitationPage').then((m) => ({ default: m.PublicInvitationPage }))
 );
-const FacebookInvitePage = lazy(() =>
+const FacebookInvitePage = lazyWithRetry(() =>
   import('./pages/FacebookInvitePage').then((m) => ({ default: m.FacebookInvitePage }))
 );
 

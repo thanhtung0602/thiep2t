@@ -9,8 +9,20 @@ export default defineConfig({
   build: {
     target: 'es2020',
     cssCodeSplit: true,
+    modulePreload: false,
     rollupOptions: {
       output: {
+        // Stable entry filenames so even a briefly cached index.html on Cloudflare CDN
+        // always resolves to valid JS/CSS instead of 404 SPA text/html MIME errors.
+        entryFileNames: 'assets/app.js',
+        chunkFileNames: 'assets/chunks/[name]-[hash].js',
+        assetFileNames(assetInfo) {
+          const fileName = assetInfo.names?.[0] || assetInfo.name || '';
+          if (fileName === 'index.css' || fileName === 'app.css') {
+            return 'assets/app.css';
+          }
+          return 'assets/chunks/[name]-[hash][extname]';
+        },
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('framer-motion')) return 'vendor-motion';

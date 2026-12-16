@@ -11,6 +11,14 @@ declare global {
 
 window.__THIEP2T_BOOTED__ = true;
 
+// Clear recovery cooldowns once the app boots cleanly so future deploys can auto-recover
+try {
+  sessionStorage.removeItem('thiep2t_asset_reload_ts');
+  sessionStorage.removeItem('thiep2t_chunk_reload_ts');
+} catch {
+  // Ignore storage restrictions
+}
+
 // Clean temporary cache-buster param `_v` from URL bar after stale-asset recovery
 try {
   const currentUrl = new URL(window.location.href);

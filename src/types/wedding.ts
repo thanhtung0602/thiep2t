@@ -190,9 +190,17 @@ export interface ImageFocalPoint {
   y: number;
 }
 
+export type CardCanvasMode =
+  | 'auto'
+  | 'photo-backdrop-full'
+  | 'unified-card-sheet'
+  | 'photo-magazine-overlay'
+  | 'illustrated-stationery';
+
 export interface CustomDesignConfig {
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
+  canvasMode?: CardCanvasMode;
   fontStyle?: 'serif' | 'sans' | 'handwriting';
   fontFamily?: CardFontId;
   fontScope?: 'headings' | 'all';

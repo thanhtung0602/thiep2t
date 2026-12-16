@@ -29,6 +29,7 @@ import {
   BlockTransform,
   CanvasElement,
   CardAnimationPreset,
+  CardCanvasMode,
   CardFontId,
   CardSectionKey,
   CustomDesignConfig,
@@ -36,6 +37,7 @@ import {
 } from '../types/wedding';
 import { CARD_ANIMATION_PRESETS } from '../utils/cardAnimations';
 import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSystem';
+import { CARD_CANVAS_MODE_OPTIONS } from '../utils/templateBodyBlueprints';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
@@ -1382,15 +1384,63 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             </div>
           </div>
 
-          {/* 3D ENVELOPE OPENING STYLE SELECTOR (10 STYLES + LIVE 3D PREVIEW) */}
+          {/* FULL-CARD CONTINUOUS CANVAS MODE SELECTOR (Ảnh bìa tràn nền / Tấm thiệp liền khối) */}
+          <div className="rounded-2xl border border-[#C5A059]/45 bg-gradient-to-b from-[#FFFDF9] to-[#FBF5EA] p-3">
+            <p className="text-[11px] font-bold text-[#1F1F1F]">
+              Kiểu nền &amp; bố cục tổng thể toàn thiệp
+            </p>
+            <p className="mt-0.5 text-[10px] text-[#6B645C]">
+              Dùng ảnh bìa làm nền xuyên suốt toàn bộ thiệp hoặc gộp tất cả vào 1 tấm thiệp liền khối sang trọng
+            </p>
+            <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {CARD_CANVAS_MODE_OPTIONS.map((opt) => {
+                const active = (customDesign?.canvasMode || 'auto') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() =>
+                      onChangeCustomDesign((prev) => ({
+                        ...prev,
+                        canvasMode: opt.id as CardCanvasMode,
+                        ...(opt.id !== 'auto' ? { customBgColor: '' } : {}),
+                      }))
+                    }
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2 text-left transition ${
+                      active
+                        ? 'border-[#C5A059] bg-white shadow-sm ring-2 ring-[#C5A059]/25'
+                        : 'border-[#E6DDD3] bg-white/85 hover:border-[#C5A059] hover:bg-white'
+                    }`}
+                  >
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#FAF5EC] text-xs leading-none">
+                      {opt.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="truncate text-[10.5px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                        {active && (
+                          <span className="shrink-0 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8px] font-bold text-white">
+                            Đang chọn
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3D ENVELOPE OPENING STYLE SELECTOR (16 STYLES + LIVE 3D PREVIEW) */}
           <div className="rounded-2xl border border-[#C5A059]/50 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold text-[#1F1F1F]">
-                  Kiểu mở phong bì (10 phong cách)
+                  Kiểu mở phong bì 3D (16 phong cách)
                 </p>
                 <p className="text-[10px] text-[#6B645C]">
-                  Chọn kiểu mở cổng, sổ lật, hộp quà, cuốn thư, đĩa than, pha lê hoặc thẻ 180°
+                  16 cơ chế mở 3D độc lập: rèm nhung, cánh bướm, ống kính, xếp đàn Z-Fold, hộp trượt, tách kim cương...
                 </p>
               </div>
               {onPreviewEnvelope3D && (

@@ -37,7 +37,10 @@ import {
   isBirthdayCard,
   resolveCardVisualStyle,
 } from '../utils/cardDesignSystem';
-import { resolveTemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
+import {
+  resolveCardCanvasMode,
+  resolveTemplateBodyBlueprint,
+} from '../utils/templateBodyBlueprints';
 import { resolveAnimationPreset } from '../utils/cardAnimations';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
@@ -176,7 +179,27 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     (tpl) => tpl.name === card.templateName || tpl.slug === card.slug
   );
   const resolvedCoverLayout = matchedCatalogTemplate?.coverLayout;
-  const tokens = resolveCardVisualTokens(card.themeId, resolvedCoverLayout);
+  const baseTokens = resolveCardVisualTokens(card.themeId, resolvedCoverLayout);
+  const canvasMode = resolveCardCanvasMode(card);
+  const isPhotoCanvas =
+    canvasMode === 'photo-backdrop-full' || canvasMode === 'photo-magazine-overlay';
+  const isUnifiedSheet =
+    canvasMode === 'unified-card-sheet' || canvasMode === 'illustrated-stationery';
+  const tokens = {
+    ...baseTokens,
+    // Drop jarring full-width solid stripes so content flows cohesively over the cover-photo backdrop or inside 1 unified designer sheet
+    sectionAltBg: 'bg-transparent',
+    cardBg: isPhotoCanvas
+      ? baseTokens.isDark
+        ? 'bg-[#0E1322]/78 backdrop-blur-md shadow-[0_20px_52px_rgba(0,0,0,0.45)]'
+        : 'bg-white/84 backdrop-blur-md shadow-[0_18px_48px_rgba(32,24,18,0.14)]'
+      : baseTokens.cardBg,
+    wishItemBg: isPhotoCanvas
+      ? baseTokens.isDark
+        ? 'bg-[#161E33]/75'
+        : 'bg-white/75'
+      : baseTokens.wishItemBg,
+  };
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
   const baseStyleTokens = getStyleTokens(visualStyle);
   const customDesign = card.customDesign;
@@ -616,10 +639,57 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
         } as React.CSSProperties
       }
-      className={`relative min-h-full w-full overflow-x-hidden ${
-        customDesign?.customBgColor ? '' : tokens.pageBg
+      className={`relative min-h-full w-full overflow-x-clip ${
+        customDesign?.customBgColor ? '' : isPhotoCanvas ? 'bg-[#121014]' : baseTokens.pageBg
       } ${tokens.bodyColor}`}
     >
+      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Sticky GPU-safe on iOS, Android, Desktop & Preview!) */}
+      {!customDesign?.customBgColor && card.heroPhotoUrl && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 z-0 -mb-[100dvh] h-[100dvh] w-full overflow-hidden"
+        >
+          <img
+            src={card.heroPhotoUrl}
+            alt=""
+            style={{
+              objectPosition: `${card.customDesign?.heroImageFocalPoint?.x ?? 50}% ${card.customDesign?.heroImageFocalPoint?.y ?? 50}%`,
+            }}
+            className={`h-full w-full object-cover ${
+              canvasMode === 'photo-magazine-overlay'
+                ? 'scale-[1.03]'
+                : canvasMode === 'photo-backdrop-full'
+                  ? 'scale-105 blur-[2px]'
+                  : 'scale-110 blur-md brightness-90'
+            }`}
+          />
+          {/* Carefully tuned theme-aware atmospheric scrim so cover photo glows while every text remains crisp */}
+          <div
+            className={`absolute inset-0 bg-gradient-to-b ${
+              canvasMode === 'photo-magazine-overlay'
+                ? baseTokens.isDark
+                  ? 'from-[#070A12]/66 via-[#070A12]/46 to-[#070A12]/76'
+                  : 'from-[#FFFDF8]/72 via-[#FFFBF5]/58 to-[#FAF4EA]/78'
+                : canvasMode === 'photo-backdrop-full'
+                  ? baseTokens.isDark
+                    ? 'from-[#090D18]/62 via-[#090D18]/48 to-[#090D18]/74'
+                    : 'from-[#FFFDF9]/66 via-[#FFFBF6]/54 to-[#FFF8F0]/72'
+                  : baseTokens.isDark
+                    ? 'from-black/58 via-black/48 to-black/68'
+                    : 'from-[#2A201A]/42 via-[#2A201A]/32 to-[#2A201A]/48'
+            }`}
+          />
+          {/* Subtle luxury radial vignette */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 30%, transparent 35%, rgba(0,0,0,0.22) 100%)',
+            }}
+          />
+        </div>
+      )}
+
       <CardScrollRootProvider rootRef={scrollContainerRef}>
       <CardMotionPerformanceProvider disabled={false}>
       {/* Smooth Golden Reading Progress Bar + Back-to-Top (Live Card Only) */}
@@ -781,6 +851,23 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </div>
       )}
 
+      {/* UNIFIED CONTINUOUS DESIGNER CANVAS SHELL (Holds Hero + All Sections + Footer seamlessly!) */}
+      <div
+        className={`relative z-10 ${
+          isUnifiedSheet && !customDesign?.customBgColor
+            ? `mx-auto ${isMobileFrame ? 'my-2 max-w-[374px] rounded-[22px]' : 'my-3 max-w-[820px] rounded-[24px] sm:my-7 sm:rounded-[30px]'} overflow-hidden border-2 ${baseTokens.cardBorder} ${baseTokens.pageBg} shadow-[0_32px_95px_rgba(0,0,0,0.34)] ring-1 ring-inset ring-[#C5A059]/35`
+            : ''
+        }`}
+        style={
+          canvasMode === 'illustrated-stationery' && !customDesign?.customBgColor
+            ? {
+                backgroundImage:
+                  'radial-gradient(rgba(197,160,89,0.16) 1.2px, transparent 1.2px)',
+                backgroundSize: '22px 22px',
+              }
+            : undefined
+        }
+      >
       {/* 1. HERO COVER — Distinct layout per template visual style + DIY Canvas Elements */}
       <CardMotionReveal
         preset={resolvedAnimPreset}
@@ -789,17 +876,33 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         delay={0.22}
         replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
       >
-        <CardHeroSection
-          card={card}
-          tokens={tokens}
-          visualStyle={visualStyle}
-          isVipCard={isVipCard}
-          isPreview={isPreview}
-          isMobileFrame={isMobileFrame}
-          canvasOverlay={canvasOverlay}
-          blockControls={blockControls}
-          subElementControls={resolvedSubControls}
-        />
+        <div
+          className={
+            isPhotoCanvas && !customDesign?.customBgColor
+              ? `mx-auto ${isMobileFrame ? 'px-2 pt-2' : 'max-w-[820px] sm:px-4 sm:pt-5'}`
+              : ''
+          }
+        >
+          <div
+            className={
+              isPhotoCanvas && !customDesign?.customBgColor
+                ? `overflow-hidden ${isMobileFrame ? 'rounded-[22px]' : 'sm:rounded-[28px]'} border border-white/35 shadow-[0_26px_75px_rgba(0,0,0,0.28)]`
+                : ''
+            }
+          >
+            <CardHeroSection
+              card={card}
+              tokens={tokens}
+              visualStyle={visualStyle}
+              isVipCard={isVipCard}
+              isPreview={isPreview}
+              isMobileFrame={isMobileFrame}
+              canvasOverlay={canvasOverlay}
+              blockControls={blockControls}
+              subElementControls={resolvedSubControls}
+            />
+          </div>
+        </div>
       </CardMotionReveal>
 
       {/* VIP PERSONALIZED GUEST WELCOME STRIP (?khach=...) */}
@@ -836,19 +939,32 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
       {orderedSections.map((sectionKey, sectionIndex) => {
+        const chapterDivider =
+          sectionIndex > 0 ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none mx-auto flex max-w-xs items-center justify-center gap-3 py-1 opacity-55"
+            >
+              <span className={`h-px flex-1 ${tokens.dividerColor}`} />
+              <span className={`text-[10px] ${tokens.accentText}`}>✦</span>
+              <span className={`h-px flex-1 ${tokens.dividerColor}`} />
+            </div>
+          ) : null;
         const wrapInteractive = (content: React.ReactNode) => (
-          <InteractiveSectionBlock
-            key={sectionKey}
-            blockId={sectionKey}
-            label={getSectionLabel(sectionKey, isBirthday).title}
-            transform={customDesign?.sectionTransforms?.[sectionKey]}
-            controls={blockControls}
-            allowReorder
-            sectionIndex={sectionIndex}
-            sectionCount={orderedSections.length}
-          >
-            {content}
-          </InteractiveSectionBlock>
+          <React.Fragment key={sectionKey}>
+            {chapterDivider}
+            <InteractiveSectionBlock
+              blockId={sectionKey}
+              label={getSectionLabel(sectionKey, isBirthday).title}
+              transform={customDesign?.sectionTransforms?.[sectionKey]}
+              controls={blockControls}
+              allowReorder
+              sectionIndex={sectionIndex}
+              sectionCount={orderedSections.length}
+            >
+              {content}
+            </InteractiveSectionBlock>
+          </React.Fragment>
         );
 
         if (sectionKey === 'countdown') {
@@ -1706,6 +1822,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         )}
       </footer>
       </CardMotionReveal>
+      </div>
 
       {/* UNIVERSAL DIRECT CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
       <UniversalTextEditLayer

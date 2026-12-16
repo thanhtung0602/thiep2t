@@ -1,5 +1,5 @@
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
-import { CardSectionKey, TemplateCoverLayout, WeddingCardData } from '../types/wedding';
+import { CardCanvasMode, CardSectionKey, TemplateCoverLayout, WeddingCardData } from '../types/wedding';
 
 export type CoupleLayoutVariant =
   | 'twin-arch'
@@ -631,4 +631,112 @@ export function resolveTemplateBodyBlueprint(
     return TEMPLATE_BODY_BLUEPRINTS[coverLayout];
   }
   return TEMPLATE_BODY_BLUEPRINTS['arch-ivory'];
+}
+
+export type ResolvedCardCanvasMode = Exclude<CardCanvasMode, 'auto'>;
+
+export const CARD_CANVAS_MODE_OPTIONS: Array<{
+  id: CardCanvasMode;
+  emoji: string;
+  label: string;
+  desc: string;
+}> = [
+  {
+    id: 'auto',
+    emoji: '✨',
+    label: 'Tự động theo phong cách mẫu',
+    desc: 'Tự chọn nền ảnh bìa tràn trang hoặc tấm thiệp liền khối hợp nhất với mẫu thiệp',
+  },
+  {
+    id: 'photo-backdrop-full',
+    emoji: '🖼️',
+    label: 'Ảnh bìa làm nền toàn thiệp',
+    desc: 'Ảnh bìa cặp đôi phủ nền xuyên suốt toàn bộ thiệp, các khối nội dung kính mờ nổi sang trọng phía trên',
+  },
+  {
+    id: 'unified-card-sheet',
+    emoji: '📜',
+    label: 'Tấm thiệp liền khối trên nền ảnh',
+    desc: 'Toàn bộ nội dung nằm gọn trên 1 tấm thiệp viền vàng liền mạch nổi bật trên nền ảnh bìa mờ ảo',
+  },
+  {
+    id: 'photo-magazine-overlay',
+    emoji: '🎬',
+    label: 'Xếp chồng tạp chí trên ảnh bìa',
+    desc: 'Ảnh bìa nghệ thuật đậm nét xuyên suốt kết hợp khung chữ biên tập xếp chồng trực tiếp như tạp chí',
+  },
+  {
+    id: 'illustrated-stationery',
+    emoji: '🎨',
+    label: 'Giấy mỹ thuật có họa tiết nền',
+    desc: 'Tấm thiệp giấy mỹ thuật có vân họa tiết nhẹ, viền khung trang trí và hào quang ảnh bìa bao quanh',
+  },
+];
+
+const PHOTO_BACKDROP_FULL_LAYOUTS = new Set<TemplateCoverLayout>([
+  'vn-hoa-mau-don-vuon-xuan',
+  'arch-ivory',
+  'santorini-arch',
+  'midnight-gala',
+  'golden-circle-velvet',
+  'glass-blur-modern',
+  'tropical-palm',
+  'lavender-blush',
+  'ribbon-champagne',
+  'polaroid-editorial',
+  'royal-blue-silver',
+  'film-strip-retro',
+  'anime-sakura-sky',
+  'genz-ig-story',
+  'genz-vinyl-playlist',
+  'birthday-champagne-gala',
+  'birthday-rose-couture',
+  'birthday-y2k-neon',
+  'birthday-floral-brunch',
+  'vn-den-long-hoi-an',
+]);
+
+const PHOTO_MAGAZINE_OVERLAY_LAYOUTS = new Set<TemplateCoverLayout>([
+  'minimal-lily',
+  'newspaper-vogue',
+  'split-vertical-noir',
+  'coffee-espresso',
+  'genz-y2k-cd',
+  'genz-concert-slay',
+  'genz-breaking-news',
+  'manga-panel-story',
+  'cartoon-magic-moon',
+  'cartoon-electric-cute',
+  'vn-long-phung-son-mai',
+]);
+
+const ILLUSTRATED_STATIONERY_LAYOUTS = new Set<TemplateCoverLayout>([
+  'chibi-couple-sticker',
+  'chibi-tea-ceremony',
+  'webtoon-pastel-chat',
+  'birthday-pastel-balloon',
+  'birthday-kids-chibi',
+  'cartoon-robocat-door',
+  'cartoon-pirate-wanted',
+  'cartoon-forest-spirit',
+  'cartoon-birthday-party',
+  'genz-het-e-bill',
+  'genz-meme-groupchat',
+]);
+
+export function resolveCardCanvasMode(
+  card?: Pick<WeddingCardData, 'templateName' | 'slug' | 'customDesign'> | null
+): ResolvedCardCanvasMode {
+  const explicit = card?.customDesign?.canvasMode;
+  if (explicit && explicit !== 'auto') {
+    return explicit;
+  }
+  const coverLayout = resolveTemplateCoverLayout(card);
+  if (coverLayout) {
+    if (PHOTO_BACKDROP_FULL_LAYOUTS.has(coverLayout)) return 'photo-backdrop-full';
+    if (PHOTO_MAGAZINE_OVERLAY_LAYOUTS.has(coverLayout)) return 'photo-magazine-overlay';
+    if (ILLUSTRATED_STATIONERY_LAYOUTS.has(coverLayout)) return 'illustrated-stationery';
+    return 'unified-card-sheet';
+  }
+  return 'photo-backdrop-full';
 }

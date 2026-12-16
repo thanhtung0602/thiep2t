@@ -24,6 +24,7 @@ import {
 } from './db.ts';
 import type { CardRecordPayload } from './db.ts';
 import { isCloudinaryConfigured, uploadBufferToCloudinary } from './cloudinaryStorage.ts';
+import { sendContactNotificationEmail } from './contactMailer.ts';
 import { isR2Configured, uploadBufferToR2 } from './r2Storage.ts';
 import { getPayloadVipRestriction } from './vipRules.ts';
 
@@ -240,6 +241,11 @@ const publicSubmitLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
   max: 30,
   message: 'Bạn gửi quá nhiều yêu cầu liên tiếp. Vui lòng thử lại sau ít phút.',
+});
+const contactSubmitLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  message: 'Bạn vừa gửi quá nhiều tin nhắn liên hệ. Vui lòng thử lại sau ít phút.',
 });
 const uploadIpLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
@@ -2053,6 +2059,80 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
   res.status(201).json({
     publicUrl,
     fileName,
+  });
+});
+
+// Public Contact Form endpoint: saves to DB + emails straight to lienhe@thiep2t.id.vn (no client Mail app needed!)
+app.post('/api/v1/contact', contactSubmitLimiter, async (req, res) => {
+  const body = (req.body || {}) as Record<string, unknown>;
+
+  // Silent honeypot trap for automated spam bots
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    res.status(201).json({ id: crypto.randomUUID(), saved: true, emailDelivered: true });
+    return;
+  }
+
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const contact = typeof body.contact === 'string' ? body.contact.trim() : '';
+  const topic =
+    typeof body.topic === 'string' && body.topic.trim().length > 0
+      ? body.topic.trim().slice(0, 160)
+      : 'Hỗ trợ thiết kế thiệp cưới';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+  if (name.length < 2 || name.length > 120) {
+    res.status(400).json({ error: 'Vui lòng nhập họ tên hợp lệ (từ 2 đến 120 ký tự).' });
+    return;
+  }
+  if (contact.length < 3 || contact.length > 160) {
+    res.status(400).json({ error: 'Vui lòng nhập Email hoặc số Zalo liên hệ hợp lệ.' });
+    return;
+  }
+  if (message.length < 5 || message.length > 3000) {
+    res.status(400).json({ error: 'Vui lòng nhập nội dung chi tiết (từ 5 đến 3000 ký tự).' });
+    return;
+  }
+
+  const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const ipAddress = getClientIp(req);
+
+  await dbRun(
+    `INSERT INTO contact_messages (id, name, contact, topic, message, ip_address, email_sent, email_provider, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    name,
+    contact,
+    topic,
+    message,
+    ipAddress,
+    0,
+    null,
+    createdAt
+  );
+
+  const mailResult = await sendContactNotificationEmail({
+    id,
+    name,
+    contact,
+    topic,
+    message,
+    createdAt,
+  });
+
+  if (mailResult.delivered) {
+    await dbRun(
+      `UPDATE contact_messages SET email_sent = 1, email_provider = ? WHERE id = ?`,
+      mailResult.provider,
+      id
+    ).catch(() => undefined);
+  }
+
+  res.status(201).json({
+    id,
+    saved: true,
+    emailDelivered: mailResult.delivered,
+    createdAt,
   });
 });
 

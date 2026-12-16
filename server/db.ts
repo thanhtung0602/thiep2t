@@ -305,9 +305,21 @@ const CORE_SCHEMA_STATEMENTS = [
     size_bytes INTEGER NOT NULL,
     created_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS contact_messages (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    contact TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    message TEXT NOT NULL,
+    ip_address TEXT,
+    email_sent INTEGER NOT NULL DEFAULT 0,
+    email_provider TEXT,
+    created_at TEXT NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_cards_user_updated ON wedding_cards(user_id, updated_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_slug_created ON rsvp_submissions(slug, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id)`,
 ];
 

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { apiClient } from '../services/apiClient';
 import { usePageSeo } from '../utils/seo';
 
 type InfoPageKind = 'about' | 'privacy' | 'terms' | 'contact';
@@ -467,7 +468,10 @@ export const ContactPage: React.FC = () => {
   const [contact, setContact] = useState('');
   const [topic, setTopic] = useState('Hỗ trợ thiết kế thiệp cưới');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -480,14 +484,33 @@ export const ContactPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`[Thiệp 2T] ${topic} — ${name.trim() || 'Khách hàng'}`);
-    const body = encodeURIComponent(
-      `Họ tên: ${name.trim()}\nEmail / Zalo: ${contact.trim()}\nChủ đề: ${topic}\n\nNội dung:\n${message.trim()}`
-    );
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-    setSubmittedNotice(true);
+    if (isSubmitting) return;
+    setSubmitError(null);
+    setSubmittedNotice(false);
+    setIsSubmitting(true);
+    try {
+      await apiClient.submitContactMessage({
+        name: name.trim(),
+        contact: contact.trim(),
+        topic,
+        message: message.trim(),
+        website: honeypot,
+      });
+      setSubmittedNotice(true);
+      setName('');
+      setContact('');
+      setMessage('');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể gửi tin nhắn lúc này. Vui lòng thử lại hoặc gửi email trực tiếp tới lienhe@thiep2t.id.vn.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -600,21 +623,43 @@ export const ContactPage: React.FC = () => {
           />
         </label>
 
+        {/* Hidden anti-spam honeypot field */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          aria-hidden="true"
+          className="hidden"
+        />
+
+        {submitError && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-2.5 text-xs font-medium text-rose-700">
+            {submitError}
+          </div>
+        )}
+
+        {submittedNotice && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-xs font-medium text-emerald-800">
+            <Heart className="mt-0.5 h-4 w-4 shrink-0 fill-emerald-500 text-emerald-600" />
+            <span>
+              <strong>Gửi yêu cầu thành công!</strong> Tin nhắn của bạn đã được chuyển trực tiếp tới
+              đội ngũ Thiệp 2T ({SUPPORT_EMAIL}). Chúng tôi sẽ phản hồi trong thời gian sớm nhất.
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button
             type="submit"
-            className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5"
+            disabled={isSubmitting}
+            className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-65"
           >
             <Send className="h-3.5 w-3.5 text-white" />
-            <span>Gửi yêu cầu hỗ trợ</span>
+            <span>{isSubmitting ? 'Đang gửi tin nhắn...' : 'Gửi yêu cầu hỗ trợ'}</span>
           </button>
-
-          {submittedNotice && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-              <Heart className="h-3.5 w-3.5 fill-emerald-500 text-emerald-600" />
-              Đã mở trình gửi email tới {SUPPORT_EMAIL}!
-            </span>
-          )}
         </div>
       </form>
     </InfoPageShell>

@@ -322,6 +322,24 @@ export class RestWeddingApiClient {
       body: JSON.stringify({ fileName, dataUrl }),
     });
   }
+
+  submitContactMessage(payload: {
+    name: string;
+    contact: string;
+    topic: string;
+    message: string;
+    website?: string;
+  }) {
+    return this.request<{
+      id: string;
+      saved: boolean;
+      emailDelivered: boolean;
+      createdAt: string;
+    }>('/contact', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
 }
 
 export const apiClient = new RestWeddingApiClient();

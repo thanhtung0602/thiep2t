@@ -501,129 +501,31 @@ export const LandingPage: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* TRANSLUCENT GLASS BRIDAL FOLIO SHOWCASE STAGE */}
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-12">
-            {/* Left Folio (5 cols): Arched Bridal Keepsake Portrait + 2 Glass Stationery Tiles */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-              <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/34 p-3 shadow-[0_22px_55px_-20px_rgba(36,27,22,0.18)] backdrop-blur-xl">
-                {/* Delicate inner bridal gold hairline frame */}
-                <div className="pointer-events-none absolute inset-2 rounded-[22px] border border-white/55" />
-                <div className="relative flex min-h-[272px] flex-col justify-between overflow-hidden rounded-[20px] bg-black/10 p-4 sm:p-5">
-                  <img
-                    src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80"
-                    alt="Khoảnh khắc cưới tinh khôi"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#241B16]/72 via-[#241B16]/12 to-white/15" />
-
-                  {/* Top Bridal Seal Row */}
-                  <div className="relative z-10 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A6522] shadow-sm backdrop-blur-md">
-                      <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
-                      <span>Save The Date</span>
-                    </span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F0D9A3] bg-gradient-to-br from-[#C5A059] to-[#9E7831] font-serif text-xs font-bold italic text-white shadow-md">
-                      2T
-                    </span>
-                  </div>
-
-                  {/* Bottom Frosted Wedding Stationery Overlay */}
-                  <div className="relative z-10 mt-16 rounded-2xl border border-white/65 bg-white/68 p-4 shadow-[0_12px_28px_-12px_rgba(36,27,22,0.3)] backdrop-blur-md">
-                    <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8F6824]">
-                      <span>Ảnh bìa làm nền toàn thiệp</span>
-                    </div>
-                    <p className="mt-1 font-serif text-lg font-semibold leading-snug text-[#1E1713] sm:text-xl">
-                      Gửi Thiệp Đẹp Chuẩn Rạp Qua Zalo &amp; Messenger
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {['16 phong bì 3D', 'Âm lịch tự động', 'Lưu lịch .ics'].map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-white/75 bg-white/65 px-2.5 py-0.5 text-[10px] font-medium text-[#4A4039]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {/* Stationery Tile 1: 16 3D Envelopes */}
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/60 bg-white/38 p-3.5 shadow-[0_16px_40px_-16px_rgba(36,27,22,0.14)] backdrop-blur-xl sm:rounded-3xl sm:p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 bg-white/60 text-[#A67C2E]">
-                      <MailOpen className="h-4 w-4" />
-                    </div>
-                    <span className="rounded-full border border-white/65 bg-white/55 px-2 py-0.5 font-serif text-[11px] font-semibold text-[#8A6522]">
-                      16 kiểu
-                    </span>
-                  </div>
-                  <div className="mt-3 sm:mt-4">
-                    <p className="font-serif text-base font-semibold text-[#1F1814] sm:text-lg">
-                      Mở Phong Bì 3D
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[#4E443D]">
-                      Rèm nhung, cánh bướm, hộp quà, cuốn thư không trùng lặp
-                    </p>
-                  </div>
-                </div>
-
-                {/* Stationery Tile 2: Audio + Calendar */}
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/60 bg-white/38 p-3.5 shadow-[0_16px_40px_-16px_rgba(36,27,22,0.14)] backdrop-blur-xl sm:rounded-3xl sm:p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-white/70 bg-white/60 text-[#B84A62] shadow-2xs">
-                      <Music className="h-4 w-4" />
-                    </div>
-                    <div className="flex h-5 items-end gap-1">
-                      <span className="h-3.5 w-1 rounded-full bg-[#C5A059] animate-eq-1" />
-                      <span className="h-5 w-1 rounded-full bg-[#E6B8C2] animate-eq-2" />
-                      <span className="h-3 w-1 rounded-full bg-[#C5A059] animate-eq-3" />
-                    </div>
-                  </div>
-                  <div className="mt-3 sm:mt-4">
-                    <p className="font-serif text-base font-semibold text-[#1F1814] sm:text-lg">
-                      Nhạc &amp; Lưu Lịch
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[#4E443D]">
-                      Tự phát trên iOS Safari &amp; 1 chạm lưu lịch iPhone
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Folio (7 cols): Frosted Glass Interactive Invitation & Envelope Stage */}
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-white/60 bg-white/36 p-5 shadow-[0_22px_55px_-20px_rgba(36,27,22,0.18)] backdrop-blur-xl sm:p-7 lg:col-span-7">
-              {/* Subtle Gold Corner Ticks */}
-              <div className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-[#D8BE84]/85" />
-              <div className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-[#D8BE84]/85" />
-              <div className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-[#D8BE84]/85" />
-              <div className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-[#D8BE84]/85" />
-
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/50 pb-4">
+          {/* UNIFIED MODERN FROSTED CRYSTAL SHOWCASE STAGE */}
+          <div className="mx-auto mt-10 max-w-5xl lg:mt-12">
+            <div className="relative overflow-hidden rounded-[32px] border border-white/80 bg-white/58 p-5 shadow-[0_28px_70px_-24px_rgba(36,27,22,0.18)] backdrop-blur-2xl sm:p-7 lg:p-8">
+              {/* Top Stage Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8F6824]">
-                    Trải Nghiệm Trực Tiếp Trên Trang Chủ
-                  </p>
-                  <h2 className="mt-0.5 font-serif text-xl font-semibold text-[#1F1814] sm:text-2xl">
-                    Chạm Thử {THEME_LIST.length} Phong Cách &amp; Mở Phong Bì
+                  <h2 className="font-serif text-xl font-semibold text-[#1E1713] sm:text-2xl">
+                    Chạm Thử {THEME_LIST.length} Phong Cách &amp; Mở Phong Bì 3D
                   </h2>
+                  <p className="mt-0.5 text-xs text-[#594D44]">
+                    Chọn bảng màu yêu thích và chạm vào phong bì để xem hiệu ứng mở trực tiếp
+                  </p>
                 </div>
                 <Link
                   to="/create"
                   onMouseEnter={prefetchStudioRoute}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/65 bg-white/55 px-3 py-1.5 text-xs font-semibold text-[#8A6522] backdrop-blur-md transition hover:border-[#C5A059] hover:bg-white/85"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/85 bg-white/75 px-4 py-2 text-xs font-semibold text-[#8A6522] shadow-2xs transition hover:border-[#C5A059] hover:bg-white"
                 >
-                  <span>Vào Studio</span>
+                  <span>Mở Studio</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              {/* Theme Swatch Pills — Horizontal scroll on mobile */}
-              <div className="no-scrollbar -mx-1 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+              {/* Clean Theme Swatch Pill Strip */}
+              <div className="no-scrollbar -mx-1 mt-5 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                 {THEME_LIST.map((t) => (
                   <button
                     key={t.id}
@@ -632,10 +534,10 @@ export const LandingPage: React.FC = () => {
                       setHeroTheme(t.id);
                       setHeroEnvelopeOpen(false);
                     }}
-                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold backdrop-blur-md transition ${
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       heroTheme === t.id
                         ? 'bg-gradient-to-r from-[#C5A059] to-[#B0873B] text-white shadow-sm'
-                        : 'border border-white/60 bg-white/50 text-[#4A4039] hover:border-[#C5A059] hover:bg-white/80 hover:text-[#1F1814]'
+                        : 'border border-white/80 bg-white/72 text-[#463C35] hover:border-[#C5A059] hover:bg-white hover:text-[#1E1713]'
                     }`}
                   >
                     <span
@@ -647,9 +549,10 @@ export const LandingPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Interactive Card Stage on Translucent Silk Glass Mat */}
-              <div className="mt-4 grid grid-cols-1 items-center gap-5 rounded-2xl border border-white/55 bg-white/24 p-4 backdrop-blur-md sm:grid-cols-12 sm:p-5">
-                <div className="sm:col-span-7">
+              {/* Spacious 2-Column Interactive Stage (Zero Nested Clutter!) */}
+              <div className="mt-6 grid grid-cols-1 items-center gap-6 border-t border-white/65 pt-6 lg:grid-cols-12 lg:gap-8">
+                {/* Left (7 cols): Live 3D Envelope Centerpiece */}
+                <div className="lg:col-span-7">
                   <InteractiveThemeShowcaseCard
                     themeId={heroTheme}
                     isOpen={heroEnvelopeOpen}
@@ -659,67 +562,101 @@ export const LandingPage: React.FC = () => {
                   />
                 </div>
 
-                {/* Stage Specs Column */}
-                <div className="space-y-3 sm:col-span-5">
-                  <div className="rounded-2xl border border-white/60 bg-white/55 p-3.5 shadow-2xs backdrop-blur-md">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8F6824]">
-                        Đang xem mẫu
-                      </p>
-                      <span className="rounded-full bg-[#FFF8EB]/85 px-2 py-0.5 text-[9px] font-bold text-[#8A6522]">
-                        {matchedHeroTemplate.isVip ? 'VIP' : 'Miễn phí'}
+                {/* Right (5 cols): Clean Uncluttered Editorial Specs & CTA */}
+                <div className="flex flex-col justify-between space-y-5 text-left lg:col-span-5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          matchedHeroTemplate.isVip
+                            ? 'bg-gradient-to-r from-[#C5A059] to-[#A67E34] text-white'
+                            : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                        }`}
+                      >
+                        {matchedHeroTemplate.isVip && <Crown className="h-2.5 w-2.5" />}
+                        {matchedHeroTemplate.isVip ? 'Bản VIP' : 'Miễn phí'}
+                      </span>
+                      <span className="truncate text-[11px] font-medium text-[#6B5F56]">
+                        {matchedHeroTemplate.name}
                       </span>
                     </div>
-                    <p className="mt-1 font-serif text-base font-semibold text-[#1F1814]">
+
+                    <h3 className="mt-2.5 font-serif text-2xl font-semibold leading-snug text-[#1E1713]">
                       {heroTokens.label}
-                    </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#4E443D]">
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#4E443D] sm:text-[13px]">
                       {heroTokens.description}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleQuickCreateFromHeroTheme}
-                    onMouseEnter={prefetchStudioRoute}
-                    className="group block w-full cursor-pointer rounded-2xl border border-[#DFC79A]/85 bg-gradient-to-b from-white/70 to-[#FAF1E0]/75 p-3.5 text-left shadow-2xs backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#C5A059] hover:shadow-md"
-                  >
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#8A6522]">
-                      <span>Dùng ngay phong cách này</span>
-                      <ArrowUpRight className="h-4 w-4 text-[#C5A059] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </div>
-                    <p className="mt-1 text-[11px] text-[#4E443D]">
-                      Mở sẵn mẫu <strong className="font-medium text-[#1F1814]">{matchedHeroTemplate.name}</strong> để đổi ảnh &amp; ngày cưới.
-                    </p>
-                  </button>
+                  {/* 3 Clean Feature Highlights (No Heavy Boxes!) */}
+                  <ul className="space-y-2.5 border-y border-white/70 py-4 text-xs text-[#2C2420]">
+                    <li className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#A67C2E] shadow-2xs">
+                        <MailOpen className="h-3.5 w-3.5" />
+                      </span>
+                      <span>
+                        <strong>16 kiểu mở phong bì 3D</strong> không trùng lặp
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#B84A62] shadow-2xs">
+                        <Music className="h-3.5 w-3.5" />
+                      </span>
+                      <span>
+                        <strong>Nhạc nền có lời</strong> tự phát mượt trên iOS &amp; Android
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#8A6522] shadow-2xs">
+                        <CalendarPlus className="h-3.5 w-3.5" />
+                      </span>
+                      <span>
+                        <strong>Tự đổi Âm lịch</strong>, Google Maps &amp; lưu lịch .ics 1 chạm
+                      </span>
+                    </li>
+                  </ul>
 
-                  <Link
-                    to={`/cuoi/${matchedHeroTemplate.slug}`}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/65 bg-white/55 px-4 py-2 text-[11px] font-semibold text-[#1F1814] backdrop-blur-md transition hover:border-[#C5A059] hover:bg-white/85 hover:text-[#8A6522]"
-                  >
-                    <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
-                    <span>Xem thiệp đầy đủ &amp; mở 3D</span>
-                  </Link>
+                  {/* Clean Primary + Secondary Actions */}
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={handleQuickCreateFromHeroTheme}
+                      onMouseEnter={prefetchStudioRoute}
+                      className="btn-bridal-gold inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider shadow-md transition hover:-translate-y-0.5"
+                    >
+                      <Wand2 className="h-3.5 w-3.5 text-white" />
+                      <span>Dùng ngay phong cách này</span>
+                    </button>
+
+                    <Link
+                      to={`/cuoi/${matchedHeroTemplate.slug}`}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/85 bg-white/75 px-4 py-2.5 text-xs font-semibold text-[#1E1713] transition hover:border-[#C5A059] hover:bg-white hover:text-[#8A6522]"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
+                      <span>Xem thiệp đầy đủ &amp; mở 3D</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* EDITORIAL CRAFTSMANSHIP METRICS STRIP — FROSTED GLASS */}
-          <div className="mt-7 grid grid-cols-2 divide-y divide-white/45 overflow-hidden rounded-2xl border border-white/60 bg-white/38 shadow-[0_14px_38px_-16px_rgba(36,27,22,0.16)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            {[
-              { value: `${FULL_TEMPLATE_CATALOG.length}+`, label: 'Bố cục thiệp không trùng lặp' },
-              { value: '16 Kiểu', label: 'Hiệu ứng mở phong bì 3D' },
-              { value: '1 Chạm', label: 'Tự đổi Âm lịch & lưu lịch .ics' },
-              { value: '3 Phút', label: 'Hoàn thiện & gửi ngay qua Zalo' },
-            ].map((stat) => (
-              <div key={stat.label} className="px-4 py-3.5 text-center sm:px-5 sm:py-4">
-                <p className="font-serif text-xl font-semibold text-[#8A6522] sm:text-2xl">
-                  {stat.value}
-                </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#4A4039]">{stat.label}</p>
-              </div>
-            ))}
+            {/* Clean Luminous 4-Metric Glass Strip */}
+            <div className="mt-5 grid grid-cols-2 divide-y divide-white/60 overflow-hidden rounded-2xl border border-white/80 bg-white/56 shadow-[0_14px_38px_-16px_rgba(36,27,22,0.14)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              {[
+                { value: `${FULL_TEMPLATE_CATALOG.length}+`, label: 'Bố cục thiệp độc bản' },
+                { value: '16 Kiểu', label: 'Mở phong bì 3D sống động' },
+                { value: '1 Chạm', label: 'Âm lịch & lưu lịch .ics' },
+                { value: '3 Phút', label: 'Tạo xong & gửi ngay Zalo' },
+              ].map((stat) => (
+                <div key={stat.label} className="px-4 py-3.5 text-center sm:px-5 sm:py-4">
+                  <p className="font-serif text-xl font-semibold text-[#8A6522] sm:text-2xl">
+                    {stat.value}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#4A4039]">{stat.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

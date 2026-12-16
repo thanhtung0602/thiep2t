@@ -1,12 +1,11 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Calendar, Clock, ExternalLink, Gift, Heart, MapPin, Sparkles, Ticket } from 'lucide-react';
 import { ThemeStickerPack } from '../data/themeStickerPacks';
 import { WeddingCardData } from '../types/wedding';
 import { CardVisualStyle, StyleTokens } from '../utils/cardDesignSystem';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
-import { GentlePortraitCard, GentlePortraitPhoto, useCardScrollRoot } from './CardMotionReveal';
+import { BidirectionalRevealBox, GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { ThemeVisualTokens } from './ThemeTokens';
 
@@ -50,7 +49,6 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
   subElementControls,
   bidirectionalMotion = true,
 }) => {
-  const scrollRoot = useCardScrollRoot();
   const customDesign = card.customDesign;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
   const isPlayfulLayout =
@@ -565,17 +563,21 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
 
           {/* Ceremonial Couple Banner with Persistent 3D Ao Dai Chibi Medallion */}
           {stickerPack?.bodySticker && (
-            <div className="mt-6 flex justify-center">
-              <motion.img
+            <BidirectionalRevealBox
+              yOffset={18}
+              scaleFrom={0.88}
+              duration={0.95}
+              bidirectional={bidirectionalMotion}
+              className="mt-6 flex justify-center"
+            >
+              <img
+                loading="lazy"
+                decoding="async"
                 src={stickerPack.bodySticker}
                 alt="Sticker Chibi Áo Dài Cưới"
-                initial={{ opacity: 0, scale: 0.88, y: 14 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, root: scrollRoot, amount: 0.15 }}
-                transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
                 className="h-28 w-28 object-contain drop-shadow-[0_12px_20px_rgba(139,30,36,0.22)] sm:h-32 sm:w-32"
               />
-            </div>
+            </BidirectionalRevealBox>
           )}
 
           <div className={`relative mt-6 grid ${twoColClass} gap-5 sm:gap-8`}>
@@ -747,18 +749,18 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
   isVipCard,
   isMobileFrame,
   cardPadClass,
+  bidirectionalMotion = true,
 }) => {
-  const scrollRoot = useCardScrollRoot();
   const secondaryPhoto = card.gallery[1] || card.heroPhotoUrl;
   const isCharacterTheme = Boolean(stickerPack && stickerPack.heroFrame !== 'none');
 
   return (
     <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
-        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+      <BidirectionalRevealBox
+        yOffset={26}
+        scaleFrom={0.97}
+        duration={1.0}
+        bidirectional={bidirectionalMotion}
         className="mx-auto max-w-4xl"
       >
         {/* A. EDITORIAL NEWSPAPER — Broadsheet Feature Article */}
@@ -908,7 +910,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
             </p>
           </div>
         )}
-      </motion.div>
+      </BidirectionalRevealBox>
     </section>
   );
 });
@@ -926,8 +928,8 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   isMobileFrame,
   cardPadClass,
   threeColClass,
+  bidirectionalMotion = true,
 }) => {
-  const scrollRoot = useCardScrollRoot();
   const isTicketStyle =
     Boolean(stickerPack && stickerPack.heroFrame !== 'none') ||
     visualStyle === 'chibi-kawaii' ||
@@ -940,16 +942,19 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
     return (
       <div className="mx-auto mt-8 max-w-3xl space-y-4 sm:mt-10">
         {card.events.map((ev, idx) => (
-          <motion.div
+          <BidirectionalRevealBox
             key={ev.id}
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
-            transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative overflow-hidden ${styleSurfaceClass} ${
-              isMobileFrame ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-[170px_1fr]'
-            }`}
+            delay={idx * 0.1}
+            duration={0.95}
+            yOffset={24}
+            scaleFrom={0.97}
+            bidirectional={bidirectionalMotion}
           >
+            <div
+              className={`relative overflow-hidden ${styleSurfaceClass} ${
+                isMobileFrame ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-[170px_1fr]'
+              }`}
+            >
             {/* Left Time Stub */}
             <div
               className={`relative flex flex-col items-center justify-center border-b-2 border-dashed border-current/20 px-4 py-5 text-center ${
@@ -1004,7 +1009,8 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 </a>
               </div>
             </div>
-          </motion.div>
+            </div>
+          </BidirectionalRevealBox>
         ))}
       </div>
     );
@@ -1054,14 +1060,18 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   return (
     <div className={`mt-8 grid ${threeColClass} gap-4 sm:mt-10 sm:gap-5`}>
       {card.events.map((ev, idx) => (
-        <motion.div
+        <BidirectionalRevealBox
           key={ev.id}
-          initial={{ opacity: 0, y: 24, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
-          transition={{ duration: 0.95, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative flex flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
+          delay={idx * 0.1}
+          duration={0.95}
+          yOffset={24}
+          scaleFrom={0.97}
+          bidirectional={bidirectionalMotion}
+          className="h-full"
         >
+          <div
+            className={`relative flex h-full flex-col justify-between overflow-hidden ${styleSurfaceClass} ${cardPadClass} transition hover:-translate-y-0.5`}
+          >
           <StyleCardDecor visualStyle={visualStyle} variant="family" />
           <div>
             <div className="flex items-center justify-between">
@@ -1112,7 +1122,8 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
             <span>Xem bản đồ Google Maps</span>
             <ExternalLink className="h-3 w-3 shrink-0" />
           </a>
-        </motion.div>
+          </div>
+        </BidirectionalRevealBox>
       ))}
     </div>
   );

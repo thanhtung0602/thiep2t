@@ -223,8 +223,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     card.themeId,
     isBirthday
   );
-  // Replaying animations while a finger scrolls creates needless observer/compositing work.
-  const enableBidirectionalScroll = false;
+  // Always replay smooth direction-aware animations on both scroll down and scroll up (flicker-free IntersectionObserver)
+  const enableBidirectionalScroll = true;
   const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
@@ -527,7 +527,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       } ${tokens.bodyColor}`}
     >
       <CardScrollRootProvider rootRef={scrollContainerRef}>
-      <CardMotionPerformanceProvider disabled={isPreview}>
+      <CardMotionPerformanceProvider disabled={false}>
       {/* Smooth Golden Reading Progress Bar (Live Card Only — zero useScroll overhead in Studio Preview) */}
       {isEnvelopeOpen && !isPreview && (
         <ReadingProgressBar isY2k={visualStyle === 'genz-y2k'} />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ThemeId } from '../types/wedding';
 import {
@@ -31,6 +31,103 @@ export const CardMotionPerformanceProvider: React.FC<{
 
 export function useCardScrollRoot(): ScrollRootRef {
   return useContext(CardScrollRootContext);
+}
+
+/**
+ * Flicker-free bidirectional IntersectionObserver hook.
+ * - Observes a static outer wrapper (never transformed), so animations can NEVER push themselves out of view.
+ * - Enters cleanly when >= 5% visible (or any part of a tall section), and ONLY resets to hidden once 100% outside the viewport.
+ * - Tracks whether the element exited above ('top') or below ('bottom') so scrolling UP glides in from top and scrolling DOWN glides in from bottom!
+ */
+export function useBidirectionalInView(
+  ref: React.RefObject<HTMLElement | null>,
+  scrollRoot: ScrollRootRef,
+  options: {
+    enabled?: boolean;
+    bidirectional?: boolean;
+    tallSection?: boolean;
+    replayNonce?: number;
+  } = {}
+): { isVisible: boolean; enterFrom: 'top' | 'bottom' } {
+  const {
+    enabled = true,
+    bidirectional = true,
+    tallSection = false,
+    replayNonce = 0,
+  } = options;
+  const [state, setState] = useState<{ isVisible: boolean; enterFrom: 'top' | 'bottom' }>({
+    isVisible: !enabled,
+    enterFrom: 'bottom',
+  });
+  const hasEnteredRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) {
+      setState({ isVisible: true, enterFrom: 'bottom' });
+      return;
+    }
+
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setState({ isVisible: true, enterFrom: 'bottom' });
+      return;
+    }
+
+    hasEnteredRef.current = false;
+    setState((prev) => ({ isVisible: false, enterFrom: prev.enterFrom }));
+
+    const rootEl = scrollRoot?.current ?? null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+
+        const rootBounds = entry.rootBounds;
+        const rootTop = rootBounds ? rootBounds.top : 0;
+        const rootHeight = rootBounds ? rootBounds.height : window.innerHeight || 800;
+        const isTall = tallSection || entry.boundingClientRect.height > rootHeight * 0.72;
+        const ratioThreshold = isTall ? 0.01 : 0.05;
+
+        if (entry.isIntersecting && entry.intersectionRatio >= ratioThreshold) {
+          hasEnteredRef.current = true;
+          setState((prev) => (prev.isVisible ? prev : { ...prev, isVisible: true }));
+        } else if (!entry.isIntersecting) {
+          if (!bidirectional && hasEnteredRef.current) return;
+          const exitedAbove = entry.boundingClientRect.bottom <= rootTop + 2;
+          const nextFrom: 'top' | 'bottom' = exitedAbove ? 'top' : 'bottom';
+          setState((prev) =>
+            !prev.isVisible && prev.enterFrom === nextFrom
+              ? prev
+              : { isVisible: false, enterFrom: nextFrom }
+          );
+        }
+      },
+      {
+        root: rootEl,
+        threshold: [0, 0.05, 0.12],
+      }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, scrollRoot, enabled, bidirectional, tallSection, replayNonce]);
+
+  return state;
+}
+
+function adaptHiddenForDirection(
+  hidden: Record<string, number | string>,
+  enterFrom: 'top' | 'bottom'
+): Record<string, number | string> {
+  if (enterFrom !== 'top') return hidden;
+  const next: Record<string, number | string> = { ...hidden };
+  if (typeof next.y === 'number' && next.y !== 0) {
+    next.y = -next.y;
+  }
+  if (typeof next.rotateX === 'number' && next.rotateX !== 0) {
+    next.rotateX = -next.rotateX;
+  }
+  return next;
 }
 
 interface OpeningTransitionStageProps {
@@ -350,50 +447,125 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const active = !disabled && !motionDisabled && !prefersReduced;
 
-  if (disabled || motionDisabled || prefersReduced) {
+  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
+    enabled: active && !immediate,
+    bidirectional,
+    tallSection,
+    replayNonce,
+  });
+
+  if (!active) {
     return <div className={className}>{children}</div>;
   }
 
   const spec = getRevealMotionSpec(preset, role);
   const needs3D = 'rotateX' in spec.hidden || 'rotateY' in spec.hidden;
 
-  const transition = spec.spring
+  const enterTransition = spec.spring
     ? { ...spec.spring, delay }
     : { duration: spec.duration, delay, ease: spec.ease };
 
-  const motionEl = immediate ? (
-    <motion.div
-      key={`imm-${preset}-${role}-${replayNonce}`}
-      initial={spec.hidden}
-      animate={spec.visible}
-      transition={transition}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  ) : (
-    <motion.div
-      key={`scr-${preset}-${role}-${replayNonce}`}
-      initial={spec.hidden}
-      whileInView={spec.visible}
-      viewport={{
-        once: !bidirectional,
-        root: scrollRoot,
-        amount: tallSection ? 'some' : 0.12,
-      }}
-      transition={transition}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  const exitTransition = { duration: 0.24, ease: 'easeOut' as const };
 
-  if (needs3D) {
-    return <div style={{ perspective: 1000 }}>{motionEl}</div>;
+  if (immediate) {
+    const immEl = (
+      <motion.div
+        key={`imm-${preset}-${role}-${replayNonce}`}
+        initial={spec.hidden}
+        animate={spec.visible}
+        transition={enterTransition}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    );
+    return needs3D ? <div style={{ perspective: 1000 }}>{immEl}</div> : immEl;
   }
 
-  return motionEl;
+  const directionalHidden = adaptHiddenForDirection(spec.hidden, enterFrom);
+
+  return (
+    <div
+      ref={outerRef}
+      style={needs3D ? { perspective: 1000 } : undefined}
+      className={className}
+    >
+      <motion.div
+        initial={directionalHidden}
+        animate={isVisible ? spec.visible : directionalHidden}
+        transition={isVisible ? enterTransition : exitTransition}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+interface BidirectionalRevealBoxProps {
+  delay?: number;
+  duration?: number;
+  yOffset?: number;
+  scaleFrom?: number;
+  bidirectional?: boolean;
+  tallSection?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Reusable flicker-free bidirectional scroll reveal container (for Calendar, Story, Events, Stickers).
+ * Glides upward when scrolling down, and glides downward when scrolling back up.
+ */
+export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
+  delay = 0,
+  duration = 0.9,
+  yOffset = 26,
+  scaleFrom = 0.96,
+  bidirectional = true,
+  tallSection = false,
+  className = '',
+  children,
+}) => {
+  const prefersReduced = useReducedMotion();
+  const scrollRoot = useCardScrollRoot();
+  const motionDisabled = useContext(CardMotionDisabledContext);
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const active = !motionDisabled && !prefersReduced;
+
+  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
+    enabled: active,
+    bidirectional,
+    tallSection,
+  });
+
+  if (!active) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const hiddenState = {
+    opacity: 0,
+    y: enterFrom === 'top' ? -yOffset : yOffset,
+    scale: scaleFrom,
+  };
+
+  return (
+    <div ref={outerRef} className={className}>
+      <motion.div
+        initial={hiddenState}
+        animate={isVisible ? { opacity: 1, y: 0, scale: 1 } : hiddenState}
+        transition={
+          isVisible
+            ? { duration, delay, ease: [0.16, 1, 0.3, 1] }
+            : { duration: 0.22, ease: 'easeOut' }
+        }
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
 };
 
 interface GentlePortraitCardProps {
@@ -406,7 +578,7 @@ interface GentlePortraitCardProps {
 
 /**
  * Dedicated gentle enter/exit motion for Groom & Bride portrait cards.
- * Glides softly from left/right with silky exponential deceleration and recedes cleanly when scrolled away.
+ * Glides softly from left/right + direction-aware vertical float on both scroll down AND scroll up.
  */
 export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   side,
@@ -418,22 +590,40 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
-  if (motionDisabled || prefersReduced) {
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const active = !motionDisabled && !prefersReduced;
+
+  const { isVisible, enterFrom } = useBidirectionalInView(outerRef, scrollRoot, {
+    enabled: active,
+    bidirectional,
+  });
+
+  if (!active) {
     return <div className={className}>{children}</div>;
   }
 
   const startX = side === 'left' ? -34 : side === 'right' ? 34 : 0;
+  const hiddenState = {
+    opacity: 0,
+    x: startX,
+    y: enterFrom === 'top' ? -26 : 26,
+    scale: 0.94,
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: startX, y: 26, scale: 0.94 }}
-      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-      viewport={{ once: !bidirectional, root: scrollRoot, amount: 0.14 }}
-      transition={{ duration: 1.35, delay, ease: [0.16, 1, 0.3, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div ref={outerRef} className={className}>
+      <motion.div
+        initial={hiddenState}
+        animate={isVisible ? { opacity: 1, x: 0, y: 0, scale: 1 } : hiddenState}
+        transition={
+          isVisible
+            ? { duration: 1.2, delay, ease: [0.16, 1, 0.3, 1] }
+            : { duration: 0.22, ease: 'easeOut' }
+        }
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 };
 
@@ -446,32 +636,45 @@ interface GentlePortraitPhotoProps {
 }
 
 /**
- * Cinema-grade subtle Ken Burns settle (scale 1.12 -> 1, opacity 0.15 -> 1) specifically for Groom & Bride portraits.
+ * Cinema-grade subtle Ken Burns settle (scale 1.12 -> 1, opacity 0.2 -> 1) specifically for Groom & Bride portraits.
+ * Replays smoothly whenever scrolling down or back up into view.
  */
 export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   src,
   alt,
-  delay = 0.16,
+  delay = 0.14,
   bidirectional = true,
   className = '',
 }) => {
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
-  if (motionDisabled || prefersReduced) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const active = !motionDisabled && !prefersReduced;
+
+  const { isVisible } = useBidirectionalInView(imgRef, scrollRoot, {
+    enabled: active,
+    bidirectional,
+  });
+
+  if (!active) {
     return <img loading="lazy" decoding="async" src={src} alt={alt} className={className} />;
   }
 
   return (
     <motion.img
+      ref={imgRef}
       loading="lazy"
       decoding="async"
       src={src}
       alt={alt}
-      initial={{ opacity: 0.15, scale: 1.12 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: !bidirectional, root: scrollRoot, amount: 0.14 }}
-      transition={{ duration: 1.65, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0.2, scale: 1.1 }}
+      animate={isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }}
+      transition={
+        isVisible
+          ? { duration: 1.4, delay, ease: [0.16, 1, 0.3, 1] }
+          : { duration: 0.22, ease: 'easeOut' }
+      }
       className={className}
     />
   );

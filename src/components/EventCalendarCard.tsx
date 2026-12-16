@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Cake, CalendarPlus, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
-import { useCardScrollRoot } from './CardMotionReveal';
+import { BidirectionalRevealBox } from './CardMotionReveal';
 import { ThemeVisualTokens } from './ThemeTokens';
 import { getStyleSurfaceClass, StyleCardDecor } from './CardStyleOrnaments';
 
@@ -109,18 +109,18 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
     visualStyle === 'genz-y2k' ||
     ((visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') && tokens.isDark);
 
-  const scrollRoot = useCardScrollRoot();
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, root: scrollRoot, amount: 0.14 }}
-      transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
-      className={`relative mx-auto mt-5 max-w-md overflow-hidden ${surfaceClass} ${
-        isMobileFrame ? 'p-4' : 'p-5 sm:p-6'
-      } text-center`}
+    <BidirectionalRevealBox
+      yOffset={24}
+      scaleFrom={0.97}
+      duration={0.95}
+      className="mx-auto mt-5 max-w-md"
     >
+      <div
+        className={`relative overflow-hidden ${surfaceClass} ${
+          isMobileFrame ? 'p-4' : 'p-5 sm:p-6'
+        } text-center`}
+      >
       <StyleCardDecor visualStyle={visualStyle} variant="family" />
 
       <div className="relative z-10">
@@ -318,6 +318,7 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
           <span>Lưu ngày vào Google Calendar</span>
         </a>
       </div>
-    </motion.div>
+      </div>
+    </BidirectionalRevealBox>
   );
 });

@@ -40,6 +40,30 @@
   Cloudflare-CDN-Cache-Control: no-store
   Pragma: no-cache
 
+/gioi-thieu
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+
+/chinh-sach-bao-mat
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+
+/dieu-khoan-su-dung
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+
+/lien-he
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+
 /assets/app.js
   Cache-Control: no-cache, must-revalidate
   CDN-Cache-Control: no-store

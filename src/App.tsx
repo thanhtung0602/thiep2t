@@ -47,6 +47,18 @@ const PublicInvitationPage = lazyWithRetry(() =>
 const FacebookInvitePage = lazyWithRetry(() =>
   import('./pages/FacebookInvitePage').then((m) => ({ default: m.FacebookInvitePage }))
 );
+const AboutPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.AboutPage }))
+);
+const PrivacyPolicyPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsOfServicePage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.TermsOfServicePage }))
+);
+const ContactPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.ContactPage }))
+);
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -80,6 +92,15 @@ export const App: React.FC = () => {
                 <Route path="/create" element={<CreateEditorPage />} />
                 <Route path="/thu-moi-facebook" element={<FacebookInvitePage />} />
                 <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
+                <Route path="/gioi-thieu" element={<AboutPage />} />
+                <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
+                <Route path="/dieu-khoan-su-dung" element={<TermsOfServicePage />} />
+                <Route path="/lien-he" element={<ContactPage />} />
+                <Route path="/about" element={<Navigate to="/gioi-thieu" replace />} />
+                <Route path="/privacy-policy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
+                <Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
+                <Route path="/terms" element={<Navigate to="/dieu-khoan-su-dung" replace />} />
+                <Route path="/contact" element={<Navigate to="/lien-he" replace />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>

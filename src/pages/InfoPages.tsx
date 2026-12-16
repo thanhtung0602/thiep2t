@@ -1,0 +1,622 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  Copy,
+  FileText,
+  Globe,
+  Heart,
+  Info,
+  Mail,
+  MessageCircleHeart,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Wand2,
+} from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
+import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { usePageSeo } from '../utils/seo';
+
+type InfoPageKind = 'about' | 'privacy' | 'terms' | 'contact';
+
+const INFO_NAV_ITEMS: { kind: InfoPageKind; label: string; to: string }[] = [
+  { kind: 'about', label: 'Giới thiệu', to: '/gioi-thieu' },
+  { kind: 'privacy', label: 'Chính sách bảo mật', to: '/chinh-sach-bao-mat' },
+  { kind: 'terms', label: 'Điều khoản sử dụng', to: '/dieu-khoan-su-dung' },
+  { kind: 'contact', label: 'Liên hệ', to: '/lien-he' },
+];
+
+const SUPPORT_EMAIL = 'lienhe@thiep2t.id.vn';
+
+const InfoPageShell: React.FC<{
+  activeKind: InfoPageKind;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  updatedAt?: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ activeKind, eyebrow, title, subtitle, updatedAt, icon, children }) => {
+  return (
+    <div className="relative min-h-[100dvh] overflow-x-clip text-[#2C2420]">
+      {/* Fixed dreamy wedding garden backdrop matching the main LandingPage */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <img
+          src="/images/landing-wedding-venue-bg.webp"
+          alt=""
+          className="h-full w-full scale-105 object-cover object-center blur-[5px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF5EC]/78 via-[#FDFBF7]/72 to-[#F7EFE4]/84" />
+      </div>
+
+      {/* Top Glass Header */}
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/55 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/70 px-3 py-1.5 text-xs font-medium text-[#3E342E] transition hover:bg-white hover:text-[#8A6522]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Trang chủ</span>
+            </Link>
+            <Link to="/" className="hidden sm:inline-flex">
+              <BrandLogo compact />
+            </Link>
+          </div>
+
+          <Link
+            to="/create"
+            className="btn-bridal-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition hover:-translate-y-0.5"
+          >
+            <Wand2 className="h-3.5 w-3.5 text-white" />
+            <span>Tạo thiệp ngay</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* Main Editorial Glass Card */}
+      <main className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+        {/* Quick Tab Switcher across 4 Info Pages */}
+        <nav
+          aria-label="Điều hướng trang thông tin"
+          className="mb-6 flex flex-wrap items-center justify-center gap-2"
+        >
+          {INFO_NAV_ITEMS.map((item) => {
+            const isActive = item.kind === activeKind;
+            return (
+              <Link
+                key={item.kind}
+                to={item.to}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  isActive
+                    ? 'border-[#C5A059] bg-[#2C2420] text-[#FFFDF9] shadow-md'
+                    : 'border-white/75 bg-white/60 text-[#4A4039] backdrop-blur-md hover:bg-white hover:text-[#8A6522]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Hero Title Card */}
+        <article className="overflow-hidden rounded-[28px] border border-white/80 bg-white/72 shadow-[0_24px_60px_-24px_rgba(36,27,22,0.22)] backdrop-blur-xl">
+          <div className="border-b border-[#E8D9BF]/60 bg-gradient-to-b from-white/75 to-white/35 px-6 py-8 text-center sm:px-10 sm:py-10">
+            <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DFC79A]/80 bg-white/85 text-[#8A6522] shadow-sm">
+              {icon}
+            </div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#8A6522]">
+              {eyebrow}
+            </p>
+            <h1 className="mt-2 font-serif text-2xl font-semibold text-[#1E1713] sm:text-4xl">
+              {title}
+            </h1>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#4A4039]">
+              {subtitle}
+            </p>
+            {updatedAt && (
+              <p className="mt-3 text-[11px] font-medium text-[#7B6E64]">
+                Cập nhật lần cuối: {updatedAt}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-7 px-6 py-7 text-sm leading-relaxed text-[#3A302A] sm:px-10 sm:py-9">
+            {children}
+          </div>
+        </article>
+
+        {/* Compact Footer */}
+        <footer className="mt-10 text-center text-xs text-[#5C5149]">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/" className="transition hover:text-[#8A6522]">
+              Trang chủ
+            </Link>
+            {INFO_NAV_ITEMS.map((item) => (
+              <Link key={item.kind} to={item.to} className="transition hover:text-[#8A6522]">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] opacity-85">
+            © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung đôi.
+          </p>
+        </footer>
+      </main>
+    </div>
+  );
+};
+
+export const AboutPage: React.FC = () => {
+  usePageSeo({
+    title: 'Giới Thiệu Thiệp 2T — Studio Thiết Kế Thiệp Cưới & Sinh Nhật Online',
+    description:
+      'Tìm hiểu về Thiệp 2T (thiep2t.id.vn) — nền tảng thiết kế thiệp cưới điện tử và thiệp sinh nhật online tinh khôi tại Việt Nam với hơn 67 mẫu độc bản.',
+    canonicalPath: '/gioi-thieu',
+  });
+
+  return (
+    <InfoPageShell
+      activeKind="about"
+      eyebrow="Về Thiệp 2T • Bridal Stationery Atelier"
+      title="Giới Thiệu Về Thiệp 2T"
+      subtitle="Nền tảng thiết kế thiệp cưới điện tử & thiệp sinh nhật online hiện đại, giúp các cặp đôi tự tay tạo tấm thiệp tinh tế chỉ trong 3 phút ngay trên điện thoại."
+      icon={<Info className="h-6 w-6" />}
+    >
+      <section className="space-y-3">
+        <h2 className="font-serif text-xl font-semibold text-[#1E1713]">1. Câu chuyện của Thiệp 2T</h2>
+        <p>
+          <strong>Thiệp 2T (thiep2t.id.vn)</strong> ra đời với mong muốn biến trải nghiệm gửi thiệp mời
+          truyền thống trở nên tinh tế, tiết kiệm thời gian nhưng vẫn giữ trọn sự trang trọng và cảm xúc
+          cho ngày trọng đại. Thay vì những mẫu thiệp rập khuôn, mỗi thiết kế tại Thiệp 2T được chăm chút
+          từ phông chữ, sắc màu, bố cục cho đến trải nghiệm mở phong bì tương tác sống động.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-serif text-xl font-semibold text-[#1E1713]">
+          2. Điểm nổi bật dành cho dâu rể &amp; gia đình
+        </h2>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {[
+            {
+              title: `${FULL_TEMPLATE_CATALOG.length} Mẫu Bố Cục Độc Bản`,
+              desc: 'Đa dạng từ Truyền thống Việt Nam (Song Hỷ, Lạc Việt, Sơn Mài), Hiện đại tối giản, Sân vườn hoa lá đến Gen Z, Chibi và Thiệp Sinh Nhật.',
+            },
+            {
+              title: '16 Kiểu Mở Phong Bì Tương Tác',
+              desc: 'Trải nghiệm tự tay kéo xé mép răng cưa, tháo dây lụa cuốn thư, kéo vén rèm nhung hay rút ngăn hộp pha lê đầy bất ngờ.',
+            },
+            {
+              title: 'Tiện Ích Cưới Thông Minh 1 Chạm',
+              desc: 'Tự động quy đổi ngày Âm lịch, lưu sự kiện vào lịch iPhone/Google Calendar (.ics), chỉ đường Google Maps, phát nhạc hôn lễ và hộp lì xì VietQR.',
+            },
+            {
+              title: 'Quản Lý Khách Mời RSVP & Xuất Excel',
+              desc: 'Cá nhân hóa lời mời theo tên từng khách gửi qua Zalo/Messenger, thu thập xác nhận tham dự & lời chúc phúc và xuất file Excel (.xlsx) chuẩn.',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-2xl border border-[#E8D9BF]/70 bg-white/70 p-4 shadow-xs"
+            >
+              <h3 className="flex items-center gap-1.5 font-serif text-base font-semibold text-[#1E1713]">
+                <Sparkles className="h-4 w-4 text-[#C5A059]" />
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4A4039]">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-serif text-xl font-semibold text-[#1E1713]">3. Cam kết trải nghiệm</h2>
+        <p>
+          Thiệp 2T hoạt động hoàn toàn trên nền tảng web, không cần cài ứng dụng, tối ưu mượt mà cho cả
+          điện thoại iOS, Android và máy tính. Chúng tôi không ngừng cập nhật thêm mẫu thiệp mới, tối ưu
+          tốc độ tải trang và bảo vệ an toàn dữ liệu của từng cặp đôi.
+        </p>
+        <div className="pt-2">
+          <Link
+            to="/create"
+            className="btn-bridal-gold inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5"
+          >
+            <Wand2 className="h-4 w-4 text-white" />
+            <span>Bắt đầu tự thiết kế thiệp miễn phí</span>
+          </Link>
+        </div>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export const PrivacyPolicyPage: React.FC = () => {
+  usePageSeo({
+    title: 'Chính Sách Bảo Mật (Privacy Policy) — Thiệp 2T',
+    description:
+      'Chính sách bảo mật thông tin cá nhân, hình ảnh, danh sách khách mời RSVP và quyền riêng tư của người dùng tại Thiệp 2T (thiep2t.id.vn).',
+    canonicalPath: '/chinh-sach-bao-mat',
+  });
+
+  return (
+    <InfoPageShell
+      activeKind="privacy"
+      eyebrow="Privacy Policy • Quyền Riêng Tư"
+      title="Chính Sách Bảo Mật"
+      subtitle="Thiệp 2T tôn trọng và cam kết bảo vệ quyền riêng tư, hình ảnh cưới và dữ liệu khách mời của bạn."
+      updatedAt="16/12/2026"
+      icon={<ShieldCheck className="h-6 w-6" />}
+    >
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          1. Thông tin chúng tôi thu thập
+        </h2>
+        <p>Khi bạn sử dụng dịch vụ tại <strong>thiep2t.id.vn</strong>, chúng tôi có thể thu thập:</p>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Thông tin tài khoản:</strong> Họ tên, địa chỉ email, số điện thoại hoặc thông tin đăng
+            nhập Google do bạn chủ động cung cấp khi tạo tài khoản.
+          </li>
+          <li>
+            <strong>Nội dung thiệp thiết kế:</strong> Tên cô dâu, chú rể, gia đình hai bên, thời gian/địa
+            điểm tổ chức, album ảnh cưới, file nhạc hoặc mã QR mừng cưới mà bạn chủ động nhập và tải lên.
+          </li>
+          <li>
+            <strong>Dữ liệu khách mời (RSVP &amp; Lời chúc):</strong> Họ tên, số điện thoại (nếu có),
+            trạng thái tham dự, số người đi cùng và lời chúc phúc do khách mời tự nguyện gửi trên trang
+            thiệp công khai.
+          </li>
+          <li>
+            <strong>Dữ liệu kỹ thuật cơ bản:</strong> Loại trình duyệt, thiết bị và bộ nhớ tạm
+            (`localStorage`/`sessionStorage`) nhằm lưu bản nháp thiết kế và tối ưu tốc độ hiển thị.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          2. Mục đích sử dụng thông tin
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>Khởi tạo, lưu trữ và hiển thị đường link thiệp online của bạn tới khách mời.</li>
+          <li>Tổng hợp danh sách xác nhận tham dự (RSVP), lời chúc phúc và hỗ trợ xuất file Excel (.xlsx).</li>
+          <li>Xác thực tài khoản, kích hoạt quyền lợi Gói VIP và hỗ trợ kỹ thuật khi bạn yêu cầu.</li>
+          <li>Phòng chống spam, lạm dụng hệ thống và nâng cao chất lượng dịch vụ.</li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          3. Lưu trữ, bảo mật &amp; chia sẻ dữ liệu
+        </h2>
+        <p>
+          Toàn bộ kết nối tới Thiệp 2T đều được mã hóa bằng giao thức bảo mật <strong>HTTPS/TLS</strong>.
+          Mật khẩu người dùng được mã hóa một chiều và phiên đăng nhập được bảo vệ bằng mã xác thực an toàn.
+        </p>
+        <p>
+          <strong>Cam kết tuyệt đối:</strong> Thiệp 2T <strong>không bán, cho thuê hoặc trao đổi</strong>{' '}
+          thông tin cá nhân, hình ảnh cưới hay danh sách khách mời của bạn cho bất kỳ bên thứ ba nào vì
+          mục đích quảng cáo trái phép. Dữ liệu thiệp chỉ hiển thị công khai tại đường link do chính bạn
+          xuất bản và chia sẻ (bạn có thể bật thêm mật khẩu riêng tư cho thiệp VIP nếu cần).
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          4. Cookie &amp; dịch vụ tích hợp của bên thứ ba
+        </h2>
+        <p>
+          Website sử dụng cookie / bộ nhớ trình duyệt để duy trì trạng thái đăng nhập và lưu bản nháp thiệp
+          của bạn. Một số tính năng tiện ích có kết nối tới dịch vụ bên thứ ba đáng tin cậy như Cloudflare
+          (tăng tốc &amp; bảo vệ CDN), Google Fonts (hiển thị phông chữ), Google Maps (mở chỉ đường) và
+          VietQR (tạo hình mã QR ngân hàng). Bạn có thể quản lý hoặc xóa cookie bất kỳ lúc nào trong phần
+          cài đặt trình duyệt.
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          5. Quyền của người dùng đối với dữ liệu cá nhân
+        </h2>
+        <p>
+          Bạn có toàn quyền xem, chỉnh sửa nội dung thiệp, xuất danh sách khách mời ra file Excel hoặc yêu
+          cầu xóa bỏ thiệp và dữ liệu tài khoản bất cứ lúc nào. Mọi yêu cầu liên quan đến quyền riêng tư
+          vui lòng gửi về{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[#8A6522] underline underline-offset-2"
+          >
+            {SUPPORT_EMAIL}
+          </a>{' '}
+          hoặc qua trang{' '}
+          <Link to="/lien-he" className="font-semibold text-[#8A6522] underline underline-offset-2">
+            Liên hệ
+          </Link>
+          .
+        </p>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export const TermsOfServicePage: React.FC = () => {
+  usePageSeo({
+    title: 'Điều Khoản Sử Dụng (Terms of Service) — Thiệp 2T',
+    description:
+      'Điều khoản và quy định sử dụng dịch vụ thiết kế thiệp cưới online và thiệp sinh nhật điện tử tại Thiệp 2T (thiep2t.id.vn).',
+    canonicalPath: '/dieu-khoan-su-dung',
+  });
+
+  return (
+    <InfoPageShell
+      activeKind="terms"
+      eyebrow="Terms of Service • Quy Định Sử Dụng"
+      title="Điều Khoản Sử Dụng"
+      subtitle="Các quy định cơ bản nhằm đảm bảo trải nghiệm an toàn, minh bạch và tôn trọng bản quyền cho mọi người dùng Thiệp 2T."
+      updatedAt="16/12/2026"
+      icon={<FileText className="h-6 w-6" />}
+    >
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          1. Chấp nhận điều khoản
+        </h2>
+        <p>
+          Bằng việc truy cập, đăng ký tài khoản hoặc tạo thiệp tại <strong>thiep2t.id.vn</strong>, bạn
+          đồng ý tuân thủ các Điều khoản sử dụng này cùng{' '}
+          <Link
+            to="/chinh-sach-bao-mat"
+            className="font-semibold text-[#8A6522] underline underline-offset-2"
+          >
+            Chính sách bảo mật
+          </Link>{' '}
+          của Thiệp 2T.
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          2. Tài khoản &amp; trách nhiệm người dùng
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>Bạn chịu trách nhiệm bảo mật thông tin đăng nhập và mọi hoạt động phát sinh từ tài khoản của mình.</li>
+          <li>
+            Bạn cam kết thông tin, hình ảnh, nhạc nền và mã QR ngân hàng đăng tải lên thiệp là chính xác,
+            thuộc quyền sử dụng hợp pháp của bạn và không xâm phạm quyền lợi của tổ chức/cá nhân khác.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          3. Quyền sở hữu trí tuệ &amp; bản quyền
+        </h2>
+        <p>
+          <strong>Nội dung của bạn:</strong> Bạn giữ toàn bộ quyền sở hữu đối với ảnh cưới, lời mời và
+          thông tin cá nhân mà bạn tải lên Thiệp 2T. Bạn chỉ cấp phép cho hệ thống lưu trữ và hiển thị nội
+          dung đó trên trang thiệp của bạn.
+        </p>
+        <p>
+          <strong>Tài sản của Thiệp 2T:</strong> Giao diện, mã nguồn, bố cục mẫu thiệp, hiệu ứng hoạt ảnh
+          và thương hiệu Thiệp 2T thuộc quyền sở hữu của Thiệp 2T; không được sao chép, trích xuất hoặc tái
+          phân phối vì mục đích thương mại khi chưa có sự đồng ý bằng văn bản.
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          4. Gói Miễn Phí &amp; Gói VIP
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Gói Cơ Bản (Miễn Phí):</strong> Cho phép tạo, chỉnh sửa và xuất bản thiệp online với
+            các mẫu miễn phí cùng đầy đủ tính năng RSVP, Google Maps, nhạc nền và VietQR.
+          </li>
+          <li>
+            <strong>Gói VIP Độc Bản:</strong> Mở khóa toàn bộ kho mẫu VIP, tính năng cá nhân hóa tên từng
+            khách mời, mật khẩu riêng tư, xóa dấu thương hiệu và hỗ trợ ưu tiên.
+          </li>
+          <li>
+            Trường hợp thanh toán bị gián đoạn hoặc chưa tự động kích hoạt, đội ngũ Thiệp 2T sẽ kiểm tra
+            và hỗ trợ kích hoạt thủ công hoặc hoàn tiền 100% nếu phát sinh lỗi kỹ thuật từ hệ thống.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          5. Hành vi bị nghiêm cấm
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>Sử dụng nền tảng để đăng tải nội dung trái pháp luật, phản cảm, xuyên tạc hoặc vi phạm thuần phong mỹ tục.</li>
+          <li>Giả mạo danh tính hoặc lợi dụng tính năng QR mừng cưới vào mục đích lừa đảo tài chính.</li>
+          <li>Can thiệp, tấn công, thu thập dữ liệu trái phép hoặc gây gián đoạn hoạt động máy chủ của Thiệp 2T.</li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          6. Thay đổi điều khoản &amp; liên hệ
+        </h2>
+        <p>
+          Thiệp 2T có thể cập nhật Điều khoản sử dụng theo từng giai đoạn phát triển dịch vụ và sẽ ghi rõ
+          ngày cập nhật mới nhất ở đầu trang. Nếu có thắc mắc, vui lòng liên hệ qua{' '}
+          <Link to="/lien-he" className="font-semibold text-[#8A6522] underline underline-offset-2">
+            trang Liên hệ
+          </Link>
+          .
+        </p>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export const ContactPage: React.FC = () => {
+  usePageSeo({
+    title: 'Liên Hệ & Hỗ Trợ Khách Hàng — Thiệp 2T',
+    description:
+      'Liên hệ đội ngũ Thiệp 2T (thiep2t.id.vn) để được hỗ trợ thiết kế thiệp cưới online, kích hoạt VIP, góp ý tính năng hoặc yêu cầu bảo mật.',
+    canonicalPath: '/lien-he',
+  });
+
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [topic, setTopic] = useState('Hỗ trợ thiết kế thiệp cưới');
+  const [message, setMessage] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(`[Thiệp 2T] ${topic} — ${name.trim() || 'Khách hàng'}`);
+    const body = encodeURIComponent(
+      `Họ tên: ${name.trim()}\nEmail / Zalo: ${contact.trim()}\nChủ đề: ${topic}\n\nNội dung:\n${message.trim()}`
+    );
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    setSubmittedNotice(true);
+  };
+
+  return (
+    <InfoPageShell
+      activeKind="contact"
+      eyebrow="Contact & Support • Đồng Hành Cùng Dâu Rể"
+      title="Liên Hệ Với Thiệp 2T"
+      subtitle="Bạn cần hỗ trợ thiết kế thiệp, kích hoạt gói VIP, góp ý tính năng hay yêu cầu về quyền riêng tư? Đội ngũ Thiệp 2T luôn sẵn sàng lắng nghe."
+      icon={<MessageCircleHeart className="h-6 w-6" />}
+    >
+      {/* Contact Info Grid */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-[#E8D9BF]/75 bg-white/75 p-4">
+          <div className="flex items-center gap-2 text-[#8A6522]">
+            <Mail className="h-4 w-4" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Email hỗ trợ</span>
+          </div>
+          <p className="mt-2 break-all font-semibold text-[#1E1713]">{SUPPORT_EMAIL}</p>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DFC79A] bg-[#FAF4E8] px-3 py-1 text-[11px] font-semibold text-[#8A6522] transition hover:bg-[#F3E6CC]"
+          >
+            {copiedEmail ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedEmail ? 'Đã sao chép' : 'Sao chép email'}</span>
+          </button>
+        </div>
+
+        <div className="rounded-2xl border border-[#E8D9BF]/75 bg-white/75 p-4">
+          <div className="flex items-center gap-2 text-[#8A6522]">
+            <Clock className="h-4 w-4" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Giờ làm việc</span>
+          </div>
+          <p className="mt-2 font-semibold text-[#1E1713]">08:00 – 22:00</p>
+          <p className="mt-1 text-xs text-[#5C5149]">Tất cả các ngày trong tuần (kể cả Thứ 7 &amp; CN)</p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E8D9BF]/75 bg-white/75 p-4">
+          <div className="flex items-center gap-2 text-[#8A6522]">
+            <Globe className="h-4 w-4" />
+            <span className="text-[11px] font-bold uppercase tracking-wider">Website chính thức</span>
+          </div>
+          <p className="mt-2 font-semibold text-[#1E1713]">thiep2t.id.vn</p>
+          <p className="mt-1 text-xs text-[#5C5149]">Hỗ trợ trực tuyến toàn quốc tại Việt Nam</p>
+        </div>
+      </div>
+
+      {/* Contact Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-2xl border border-[#E8D9BF]/80 bg-white/70 p-5 sm:p-6"
+      >
+        <div>
+          <h2 className="font-serif text-lg font-semibold text-[#1E1713]">Gửi tin nhắn cho Thiệp 2T</h2>
+          <p className="mt-0.5 text-xs text-[#5C5149]">
+            Điền thông tin bên dưới để gửi yêu cầu trực tiếp tới hộp thư hỗ trợ của chúng tôi.
+          </p>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold text-[#3E342E]">Họ và tên *</span>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="VD: Nguyễn Minh Anh"
+              className="w-full rounded-xl border border-[#DFC79A]/80 bg-white/90 px-3.5 py-2.5 text-sm text-[#1E1713] outline-none transition focus:border-[#C5A059] focus:ring-2 focus:ring-[#C5A059]/20"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold text-[#3E342E]">Email hoặc số Zalo liên hệ *</span>
+            <input
+              type="text"
+              required
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder="VD: email@gmail.com hoặc 09xx..."
+              className="w-full rounded-xl border border-[#DFC79A]/80 bg-white/90 px-3.5 py-2.5 text-sm text-[#1E1713] outline-none transition focus:border-[#C5A059] focus:ring-2 focus:ring-[#C5A059]/20"
+            />
+          </label>
+        </div>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-[#3E342E]">Chủ đề cần hỗ trợ</span>
+          <select
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            className="w-full rounded-xl border border-[#DFC79A]/80 bg-white/90 px-3.5 py-2.5 text-sm text-[#1E1713] outline-none transition focus:border-[#C5A059] focus:ring-2 focus:ring-[#C5A059]/20"
+          >
+            <option>Hỗ trợ thiết kế thiệp cưới</option>
+            <option>Hỗ trợ kích hoạt Gói VIP</option>
+            <option>Báo lỗi kỹ thuật / Góp ý tính năng</option>
+            <option>Yêu cầu về Chính sách bảo mật &amp; Dữ liệu</option>
+            <option>Hợp tác &amp; Thiết kế riêng theo yêu cầu</option>
+          </select>
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-semibold text-[#3E342E]">Nội dung chi tiết *</span>
+          <textarea
+            required
+            rows={4}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Mô tả nội dung cần hỗ trợ (kèm link thiệp nếu có để chúng tôi xử lý nhanh nhất)..."
+            className="w-full rounded-xl border border-[#DFC79A]/80 bg-white/90 px-3.5 py-2.5 text-sm text-[#1E1713] outline-none transition focus:border-[#C5A059] focus:ring-2 focus:ring-[#C5A059]/20"
+          />
+        </label>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            type="submit"
+            className="btn-bridal-gold inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider transition hover:-translate-y-0.5"
+          >
+            <Send className="h-3.5 w-3.5 text-white" />
+            <span>Gửi yêu cầu hỗ trợ</span>
+          </button>
+
+          {submittedNotice && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+              <Heart className="h-3.5 w-3.5 fill-emerald-500 text-emerald-600" />
+              Đã mở trình gửi email tới {SUPPORT_EMAIL}!
+            </span>
+          )}
+        </div>
+      </form>
+    </InfoPageShell>
+  );
+};

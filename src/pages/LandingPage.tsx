@@ -1468,46 +1468,112 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* TRANSPARENT FROSTED GLASS ATELIER FOOTER */}
-      <footer className="relative z-10 border-t border-white/50 bg-white/40 py-12 backdrop-blur-xl">
+      <footer className="relative z-10 border-t border-white/55 bg-white/45 py-12 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
-            <div>
-              <BrandLogo />
-              <p className="mt-2 max-w-md text-xs leading-relaxed text-[#4A4039]">
+          <div className="grid gap-8 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-12">
+            {/* Brand Column */}
+            <div className="lg:col-span-5">
+              <div className="flex justify-center sm:justify-start">
+                <BrandLogo />
+              </div>
+              <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#4A4039] sm:mx-0">
                 Atelier thiết kế thiệp cưới điện tử &amp; thiệp sinh nhật online tinh khôi, độc bản tại Việt Nam —{' '}
-                {FULL_TEMPLATE_CATALOG.length} bố cục không trùng lặp &amp; 16 kiểu mở phong bì 3D.
+                {FULL_TEMPLATE_CATALOG.length} bố cục không trùng lặp &amp; 16 kiểu mở phong bì tương tác 3D.
               </p>
+              <div className="mt-3.5 flex items-center justify-center gap-2 sm:justify-start">
+                <Link
+                  to="/lien-he"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC79A]/80 bg-white/65 px-3.5 py-1.5 text-[11px] font-semibold text-[#B84A62] backdrop-blur-sm transition hover:bg-white"
+                >
+                  <MessageCircleHeart className="h-3.5 w-3.5" /> Hỗ trợ dâu rể 08:00 – 22:00
+                </Link>
+              </div>
             </div>
-            <nav
-              aria-label="Liên kết chân trang"
-              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs font-medium text-[#3E342E]"
-            >
-              <a href="#mau-thiep" className="transition hover:text-[#8A6522]">
-                Lookbook {FULL_TEMPLATE_CATALOG.length} mẫu
-              </a>
-              <Link to="/create" className="transition hover:text-[#8A6522]">
-                Tạo thiệp miễn phí
-              </Link>
-              <Link to="/thu-moi-facebook" className="transition hover:text-[#8A6522]">
-                Thư mời đăng Facebook
-              </Link>
-              <Link to="/cuoi/hoang-nam-minh-anh" className="transition hover:text-[#8A6522]">
-                Thiệp cưới mẫu
-              </Link>
-              <a href="#cau-hoi-thuong-gap" className="transition hover:text-[#8A6522]">
-                Hỏi đáp
-              </a>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#B84A62]">
-                <MessageCircleHeart className="h-3.5 w-3.5" /> Hỗ trợ Zalo 24/7
-              </span>
+
+            {/* Product & Explore Links */}
+            <nav aria-label="Khám phá Thiệp 2T" className="lg:col-span-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#8A6522]">
+                Khám phá
+              </p>
+              <ul className="mt-3 space-y-2 text-xs font-medium text-[#3E342E]">
+                <li>
+                  <a href="#mau-thiep" className="transition hover:text-[#8A6522]">
+                    Lookbook {FULL_TEMPLATE_CATALOG.length} mẫu thiệp
+                  </a>
+                </li>
+                <li>
+                  <Link to="/create" className="transition hover:text-[#8A6522]">
+                    Tạo thiệp miễn phí
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/thu-moi-facebook" className="transition hover:text-[#8A6522]">
+                    Thư mời đăng Facebook
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/cuoi/hoang-nam-minh-anh" className="transition hover:text-[#8A6522]">
+                    Xem thiệp cưới mẫu
+                  </Link>
+                </li>
+                <li>
+                  <a href="#cau-hoi-thuong-gap" className="transition hover:text-[#8A6522]">
+                    Câu hỏi thường gặp
+                  </a>
+                </li>
+              </ul>
+            </nav>
+
+            {/* Legal & Support Links (Giới thiệu, Chính sách bảo mật, Điều khoản sử dụng, Liên hệ) */}
+            <nav aria-label="Thông tin và chính sách" className="lg:col-span-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#8A6522]">
+                Thông tin &amp; Chính sách
+              </p>
+              <ul className="mt-3 space-y-2 text-xs font-medium text-[#3E342E]">
+                <li>
+                  <Link to="/gioi-thieu" className="transition hover:text-[#8A6522]">
+                    Giới thiệu
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8A6522]">
+                    Chính sách bảo mật (Privacy Policy)
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8A6522]">
+                    Điều khoản sử dụng (Terms)
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/lien-he" className="transition hover:text-[#8A6522]">
+                    Liên hệ
+                  </Link>
+                </li>
+              </ul>
             </nav>
           </div>
-          <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/50 pt-6 text-[11px] text-[#5C5149] sm:flex-row">
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/55 pt-6 text-[11px] text-[#5C5149] sm:flex-row">
             <span>© {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung đôi.</span>
-            <span className="inline-flex items-center gap-1.5 text-[#8A6522]">
-              <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
-              <span>Bridal Glass Stationery Atelier</span>
-            </span>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+              <Link to="/gioi-thieu" className="transition hover:text-[#8A6522]">
+                Giới thiệu
+              </Link>
+              <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8A6522]">
+                Chính sách bảo mật
+              </Link>
+              <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8A6522]">
+                Điều khoản sử dụng
+              </Link>
+              <Link to="/lien-he" className="transition hover:text-[#8A6522]">
+                Liên hệ
+              </Link>
+              <span className="hidden items-center gap-1 text-[#8A6522] md:inline-flex">
+                <Heart className="h-3 w-3 fill-[#E8B4BE] text-[#C5A059]" />
+                <span>Thiệp 2T Atelier</span>
+              </span>
+            </div>
           </div>
         </div>
       </footer>

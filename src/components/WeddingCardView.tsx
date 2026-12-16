@@ -1699,7 +1699,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   <WeddingGalleryCarousel
                     gallery={card.gallery}
                     focalPoints={card.customDesign?.galleryImageFocalPoints}
-                    galleryLayout={bodyBlueprint.galleryLayout}
+                    coverLayout={resolvedCoverLayout}
                     tokens={tokens}
                     isPreview={isPreview}
                     isMobileFrame={isMobileFrame}

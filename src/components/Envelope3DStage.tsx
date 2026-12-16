@@ -1469,11 +1469,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                 {/* Center Threshold Light Seeping Through Palace Doors as Latch Opens */}
                 <motion.div
-                  animate={{ opacity: isStarted ? 0.95 : 0, scaleX: isLifting ? 3.2 : 0.4 }}
+                  animate={{ opacity: isStarted ? 0.95 : 0, scaleX: isLifting ? 3.2 : 0.4, z: 4 }}
                   transition={{ duration: 0.7 }}
                   style={{
                     background: `linear-gradient(180deg, transparent, ${palette.ambientGlow}, transparent)`,
-                    transform: 'translateZ(4px)',
                   }}
                   className="pointer-events-none absolute inset-y-4 left-1/2 z-20 w-4 -translate-x-1/2 blur-md"
                 />
@@ -1481,12 +1480,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* LEFT 3D SWINGING GATE DOOR */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -144 : 0 }}
+                  animate={{ rotateY: isStarted ? -144 : 0, z: 8 }}
                   transition={{ duration: 1.02, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(6px)',
                   }}
                   className="pointer-events-none absolute bottom-0 left-0 top-0 z-30 w-1/2"
                 >
@@ -1541,12 +1539,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* RIGHT 3D SWINGING GATE DOOR */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? 144 : 0 }}
+                  animate={{ rotateY: isStarted ? 144 : 0, z: 8 }}
                   transition={{ duration: 1.02, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'right center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(6px)',
                   }}
                   className="pointer-events-none absolute bottom-0 right-0 top-0 z-30 w-1/2"
                 >
@@ -1688,12 +1685,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
                 {/* Dangling Silk Bookmark Ribbon Peeking Under Book */}
                 <motion.div
-                  animate={{ y: isStarted ? -18 : 0, opacity: isFinishing ? 0 : 1 }}
+                  animate={{ y: isStarted ? -18 : 0, opacity: isFinishing ? 0 : 1, z: -4 }}
                   transition={{ duration: 0.6 }}
                   style={{
                     background: palette.linerBg,
                     clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%)',
-                    transform: 'translateZ(-4px)',
                   }}
                   className="pointer-events-none absolute -bottom-7 left-10 z-0 h-10 w-5 shadow-md"
                 />
@@ -1739,12 +1735,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* SECONDARY LAYER: TRANSLUCENT VELLUM TISSUE PAGE (Turns right after hardcover!) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -160 : 0 }}
+                  animate={{ rotateY: isStarted ? -160 : 0, z: 4 }}
                   transition={{ duration: 0.95, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(3px)',
                   }}
                   className="pointer-events-none absolute inset-0 z-20"
                 >
@@ -1790,12 +1785,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* FRONT 3D HARDCOVER (Flips left to -168deg!) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -168 : 0 }}
+                  animate={{ rotateY: isStarted ? -168 : 0, z: 10 }}
                   transition={{ duration: 0.98, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(6px)',
                   }}
                   onClick={triggerOpenSequence}
                   className={`absolute inset-0 z-30 ${phase === 'sealed' ? 'cursor-pointer' : 'pointer-events-none'}`}
@@ -1944,13 +1938,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={{
                     rotateY: isLifting ? -105 : isStarted ? -35 : 0,
                     opacity: isFinishing ? 0 : 1,
+                    z: 4,
                   }}
                   transition={{ duration: 0.78, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     background: palette.envLeftFlap,
                     borderColor: palette.trimColor,
                     transformOrigin: 'left center',
-                    transform: 'translateZ(2px)',
                   }}
                   className="pointer-events-none absolute bottom-1 left-2 top-16 z-25 w-10 rounded-l-2xl border-2"
                 />
@@ -1961,13 +1955,13 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={{
                     rotateY: isLifting ? 105 : isStarted ? 35 : 0,
                     opacity: isFinishing ? 0 : 1,
+                    z: 4,
                   }}
                   transition={{ duration: 0.78, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     background: palette.envRightFlap,
                     borderColor: palette.trimColor,
                     transformOrigin: 'right center',
-                    transform: 'translateZ(2px)',
                   }}
                   className="pointer-events-none absolute bottom-1 right-2 top-16 z-25 w-10 rounded-r-2xl border-2"
                 />
@@ -1978,7 +1972,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={{
                     y: isFinishing ? -55 : isLifting ? -34 : 18,
                     scale: isFinishing ? 1.12 : isLifting ? 1.05 : 0.86,
-                    z: isLifting ? 28 : 0,
+                    z: isLifting ? 28 : -4,
                   }}
                   transition={{
                     type: 'spring',
@@ -2005,6 +1999,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={{
                     rotateX: isLifting ? -104 : isStarted ? -32 : 0,
                     opacity: isLifting ? 0.2 : 1,
+                    z: 9,
                   }}
                   transition={{ duration: 0.82, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   style={{
@@ -2012,7 +2007,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     borderColor: palette.trimColor,
                     color: palette.textOnEnv,
                     transformOrigin: 'bottom center',
-                    transform: 'translateZ(7px)',
                   }}
                   className="pointer-events-none absolute inset-x-2 bottom-0 top-16 z-30 overflow-hidden rounded-b-[20px] border-2 border-t-0 shadow-xl"
                 >
@@ -2219,8 +2213,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   initial={false}
                   animate={
                     isStarted
-                      ? { x: 290, y: -26, rotateZ: 16, opacity: 0 }
-                      : { x: 0, y: 0, rotateZ: 0, opacity: 1 }
+                      ? { x: 290, y: -26, rotateZ: 16, opacity: 0, z: 12 }
+                      : { x: 0, y: 0, rotateZ: 0, opacity: 1, z: 12 }
                   }
                   transition={{ duration: 0.62, ease: [0.32, 0, 0.2, 1] }}
                   style={{
@@ -2228,7 +2222,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     borderColor: palette.trimColor,
                     color: '#FFFFFF',
                     transformOrigin: 'right center',
-                    transform: 'translateZ(10px)',
                   }}
                   aria-label="Xé dải băng mở bao thư"
                   className={`absolute inset-x-0 top-0 z-40 flex h-11 items-center justify-between rounded-t-[18px] border-2 border-b-2 border-dashed px-4 shadow-lg ${
@@ -2423,12 +2416,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* TOP PETAL FLAP (Folds UPWARD +162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateX: isStarted ? 162 : 0 }}
+                  animate={{ rotateX: isStarted ? 162 : 0, z: 10 }}
                   transition={{ duration: 0.96, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'top center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(8px)',
                   }}
                   className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[56%]"
                 >
@@ -2463,12 +2455,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* BOTTOM PETAL FLAP (Folds DOWNWARD -162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateX: isStarted ? -162 : 0 }}
+                  animate={{ rotateX: isStarted ? -162 : 0, z: 8 }}
                   transition={{ duration: 0.96, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'bottom center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(7px)',
                   }}
                   className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[56%]"
                 >
@@ -2503,12 +2494,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* LEFT PETAL FLAP (Folds LEFT -162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? -162 : 0 }}
+                  animate={{ rotateY: isStarted ? -162 : 0, z: 6 }}
                   transition={{ duration: 0.96, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'left center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(6px)',
                   }}
                   className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[56%]"
                 >
@@ -2536,12 +2526,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* RIGHT PETAL FLAP (Folds RIGHT +162deg) */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isStarted ? 162 : 0 }}
+                  animate={{ rotateY: isStarted ? 162 : 0, z: 5 }}
                   transition={{ duration: 0.96, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     transformOrigin: 'right center',
                     transformStyle: 'preserve-3d',
-                    transform: 'translateZ(6px)',
                   }}
                   className="pointer-events-none absolute inset-y-0 right-0 z-20 w-[56%]"
                 >
@@ -2569,9 +2558,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 {/* CROSSING GOLD TRIM LINES OVER 4-PETAL SEAMS */}
                 <motion.svg
                   viewBox="0 0 200 200"
-                  animate={{ opacity: isStarted ? 0 : 0.7 }}
+                  animate={{ opacity: isStarted ? 0 : 0.7, z: 12 }}
                   transition={{ duration: 0.25 }}
-                  style={{ transform: 'translateZ(9px)' }}
                   className="pointer-events-none absolute inset-0 z-40 h-full w-full"
                 >
                   <line x1="6" y1="6" x2="194" y2="194" stroke={palette.trimColor} strokeWidth="1.4" />
@@ -2970,7 +2958,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   animate={{
                     y: isFinishing ? 102 : isLifting ? 88 : 4,
                     scale: isLifting ? 1.03 : 0.94,
-                    z: isLifting ? 20 : 0,
+                    z: isLifting ? 20 : -6,
                   }}
                   transition={{ duration: 0.94, ease: [0.16, 1, 0.3, 1] }}
                   style={{

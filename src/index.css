@@ -53,11 +53,26 @@
 .bg-luxury-paper {
   background-color: #FFFFFF;
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(246, 224, 228, 0.32) 0%, transparent 48%),
-    radial-gradient(circle at 88% 26%, rgba(235, 213, 167, 0.24) 0%, transparent 50%),
-    radial-gradient(rgba(197, 160, 89, 0.08) 1px, transparent 0);
+    radial-gradient(circle at 12% 14%, rgba(244, 214, 222, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 88% 22%, rgba(235, 213, 167, 0.22) 0%, transparent 48%),
+    radial-gradient(rgba(197, 160, 89, 0.065) 1px, transparent 0);
   background-size: 100% 780px, 100% 780px, 34px 34px;
   background-repeat: no-repeat, no-repeat, repeat;
+}
+
+.bridal-foil-text {
+  background: linear-gradient(120deg, #9C7430 0%, #C8A252 46%, #8F6828 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bridal-envelope-mat {
+  background-color: #FCF9F4;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(232, 180, 190, 0.14) 0%, transparent 55%),
+    radial-gradient(rgba(197, 160, 89, 0.15) 1px, transparent 0);
+  background-size: 100% 100%, 20px 20px;
 }
 
 .bg-studio-dots {

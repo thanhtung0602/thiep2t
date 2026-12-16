@@ -17,6 +17,7 @@ type ScrollRootRef = React.RefObject<Element | null> | undefined;
 
 const CardScrollRootContext = createContext<ScrollRootRef>(undefined);
 const CardMotionDisabledContext = createContext(false);
+const CardAutoScrollContext = createContext(false);
 
 export const CardScrollRootProvider: React.FC<{
   rootRef?: React.RefObject<Element | null>;
@@ -26,6 +27,20 @@ export const CardScrollRootProvider: React.FC<{
     {children}
   </CardScrollRootContext.Provider>
 );
+
+/** Broadcasts live gentle auto-scroll state so reveal timing & trigger margins stay in cinema sync. */
+export const CardAutoScrollProvider: React.FC<{
+  active: boolean;
+  children: React.ReactNode;
+}> = ({ active, children }) => (
+  <CardAutoScrollContext.Provider value={active}>
+    {children}
+  </CardAutoScrollContext.Provider>
+);
+
+export function useCardAutoScroll(): boolean {
+  return useContext(CardAutoScrollContext);
+}
 
 /** Studio previews can opt out of scroll-triggered animation work while editing. */
 export const CardMotionPerformanceProvider: React.FC<{
@@ -91,20 +106,37 @@ export function useBidirectionalInView(
     );
 
     const rootEl = scrollRoot?.current ?? null;
-    const observer = new IntersectionObserver(
+
+    // Entry observer triggers inside the lower-third viewing sweet spot (-11% bottom / -6% tall)
+    // so during gentle auto-scroll, guests watch the full entrance unfold clearly instead of offscreen.
+    const entryMargin = tallSection ? "0px 0px -6% 0px" : "0px 0px -11% 0px";
+    const entryObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
-        if (!entry) return;
+        if (!entry || !entry.isIntersecting) return;
+        hasEnteredRef.current = true;
+        setState((prev) =>
+          prev.isVisible ? prev : { ...prev, isVisible: true },
+        );
+        if (!bidirectional) {
+          entryObserver.disconnect();
+        }
+      },
+      {
+        root: rootEl,
+        rootMargin: entryMargin,
+        threshold: 0.01,
+      },
+    );
 
-        if (entry.isIntersecting) {
-          hasEnteredRef.current = true;
-          setState((prev) =>
-            prev.isVisible ? prev : { ...prev, isVisible: true },
-          );
-          if (!bidirectional) {
-            observer.disconnect();
-          }
-        } else if (bidirectional) {
+    // Separate full-viewport exit observer gives clean hysteresis in bidirectional mode:
+    // elements only reset to hidden once 100% outside the real viewport (zero flicker during auto-scroll).
+    let exitObserver: IntersectionObserver | null = null;
+    if (bidirectional) {
+      exitObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!entry || entry.isIntersecting) return;
           const rootBounds = entry.rootBounds;
           const rootTop = rootBounds ? rootBounds.top : 0;
           const exitedAbove = entry.boundingClientRect.bottom <= rootTop + 2;
@@ -114,16 +146,37 @@ export function useBidirectionalInView(
               ? prev
               : { isVisible: false, enterFrom: nextFrom },
           );
-        }
-      },
-      {
-        root: rootEl,
-        threshold: tallSection ? 0.01 : 0.05,
-      },
-    );
+        },
+        {
+          root: rootEl,
+          rootMargin: "0px",
+          threshold: 0,
+        },
+      );
+      exitObserver.observe(node);
+    }
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    // Ensure elements sitting at the very bottom (e.g. short Footer) always reveal as scroll reaches the end
+    const handleNearBottom = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 24 && rect.bottom >= 0) {
+        hasEnteredRef.current = true;
+        setState((prev) =>
+          prev.isVisible ? prev : { ...prev, isVisible: true },
+        );
+      }
+    };
+    window.addEventListener("thiep2t:autoscroll-near-bottom", handleNearBottom);
+
+    entryObserver.observe(node);
+    return () => {
+      entryObserver.disconnect();
+      exitObserver?.disconnect();
+      window.removeEventListener(
+        "thiep2t:autoscroll-near-bottom",
+        handleNearBottom,
+      );
+    };
   }, [ref, scrollRoot, enabled, bidirectional, tallSection, replayNonce]);
 
   return state;
@@ -518,6 +571,7 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
+  const isAutoScrolling = useCardAutoScroll();
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !disabled && !motionDisabled && !prefersReduced;
 
@@ -541,9 +595,20 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const spec = getRevealMotionSpec(preset, role);
   const needs3D = "rotateX" in spec.hidden || "rotateY" in spec.hidden;
 
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.6, 0.26) : delay;
+  const syncedDuration = isAutoScrolling
+    ? Math.min(1.85, spec.duration * 1.24)
+    : spec.duration;
+
   const enterTransition = spec.spring
-    ? { ...spec.spring, delay }
-    : { duration: spec.duration, delay, ease: spec.ease };
+    ? {
+        ...spec.spring,
+        ...(isAutoScrolling
+          ? { stiffness: Math.max(48, Math.round(spec.spring.stiffness * 0.82)), damping: spec.spring.damping + 2 }
+          : {}),
+        delay: syncedDelay,
+      }
+    : { duration: syncedDuration, delay: syncedDelay, ease: spec.ease };
 
   const exitTransition = { duration: 0.24, ease: "easeOut" as const };
 
@@ -612,6 +677,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
+  const isAutoScrolling = useCardAutoScroll();
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !motionDisabled && !prefersReduced;
 
@@ -643,6 +709,8 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
     y: enterFrom === "top" ? -yOffset : yOffset,
     scale: scaleFrom,
   };
+  const syncedDuration = isAutoScrolling ? Math.min(1.55, duration * 1.32) : duration;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.6, 0.24) : delay;
 
   return (
     <div ref={outerRef} className={className}>
@@ -651,7 +719,7 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
         animate={isVisible ? { opacity: 1, y: 0, scale: 1 } : hiddenState}
         transition={
           isVisible
-            ? { duration, delay, ease: [0.16, 1, 0.3, 1] }
+            ? { duration: syncedDuration, delay: syncedDelay, ease: [0.16, 1, 0.3, 1] }
             : { duration: 0.22, ease: "easeOut" }
         }
         style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
@@ -684,6 +752,7 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
+  const isAutoScrolling = useCardAutoScroll();
   const outerRef = useRef<HTMLDivElement | null>(null);
   const active = !motionDisabled && !prefersReduced;
 
@@ -707,6 +776,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
     y: enterFrom === "top" ? -26 : 26,
     scale: 0.94,
   };
+  const syncedDuration = isAutoScrolling ? 1.55 : 1.2;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.65, 0.22) : delay;
 
   return (
     <div ref={outerRef} className="min-w-0">
@@ -715,7 +786,7 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
         animate={isVisible ? { opacity: 1, x: 0, y: 0, scale: 1 } : hiddenState}
         transition={
           isVisible
-            ? { duration: 1.2, delay, ease: [0.16, 1, 0.3, 1] }
+            ? { duration: syncedDuration, delay: syncedDelay, ease: [0.16, 1, 0.3, 1] }
             : { duration: 0.22, ease: "easeOut" }
         }
         style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
@@ -750,6 +821,7 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   const prefersReduced = useReducedMotion();
   const scrollRoot = useCardScrollRoot();
   const motionDisabled = useContext(CardMotionDisabledContext);
+  const isAutoScrolling = useCardAutoScroll();
   const imgRef = useRef<HTMLImageElement | null>(null);
   const active = !motionDisabled && !prefersReduced;
 
@@ -785,7 +857,11 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
       }
       transition={
         isVisible
-          ? { duration: 1.4, delay, ease: [0.16, 1, 0.3, 1] }
+          ? {
+              duration: isAutoScrolling ? 1.75 : 1.4,
+              delay: isAutoScrolling ? Math.min(delay * 0.65, 0.2) : delay,
+              ease: [0.16, 1, 0.3, 1],
+            }
           : { duration: 0.22, ease: "easeOut" }
       }
       style={{ willChange: isVisible ? "auto" : "transform, opacity" }}

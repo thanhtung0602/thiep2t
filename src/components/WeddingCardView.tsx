@@ -59,6 +59,7 @@ import {
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import {
+  CardAutoScrollProvider,
   CardMotionReveal,
   CardMotionPerformanceProvider,
   CardScrollRootProvider,
@@ -244,7 +245,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const autoScrollSubPxRef = useRef(0);
   const autoScrollUserToggledRef = useRef(false);
 
-  // Start gentle slow auto-scroll ~1.8s after opening the 3D envelope so guests enjoy the Hero first
+  // Start gentle slow auto-scroll right after OpeningTransitionStage (2.3s) finishes so Hero settles cleanly
   useEffect(() => {
     if (isPreview || !isEnvelopeOpen || configuredAutoScrollSpeed === 'off') {
       setIsAutoScrolling(false);
@@ -261,11 +262,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       if (!autoScrollUserToggledRef.current) {
         setIsAutoScrolling(true);
       }
-    }, 1800);
+    }, 2350);
     return () => window.clearTimeout(timer);
   }, [isPreview, isEnvelopeOpen, configuredAutoScrollSpeed, card.slug]);
 
-  // Smooth 60-120fps delta-time scroll loop (uses behavior:'instant' per frame to bypass CSS smooth-scroll lag)
+  // Smooth 60-120fps delta-time cinema dolly scroll with velvet ease-in (1.4s) & graceful ease-out near footer
   useEffect(() => {
     if (
       !isAutoScrolling ||
@@ -277,9 +278,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       return;
     }
 
-    const pxPerSec = configuredAutoScrollSpeed === 'gentle' ? 56 : 34;
+    const basePxPerSec = configuredAutoScrollSpeed === 'gentle' ? 58 : 38;
     let rafId: number | null = null;
-    let lastTs = performance.now();
+    const startTs = performance.now();
+    let lastTs = startTs;
+    let firedNearBottom = false;
     autoScrollSubPxRef.current = 0;
 
     const pauseOnUserInteract = (ev: Event) => {
@@ -317,12 +320,26 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         0,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      if (window.scrollY >= maxScrollY - 3) {
+      const remaining = maxScrollY - window.scrollY;
+
+      if (remaining <= 160 && !firedNearBottom) {
+        firedNearBottom = true;
+        window.dispatchEvent(new CustomEvent('thiep2t:autoscroll-near-bottom'));
+      }
+
+      if (remaining <= 2) {
         setIsAutoScrolling(false);
         return;
       }
 
-      autoScrollSubPxRef.current += dt * pxPerSec;
+      // Velvet smoothstep ease-in over first 1.4s + graceful ease-out over final 180px
+      const elapsedSec = (now - startTs) / 1000;
+      const rampT = Math.min(1, elapsedSec / 1.4);
+      const easeInFactor = 0.25 + 0.75 * (rampT * rampT * (3 - 2 * rampT));
+      const easeOutFactor = remaining < 180 ? Math.max(0.28, remaining / 180) : 1;
+      const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
+
+      autoScrollSubPxRef.current += dt * currentSpeed;
       const wholePx = Math.floor(autoScrollSubPxRef.current);
       if (wholePx >= 1) {
         autoScrollSubPxRef.current -= wholePx;
@@ -877,6 +894,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
       <CardScrollRootProvider rootRef={scrollContainerRef}>
       <CardMotionPerformanceProvider disabled={false}>
+      <CardAutoScrollProvider active={isAutoScrolling}>
       {/* Smooth Golden Reading Progress Bar + Back-to-Top (Live Card Only) */}
       {isEnvelopeOpen && !isPreview && (
         <>
@@ -2335,6 +2353,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           </motion.div>
         )}
       </AnimatePresence>
+      </CardAutoScrollProvider>
       </CardMotionPerformanceProvider>
       </CardScrollRootProvider>
     </div>

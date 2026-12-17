@@ -10,6 +10,7 @@ export interface PageSeoConfig {
   canonicalPath?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
+  siteName?: string;
   noindex?: boolean;
 }
 
@@ -39,6 +40,7 @@ export function applyPageSeo({
   canonicalPath = '/',
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
+  siteName = 'Thiệp 2T',
   noindex = false,
 }: PageSeoConfig) {
   if (typeof document === 'undefined') return;
@@ -64,7 +66,7 @@ export function applyPageSeo({
   );
 
   upsertMeta('property', 'og:type', ogType);
-  upsertMeta('property', 'og:site_name', 'Thiệp 2T');
+  upsertMeta('property', 'og:site_name', siteName);
   upsertMeta('property', 'og:locale', 'vi_VN');
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:title', title);
@@ -86,6 +88,7 @@ export function usePageSeo(config: PageSeoConfig) {
     config.canonicalPath,
     config.ogImage,
     config.ogType,
+    config.siteName,
     config.noindex,
   ]);
 }

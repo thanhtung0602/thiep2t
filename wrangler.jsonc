@@ -1,8 +1,11 @@
 {
   "name": "thiep2t",
-  "compatibility_date": "2025-01-01",
+  "main": "worker/og-preview.mjs",
+  "compatibility_date": "2025-07-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/cuoi/*"]
   }
 }

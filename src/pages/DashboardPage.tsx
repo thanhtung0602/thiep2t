@@ -36,6 +36,7 @@ import { WeddingCardData } from '../types/wedding';
 import { isBirthdayCard } from '../utils/cardDesignSystem';
 import { exportGuestListToExcel } from '../utils/excelExport';
 import { usePageSeo } from '../utils/seo';
+import { buildMessengerZaloShareMessage } from '../utils/sharePreview';
 
 export const DashboardPage: React.FC = () => {
   usePageSeo({
@@ -296,6 +297,8 @@ export const DashboardPage: React.FC = () => {
   const totalWishCount = allCardWishes.length;
   const publishedCardCount = cardList.filter((c) => c.isPublished).length;
 
+  const [copiedMsgSlug, setCopiedMsgSlug] = useState<string | null>(null);
+
   const handleCopyCardLink = async (slug: string) => {
     const shareUrl = `${window.location.origin}/cuoi/${slug}`;
     try {
@@ -307,6 +310,20 @@ export const DashboardPage: React.FC = () => {
     window.setTimeout(() => {
       setCopiedSlug((prev) => (prev === slug ? null : prev));
     }, 2200);
+  };
+
+  const handleCopyCardInviteMessage = async (card: WeddingCardData) => {
+    const shareUrl = `${window.location.origin}/cuoi/${card.slug}`;
+    const msg = buildMessengerZaloShareMessage(card, '', shareUrl, isBirthdayCard(card));
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch {
+      // Clipboard fallback skipped silently in restricted contexts
+    }
+    setCopiedMsgSlug(card.slug);
+    window.setTimeout(() => {
+      setCopiedMsgSlug((prev) => (prev === card.slug ? null : prev));
+    }, 2400);
   };
 
   const handleEditCard = (card: WeddingCardData) => {
@@ -788,13 +805,34 @@ export const DashboardPage: React.FC = () => {
                       </Link>
                     </div>
 
-                    <Link
-                      to={`/thu-moi-facebook?slug=${encodeURIComponent(card.slug)}`}
-                      className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#1877F2]/25 bg-[#F0F7FF] py-1.5 text-[11px] font-semibold text-[#1877F2] transition hover:bg-[#E1EFFF]"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      <span>Tạo bài mời đăng Facebook</span>
-                    </Link>
+                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCardInviteMessage(card)}
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border py-1.5 text-[10.5px] font-semibold transition ${
+                          copiedMsgSlug === card.slug
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-[#0068FF]/25 bg-[#EEF5FF] text-[#0068FF] hover:bg-[#DFECFF]'
+                        }`}
+                      >
+                        {copiedMsgSlug === card.slug ? (
+                          <>
+                            <Check className="h-3 w-3" /> Đã chép lời mời
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" /> Chép gửi Zalo/Mes
+                          </>
+                        )}
+                      </button>
+                      <Link
+                        to={`/thu-moi-facebook?slug=${encodeURIComponent(card.slug)}`}
+                        className="inline-flex items-center justify-center gap-1 rounded-full border border-[#1877F2]/25 bg-[#F0F7FF] py-1.5 text-[10.5px] font-semibold text-[#1877F2] transition hover:bg-[#E1EFFF]"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        <span>Đăng Facebook</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

@@ -23,6 +23,7 @@ import {
   LayoutTemplate,
   Loader2,
   Lock,
+  MessageCircle,
   Minus,
   Monitor,
   Move,
@@ -57,6 +58,11 @@ import {
   normalizeGoogleMapsInput,
 } from '../utils/googleMapsSmartLink';
 import { formatLunarFromYmd } from '../utils/vietnameseLunar';
+import {
+  buildInvitationPreviewMeta,
+  buildMessengerZaloShareMessage,
+  SHARE_PREVIEW_PRESETS,
+} from '../utils/sharePreview';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
 import {
@@ -320,6 +326,10 @@ export const CreateEditorPage: React.FC = () => {
   const [slugSaving, setSlugSaving] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedShareMsg, setCopiedShareMsg] = useState(false);
+  const [shareMetaSaving, setShareMetaSaving] = useState(false);
+  const [shareMetaSaved, setShareMetaSaved] = useState(false);
+  const [editingShareMeta, setEditingShareMeta] = useState(false);
   const [qrPngPreviewUrl, setQrPngPreviewUrl] = useState<string | null>(null);
   const [qrDownloading, setQrDownloading] = useState(false);
   const [qrSavedNote, setQrSavedNote] = useState<string | null>(null);
@@ -564,6 +574,54 @@ export const CreateEditorPage: React.FC = () => {
     } catch {
       setCopiedLink(true);
       window.setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
+
+  const handleCopyMessengerZaloMessage = async () => {
+    const shareMessage = buildMessengerZaloShareMessage(
+      draft,
+      '',
+      publishedUrl,
+      isDraftBirthday
+    );
+    try {
+      await navigator.clipboard.writeText(shareMessage);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareMessage;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Ignore clipboard restriction
+      }
+      document.body.removeChild(textarea);
+    }
+    setCopiedShareMsg(true);
+    window.setTimeout(() => setCopiedShareMsg(false), 2400);
+  };
+
+  const handleSaveSharePreviewMeta = async () => {
+    if (!publishedSlug) return;
+    setShareMetaSaving(true);
+    setShareMetaSaved(false);
+    setPublishError(null);
+    try {
+      const result = await publishDraft(publishedSlug, { strictSlug: true });
+      setPublishedSynced(Boolean(result.savedToServer));
+      setShareMetaSaved(true);
+      window.setTimeout(() => setShareMetaSaved(false), 2600);
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể lưu chữ hiển thị lúc này. Vui lòng thử lại.';
+      setPublishError(message);
+    } finally {
+      setShareMetaSaving(false);
     }
   };
 
@@ -5356,6 +5414,165 @@ export const CreateEditorPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {/* Live Messenger / Zalo Link Preview Card + 4 High-CTR Style Presets */}
+                {(() => {
+                  const previewMeta = buildInvitationPreviewMeta(draft);
+                  return (
+                    <div className="rounded-2xl border border-[#E6DDD3] bg-white p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1F1F1F]">
+                          <MessageCircle className="h-3.5 w-3.5 text-[#0084FF]" />
+                          <span>Xem trước khi gửi lên Messenger / Zalo</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setEditingShareMeta((prev) => !prev)}
+                          className="cursor-pointer text-[10px] font-semibold text-[#9A7432] hover:underline"
+                        >
+                          {editingShareMeta ? 'Thu gọn' : 'Tùy chỉnh chữ'}
+                        </button>
+                      </div>
+
+                      {/* Realistic Messenger / Zalo Link Card */}
+                      <div className="mt-2 overflow-hidden rounded-xl border border-[#E6E8EC] bg-[#F5F6F8] shadow-xs">
+                        <div className="relative h-32 w-full overflow-hidden bg-[#EAE4DC]">
+                          <img
+                            src={draft.heroPhotoUrl || previewMeta.image}
+                            alt={previewMeta.title}
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[9px] font-semibold text-white backdrop-blur-xs">
+                            Messenger • Zalo
+                          </span>
+                        </div>
+                        <div className="bg-white px-3 py-2.5">
+                          <p className="text-[9.5px] font-semibold uppercase tracking-wider text-[#8E847A]">
+                            THIEP2T.ID.VN
+                          </p>
+                          <p className="mt-0.5 line-clamp-2 text-xs font-bold leading-snug text-[#1F1F1F]">
+                            {previewMeta.title}
+                          </p>
+                          <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-relaxed text-[#6B645C]">
+                            {previewMeta.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* 4 One-Click Enticing Vibe Presets */}
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {SHARE_PREVIEW_PRESETS.map((preset) => {
+                          const built = preset.build(draft, isDraftBirthday);
+                          const isSelected = previewMeta.title === built.title;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() => {
+                                updateCustomDesign((prev) => ({
+                                  ...prev,
+                                  sharePreviewTitle: built.title,
+                                  sharePreviewDescription: built.description,
+                                }));
+                                setShareMetaSaved(false);
+                              }}
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                                isSelected
+                                  ? 'border-[#C5A059] bg-[#FAF4E8] text-[#8F6E2C]'
+                                  : 'border-[#E6DDD3] bg-[#FAF8F5] text-[#5C544D] hover:border-[#C5A059]'
+                              }`}
+                            >
+                              <span>{preset.emoji}</span>
+                              <span>{preset.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {editingShareMeta && (
+                        <div className="mt-2.5 space-y-2 border-t border-[#EFE8DF] pt-2.5">
+                          <div>
+                            <label className="mb-0.5 block text-[10px] font-semibold text-[#6B645C]">
+                              Tiêu đề nổi bật khi gửi link
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={110}
+                              value={draft.customDesign?.sharePreviewTitle ?? previewMeta.title}
+                              onChange={(e) => {
+                                updateCustomDesign((prev) => ({
+                                  ...prev,
+                                  sharePreviewTitle: e.target.value,
+                                }));
+                                setShareMetaSaved(false);
+                              }}
+                              className="w-full rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] text-[#1F1F1F] outline-none focus:border-[#C5A059]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-0.5 block text-[10px] font-semibold text-[#6B645C]">
+                              Dòng mô tả cuốn hút bên dưới
+                            </label>
+                            <textarea
+                              rows={2}
+                              maxLength={220}
+                              value={draft.customDesign?.sharePreviewDescription ?? previewMeta.description}
+                              onChange={(e) => {
+                                updateCustomDesign((prev) => ({
+                                  ...prev,
+                                  sharePreviewDescription: e.target.value,
+                                }));
+                                setShareMetaSaved(false);
+                              }}
+                              className="w-full resize-none rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] text-[#1F1F1F] outline-none focus:border-[#C5A059]"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {(draft.customDesign?.sharePreviewTitle ||
+                        draft.customDesign?.sharePreviewDescription) && (
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <span className="text-[10px] text-[#6B645C]">
+                            {shareMetaSaved
+                              ? '✓ Đã cập nhật chữ hiển thị trên Messenger & Zalo!'
+                              : 'Bấm lưu để Messenger/Zalo hiện đúng chữ bạn chọn'}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={shareMetaSaving}
+                            onClick={() => void handleSaveSharePreviewMeta()}
+                            className="shrink-0 cursor-pointer rounded-full bg-[#1F1F1F] px-3 py-1 text-[10px] font-semibold text-[#F5DFA9] transition hover:bg-[#333] disabled:opacity-60"
+                          >
+                            {shareMetaSaving ? 'Đang lưu...' : 'Lưu chữ hiển thị'}
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyMessengerZaloMessage()}
+                        className={`mt-2.5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition ${
+                          copiedShareMsg
+                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'bg-gradient-to-r from-[#0068FF] to-[#0084FF] text-white shadow-xs hover:brightness-105'
+                        }`}
+                      >
+                        {copiedShareMsg ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            <span>Đã chép lời mời + link! Dán vào Zalo/Messenger ngay</span>
+                          </>
+                        ) : (
+                          <>
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span>Chép lời mời cuốn hút gửi Zalo / Messenger</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-3">

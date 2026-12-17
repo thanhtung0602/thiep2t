@@ -247,6 +247,9 @@ export interface CustomDesignConfig {
   vipGuestPreviewName?: string;
   heroImageFocalPoint?: ImageFocalPoint;
   galleryImageFocalPoints?: Record<string, ImageFocalPoint>;
+  /** Custom Messenger / Zalo link preview headline & subtitle */
+  sharePreviewTitle?: string;
+  sharePreviewDescription?: string;
 }
 
 export interface WeddingCardData {

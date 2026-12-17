@@ -6,8 +6,8 @@ import { useWedding } from '../context/WeddingContext';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { WeddingCardData } from '../types/wedding';
-import { isBirthdayCard } from '../utils/cardDesignSystem';
 import { applyPageSeo } from '../utils/seo';
+import { buildInvitationPreviewMeta } from '../utils/sharePreview';
 
 export const PublicInvitationPage: React.FC = () => {
   const navigate = useNavigate();
@@ -90,20 +90,17 @@ export const PublicInvitationPage: React.FC = () => {
 
   useEffect(() => {
     if (resolvedCard) {
-      const isBday = isBirthdayCard(resolvedCard);
-      const primaryVenue = resolvedCard.events[0]?.venueName || resolvedCard.events[0]?.address || '';
-      const title = isBday
-        ? `Thiệp Mời Sinh Nhật ${resolvedCard.groom.shortName} — Thiệp 2T`
-        : `Thiệp Cưới ${resolvedCard.groom.shortName} & ${resolvedCard.bride.shortName} — Thiệp 2T`;
-      const description = isBday
-        ? `Trân trọng kính mời tham dự tiệc sinh nhật ${resolvedCard.groom.fullName} vào ${resolvedCard.weddingTimeDisplay} ${resolvedCard.weddingDateDisplay}${primaryVenue ? ` tại ${primaryVenue}` : ''}. Xem chi tiết thiệp, bản đồ và xác nhận tham dự tại Thiệp 2T.`
-        : `Trân trọng kính mời tham dự lễ thành hôn của ${resolvedCard.groom.fullName} & ${resolvedCard.bride.fullName} vào ${resolvedCard.weddingTimeDisplay} ${resolvedCard.weddingDateDisplay}${primaryVenue ? ` tại ${primaryVenue}` : ''}. Xem thiệp cưới online, bản đồ chỉ đường và gửi lời chúc phúc.`;
+      const previewMeta = buildInvitationPreviewMeta(
+        resolvedCard,
+        resolvedCard.isVip ? guestNameParam : undefined
+      );
       const hasPasscode = Boolean(resolvedCard.isVip && resolvedCard.customDesign?.vipPasscode?.trim());
       applyPageSeo({
-        title,
-        description,
-        canonicalPath: `/cuoi/${resolvedCard.slug}`,
-        ogImage: resolvedCard.heroPhotoUrl,
+        title: previewMeta.title,
+        description: previewMeta.description,
+        canonicalPath: previewMeta.canonicalPath,
+        ogImage: previewMeta.image,
+        siteName: previewMeta.siteName,
         noindex: hasPasscode,
       });
     } else if (!loading) {
@@ -114,7 +111,7 @@ export const PublicInvitationPage: React.FC = () => {
         noindex: true,
       });
     }
-  }, [resolvedCard, loading, slug]);
+  }, [resolvedCard, loading, slug, guestNameParam]);
 
   if (!resolvedCard && loading) {
     return (

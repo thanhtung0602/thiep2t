@@ -1,4 +1,5 @@
 import { VipAmbientEffect, VipDressCodeConfig, WeddingCardData } from '../types/wedding';
+import { buildMessengerZaloShareMessage } from './sharePreview';
 
 export interface DressCodePreset {
   id: string;
@@ -127,14 +128,10 @@ export function buildPersonalizedGuestUrl(origin: string, slug: string, guestNam
 }
 
 export function buildZaloInviteMessage(
-  card: Pick<WeddingCardData, 'groom' | 'bride' | 'weddingDateDisplay' | 'weddingTimeDisplay'>,
+  card: Pick<WeddingCardData, 'groom' | 'bride' | 'weddingDateDisplay' | 'weddingTimeDisplay' | 'events'>,
   guestName: string,
   inviteUrl: string,
   isBirthday: boolean
 ): string {
-  const greeting = guestName.trim() ? `Trân trọng kính mời ${guestName.trim()}` : 'Trân trọng kính mời bạn';
-  if (isBirthday) {
-    return `${greeting} đến chung vui buổi tiệc sinh nhật của ${card.groom.shortName} vào lúc ${card.weddingTimeDisplay}, ${card.weddingDateDisplay}!\nXem thiệp mời điện tử tại đây: ${inviteUrl}`;
-  }
-  return `${greeting} đến dự lễ thành hôn của ${card.groom.shortName} & ${card.bride.shortName} vào lúc ${card.weddingTimeDisplay}, ${card.weddingDateDisplay}.\nSự hiện diện của bạn là niềm vinh hạnh lớn của hai gia đình!\nXem thiệp mời riêng dành cho bạn tại đây: ${inviteUrl}`;
+  return buildMessengerZaloShareMessage(card, guestName, inviteUrl, isBirthday);
 }

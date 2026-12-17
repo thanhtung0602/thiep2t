@@ -642,7 +642,6 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
         initial={directionalHidden}
         animate={isVisible ? spec.visible : directionalHidden}
         transition={isVisible ? enterTransition : exitTransition}
-        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
         className={innerClassName || undefined}
       >
         {children}
@@ -725,7 +724,6 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
             ? { duration: syncedDuration, delay: syncedDelay, ease: [0.16, 1, 0.3, 1] }
             : { duration: 0.22, ease: "easeOut" }
         }
-        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
         className={resolvedInnerClass || undefined}
       >
         {children}
@@ -792,7 +790,6 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
             ? { duration: syncedDuration, delay: syncedDelay, ease: [0.16, 1, 0.3, 1] }
             : { duration: 0.22, ease: "easeOut" }
         }
-        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
         className={className}
       >
         {children}

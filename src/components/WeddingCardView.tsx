@@ -195,14 +195,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     // Keep every section 100% transparent & airy so the full-bleed cover photo shines seamlessly across all 67 templates
     sectionAltBg: 'bg-transparent',
     cardBg: baseTokens.isDark
-      ? 'bg-[#0B101E]/32 backdrop-blur-[6px] shadow-[0_14px_38px_rgba(0,0,0,0.26)]'
-      : 'bg-white/24 backdrop-blur-[6px] shadow-[0_12px_32px_rgba(32,24,18,0.08)]',
+      ? 'bg-gradient-to-b from-[#0F1629]/62 via-[#0B101E]/52 to-[#0F1629]/60 shadow-[0_14px_38px_rgba(0,0,0,0.28)]'
+      : 'bg-gradient-to-b from-white/58 via-white/44 to-white/52 shadow-[0_12px_32px_rgba(32,24,18,0.1)]',
     wishItemBg: baseTokens.isDark
-      ? 'bg-[#10182B]/28 backdrop-blur-[5px]'
-      : 'bg-white/26 backdrop-blur-[5px]',
+      ? 'bg-[#10182B]/56'
+      : 'bg-white/54',
     inputBg: baseTokens.isDark
-      ? 'bg-[#0C1222]/38 backdrop-blur-xs'
-      : 'bg-white/44 backdrop-blur-xs',
+      ? 'bg-[#0C1222]/62'
+      : 'bg-white/68',
   };
   const visualStyle = resolveCardVisualStyle(card.templateName, card.themeId);
   const baseStyleTokens = getStyleTokens(visualStyle);
@@ -882,12 +882,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             style={{
               objectPosition: `${card.customDesign?.heroImageFocalPoint?.x ?? 50}% ${card.customDesign?.heroImageFocalPoint?.y ?? 50}%`,
             }}
-            className={`thiep-bg-kenburns h-full w-full object-cover ${
+            className={`h-full w-full scale-[1.04] object-cover ${
               canvasMode === 'photo-magazine-overlay'
-                ? ''
+                ? 'blur-[2px]'
                 : canvasMode === 'photo-backdrop-full'
-                  ? 'blur-[1px]'
-                  : 'blur-[3px] brightness-95'
+                  ? 'blur-[3px]'
+                  : 'blur-[4px] brightness-95'
             }`}
           />
           {/* Optional subtle custom color wash (never blocks the cover photo!) */}
@@ -1197,8 +1197,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           isUnifiedSheet
             ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                 baseTokens.isDark
-                  ? 'bg-[#0F1320]/56 backdrop-blur-md'
-                  : 'bg-[#FFFDF9]/54 backdrop-blur-md'
+                  ? 'bg-[#0F1320]/70'
+                  : 'bg-[#FFFDF9]/68'
               } shadow-[0_28px_85px_rgba(0,0,0,0.28)] ring-1 ring-inset ring-[#C5A059]/30`
             : ''
         }`}
@@ -1330,17 +1330,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 <div
                   className={`mx-auto max-w-2xl ${styleTokens.cardRadiusClass} border ${
                     visualStyle === 'editorial-newspaper'
-                      ? 'border-2 border-[#1F1F1F]/70 bg-[#FAF8F4]/30 text-[#1F1F1F] shadow-sm backdrop-blur-[6px]'
+                      ? 'border-2 border-[#1F1F1F]/70 bg-[#FAF8F4]/58 text-[#1F1F1F] shadow-sm'
                       : visualStyle === 'genz-y2k'
-                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/38 shadow-[0_14px_38px_rgba(255,61,154,0.18)] backdrop-blur-[6px]'
+                        ? 'border-[#FF3D9A]/55 bg-[#1B1233]/64 shadow-[0_14px_38px_rgba(255,61,154,0.18)]'
                         : visualStyle === 'chibi-kawaii'
-                          ? 'border-2 border-[#3B2F2F]/75 bg-white/30 shadow-[5px_5px_0_rgba(59,47,47,0.55)] backdrop-blur-[6px]'
+                          ? 'border-2 border-[#3B2F2F]/75 bg-white/58 shadow-[5px_5px_0_rgba(59,47,47,0.55)]'
                           : visualStyle === 'anime-manga'
-                            ? 'border-2 border-[#4C1D42]/75 bg-white/30 shadow-[4px_4px_0_rgba(236,72,153,0.55)] backdrop-blur-[6px]'
+                            ? 'border-2 border-[#4C1D42]/75 bg-white/58 shadow-[4px_4px_0_rgba(236,72,153,0.55)]'
                             : isVipCard
                               ? tokens.isDark
-                                ? 'border-[#E2C275]/45 bg-[#111827]/34 shadow-[0_16px_42px_rgba(0,0,0,0.32)] backdrop-blur-[6px]'
-                                : 'border-[#C5A059]/45 bg-white/26 shadow-[0_14px_36px_rgba(197,160,89,0.14)] backdrop-blur-[6px]'
+                                ? 'border-[#E2C275]/45 bg-[#111827]/62 shadow-[0_16px_42px_rgba(0,0,0,0.32)]'
+                                : 'border-[#C5A059]/45 bg-gradient-to-b from-white/58 to-white/48 shadow-[0_14px_36px_rgba(197,160,89,0.14)]'
                               : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                   } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
                 >
@@ -1572,7 +1572,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     <div
                       className={`relative mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 ${timelineCardClasses} ${
                         isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'
-                      } shadow-[0_24px_60px_-20px_rgba(36,24,18,0.28)] backdrop-blur-md`}
+                      } shadow-[0_24px_60px_-20px_rgba(36,24,18,0.28)]`}
                     >
                       <div
                         className={`pointer-events-none absolute inset-2.5 rounded-[20px] border ${

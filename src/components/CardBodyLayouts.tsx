@@ -353,7 +353,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
           />
 
           <div
-            className={`mt-8 grid ${twoColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/30 text-[#111111] backdrop-blur-[6px] ${
+            className={`mt-8 grid ${twoColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/58 text-[#111111] ${
               isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
             } divide-[#111111]`}
           >
@@ -492,8 +492,8 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 bidirectional={bidirectionalMotion}
                 className={`group relative overflow-hidden rounded-3xl border ${
                   isY2k
-                    ? 'border-[#FF3D9A]/55 bg-[#140A29]/38 backdrop-blur-[6px] shadow-[0_0_28px_rgba(255,61,154,0.18)]'
-                    : 'border-[#E2C275]/45 bg-[#0D1322]/36 backdrop-blur-[6px] shadow-xl'
+                    ? 'border-[#FF3D9A]/55 bg-[#140A29]/64 shadow-[0_0_28px_rgba(255,61,154,0.18)]'
+                    : 'border-[#E2C275]/45 bg-[#0D1322]/62 shadow-xl'
                 }`}
               >
                 <div
@@ -526,7 +526,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                     {({ text, color, bgColor }) => (
                       <span
                         style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
-                        className={`inline-block rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-[0.22em] backdrop-blur-md ${
+                        className={`inline-block rounded-full border px-3 py-1 text-[9px] font-bold uppercase tracking-[0.22em] ${
                           isY2k
                             ? 'border-[#22D3EE]/60 bg-[#140A29]/75 font-mono text-[#22D3EE]'
                             : 'border-[#E2C275]/55 bg-black/50 text-[#F5DFA9]'
@@ -1406,10 +1406,10 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 isMobileFrame ? '' : 'sm:border-b-0 sm:border-r-2'
               } ${
                 visualStyle === 'anime-manga'
-                  ? 'bg-[#FCE7F3]/34 text-[#4C1D42] backdrop-blur-[5px]'
+                  ? 'bg-[#FCE7F3]/58 text-[#4C1D42]'
                   : visualStyle === 'botanical-garden'
-                    ? 'bg-[#EEF3EA]/34 text-[#2F3E2E] backdrop-blur-[5px]'
-                    : 'bg-[#FEF9C3]/34 text-[#3B2F2F] backdrop-blur-[5px]'
+                    ? 'bg-[#EEF3EA]/58 text-[#2F3E2E]'
+                    : 'bg-[#FEF9C3]/58 text-[#3B2F2F]'
               }`}
             >
               <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] opacity-75">
@@ -1468,7 +1468,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   if (visualStyle === 'editorial-newspaper') {
     return (
       <div
-        className={`mt-8 grid ${threeColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/30 text-[#111111] backdrop-blur-[6px] ${
+        className={`mt-8 grid ${threeColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/58 text-[#111111] ${
           isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
         } divide-[#111111]`}
       >

@@ -1535,19 +1535,19 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             </div>
           </div>
 
-          {/* CREATIVE 3D PHOTO ALBUM STYLE SELECTOR (16 STYLES) */}
+          {/* CREATIVE & LUXURY MODERN PHOTO ALBUM STYLE SELECTOR (22 STYLES) */}
           <div className="rounded-2xl border border-[#C5A059]/50 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold text-[#1F1F1F]">
-                  Kiểu Album Ảnh Cưới 3D (16 phong cách sáng tạo)
+                  Kiểu Album Ảnh Cưới (22 phong cách hiện đại &amp; sang trọng)
                 </p>
                 <p className="text-[10px] text-[#6B645C]">
-                  Dây đèn kẹp gỗ, đĩa than Vinyl quay nhạc, xấp ảnh lật tung, tạp chí mở đôi, khối pha lê, vòng quay ký ức...
+                  Spotlight thanh ảnh, Tạp chí đôi Vogue, Phòng kính nổi, Màn ảnh rộng điện ảnh, Sàn gương, Dây đèn kẹp gỗ, Đĩa Vinyl...
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-[#1F1F1F] px-2.5 py-1 text-[9.5px] font-semibold text-[#F5DFA9]">
-                16 kiểu
+                22 kiểu
               </span>
             </div>
 

@@ -180,6 +180,12 @@ export type Envelope3DStyleOption =
 
 export type GalleryStyleOption =
   | 'auto'
+  | 'luxury-spotlight-stage'
+  | 'editorial-split-duo'
+  | 'glass-gallery-floating'
+  | 'cinema-widescreen-kenburns'
+  | 'polaroid-atelier-table'
+  | 'mirror-reflection-runway'
   | 'coverflow-3d'
   | 'fan-deck-arc'
   | 'stacked-depth-deck'

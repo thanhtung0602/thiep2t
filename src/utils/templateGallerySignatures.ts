@@ -32,7 +32,9 @@ export type GalleryFrameStyle =
   | 'heart-locket-frame'
   | 'botanical-wreath-frame'
   | 'film-projector-frame'
-  | 'crystal-prism-frame';
+  | 'crystal-prism-frame'
+  | 'champagne-mirror-frame'
+  | 'editorial-gold-thin';
 
 export type GalleryKenBurnsMotion =
   | 'zoom-in'
@@ -50,6 +52,12 @@ export type GalleryIndicatorStyle =
   | 'minimal-fraction';
 
 export type Gallery3DStageMode =
+  | 'luxury-spotlight-stage'
+  | 'editorial-split-duo'
+  | 'glass-gallery-floating'
+  | 'cinema-widescreen-kenburns'
+  | 'polaroid-atelier-table'
+  | 'mirror-reflection-runway'
   | 'coverflow-3d'
   | 'fan-deck-arc'
   | 'stacked-depth-deck'
@@ -78,6 +86,42 @@ export const GALLERY_STYLE_OPTIONS: {
     emoji: '✨',
     label: 'Tự động theo mẫu',
     desc: 'Mỗi mẫu thiệp dùng kiểu Album riêng biệt không trùng lặp',
+  },
+  {
+    id: 'luxury-spotlight-stage',
+    emoji: '🌟',
+    label: 'Spotlight Độc Bản & Thanh Ảnh',
+    desc: 'Ảnh cưới lớn sắc nét trung tâm kèm thanh ảnh nhỏ nổi sang trọng bên dưới',
+  },
+  {
+    id: 'editorial-split-duo',
+    emoji: '📰',
+    label: 'Tạp Chí Đôi Vogue Editorial',
+    desc: 'Hiển thị cặp đôi 2 ảnh bất đối xứng chuẩn tạp chí thời trang cưới cao cấp',
+  },
+  {
+    id: 'glass-gallery-floating',
+    emoji: '🥂',
+    label: 'Phòng Trưng Bày Kính Nổi',
+    desc: 'Khung kính mờ ánh champagne tối giản chuẩn Apple / Cartier, rõ nét mọi chi tiết',
+  },
+  {
+    id: 'cinema-widescreen-kenburns',
+    emoji: '🎬',
+    label: 'Màn Ảnh Rộng Điện Ảnh',
+    desc: 'Khung ngang điện ảnh sang trọng chuyển cảnh mượt kèm zoom Ken Burns nghệ thuật',
+  },
+  {
+    id: 'polaroid-atelier-table',
+    emoji: '🖼️',
+    label: 'Bàn Ảnh Nghệ Thuật Atelier',
+    desc: 'Bản in Fine-Art viền trắng nổi bật cùng hai ảnh xếp góc nghệ thuật phía sau',
+  },
+  {
+    id: 'mirror-reflection-runway',
+    emoji: '🪞',
+    label: 'Sàn Diễn Phản Chiếu Gương',
+    desc: 'Ảnh lướt mượt trên sàn diễn cao cấp với hiệu ứng bóng gương mờ bên dưới',
   },
   {
     id: 'hanging-garland-wire',
@@ -749,7 +793,13 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
   },
 };
 
-const ALL_16_STAGE_MODES: Gallery3DStageMode[] = [
+const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
+  'luxury-spotlight-stage',
+  'editorial-split-duo',
+  'glass-gallery-floating',
+  'cinema-widescreen-kenburns',
+  'polaroid-atelier-table',
+  'mirror-reflection-runway',
   'hanging-garland-wire',
   'vinyl-record-sleeve',
   'tinder-toss-stack',
@@ -769,7 +819,38 @@ const ALL_16_STAGE_MODES: Gallery3DStageMode[] = [
 ];
 
 const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
-  // Showcase all 8 brand-new creative album styles across prominent templates!
+  // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
+  'ribbon-champagne': 'luxury-spotlight-stage',
+  'vn-canh-luon-tinh-khoi': 'luxury-spotlight-stage',
+  'golden-circle-velvet': 'luxury-spotlight-stage',
+  'birthday-rose-couture': 'luxury-spotlight-stage',
+
+  'newspaper-vogue': 'editorial-split-duo',
+  'minimal-lily': 'editorial-split-duo',
+  'split-vertical-noir': 'editorial-split-duo',
+  'vn-bach-hop-khung-vang': 'editorial-split-duo',
+
+  'glass-blur-modern': 'glass-gallery-floating',
+  'santorini-arch': 'glass-gallery-floating',
+  'royal-blue-silver': 'glass-gallery-floating',
+  'vn-hoa-xanh-navy': 'glass-gallery-floating',
+
+  'midnight-gala': 'cinema-widescreen-kenburns',
+  'vn-long-phung-son-mai': 'cinema-widescreen-kenburns',
+  'vn-cung-dinh-hue': 'cinema-widescreen-kenburns',
+  'birthday-champagne-gala': 'cinema-widescreen-kenburns',
+
+  'window-frame-cream': 'polaroid-atelier-table',
+  'lavender-blush': 'polaroid-atelier-table',
+  'vn-vu-quy-hoa-hong': 'polaroid-atelier-table',
+  'coffee-espresso': 'polaroid-atelier-table',
+
+  'heritage-gold': 'mirror-reflection-runway',
+  'vn-cuon-thu-hoang-gia': 'mirror-reflection-runway',
+  'vn-do-hong-gap-ba': 'mirror-reflection-runway',
+  'sage-lotus': 'mirror-reflection-runway',
+
+  // === 8 CREATIVE 3D STAGE ARCHITECTURES ===
   'envelope-olive': 'hanging-garland-wire',
   'terracotta-boho': 'hanging-garland-wire',
   'tropical-palm': 'hanging-garland-wire',
@@ -779,7 +860,6 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
 
   'genz-vinyl-playlist': 'vinyl-record-sleeve',
   'genz-y2k-cd': 'vinyl-record-sleeve',
-  'coffee-espresso': 'vinyl-record-sleeve',
   'birthday-y2k-neon': 'vinyl-record-sleeve',
   'genz-concert-slay': 'vinyl-record-sleeve',
 
@@ -790,41 +870,30 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'cartoon-birthday-party': 'tinder-toss-stack',
   'vn-hoa-mau-don-vuon-xuan': 'tinder-toss-stack',
 
-  'newspaper-vogue': 'magazine-flip-book',
-  'split-vertical-noir': 'magazine-flip-book',
   'manga-panel-story': 'magazine-flip-book',
-  'vn-canh-luon-tinh-khoi': 'magazine-flip-book',
-  'window-frame-cream': 'magazine-flip-book',
+  'vn-ao-dai-do-son': 'magazine-flip-book',
 
-  'glass-blur-modern': 'prism-cube-flip',
-  'royal-blue-silver': 'prism-cube-flip',
   'cartoon-magic-moon': 'prism-cube-flip',
-  'vn-hoa-xanh-navy': 'prism-cube-flip',
-  'santorini-arch': 'prism-cube-flip',
+  'genz-breaking-news': 'prism-cube-flip',
 
   'birthday-pastel-balloon': 'ferris-wheel-arc',
   'anime-sakura-sky': 'ferris-wheel-arc',
-  'lavender-blush': 'ferris-wheel-arc',
   'peach-blossom-tet': 'ferris-wheel-arc',
   'vn-sen-hong-thuan-viet': 'ferris-wheel-arc',
   'cartoon-robocat-door': 'ferris-wheel-arc',
 
-  'heritage-gold': 'diamond-carousel-3d',
-  'midnight-gala': 'diamond-carousel-3d',
-  'golden-circle-velvet': 'diamond-carousel-3d',
-  'birthday-champagne-gala': 'diamond-carousel-3d',
-  'vn-long-phung-son-mai': 'diamond-carousel-3d',
-  'vn-bach-hop-khung-vang': 'diamond-carousel-3d',
-
-  'minimal-lily': 'accordion-zfold-wall',
-  'ribbon-champagne': 'accordion-zfold-wall',
-  'vn-do-hong-gap-ba': 'accordion-zfold-wall',
-  'vn-cung-dinh-hue': 'accordion-zfold-wall',
   'vn-dong-son-lac-viet': 'accordion-zfold-wall',
-  'vn-vu-quy-hoa-hong': 'accordion-zfold-wall',
+  'vn-tre-ngoc-lang-que': 'accordion-zfold-wall',
 };
 
 const CURATED_NEW_FRAME_OVERRIDES: Partial<Record<TemplateCoverLayout, GalleryFrameStyle>> = {
+  'ribbon-champagne': 'champagne-mirror-frame',
+  'golden-circle-velvet': 'champagne-mirror-frame',
+  'heritage-gold': 'champagne-mirror-frame',
+  'vn-canh-luon-tinh-khoi': 'editorial-gold-thin',
+  'minimal-lily': 'editorial-gold-thin',
+  'split-vertical-noir': 'editorial-gold-thin',
+  'vn-bach-hop-khung-vang': 'editorial-gold-thin',
   'lavender-blush': 'heart-locket-frame',
   'vn-vu-quy-hoa-hong': 'heart-locket-frame',
   'birthday-rose-couture': 'heart-locket-frame',
@@ -882,7 +951,7 @@ function pickStageMode(
     case 'tilt-card-3d':
       return 'fan-deck-arc';
     default:
-      return ALL_16_STAGE_MODES[0];
+      return ALL_22_STAGE_MODES[0];
   }
 }
 

@@ -372,6 +372,59 @@ function computeCard3DPose(
       };
     }
 
+    // 17. GLASS GALLERY FLOATING — Apple/Cartier minimalist floating glass pedestals (ultra-clear!)
+    case 'glass-gallery-floating': {
+      const xSteps = compact ? [0, cardW * 0.76, cardW * 1.38] : [0, cardW * 0.92, cardW * 1.66, cardW * 2.24];
+      const scales = [1, 0.88, 0.76, 0.64];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 2.3),
+        y: abs === 0 ? -4 : abs * 10,
+        scale: scales[abs] ?? 0.6,
+        rotateY: -sign * abs * 8,
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.68 : 0.34,
+        zIndex,
+        dimOpacity: abs * 0.06,
+      };
+    }
+
+    // 18. POLAROID ATELIER TABLE — Fine-art prints arranged on a Parisian marble gallery table
+    case 'polaroid-atelier-table': {
+      const xSteps = compact ? [0, cardW * 0.38, cardW * 0.7] : [0, cardW * 0.52, cardW * 0.96, cardW * 1.32];
+      const ySteps = [0, 12, 22, 32];
+      const rotZ = [0, 8, -11, 14];
+      const scales = [1, 0.9, 0.8, 0.68];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 1.4),
+        y: offset === 0 ? 0 : offset < 0 ? -(ySteps[abs] ?? 18) * 0.6 : ySteps[abs] ?? 24,
+        scale: scales[abs] ?? 0.62,
+        rotateY: -sign * abs * 6,
+        rotateX: 0,
+        rotateZ: sign * (rotZ[abs] ?? 14),
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.72 : 0.38,
+        zIndex,
+        dimOpacity: abs * 0.08,
+      };
+    }
+
+    // 19. MIRROR REFLECTION RUNWAY — High-fashion runway glide with luminous mirror floor below
+    case 'mirror-reflection-runway': {
+      const xSteps = compact ? [0, cardW * 0.72, cardW * 1.28] : [0, cardW * 0.86, cardW * 1.54, cardW * 2.08];
+      const scales = [1, 0.86, 0.74, 0.62];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 2.15),
+        y: abs === 0 ? -10 : abs * 4,
+        scale: scales[abs] ?? 0.56,
+        rotateY: -sign * abs * 16,
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.68 : 0.36,
+        zIndex,
+        dimOpacity: abs * 0.09,
+      };
+    }
+
     // 8. VERTICAL CASCADE 3D — Depth-layered floating photo wings with subtle X-tilt
     case 'vertical-cascade-3d':
     default: {
@@ -511,6 +564,24 @@ function getCardFrameStyling(
         innerClass: 'rounded-[18px] border border-white/55',
         shadowStyle: isCenter
           ? '0 24px 56px -10px rgba(56,130,190,0.34), 0 0 28px rgba(255,255,255,0.45)'
+          : centerShadow,
+      };
+    case 'champagne-mirror-frame':
+      return {
+        shellClass:
+          'rounded-[26px] border-[1.5px] border-[#E7CFA0]/90 bg-gradient-to-b from-white/60 via-[#FFFBF2]/50 to-[#F3E4C4]/55 p-2 backdrop-blur-md',
+        innerClass: 'rounded-[19px] border border-white/80',
+        shadowStyle: isCenter
+          ? '0 28px 64px -12px rgba(42,30,14,0.38), 0 0 28px rgba(226,194,117,0.32)'
+          : centerShadow,
+      };
+    case 'editorial-gold-thin':
+      return {
+        shellClass:
+          'rounded-[16px] border border-[#D4AF37]/85 bg-white/88 p-2 backdrop-blur-sm',
+        innerClass: 'rounded-[10px] border border-[#EDE3D2]',
+        shadowStyle: isCenter
+          ? '0 26px 58px -14px rgba(30,22,16,0.34), 0 0 18px rgba(212,175,55,0.18)'
           : centerShadow,
       };
     case 'bridal-gold-mat':
@@ -675,6 +746,576 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     };
 
+    // === DEDICATED LUXURY MODERN EDITORIAL LAYOUT 1: SPOTLIGHT HERO + FLOATING THUMBNAIL DOCK ===
+    if (signature.stageMode === 'luxury-spotlight-stage') {
+      const currentUrl = gallery[safeIndex];
+      const currentFocal = focalPoints?.[currentUrl] || { x: 50, y: 50 };
+      const frameStyle = getCardFrameStyling(signature.frame, tokens, true);
+      return (
+        <div className="mx-auto mt-6 w-full max-w-xl select-none">
+          <div
+            onPointerDown={handleStagePointerDown}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={() => {
+              pointerStartRef.current = null;
+            }}
+            style={{ touchAction: 'pan-y' }}
+            className="relative mx-auto max-w-[390px] sm:max-w-[430px]"
+          >
+            {/* Soft Champagne Spotlight Glow */}
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(226,194,117,0.32) 0%, transparent 70%)',
+              }}
+              className="pointer-events-none absolute -inset-4 rounded-full blur-2xl"
+            />
+
+            <div
+              style={{ boxShadow: frameStyle.shadowStyle }}
+              data-image-asset={`gallery:${safeIndex}`}
+              onClick={(e) => {
+                if (didSwipeRef.current) {
+                  didSwipeRef.current = false;
+                  return;
+                }
+                if (isPreview) e.stopPropagation();
+                onSelectPhoto(safeIndex);
+              }}
+              className={`relative aspect-[3/3.85] w-full cursor-pointer overflow-hidden ${frameStyle.shellClass}`}
+            >
+              <div className={`relative h-full w-full overflow-hidden bg-black/10 ${frameStyle.innerClass}`}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.img
+                    key={`spot-${safeIndex}-${currentUrl}`}
+                    src={currentUrl}
+                    data-image-asset={`gallery:${safeIndex}`}
+                    alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    initial={{ opacity: 0.25, scale: 1.07 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0.2, scale: 0.98 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                    className="h-full w-full select-none object-cover"
+                  />
+                </AnimatePresence>
+
+                <span
+                  aria-hidden="true"
+                  className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/22 to-transparent"
+                />
+
+                {/* Top Floating Editorial Controls */}
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
+                  <span className="rounded-full border border-white/30 bg-black/45 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-white backdrop-blur-md">
+                    {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                  </span>
+                  <div className="pointer-events-auto flex items-center gap-1.5">
+                    {total > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsPlaying((p) => !p);
+                        }}
+                        aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
+                      >
+                        {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="ml-0.5 h-3 w-3 fill-current" />}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectPhoto(safeIndex);
+                      }}
+                      aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
+                      className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/30 bg-black/45 px-2.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/70"
+                    >
+                      {isPreview ? (
+                        <>
+                          <Camera className="h-3 w-3 text-[#F5DFA9]" />
+                          <span className="text-[#F5DFA9]">Đổi ảnh</span>
+                        </>
+                      ) : (
+                        <Expand className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom Golden Progress Rail */}
+                {shouldAutoAdvance && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/25">
+                    <motion.div
+                      key={`spot-prog-${activeStep}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: autoIntervalMs / 1000, ease: 'linear' }}
+                      style={{ transformOrigin: 'left center' }}
+                      className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrev();
+                  }}
+                  aria-label="Ảnh trước"
+                  className="absolute -left-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/65 active:scale-95 sm:-left-5"
+                >
+                  <ChevronLeft className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNext();
+                  }}
+                  aria-label="Ảnh tiếp theo"
+                  className="absolute -right-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/65 active:scale-95 sm:-right-5"
+                >
+                  <ChevronRight className="h-4.5 w-4.5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Sleek Floating Thumbnail Film Dock */}
+          {total > 1 && (
+            <div className="mt-3.5 flex flex-col items-center gap-2">
+              <div className="no-scrollbar flex max-w-full items-center gap-2 overflow-x-auto rounded-2xl border border-white/55 bg-white/30 px-2.5 py-2 shadow-sm backdrop-blur-md">
+                {gallery.map((thumbUrl, idx) => {
+                  const active = idx === safeIndex;
+                  const f = focalPoints?.[thumbUrl] || { x: 50, y: 50 };
+                  return (
+                    <button
+                      key={`${thumbUrl}-${idx}`}
+                      type="button"
+                      data-image-asset={`gallery:${idx}`}
+                      onClick={() => jumpToIndex(idx)}
+                      aria-label={`Xem ảnh ${idx + 1}`}
+                      className={`relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-xl transition-all duration-300 sm:h-14 sm:w-14 ${
+                        active
+                          ? 'scale-105 ring-2 ring-[#C5A059] ring-offset-1 ring-offset-white/60 opacity-100 shadow-md'
+                          : 'opacity-55 hover:opacity-95'
+                      }`}
+                    >
+                      <img
+                        src={thumbUrl}
+                        alt=""
+                        draggable={false}
+                        style={{ objectPosition: `${f.x}% ${f.y}%` }}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={`text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+                {isPreview
+                  ? `Chạm ảnh lớn để đổi ảnh #${safeIndex + 1} • Chạm ảnh nhỏ bên dưới để chuyển`
+                  : `${signature.captionLabel} • Chạm ảnh nhỏ bên dưới để xem từng khoảnh khắc`}
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // === DEDICATED LUXURY MODERN EDITORIAL LAYOUT 2: VOGUE SPLIT DUO DIPTYCH ===
+    if (signature.stageMode === 'editorial-split-duo') {
+      const leadUrl = gallery[safeIndex];
+      const leadFocal = focalPoints?.[leadUrl] || { x: 50, y: 50 };
+      const companionIdx = total > 1 ? (safeIndex + 1) % total : safeIndex;
+      const companionUrl = gallery[companionIdx];
+      const companionFocal = focalPoints?.[companionUrl] || { x: 50, y: 50 };
+      return (
+        <div
+          onPointerDown={handleStagePointerDown}
+          onPointerUp={handleStagePointerUp}
+          onPointerCancel={() => {
+            pointerStartRef.current = null;
+          }}
+          style={{ touchAction: 'pan-y' }}
+          className="mx-auto mt-6 w-full max-w-2xl select-none"
+        >
+          <div className="relative grid grid-cols-12 items-start gap-2.5 sm:gap-4">
+            {/* Lead Feature Editorial Photo (7 cols) */}
+            <div
+              data-image-asset={`gallery:${safeIndex}`}
+              onClick={(e) => {
+                if (didSwipeRef.current) {
+                  didSwipeRef.current = false;
+                  return;
+                }
+                if (isPreview) e.stopPropagation();
+                onSelectPhoto(safeIndex);
+              }}
+              className="relative col-span-7 cursor-pointer overflow-hidden rounded-[22px] border border-[#E6D09E]/85 bg-white/45 p-1.5 shadow-[0_24px_56px_-14px_rgba(30,22,14,0.34)] backdrop-blur-md"
+            >
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[17px] bg-black/10">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.img
+                    key={`duo-lead-${safeIndex}-${leadUrl}`}
+                    src={leadUrl}
+                    data-image-asset={`gallery:${safeIndex}`}
+                    alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                    initial={{ opacity: 0.2, x: 18, scale: 1.04 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0.15, x: -16 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ objectPosition: `${leadFocal.x}% ${leadFocal.y}%` }}
+                    className="h-full w-full select-none object-cover"
+                  />
+                </AnimatePresence>
+
+                <span
+                  aria-hidden="true"
+                  className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/22 to-transparent"
+                />
+
+                <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex items-center justify-between gap-1">
+                  <span className="rounded-full bg-black/48 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-widest text-white backdrop-blur-md">
+                    {String(safeIndex + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
+                  </span>
+                  <div className="pointer-events-auto flex items-center gap-1">
+                    {total > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsPlaying((p) => !p);
+                        }}
+                        aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
+                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/48 text-white backdrop-blur-md transition hover:bg-black/70"
+                      >
+                        {isPlaying ? <Pause className="h-2.5 w-2.5" /> : <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectPhoto(safeIndex);
+                      }}
+                      aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
+                      className="flex h-6 cursor-pointer items-center gap-1 rounded-full bg-black/48 px-2 text-[9.5px] font-semibold text-white backdrop-blur-md transition hover:bg-black/70"
+                    >
+                      {isPreview ? (
+                        <>
+                          <Camera className="h-2.5 w-2.5 text-[#F5DFA9]" />
+                          <span className="text-[#F5DFA9]">Đổi ảnh</span>
+                        </>
+                      ) : (
+                        <Expand className="h-2.5 w-2.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {shouldAutoAdvance && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/25">
+                    <motion.div
+                      key={`duo-prog-${activeStep}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: autoIntervalMs / 1000, ease: 'linear' }}
+                      style={{ transformOrigin: 'left center' }}
+                      className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Companion Offset Editorial Portrait (5 cols) */}
+            <div className="col-span-5 flex flex-col justify-between pt-4 sm:pt-7">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <span className={`font-mono text-[9px] font-bold uppercase tracking-[0.22em] opacity-75 ${tokens.headingColor}`}>
+                  LOOKBOOK
+                </span>
+                <span className={`font-serif text-[11px] italic opacity-75 ${tokens.headingColor}`}>
+                  #{String(companionIdx + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <div
+                data-image-asset={`gallery:${companionIdx}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (total > 1) {
+                    handleNext();
+                  } else {
+                    onSelectPhoto(companionIdx);
+                  }
+                }}
+                className="relative cursor-pointer overflow-hidden rounded-[20px] border border-white/75 bg-white/40 p-1.5 shadow-[0_18px_42px_-14px_rgba(30,22,14,0.28)] backdrop-blur-md transition hover:-translate-y-0.5"
+              >
+                <div className="relative aspect-[3/4.1] w-full overflow-hidden rounded-[15px] bg-black/10">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.img
+                      key={`duo-side-${companionIdx}-${companionUrl}`}
+                      src={companionUrl}
+                      data-image-asset={`gallery:${companionIdx}`}
+                      alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${companionIdx + 1}`}
+                      draggable={false}
+                      loading="eager"
+                      decoding="async"
+                      initial={{ opacity: 0.2, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0.15, y: -12 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ objectPosition: `${companionFocal.x}% ${companionFocal.y}%` }}
+                      className="h-full w-full select-none object-cover"
+                    />
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              {total > 1 && (
+                <div className="mt-3 flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePrev();
+                    }}
+                    aria-label="Ảnh trước"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/38 text-white shadow-sm backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNext();
+                    }}
+                    aria-label="Ảnh tiếp theo"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/38 text-white shadow-sm backdrop-blur-md transition hover:bg-black/60 active:scale-95"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {total > 1 && (
+            <div className="mt-3 flex flex-col items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {gallery.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => jumpToIndex(idx)}
+                    aria-label={`Xem ảnh ${idx + 1}`}
+                    className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                      idx === safeIndex ? `w-7 ${tokens.accentBg}` : 'w-1.5 bg-current opacity-25 hover:opacity-60'
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className={`text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+                {isPreview
+                  ? `Chạm ảnh chính để đổi ảnh #${safeIndex + 1} • Chạm ảnh bên phải hoặc vuốt để lật`
+                  : `${signature.captionLabel} • Vuốt hoặc chạm ảnh phải để xem tiếp`}
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // === DEDICATED LUXURY MODERN EDITORIAL LAYOUT 3: WIDESCREEN CINEMA KEN BURNS ===
+    if (signature.stageMode === 'cinema-widescreen-kenburns') {
+      const currentUrl = gallery[safeIndex];
+      const currentFocal = focalPoints?.[currentUrl] || { x: 50, y: 50 };
+      return (
+        <div
+          onPointerDown={handleStagePointerDown}
+          onPointerUp={handleStagePointerUp}
+          onPointerCancel={() => {
+            pointerStartRef.current = null;
+          }}
+          style={{ touchAction: 'pan-y' }}
+          className="mx-auto mt-6 w-full max-w-2xl select-none"
+        >
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E5C98B]/80 bg-[#120F0D] p-2 shadow-[0_28px_68px_-16px_rgba(12,8,6,0.52)]">
+            <div
+              data-image-asset={`gallery:${safeIndex}`}
+              onClick={(e) => {
+                if (didSwipeRef.current) {
+                  didSwipeRef.current = false;
+                  return;
+                }
+                if (isPreview) e.stopPropagation();
+                onSelectPhoto(safeIndex);
+              }}
+              className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[18px] bg-black sm:aspect-[16/10]"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`cine-${safeIndex}-${currentUrl}`}
+                  src={currentUrl}
+                  data-image-asset={`gallery:${safeIndex}`}
+                  alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  initial={{ opacity: 0.18, scale: 1.09 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.15, scale: 0.99 }}
+                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                  className="h-full w-full select-none object-cover"
+                />
+              </AnimatePresence>
+
+              {/* Soft Cinema Vignette for Crisp Gold Captions */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/68 via-black/20 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/48 to-transparent"
+              />
+
+              {/* Top Cinema Header */}
+              <div className="pointer-events-none absolute inset-x-3 top-2.5 z-20 flex items-center justify-between gap-2">
+                <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]">
+                  SCENE {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                </span>
+                <div className="pointer-events-auto flex items-center gap-1.5">
+                  {total > 1 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsPlaying((p) => !p);
+                      }}
+                      aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75"
+                    >
+                      {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="ml-0.5 h-3 w-3 fill-current" />}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectPhoto(safeIndex);
+                    }}
+                    aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
+                    className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-black/50 px-2.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75"
+                  >
+                    {isPreview ? (
+                      <>
+                        <Camera className="h-3 w-3 text-[#F5DFA9]" />
+                        <span className="text-[#F5DFA9]">Đổi ảnh</span>
+                      </>
+                    ) : (
+                      <Expand className="h-3 w-3" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Poetic Subtitle & Progress Bar */}
+              <div className="pointer-events-none absolute inset-x-3.5 bottom-3 z-20 flex items-end justify-between gap-2">
+                <p className="font-serif text-xs italic tracking-wide text-white/95 sm:text-sm">
+                  {signature.captionLabel}
+                </p>
+                <span className="font-mono text-[9px] tracking-[0.2em] text-[#F5DFA9]/90">
+                  HD CINEMA
+                </span>
+              </div>
+
+              {shouldAutoAdvance && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/20">
+                  <motion.div
+                    key={`cine-prog-${activeStep}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: autoIntervalMs / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: 'left center' }}
+                    className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrev();
+                  }}
+                  aria-label="Ảnh trước"
+                  className="absolute left-3.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-black/48 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/70 active:scale-95"
+                >
+                  <ChevronLeft className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNext();
+                  }}
+                  aria-label="Ảnh tiếp theo"
+                  className="absolute right-3.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-black/48 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/70 active:scale-95"
+                >
+                  <ChevronRight className="h-4.5 w-4.5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {total > 1 && (
+            <div className="mt-3 flex flex-col items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {gallery.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => jumpToIndex(idx)}
+                    aria-label={`Xem cảnh ${idx + 1}`}
+                    className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                      idx === safeIndex ? `w-7 ${tokens.accentBg}` : 'w-1.5 bg-current opacity-25 hover:opacity-60'
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className={`text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+                {isPreview
+                  ? `Chạm khung ảnh để đổi ảnh #${safeIndex + 1} • Vuốt ngang để chuyển cảnh`
+                  : `${signature.captionLabel} • Vuốt ngang hoặc chạm mũi tên để xem tiếp`}
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="mx-auto mt-6 w-full max-w-5xl select-none">
         {/* Full-Width 3D Perspective Stage (overflow-hidden prevents horizontal scrollbar!) */}
@@ -774,6 +1415,33 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
               aria-hidden="true"
               className="pointer-events-none absolute bottom-3 left-1/2 z-[4] h-2 w-[78%] -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-black/25 to-transparent blur-[3px]"
             />
+          )}
+
+          {signature.stageMode === 'glass-gallery-floating' && (
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(255,255,255,0.45) 0%, rgba(226,194,117,0.18) 45%, transparent 72%)',
+              }}
+              className="pointer-events-none absolute bottom-2 left-1/2 z-[4] h-7 w-[72%] -translate-x-1/2 rounded-full blur-md"
+            />
+          )}
+
+          {signature.stageMode === 'mirror-reflection-runway' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] flex flex-col items-center"
+            >
+              <div className="h-px w-[82%] bg-gradient-to-r from-transparent via-[#E2C275]/70 to-transparent" />
+              <div className="h-8 w-[64%] overflow-hidden opacity-25 blur-[2px]">
+                <img
+                  src={gallery[safeIndex]}
+                  alt=""
+                  className="h-full w-full -scale-y-100 object-cover object-bottom"
+                />
+              </div>
+            </div>
           )}
 
           {signature.stageMode === 'vinyl-record-sleeve' && (

@@ -248,6 +248,16 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
             if (isBigDay) {
               return (
                 <div key={`day-${day}`} className="relative flex items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className={`thiep-aura-ring pointer-events-none absolute h-8 w-8 rounded-full border-2 ${
+                      visualStyle === 'genz-y2k'
+                        ? 'border-[#FF3D9A]'
+                        : visualStyle === 'imperial-royal'
+                          ? 'border-[#E2C275]'
+                          : 'border-[#C5A059]'
+                    }`}
+                  />
                   <motion.div
                     animate={{ scale: [1, 1.12, 1] }}
                     transition={{ duration: 1.9, repeat: Infinity, ease: 'easeInOut' }}

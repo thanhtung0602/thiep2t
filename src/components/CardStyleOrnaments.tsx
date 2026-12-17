@@ -61,7 +61,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
       <div className="text-center">
         <div className="mb-2 flex items-center justify-center gap-2.5 text-[#C5A059]">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#C5A059]" />
-          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#C5A059] bg-[#8B1E24] font-serif text-xs font-bold text-[#F9E5A9] shadow-xs">
+          <span className="thiep-emblem-pulse flex h-6 w-6 items-center justify-center rounded-full border border-[#C5A059] bg-[#8B1E24] font-serif text-xs font-bold text-[#F9E5A9] shadow-xs">
             囍
           </span>
           <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#C5A059]" />
@@ -92,7 +92,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   if (visualStyle === 'botanical-garden') {
     return (
       <div className="text-center">
-        <svg viewBox="0 0 120 26" className="mx-auto mb-1.5 h-6 w-28" fill="none">
+        <svg viewBox="0 0 120 26" className="thiep-ornament-sway mx-auto mb-1.5 h-6 w-28" fill="none">
           <path d="M12 16 Q60 6 108 16" stroke="#7A8F6B" strokeWidth="1.5" strokeLinecap="round" />
           <ellipse cx="44" cy="11" rx="8" ry="3.2" transform="rotate(-22 44 11)" fill="#84A98C" />
           <ellipse cx="76" cy="11" rx="8" ry="3.2" transform="rotate(22 76 11)" fill="#84A98C" />
@@ -199,11 +199,13 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
       <div className="text-center">
         <div className="mb-2 flex items-center justify-center gap-2.5 text-[#E5C158]">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E5C158]" />
-          {visualStyle === 'birthday-luxury' ? (
-            <Crown className="h-3.5 w-3.5" />
-          ) : (
-            <Star className="h-3 w-3 fill-current" />
-          )}
+          <span className="thiep-emblem-pulse inline-flex">
+            {visualStyle === 'birthday-luxury' ? (
+              <Crown className="h-3.5 w-3.5" />
+            ) : (
+              <Star className="h-3 w-3 fill-current" />
+            )}
+          </span>
           <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E5C158]" />
         </div>
         <KineticTextBlock role="eyebrow" delay={0.04}>
@@ -246,7 +248,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
       </KineticTextBlock>
       <div className="mx-auto mt-3 flex items-center justify-center gap-2">
         <span className="h-px w-8 bg-[#C5A059]/60" />
-        <span className="h-1.5 w-1.5 rotate-45 bg-[#C5A059]" />
+        <span className="thiep-emblem-pulse h-1.5 w-1.5 rotate-45 bg-[#C5A059]" />
         <span className="h-px w-8 bg-[#C5A059]/60" />
       </div>
       {subtitle && (
@@ -271,15 +273,23 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   visualStyle,
   variant = 'story',
 }) => {
+  const glassSheen = (
+    <span
+      aria-hidden="true"
+      className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+    />
+  );
+
   if (visualStyle === 'imperial-royal') {
     return (
       <>
+        {glassSheen}
         <span className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 border-l-2 border-t-2 border-[#C5A059]/75" />
         <span className="pointer-events-none absolute right-2.5 top-2.5 h-4 w-4 border-r-2 border-t-2 border-[#C5A059]/75" />
         <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-4 w-4 border-b-2 border-l-2 border-[#C5A059]/75" />
         <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-4 w-4 border-b-2 border-r-2 border-[#C5A059]/75" />
         {variant === 'story' && (
-          <span className="pointer-events-none absolute right-5 top-3 select-none font-serif text-6xl font-bold text-[#8B1E24]/[0.07]">
+          <span className="thiep-emblem-pulse pointer-events-none absolute right-5 top-3 select-none font-serif text-6xl font-bold text-[#8B1E24]/[0.09]">
             囍
           </span>
         )}
@@ -290,9 +300,10 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   if (visualStyle === 'botanical-garden') {
     return (
       <>
+        {glassSheen}
         <svg
           viewBox="0 0 80 80"
-          className="pointer-events-none absolute -left-1 -top-1 h-14 w-14 opacity-35"
+          className="thiep-ornament-sway pointer-events-none absolute -left-1 -top-1 h-14 w-14 opacity-40"
           fill="none"
         >
           <path d="M4 4 C28 8 44 24 50 52 C28 42 12 24 4 4 Z" fill="#5F6F52" />
@@ -300,7 +311,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
         </svg>
         <svg
           viewBox="0 0 80 80"
-          className="pointer-events-none absolute -bottom-1 -right-1 h-14 w-14 rotate-180 opacity-30"
+          className="animate-float-gentle-alt pointer-events-none absolute -bottom-1 -right-1 h-14 w-14 rotate-180 opacity-35"
           fill="none"
         >
           <path d="M4 4 C28 8 44 24 50 52 C28 42 12 24 4 4 Z" fill="#C5A059" />
@@ -312,33 +323,38 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   if (visualStyle === 'chibi-kawaii' || visualStyle === 'birthday-party') {
     return (
       <>
-        <span className="pointer-events-none absolute -left-3 -top-2 h-4 w-14 -rotate-12 rounded-sm bg-[#FDA4AF]/75" />
-        <span className="pointer-events-none absolute -right-3 -top-2 h-4 w-14 rotate-12 bg-[#FDE047]/80" />
+        {glassSheen}
+        <span className="animate-float-gentle pointer-events-none absolute -left-3 -top-2 h-4 w-14 -rotate-12 rounded-sm bg-[#FDA4AF]/80" />
+        <span className="animate-float-gentle-alt pointer-events-none absolute -right-3 -top-2 h-4 w-14 rotate-12 bg-[#FDE047]/85" />
       </>
     );
   }
 
   if (visualStyle === 'anime-manga') {
     return (
-      <svg
-        viewBox="0 0 120 40"
-        className="pointer-events-none absolute right-2 top-2 h-8 w-24 opacity-70"
-        fill="none"
-      >
-        <ellipse cx="26" cy="16" rx="6" ry="3" fill="#F9A8D4" transform="rotate(24 26 16)" />
-        <ellipse cx="66" cy="12" rx="5" ry="2.5" fill="#F472B6" transform="rotate(-18 66 12)" />
-        <ellipse cx="98" cy="22" rx="6" ry="3" fill="#FBCFE8" transform="rotate(32 98 22)" />
-      </svg>
+      <>
+        {glassSheen}
+        <svg
+          viewBox="0 0 120 40"
+          className="animate-float-gentle pointer-events-none absolute right-2 top-2 h-8 w-24 opacity-80"
+          fill="none"
+        >
+          <ellipse cx="26" cy="16" rx="6" ry="3" fill="#F9A8D4" transform="rotate(24 26 16)" />
+          <ellipse cx="66" cy="12" rx="5" ry="2.5" fill="#F472B6" transform="rotate(-18 66 12)" />
+          <ellipse cx="98" cy="22" rx="6" ry="3" fill="#FBCFE8" transform="rotate(32 98 22)" />
+        </svg>
+      </>
     );
   }
 
   if (visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') {
     return (
       <>
-        <span className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 border-l border-t border-[#E5C158]/70" />
-        <span className="pointer-events-none absolute right-3 top-3 h-3.5 w-3.5 border-r border-t border-[#E5C158]/70" />
-        <span className="pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 border-b border-l border-[#E5C158]/70" />
-        <span className="pointer-events-none absolute bottom-3 right-3 h-3.5 w-3.5 border-b border-r border-[#E5C158]/70" />
+        {glassSheen}
+        <span className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 border-l border-t border-[#E5C158]/75" />
+        <span className="pointer-events-none absolute right-3 top-3 h-3.5 w-3.5 border-r border-t border-[#E5C158]/75" />
+        <span className="pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 border-b border-l border-[#E5C158]/75" />
+        <span className="pointer-events-none absolute bottom-3 right-3 h-3.5 w-3.5 border-b border-r border-[#E5C158]/75" />
       </>
     );
   }
@@ -346,13 +362,24 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   if (visualStyle === 'genz-y2k') {
     return (
       <>
-        <span className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#22D3EE]" />
-        <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#FF3D9A]" />
+        {glassSheen}
+        <span className="thiep-emblem-pulse pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#22D3EE]" />
+        <span className="thiep-emblem-pulse pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#FF3D9A]" />
       </>
     );
   }
 
-  return null;
+  return (
+    <>
+      {glassSheen}
+      <span
+        aria-hidden="true"
+        className="thiep-emblem-pulse pointer-events-none absolute right-3 top-3 text-[10px] text-[#C5A059]/65"
+      >
+        ✦
+      </span>
+    </>
+  );
 };
 
 export function getStyleSurfaceClass(

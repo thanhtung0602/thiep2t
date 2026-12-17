@@ -827,7 +827,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           style={contentStyle}
           className={inline ? 'inline-block max-w-full' : 'block w-full max-w-full'}
         >
-          {isEnabled ? (
+          {isSelected || dragging || rotating ? (
             renderedChildren
           ) : (
             <KineticTextBlock

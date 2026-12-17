@@ -49,6 +49,7 @@ import { normalizeDressCode, toSafeYouTubeEmbedUrl } from '../utils/vipFeatures'
 import {
   AmbientCelebrationLayer,
   FloatingHeartItem,
+  TapSparkleBurst,
 } from './AmbientCelebrationLayer';
 import {
   CardCoupleSection,
@@ -234,9 +235,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const lightboxTouchStartXRef = useRef<number | null>(null);
   const [floatingHearts, setFloatingHearts] = useState<FloatingHeartItem[]>([]);
+  const [tapBursts, setTapBursts] = useState<TapSparkleBurst[]>([]);
   const [heartCount, setHeartCount] = useState(0);
   const heartIdRef = useRef(1);
+  const tapBurstIdRef = useRef(1);
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const spawnTapBurst = (clientX: number, clientY: number) => {
+    const id = tapBurstIdRef.current++;
+    setTapBursts((prev) => [...prev.slice(-4), { id, x: clientX, y: clientY }]);
+    window.setTimeout(() => {
+      setTapBursts((prev) => prev.filter((item) => item.id !== id));
+    }, 950);
+  };
 
   // Gentle cinematic auto-scroll (live guest card only, auto-pauses on any user scroll/touch/typing)
   const configuredAutoScrollSpeed = card.customDesign?.autoScrollSpeed || 'slow';
@@ -756,9 +767,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         subElementControls.onSetEditingSlotId?.(null);
       }}
       onClickCapture={(e) => {
-        if (!isPreview || !onSelectImageAsset) return;
         const targetEl = e.target instanceof HTMLElement ? e.target : null;
-        if (!targetEl) return;
+        if (!isPreview) {
+          if (
+            isEnvelopeOpen &&
+            targetEl &&
+            !targetEl.closest('button, a, input, textarea, select, label')
+          ) {
+            spawnTapBurst(e.clientX, e.clientY);
+          }
+          return;
+        }
+        if (!onSelectImageAsset || !targetEl) return;
 
         // Never hijack clicks on studio text/sticker controls, inputs, or floating chrome (except explicit data-image-asset buttons!)
         const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
@@ -862,12 +882,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             style={{
               objectPosition: `${card.customDesign?.heroImageFocalPoint?.x ?? 50}% ${card.customDesign?.heroImageFocalPoint?.y ?? 50}%`,
             }}
-            className={`h-full w-full object-cover ${
+            className={`thiep-bg-kenburns h-full w-full object-cover ${
               canvasMode === 'photo-magazine-overlay'
-                ? 'scale-[1.02]'
+                ? ''
                 : canvasMode === 'photo-backdrop-full'
-                  ? 'scale-[1.03] blur-[1px]'
-                  : 'scale-105 blur-[3px] brightness-95'
+                  ? 'blur-[1px]'
+                  : 'blur-[3px] brightness-95'
             }`}
           />
           {/* Optional subtle custom color wash (never blocks the cover photo!) */}
@@ -923,16 +943,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </>
       )}
 
-      {/* Celebratory Reveal Burst + Gentle Theme Ambient Drift + Tap-to-Rise Hearts */}
+      {/* Celebratory Reveal Burst + Living Theme Ambient Drift + Bokeh Orbs + Tap Sparkles + Hearts */}
       <AmbientCelebrationLayer
         isOpen={isEnvelopeOpen}
         themeId={card.themeId}
         visualStyle={visualStyle}
+        coverLayout={resolvedCoverLayout}
         isBirthday={isBirthday}
         contained={isPreview}
         floatingHearts={floatingHearts}
+        tapBursts={tapBursts}
         vipEffect={isVipCard ? card.customDesign?.vipEffect : undefined}
-        disabled={isPreview}
+        disabled={false}
       />
 
       {/* Envelope Intro Overlay */}
@@ -1267,10 +1289,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           sectionIndex > 0 ? (
             <div
               aria-hidden="true"
-              className="pointer-events-none mx-auto flex max-w-xs items-center justify-center gap-3 py-1 opacity-55"
+              className="pointer-events-none mx-auto flex max-w-xs items-center justify-center gap-3 py-1 opacity-75"
             >
               <span className={`h-px flex-1 ${tokens.dividerColor}`} />
-              <span className={`text-[10px] ${tokens.accentText}`}>✦</span>
+              <span className={`thiep-emblem-pulse text-[11px] ${tokens.accentText}`}>✦</span>
               <span className={`h-px flex-1 ${tokens.dividerColor}`} />
             </div>
           ) : null;

@@ -847,28 +847,33 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
   }
 
   return (
-    <motion.img
-      ref={imgRef}
-      loading="lazy"
-      decoding="async"
-      src={src}
-      alt={alt}
-      data-image-asset={dataImageAsset}
-      initial={{ opacity: 0.2, scale: 1.1 }}
-      animate={
-        isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }
-      }
-      transition={
-        isVisible
-          ? {
-              duration: isAutoScrolling ? 2.25 : 1.4,
-              delay: isAutoScrolling ? Math.min(delay * 0.75, 0.28) : delay,
-              ease: [0.16, 1, 0.3, 1],
-            }
-          : { duration: 0.22, ease: "easeOut" }
-      }
-      style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
-      className={className}
-    />
+    <div ref={imgRef} className="h-full w-full overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0.2, scale: 1.1 }}
+        animate={
+          isVisible ? { opacity: 1, scale: 1 } : { opacity: 0.2, scale: 1.1 }
+        }
+        transition={
+          isVisible
+            ? {
+                duration: isAutoScrolling ? 1.55 : 1.25,
+                delay: isAutoScrolling ? Math.min(delay * 0.55, 0.2) : delay,
+                ease: [0.16, 1, 0.3, 1],
+              }
+            : { duration: 0.22, ease: "easeOut" }
+        }
+        style={{ willChange: isVisible ? "auto" : "transform, opacity" }}
+        className="h-full w-full"
+      >
+        <img
+          loading="lazy"
+          decoding="async"
+          src={src}
+          alt={alt}
+          data-image-asset={dataImageAsset}
+          className={`${className} ${isVisible ? "thiep-photo-breathe" : ""}`}
+        />
+      </motion.div>
+    </div>
   );
 };

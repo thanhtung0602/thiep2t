@@ -264,20 +264,20 @@ function computeCard3DPose(
           dimOpacity: 0.08,
         };
       }
-      const xStack = [0, compact ? 12 : 18, compact ? 24 : 36, compact ? 34 : 52];
-      const yStack = [0, 8, 16, 24];
-      const rotZStack = [0, 5.5, -5, 8.5];
+      const xStack = [0, compact ? 14 : 20, compact ? 26 : 38, compact ? 36 : 54];
+      const yStack = [0, 7, 14, 21];
+      const rotZStack = [0, 4.5, -4, 7];
       const scales = [1, 0.93, 0.86, 0.79];
       return {
         x: xStack[abs] ?? 54,
-        y: yStack[abs] ?? 26,
+        y: yStack[abs] ?? 24,
         scale: scales[abs] ?? 0.72,
-        rotateY: -abs * 4,
+        rotateY: 0,
         rotateX: 0,
-        rotateZ: rotZStack[abs] ?? 8,
-        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.8 : 0.52,
+        rotateZ: rotZStack[abs] ?? 7,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.95 : abs === 2 ? 0.82 : 0.55,
         zIndex: 60 - abs * 10,
-        dimOpacity: abs * 0.12,
+        dimOpacity: abs * 0.1,
       };
     }
 
@@ -521,7 +521,7 @@ function getCardFrameStyling(
       };
     case 'glass-frosted-card':
       return {
-        shellClass: 'rounded-[22px] border border-white/60 bg-white/30 p-1.5 backdrop-blur-md',
+        shellClass: 'rounded-[22px] border border-white/80 bg-white/88 p-1.5',
         innerClass: 'rounded-[17px]',
         shadowStyle: centerShadow,
       };
@@ -534,7 +534,7 @@ function getCardFrameStyling(
     case 'heart-locket-frame':
       return {
         shellClass:
-          'rounded-t-[136px] rounded-b-[44px] border-2 border-[#E6A4B4]/85 bg-gradient-to-b from-[#FFF5F7]/90 to-[#FFE4EA]/80 p-2',
+          'rounded-t-[136px] rounded-b-[44px] border-2 border-[#E6A4B4]/90 bg-gradient-to-b from-[#FFF5F7] to-[#FFE8EE] p-2',
         innerClass: 'rounded-t-[128px] rounded-b-[38px]',
         shadowStyle: isCenter
           ? '0 26px 56px -10px rgba(180,70,104,0.34), 0 0 26px rgba(244,182,194,0.38)'
@@ -543,8 +543,8 @@ function getCardFrameStyling(
     case 'botanical-wreath-frame':
       return {
         shellClass:
-          'rounded-[28px] border-2 border-[#7FA989]/85 bg-gradient-to-b from-[#F5FAF3]/90 to-[#EAF3E6]/80 p-2',
-        innerClass: 'rounded-[21px] border border-[#B7CEBC]/70',
+          'rounded-[28px] border-2 border-[#7FA989]/90 bg-gradient-to-b from-[#F5FAF3] to-[#EAF3E6] p-2',
+        innerClass: 'rounded-[21px] border border-[#B7CEBC]/80',
         shadowStyle: isCenter
           ? '0 24px 54px -10px rgba(45,82,56,0.34), 0 0 22px rgba(132,169,140,0.3)'
           : centerShadow,
@@ -560,8 +560,8 @@ function getCardFrameStyling(
     case 'crystal-prism-frame':
       return {
         shellClass:
-          'rounded-[24px] border-[1.5px] border-white/80 bg-gradient-to-br from-white/45 via-[#E0F2FE]/30 to-[#FEF3C7]/30 p-1.5 backdrop-blur-md',
-        innerClass: 'rounded-[18px] border border-white/55',
+          'rounded-[24px] border-[1.5px] border-white/90 bg-gradient-to-br from-[#FFFFFF] via-[#F0F9FF] to-[#FFFBEB] p-1.5',
+        innerClass: 'rounded-[18px] border border-white/80',
         shadowStyle: isCenter
           ? '0 24px 56px -10px rgba(56,130,190,0.34), 0 0 28px rgba(255,255,255,0.45)'
           : centerShadow,
@@ -569,8 +569,8 @@ function getCardFrameStyling(
     case 'champagne-mirror-frame':
       return {
         shellClass:
-          'rounded-[26px] border-[1.5px] border-[#E7CFA0]/90 bg-gradient-to-b from-white/60 via-[#FFFBF2]/50 to-[#F3E4C4]/55 p-2 backdrop-blur-md',
-        innerClass: 'rounded-[19px] border border-white/80',
+          'rounded-[26px] border-[1.5px] border-[#E7CFA0] bg-gradient-to-b from-[#FFFFFF] via-[#FFFBF2] to-[#F5E8CD] p-2',
+        innerClass: 'rounded-[19px] border border-white/90',
         shadowStyle: isCenter
           ? '0 28px 64px -12px rgba(42,30,14,0.38), 0 0 28px rgba(226,194,117,0.32)'
           : centerShadow,
@@ -705,13 +705,15 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       : Math.round(cardW * 1.34);
     const stageH =
       cardH +
-      (signature.stageMode === 'hanging-garland-wire' || signature.stageMode === 'ferris-wheel-arc'
+      (signature.stageMode === 'hanging-garland-wire' ||
+      signature.stageMode === 'ferris-wheel-arc' ||
+      signature.stageMode === 'mirror-reflection-runway'
         ? compact
-          ? 74
-          : 92
+          ? 76
+          : 96
         : compact
-          ? 46
-          : 62);
+          ? 52
+          : 66);
 
     // 7 visible 3D cards on desktop (-3..+3 like the reference photo), 5 on mobile (-2..+2)
     const wingCount = total === 1 ? 0 : compact ? 2 : 3;
@@ -874,7 +876,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                     handlePrev();
                   }}
                   aria-label="Ảnh trước"
-                  className="absolute -left-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/65 active:scale-95 sm:-left-5"
+                  className="absolute left-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/48 text-white shadow-lg transition hover:scale-110 hover:bg-black/68 active:scale-95 sm:-left-5"
                 >
                   <ChevronLeft className="h-4.5 w-4.5" />
                 </button>
@@ -885,7 +887,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                     handleNext();
                   }}
                   aria-label="Ảnh tiếp theo"
-                  className="absolute -right-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/65 active:scale-95 sm:-right-5"
+                  className="absolute right-2.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/48 text-white shadow-lg transition hover:scale-110 hover:bg-black/68 active:scale-95 sm:-right-5"
                 >
                   <ChevronRight className="h-4.5 w-4.5" />
                 </button>
@@ -936,7 +938,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     }
 
     // === DEDICATED LUXURY MODERN EDITORIAL LAYOUT 2: VOGUE SPLIT DUO DIPTYCH ===
-    if (signature.stageMode === 'editorial-split-duo') {
+    if (signature.stageMode === 'editorial-split-duo' && total > 1) {
       const leadUrl = gallery[safeIndex];
       const leadFocal = focalPoints?.[leadUrl] || { x: 50, y: 50 };
       const companionIdx = total > 1 ? (safeIndex + 1) % total : safeIndex;
@@ -1328,7 +1330,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
           }}
           style={{
             height: `${stageH}px`,
-            perspective: '1350px',
             touchAction: 'pan-y',
           }}
           className="relative -mx-2 flex items-center justify-center overflow-hidden sm:mx-0"
@@ -1448,12 +1449,12 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             <motion.div
               key={`vinyl-${safeIndex}`}
               aria-hidden="true"
-              initial={{ x: compact ? 18 : 26, opacity: 0.72, scale: 0.94 }}
-              animate={{ x: compact ? cardW * 0.36 : cardW * 0.44, opacity: 1, scale: 1 }}
+              initial={{ x: compact ? 12 : 24, opacity: 0.72, scale: 0.94 }}
+              animate={{ x: compact ? cardW * 0.24 : cardW * 0.38, opacity: 1, scale: 1 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               style={{
-                width: `${Math.round(cardW * 0.88)}px`,
-                height: `${Math.round(cardW * 0.88)}px`,
+                width: `${Math.round(cardW * 0.84)}px`,
+                height: `${Math.round(cardW * 0.84)}px`,
                 background:
                   'repeating-radial-gradient(circle at center, #121214 0px, #121214 3px, #26252B 4px, #121214 5.5px)',
                 boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
@@ -1477,11 +1478,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             </motion.div>
           )}
 
-          {/* Continuous 3D Spatial Ring of Cards (Keyed by monotonic virtual slot for 120fps glide!) */}
-          <div
-            style={{ transformStyle: 'preserve-3d' }}
-            className="relative flex h-full w-full items-center justify-center"
-          >
+          {/* Continuous 3D Spatial Ring of Cards (Flat stacking context + per-card transformPerspective = ZERO 3D z-slicing!) */}
+          <div className="relative flex h-full w-full items-center justify-center">
             <AnimatePresence initial={false}>
               {virtualSlots.map((virtualSlot) => {
                 const offset = virtualSlot - activeStep;
@@ -1502,6 +1500,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   <motion.div
                     key={virtualSlot}
                     initial={{
+                      transformPerspective: 1200,
                       x: exitPose.x,
                       y: exitPose.y,
                       scale: exitPose.scale,
@@ -1511,6 +1510,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       opacity: 0,
                     }}
                     animate={{
+                      transformPerspective: 1200,
                       x: pose.x,
                       y: pose.y,
                       scale: pose.scale,
@@ -1520,10 +1520,13 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       opacity: pose.opacity,
                     }}
                     exit={{
+                      transformPerspective: 1200,
                       x: exitPose.x,
                       y: exitPose.y,
                       scale: exitPose.scale,
                       rotateY: exitPose.rotateY,
+                      rotateX: exitPose.rotateX,
+                      rotateZ: exitPose.rotateZ,
                       opacity: 0,
                     }}
                     transition={{

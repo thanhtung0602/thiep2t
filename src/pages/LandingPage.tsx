@@ -298,7 +298,7 @@ export const LandingPage: React.FC = () => {
               Thư mời FB
             </Link>
             <Link
-              to="/cuoi/hoang-nam-minh-anh"
+              to="/cuoi/hoang-nam-minh-anh?mau=1"
               className="rounded-full px-3.5 py-1.5 font-semibold text-[#8F6824] transition hover:bg-white/80"
             >
               Thiệp mẫu
@@ -405,7 +405,7 @@ export const LandingPage: React.FC = () => {
                 Soạn thư mời đăng Facebook
               </Link>
               <Link
-                to="/cuoi/hoang-nam-minh-anh"
+                to="/cuoi/hoang-nam-minh-anh?mau=1"
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-xl px-3 py-2 font-semibold text-[#9A7432] hover:bg-[#FDFBF8]"
               >
@@ -529,7 +529,7 @@ export const LandingPage: React.FC = () => {
                     </p>
                   </div>
                   <Link
-                    to="/cuoi/hoang-nam-minh-anh"
+                    to="/cuoi/hoang-nam-minh-anh?mau=1"
                     className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-white/85 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#8A6522] transition hover:border-[#C5A059] hover:bg-white"
                   >
                     <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
@@ -627,7 +627,7 @@ export const LandingPage: React.FC = () => {
                       </button>
 
                       <Link
-                        to={`/cuoi/${matchedHeroTemplate.slug}`}
+                        to={`/cuoi/${matchedHeroTemplate.slug}?mau=1`}
                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/85 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#1E1713] transition hover:border-[#C5A059] hover:bg-white hover:text-[#8A6522]"
                       >
                         <Eye className="h-3.5 w-3.5 text-[#C5A059]" />
@@ -790,7 +790,7 @@ export const LandingPage: React.FC = () => {
                       className="cv-auto-card group relative flex flex-col overflow-hidden rounded-[22px] border border-white/75 bg-white/55 p-2 shadow-[0_12px_30px_-16px_rgba(32,24,18,0.16)] backdrop-blur-lg transition-all duration-300 hover:-translate-y-1 hover:border-[#D8BE84] hover:bg-white/80 hover:shadow-[0_22px_44px_-18px_rgba(32,24,18,0.22)] sm:p-2.5"
                     >
                       <Link
-                        to={`/cuoi/${tpl.slug}`}
+                        to={`/cuoi/${tpl.slug}?mau=1`}
                         aria-label={`Xem thử mẫu thiệp ${tpl.name}`}
                         className="relative block overflow-hidden rounded-[16px] border border-black/5 bg-white/40"
                       >
@@ -834,7 +834,7 @@ export const LandingPage: React.FC = () => {
 
                         <div className="mt-2.5 grid grid-cols-2 gap-1.5">
                           <Link
-                            to={`/cuoi/${tpl.slug}`}
+                            to={`/cuoi/${tpl.slug}?mau=1`}
                             className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-white/85 bg-white/80 px-2 py-2 text-[10.5px] font-semibold text-[#2C2420] transition hover:border-[#C5A059] hover:bg-white sm:text-xs"
                           >
                             <Eye className="h-3 w-3 shrink-0 text-[#B68D40]" />
@@ -1049,7 +1049,7 @@ export const LandingPage: React.FC = () => {
                     Bắt đầu miễn phí
                   </Link>
                   <Link
-                    to="/cuoi/hoang-nam-minh-anh?tier=free"
+                    to="/cuoi/hoang-nam-minh-anh?tier=free&mau=1"
                     className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-[#4A4039] underline-offset-4 hover:text-[#1E1713] hover:underline"
                   >
                     <Eye className="h-3.5 w-3.5" />
@@ -1270,7 +1270,7 @@ export const LandingPage: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cuoi/hoang-nam-minh-anh" className="transition hover:text-[#8A6522]">
+                  <Link to="/cuoi/hoang-nam-minh-anh?mau=1" className="transition hover:text-[#8A6522]">
                     Xem thiệp cưới mẫu trực tiếp
                   </Link>
                 </li>

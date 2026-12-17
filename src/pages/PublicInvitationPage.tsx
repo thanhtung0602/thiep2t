@@ -14,6 +14,8 @@ export const PublicInvitationPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const tierParam = searchParams.get('tier');
+  const isCatalogPreviewMode =
+    searchParams.get('mau') === '1' || searchParams.get('preview') === 'template';
   const rawGuestParam =
     searchParams.get('khach') || searchParams.get('to') || searchParams.get('guest') || '';
   const guestNameParam = rawGuestParam.trim().slice(0, 64);
@@ -69,18 +71,14 @@ export const PublicInvitationPage: React.FC = () => {
     return FULL_TEMPLATE_CATALOG.find((tpl) => tpl.slug === resolvedCard.slug);
   }, [resolvedCard]);
 
-  // Show the "Sử dụng mẫu thiệp này" action bar when previewing any catalog template sample
-  // (never intrude on personalized guest links with ?khach=... or user-published custom cards)
+  // ONLY show the "Sử dụng mẫu thiệp này" bar when explicitly previewing a template from the catalog (?mau=1).
+  // Published invitations (opened via QR code, Zalo/Messenger link, or direct /cuoi/:slug) NEVER show it.
   const showUseTemplateBar = useMemo(() => {
-    if (!matchedTemplate || !resolvedCard || guestNameParam) return false;
-    if (!remoteCard) return true;
-    const expectedGroom = matchedTemplate.preset.groom?.shortName || DEFAULT_WEDDING_CARD.groom.shortName;
-    const expectedBride = matchedTemplate.preset.bride?.shortName || DEFAULT_WEDDING_CARD.bride.shortName;
-    return (
-      remoteCard.groom.shortName === expectedGroom &&
-      remoteCard.bride.shortName === expectedBride
-    );
-  }, [matchedTemplate, resolvedCard, guestNameParam, remoteCard]);
+    if (!isCatalogPreviewMode || !matchedTemplate || !resolvedCard || guestNameParam) {
+      return false;
+    }
+    return true;
+  }, [isCatalogPreviewMode, matchedTemplate, resolvedCard, guestNameParam]);
 
   const handleUseThisTemplate = () => {
     if (!matchedTemplate) return;

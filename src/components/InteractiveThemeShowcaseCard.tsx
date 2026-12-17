@@ -230,7 +230,7 @@ export const InteractiveThemeShowcaseCard: React.FC<InteractiveThemeShowcaseCard
             Đóng lại
           </button>
           <Link
-            to={`/cuoi/${fullPreviewSlug}`}
+            to={`/cuoi/${fullPreviewSlug}?mau=1`}
             className={`inline-flex flex-1 items-center justify-center py-1.5 text-[11px] font-semibold transition ${
               isNewspaper
                 ? 'rounded-none bg-[#111111] text-white hover:bg-[#333333]'

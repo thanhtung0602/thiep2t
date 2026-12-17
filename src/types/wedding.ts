@@ -178,6 +178,25 @@ export type Envelope3DStyleOption =
   | 'slider-matchbox'
   | 'origami-diamond';
 
+export type GalleryStyleOption =
+  | 'auto'
+  | 'coverflow-3d'
+  | 'fan-deck-arc'
+  | 'stacked-depth-deck'
+  | 'cylinder-orbit-3d'
+  | 'tilted-polaroid-rail'
+  | 'filmstrip-panorama'
+  | 'book-spread-3d'
+  | 'vertical-cascade-3d'
+  | 'hanging-garland-wire'
+  | 'vinyl-record-sleeve'
+  | 'tinder-toss-stack'
+  | 'prism-cube-flip'
+  | 'ferris-wheel-arc'
+  | 'magazine-flip-book'
+  | 'diamond-carousel-3d'
+  | 'accordion-zfold-wall';
+
 export interface VipDressCodeConfig {
   title?: string;
   note?: string;
@@ -219,6 +238,7 @@ export interface CustomDesignConfig {
   subElementOverrides?: Record<string, SubElementOverride>;
   animationPreset?: CardAnimationPreset;
   envelopeStyle?: Envelope3DStyleOption;
+  galleryStyle?: GalleryStyleOption;
   // VIP Exclusive Power Features
   vipEffect?: VipAmbientEffect;
   vipVideoUrl?: string;

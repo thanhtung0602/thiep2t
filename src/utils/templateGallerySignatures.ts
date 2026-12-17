@@ -1,4 +1,4 @@
-import { TemplateCoverLayout } from '../types/wedding';
+import { GalleryStyleOption, TemplateCoverLayout } from '../types/wedding';
 
 export type GalleryTransitionStyle =
   | 'cinema-glide'
@@ -28,7 +28,11 @@ export type GalleryFrameStyle =
   | 'neon-cyber-hud'
   | 'newspaper-broadsheet'
   | 'glass-frosted-card'
-  | 'scroll-silk-rods';
+  | 'scroll-silk-rods'
+  | 'heart-locket-frame'
+  | 'botanical-wreath-frame'
+  | 'film-projector-frame'
+  | 'crystal-prism-frame';
 
 export type GalleryKenBurnsMotion =
   | 'zoom-in'
@@ -53,7 +57,125 @@ export type Gallery3DStageMode =
   | 'tilted-polaroid-rail'
   | 'filmstrip-panorama'
   | 'book-spread-3d'
-  | 'vertical-cascade-3d';
+  | 'vertical-cascade-3d'
+  | 'hanging-garland-wire'
+  | 'vinyl-record-sleeve'
+  | 'tinder-toss-stack'
+  | 'prism-cube-flip'
+  | 'ferris-wheel-arc'
+  | 'magazine-flip-book'
+  | 'diamond-carousel-3d'
+  | 'accordion-zfold-wall';
+
+export const GALLERY_STYLE_OPTIONS: {
+  id: GalleryStyleOption;
+  emoji: string;
+  label: string;
+  desc: string;
+}[] = [
+  {
+    id: 'auto',
+    emoji: '✨',
+    label: 'Tự động theo mẫu',
+    desc: 'Mỗi mẫu thiệp dùng kiểu Album riêng biệt không trùng lặp',
+  },
+  {
+    id: 'hanging-garland-wire',
+    emoji: '💡',
+    label: 'Dây đèn treo ảnh kẹp gỗ',
+    desc: 'Dây đèn vàng uốn cong treo từng tấm ảnh bằng kẹp gỗ đung đưa lãng mạn',
+  },
+  {
+    id: 'vinyl-record-sleeve',
+    emoji: '💿',
+    label: 'Đĩa than Vinyl quay nhạc',
+    desc: 'Đĩa than đen xoay tròn ló ra sau bìa ảnh cưới đầy chất điện ảnh',
+  },
+  {
+    id: 'tinder-toss-stack',
+    emoji: '🃏',
+    label: 'Xấp ảnh lật tung 3D',
+    desc: 'Chồng ảnh xếp lớp tự nhiên, lật tung từng tấm bay vòng cung mượt mà',
+  },
+  {
+    id: 'magazine-flip-book',
+    emoji: '📖',
+    label: 'Tạp chí cưới lật trang',
+    desc: 'Hai trang tạp chí mở đôi có nếp gáy giữa, lật trang 3D tinh tế',
+  },
+  {
+    id: 'prism-cube-flip',
+    emoji: '🧊',
+    label: 'Khối lập phương pha lê',
+    desc: 'Ảnh xoay quanh các mặt khối lập phương 3D kèm ánh sáng lăng kính',
+  },
+  {
+    id: 'ferris-wheel-arc',
+    emoji: '🎡',
+    label: 'Vòng quay ký ức 3D',
+    desc: 'Các khung ảnh lướt theo vòng cung đu quay bầu trời mềm mại',
+  },
+  {
+    id: 'diamond-carousel-3d',
+    emoji: '💎',
+    label: 'Bậc thang kim cương chéo',
+    desc: 'Ảnh xếp tầng đi lên theo đường chéo sân khấu sang trọng',
+  },
+  {
+    id: 'accordion-zfold-wall',
+    emoji: '🏛️',
+    label: 'Tường gấp Z-Fold triển lãm',
+    desc: 'Khung ảnh xếp gấp chữ Z như phòng tranh nghệ thuật đương đại',
+  },
+  {
+    id: 'coverflow-3d',
+    emoji: '🎬',
+    label: 'Coverflow 3D sân khấu',
+    desc: 'Ảnh trung tâm lớn nổi bật, hai cánh ảnh nghiêng sâu 3D đối xứng',
+  },
+  {
+    id: 'fan-deck-arc',
+    emoji: '🌸',
+    label: 'Xòe quạt cánh cung',
+    desc: 'Các tấm ảnh xòe tròn mềm mại như cánh quạt cưới lãng mạn',
+  },
+  {
+    id: 'stacked-depth-deck',
+    emoji: '🗂️',
+    label: 'Xếp lớp chiều sâu Lookbook',
+    desc: 'Khung ảnh xếp tầng thu dần vào chiều sâu chuẩn tạp chí thời trang',
+  },
+  {
+    id: 'cylinder-orbit-3d',
+    emoji: '🌐',
+    label: 'Vòng tròn 360° điện ảnh',
+    desc: 'Ảnh xoay quanh vòm tròn 360 độ mềm mượt như rạp chiếu phim',
+  },
+  {
+    id: 'tilted-polaroid-rail',
+    emoji: '📸',
+    label: 'Dải ảnh Polaroid lượn sóng',
+    desc: 'Ảnh Polaroid nghiêng nhẹ nhấp nhô theo đường sóng tươi trẻ',
+  },
+  {
+    id: 'filmstrip-panorama',
+    emoji: '🎞️',
+    label: 'Thước phim nhựa 35mm',
+    desc: 'Dải phim nhựa chạy ngang liên tục đầy hoài niệm cổ điển',
+  },
+  {
+    id: 'book-spread-3d',
+    emoji: '📚',
+    label: 'Album bìa cứng mở cánh',
+    desc: 'Các trang ảnh nghiêng sâu như cuốn album cưới cao cấp',
+  },
+  {
+    id: 'vertical-cascade-3d',
+    emoji: '🌊',
+    label: 'Thác ảnh 3D đa tầng',
+    desc: 'Ảnh trôi nghiêng đa tầng theo trục X-Y độc đáo đầy chiều sâu',
+  },
+];
 
 export interface TemplateGallerySignature {
   transition: GalleryTransitionStyle;
@@ -627,41 +749,146 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
   },
 };
 
-function pickStageMode(sig: TemplateGallerySignature): Gallery3DStageMode {
+const ALL_16_STAGE_MODES: Gallery3DStageMode[] = [
+  'hanging-garland-wire',
+  'vinyl-record-sleeve',
+  'tinder-toss-stack',
+  'magazine-flip-book',
+  'prism-cube-flip',
+  'ferris-wheel-arc',
+  'diamond-carousel-3d',
+  'accordion-zfold-wall',
+  'coverflow-3d',
+  'fan-deck-arc',
+  'stacked-depth-deck',
+  'cylinder-orbit-3d',
+  'tilted-polaroid-rail',
+  'filmstrip-panorama',
+  'book-spread-3d',
+  'vertical-cascade-3d',
+];
+
+const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
+  // Showcase all 8 brand-new creative album styles across prominent templates!
+  'envelope-olive': 'hanging-garland-wire',
+  'terracotta-boho': 'hanging-garland-wire',
+  'tropical-palm': 'hanging-garland-wire',
+  'vn-trau-cau-xanh': 'hanging-garland-wire',
+  'vn-den-long-hoi-an': 'hanging-garland-wire',
+  'cartoon-forest-spirit': 'hanging-garland-wire',
+
+  'genz-vinyl-playlist': 'vinyl-record-sleeve',
+  'genz-y2k-cd': 'vinyl-record-sleeve',
+  'coffee-espresso': 'vinyl-record-sleeve',
+  'birthday-y2k-neon': 'vinyl-record-sleeve',
+  'genz-concert-slay': 'vinyl-record-sleeve',
+
+  'polaroid-editorial': 'tinder-toss-stack',
+  'chibi-couple-sticker': 'tinder-toss-stack',
+  'genz-ig-story': 'tinder-toss-stack',
+  'genz-meme-groupchat': 'tinder-toss-stack',
+  'cartoon-birthday-party': 'tinder-toss-stack',
+  'vn-hoa-mau-don-vuon-xuan': 'tinder-toss-stack',
+
+  'newspaper-vogue': 'magazine-flip-book',
+  'split-vertical-noir': 'magazine-flip-book',
+  'manga-panel-story': 'magazine-flip-book',
+  'vn-canh-luon-tinh-khoi': 'magazine-flip-book',
+  'window-frame-cream': 'magazine-flip-book',
+
+  'glass-blur-modern': 'prism-cube-flip',
+  'royal-blue-silver': 'prism-cube-flip',
+  'cartoon-magic-moon': 'prism-cube-flip',
+  'vn-hoa-xanh-navy': 'prism-cube-flip',
+  'santorini-arch': 'prism-cube-flip',
+
+  'birthday-pastel-balloon': 'ferris-wheel-arc',
+  'anime-sakura-sky': 'ferris-wheel-arc',
+  'lavender-blush': 'ferris-wheel-arc',
+  'peach-blossom-tet': 'ferris-wheel-arc',
+  'vn-sen-hong-thuan-viet': 'ferris-wheel-arc',
+  'cartoon-robocat-door': 'ferris-wheel-arc',
+
+  'heritage-gold': 'diamond-carousel-3d',
+  'midnight-gala': 'diamond-carousel-3d',
+  'golden-circle-velvet': 'diamond-carousel-3d',
+  'birthday-champagne-gala': 'diamond-carousel-3d',
+  'vn-long-phung-son-mai': 'diamond-carousel-3d',
+  'vn-bach-hop-khung-vang': 'diamond-carousel-3d',
+
+  'minimal-lily': 'accordion-zfold-wall',
+  'ribbon-champagne': 'accordion-zfold-wall',
+  'vn-do-hong-gap-ba': 'accordion-zfold-wall',
+  'vn-cung-dinh-hue': 'accordion-zfold-wall',
+  'vn-dong-son-lac-viet': 'accordion-zfold-wall',
+  'vn-vu-quy-hoa-hong': 'accordion-zfold-wall',
+};
+
+const CURATED_NEW_FRAME_OVERRIDES: Partial<Record<TemplateCoverLayout, GalleryFrameStyle>> = {
+  'lavender-blush': 'heart-locket-frame',
+  'vn-vu-quy-hoa-hong': 'heart-locket-frame',
+  'birthday-rose-couture': 'heart-locket-frame',
+  'chibi-couple-sticker': 'heart-locket-frame',
+  'vn-hoa-mau-don-vuon-xuan': 'botanical-wreath-frame',
+  'vn-trau-cau-xanh': 'botanical-wreath-frame',
+  'sage-lotus': 'botanical-wreath-frame',
+  'tropical-palm': 'botanical-wreath-frame',
+  'film-strip-retro': 'film-projector-frame',
+  'genz-concert-slay': 'film-projector-frame',
+  'genz-breaking-news': 'film-projector-frame',
+  'glass-blur-modern': 'crystal-prism-frame',
+  'santorini-arch': 'crystal-prism-frame',
+  'royal-blue-silver': 'crystal-prism-frame',
+  'vn-hoa-xanh-navy': 'crystal-prism-frame',
+};
+
+function pickStageMode(
+  sig: TemplateGallerySignature,
+  coverLayout?: TemplateCoverLayout | null
+): Gallery3DStageMode {
+  if (coverLayout && CURATED_NEW_STAGE_OVERRIDES[coverLayout]) {
+    return CURATED_NEW_STAGE_OVERRIDES[coverLayout]!;
+  }
   if (sig.frame === 'imperial-lacquer') return 'coverflow-3d';
   if (sig.frame === 'filmstrip-35mm') return 'filmstrip-panorama';
   if (sig.frame === 'polaroid-handwritten') return 'tilted-polaroid-rail';
 
   switch (sig.transition) {
     case 'curtain-split':
-    case 'diamond-unfold':
       return 'coverflow-3d';
+    case 'diamond-unfold':
+      return 'diamond-carousel-3d';
     case 'swing-pendulum':
+      return 'hanging-garland-wire';
     case 'iris-circle-bloom':
-      return 'fan-deck-arc';
+      return 'ferris-wheel-arc';
     case 'silk-crossfade':
-    case 'diagonal-sweep':
       return 'stacked-depth-deck';
+    case 'diagonal-sweep':
+      return 'prism-cube-flip';
     case 'zoom-portal':
       return 'cylinder-orbit-3d';
     case 'polaroid-toss':
-      return 'tilted-polaroid-rail';
+      return 'tinder-toss-stack';
     case 'cinema-glide':
     case 'venetian-shutter':
       return 'filmstrip-panorama';
     case 'book-page-turn':
+      return 'magazine-flip-book';
     case 'accordion-fold':
-      return 'book-spread-3d';
+      return 'accordion-zfold-wall';
     case 'vertical-elevator':
-    case 'tilt-card-3d':
       return 'vertical-cascade-3d';
+    case 'tilt-card-3d':
+      return 'fan-deck-arc';
     default:
-      return 'coverflow-3d';
+      return ALL_16_STAGE_MODES[0];
   }
 }
 
 export function resolveTemplateGallerySignature(
-  coverLayout?: TemplateCoverLayout | null
+  coverLayout?: TemplateCoverLayout | null,
+  styleOverride?: GalleryStyleOption
 ): ResolvedTemplateGallerySignature {
   const base: TemplateGallerySignature =
     coverLayout && TEMPLATE_GALLERY_SIGNATURES[coverLayout]
@@ -674,8 +901,17 @@ export function resolveTemplateGallerySignature(
           captionLabel: 'Khoảnh Khắc Hạnh Phúc',
           intervalMs: 4000,
         };
+  const resolvedFrame =
+    coverLayout && CURATED_NEW_FRAME_OVERRIDES[coverLayout]
+      ? CURATED_NEW_FRAME_OVERRIDES[coverLayout]!
+      : base.frame;
+  const resolvedStageMode: Gallery3DStageMode =
+    styleOverride && styleOverride !== 'auto'
+      ? styleOverride
+      : pickStageMode({ ...base, frame: resolvedFrame }, coverLayout);
   return {
     ...base,
-    stageMode: pickStageMode(base),
+    frame: resolvedFrame,
+    stageMode: resolvedStageMode,
   };
 }

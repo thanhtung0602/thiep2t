@@ -1750,6 +1750,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     gallery={card.gallery}
                     focalPoints={card.customDesign?.galleryImageFocalPoints}
                     coverLayout={resolvedCoverLayout}
+                    galleryStyleOverride={card.customDesign?.galleryStyle}
                     tokens={tokens}
                     isPreview={isPreview}
                     isMobileFrame={isMobileFrame}

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, ChevronLeft, ChevronRight, Expand, Pause, Play } from 'lucide-react';
-import { TemplateCoverLayout } from '../types/wedding';
+import { GalleryStyleOption, TemplateCoverLayout } from '../types/wedding';
 import {
   Gallery3DStageMode,
   GalleryFrameStyle,
@@ -13,6 +13,7 @@ interface WeddingGalleryCarouselProps {
   gallery: string[];
   focalPoints?: Record<string, { x: number; y: number }>;
   coverLayout?: TemplateCoverLayout;
+  galleryStyleOverride?: GalleryStyleOption;
   tokens: ThemeVisualTokens;
   isPreview?: boolean;
   isMobileFrame?: boolean;
@@ -35,9 +36,7 @@ interface Card3DPose {
 
 /**
  * Computes exact GPU-composited 3D coordinates for every card in the ring
- * across 8 distinct spatial album architectures (Coverflow 3D, Fan Arc,
- * Stacked Depth Deck, Cylinder Orbit, Polaroid Rail, Filmstrip Panorama,
- * Open Book Spread 3D, and Vertical Cascade 3D).
+ * across 16 distinct spatial album architectures (8 classic + 8 creative new modes).
  */
 function computeCard3DPose(
   mode: Gallery3DStageMode,
@@ -52,9 +51,22 @@ function computeCard3DPose(
   // Offstage enter/exit pose (smooth invisible glide from/to outer edge)
   const maxVisible = compact ? 2 : 3;
   if (abs > maxVisible) {
+    if (mode === 'tinder-toss-stack' && offset < 0) {
+      return {
+        x: -cardW * (compact ? 1.35 : 1.65),
+        y: -48,
+        scale: 0.78,
+        rotateY: 22,
+        rotateX: 0,
+        rotateZ: -26,
+        opacity: 0,
+        zIndex: 70,
+        dimOpacity: 0.1,
+      };
+    }
     return {
       x: sign * cardW * (compact ? 1.45 : 2.15),
-      y: mode === 'vertical-cascade-3d' ? sign * 58 : 10,
+      y: mode === 'vertical-cascade-3d' || mode === 'diamond-carousel-3d' ? sign * 58 : 10,
       scale: 0.46,
       rotateY: -sign * 56,
       rotateX: 0,
@@ -197,6 +209,169 @@ function computeCard3DPose(
       };
     }
 
+    // 9. HANGING GARLAND WIRE — Romantic photos clipped along a glowing fairy-light catenary cord
+    case 'hanging-garland-wire': {
+      const xSteps = compact ? [0, cardW * 0.68, cardW * 1.24] : [0, cardW * 0.82, cardW * 1.52, cardW * 2.12];
+      // Catenary sag: center dips slightly lowest, flanking cards follow the gently rising string
+      const yCurve = [20, 10, -4, -18];
+      const tiltZ = [0, -7, -12, -16];
+      const scales = [0.96, 0.84, 0.72, 0.58];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 2.2),
+        y: yCurve[abs] ?? -18,
+        scale: scales[abs] ?? 0.54,
+        rotateY: -sign * abs * 8,
+        rotateX: 0,
+        rotateZ: sign * (tiltZ[abs] ?? -16),
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.74 : 0.42,
+        zIndex,
+        dimOpacity: abs * 0.11,
+      };
+    }
+
+    // 10. VINYL RECORD SLEEVE — Active cover shifts slightly left so a spinning LP vinyl disc peeks out right
+    case 'vinyl-record-sleeve': {
+      const centerShift = compact ? -22 : -36;
+      const xSteps = compact
+        ? [centerShift, cardW * 0.62, cardW * 1.08]
+        : [centerShift, cardW * 0.82, cardW * 1.38, cardW * 1.84];
+      const scales = [0.96, 0.8, 0.66, 0.52];
+      return {
+        x: offset === 0 ? centerShift : sign * (xSteps[abs] ?? cardW * 1.9) + (offset > 0 ? 18 : -10),
+        y: abs * 8,
+        scale: scales[abs] ?? 0.5,
+        rotateY: -sign * abs * 28,
+        rotateX: 0,
+        rotateZ: sign * abs * 3,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.82 : abs === 2 ? 0.56 : 0.3,
+        zIndex,
+        dimOpacity: abs * 0.18,
+      };
+    }
+
+    // 11. TINDER TOSS STACK — Hand-dealt deck where swiping flings the top photo out in a crisp arc
+    case 'tinder-toss-stack': {
+      if (offset < 0) {
+        return {
+          x: -cardW * (compact ? 1.08 : 1.32) - (abs - 1) * 32,
+          y: -28 - (abs - 1) * 14,
+          scale: 0.82,
+          rotateY: 16,
+          rotateX: 0,
+          rotateZ: -18 - (abs - 1) * 6,
+          opacity: 0,
+          zIndex: 72 - abs,
+          dimOpacity: 0.08,
+        };
+      }
+      const xStack = [0, compact ? 12 : 18, compact ? 24 : 36, compact ? 34 : 52];
+      const yStack = [0, 8, 16, 24];
+      const rotZStack = [0, 5.5, -5, 8.5];
+      const scales = [1, 0.93, 0.86, 0.79];
+      return {
+        x: xStack[abs] ?? 54,
+        y: yStack[abs] ?? 26,
+        scale: scales[abs] ?? 0.72,
+        rotateY: -abs * 4,
+        rotateX: 0,
+        rotateZ: rotZStack[abs] ?? 8,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.8 : 0.52,
+        zIndex: 60 - abs * 10,
+        dimOpacity: abs * 0.12,
+      };
+    }
+
+    // 12. PRISM CUBE FLIP — 3D isometric crystal cube facet rotation
+    case 'prism-cube-flip': {
+      const xSteps = compact ? [0, cardW * 0.62, cardW * 0.96] : [0, cardW * 0.74, cardW * 1.18, cardW * 1.48];
+      const rotY = [0, -72, -86, -90];
+      const scales = [1, 0.83, 0.64, 0.48];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 1.5),
+        y: 0,
+        scale: scales[abs] ?? 0.45,
+        rotateY: sign * (rotY[abs] ?? -90),
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.88 : abs === 2 ? 0.42 : 0.15,
+        zIndex,
+        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.22 : 0.42,
+      };
+    }
+
+    // 13. FERRIS WHEEL ARC — Circular sky-wheel orbit with upright hanging gondolas
+    case 'ferris-wheel-arc': {
+      const angleDeg = offset * (compact ? 29 : 24);
+      const rad = (angleDeg * Math.PI) / 180;
+      const radius = cardW * (compact ? 1.18 : 1.62);
+      const cos = Math.cos(rad);
+      return {
+        x: Math.sin(rad) * radius,
+        y: (1 - cos) * (compact ? 82 : 108) - 8,
+        scale: 0.62 + 0.38 * Math.max(0, cos),
+        rotateY: -sign * abs * 10,
+        rotateX: 0,
+        rotateZ: sign * abs * 4,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.7 : 0.38,
+        zIndex,
+        dimOpacity: abs * 0.13,
+      };
+    }
+
+    // 14. MAGAZINE FLIP BOOK — Luxury editorial 2-page wedding magazine spread with spine hinge
+    case 'magazine-flip-book': {
+      const xSteps = compact ? [0, cardW * 0.56, cardW * 0.94] : [0, cardW * 0.72, cardW * 1.24, cardW * 1.62];
+      const rotY = [0, -40, -64, -76];
+      const scales = [1, 0.9, 0.76, 0.6];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 1.7),
+        y: abs === 1 ? 2 : abs * 5,
+        scale: scales[abs] ?? 0.54,
+        rotateY: sign * (rotY[abs] ?? -76),
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.96 : abs === 2 ? 0.68 : 0.34,
+        zIndex,
+        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.12 : 0.3,
+      };
+    }
+
+    // 15. DIAMOND CAROUSEL 3D — Ascending diagonal diamond staircase runway
+    case 'diamond-carousel-3d': {
+      const xSteps = compact ? [0, cardW * 0.5, cardW * 0.92] : [0, cardW * 0.64, cardW * 1.18, cardW * 1.64];
+      const ySteps = [0, 20, 38, 52];
+      const scales = [1, 0.85, 0.71, 0.57];
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 1.75),
+        y: -sign * (ySteps[abs] ?? 54),
+        scale: scales[abs] ?? 0.52,
+        rotateY: -sign * abs * 22,
+        rotateX: -sign * abs * 5,
+        rotateZ: -sign * abs * 4,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.72 : 0.42,
+        zIndex,
+        dimOpacity: abs * 0.13,
+      };
+    }
+
+    // 16. ACCORDION Z-FOLD WALL — Museum zig-zag standing exhibition screen
+    case 'accordion-zfold-wall': {
+      const xSteps = compact ? [0, cardW * 0.64, cardW * 1.18] : [0, cardW * 0.74, cardW * 1.38, cardW * 1.92];
+      const scales = [0.98, 0.88, 0.78, 0.66];
+      const zigZagY = offset === 0 ? 0 : abs % 2 === 1 ? -sign * 36 : sign * 32;
+      return {
+        x: sign * (xSteps[abs] ?? cardW * 2.05),
+        y: abs % 2 === 1 ? -4 : 4,
+        scale: scales[abs] ?? 0.6,
+        rotateY: zigZagY,
+        rotateX: 0,
+        rotateZ: 0,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.76 : 0.44,
+        zIndex,
+        dimOpacity: abs * 0.12,
+      };
+    }
+
     // 8. VERTICAL CASCADE 3D — Depth-layered floating photo wings with subtle X-tilt
     case 'vertical-cascade-3d':
     default: {
@@ -303,6 +478,41 @@ function getCardFrameStyling(
         innerClass: 'rounded-lg',
         shadowStyle: centerShadow,
       };
+    case 'heart-locket-frame':
+      return {
+        shellClass:
+          'rounded-t-[136px] rounded-b-[44px] border-2 border-[#E6A4B4]/85 bg-gradient-to-b from-[#FFF5F7]/90 to-[#FFE4EA]/80 p-2',
+        innerClass: 'rounded-t-[128px] rounded-b-[38px]',
+        shadowStyle: isCenter
+          ? '0 26px 56px -10px rgba(180,70,104,0.34), 0 0 26px rgba(244,182,194,0.38)'
+          : centerShadow,
+      };
+    case 'botanical-wreath-frame':
+      return {
+        shellClass:
+          'rounded-[28px] border-2 border-[#7FA989]/85 bg-gradient-to-b from-[#F5FAF3]/90 to-[#EAF3E6]/80 p-2',
+        innerClass: 'rounded-[21px] border border-[#B7CEBC]/70',
+        shadowStyle: isCenter
+          ? '0 24px 54px -10px rgba(45,82,56,0.34), 0 0 22px rgba(132,169,140,0.3)'
+          : centerShadow,
+      };
+    case 'film-projector-frame':
+      return {
+        shellClass: 'rounded-lg border-2 border-[#3A312A] bg-[#12100E] px-2.5 py-4',
+        innerClass: 'rounded-[3px] border border-[#E5C185]/35',
+        shadowStyle: isCenter
+          ? '0 26px 56px -10px rgba(12,8,6,0.6), 0 0 20px rgba(229,193,133,0.22)'
+          : centerShadow,
+      };
+    case 'crystal-prism-frame':
+      return {
+        shellClass:
+          'rounded-[24px] border-[1.5px] border-white/80 bg-gradient-to-br from-white/45 via-[#E0F2FE]/30 to-[#FEF3C7]/30 p-1.5 backdrop-blur-md',
+        innerClass: 'rounded-[18px] border border-white/55',
+        shadowStyle: isCenter
+          ? '0 24px 56px -10px rgba(56,130,190,0.34), 0 0 28px rgba(255,255,255,0.45)'
+          : centerShadow,
+      };
     case 'bridal-gold-mat':
     default:
       return {
@@ -320,6 +530,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     gallery,
     focalPoints,
     coverLayout,
+    galleryStyleOverride,
     tokens,
     isPreview = false,
     isMobileFrame = false,
@@ -327,7 +538,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     pauseAutoPlay = false,
     onSelectPhoto,
   }) => {
-    const signature = resolveTemplateGallerySignature(coverLayout);
+    const signature = resolveTemplateGallerySignature(coverLayout, galleryStyleOverride);
     const total = gallery.length;
     const stageRef = useRef<HTMLDivElement | null>(null);
     const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -411,7 +622,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     if (total === 0) return null;
 
     const compact = isMobileFrame || stageWidth < 560;
-    const isLandscapeFrame = signature.frame === 'filmstrip-35mm';
+    const isLandscapeFrame =
+      signature.frame === 'filmstrip-35mm' || signature.frame === 'film-projector-frame';
     const cardW = compact
       ? Math.min(226, Math.max(182, Math.round(stageWidth * 0.56)))
       : isLandscapeFrame
@@ -420,7 +632,15 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     const cardH = isLandscapeFrame
       ? Math.round(cardW * 0.78)
       : Math.round(cardW * 1.38);
-    const stageH = cardH + (compact ? 42 : 58);
+    const stageH =
+      cardH +
+      (signature.stageMode === 'hanging-garland-wire' || signature.stageMode === 'ferris-wheel-arc'
+        ? compact
+          ? 74
+          : 92
+        : compact
+          ? 46
+          : 62);
 
     // 7 visible 3D cards on desktop (-3..+3 like the reference photo), 5 on mobile (-2..+2)
     const wingCount = total === 1 ? 0 : compact ? 2 : 3;
@@ -477,10 +697,117 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             aria-hidden="true"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(226,194,117,0.2) 0%, transparent 68%)',
+                signature.stageMode === 'prism-cube-flip'
+                  ? 'radial-gradient(ellipse at center, rgba(165,225,255,0.28) 0%, rgba(226,194,117,0.16) 45%, transparent 72%)'
+                  : 'radial-gradient(ellipse at center, rgba(226,194,117,0.22) 0%, transparent 68%)',
             }}
             className="pointer-events-none absolute left-1/2 top-1/2 h-[82%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
           />
+
+          {/* BESPOKE STAGE BACKDROPS FOR THE 8 NEW CREATIVE ALBUM MODES */}
+          {signature.stageMode === 'hanging-garland-wire' && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 800 110"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-24 w-full"
+            >
+              <path
+                d="M -10 14 Q 400 76 810 14"
+                fill="none"
+                stroke="#C5A059"
+                strokeWidth="2"
+                strokeOpacity="0.72"
+              />
+              {[60, 150, 240, 330, 400, 470, 560, 650, 740].map((cx, i) => {
+                const t = (cx + 10) / 820;
+                const cy = (1 - t) * (1 - t) * 14 + 2 * (1 - t) * t * 76 + t * t * 14;
+                return (
+                  <g key={i}>
+                    <circle cx={cx} cy={cy + 6} r="10" fill="#FFE6A3" opacity="0.28" />
+                    <circle cx={cx} cy={cy + 6} r="4.2" fill="#FFF7D6" stroke="#D4AF37" strokeWidth="1" />
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+
+          {signature.stageMode === 'ferris-wheel-arc' && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 360 360"
+              className="thiep-orb-spin pointer-events-none absolute left-1/2 top-[58%] z-[3] h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 opacity-25 sm:h-[430px] sm:w-[430px]"
+            >
+              <circle cx="180" cy="180" r="158" fill="none" stroke="#C5A059" strokeWidth="1.5" strokeDasharray="6 6" />
+              <circle cx="180" cy="180" r="118" fill="none" stroke="#C5A059" strokeWidth="1" />
+              <circle cx="180" cy="180" r="18" fill="none" stroke="#C5A059" strokeWidth="1.8" />
+              {Array.from({ length: 12 }).map((_, i) => {
+                const rad = (i * 30 * Math.PI) / 180;
+                return (
+                  <line
+                    key={i}
+                    x1="180"
+                    y1="180"
+                    x2={180 + Math.cos(rad) * 158}
+                    y2={180 + Math.sin(rad) * 158}
+                    stroke="#C5A059"
+                    strokeWidth="0.9"
+                  />
+                );
+              })}
+            </svg>
+          )}
+
+          {signature.stageMode === 'diamond-carousel-3d' && (
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'linear-gradient(156deg, transparent 36%, rgba(212,175,55,0.18) 50%, transparent 64%)',
+              }}
+              className="pointer-events-none absolute inset-0 z-[3]"
+            />
+          )}
+
+          {signature.stageMode === 'magazine-flip-book' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-1/2 z-[4] h-2 w-[78%] -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-black/25 to-transparent blur-[3px]"
+            />
+          )}
+
+          {signature.stageMode === 'vinyl-record-sleeve' && (
+            <motion.div
+              key={`vinyl-${safeIndex}`}
+              aria-hidden="true"
+              initial={{ x: compact ? 18 : 26, opacity: 0.72, scale: 0.94 }}
+              animate={{ x: compact ? cardW * 0.36 : cardW * 0.44, opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              style={{
+                width: `${Math.round(cardW * 0.88)}px`,
+                height: `${Math.round(cardW * 0.88)}px`,
+                background:
+                  'repeating-radial-gradient(circle at center, #121214 0px, #121214 3px, #26252B 4px, #121214 5.5px)',
+                boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
+              }}
+              className={`pointer-events-none absolute z-[54] flex items-center justify-center rounded-full border border-white/15 ${
+                isPlaying && !pauseAutoPlay ? 'animate-spin-slow' : ''
+              }`}
+            >
+              {/* Glossy vinyl light reflection */}
+              <div
+                style={{
+                  background:
+                    'conic-gradient(from 35deg, transparent 0deg, rgba(255,255,255,0.16) 28deg, transparent 58deg, transparent 180deg, rgba(255,255,255,0.12) 210deg, transparent 245deg)',
+                }}
+                className="absolute inset-0 rounded-full"
+              />
+              {/* Golden Center LP Label */}
+              <div className="relative flex h-[34%] w-[34%] items-center justify-center rounded-full border-2 border-[#F5DFA9]/75 bg-gradient-to-br from-[#C5A059] via-[#9E7835] to-[#6E4D1B] shadow-inner">
+                <div className="h-2.5 w-2.5 rounded-full border border-[#F5DFA9]/80 bg-[#1A1714]" />
+              </div>
+            </motion.div>
+          )}
 
           {/* Continuous 3D Spatial Ring of Cards (Keyed by monotonic virtual slot for 120fps glide!) */}
           <div
@@ -562,8 +889,43 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         setActiveStep(virtualSlot);
                       }
                     }}
-                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass}`}
+                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass} ${
+                      isCenter ? 'thiep-glass-sheen' : ''
+                    }`}
                   >
+                    {/* Wooden/Gold Clothespin Clip for Hanging Garland Mode */}
+                    {signature.stageMode === 'hanging-garland-wire' && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 top-0 z-30 flex -translate-x-1/2 flex-col items-center"
+                      >
+                        <span className="h-3.5 w-3 rounded-b-[3px] border border-[#8E622B] bg-gradient-to-b from-[#E8C98F] via-[#C89B56] to-[#9D6E32] shadow-sm" />
+                        <span className="h-0.5 w-3 bg-[#6F4B1E]/80" />
+                      </div>
+                    )}
+
+                    {/* Cinema Sprocket Perforations for Film Projector Frame */}
+                    {signature.frame === 'film-projector-frame' && (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-3 top-1.5 z-20 flex justify-between"
+                        >
+                          {Array.from({ length: 7 }).map((_, idx) => (
+                            <span key={idx} className="h-1.5 w-2.5 rounded-[1.5px] bg-[#FAF4E8]/80" />
+                          ))}
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-3 bottom-1.5 z-20 flex justify-between"
+                        >
+                          {Array.from({ length: 7 }).map((_, idx) => (
+                            <span key={idx} className="h-1.5 w-2.5 rounded-[1.5px] bg-[#FAF4E8]/80" />
+                          ))}
+                        </div>
+                      </>
+                    )}
+
                     {/* Inner Photo Surface */}
                     <div
                       className={`relative h-full w-full overflow-hidden bg-black/10 ${styling.innerClass}`}
@@ -691,7 +1053,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       )}
                     </div>
 
-                    {/* Polaroid / Newspaper / Filmstrip Subtle Bottom Label on Center Card */}
+                    {/* Polaroid / Newspaper / Heart / Botanical Subtle Accent on Card */}
                     {signature.frame === 'polaroid-handwritten' && (
                       <div className="pointer-events-none absolute inset-x-2.5 bottom-1.5 flex items-center justify-between font-serif text-[10px] italic text-[#5C5349]">
                         <span className="truncate">{signature.captionLabel}</span>
@@ -703,6 +1065,32 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         <span className="truncate">{signature.captionLabel}</span>
                         <span>FIG.{photoIdx + 1}</span>
                       </div>
+                    )}
+                    {signature.frame === 'heart-locket-frame' && isCenter && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-1.5 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#FFF5F7]/90 px-2 py-0.5 text-[10px] text-[#C85A77] shadow-xs"
+                      >
+                        ♥
+                      </div>
+                    )}
+                    {signature.frame === 'botanical-wreath-frame' && isCenter && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-1.5 right-2.5 z-20 text-[11px] text-[#5B8A66] opacity-90"
+                      >
+                        🌿
+                      </div>
+                    )}
+                    {signature.stageMode === 'magazine-flip-book' && isCenter && (
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          background:
+                            'linear-gradient(to right, rgba(0,0,0,0.18), transparent 14%, transparent 86%, rgba(0,0,0,0.16))',
+                        }}
+                        className="pointer-events-none absolute inset-0 z-10"
+                      />
                     )}
                   </motion.div>
                 );

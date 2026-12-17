@@ -34,10 +34,12 @@ import {
   CardSectionKey,
   CustomDesignConfig,
   Envelope3DStyleOption,
+  GalleryStyleOption,
 } from '../types/wedding';
 import { CARD_ANIMATION_PRESETS } from '../utils/cardAnimations';
 import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSystem';
 import { CARD_CANVAS_MODE_OPTIONS } from '../utils/templateBodyBlueprints';
+import { GALLERY_STYLE_OPTIONS } from '../utils/templateGallerySignatures';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
@@ -1506,6 +1508,61 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                         envelopeStyle: opt.id as Envelope3DStyleOption,
                       }));
                       onPreviewEnvelope3D?.();
+                    }}
+                    className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                      active
+                        ? 'border-[#C5A059] bg-white shadow-sm ring-2 ring-[#C5A059]/25'
+                        : 'border-[#E6DDD3] bg-white/85 hover:-translate-y-0.5 hover:border-[#C5A059] hover:bg-white'
+                    }`}
+                  >
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAF5EC] text-sm leading-none">
+                      {opt.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="truncate text-[11px] font-bold text-[#1F1F1F]">{opt.label}</p>
+                        {active && (
+                          <span className="shrink-0 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8.5px] font-bold text-white">
+                            Đang chọn
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* CREATIVE 3D PHOTO ALBUM STYLE SELECTOR (16 STYLES) */}
+          <div className="rounded-2xl border border-[#C5A059]/50 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold text-[#1F1F1F]">
+                  Kiểu Album Ảnh Cưới 3D (16 phong cách sáng tạo)
+                </p>
+                <p className="text-[10px] text-[#6B645C]">
+                  Dây đèn kẹp gỗ, đĩa than Vinyl quay nhạc, xấp ảnh lật tung, tạp chí mở đôi, khối pha lê, vòng quay ký ức...
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#1F1F1F] px-2.5 py-1 text-[9.5px] font-semibold text-[#F5DFA9]">
+                16 kiểu
+              </span>
+            </div>
+
+            <div className="mt-2.5 grid max-h-[340px] grid-cols-1 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-2">
+              {GALLERY_STYLE_OPTIONS.map((opt) => {
+                const active = (customDesign?.galleryStyle || 'auto') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      onChangeCustomDesign((prev) => ({
+                        ...prev,
+                        galleryStyle: opt.id as GalleryStyleOption,
+                      }));
                     }}
                     className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
                       active

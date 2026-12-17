@@ -70,7 +70,7 @@ import { SelectedSubElementMeta, SubElementControls } from '../components/Editab
 import { CalendarDateSelection } from '../components/EventCalendarCard';
 import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
 import { TemplateCoverPreview } from '../components/TemplateCoverPreview';
-import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
+import { THEME_TOKENS } from '../components/ThemeTokens';
 import { VipFeaturesPanel } from '../components/VipFeaturesPanel';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { WeddingCardView } from '../components/WeddingCardView';
@@ -95,7 +95,7 @@ import {
 import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
 import { exportGuestListToExcel } from '../utils/excelExport';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
-import { getCardVipRestriction, isVipOnlyTheme } from '../utils/vipRules';
+import { getCardVipRestriction } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
 import { usePageSeo } from '../utils/seo';
@@ -1429,8 +1429,8 @@ export const CreateEditorPage: React.FC = () => {
     },
     {
       id: 'theme',
-      title: '1. Giao diện, Phong cách & Mẫu thiệp',
-      subtitle: `${THEME_LIST.length} phong cách màu sắc & ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới & sinh nhật`,
+      title: '1. Mẫu thiệp & Giao diện',
+      subtitle: `${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới & sinh nhật độc bản`,
       icon: Palette,
     },
     {
@@ -1487,7 +1487,7 @@ export const CreateEditorPage: React.FC = () => {
 
   const quickStepLabels: Record<AccordionSection, string> = {
     diy: '0. DIY Kéo thả',
-    theme: '1. Mẫu & Màu',
+    theme: '1. Mẫu thiệp',
     couple: isDraftBirthday ? '2. Chủ tiệc 🎂' : '2. Cặp đôi',
     schedule: '3. Lịch trình',
     media: '4. Ảnh & Nhạc',
@@ -1975,70 +1975,6 @@ export const CreateEditorPage: React.FC = () => {
                                   }`}
                                 />
                               </button>
-                            </div>
-                          </div>
-
-                          {/* 6 Phong cách giao diện */}
-                          <div>
-                            <label className={labelClass}>
-                              Chọn phong cách màu sắc ({THEME_LIST.length} phong cách)
-                            </label>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              {THEME_LIST.map((t) => {
-                                const selected = draft.themeId === t.id;
-                                const themeRequiresVip = isVipOnlyTheme(t.id);
-                                return (
-                                  <button
-                                    key={t.id}
-                                    type="button"
-                                    onClick={() =>
-                                      updateDraft((prev) => ({
-                                        ...prev,
-                                        themeId: t.id,
-                                        templateName: t.label,
-                                        isVip: isVip ? true : themeRequiresVip,
-                                        hideBranding: isVip ? prev.hideBranding : false,
-                                      }))
-                                    }
-                                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-left transition ${
-                                      selected
-                                        ? 'border-[#C5A059] bg-[#FAF8F5] ring-2 ring-[#C5A059]/20'
-                                        : 'border-[#E6DDD3] bg-white hover:border-[#C5A059]/50'
-                                    }`}
-                                  >
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                      <div className="flex shrink-0 -space-x-1.5">
-                                        <span
-                                          className="h-5 w-5 rounded-full border border-black/15"
-                                          style={{ backgroundColor: t.swatchPrimary }}
-                                        />
-                                        <span
-                                          className="h-5 w-5 rounded-full border border-white"
-                                          style={{ backgroundColor: t.swatchAccent }}
-                                        />
-                                      </div>
-                                      <div className="min-w-0">
-                                        <div className="flex items-center gap-1.5">
-                                          <p className="truncate text-xs font-semibold text-[#1F1F1F]">
-                                            {t.shortLabel}
-                                          </p>
-                                          {themeRequiresVip && (
-                                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8px] font-bold text-white">
-                                              <Crown className="h-2 w-2" /> VIP
-                                            </span>
-                                          )}
-                                        </div>
-                                        <p className="truncate text-[10px] text-[#6B645C]">
-                                          {t.label}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    {selected && (
-                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
-                                    )}
-                                  </button>
-                                );
-                              })}
                             </div>
                           </div>
 

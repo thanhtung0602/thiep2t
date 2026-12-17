@@ -1136,6 +1136,48 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     }, 2200);
   };
 
+  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>(() =>
+    typeof window !== 'undefined'
+      ? { w: window.innerWidth, h: window.innerHeight }
+      : { w: 1024, h: 800 }
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      setViewportSize({ w: window.innerWidth, h: window.innerHeight });
+    };
+    onResize();
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isCompactViewport = contained || viewportSize.w < 540;
+  const closedStageScale = contained
+    ? 0.9
+    : Math.max(
+        0.74,
+        Math.min(1, (viewportSize.w - 28) / 375, (viewportSize.h - 215) / 375)
+      );
+  const openStageScale = (() => {
+    if (architecture === 'book-folio') {
+      // Book-folio handles its own 2-page spread centering + scaling cleanly below
+      return closedStageScale;
+    }
+    if (
+      architecture === 'royal-doors' ||
+      architecture === 'trifold-gate' ||
+      architecture === 'butterfly-wings' ||
+      architecture === 'slider-matchbox' ||
+      architecture === 'origami-diamond' ||
+      architecture === 'gift-box' ||
+      architecture === 'fan-accordion'
+    ) {
+      return Math.min(closedStageScale, isCompactViewport ? 0.68 : 0.86);
+    }
+    return Math.min(closedStageScale, isCompactViewport ? 0.84 : 0.96);
+  })();
+
   useEffect(() => {
     if (!isOpen) {
       clearTimers();
@@ -1533,7 +1575,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           style={{ background: palette.backdrop }}
           className={`${
             contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
-          } flex flex-col items-center justify-center overflow-y-auto px-4 py-6 backdrop-blur-md`}
+          } flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 pb-6 pt-16 backdrop-blur-md sm:px-4 sm:py-6`}
         >
           {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage */}
           {coverPhoto && (
@@ -1600,7 +1642,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               y: isStarted ? -24 : 0,
             }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 mb-5 flex w-full max-w-[440px] flex-col items-center text-center sm:mb-6"
+            className="relative z-10 mb-3.5 flex w-full max-w-[440px] flex-col items-center text-center sm:mb-5"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#F5DFA9]/95 shadow-[0_6px_20px_rgba(0,0,0,0.22)] backdrop-blur-md">
               {isBirthday ? (
@@ -1664,7 +1706,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     : revealTransition === 'rise-float'
                       ? { opacity: 0, y: -48, scale: 1.14, rotateX: -8 }
                       : { opacity: 0, scale: 1.28, y: 0, rotateX: 0 }
-                : { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, rotateZ: 0 }
+                : {
+                    opacity: 1,
+                    x: 0,
+                    y: 0,
+                    scale: isStarted ? openStageScale : closedStageScale,
+                    rotateX: 0,
+                    rotateY: 0,
+                    rotateZ: 0,
+                  }
             }
             transition={{ duration: isFinishing ? 0.48 : 0.85, ease: [0.22, 1, 0.36, 1] }}
             onPointerDown={handleEnvelopePointerDown}
@@ -1957,14 +2007,30 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 initial={{ opacity: 0, y: 56, scale: 0.86, rotateY: -14 }}
                 animate={{
                   opacity: isFinishing ? 0 : 1,
-                  scale: isFinishing ? 1.08 : 1,
-                  x: isLifting ? (contained ? 26 : 36) : 0,
+                  scale: isFinishing
+                    ? isCompactViewport
+                      ? 0.68
+                      : 0.92
+                    : isStarted
+                      ? isCompactViewport
+                        ? 0.56
+                        : 0.78
+                      : 1 - p * (isCompactViewport ? 0.36 : 0.18),
+                  x: isStarted
+                    ? isCompactViewport
+                      ? 78
+                      : 118
+                    : p * (isCompactViewport ? 66 : 95),
                   rotateX: isStarted ? 3 : tilt.rx,
                   rotateY: isStarted ? -4 : tilt.ry - 6,
                 }}
-                transition={{ duration: phase === 'sealed' ? 0.55 : 0.9, ease: [0.16, 1, 0.3, 1] }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : { duration: phase === 'sealed' ? 0.55 : 0.9, ease: [0.16, 1, 0.3, 1] }
+                }
                 style={{ transformStyle: 'preserve-3d' }}
-                className={`relative w-full ${contained ? 'h-[300px] max-w-[248px]' : 'h-[345px] max-w-[275px] sm:h-[375px] sm:max-w-[300px]'}`}
+                className={`relative w-full ${contained ? 'h-[300px] max-w-[248px]' : 'h-[330px] max-w-[265px] sm:h-[375px] sm:max-w-[300px]'}`}
               >
                 {/* 3D Book Spine (Left edge thickness with 5 raised leather binding ribs!) */}
                 <div

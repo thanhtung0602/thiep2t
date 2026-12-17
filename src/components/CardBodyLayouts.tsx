@@ -8,6 +8,7 @@ import { TemplateBodyBlueprint } from '../utils/templateBodyBlueprints';
 import { sanitizeExternalUrl } from '../utils/slugify';
 import { StyleCardDecor, StyleSectionHeader } from './CardStyleOrnaments';
 import { BidirectionalRevealBox, GentlePortraitCard, GentlePortraitPhoto } from './CardMotionReveal';
+import { KineticTextBlock } from './KineticTextMotion';
 import { resolveTemplateGiftSignature } from '../utils/templateGiftSignatures';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { LuckyEnvelope3DCard } from './LuckyEnvelope3DCard';
@@ -121,9 +122,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               <p className={`text-[10px] font-bold uppercase tracking-[0.22em] ${tokens.accentText}`}>
                 ★ STAR OF THE PARTY
               </p>
-              <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>
-                {card.groom.fullName}
-              </h3>
+              <KineticTextBlock role="hero-name" delay={0.12}>
+                <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>
+                  {card.groom.fullName}
+                </h3>
+              </KineticTextBlock>
               {card.groom.fatherName && (
                 <p className={`mt-2 text-xs font-semibold ${tokens.bodyColor}`}>
                   {card.groom.fatherName}
@@ -172,7 +175,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <div className={`mt-4 h-32 w-32 overflow-hidden rounded-2xl border-2 ${tokens.accentBorder} shadow-md sm:h-36 sm:w-36`}>
                   <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
                 </div>
-                <h3 className={`mt-4 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                <KineticTextBlock role={idx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + idx * 0.1}>
+                  <h3 className={`mt-4 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                </KineticTextBlock>
                 <p className={`mt-1 text-xs font-semibold uppercase tracking-widest ${tokens.accentText}`}>{person.roleTitle}</p>
                 <div className={`mt-3 space-y-0.5 text-xs ${tokens.bodyColor}`}>
                   <p>{person.fatherName}</p>
@@ -218,7 +223,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className={`text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>{label} • {person.roleTitle}</p>
-                  <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                  <KineticTextBlock role={idx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + idx * 0.1}>
+                    <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                  </KineticTextBlock>
                   <div className={`mt-2.5 space-y-0.5 text-xs ${tokens.bodyColor}`}>
                     <p className="font-medium">{person.fatherName} &amp; {person.motherName}</p>
                     <p className={`text-[11px] ${tokens.mutedColor}`}>{person.familyAddress}</p>
@@ -252,7 +259,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <GentlePortraitPhoto src={card.groom.avatarUrl} data-image-asset="groom-avatar" alt={card.groom.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
               <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Trai</p>
-              <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.groom.fullName}</h3>
+              <KineticTextBlock role="groom-name" delay={0.1}>
+                <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.groom.fullName}</h3>
+              </KineticTextBlock>
               <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.groom.fatherName} · {card.groom.motherName}</p>
               <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.groom.familyAddress}</p>
             </GentlePortraitCard>
@@ -266,7 +275,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <GentlePortraitPhoto src={card.bride.avatarUrl} data-image-asset="bride-avatar" alt={card.bride.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
               <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Gái</p>
-              <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.bride.fullName}</h3>
+              <KineticTextBlock role="bride-name" delay={0.18}>
+                <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.bride.fullName}</h3>
+              </KineticTextBlock>
               <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.bride.fatherName} · {card.bride.motherName}</p>
               <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.bride.familyAddress}</p>
             </GentlePortraitCard>
@@ -305,7 +316,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                     <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className={`font-serif text-xl font-bold leading-snug ${tokens.headingColor}`}>{person.fullName}</h3>
+                    <KineticTextBlock role={idx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + idx * 0.1}>
+                      <h3 className={`font-serif text-xl font-bold leading-snug ${tokens.headingColor}`}>{person.fullName}</h3>
+                    </KineticTextBlock>
                     <p className={`mt-1 text-[11px] italic ${tokens.mutedColor}`}>{person.roleTitle}</p>
                   </div>
                 </div>
@@ -364,9 +377,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#7A5D24]">
                   GROOM • NHÀ TRAI
                 </p>
-                <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
-                  {card.groom.fullName || card.groom.shortName}
-                </h3>
+                <KineticTextBlock role="groom-name" delay={0.1}>
+                  <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
+                    {card.groom.fullName || card.groom.shortName}
+                  </h3>
+                </KineticTextBlock>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-[#525252]">
                   {card.groom.roleTitle}
                 </p>
@@ -400,9 +415,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#7A5D24]">
                   BRIDE • NHÀ GÁI
                 </p>
-                <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
-                  {card.bride.fullName || card.bride.shortName}
-                </h3>
+                <KineticTextBlock role="bride-name" delay={0.18}>
+                  <h3 className="mt-1 font-serif text-xl font-black leading-tight text-[#111111] sm:text-2xl">
+                    {card.bride.fullName || card.bride.shortName}
+                  </h3>
+                </KineticTextBlock>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-[#525252]">
                   {card.bride.roleTitle}
                 </p>
@@ -540,9 +557,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                       </p>
                     )}
                   </EditableSlot>
-                  <h3 className="mt-1 font-serif text-2xl font-semibold text-white">
-                    {person.fullName || person.shortName}
-                  </h3>
+                  <KineticTextBlock role={key === 'groom' ? 'groom-name' : 'bride-name'} delay={0.12}>
+                    <h3 className="mt-1 font-serif text-2xl font-semibold text-white">
+                      {person.fullName || person.shortName}
+                    </h3>
+                  </KineticTextBlock>
                   <div
                     className={`mx-auto my-3 h-px w-16 ${
                       isY2k ? 'bg-[#22D3EE]/50' : 'bg-[#E2C275]/45'
@@ -648,9 +667,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                       </span>
                     )}
                   </EditableSlot>
-                  <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
-                    {card.groom.fullName || card.groom.shortName}
-                  </h3>
+                  <KineticTextBlock role="groom-name" delay={0.1}>
+                    <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
+                      {card.groom.fullName || card.groom.shortName}
+                    </h3>
+                  </KineticTextBlock>
                   <p className={`text-[11px] font-semibold ${tokens.mutedColor}`}>
                     {card.groom.roleTitle}
                   </p>
@@ -708,9 +729,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                       </span>
                     )}
                   </EditableSlot>
-                  <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
-                    {card.bride.fullName || card.bride.shortName}
-                  </h3>
+                  <KineticTextBlock role="bride-name" delay={0.18}>
+                    <h3 className={`mt-1.5 font-serif text-xl font-bold ${tokens.headingColor}`}>
+                      {card.bride.fullName || card.bride.shortName}
+                    </h3>
+                  </KineticTextBlock>
                   <p className={`text-[11px] font-semibold ${tokens.mutedColor}`}>
                     {card.bride.roleTitle}
                   </p>
@@ -822,9 +845,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.24em] text-[#9B7426]">
                   {person.roleTitle}
                 </p>
-                <h3 className={`mt-1 font-serif text-2xl font-semibold ${tokens.headingColor}`}>
-                  {person.fullName || person.shortName}
-                </h3>
+                <KineticTextBlock role={pIdx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + pIdx * 0.1}>
+                  <h3 className={`mt-1 font-serif text-2xl font-semibold ${tokens.headingColor}`}>
+                    {person.fullName || person.shortName}
+                  </h3>
+                </KineticTextBlock>
                 <div className="mx-auto my-3 h-px w-20 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent" />
                 <div className="space-y-1 text-xs">
                   <p className={`font-semibold ${tokens.headingColor}`}>{person.fatherName}</p>
@@ -904,9 +929,11 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                   </p>
                 )}
               </EditableSlot>
-              <h3 className={`mt-1 font-serif italic text-2xl font-semibold ${tokens.headingColor}`}>
-                {person.fullName || person.shortName}
-              </h3>
+              <KineticTextBlock role={pIdx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + pIdx * 0.1}>
+                <h3 className={`mt-1 font-serif italic text-2xl font-semibold ${tokens.headingColor}`}>
+                  {person.fullName || person.shortName}
+                </h3>
+              </KineticTextBlock>
               <div className={`mx-auto my-3.5 h-px w-16 ${tokens.dividerColor}`} />
               <div className="space-y-1 text-xs">
                 <p className={`font-medium ${tokens.headingColor}`}>{person.fatherName}</p>
@@ -959,9 +986,11 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               <span className={tokens.accentText}>THƯ TAY GỬI BẠN</span>
               <span className={tokens.mutedColor}>{card.weddingDateDisplay}</span>
             </div>
-            <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
-              {card.loveStoryTitle}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.12}>
+              <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
+                {card.loveStoryTitle}
+              </h3>
+            </KineticTextBlock>
             <p className={`mt-3 text-xs leading-[1.95] sm:text-sm ${tokens.bodyColor}`} style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, rgba(197,160,89,0.14) 28px)' }}>
               {card.loveStoryText}
             </p>
@@ -985,9 +1014,11 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
         <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
           <div className={`relative overflow-hidden rounded-3xl border-l-4 ${tokens.accentBorder} ${tokens.cardBg} ${cardPadClass} text-left shadow-md`}>
             <span className={`font-serif text-5xl leading-none opacity-30 ${tokens.accentText}`}>“</span>
-            <h3 className={`-mt-2 font-serif font-bold ${tokens.headingColor} ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>
-              {card.loveStoryTitle}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.12}>
+              <h3 className={`-mt-2 font-serif font-bold ${tokens.headingColor} ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>
+                {card.loveStoryTitle}
+              </h3>
+            </KineticTextBlock>
             <p className={`mt-3 text-xs italic leading-relaxed sm:text-sm ${tokens.bodyColor}`}>
               {card.loveStoryText}
             </p>
@@ -1018,13 +1049,15 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
                 BY {card.groom.shortName.toUpperCase()} &amp; {card.bride.shortName.toUpperCase()}
               </span>
             </div>
-            <h3
-              className={`mt-4 font-serif font-black tracking-tight text-[#111111] ${
-                isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-              }`}
-            >
-              {card.loveStoryTitle}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.12}>
+              <h3
+                className={`mt-4 font-serif font-black tracking-tight text-[#111111] ${
+                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                }`}
+              >
+                {card.loveStoryTitle}
+              </h3>
+            </KineticTextBlock>
             <p className="mt-3 text-xs leading-relaxed text-[#333333] first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none sm:columns-2 sm:gap-6 sm:text-sm">
               {card.loveStoryText}
             </p>
@@ -1043,13 +1076,15 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
                 <Sparkles className="h-3 w-3 text-[#E11D48]" />
                 <span>{stickerPack?.accentBadge || 'OUR STORY ♡'}</span>
               </span>
-              <h3
-                className={`mt-3 font-serif font-bold ${tokens.headingColor} ${
-                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-                }`}
-              >
-                {card.loveStoryTitle}
-              </h3>
+              <KineticTextBlock role="subheading" delay={0.12}>
+                <h3
+                  className={`mt-3 font-serif font-bold ${tokens.headingColor} ${
+                    isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                  }`}
+                >
+                  {card.loveStoryTitle}
+                </h3>
+              </KineticTextBlock>
               <p className={`mt-3 text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
                 {card.loveStoryText}
               </p>
@@ -1104,13 +1139,15 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               <p className={`text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>
                 LOVE LETTER • CÂU CHUYỆN CỦA CHÚNG MÌNH
               </p>
-              <h3
-                className={`mt-2 font-serif italic font-semibold ${tokens.headingColor} ${
-                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-                }`}
-              >
-                {card.loveStoryTitle}
-              </h3>
+              <KineticTextBlock role="subheading" delay={0.12}>
+                <h3
+                  className={`mt-2 font-serif italic font-semibold ${tokens.headingColor} ${
+                    isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                  }`}
+                >
+                  {card.loveStoryTitle}
+                </h3>
+              </KineticTextBlock>
               <p className={`mt-3 text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
                 {card.loveStoryText}
               </p>
@@ -1124,13 +1161,15 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
               <span>&gt; LOVE_STORY.TXT // UNLOCKED</span>
               <span className="text-[#FF3D9A]">● LIVE</span>
             </div>
-            <h3
-              className={`mt-3 font-sans font-black text-[#FDF4FF] ${
-                isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-              }`}
-            >
-              {card.loveStoryTitle}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.12}>
+              <h3
+                className={`mt-3 font-sans font-black text-[#FDF4FF] ${
+                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                }`}
+              >
+                {card.loveStoryTitle}
+              </h3>
+            </KineticTextBlock>
             <p className="mt-3 text-xs leading-relaxed text-[#E2D9F3] sm:text-sm">
               {card.loveStoryText}
             </p>
@@ -1144,13 +1183,15 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
                 “
               </span>
             )}
-            <h3
-              className={`${isVipCard ? '-mt-4' : ''} font-serif font-semibold ${tokens.headingColor} ${
-                isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-              }`}
-            >
-              {card.loveStoryTitle}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.12}>
+              <h3
+                className={`${isVipCard ? '-mt-4' : ''} font-serif font-semibold ${tokens.headingColor} ${
+                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                }`}
+              >
+                {card.loveStoryTitle}
+              </h3>
+            </KineticTextBlock>
             <p className={`mx-auto mt-3 max-w-2xl text-xs leading-relaxed sm:text-sm ${tokens.mutedColor}`}>
               {card.loveStoryText}
             </p>
@@ -1229,7 +1270,9 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 </span>
                 {ev.lunarDate && <span className={`text-[11px] italic ${tokens.mutedColor}`}>{ev.lunarDate}</span>}
               </div>
-              <h3 className={`mt-2.5 font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+              <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                <h3 className={`mt-2.5 font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+              </KineticTextBlock>
               <p className={`mt-1 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
               <p className={`mt-0.5 text-xs ${tokens.mutedColor}`}>{ev.address}</p>
               {renderCalendarBar(ev)}
@@ -1262,7 +1305,9 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 <p className={`mt-1 text-[10.5px] font-semibold uppercase tracking-widest ${tokens.accentText}`}>{ev.date}</p>
               </div>
               <div>
-                <h3 className={`font-serif text-lg font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                  <h3 className={`font-serif text-lg font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                </KineticTextBlock>
                 <p className={`mt-0.5 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
                 <p className={`text-xs ${tokens.mutedColor}`}>{ev.address}</p>
                 {renderCalendarBar(ev, true)}
@@ -1300,7 +1345,9 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                     <span className={`inline-block rounded-full ${isPrimary ? `${tokens.accentBg} ${tokens.buttonTextOnAccent}` : `${tokens.badgeBg} ${tokens.badgeText}`} px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest`}>
                       {isPrimary ? '★ SỰ KIỆN CHÍNH' : `SỰ KIỆN 0${idx + 1}`}
                     </span>
-                    <h3 className={`mt-2 font-serif text-2xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                    <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                      <h3 className={`mt-2 font-serif text-2xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                    </KineticTextBlock>
                     <p className={`mt-1 text-xs font-semibold ${tokens.bodyColor}`}>
                       {ev.time} • {ev.date} {ev.lunarDate ? `(${ev.lunarDate})` : ''}
                     </p>
@@ -1379,7 +1426,9 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
             {/* Right Venue & Map Section */}
             <div className="flex flex-col justify-between p-5 text-left">
               <div>
-                <h3 className={`font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                  <h3 className={`font-serif text-xl font-bold ${tokens.headingColor}`}>{ev.title}</h3>
+                </KineticTextBlock>
                 <div className="mt-3 flex items-start gap-2 text-sm">
                   <MapPin className={`mt-0.5 h-4 w-4 shrink-0 ${tokens.accentText}`} />
                   <div className="min-w-0">
@@ -1430,7 +1479,9 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
                 <span>ITEM 0{idx + 1}</span>
                 <span>{ev.time}</span>
               </div>
-              <h3 className="mt-3 font-serif text-xl font-black text-[#111111]">{ev.title}</h3>
+              <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                <h3 className="mt-3 font-serif text-xl font-black text-[#111111]">{ev.title}</h3>
+              </KineticTextBlock>
               <p className="mt-2 text-xs font-bold text-[#1F1F1F]">
                 {ev.date || card.weddingDateDisplay}
               </p>
@@ -1483,9 +1534,11 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
               <Clock className={`h-4 w-4 ${tokens.accentText}`} />
             </div>
 
-            <h3 className={`mt-4 font-serif text-xl font-semibold ${tokens.headingColor}`}>
-              {ev.title}
-            </h3>
+            <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+              <h3 className={`mt-4 font-serif text-xl font-semibold ${tokens.headingColor}`}>
+                {ev.title}
+              </h3>
+            </KineticTextBlock>
 
             <div className="mt-4 space-y-2.5 text-sm">
               <div className="flex items-start gap-2.5">
@@ -1585,17 +1638,21 @@ export const CardGiftBanner: React.FC<{
           />
         )}
 
-        <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#B91C1C]">
-          {isBirthday ? 'GỬI LỘC CHÚC MỪNG' : 'GỬI LỘC CHUNG VUI'}
-        </p>
+        <KineticTextBlock role="eyebrow" delay={0.04}>
+          <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#B91C1C]">
+            {isBirthday ? 'GỬI LỘC CHÚC MỪNG' : 'GỬI LỘC CHUNG VUI'}
+          </p>
+        </KineticTextBlock>
 
-        <h2
-          className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${
-            isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
-          }`}
-        >
-          {isBirthday ? 'Hộp Quà & Lì Xì Sinh Nhật' : giftSig.titleLabel}
-        </h2>
+        <KineticTextBlock role="heading" sectionSeed="07" delay={0.14}>
+          <h2
+            className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${
+              isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+            }`}
+          >
+            {isBirthday ? 'Hộp Quà & Lì Xì Sinh Nhật' : giftSig.titleLabel}
+          </h2>
+        </KineticTextBlock>
         <p className={`mx-auto mt-2 max-w-md text-xs leading-relaxed ${tokens.mutedColor}`}>
           {stickerPack?.genzGiftNote
             ? stickerPack.genzGiftNote

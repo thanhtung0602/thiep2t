@@ -6,9 +6,12 @@ import { createDragAutoScroller } from '../utils/longPressDrag';
 import { KineticTextBlock, KineticTextRole } from './KineticTextMotion';
 import { parseCoupleNamePair, SmartCoupleNames } from './SmartCoupleNames';
 
-function enhanceCoupleNameElement(node: React.ReactNode): React.ReactNode {
+function enhanceCoupleNameElement(node: React.ReactNode): {
+  node: React.ReactNode;
+  isSplitCouple: boolean;
+} {
   if (!React.isValidElement<{ children?: React.ReactNode; className?: string }>(node)) {
-    return node;
+    return { node, isSplitCouple: false };
   }
   const elProps = node.props;
   const cls = typeof elProps.className === 'string' ? elProps.className : '';
@@ -21,19 +24,22 @@ function enhanceCoupleNameElement(node: React.ReactNode): React.ReactNode {
   if (typeof elProps.children === 'string') {
     const parsed = parseCoupleNamePair(elProps.children);
     if (parsed) {
-      return React.cloneElement(
-        node,
-        undefined,
-        <SmartCoupleNames
-          left={parsed.left}
-          sep={parsed.sep}
-          sepText={parsed.sep}
-          right={parsed.right}
-          align={align}
-        />
-      );
+      return {
+        node: React.cloneElement(
+          node,
+          undefined,
+          <SmartCoupleNames
+            left={parsed.left}
+            sep={parsed.sep}
+            sepText={parsed.sep}
+            right={parsed.right}
+            align={align}
+          />
+        ),
+        isSplitCouple: true,
+      };
     }
-    return node;
+    return { node, isSplitCouple: false };
   }
 
   const rawArr = React.Children.toArray(elProps.children).filter(
@@ -50,21 +56,24 @@ function enhanceCoupleNameElement(node: React.ReactNode): React.ReactNode {
       if (typeof inner === 'string') sepText = inner.trim();
     }
     if (left && right && /^(&|♥|❤|囍|×|—|\+)$/.test(sepText)) {
-      return React.cloneElement(
-        node,
-        undefined,
-        <SmartCoupleNames
-          left={left}
-          sep={rawArr[1]}
-          sepText={sepText}
-          right={right}
-          align={align}
-        />
-      );
+      return {
+        node: React.cloneElement(
+          node,
+          undefined,
+          <SmartCoupleNames
+            left={left}
+            sep={rawArr[1]}
+            sepText={sepText}
+            right={right}
+            align={align}
+          />
+        ),
+        isSplitCouple: true,
+      };
     }
   }
 
-  return node;
+  return { node, isSplitCouple: false };
 }
 
 export interface SelectedSubElementMeta {
@@ -238,9 +247,10 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     slotId === 'hero-vn-right-names' ||
     slotId.endsWith('-couple-names');
 
-  const renderedChildren = isCoupleNameSlot
+  const enhancedCouple = isCoupleNameSlot
     ? enhanceCoupleNameElement(rawRenderedChildren)
-    : rawRenderedChildren;
+    : { node: rawRenderedChildren, isSplitCouple: false };
+  const renderedChildren = enhancedCouple.node;
 
   const startSlotDrag = (
     startX: number,
@@ -587,21 +597,29 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const useMultiline = rawInputValue.length > 42 || rawInputValue.includes('\n');
 
   const kineticRole: KineticTextRole =
-    isCoupleNameSlot || slotId === 'hero-groom' || slotId === 'hero-bride'
+    isCoupleNameSlot
       ? 'hero-name'
-      : /kicker|eyebrow|top|badge|tag/i.test(slotId)
-        ? 'eyebrow'
-        : /title|headline|heading/i.test(slotId)
-          ? 'heading'
-          : 'detail';
+      : /groom/i.test(slotId)
+        ? 'groom-name'
+        : /bride/i.test(slotId)
+          ? 'bride-name'
+          : /kicker|eyebrow|top|badge|tag|pass|masthead|emblem|lv|hp/i.test(slotId)
+            ? 'eyebrow'
+            : /title|headline|heading/i.test(slotId)
+              ? 'heading'
+              : /ribbon|skill|bounty|age|monogram/i.test(slotId)
+                ? 'subheading'
+                : 'detail';
   const kineticDelay =
     kineticRole === 'eyebrow'
       ? 0.04
       : kineticRole === 'heading'
         ? 0.1
-        : kineticRole === 'hero-name'
+        : kineticRole === 'hero-name' || kineticRole === 'groom-name'
           ? 0.14
-          : 0.2;
+          : kineticRole === 'bride-name'
+            ? 0.22
+            : 0.2;
 
   return (
     <div
@@ -812,7 +830,12 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           {isEnabled ? (
             renderedChildren
           ) : (
-            <KineticTextBlock role={kineticRole} delay={kineticDelay} inline={inline}>
+            <KineticTextBlock
+              role={kineticRole}
+              delay={kineticDelay}
+              inline={inline}
+              skipLivingWrapper={enhancedCouple.isSplitCouple}
+            >
               {renderedChildren}
             </KineticTextBlock>
           )}

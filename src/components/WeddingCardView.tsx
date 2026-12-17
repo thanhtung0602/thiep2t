@@ -78,7 +78,7 @@ import { EditableSlot, SubElementControls } from './EditableSlot';
 import { EnvelopeOverlay } from './EnvelopeOverlay';
 import { CalendarDateSelection, EventCalendarCard } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
-import { CardTextMotionProvider } from './KineticTextMotion';
+import { CardTextMotionProvider, KineticTextBlock } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
@@ -1350,21 +1350,23 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                       </p>
                     )}
                   </EditableSlot>
-                  <h2
-                    className={`mt-1 font-serif font-semibold ${
-                      visualStyle === 'genz-y2k'
-                        ? 'text-white'
-                        : visualStyle === 'editorial-newspaper' ||
-                            visualStyle === 'chibi-kawaii' ||
-                            visualStyle === 'anime-manga'
-                          ? 'text-[#1F1F1F]'
-                          : tokens.headingColor
-                    } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}
-                  >
-                    {isBirthday
-                      ? 'Cùng Chờ Đón Khoảnh Khắc Thổi Nến'
-                      : 'Cùng Chúng Mình Chờ Đón Ngày Chung Đôi'}
-                  </h2>
+                  <KineticTextBlock role="subheading" delay={0.14}>
+                    <h2
+                      className={`mt-1 font-serif font-semibold ${
+                        visualStyle === 'genz-y2k'
+                          ? 'text-white'
+                          : visualStyle === 'editorial-newspaper' ||
+                              visualStyle === 'chibi-kawaii' ||
+                              visualStyle === 'anime-manga'
+                            ? 'text-[#1F1F1F]'
+                            : tokens.headingColor
+                      } ${isMobileFrame ? 'text-lg' : 'text-xl sm:text-2xl'}`}
+                    >
+                      {isBirthday
+                        ? 'Cùng Chờ Đón Khoảnh Khắc Thổi Nến'
+                        : 'Cùng Chúng Mình Chờ Đón Ngày Chung Đôi'}
+                    </h2>
+                  </KineticTextBlock>
                   <div className="mt-4 sm:mt-5">
                     <CountdownTimer
                       targetIsoDate={card.targetIsoDate}
@@ -1487,9 +1489,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#C5A059]/18 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#9B7426]">
                       <Crown className="h-3 w-3 text-[#C5A059]" /> Dress Code VIP
                     </span>
-                    <h3 className={`mt-2 font-serif text-xl font-semibold ${tokens.headingColor}`}>
-                      {vipDressCode.title}
-                    </h3>
+                    <KineticTextBlock role="subheading" delay={0.1}>
+                      <h3 className={`mt-2 font-serif text-xl font-semibold ${tokens.headingColor}`}>
+                        {vipDressCode.title}
+                      </h3>
+                    </KineticTextBlock>
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
                       {vipDressCode.colors.map((hex, cIdx) => (
                         <div key={`${hex}-${cIdx}`} className="flex flex-col items-center gap-1">
@@ -1760,13 +1764,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 >
                   <div className="flex items-center gap-2.5">
                     <Users className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />
-                    <h2
-                      className={`font-serif font-semibold ${tokens.headingColor} ${
-                        isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                      }`}
-                    >
-                      Xác Nhận Tham Dự (RSVP)
-                    </h2>
+                    <KineticTextBlock role="heading" sectionSeed="05" delay={0.08} inline>
+                      <h2
+                        className={`font-serif font-semibold ${tokens.headingColor} ${
+                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
+                        }`}
+                      >
+                        Xác Nhận Tham Dự (RSVP)
+                      </h2>
+                    </KineticTextBlock>
                   </div>
                   <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
                     {isBirthday
@@ -1964,13 +1970,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 >
                   <div className="flex items-center gap-2.5">
                     <MessageCircleHeart className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />
-                    <h2
-                      className={`font-serif font-semibold ${tokens.headingColor} ${
-                        isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                      }`}
-                    >
-                      {isBirthday ? 'Sổ Lưu Bút Chúc Mừng Sinh Nhật' : 'Sổ Lưu Bút Chúc Phúc'}
-                    </h2>
+                    <KineticTextBlock role="heading" sectionSeed="06" delay={0.12} inline>
+                      <h2
+                        className={`font-serif font-semibold ${tokens.headingColor} ${
+                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
+                        }`}
+                      >
+                        {isBirthday ? 'Sổ Lưu Bút Chúc Mừng Sinh Nhật' : 'Sổ Lưu Bút Chúc Phúc'}
+                      </h2>
+                    </KineticTextBlock>
                   </div>
                   <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
                     {isBirthday
@@ -2125,11 +2133,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             : 'border-[#C5A059]/20 bg-gradient-to-t from-[#1E1915]/68 via-[#1E1915]/36 to-transparent text-[#FAF5EC]'
         }`}
       >
-        <p className="font-serif text-xl italic">
-          {isBirthday
-            ? `Happy Birthday ${card.groom.shortName}`
-            : `${card.groom.shortName} & ${card.bride.shortName}`}
-        </p>
+        <KineticTextBlock role="hero-name" delay={0.08}>
+          <p className="font-serif text-xl italic">
+            {isBirthday
+              ? `Happy Birthday ${card.groom.shortName}`
+              : `${card.groom.shortName} & ${card.bride.shortName}`}
+          </p>
+        </KineticTextBlock>
         <p className="mt-1 text-xs opacity-75">
           {isBirthday
             ? 'Cảm ơn sự hiện diện và những lời chúc sinh nhật ấm áp từ bạn!'

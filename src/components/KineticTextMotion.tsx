@@ -2,29 +2,32 @@ import React, { createContext, useContext, useMemo, useRef } from 'react';
 import { motion, Target, TargetAndTransition, Transition, useReducedMotion } from 'framer-motion';
 import { TemplateCoverLayout } from '../types/wedding';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
+import {
+  getLivingMotionForRole,
+  KineticTextRole,
+  LivingTextMotionId,
+  resolveTemplateTextMotionSignature,
+  TemplateTextMotionSignature,
+  TextEntranceStyle,
+} from '../utils/templateTextMotionSignatures';
 import { useBidirectionalInView, useCardAutoScroll, useCardScrollRoot } from './CardMotionReveal';
 
-export type TextMotionStyle =
-  | 'gold-shimmer-rise'
-  | 'calligraphy-ink-reveal'
-  | 'editorial-letter-glide'
-  | 'romantic-bloom-float'
-  | 'cinema-spotlight-glow'
-  | 'playful-bounce-pop'
-  | 'neon-cyber-pulse'
-  | 'press-curtain-drop';
-
-export type KineticTextRole = 'hero-name' | 'eyebrow' | 'heading' | 'detail';
+export type { KineticTextRole, LivingTextMotionId, TemplateTextMotionSignature };
+export type TextMotionStyle = TextEntranceStyle;
 
 interface CardTextMotionConfig {
-  style: TextMotionStyle;
+  style: TextEntranceStyle;
+  signature: TemplateTextMotionSignature;
   bidirectional: boolean;
   replayNonce: number;
   disabled: boolean;
 }
 
+const DEFAULT_SIGNATURE = resolveTemplateTextMotionSignature('architectural-arch');
+
 const DEFAULT_CONFIG: CardTextMotionConfig = {
-  style: 'editorial-letter-glide',
+  style: DEFAULT_SIGNATURE.entranceStyle,
+  signature: DEFAULT_SIGNATURE,
   bidirectional: false,
   replayNonce: 0,
   disabled: false,
@@ -32,138 +35,12 @@ const DEFAULT_CONFIG: CardTextMotionConfig = {
 
 const CardTextMotionContext = createContext<CardTextMotionConfig>(DEFAULT_CONFIG);
 
-/**
- * Automatically selects the most fitting kinetic typography choreography
- * for each invitation template & visual style.
- */
 export function resolveTemplateTextMotionStyle(
   visualStyle: CardVisualStyle,
   coverLayout?: TemplateCoverLayout,
   isBirthday = false
-): TextMotionStyle {
-  if (coverLayout) {
-    // 1. Vietnamese calligraphy, scroll, folk heritage -> brush-ink unfurl
-    if (
-      coverLayout === 'calligraphy-crimson' ||
-      coverLayout === 'calligraphy-emerald' ||
-      coverLayout === 'vn-trau-cau-xanh' ||
-      coverLayout === 'vn-sen-hong-thuan-viet' ||
-      coverLayout === 'vn-ao-dai-do-son' ||
-      coverLayout === 'vn-tre-ngoc-lang-que' ||
-      coverLayout === 'vn-cuon-thu-hoang-gia' ||
-      coverLayout === 'vn-bach-hop-khung-vang' ||
-      coverLayout === 'vn-vu-quy-hoa-hong' ||
-      coverLayout === 'vn-do-hong-gap-ba'
-    ) {
-      return 'calligraphy-ink-reveal';
-    }
-
-    // 2. Royal Gold / Imperial / Lacquer / Heritage -> gilded shimmer rise
-    if (
-      coverLayout === 'arch-crimson' ||
-      coverLayout === 'song-hy-arch' ||
-      coverLayout === 'heritage-gold' ||
-      coverLayout === 'double-happiness-ivory' ||
-      coverLayout === 'vn-cung-dinh-hue' ||
-      coverLayout === 'vn-long-phung-son-mai' ||
-      coverLayout === 'vn-hoa-mai-nam-bo' ||
-      coverLayout === 'vn-dong-son-lac-viet' ||
-      coverLayout === 'vn-den-long-hoi-an'
-    ) {
-      return 'gold-shimmer-rise';
-    }
-
-    // 3. Newspaper / Film / Kraft / Manga -> crisp press curtain drop
-    if (
-      coverLayout === 'newspaper-vogue' ||
-      coverLayout === 'split-vertical-noir' ||
-      coverLayout === 'film-strip-retro' ||
-      coverLayout === 'wax-seal-kraft' ||
-      coverLayout === 'manga-panel-story' ||
-      coverLayout === 'genz-breaking-news' ||
-      coverLayout === 'genz-het-e-bill' ||
-      coverLayout === 'cartoon-pirate-wanted'
-    ) {
-      return 'press-curtain-drop';
-    }
-
-    // 4. Gen Z / Neon / Cyber / Vinyl -> neon cyber pulse
-    if (
-      coverLayout === 'genz-y2k-cd' ||
-      coverLayout === 'genz-ig-story' ||
-      coverLayout === 'genz-vinyl-playlist' ||
-      coverLayout === 'genz-meme-groupchat' ||
-      coverLayout === 'genz-concert-slay' ||
-      coverLayout === 'birthday-y2k-neon' ||
-      coverLayout === 'cartoon-electric-cute'
-    ) {
-      return 'neon-cyber-pulse';
-    }
-
-    // 5. Midnight Gala / Velvet Halo / Sapphire / Glass -> cinema spotlight glow
-    if (
-      coverLayout === 'midnight-gala' ||
-      coverLayout === 'golden-circle-velvet' ||
-      coverLayout === 'royal-blue-silver' ||
-      coverLayout === 'glass-blur-modern' ||
-      coverLayout === 'birthday-champagne-gala' ||
-      coverLayout === 'cartoon-magic-moon'
-    ) {
-      return 'cinema-spotlight-glow';
-    }
-
-    // 6. Chibi / Cartoon / Kids Birthday -> playful bounce pop
-    if (
-      coverLayout === 'chibi-couple-sticker' ||
-      coverLayout === 'chibi-tea-ceremony' ||
-      coverLayout === 'webtoon-pastel-chat' ||
-      coverLayout === 'birthday-pastel-balloon' ||
-      coverLayout === 'birthday-kids-chibi' ||
-      coverLayout === 'cartoon-robocat-door' ||
-      coverLayout === 'cartoon-birthday-party'
-    ) {
-      return 'playful-bounce-pop';
-    }
-
-    // 7. Floral / Garden / Pastel / Romance -> dreamy romantic bloom float
-    if (
-      coverLayout === 'envelope-olive' ||
-      coverLayout === 'sage-lotus' ||
-      coverLayout === 'lavender-blush' ||
-      coverLayout === 'peach-blossom-tet' ||
-      coverLayout === 'anime-sakura-sky' ||
-      coverLayout === 'tropical-palm' ||
-      coverLayout === 'terracotta-boho' ||
-      coverLayout === 'birthday-floral-brunch' ||
-      coverLayout === 'birthday-rose-couture' ||
-      coverLayout === 'cartoon-forest-spirit' ||
-      coverLayout === 'vn-hoa-mau-don-vuon-xuan' ||
-      coverLayout === 'vn-hoa-xanh-navy'
-    ) {
-      return 'romantic-bloom-float';
-    }
-  }
-
-  // VisualStyle fallbacks
-  switch (visualStyle) {
-    case 'imperial-royal':
-      return 'gold-shimmer-rise';
-    case 'editorial-newspaper':
-      return 'press-curtain-drop';
-    case 'genz-y2k':
-      return 'neon-cyber-pulse';
-    case 'gala-cinema':
-    case 'birthday-luxury':
-      return 'cinema-spotlight-glow';
-    case 'chibi-kawaii':
-    case 'birthday-party':
-      return 'playful-bounce-pop';
-    case 'botanical-garden':
-    case 'anime-manga':
-      return 'romantic-bloom-float';
-    default:
-      return isBirthday ? 'playful-bounce-pop' : 'editorial-letter-glide';
-  }
+): TextEntranceStyle {
+  return resolveTemplateTextMotionSignature(visualStyle, coverLayout, isBirthday).entranceStyle;
 }
 
 export const CardTextMotionProvider: React.FC<{
@@ -183,10 +60,19 @@ export const CardTextMotionProvider: React.FC<{
   disabled = false,
   children,
 }) => {
-  const style = resolveTemplateTextMotionStyle(visualStyle, coverLayout, isBirthday);
+  const signature = useMemo(
+    () => resolveTemplateTextMotionSignature(visualStyle, coverLayout, isBirthday),
+    [visualStyle, coverLayout, isBirthday]
+  );
   const value = useMemo(
-    () => ({ style, bidirectional, replayNonce, disabled }),
-    [style, bidirectional, replayNonce, disabled]
+    () => ({
+      style: signature.entranceStyle,
+      signature,
+      bidirectional,
+      replayNonce,
+      disabled,
+    }),
+    [signature, bidirectional, replayNonce, disabled]
   );
   return (
     <CardTextMotionContext.Provider value={value}>
@@ -199,8 +85,63 @@ export function useCardTextMotion(): CardTextMotionConfig {
   return useContext(CardTextMotionContext);
 }
 
-function getKineticSpec(
-  style: TextMotionStyle,
+export function getLivingMotionCssClass(motionId: LivingTextMotionId): string {
+  switch (motionId) {
+    case 'wave-words':
+      return 'thiep-live-wave-float';
+    case 'wave-float':
+      return 'thiep-live-wave-float';
+    case 'wave-counter':
+      return 'thiep-live-wave-counter';
+    case 'silk-sway':
+      return 'thiep-live-silk-sway';
+    case 'breath-bloom':
+      return 'thiep-live-breath-bloom';
+    case 'ribbon-drift':
+      return 'thiep-live-ribbon-drift';
+    case 'orbital-glide':
+      return 'thiep-live-orbital-glide';
+    case 'calligraphy-brush':
+      return 'thiep-live-calligraphy-brush';
+    case 'elastic-bob':
+      return 'thiep-live-elastic-bob';
+    case 'pendulum-tilt':
+      return 'thiep-live-pendulum-tilt';
+    case 'gold-shimmer':
+      return 'thiep-live-gold-shimmer';
+    case 'spotlight-pulse':
+      return 'thiep-live-spotlight-pulse';
+    case 'neon-beat':
+      return 'thiep-live-neon-beat';
+    case 'heartbeat-pulse':
+      return 'thiep-live-heartbeat-pulse';
+    default:
+      return 'thiep-live-wave-float';
+  }
+}
+
+function getRolePhaseOffsetSec(role: KineticTextRole): number {
+  switch (role) {
+    case 'eyebrow':
+      return 0;
+    case 'hero-name':
+      return 0.18;
+    case 'heading':
+      return 0.32;
+    case 'groom-name':
+      return 0.12;
+    case 'bride-name':
+      return 0.56;
+    case 'subheading':
+      return 0.44;
+    case 'detail':
+    default:
+      return 0.68;
+  }
+}
+
+function getKineticEntranceSpec(
+  style: TextEntranceStyle,
   role: KineticTextRole,
   enterFrom: 'top' | 'bottom',
   isAutoScrolling: boolean,
@@ -209,15 +150,18 @@ function getKineticSpec(
   hidden: Target;
   visible: TargetAndTransition;
   transition: Transition;
-  ambientClass: string;
 } {
   const dir = enterFrom === 'top' ? -1 : 1;
   const speedScale = isAutoScrolling ? 1.1 : 1;
   const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
   const isHero = role === 'hero-name';
-  const isHeading = role === 'heading' || isHero;
+  const isName = role === 'hero-name' || role === 'groom-name' || role === 'bride-name';
+  const isHeading = role === 'heading' || role === 'subheading' || isName;
   const easeVelvet: [number, number, number, number] = [0.16, 1, 0.3, 1];
   const easeCinema: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+  // Subtle directional difference between groom & bride so they enter gracefully from opposite sides!
+  const sideBias = role === 'groom-name' ? -14 : role === 'bride-name' ? 14 : 0;
 
   switch (style) {
     case 'calligraphy-ink-reveal':
@@ -225,7 +169,7 @@ function getKineticSpec(
         hidden: {
           opacity: 0,
           clipPath: 'inset(-14% 100% -14% -10%)',
-          x: -10,
+          x: sideBias || -10,
         },
         visible: {
           opacity: 1,
@@ -233,111 +177,86 @@ function getKineticSpec(
           x: 0,
         },
         transition: {
-          duration: (isHero ? 1.35 : 1.05) * speedScale,
+          duration: (isHero ? 1.32 : 1.02) * speedScale,
           delay: syncedDelay,
           ease: easeCinema,
         },
-        ambientClass: '',
       };
 
     case 'gold-shimmer-rise':
       return {
         hidden: {
           opacity: 0,
+          x: sideBias,
           y: dir * (isHero ? 24 : 16),
           scale: isHeading ? 0.96 : 0.98,
         },
-        visible: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        },
+        visible: { opacity: 1, x: 0, y: 0, scale: 1 },
         transition: {
-          duration: (isHero ? 1.25 : 0.98) * speedScale,
+          duration: (isHero ? 1.24 : 0.96) * speedScale,
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: isHero ? 'thiep-text-gold-glow' : '',
       };
 
     case 'romantic-bloom-float':
       return {
         hidden: {
           opacity: 0,
+          x: sideBias,
           y: dir * (isHero ? 20 : 14),
-          scale: isHero ? 0.92 : 0.96,
+          scale: isName ? 0.92 : 0.96,
         },
-        visible: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        },
+        visible: { opacity: 1, x: 0, y: 0, scale: 1 },
         transition: {
-          duration: (isHero ? 1.32 : 1.05) * speedScale,
+          duration: (isHero ? 1.3 : 1.02) * speedScale,
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: '',
       };
 
     case 'cinema-spotlight-glow':
       return {
         hidden: {
           opacity: 0,
+          x: sideBias,
           scale: isHeading ? 1.06 : 1.02,
           y: dir * 12,
         },
-        visible: {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-        },
+        visible: { opacity: 1, x: 0, scale: 1, y: 0 },
         transition: {
-          duration: (isHero ? 1.35 : 1.05) * speedScale,
+          duration: (isHero ? 1.32 : 1.02) * speedScale,
           delay: syncedDelay,
           ease: easeCinema,
         },
-        ambientClass: isHero ? 'thiep-text-spotlight' : '',
       };
 
     case 'playful-bounce-pop':
       return {
         hidden: {
           opacity: 0,
+          x: sideBias,
           scale: isHeading ? 0.88 : 0.94,
           y: dir * 16,
-          rotate: isHero ? -2 : 0,
+          rotate: isHero ? -2.2 : role === 'bride-name' ? 1.8 : role === 'groom-name' ? -1.8 : 0,
         },
-        visible: {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          rotate: 0,
-        },
+        visible: { opacity: 1, x: 0, scale: 1, y: 0, rotate: 0 },
         transition: {
-          duration: (isHero ? 1.05 : 0.85) * speedScale,
+          duration: (isHero ? 1.02 : 0.84) * speedScale,
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: '',
       };
 
     case 'neon-cyber-pulse':
       return {
-        hidden: {
-          opacity: 0,
-          x: -18,
-        },
-        visible: {
-          opacity: 1,
-          x: 0,
-        },
+        hidden: { opacity: 0, x: sideBias || -18, skewX: isHeading ? -4 : 0 },
+        visible: { opacity: 1, x: 0, skewX: 0 },
         transition: {
-          duration: (isHero ? 0.95 : 0.78) * speedScale,
+          duration: (isHero ? 0.94 : 0.78) * speedScale,
           delay: syncedDelay,
           ease: easeCinema,
         },
-        ambientClass: isHero ? 'thiep-text-neon' : '',
       };
 
     case 'press-curtain-drop':
@@ -353,50 +272,238 @@ function getKineticSpec(
           y: 0,
         },
         transition: {
-          duration: (isHero ? 1.15 : 0.92) * speedScale,
+          duration: (isHero ? 1.12 : 0.9) * speedScale,
           delay: syncedDelay,
           ease: easeCinema,
         },
-        ambientClass: '',
+      };
+
+    case 'wave-cascade-up':
+      return {
+        hidden: {
+          opacity: 0,
+          x: sideBias,
+          y: dir * (isHero ? 26 : 18),
+          rotate: role === 'eyebrow' ? -1 : 0,
+        },
+        visible: { opacity: 1, x: 0, y: 0, rotate: 0 },
+        transition: {
+          duration: (isHero ? 1.28 : 0.98) * speedScale,
+          delay: syncedDelay,
+          ease: easeVelvet,
+        },
+      };
+
+    case 'silk-ribbon-unfurl':
+      return {
+        hidden: {
+          opacity: 0,
+          x: sideBias || (role === 'eyebrow' ? 14 : -14),
+          y: dir * 10,
+          scale: 0.97,
+        },
+        visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+        transition: {
+          duration: (isHero ? 1.25 : 0.98) * speedScale,
+          delay: syncedDelay,
+          ease: easeCinema,
+        },
+      };
+
+    case 'diagonal-prism-sweep':
+      return {
+        hidden: {
+          opacity: 0,
+          x: sideBias || (dir * -14),
+          y: dir * 16,
+          scale: 0.95,
+        },
+        visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+        transition: {
+          duration: (isHero ? 1.1 : 0.88) * speedScale,
+          delay: syncedDelay,
+          ease: easeCinema,
+        },
+      };
+
+    case 'arch-feather-settle':
+      return {
+        hidden: {
+          opacity: 0,
+          x: sideBias,
+          y: dir * (isHero ? -18 : 14),
+          scale: 0.96,
+        },
+        visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+        transition: {
+          duration: (isHero ? 1.3 : 1.0) * speedScale,
+          delay: syncedDelay,
+          ease: easeVelvet,
+        },
       };
 
     case 'editorial-letter-glide':
     default:
       return {
-        hidden: {
-          opacity: 0,
-          y: dir * (isHero ? 20 : 14),
-        },
-        visible: {
-          opacity: 1,
-          y: 0,
-        },
+        hidden: { opacity: 0, x: sideBias, y: dir * (isHero ? 20 : 14) },
+        visible: { opacity: 1, x: 0, y: 0 },
         transition: {
-          duration: (isHero ? 1.25 : 0.96) * speedScale,
+          duration: (isHero ? 1.22 : 0.94) * speedScale,
           delay: syncedDelay,
           ease: easeVelvet,
         },
-        ambientClass: '',
       };
   }
+}
+
+/**
+ * Turns a plain string into smoothly undulating per-word wave spans while preserving
+ * 100% of Vietnamese diacritics and cursive script ligatures!
+ */
+function renderWaveString(
+  text: string,
+  tempoSec: number,
+  baseDelaySec: number,
+  counter: { idx: number }
+): React.ReactNode {
+  if (!text.trim()) return text;
+  // Split preserving whitespace so spacing stays pixel-identical
+  const tokens = text.split(/(\s+)/);
+  const nonEmptyWordCount = tokens.filter((t) => t.trim().length > 0).length;
+  if (nonEmptyWordCount < 2) {
+    const delay = baseDelaySec + counter.idx * 0.14;
+    counter.idx += 1;
+    return (
+      <span
+        className="thiep-live-wave-word"
+        style={
+          {
+            '--tk-tempo': `${tempoSec}s`,
+            '--tk-delay': `${delay.toFixed(2)}s`,
+          } as React.CSSProperties
+        }
+      >
+        {text}
+      </span>
+    );
+  }
+
+  return tokens.map((tok, i) => {
+    if (!tok.trim()) {
+      return <React.Fragment key={`sp-${i}`}>{tok}</React.Fragment>;
+    }
+    const delay = baseDelaySec + counter.idx * 0.16;
+    counter.idx += 1;
+    return (
+      <span
+        key={`w-${i}-${counter.idx}`}
+        className="thiep-live-wave-word"
+        style={
+          {
+            '--tk-tempo': `${tempoSec}s`,
+            '--tk-delay': `${delay.toFixed(2)}s`,
+          } as React.CSSProperties
+        }
+      >
+        {tok}
+      </span>
+    );
+  });
+}
+
+const WAVE_SAFE_INTRINSIC_TAGS = new Set([
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'p',
+  'span',
+  'strong',
+  'em',
+  'small',
+  'div',
+]);
+
+/**
+ * Safely enhances plain text nodes inside headings/spans into staggered rolling wave words.
+ * Never mutates custom React components (like SmartCoupleNames which has its own wave engine).
+ */
+function enhanceChildrenWithWordWave(
+  node: React.ReactNode,
+  tempoSec: number,
+  baseDelaySec: number,
+  counter: { idx: number },
+  depth = 0
+): { rendered: React.ReactNode; applied: boolean } {
+  if (depth > 3 || node === null || node === undefined || typeof node === 'boolean') {
+    return { rendered: node, applied: false };
+  }
+
+  if (typeof node === 'string') {
+    if (!node.trim()) return { rendered: node, applied: false };
+    return {
+      rendered: renderWaveString(node, tempoSec, baseDelaySec, counter),
+      applied: true,
+    };
+  }
+
+  if (Array.isArray(node)) {
+    let anyApplied = false;
+    const mapped = node.map((child, idx) => {
+      const res = enhanceChildrenWithWordWave(child, tempoSec, baseDelaySec, counter, depth + 1);
+      if (res.applied) anyApplied = true;
+      return React.isValidElement(res.rendered)
+        ? React.cloneElement(res.rendered, { key: res.rendered.key ?? `arr-${idx}` })
+        : <React.Fragment key={`arr-${idx}`}>{res.rendered}</React.Fragment>;
+    });
+    return { rendered: mapped, applied: anyApplied };
+  }
+
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    // Only recurse into safe intrinsic text containers (skip icons, SVGs, SmartCoupleNames, buttons, etc.)
+    if (typeof node.type === 'string' && WAVE_SAFE_INTRINSIC_TAGS.has(node.type)) {
+      const childRes = enhanceChildrenWithWordWave(
+        node.props.children,
+        tempoSec,
+        baseDelaySec,
+        counter,
+        depth + 1
+      );
+      if (childRes.applied) {
+        return {
+          rendered: React.cloneElement(node, undefined, childRes.rendered),
+          applied: true,
+        };
+      }
+    }
+  }
+
+  return { rendered: node, applied: false };
 }
 
 interface KineticTextBlockProps {
   role?: KineticTextRole;
   delay?: number;
   inline?: boolean;
+  /** Optional section index/key ("01", "02", "03"...) so headings across sections also vary smoothly */
+  sectionSeed?: string | number;
+  /** Set true when children already run their own split living motion (e.g. SmartCoupleNames) */
+  skipLivingWrapper?: boolean;
   className?: string;
   children: React.ReactNode;
 }
 
 /**
- * Animates typography in harmony with the invitation's theme style,
- * bidirectional scrolling, and gentle auto-scroll cadence.
+ * Animates typography with:
+ *  1) Scroll-reveal entrance choreography tailored to the template.
+ *  2) Continuous GPU-composited living wave/sway/bloom/shimmer motion unique per line & per template!
  */
 export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
   role = 'heading',
   delay = 0,
   inline = false,
+  sectionSeed,
+  skipLivingWrapper = false,
   className = '',
   children,
 }) => {
@@ -421,7 +528,34 @@ export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
     );
   }
 
-  const spec = getKineticSpec(config.style, role, enterFrom, isAutoScrolling, delay);
+  const entranceSpec = getKineticEntranceSpec(
+    config.style,
+    role,
+    enterFrom,
+    isAutoScrolling,
+    delay
+  );
+
+  const livingMotion = getLivingMotionForRole(config.signature, role, sectionSeed);
+  const tempoSec = config.signature.tempoSec;
+  const phaseDelaySec = getRolePhaseOffsetSec(role);
+
+  let innerContent: React.ReactNode = children;
+  let wrapperLivingClass = skipLivingWrapper ? '' : getLivingMotionCssClass(livingMotion);
+
+  if (!skipLivingWrapper && livingMotion === 'wave-words') {
+    const waveResult = enhanceChildrenWithWordWave(
+      children,
+      Math.max(3.2, tempoSec - 0.5),
+      phaseDelaySec,
+      { idx: 0 }
+    );
+    if (waveResult.applied) {
+      innerContent = waveResult.rendered;
+      // Individual words carry the rolling wave; don't double-animate the container!
+      wrapperLivingClass = '';
+    }
+  }
 
   return (
     <div
@@ -429,15 +563,27 @@ export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
       className={`${inline ? 'inline-block max-w-full' : 'block max-w-full'} ${className}`}
     >
       <motion.div
-        initial={spec.hidden}
-        animate={isVisible ? spec.visible : spec.hidden}
-        transition={isVisible ? spec.transition : { duration: 0.22, ease: 'easeOut' }}
+        initial={entranceSpec.hidden}
+        animate={isVisible ? entranceSpec.visible : entranceSpec.hidden}
+        transition={isVisible ? entranceSpec.transition : { duration: 0.22, ease: 'easeOut' }}
         style={{ willChange: isVisible ? 'auto' : 'transform, opacity' }}
-        className={`${inline ? 'inline-block max-w-full' : 'block max-w-full'} ${
-          isVisible ? spec.ambientClass : ''
-        }`}
+        className={inline ? 'inline-block max-w-full' : 'block max-w-full'}
       >
-        {children}
+        <div
+          style={
+            wrapperLivingClass
+              ? ({
+                  '--tk-tempo': `${tempoSec}s`,
+                  '--tk-delay': `${phaseDelaySec}s`,
+                } as React.CSSProperties)
+              : undefined
+          }
+          className={`${inline ? 'inline-block max-w-full' : 'block max-w-full'} ${
+            isVisible ? wrapperLivingClass : ''
+          }`}
+        >
+          {innerContent}
+        </div>
       </motion.div>
     </div>
   );

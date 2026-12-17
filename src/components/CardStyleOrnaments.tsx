@@ -39,7 +39,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             <span>2027</span>
           </div>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2
             className={`mt-3 font-serif font-black uppercase tracking-tight ${tokens.headingColor} ${headingSize}`}
           >
@@ -74,7 +74,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${headingSize}`}>
             {title}
           </h2>
@@ -106,7 +106,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-1.5 font-serif italic font-semibold ${tokens.headingColor} ${headingSize}`}>
             {title}
           </h2>
@@ -131,7 +131,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             <span>{eyebrow}</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-3 font-sans font-extrabold tracking-tight ${tokens.headingColor} ${headingSize}`}>
             {title}
           </h2>
@@ -156,7 +156,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             <span>{eyebrow}</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-3 font-serif font-bold ${tokens.headingColor} ${headingSize}`}>
             {title}
           </h2>
@@ -179,7 +179,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             <span>[ {sectionIndex} // {eyebrow} ]</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-2.5 font-sans font-black tracking-tight text-[#FDF4FF] ${headingSize}`}>
             {title}
           </h2>
@@ -214,7 +214,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
           <h2 className={`mt-1.5 font-serif font-semibold ${tokens.headingColor} ${headingSize}`}>
             {title}
           </h2>
@@ -239,7 +239,7 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
           {eyebrow}
         </p>
       </KineticTextBlock>
-      <KineticTextBlock role="heading" delay={0.14}>
+      <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
         <h2 className={`mt-2 font-serif italic font-semibold ${tokens.headingColor} ${headingSize}`}>
           {title}
         </h2>

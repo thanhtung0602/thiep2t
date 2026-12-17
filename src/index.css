@@ -318,44 +318,225 @@
   contain: layout style;
 }
 
-/* Theme-tailored subtle ambient typography sheen (pure text-shadow, ZERO transform/filter conflict with Framer Motion!) */
+/* Theme-tailored continuous living kinetic typography (pure GPU transform/text-shadow on inner wrapper — ZERO conflict with Framer Motion reveal!) */
+@keyframes thiep-text-wave-word {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  30% {
+    transform: translate3d(0, -5px, 0);
+  }
+  65% {
+    transform: translate3d(0, 2.5px, 0);
+  }
+}
+
+@keyframes thiep-text-wave-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes thiep-text-wave-counter {
+  0%, 100% {
+    transform: translate3d(0, 2px, 0) rotateZ(-0.5deg);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0) rotateZ(0.6deg);
+  }
+}
+
+@keyframes thiep-text-silk-sway {
+  0%, 100% {
+    transform: translate3d(-2.5px, 0, 0) rotateZ(-0.9deg);
+  }
+  50% {
+    transform: translate3d(2.5px, -2.5px, 0) rotateZ(0.9deg);
+  }
+}
+
+@keyframes thiep-text-breath-bloom {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.032);
+  }
+}
+
+@keyframes thiep-text-ribbon-drift {
+  0%, 100% {
+    transform: translate3d(-3.5px, 0, 0);
+  }
+  50% {
+    transform: translate3d(3.5px, 0, 0);
+  }
+}
+
+@keyframes thiep-text-orbital-glide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(3px, -3px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+  75% {
+    transform: translate3d(-3px, -2px, 0);
+  }
+}
+
+@keyframes thiep-text-calligraphy-brush {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  35% {
+    transform: translate3d(2px, -3px, 0) skewX(-1.6deg);
+  }
+  70% {
+    transform: translate3d(-1.5px, 1px, 0) skewX(1.2deg);
+  }
+}
+
+@keyframes thiep-text-elastic-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(0, -5.5px, 0) scale(1.028);
+  }
+  52% {
+    transform: translate3d(0, 1.5px, 0) scale(0.99);
+  }
+  72% {
+    transform: translate3d(0, -2.5px, 0) scale(1.012);
+  }
+}
+
+@keyframes thiep-text-pendulum-tilt {
+  0%, 100% {
+    transform: rotateZ(-1.25deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotateZ(1.25deg) translate3d(0, -2px, 0);
+  }
+}
+
 @keyframes thiep-text-gold-glow {
   0%, 100% {
+    transform: translate3d(0, 0, 0);
     text-shadow: 0 0 0px rgba(229, 193, 88, 0);
   }
   50% {
-    text-shadow: 0 0 12px rgba(229, 193, 88, 0.36);
+    transform: translate3d(0, -3px, 0);
+    text-shadow: 0 0 14px rgba(229, 193, 88, 0.42);
   }
 }
 
 @keyframes thiep-text-spotlight {
   0%, 100% {
-    text-shadow: 0 0 2px rgba(255, 244, 214, 0.12);
+    transform: scale(1);
+    text-shadow: 0 0 2px rgba(255, 244, 214, 0.14);
   }
   50% {
-    text-shadow: 0 0 14px rgba(245, 223, 169, 0.42);
+    transform: scale(1.024);
+    text-shadow: 0 0 16px rgba(245, 223, 169, 0.46);
   }
 }
 
 @keyframes thiep-text-neon {
   0%, 100% {
-    text-shadow: 0 0 6px rgba(34, 211, 238, 0.42);
+    transform: translate3d(0, 0, 0);
+    text-shadow: 0 0 6px rgba(34, 211, 238, 0.45);
   }
   50% {
-    text-shadow: 0 0 12px rgba(255, 61, 154, 0.55);
+    transform: translate3d(0, -3.5px, 0);
+    text-shadow: 0 0 14px rgba(255, 61, 154, 0.62);
   }
 }
 
+@keyframes thiep-text-heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.045);
+  }
+  34% {
+    transform: scale(1);
+  }
+  52% {
+    transform: scale(1.028);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+.thiep-live-wave-word {
+  display: inline-block;
+  animation: thiep-text-wave-word var(--tk-tempo, 3.8s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-wave-float {
+  animation: thiep-text-wave-float var(--tk-tempo, 4.4s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-wave-counter {
+  animation: thiep-text-wave-counter var(--tk-tempo, 4.6s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-silk-sway {
+  animation: thiep-text-silk-sway var(--tk-tempo, 5s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-breath-bloom {
+  animation: thiep-text-breath-bloom var(--tk-tempo, 4.8s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-ribbon-drift {
+  animation: thiep-text-ribbon-drift var(--tk-tempo, 5.2s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-orbital-glide {
+  animation: thiep-text-orbital-glide var(--tk-tempo, 5.4s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-calligraphy-brush {
+  animation: thiep-text-calligraphy-brush var(--tk-tempo, 4.9s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-elastic-bob {
+  animation: thiep-text-elastic-bob var(--tk-tempo, 3.6s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-pendulum-tilt {
+  transform-origin: top center;
+  animation: thiep-text-pendulum-tilt var(--tk-tempo, 4.7s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-gold-shimmer,
 .thiep-text-gold-glow {
-  animation: thiep-text-gold-glow 4.6s ease-in-out infinite;
+  animation: thiep-text-gold-glow var(--tk-tempo, 4.6s) ease-in-out var(--tk-delay, 0s) infinite;
 }
 
+.thiep-live-spotlight-pulse,
 .thiep-text-spotlight {
-  animation: thiep-text-spotlight 4.8s ease-in-out infinite;
+  animation: thiep-text-spotlight var(--tk-tempo, 4.8s) ease-in-out var(--tk-delay, 0s) infinite;
 }
 
+.thiep-live-neon-beat,
 .thiep-text-neon {
-  animation: thiep-text-neon 3.6s ease-in-out infinite;
+  animation: thiep-text-neon var(--tk-tempo, 3.6s) ease-in-out var(--tk-delay, 0s) infinite;
+}
+
+.thiep-live-heartbeat-pulse {
+  animation: thiep-text-heartbeat var(--tk-tempo, 4.2s) ease-in-out var(--tk-delay, 0s) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -366,7 +547,21 @@
   .animate-spin-slow,
   .thiep-text-gold-glow,
   .thiep-text-spotlight,
-  .thiep-text-neon {
+  .thiep-text-neon,
+  .thiep-live-wave-word,
+  .thiep-live-wave-float,
+  .thiep-live-wave-counter,
+  .thiep-live-silk-sway,
+  .thiep-live-breath-bloom,
+  .thiep-live-ribbon-drift,
+  .thiep-live-orbital-glide,
+  .thiep-live-calligraphy-brush,
+  .thiep-live-elastic-bob,
+  .thiep-live-pendulum-tilt,
+  .thiep-live-gold-shimmer,
+  .thiep-live-spotlight-pulse,
+  .thiep-live-neon-beat,
+  .thiep-live-heartbeat-pulse {
     animation: none !important;
   }
 }

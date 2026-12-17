@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { getLivingMotionCssClass, useCardTextMotion } from './KineticTextMotion';
 
 export interface ParsedCoupleName {
   left: string;
@@ -107,6 +108,7 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
   align = 'center',
 }) => {
   const rootRef = useRef<HTMLSpanElement | null>(null);
+  const textMotion = useCardTextMotion();
   const [layout, setLayout] = useState<{
     stacked: boolean;
     leftFits: boolean;
@@ -189,6 +191,30 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
   const alignItemsClass =
     align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center';
 
+  const enableLivingSplit = !textMotion.disabled;
+  const tempoSec = textMotion.signature.tempoSec;
+  const isWaveHero = textMotion.signature.heroNameMotion === 'wave-words';
+
+  const groomClass = enableLivingSplit
+    ? isWaveHero
+      ? 'thiep-live-wave-word'
+      : getLivingMotionCssClass(textMotion.signature.groomNameMotion)
+    : '';
+  const sepClass = enableLivingSplit ? 'thiep-live-heartbeat-pulse' : '';
+  const brideClass = enableLivingSplit
+    ? isWaveHero
+      ? 'thiep-live-wave-word'
+      : getLivingMotionCssClass(textMotion.signature.brideNameMotion)
+    : '';
+
+  const mkStyle = (delaySec: number): React.CSSProperties | undefined =>
+    enableLivingSplit
+      ? ({
+          '--tk-tempo': `${tempoSec}s`,
+          '--tk-delay': `${delaySec}s`,
+        } as React.CSSProperties)
+      : undefined;
+
   if (layout.stacked) {
     return (
       <span
@@ -196,17 +222,24 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
         className={`inline-flex max-w-full flex-col ${alignItemsClass} px-1 leading-[1.18]`}
       >
         <span
-          className={
+          style={mkStyle(0)}
+          className={`${
             layout.leftFits ? 'whitespace-nowrap px-0.5' : 'max-w-full break-words text-balance px-0.5'
-          }
+          } ${groomClass}`}
         >
           {left}
         </span>
-        <span className="my-[0.08em] text-[0.76em] leading-none opacity-90">{sep}</span>
         <span
-          className={
+          style={mkStyle(0.24)}
+          className={`my-[0.08em] inline-block text-[0.76em] leading-none opacity-90 ${sepClass}`}
+        >
+          {sep}
+        </span>
+        <span
+          style={mkStyle(0.46)}
+          className={`${
             layout.rightFits ? 'whitespace-nowrap px-0.5' : 'max-w-full break-words text-balance px-0.5'
-          }
+          } ${brideClass}`}
         >
           {right}
         </span>
@@ -219,9 +252,15 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
       ref={rootRef}
       className="inline-flex max-w-full items-baseline justify-center whitespace-nowrap px-1"
     >
-      <span className="px-0.5">{left}</span>
-      <span className="mx-[0.2em]">{sep}</span>
-      <span className="px-0.5">{right}</span>
+      <span style={mkStyle(0)} className={`inline-block px-0.5 ${groomClass}`}>
+        {left}
+      </span>
+      <span style={mkStyle(0.24)} className={`mx-[0.2em] inline-block ${sepClass}`}>
+        {sep}
+      </span>
+      <span style={mkStyle(0.46)} className={`inline-block px-0.5 ${brideClass}`}>
+        {right}
+      </span>
     </span>
   );
 };

@@ -193,19 +193,19 @@ function computeCard3DPose(
 
     // 7. BOOK SPREAD 3D — Hardcover fine-art wedding book angled pages
     case 'book-spread-3d': {
-      const xSteps = compact ? [0, cardW * 0.52, cardW * 0.9] : [0, cardW * 0.64, cardW * 1.12, cardW * 1.48];
-      const rotY = [0, -52, -62, -68];
-      const scales = [1, 0.88, 0.75, 0.62];
+      const xSteps = compact ? [0, cardW * 0.56, cardW * 0.96] : [0, cardW * 0.68, cardW * 1.18, cardW * 1.56];
+      const rotY = [0, -34, -46, -54];
+      const scales = [1, 0.88, 0.76, 0.64];
       return {
         x: sign * (xSteps[abs] ?? cardW * 1.65),
         y: abs * 3,
-        scale: scales[abs] ?? 0.55,
-        rotateY: sign * (rotY[abs] ?? -68),
+        scale: scales[abs] ?? 0.58,
+        rotateY: sign * (rotY[abs] ?? -54),
         rotateX: 0,
         rotateZ: 0,
-        opacity: abs === 0 ? 1 : abs === 1 ? 0.94 : abs === 2 ? 0.7 : 0.4,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.95 : abs === 2 ? 0.74 : 0.45,
         zIndex,
-        dimOpacity: abs * 0.14,
+        dimOpacity: abs * 0.09,
       };
     }
 
@@ -281,21 +281,21 @@ function computeCard3DPose(
       };
     }
 
-    // 12. PRISM CUBE FLIP — 3D isometric crystal cube facet rotation
+    // 12. PRISM CUBE FLIP — 3D isometric crystal cube facet rotation (kept readable & clear!)
     case 'prism-cube-flip': {
-      const xSteps = compact ? [0, cardW * 0.62, cardW * 0.96] : [0, cardW * 0.74, cardW * 1.18, cardW * 1.48];
-      const rotY = [0, -72, -86, -90];
-      const scales = [1, 0.83, 0.64, 0.48];
+      const xSteps = compact ? [0, cardW * 0.64, cardW * 1.06] : [0, cardW * 0.76, cardW * 1.24, cardW * 1.62];
+      const rotY = [0, -40, -54, -62];
+      const scales = [1, 0.86, 0.72, 0.58];
       return {
-        x: sign * (xSteps[abs] ?? cardW * 1.5),
+        x: sign * (xSteps[abs] ?? cardW * 1.65),
         y: 0,
-        scale: scales[abs] ?? 0.45,
-        rotateY: sign * (rotY[abs] ?? -90),
+        scale: scales[abs] ?? 0.52,
+        rotateY: sign * (rotY[abs] ?? -62),
         rotateX: 0,
         rotateZ: 0,
-        opacity: abs === 0 ? 1 : abs === 1 ? 0.88 : abs === 2 ? 0.42 : 0.15,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.92 : abs === 2 ? 0.62 : 0.3,
         zIndex,
-        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.22 : 0.42,
+        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.11 : 0.2,
       };
     }
 
@@ -320,19 +320,19 @@ function computeCard3DPose(
 
     // 14. MAGAZINE FLIP BOOK — Luxury editorial 2-page wedding magazine spread with spine hinge
     case 'magazine-flip-book': {
-      const xSteps = compact ? [0, cardW * 0.56, cardW * 0.94] : [0, cardW * 0.72, cardW * 1.24, cardW * 1.62];
-      const rotY = [0, -40, -64, -76];
-      const scales = [1, 0.9, 0.76, 0.6];
+      const xSteps = compact ? [0, cardW * 0.6, cardW * 1.02] : [0, cardW * 0.74, cardW * 1.28, cardW * 1.68];
+      const rotY = [0, -30, -46, -56];
+      const scales = [1, 0.9, 0.78, 0.64];
       return {
-        x: sign * (xSteps[abs] ?? cardW * 1.7),
+        x: sign * (xSteps[abs] ?? cardW * 1.75),
         y: abs === 1 ? 2 : abs * 5,
-        scale: scales[abs] ?? 0.54,
-        rotateY: sign * (rotY[abs] ?? -76),
+        scale: scales[abs] ?? 0.56,
+        rotateY: sign * (rotY[abs] ?? -56),
         rotateX: 0,
         rotateZ: 0,
-        opacity: abs === 0 ? 1 : abs === 1 ? 0.96 : abs === 2 ? 0.68 : 0.34,
+        opacity: abs === 0 ? 1 : abs === 1 ? 0.96 : abs === 2 ? 0.74 : 0.42,
         zIndex,
-        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.12 : 0.3,
+        dimOpacity: abs === 0 ? 0 : abs === 1 ? 0.08 : 0.18,
       };
     }
 
@@ -442,8 +442,8 @@ function getCardFrameStyling(
       };
     case 'oval-cameo':
       return {
-        shellClass: `rounded-[44%] border-2 border-dashed ${tokens.accentBorder} ${tokens.cardBg} p-2`,
-        innerClass: 'rounded-[44%]',
+        shellClass: `rounded-[30%] border-2 border-dashed ${tokens.accentBorder} ${tokens.cardBg} p-1.5`,
+        innerClass: 'rounded-[28%]',
         shadowStyle: centerShadow,
       };
     case 'vintage-postage-stamp':
@@ -625,13 +625,13 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     const isLandscapeFrame =
       signature.frame === 'filmstrip-35mm' || signature.frame === 'film-projector-frame';
     const cardW = compact
-      ? Math.min(226, Math.max(182, Math.round(stageWidth * 0.56)))
+      ? Math.min(258, Math.max(208, Math.round(stageWidth * 0.66)))
       : isLandscapeFrame
-        ? Math.min(340, Math.round(stageWidth * 0.42))
-        : Math.min(288, Math.round(stageWidth * 0.36));
+        ? Math.min(360, Math.round(stageWidth * 0.44))
+        : Math.min(316, Math.round(stageWidth * 0.39));
     const cardH = isLandscapeFrame
-      ? Math.round(cardW * 0.78)
-      : Math.round(cardW * 1.38);
+      ? Math.round(cardW * 0.76)
+      : Math.round(cardW * 1.34);
     const stageH =
       cardH +
       (signature.stageMode === 'hanging-garland-wire' || signature.stageMode === 'ferris-wheel-arc'
@@ -889,9 +889,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         setActiveStep(virtualSlot);
                       }
                     }}
-                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass} ${
-                      isCenter ? 'thiep-glass-sheen' : ''
-                    }`}
+                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass}`}
                   >
                     {/* Wooden/Gold Clothespin Clip for Hanging Garland Mode */}
                     {signature.stageMode === 'hanging-garland-wire' && (
@@ -945,11 +943,19 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         }`}
                       />
 
-                      {/* GPU-Composited Depth Dimming Veil on Flanking Side Wings */}
+                      {/* Subtle Glass Sheen Sweep Inside Center Photo Only (Never Hides Card!) */}
+                      {isCenter && (
+                        <span
+                          aria-hidden="true"
+                          className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/22 to-transparent"
+                        />
+                      )}
+
+                      {/* Light GPU-Composited Depth Veil on Flanking Side Wings (Always Clear & Vibrant) */}
                       {pose.dimOpacity > 0 && (
                         <div
                           aria-hidden="true"
-                          style={{ opacity: pose.dimOpacity }}
+                          style={{ opacity: Math.min(0.22, pose.dimOpacity * 0.65) }}
                           className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-500"
                         />
                       )}
@@ -1108,7 +1114,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   handlePrev();
                 }}
                 aria-label="Ảnh trước"
-                className="absolute left-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-white/25 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-white/40 active:scale-95 sm:left-4 sm:h-10 sm:w-10"
+                className="absolute left-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/38 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/58 active:scale-95 sm:left-4 sm:h-10 sm:w-10"
               >
                 <ChevronLeft className="h-5 w-5 drop-shadow" />
               </button>
@@ -1119,7 +1125,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   handleNext();
                 }}
                 aria-label="Ảnh tiếp theo"
-                className="absolute right-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/45 bg-white/25 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-white/40 active:scale-95 sm:right-4 sm:h-10 sm:w-10"
+                className="absolute right-2 top-1/2 z-[80] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/38 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-black/58 active:scale-95 sm:right-4 sm:h-10 sm:w-10"
               >
                 <ChevronRight className="h-5 w-5 drop-shadow" />
               </button>

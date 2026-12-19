@@ -435,7 +435,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                   <span className="font-serif text-3xl font-semibold text-[#E8CFA0] sm:text-4xl">
                     99.000đ
                   </span>
-                  <span className="text-sm text-white/50 line-through">350.000đ</span>
+                  <span className="text-sm text-white/50 line-through">169.000đ</span>
                   <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                     Thanh toán 1 lần
                   </span>

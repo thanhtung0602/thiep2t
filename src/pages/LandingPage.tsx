@@ -825,7 +825,7 @@ export const LandingPage: React.FC = () => {
                     <span className="bridal-foil-text font-serif text-4xl font-semibold">
                       99.000đ
                     </span>
-                    <span className="text-xs text-[#8D7650] line-through">350.000đ</span>
+                    <span className="text-xs text-[#8D7650] line-through">169.000đ</span>
                     <span className="text-xs font-medium text-[#8D7650]">/ trọn đời</span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#6B5B4A]">

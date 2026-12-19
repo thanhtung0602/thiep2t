@@ -1,0 +1,918 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  Eye,
+  Heart,
+  Images,
+  LayoutGrid,
+  MailOpen,
+  Sparkles,
+  Wand2,
+} from 'lucide-react';
+import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { TemplateItem } from '../types/wedding';
+import {
+  getLuxuryTemplateMeta,
+  LuxuryCategoryId,
+  matchesLuxuryCategory,
+  readFavoriteTemplateIds,
+  writeFavoriteTemplateIds,
+} from '../utils/luxuryGalleryMeta';
+import { resolveTemplateEnvelopeSignature } from '../utils/templateEnvelopeSignatures';
+import {
+  GALLERY_STYLE_OPTIONS,
+  resolveTemplateGallerySignature,
+} from '../utils/templateGallerySignatures';
+import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
+import { LuxuryQuickPreviewModal } from './LuxuryQuickPreviewModal';
+import { LuxuryWeddingShowroom } from './LuxuryWeddingShowroom';
+import { TemplateCoverPreview } from './TemplateCoverPreview';
+
+interface Atelier3DEditorialGalleryProps {
+  onUseTemplate: (template: TemplateItem) => void;
+  onPrefetchStudio?: () => void;
+}
+
+const ATELIER_CURATED_TABS: { id: LuxuryCategoryId; label: string }[] = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'traditional', label: 'Truyền thống' },
+  { id: 'modern', label: 'Hiện đại' },
+  { id: 'luxury', label: 'Luxury' },
+  { id: 'floral', label: 'Hoa lá' },
+  { id: 'vip', label: 'Thiệp VIP' },
+  { id: 'free', label: 'Thiệp Free' },
+];
+
+const EDITORIAL_SERIF = {
+  fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+} as const;
+
+function optimizePreloadUrl(url: string): string {
+  if (!url || !url.includes('images.unsplash.com')) return url;
+  return url.replace(/([?&])w=\d+/g, '$1w=480').replace(/([?&])q=\d+/g, '$1q=72');
+}
+
+function wrapIndex(index: number, total: number): number {
+  if (total <= 0) return 0;
+  return ((index % total) + total) % total;
+}
+
+type ViewportTier = 'mobile' | 'tablet' | 'desktop';
+
+function getViewportTier(): ViewportTier {
+  if (typeof window === 'undefined') return 'desktop';
+  if (window.innerWidth < 768) return 'mobile';
+  if (window.innerWidth < 1180) return 'tablet';
+  return 'desktop';
+}
+
+export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps> = ({
+  onUseTemplate,
+  onPrefetchStudio,
+}) => {
+  const prefersReduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const gridAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const [viewMode, setViewMode] = useState<'atelier-3d' | 'all-grid'>('atelier-3d');
+  const [curatedCategory, setCuratedCategory] = useState<LuxuryCategoryId>('all');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [viewportTier, setViewportTier] = useState<ViewportTier>(getViewportTier);
+  const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readFavoriteTemplateIds());
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  // Pointer drag / touch swipe state
+  const dragStartXRef = useRef<number | null>(null);
+  const dragDeltaXRef = useRef(0);
+  const didDragRef = useRef(false);
+  const [liveDragOffset, setLiveDragOffset] = useState(0);
+
+  // Track responsive breakpoint cleanly for adaptive 3D stage density
+  useEffect(() => {
+    const onResize = () => {
+      const next = getViewportTier();
+      setViewportTier((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const curatedTemplates = useMemo(
+    () => FULL_TEMPLATE_CATALOG.filter((tpl) => matchesLuxuryCategory(tpl, curatedCategory)),
+    [curatedCategory]
+  );
+
+  // Reset to first slide cleanly when curated category switches
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [curatedCategory]);
+
+  const total = curatedTemplates.length;
+  const safeActiveIndex = wrapIndex(activeIndex, total);
+  const activeTemplate = curatedTemplates[safeActiveIndex] || FULL_TEMPLATE_CATALOG[0];
+  const activeMeta = getLuxuryTemplateMeta(activeTemplate);
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const handleToggleFavorite = useCallback(
+    (tpl: TemplateItem) => {
+      setFavoriteIds((prev) => {
+        const exists = prev.includes(tpl.id);
+        const next = exists ? prev.filter((id) => id !== tpl.id) : [...prev, tpl.id];
+        writeFavoriteTemplateIds(next);
+        showToast(exists ? `Đã bỏ yêu thích "${tpl.name}"` : `Đã lưu "${tpl.name}" vào yêu thích`);
+        return next;
+      });
+    },
+    [showToast]
+  );
+
+  const goStep = useCallback(
+    (delta: number) => {
+      if (total <= 1) return;
+      setActiveIndex((prev) => wrapIndex(prev + delta, total));
+    },
+    [total]
+  );
+
+  const handlePrev = useCallback(() => goStep(-1), [goStep]);
+  const handleNext = useCallback(() => goStep(1), [goStep]);
+
+  // Preload adjacent thumbnails (-2, -1, +1, +2) without fetching all 68 images
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (viewMode !== 'atelier-3d' || total === 0) return;
+    const offsets = viewportTier === 'desktop' ? [-2, -1, 1, 2] : [-1, 1];
+    offsets.forEach((offset) => {
+      const tpl = curatedTemplates[wrapIndex(safeActiveIndex + offset, total)];
+      if (!tpl?.previewImage) return;
+      const url = optimizePreloadUrl(tpl.previewImage);
+      if (preloadedUrlsRef.current.has(url)) return;
+      preloadedUrlsRef.current.add(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    });
+  }, [viewMode, safeActiveIndex, total, curatedTemplates, viewportTier]);
+
+  // Keyboard ArrowLeft / ArrowRight navigation when gallery is in view
+  useEffect(() => {
+    if (viewMode !== 'atelier-3d' || previewTemplate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const rect = sectionRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const isInViewport = rect.bottom > 120 && rect.top < window.innerHeight - 120;
+      if (!isInViewport) return;
+
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewMode, previewTemplate, handlePrev, handleNext]);
+
+  // Pointer drag (mouse) & swipe (touch) handlers
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Ignore drags starting on interactive buttons
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    dragStartXRef.current = e.clientX;
+    dragDeltaXRef.current = 0;
+    didDragRef.current = false;
+  };
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null) return;
+    const dx = e.clientX - dragStartXRef.current;
+    dragDeltaXRef.current = dx;
+    if (Math.abs(dx) > 8) {
+      didDragRef.current = true;
+      // Subtle damped rubber-band drag feedback
+      setLiveDragOffset(Math.max(-72, Math.min(72, dx * 0.35)));
+    }
+  };
+
+  const finalizeStageDrag = () => {
+    if (dragStartXRef.current === null) return;
+    const dx = dragDeltaXRef.current;
+    dragStartXRef.current = null;
+    dragDeltaXRef.current = 0;
+    setLiveDragOffset(0);
+
+    if (Math.abs(dx) >= 42) {
+      if (dx < 0) handleNext();
+      else handlePrev();
+    }
+    window.setTimeout(() => {
+      didDragRef.current = false;
+    }, 60);
+  };
+
+  // Visible spatial slots: 5 cards on desktop (-2..+2), 3 cards on tablet/mobile (-1..+1)
+  const visibleSlots = useMemo(() => {
+    if (total === 0) return [];
+    const offsets =
+      viewportTier === 'desktop'
+        ? total >= 5
+          ? [-2, -1, 0, 1, 2]
+          : total >= 3
+            ? [-1, 0, 1]
+            : [0]
+        : total >= 3
+          ? [-1, 0, 1]
+          : [0];
+
+    return offsets.map((offset) => {
+      const idx = wrapIndex(safeActiveIndex + offset, total);
+      return {
+        offset,
+        idx,
+        template: curatedTemplates[idx],
+      };
+    });
+  }, [viewportTier, total, safeActiveIndex, curatedTemplates]);
+
+  // Compute bespoke stepped Atelier 3D plane coordinates per slot
+  const getSlotTransform = (offset: number) => {
+    const abs = Math.abs(offset);
+    const dragShift = liveDragOffset * (offset === 0 ? 1 : 0.65);
+
+    if (viewportTier === 'mobile') {
+      if (offset === 0) {
+        return {
+          x: dragShift,
+          y: 0,
+          z: 0,
+          scale: 1,
+          rotateY: 0,
+          opacity: 1,
+          zIndex: 30,
+        };
+      }
+      return {
+        x: offset * 142 + dragShift,
+        y: 8,
+        z: 0,
+        scale: 0.82,
+        rotateY: 0,
+        opacity: 0.52,
+        zIndex: 18,
+      };
+    }
+
+    if (viewportTier === 'tablet') {
+      if (offset === 0) {
+        return {
+          x: dragShift,
+          y: -6,
+          z: 50,
+          scale: 1,
+          rotateY: 0,
+          opacity: 1,
+          zIndex: 30,
+        };
+      }
+      return {
+        x: offset * 185 + dragShift,
+        y: 12,
+        z: -60,
+        scale: 0.8,
+        rotateY: prefersReduced ? 0 : -offset * 10,
+        opacity: 0.72,
+        zIndex: 20,
+      };
+    }
+
+    // Desktop: Architectural Stepped Atelier Exhibition Planes
+    if (offset === 0) {
+      return {
+        x: dragShift,
+        y: -8,
+        z: 64,
+        scale: 1,
+        rotateY: 0,
+        opacity: 1,
+        zIndex: 30,
+      };
+    }
+    if (abs === 1) {
+      return {
+        x: offset * 212 + dragShift,
+        y: 12,
+        z: -72,
+        scale: 0.8,
+        rotateY: prefersReduced ? 0 : -offset * 12,
+        opacity: 0.74,
+        zIndex: 20,
+      };
+    }
+    // Far exhibition plane (±2)
+    return {
+      x: offset * 184 + dragShift,
+      y: 26,
+      z: -155,
+      scale: 0.65,
+      rotateY: prefersReduced ? 0 : -offset * 10,
+      opacity: 0.34,
+      zIndex: 10,
+    };
+  };
+
+  // Resolved real signatures for the active invitation's information plinth
+  const envelopeSig = resolveTemplateEnvelopeSignature(activeTemplate.coverLayout);
+  const envelopeLabel =
+    ENVELOPE_3D_STYLE_OPTIONS.find((opt) => opt.id === envelopeSig?.architecture)?.label ||
+    'Phong bì 3D tương tác';
+  const gallerySig = resolveTemplateGallerySignature(activeTemplate.coverLayout);
+  const galleryLabel =
+    GALLERY_STYLE_OPTIONS.find((opt) => opt.id === gallerySig?.stageMode)?.label ||
+    'Album ảnh 3D chuyển mượt';
+
+  const handleOpenAllTemplates = () => {
+    setViewMode('all-grid');
+    window.setTimeout(() => {
+      gridAnchorRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 60);
+  };
+
+  const handleBackToAtelier = () => {
+    setFavoriteIds(readFavoriteTemplateIds());
+    setViewMode('atelier-3d');
+    window.setTimeout(() => {
+      sectionRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 60);
+  };
+
+  // Compact windowed indicator dots around current position (max 7 dots)
+  const indicatorIndices = useMemo(() => {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i);
+    const windowIndices: number[] = [];
+    for (let d = -3; d <= 3; d += 1) {
+      windowIndices.push(wrapIndex(safeActiveIndex + d, total));
+    }
+    return windowIndices;
+  }, [total, safeActiveIndex]);
+
+  const progressPercent = total > 1 ? ((safeActiveIndex + 1) / total) * 100 : 100;
+  const previewMeta = previewTemplate ? getLuxuryTemplateMeta(previewTemplate) : null;
+
+  return (
+    <div id="mau-thiep" className="relative z-10 bg-[#F7F4ED]">
+      {viewMode === 'atelier-3d' ? (
+        <section
+          ref={sectionRef}
+          aria-label="Triển lãm 3D mẫu thiệp cưới Thiệp 2T"
+          className="relative overflow-hidden border-t border-[#EDE5D8] bg-[#F7F4ED] py-14 sm:py-20 lg:py-24"
+        >
+          {/* Subtle Warm Atelier Museum Spotlight (Zero neon, pure ivory/champagne depth) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,255,255,0.85)_0%,rgba(237,229,216,0.34)_52%,transparent_78%)]"
+          />
+
+          <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+            {/* TOP ATELIER HEADER + MODE SWITCHER */}
+            <motion.div
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: prefersReduced ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-end"
+            >
+              <div className="text-center lg:text-left">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8D7650]">
+                  THE WEDDING ATELIER · 3D EDITORIAL GALLERY
+                </p>
+                <h2
+                  style={EDITORIAL_SERIF}
+                  className="mt-2 text-3xl font-semibold tracking-tight text-[#493C30] sm:text-4xl lg:text-[2.85rem]"
+                >
+                  Triển Lãm {FULL_TEMPLATE_CATALOG.length} Mẫu Thiệp Độc Bản
+                </h2>
+              </div>
+
+              {/* Curated Quick Filter Strip + Mode Toggle */}
+              <div className="flex flex-col items-center gap-3 sm:flex-row lg:items-center">
+                <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#EDE5D8] bg-[#FFFFFF] p-1 shadow-2xs">
+                  {ATELIER_CURATED_TABS.map((tab) => {
+                    const isActive = curatedCategory === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setCuratedCategory(tab.id)}
+                        className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                          isActive ? 'text-[#FFFFFF]' : 'text-[#8D7650] hover:text-[#493C30]'
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="atelierCuratedPill"
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 rounded-full bg-[#493C30]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleOpenAllTemplates}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#C6A35B]/70 bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#493C30] shadow-2xs transition hover:border-[#C6A35B] hover:bg-[#FAF7F1]"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5 text-[#C6A35B]" />
+                  <span>Lưới {FULL_TEMPLATE_CATALOG.length} mẫu</span>
+                </button>
+              </div>
+            </motion.div>
+
+            {/* MAIN ATELIER GRID: 3D STAGE (8 COLS) + INDEPENDENT INFO PANEL (4 COLS) */}
+            <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">
+              {/* LEFT / MAIN: ORIGINAL 3D EDITORIAL EXHIBITION STAGE */}
+              <div className="relative lg:col-span-8">
+                <div
+                  onPointerDown={handleStagePointerDown}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerUp={finalizeStageDrag}
+                  onPointerCancel={finalizeStageDrag}
+                  onPointerLeave={finalizeStageDrag}
+                  style={{ perspective: viewportTier === 'mobile' ? undefined : '1400px' }}
+                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-[#EDE5D8] bg-gradient-to-b from-[#FFFFFF]/88 via-[#FAF7F1]/90 to-[#EDE5D8]/55 shadow-[0_28px_70px_-34px_rgba(73,60,48,0.22)] sm:h-[490px] lg:h-[545px]"
+                >
+                  {/* Architectural Gallery Hairline Frame & Floor Pedestal Glow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#C6A35B]/20"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-6 left-1/2 h-10 w-[260px] -translate-x-1/2 rounded-full bg-[#493C30]/12 blur-2xl sm:w-[340px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-10 bottom-10 hidden h-px bg-gradient-to-r from-transparent via-[#C6A35B]/35 to-transparent sm:block"
+                  />
+
+                  {/* Subtle Top Exhibition Coordinate Tag */}
+                  <div className="pointer-events-none absolute left-5 top-4 z-40 hidden items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8D7650] sm:flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C6A35B]" />
+                    <span>STATIONERY EXHIBITION</span>
+                  </div>
+                  <div className="pointer-events-none absolute right-5 top-4 z-40 hidden font-mono text-[11px] font-semibold tracking-wider text-[#8D7650] sm:block">
+                    {String(safeActiveIndex + 1).padStart(2, '0')} /{' '}
+                    {String(total).padStart(2, '0')}
+                  </div>
+
+                  {/* WINDOWED 3D EXHIBITION CARDS (ONLY 3–5 IN DOM FOR OPTIMAL PERFORMANCE) */}
+                  <div className="relative flex h-full w-full items-center justify-center">
+                    {visibleSlots.map(({ offset, idx, template }) => {
+                      const isCenter = offset === 0;
+                      const slotMeta = getLuxuryTemplateMeta(template);
+                      const pos = getSlotTransform(offset);
+
+                      return (
+                        <motion.div
+                          key={template.id}
+                          initial={false}
+                          animate={{
+                            x: pos.x,
+                            y: pos.y,
+                            z: pos.z,
+                            scale: pos.scale,
+                            rotateY: pos.rotateY,
+                            opacity: pos.opacity,
+                          }}
+                          transition={
+                            prefersReduced
+                              ? { duration: 0.16 }
+                              : {
+                                  type: 'spring',
+                                  stiffness: 145,
+                                  damping: 24,
+                                  mass: 1.05,
+                                }
+                          }
+                          style={{
+                            zIndex: pos.zIndex,
+                            transformPerspective: viewportTier === 'mobile' ? undefined : 1400,
+                            willChange: 'transform, opacity',
+                          }}
+                          onClick={() => {
+                            if (didDragRef.current) return;
+                            if (isCenter) {
+                              setPreviewTemplate(template);
+                            } else {
+                              setActiveIndex(idx);
+                            }
+                          }}
+                          onMouseEnter={isCenter ? onPrefetchStudio : undefined}
+                          role="button"
+                          tabIndex={isCenter ? 0 : -1}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              if (isCenter) setPreviewTemplate(template);
+                              else setActiveIndex(idx);
+                            }
+                          }}
+                          aria-label={
+                            isCenter
+                              ? `Xem chi tiết mẫu đang chọn: ${template.name}`
+                              : `Chuyển sang mẫu ${template.name}`
+                          }
+                          className={`absolute w-[205px] cursor-pointer sm:w-[238px] lg:w-[258px] ${
+                            isCenter ? 'cursor-zoom-in' : 'cursor-pointer'
+                          }`}
+                        >
+                          <div
+                            className={`relative overflow-hidden rounded-[18px] bg-[#FFFFFF] p-2 transition-shadow duration-500 ${
+                              isCenter
+                                ? 'border border-[#C6A35B]/75 shadow-[0_30px_65px_-20px_rgba(73,60,48,0.34),0_0_0_1px_rgba(198,163,91,0.18)]'
+                                : 'border border-[#EDE5D8] shadow-[0_18px_40px_-22px_rgba(73,60,48,0.22)] hover:border-[#C6A35B]/60'
+                            }`}
+                          >
+                            {/* Subtle Overhead Exhibition Light Reflection on Center Card */}
+                            {isCenter && (
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 bg-gradient-to-b from-white/30 to-transparent"
+                              />
+                            )}
+
+                            <div className="relative overflow-hidden rounded-[12px] bg-[#F7F4ED]">
+                              <TemplateCoverPreview template={template} hideBadge />
+
+                              {/* Clean Tier Badge on Center Invitation */}
+                              {isCenter && (
+                                <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex items-center gap-1">
+                                  {template.isVip ? (
+                                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C6A35B] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white shadow-xs">
+                                      <Crown className="h-2.5 w-2.5" />
+                                      <span>VIP</span>
+                                    </span>
+                                  ) : (
+                                    <span className="rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#493C30] shadow-xs">
+                                      FREE
+                                    </span>
+                                  )}
+                                  {template.badge === 'Mới' && (
+                                    <span className="rounded-full bg-[#493C30] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F7F4ED]">
+                                      NEW
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Subtle Click Cue on Side Cards */}
+                              {!isCenter && viewportTier !== 'mobile' && (
+                                <div className="pointer-events-none absolute inset-0 bg-[#F7F4ED]/12 transition-opacity duration-300 hover:opacity-0" />
+                              )}
+                            </div>
+
+                            {/* Minimalist Exhibition Plate under Artwork */}
+                            <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-2">
+                              <span className="truncate font-serif text-[12px] font-semibold text-[#493C30]">
+                                {template.name}
+                              </span>
+                              <span className="shrink-0 font-mono text-[9.5px] text-[#8D7650]">
+                                {slotMeta.code}
+                              </span>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  {/* LARGE TACTILE PREVIOUS & NEXT NAVIGATION BUTTONS */}
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={handlePrev}
+                    aria-label="Mẫu thiệp trước"
+                    className="absolute left-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] backdrop-blur-md transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:left-4 sm:h-12 sm:w-12"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </motion.button>
+
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={handleNext}
+                    aria-label="Mẫu thiệp tiếp theo"
+                    className="absolute right-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] backdrop-blur-md transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:right-4 sm:h-12 sm:w-12"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </motion.button>
+                </div>
+
+                {/* STAGE POSITION INDICATOR & SWIPE / KEYBOARD GUIDE */}
+                <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs font-semibold text-[#493C30]">
+                      {String(safeActiveIndex + 1).padStart(2, '0')}
+                      <span className="mx-1 text-[#C6A35B]">/</span>
+                      <span className="text-[#8D7650]">{String(total).padStart(2, '0')}</span>
+                    </span>
+
+                    {/* Progress Hairline Track */}
+                    <div className="h-[2px] w-24 overflow-hidden rounded-full bg-[#EDE5D8] sm:w-32">
+                      <motion.div
+                        className="h-full bg-[#C6A35B]"
+                        animate={{ width: `${progressPercent}%` }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    </div>
+
+                    {/* Interactive Windowed Dot Indicators */}
+                    <div className="flex items-center gap-1.5" role="tablist" aria-label="Vị trí mẫu thiệp">
+                      {indicatorIndices.map((idx) => {
+                        const isActiveDot = idx === safeActiveIndex;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActiveDot}
+                            aria-label={`Chọn mẫu thứ ${idx + 1}`}
+                            onClick={() => setActiveIndex(idx)}
+                            className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                              isActiveDot
+                                ? 'w-6 bg-[#C6A35B]'
+                                : 'w-2 bg-[#D8CDBB] hover:bg-[#8D7650]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] font-medium text-[#8D7650]">
+                    {viewportTier === 'mobile'
+                      ? 'Vuốt trái / phải hoặc chạm thiệp kế bên để đổi mẫu'
+                      : 'Kéo thả, bấm thiệp kế bên hoặc dùng phím ← → để khám phá'}
+                  </p>
+                </div>
+              </div>
+
+              {/* RIGHT / BELOW: INDEPENDENT EDITORIAL INFORMATION PANEL (REAL TEMPLATE DATA) */}
+              <div className="lg:col-span-4">
+                <div className="rounded-[24px] border border-[#EDE5D8] bg-[#FFFFFF] p-6 shadow-[0_20px_50px_-28px_rgba(73,60,48,0.18)] sm:p-7">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeTemplate.id}
+                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {/* Code, Style & VIP/FREE Tier */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-2.5 py-0.5 font-mono text-[10.5px] font-bold tracking-wider text-[#8D7650]">
+                            {activeMeta.code}
+                          </span>
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650]">
+                            {activeMeta.displayCategory}
+                          </span>
+                        </div>
+
+                        {activeTemplate.isVip ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#C6A35B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                            <Crown className="h-2.5 w-2.5" />
+                            <span>VIP</span>
+                          </span>
+                        ) : (
+                          <span className="rounded-full border border-[#DFC79A] bg-[#F7F4ED] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#493C30]">
+                            MIỄN PHÍ
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Real Template Title */}
+                      <h3
+                        style={EDITORIAL_SERIF}
+                        className="mt-4 text-3xl font-semibold leading-tight text-[#493C30] sm:text-[2.1rem]"
+                      >
+                        {activeTemplate.name}
+                      </h3>
+
+                      <div className="my-4 h-px w-16 bg-gradient-to-r from-[#C6A35B] to-transparent" />
+
+                      {/* Real Short Description */}
+                      <p className="text-sm leading-relaxed text-[#6B5B4A]">
+                        {activeTemplate.subtitle}
+                      </p>
+
+                      {/* Real Interactive Specifications */}
+                      <div className="mt-5 space-y-2.5 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/75 p-4">
+                        <div className="flex items-start gap-2.5 text-xs text-[#493C30]">
+                          <MailOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
+                          <div>
+                            <p className="font-semibold">Phong bì 3D</p>
+                            <p className="text-[11.5px] text-[#8D7650]">{envelopeLabel}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-2.5 text-xs text-[#493C30]">
+                          <Images className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
+                          <div>
+                            <p className="font-semibold">Album ảnh 3D</p>
+                            <p className="text-[11.5px] text-[#8D7650]">{galleryLabel}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Real Style Tags */}
+                      {activeTemplate.tags.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {activeTemplate.tags.slice(0, 4).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-2.5 py-1 text-[10.5px] font-medium text-[#6B5B4A]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Editorial Action Buttons */}
+                      <div className="mt-6 space-y-2.5 border-t border-[#EDE5D8] pt-5">
+                        <div className="flex items-center gap-2">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => onUseTemplate(activeTemplate)}
+                            onMouseEnter={onPrefetchStudio}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#493C30] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] shadow-[0_12px_28px_-12px_rgba(73,60,48,0.48)] transition hover:bg-[#3A2F25]"
+                          >
+                            <Wand2 className="h-4 w-4 text-[#C6A35B]" />
+                            <span>Sử dụng mẫu</span>
+                          </motion.button>
+
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.86 }}
+                            onClick={() => handleToggleFavorite(activeTemplate)}
+                            aria-label={
+                              favoriteSet.has(activeTemplate.id)
+                                ? 'Bỏ yêu thích mẫu này'
+                                : 'Lưu vào yêu thích'
+                            }
+                            title={
+                              favoriteSet.has(activeTemplate.id)
+                                ? 'Bỏ khỏi mục yêu thích'
+                                : 'Lưu vào yêu thích'
+                            }
+                            className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
+                              favoriteSet.has(activeTemplate.id)
+                                ? 'border-rose-200 bg-rose-50 text-rose-500'
+                                : 'border-[#EDE5D8] bg-[#F7F4ED] text-[#8D7650] hover:border-[#C6A35B] hover:text-rose-500'
+                            }`}
+                          >
+                            <Heart
+                              className={`h-4 w-4 ${
+                                favoriteSet.has(activeTemplate.id) ? 'fill-rose-500' : ''
+                              }`}
+                            />
+                          </motion.button>
+                        </div>
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => setPreviewTemplate(activeTemplate)}
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C6A35B]/75 bg-[#FFFFFF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#493C30] transition hover:border-[#C6A35B] hover:bg-[#F7F4ED]"
+                        >
+                          <Eye className="h-4 w-4 text-[#C6A35B]" />
+                          <span>Xem chi tiết</span>
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
+
+            {/* PROMINENT ALL-TEMPLATES SWITCH BUTTON (SECTION 9) */}
+            <div className="mt-12 flex flex-col items-center justify-center text-center">
+              <div className="mb-5 h-px w-24 bg-gradient-to-r from-transparent via-[#C6A35B]/60 to-transparent" />
+              <motion.button
+                type="button"
+                whileHover={prefersReduced ? undefined : { y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleOpenAllTemplates}
+                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#C6A35B] bg-[#FFFFFF] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#493C30] shadow-[0_14px_32px_-16px_rgba(73,60,48,0.22)] transition hover:bg-[#493C30] hover:text-[#FFFFFF] sm:text-[13px]"
+              >
+                <LayoutGrid className="h-4 w-4 text-[#C6A35B] transition-colors group-hover:text-[#DFC285]" />
+                <span>XEM TẤT CẢ MẪU THIỆP ({FULL_TEMPLATE_CATALOG.length})</span>
+                <ArrowRight className="h-4 w-4 text-[#C6A35B] transition-transform duration-300 group-hover:translate-x-1" />
+              </motion.button>
+              <p className="mt-2.5 text-xs text-[#8D7650]">
+                Mở chế độ lưới đầy đủ với tìm kiếm, bộ lọc nâng cao theo màu sắc, bố cục &amp; gói sử dụng
+              </p>
+            </div>
+          </div>
+
+          {/* QUICK PREVIEW MODAL */}
+          <LuxuryQuickPreviewModal
+            template={previewTemplate}
+            meta={previewMeta}
+            isFavorite={previewTemplate ? favoriteSet.has(previewTemplate.id) : false}
+            onClose={() => setPreviewTemplate(null)}
+            onToggleFavorite={handleToggleFavorite}
+            onUseTemplate={onUseTemplate}
+          />
+
+          {/* CHAMPAGNE TOAST */}
+          <AnimatePresence>
+            {toastMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                transition={{ duration: 0.24 }}
+                role="status"
+                aria-live="polite"
+                className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#C6A35B]/70 bg-[#493C30] px-5 py-2.5 text-xs font-semibold text-[#F7F4ED] shadow-[0_14px_36px_rgba(36,27,22,0.34)]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5 text-[#C6A35B]" />
+                  <span>{toastMessage}</span>
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+      ) : (
+        /* ALL TEMPLATES GRID GALLERY MODE (FULL SEARCH, FILTERS, SORTING, FAVORITES & PAGINATION) */
+        <div ref={gridAnchorRef} className="relative bg-[#F7F4ED]">
+          {/* Compact Top Return Banner back to 3D Atelier */}
+          <div className="border-t border-[#EDE5D8] bg-[#EDE5D8]/45 py-3">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#493C30]">
+                <LayoutGrid className="h-4 w-4 text-[#C6A35B]" />
+                <span>
+                  Đang xem chế độ <strong>Tất cả {FULL_TEMPLATE_CATALOG.length} mẫu thiệp</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleBackToAtelier}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C6A35B]/75 bg-[#FFFFFF] px-4 py-1.5 text-xs font-semibold text-[#493C30] shadow-2xs transition hover:border-[#C6A35B] hover:bg-[#493C30] hover:text-[#FFFFFF]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 text-[#C6A35B]" />
+                <span>Quay lại Triển lãm 3D</span>
+              </button>
+            </div>
+          </div>
+
+          <LuxuryWeddingShowroom
+            sectionId="all-templates-grid"
+            onUseTemplate={onUseTemplate}
+            onPrefetchStudio={onPrefetchStudio}
+          />
+        </div>
+      )}
+    </div>
+  );
+};

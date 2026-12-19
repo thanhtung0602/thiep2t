@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -21,6 +21,7 @@ import {
 } from '../utils/templateGallerySignatures';
 import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
 import { TemplateCoverPreview } from './TemplateCoverPreview';
+import { THEME_TOKENS } from './ThemeTokens';
 
 interface LuxuryQuickPreviewModalProps {
   template: TemplateItem | null;
@@ -39,6 +40,13 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
   onToggleFavorite,
   onUseTemplate,
 }) => {
+  const [activeFace, setActiveFace] = useState<'cover' | 'inside'>('cover');
+
+  // Reset face to cover whenever a new template is opened
+  useEffect(() => {
+    setActiveFace('cover');
+  }, [template?.id]);
+
   // Support Escape key + lock background scroll cleanly while open
   useEffect(() => {
     if (!template) return;
@@ -64,6 +72,19 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
   const galleryLabel =
     GALLERY_STYLE_OPTIONS.find((opt) => opt.id === gallerySig?.stageMode)?.label ||
     'Album ảnh 3D chuyển mượt';
+  const themeTokens = template ? THEME_TOKENS[template.themeId] : null;
+  const isDarkTheme = Boolean(themeTokens?.isDark);
+  const insideBgColor = themeTokens?.swatchPrimary || '#F7F4ED';
+  const insideAccentColor = themeTokens?.swatchAccent || '#C6A35B';
+  const insideTextColor = isDarkTheme ? '#F7F4ED' : '#493C30';
+  const groomShort = template?.preset.groom?.shortName || 'Hoàng Nam';
+  const brideShort = template?.preset.bride?.shortName || 'Minh Anh';
+  const weddingDateText = template?.preset.weddingDateDisplay || '28.03.2027';
+  const lunarDateText = template?.preset.lunarDateDisplay || '';
+  const venueText = template?.preset.events?.[0]?.venueName || 'Trung Tâm Tiệc Cưới';
+  const quoteText =
+    template?.preset.loveStoryText ||
+    'Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao của gia đình chúng tôi.';
 
   return (
     <AnimatePresence>
@@ -99,12 +120,119 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
               <X className="h-4 w-4" />
             </button>
 
-            {/* LEFT SHOWCASE STAGE: LARGE FULL-PROPORTION INVITATION ARTWORK */}
-            <div className="relative flex items-center justify-center bg-gradient-to-br from-[#F7F4ED] via-[#FAF7F1] to-[#EDE5D8] p-5 sm:p-7 md:col-span-6">
+            {/* LEFT SHOWCASE STAGE: LARGE FULL-PROPORTION MULTI-FACE INVITATION ARTWORK */}
+            <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F4ED] via-[#FAF7F1] to-[#EDE5D8] p-5 sm:p-7 md:col-span-6">
               <div className="w-full max-w-[260px] overflow-hidden rounded-[18px] border border-[#DFC79A]/70 bg-white p-2 shadow-[0_24px_56px_-16px_rgba(73,60,48,0.28)] sm:max-w-[300px]">
-                <div className="overflow-hidden rounded-[12px]">
-                  <TemplateCoverPreview template={template} hideBadge />
+                <div className="relative overflow-hidden rounded-[12px]">
+                  <AnimatePresence mode="wait">
+                    {activeFace === 'cover' ? (
+                      <motion.div
+                        key="face-cover"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.24 }}
+                      >
+                        <TemplateCoverPreview template={template} hideBadge />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="face-inside"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.24 }}
+                        className="relative flex aspect-[9/14] w-full flex-col justify-between overflow-hidden p-4 text-center"
+                        style={{
+                          backgroundColor: insideBgColor,
+                          color: insideTextColor,
+                        }}
+                      >
+                        {/* Delicate Inner Stationery Frame */}
+                        <div
+                          className="pointer-events-none absolute inset-2.5 rounded-[10px] border opacity-55"
+                          style={{ borderColor: insideAccentColor }}
+                        />
+
+                        <div className="relative z-10 pt-2">
+                          <p
+                            className="text-[8.5px] font-semibold uppercase tracking-[0.26em] opacity-85"
+                            style={{ color: insideAccentColor }}
+                          >
+                            {meta.isBirthday ? 'INVITATION INSIDE' : 'TRÂN TRỌNG KÍNH MỜI'}
+                          </p>
+                          <h3
+                            style={{
+                              fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                            }}
+                            className="mt-1.5 text-xl font-semibold leading-tight"
+                          >
+                            {meta.isBirthday ? template.name : `${groomShort} & ${brideShort}`}
+                          </h3>
+                        </div>
+
+                        {/* Authentic Full-Proportion Editorial Photo Preview */}
+                        <div className="relative z-10 mx-auto my-2.5 aspect-[4/3] w-full overflow-hidden rounded-[10px] border border-white/60 shadow-sm">
+                          <img
+                            src={template.previewImage}
+                            alt={`Mặt trong ${template.name}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+
+                        <div className="relative z-10 space-y-1.5 pb-1.5">
+                          <p
+                            className="text-[11px] font-semibold tracking-wider"
+                            style={{ color: insideAccentColor }}
+                          >
+                            {weddingDateText}
+                          </p>
+                          {lunarDateText && (
+                            <p className="text-[9.5px] opacity-75">({lunarDateText})</p>
+                          )}
+                          <p className="line-clamp-1 text-[10px] font-medium opacity-85">
+                            {venueText}
+                          </p>
+                          <div
+                            className="mx-auto my-1.5 h-px w-10 opacity-55"
+                            style={{ backgroundColor: insideAccentColor }}
+                          />
+                          <p className="line-clamp-2 px-1 text-[9.5px] italic leading-relaxed opacity-85">
+                            “{quoteText}”
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
+              </div>
+
+              {/* Multi-Face Switcher Pills */}
+              <div className="mt-4 inline-flex items-center rounded-full border border-[#DFC79A]/70 bg-white/90 p-1 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setActiveFace('cover')}
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
+                    activeFace === 'cover'
+                      ? 'bg-[#493C30] text-[#F7F4ED]'
+                      : 'text-[#8D7650] hover:text-[#493C30]'
+                  }`}
+                >
+                  Mặt bìa thiệp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveFace('inside')}
+                  className={`cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
+                    activeFace === 'inside'
+                      ? 'bg-[#493C30] text-[#F7F4ED]'
+                      : 'text-[#8D7650] hover:text-[#493C30]'
+                  }`}
+                >
+                  Mặt trong thiệp
+                </button>
               </div>
             </div>
 

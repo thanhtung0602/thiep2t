@@ -38,11 +38,13 @@ import { LuxuryTemplateCard } from './LuxuryTemplateCard';
 interface LuxuryWeddingShowroomProps {
   onUseTemplate: (template: TemplateItem) => void;
   onPrefetchStudio?: () => void;
+  sectionId?: string;
 }
 
 export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
   onUseTemplate,
   onPrefetchStudio,
+  sectionId = 'mau-thiep',
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<LuxuryCategoryId>('all');
@@ -204,7 +206,7 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
 
   return (
     <section
-      id="mau-thiep"
+      id={sectionId}
       className="relative z-10 border-t border-[#EDE5D8] bg-[#F7F4ED] py-12 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">

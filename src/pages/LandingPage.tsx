@@ -25,9 +25,9 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Atelier3DEditorialGallery } from '../components/Atelier3DEditorialGallery';
 import { BrandLogo } from '../components/BrandLogo';
 import { InteractiveThemeShowcaseCard } from '../components/InteractiveThemeShowcaseCard';
-import { LuxuryWeddingShowroom } from '../components/LuxuryWeddingShowroom';
 import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
@@ -523,7 +523,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8D7650] sm:text-xs"
             >
-              THE ART OF WEDDING INVITATION
+              A COLLECTION OF LOVE STORIES
             </motion.p>
 
             <motion.h1
@@ -533,7 +533,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.72, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="mt-4 text-[2.65rem] font-medium italic leading-[1.06] tracking-tight text-[#493C30] sm:text-6xl lg:text-[4.5rem]"
             >
-              A Beautiful Beginning
+              Discover Your Invitation
             </motion.h1>
 
             <motion.p
@@ -543,7 +543,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.65, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
               className="mt-3 text-xl font-semibold tracking-tight text-[#493C30] sm:text-3xl"
             >
-              Một tấm thiệp – Một câu chuyện tình yêu.
+              Khám phá thiết kế dành riêng cho ngày hạnh phúc.
             </motion.p>
 
             {/* Champagne Gold Line Drawn Left to Right */}
@@ -576,7 +576,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.62, delay: 1.06, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-xl text-sm leading-relaxed text-[#6B5B4A] sm:text-base"
             >
-              Khám phá bộ sưu tập thiệp cưới được thiết kế dành riêng cho ngày trọng đại của bạn.
+              Mỗi thiết kế là một dấu ấn riêng, được tạo nên để lưu giữ những khoảnh khắc đáng nhớ.
             </motion.p>
 
             {/* Real Dynamic Catalog Count Ribbon */}
@@ -625,8 +625,8 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. LUXURY WEDDING GALLERY SHOWROOM (ALL REAL TEMPLATES) */}
-        <LuxuryWeddingShowroom
+        {/* 3. THE WEDDING ATELIER — ORIGINAL 3D EDITORIAL GALLERY + ALL TEMPLATES GRID */}
+        <Atelier3DEditorialGallery
           onUseTemplate={handleUseTemplate}
           onPrefetchStudio={prefetchStudioRoute}
         />

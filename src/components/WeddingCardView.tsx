@@ -1217,11 +1217,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 isMobileFrame
                   ? 'mx-2 my-2 rounded-[22px]'
                   : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
-              } overflow-hidden border backdrop-blur-[10px] ${
+              } overflow-hidden border backdrop-blur-[12px] ${
                 seamlessSheet.isDark
-                  ? 'bg-[#0E1320]/76'
-                  : 'bg-[#FFFDF9]/74'
-              } shadow-[0_28px_80px_-20px_rgba(24,18,14,0.34)]`
+                  ? 'bg-[#0D111C]/78'
+                  : 'bg-[#FFFDF9]/78'
+              } shadow-[0_30px_84px_-20px_rgba(24,18,14,0.36)]`
             : isUnifiedSheet
               ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                   baseTokens.isDark
@@ -1289,13 +1289,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           bidirectional={enableBidirectionalScroll}
           delay={0.35}
           replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
-          className={`relative z-30 -mt-5 mb-4 ${isMobileFrame ? 'px-3' : 'px-4'}`}
+          className={`relative z-30 ${isSeamlessMonolith ? 'my-3' : '-mt-5 mb-4'} ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
           <div
-            className={`relative mx-auto flex max-w-md flex-col items-center justify-center overflow-hidden rounded-[22px] border px-6 py-3.5 text-center shadow-[0_14px_36px_rgba(0,0,0,0.16)] backdrop-blur-xl ${
-              tokens.isDark
-                ? 'border-[#F5DFA9]/40 bg-[#141A2C]/75 text-[#FAF3E6]'
-                : 'border-[#C5A059]/45 bg-white/75 text-[#2C2420]'
+            className={`relative mx-auto flex max-w-md flex-col items-center justify-center overflow-hidden px-6 py-3.5 text-center ${
+              isSeamlessMonolith
+                ? 'border-y border-current/15 bg-transparent'
+                : `rounded-[22px] border shadow-[0_14px_36px_rgba(0,0,0,0.16)] backdrop-blur-xl ${
+                    tokens.isDark
+                      ? 'border-[#F5DFA9]/40 bg-[#141A2C]/75 text-[#FAF3E6]'
+                      : 'border-[#C5A059]/45 bg-white/75 text-[#2C2420]'
+                  }`
             }`}
           >
             <div className="flex items-center justify-center gap-2">

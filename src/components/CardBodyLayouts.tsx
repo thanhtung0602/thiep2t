@@ -163,22 +163,22 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
             customAccentColor={customDesign?.customAccentColor}
             sectionIndex="01"
           />
-          <div className={`relative mt-8 overflow-hidden rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} shadow-lg ${isMobileFrame ? 'grid grid-cols-1 divide-y' : 'grid grid-cols-1 divide-y md:grid-cols-2 md:divide-x md:divide-y-0'} ${tokens.cardBorder}`}>
+          <div className={`relative mt-7 ${isMobileFrame ? 'grid grid-cols-1 divide-y divide-current/12' : 'grid grid-cols-1 divide-y divide-current/12 md:grid-cols-2 md:divide-x md:divide-y-0'}`}>
             {[
               { person: card.groom, label: 'Nhà Trai', asset: 'groom-avatar' as const, side: 'left' as const },
               { person: card.bride, label: 'Nhà Gái', asset: 'bride-avatar' as const, side: 'right' as const },
             ].map(({ person, label, asset, side }, idx) => (
-              <GentlePortraitCard key={label} side={side} delay={idx * 0.12} bidirectional={bidirectionalMotion} className="flex flex-col items-center p-6 text-center sm:p-8">
-                <span className={`rounded-full ${tokens.badgeBg} ${tokens.badgeText} px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.24em]`}>
+              <GentlePortraitCard key={label} side={side} delay={idx * 0.12} bidirectional={bidirectionalMotion} className="flex flex-col items-center px-4 py-6 text-center sm:px-7">
+                <span className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${tokens.accentText}`}>
                   {label}
                 </span>
-                <div className={`mt-4 h-32 w-32 overflow-hidden rounded-2xl border-2 ${tokens.accentBorder} shadow-md sm:h-36 sm:w-36`}>
-                  <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
+                <div className={`mt-4 h-32 w-32 overflow-hidden rounded-full border ${tokens.accentBorder} bg-white/80 p-1 shadow-[0_12px_28px_-12px_rgba(32,24,18,0.22)] sm:h-36 sm:w-36`}>
+                  <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
                 </div>
                 <KineticTextBlock role={idx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + idx * 0.1}>
-                  <h3 className={`mt-4 font-serif text-2xl font-bold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
+                  <h3 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`mt-4 text-2xl font-semibold ${tokens.headingColor}`}>{person.fullName || person.shortName}</h3>
                 </KineticTextBlock>
-                <p className={`mt-1 text-xs font-semibold uppercase tracking-widest ${tokens.accentText}`}>{person.roleTitle}</p>
+                <p className={`mt-1 text-[11px] font-medium uppercase tracking-[0.2em] ${tokens.accentText}`}>{person.roleTitle}</p>
                 <div className={`mt-3 space-y-0.5 text-xs ${tokens.bodyColor}`}>
                   <p>{person.fatherName}</p>
                   <p>{person.motherName}</p>
@@ -216,9 +216,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                 side={reverse ? 'right' : 'left'}
                 delay={idx * 0.14}
                 bidirectional={bidirectionalMotion}
-                className={`flex flex-col items-center gap-5 rounded-3xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 text-center shadow-md ${isMobileFrame ? '' : reverse ? 'sm:flex-row-reverse sm:p-6 sm:text-right' : 'sm:flex-row sm:p-6 sm:text-left'}`}
+                className={`flex flex-col items-center gap-5 border-b border-current/10 py-5 text-center last:border-b-0 ${isMobileFrame ? '' : reverse ? 'sm:flex-row-reverse sm:px-4 sm:text-right' : 'sm:flex-row sm:px-4 sm:text-left'}`}
               >
-                <div className={`h-32 w-32 shrink-0 overflow-hidden rounded-full border-2 ${tokens.accentBorder} p-1 shadow-md sm:h-36 sm:w-36`}>
+                <div className={`h-32 w-32 shrink-0 overflow-hidden rounded-full border ${tokens.accentBorder} bg-white/80 p-1 shadow-[0_12px_28px_-12px_rgba(32,24,18,0.2)] sm:h-36 sm:w-36`}>
                   <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -255,28 +255,28 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
           />
           <div className={`mt-8 grid items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-[1fr_auto_1fr]'}`}>
             <GentlePortraitCard side="left" bidirectional={bidirectionalMotion} className="flex flex-col items-center">
-              <div className={`h-40 w-40 rounded-full border-2 border-dashed ${tokens.accentBorder} p-2 shadow-lg`}>
+              <div className={`h-36 w-36 rounded-full border ${tokens.accentBorder} bg-white/75 p-1.5 shadow-[0_14px_32px_-14px_rgba(32,24,18,0.22)] sm:h-40 sm:w-40`}>
                 <GentlePortraitPhoto src={card.groom.avatarUrl} data-image-asset="groom-avatar" alt={card.groom.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
-              <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Trai</p>
+              <p className={`mt-4 text-[10px] font-semibold uppercase tracking-[0.28em] ${tokens.accentText}`}>Nhà Trai</p>
               <KineticTextBlock role="groom-name" delay={0.1}>
-                <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.groom.fullName}</h3>
+                <h3 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`mt-1 text-2xl font-semibold ${tokens.headingColor}`}>{card.groom.fullName}</h3>
               </KineticTextBlock>
               <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.groom.fatherName} · {card.groom.motherName}</p>
               <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.groom.familyAddress}</p>
             </GentlePortraitCard>
 
-            <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-md`}>
-              <Heart className="h-5 w-5 fill-current" />
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-current/20">
+              <Heart className={`h-4 w-4 ${tokens.accentText}`} />
             </div>
 
             <GentlePortraitCard side="right" delay={0.14} bidirectional={bidirectionalMotion} className="flex flex-col items-center">
-              <div className={`h-40 w-40 rounded-full border-2 border-dashed ${tokens.accentBorder} p-2 shadow-lg`}>
+              <div className={`h-36 w-36 rounded-full border ${tokens.accentBorder} bg-white/75 p-1.5 shadow-[0_14px_32px_-14px_rgba(32,24,18,0.22)] sm:h-40 sm:w-40`}>
                 <GentlePortraitPhoto src={card.bride.avatarUrl} data-image-asset="bride-avatar" alt={card.bride.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
-              <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>Nhà Gái</p>
+              <p className={`mt-4 text-[10px] font-semibold uppercase tracking-[0.28em] ${tokens.accentText}`}>Nhà Gái</p>
               <KineticTextBlock role="bride-name" delay={0.18}>
-                <h3 className={`mt-1 font-serif text-2xl font-bold ${tokens.headingColor}`}>{card.bride.fullName}</h3>
+                <h3 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`mt-1 text-2xl font-semibold ${tokens.headingColor}`}>{card.bride.fullName}</h3>
               </KineticTextBlock>
               <p className={`mt-1.5 text-xs ${tokens.bodyColor}`}>{card.bride.fatherName} · {card.bride.motherName}</p>
               <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{card.bride.familyAddress}</p>
@@ -353,9 +353,9 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
           />
 
           <div
-            className={`mt-8 grid ${twoColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/58 text-[#111111] ${
-              isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
-            } divide-[#111111]`}
+            className={`mt-8 grid ${twoColClass} divide-y border-y border-current/15 ${
+              isMobileFrame ? '' : 'md:divide-x md:divide-y-0'
+            } divide-current/15`}
           >
             {/* Groom Press Column */}
             <GentlePortraitCard
@@ -981,25 +981,22 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
     return (
       <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
         <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
-          <div className={`relative overflow-hidden rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-md`}>
-            <div className="flex items-center justify-between border-b border-dashed border-current/20 pb-3 text-[10px] font-bold uppercase tracking-[0.26em]">
+          <div className={`relative overflow-hidden ${cardPadClass}`}>
+            <div className="flex items-center justify-between border-b border-current/15 pb-3 text-[10px] font-semibold uppercase tracking-[0.26em]">
               <span className={tokens.accentText}>THƯ TAY GỬI BẠN</span>
               <span className={tokens.mutedColor}>{card.weddingDateDisplay}</span>
             </div>
             <KineticTextBlock role="subheading" delay={0.12}>
-              <h3 className={`mt-5 font-serif italic font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
+              <h3 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`mt-5 italic font-medium ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
                 {card.loveStoryTitle}
               </h3>
             </KineticTextBlock>
-            <p className={`mt-3 text-xs leading-[1.95] sm:text-sm ${tokens.bodyColor}`} style={{ backgroundImage: 'repeating-linear-gradient(transparent, transparent 27px, rgba(197,160,89,0.14) 28px)' }}>
+            <p className={`mt-3 text-xs leading-[1.95] sm:text-sm ${tokens.bodyColor}`}>
               {card.loveStoryText}
             </p>
             <div className="mt-5 flex items-center justify-end gap-2">
-              <span className={`font-serif text-base italic ${tokens.headingColor}`}>
+              <span style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`text-lg italic ${tokens.headingColor}`}>
                 — {card.groom.shortName} &amp; {card.bride.shortName}
-              </span>
-              <span className={`flex h-7 w-7 items-center justify-center rounded-full ${tokens.accentBg} text-[11px] ${tokens.buttonTextOnAccent}`}>
-                ♥
               </span>
             </div>
           </div>
@@ -1012,18 +1009,18 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
     return (
       <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
         <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
-          <div className={`relative overflow-hidden rounded-3xl border-l-4 ${tokens.accentBorder} ${tokens.cardBg} ${cardPadClass} text-left shadow-md`}>
+          <div className={`relative overflow-hidden border-l-2 ${tokens.accentBorder} ${cardPadClass} text-left`}>
             <span className={`font-serif text-5xl leading-none opacity-30 ${tokens.accentText}`}>“</span>
             <KineticTextBlock role="subheading" delay={0.12}>
-              <h3 className={`-mt-2 font-serif font-bold ${tokens.headingColor} ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'}`}>
+              <h3 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }} className={`-mt-2 font-semibold ${tokens.headingColor} ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'}`}>
                 {card.loveStoryTitle}
               </h3>
             </KineticTextBlock>
             <p className={`mt-3 text-xs italic leading-relaxed sm:text-sm ${tokens.bodyColor}`}>
               {card.loveStoryText}
             </p>
-            <p className={`mt-4 text-[10px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>
-              {card.groom.shortName} &amp; {card.bride.shortName} • LOVE STORY
+            <p className={`mt-4 text-[10px] font-semibold uppercase tracking-[0.28em] ${tokens.accentText}`}>
+              {card.groom.shortName} &amp; {card.bride.shortName} · LOVE STORY
             </p>
           </div>
         </BidirectionalRevealBox>
@@ -1040,25 +1037,26 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
         bidirectional={bidirectionalMotion}
         className="mx-auto max-w-4xl"
       >
-        {/* A. EDITORIAL NEWSPAPER — Broadsheet Feature Article */}
+        {/* A. EDITORIAL MAGAZINE — Modern Couture Feature Story */}
         {storyLayout === 'magazine-columns' || (!storyLayout && visualStyle === 'editorial-newspaper') ? (
           <div className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-left`}>
-            <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[#404040]">
+            <div className="flex items-center justify-between border-b border-current/15 pb-2.5 text-[9.5px] font-semibold uppercase tracking-[0.24em] opacity-75">
               <span>FEATURE STORY</span>
               <span>
-                BY {card.groom.shortName.toUpperCase()} &amp; {card.bride.shortName.toUpperCase()}
+                {card.groom.shortName.toUpperCase()} &amp; {card.bride.shortName.toUpperCase()}
               </span>
             </div>
             <KineticTextBlock role="subheading" delay={0.12}>
               <h3
-                className={`mt-4 font-serif font-black tracking-tight text-[#111111] ${
-                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className={`mt-4 font-medium tracking-tight ${tokens.headingColor} ${
+                  isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'
                 }`}
               >
                 {card.loveStoryTitle}
               </h3>
             </KineticTextBlock>
-            <p className="mt-3 text-xs leading-relaxed text-[#333333] first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-bold first-letter:leading-none sm:columns-2 sm:gap-6 sm:text-sm">
+            <p className={`mt-3 text-xs leading-relaxed ${tokens.bodyColor} first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-4xl first-letter:font-medium first-letter:leading-none sm:columns-2 sm:gap-6 sm:text-sm`}>
               {card.loveStoryText}
             </p>
           </div>
@@ -1154,23 +1152,23 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
             </div>
           </div>
         ) : visualStyle === 'genz-y2k' ? (
-          /* D. CYBER Y2K HUD TERMINAL */
-          <div className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-left`}>
+          /* D. MODERN PEARL-NOIR STORY EDITORIAL */
+          <div className={`relative overflow-hidden ${styleSurfaceClass} ${cardPadClass} text-center`}>
             <StyleCardDecor visualStyle={visualStyle} variant="story" />
-            <div className="flex items-center justify-between border-b border-[#22D3EE]/30 pb-2 font-mono text-[10px] font-bold text-[#22D3EE]">
-              <span>&gt; LOVE_STORY.TXT // UNLOCKED</span>
-              <span className="text-[#FF3D9A]">● LIVE</span>
-            </div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E5C68E]">
+              OUR LOVE STORY
+            </p>
             <KineticTextBlock role="subheading" delay={0.12}>
               <h3
-                className={`mt-3 font-sans font-black text-[#FDF4FF] ${
-                  isMobileFrame ? 'text-xl' : 'text-2xl sm:text-3xl'
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className={`mt-2 italic font-medium text-[#FAF4EC] ${
+                  isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl'
                 }`}
               >
                 {card.loveStoryTitle}
               </h3>
             </KineticTextBlock>
-            <p className="mt-3 text-xs leading-relaxed text-[#E2D9F3] sm:text-sm">
+            <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-[#E2D9F3] sm:text-sm">
               {card.loveStoryText}
             </p>
           </div>

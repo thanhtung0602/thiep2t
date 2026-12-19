@@ -90,7 +90,13 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
 
   const FreeWatermark = !isVipCard ? (
     <div className="mb-3 flex justify-center">
-      <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-3 py-1 text-[10px] font-medium text-white/95 backdrop-blur-sm">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.2em] backdrop-blur-md ${
+          tokens.isDark
+            ? 'border-[#E2C275]/35 bg-black/35 text-[#F2DFB4]'
+            : 'border-[#C6A35B]/40 bg-white/70 text-[#7A6034]'
+        }`}
+      >
         Thiệp 2T • Bản Miễn Phí
       </span>
     </div>

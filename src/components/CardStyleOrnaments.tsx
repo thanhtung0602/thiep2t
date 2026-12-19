@@ -273,6 +273,16 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   visualStyle,
   variant = 'story',
 }) => {
+  const wrapDecor = (node: React.ReactNode) => (
+    <div
+      aria-hidden="true"
+      data-style-card-decor="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {node}
+    </div>
+  );
+
   const glassSheen = (
     <span
       aria-hidden="true"
@@ -281,7 +291,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   );
 
   if (visualStyle === 'imperial-royal') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <span className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 border-l-2 border-t-2 border-[#C5A059]/75" />
@@ -298,7 +308,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   }
 
   if (visualStyle === 'botanical-garden') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <svg
@@ -321,7 +331,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   }
 
   if (visualStyle === 'chibi-kawaii' || visualStyle === 'birthday-party') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <span className="animate-float-gentle pointer-events-none absolute -left-3 -top-2 h-4 w-14 -rotate-12 rounded-sm bg-[#FDA4AF]/80" />
@@ -331,7 +341,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   }
 
   if (visualStyle === 'anime-manga') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <svg
@@ -348,7 +358,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   }
 
   if (visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <span className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 border-l border-t border-[#E5C158]/75" />
@@ -360,7 +370,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
   }
 
   if (visualStyle === 'genz-y2k') {
-    return (
+    return wrapDecor(
       <>
         {glassSheen}
         <span className="thiep-emblem-pulse pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#22D3EE]" />
@@ -369,7 +379,7 @@ export const StyleCardDecor: React.FC<StyleCardDecorProps> = ({
     );
   }
 
-  return (
+  return wrapDecor(
     <>
       {glassSheen}
       <span

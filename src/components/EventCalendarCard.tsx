@@ -22,6 +22,7 @@ interface EventCalendarCardProps {
   tokens: ThemeVisualTokens;
   isBirthday?: boolean;
   isMobileFrame?: boolean;
+  seamless?: boolean;
   onSelectDate?: (next: CalendarDateSelection) => void;
 }
 
@@ -40,6 +41,7 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
   tokens,
   isBirthday = false,
   isMobileFrame = false,
+  seamless = false,
   onSelectDate,
 }) => {
   const isEditable = Boolean(onSelectDate);
@@ -105,7 +107,9 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }, [calendarInfo.year]);
 
-  const surfaceClass = getStyleSurfaceClass(visualStyle, tokens, true);
+  const surfaceClass = seamless
+    ? 'border-0 bg-transparent shadow-none'
+    : getStyleSurfaceClass(visualStyle, tokens, true);
   const isDarkSurface =
     visualStyle === 'genz-y2k' ||
     ((visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') && tokens.isDark);
@@ -119,10 +123,10 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
     >
       <div
         className={`relative overflow-hidden ${surfaceClass} ${
-          isMobileFrame ? 'p-4' : 'p-5 sm:p-6'
+          isMobileFrame ? 'p-3' : 'p-4 sm:p-5'
         } text-center`}
       >
-      <StyleCardDecor visualStyle={visualStyle} variant="family" />
+      {!seamless && <StyleCardDecor visualStyle={visualStyle} variant="family" />}
 
       <div className="relative z-10">
         <p

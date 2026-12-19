@@ -173,70 +173,16 @@ export const SeamlessSheetBackdropArt: React.FC<{ config: SeamlessSheetConfig }>
           />
         )}
 
-        {/* 2. CONTINUOUS ARCHITECTURAL MARGIN FRAME ALONG THE FULL SHEET */}
-        {marginFrame === 'double-hairline' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 z-[1] rounded-[20px] border opacity-55 sm:inset-3.5"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'corner-brackets' && (
+        {/* 2. SUBTLE CORNER ACCENT ONLY (No redundant inner rectangular box inside the single outer invitation frame) */}
+        {(marginFrame === 'corner-brackets' ||
+          marginFrame === 'heritage-fret' ||
+          marginFrame === 'double-hairline') && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-3 z-[1] sm:inset-4">
-            <span className="absolute left-0 top-0 h-7 w-7 border-l-[1.5px] border-t-[1.5px]" style={{ borderColor: config.accentHex, opacity: 0.65 }} />
-            <span className="absolute right-0 top-0 h-7 w-7 border-r-[1.5px] border-t-[1.5px]" style={{ borderColor: config.accentHex, opacity: 0.65 }} />
-            <span className="absolute bottom-0 left-0 h-7 w-7 border-b-[1.5px] border-l-[1.5px]" style={{ borderColor: config.accentHex, opacity: 0.65 }} />
-            <span className="absolute bottom-0 right-0 h-7 w-7 border-b-[1.5px] border-r-[1.5px]" style={{ borderColor: config.accentHex, opacity: 0.65 }} />
+            <span className="absolute left-0 top-0 h-5 w-5 border-l border-t" style={{ borderColor: config.accentHex, opacity: 0.45 }} />
+            <span className="absolute right-0 top-0 h-5 w-5 border-r border-t" style={{ borderColor: config.accentHex, opacity: 0.45 }} />
+            <span className="absolute bottom-0 left-0 h-5 w-5 border-b border-l" style={{ borderColor: config.accentHex, opacity: 0.45 }} />
+            <span className="absolute bottom-0 right-0 h-5 w-5 border-b border-r" style={{ borderColor: config.accentHex, opacity: 0.45 }} />
           </div>
-        )}
-
-        {marginFrame === 'arch-columns' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-4 left-2.5 right-2.5 z-[1] border-x opacity-40 sm:left-4 sm:right-4"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'heritage-fret' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 z-[1] rounded-[16px] border-2 border-double opacity-50 sm:inset-3.5"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'botanical-rails' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-6 left-3 right-3 z-[1] border-x border-dashed opacity-35 sm:left-4 sm:right-4"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'editorial-columns' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-3 z-[1] border opacity-30 sm:inset-4"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'celestial-thin' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-3 z-[1] rounded-[20px] border opacity-40 sm:inset-4"
-            style={{ borderColor: config.accentHex }}
-          />
-        )}
-
-        {marginFrame === 'organic-deckle' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-2.5 z-[1] rounded-[24px] border border-dashed opacity-45 sm:inset-3.5"
-            style={{ borderColor: config.accentHex }}
-          />
         )}
       </>
     );

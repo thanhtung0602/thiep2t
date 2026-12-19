@@ -727,13 +727,26 @@
 }
 
 /* =========================================================================
-   40 SEAMLESS MONOLITHIC WEDDING SHEETS ("BỐ CỤC KHỐI LIỀN")
-   Melts detached floating cards into one cohesive handcrafted stationery scroll
+   40 SINGLE-FRAME TRANSLUCENT WEDDING SHEETS ("1 KHUNG THIỆP TỔNG")
+   Removes noisy inner section boxes while preserving cover photo backdrop,
+   portraits, inputs, buttons, and 3D stages!
    ========================================================================= */
 [data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) > section,
 [data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) > div > section {
   background-color: transparent !important;
   background-image: none !important;
+}
+
+/* Strip redundant decorative inner box frames & heavy shadows from structural cards inside body sections */
+[data-seamless-sheet="true"] [data-style-card-decor="true"] {
+  display: none !important;
+}
+
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]):not([data-card-section="gallery"]):not([data-card-section="gift"]) article {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 [data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-sm,

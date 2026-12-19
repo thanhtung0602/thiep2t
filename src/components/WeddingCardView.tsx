@@ -196,31 +196,25 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const isSeamlessMonolith = Boolean(seamlessSheet);
   const tokens = {
     ...baseTokens,
-    // Keep every section transparent so the continuous sheet or full-bleed cover photo shines seamlessly
+    // Keep internal sections completely frameless & transparent so ALL content rests cleanly on the 1 unified sheet over the cover photo
     sectionAltBg: 'bg-transparent',
     cardBg: seamlessSheet
-      ? seamlessSheet.isDark
-        ? 'bg-white/[0.03] shadow-none'
-        : 'bg-white/[0.34] shadow-none'
+      ? 'bg-transparent shadow-none'
       : baseTokens.isDark
         ? 'bg-gradient-to-b from-[#0F1629]/62 via-[#0B101E]/52 to-[#0F1629]/60 shadow-[0_14px_38px_rgba(0,0,0,0.28)]'
         : 'bg-gradient-to-b from-white/58 via-white/44 to-white/52 shadow-[0_12px_32px_rgba(32,24,18,0.1)]',
-    cardBorder: seamlessSheet
-      ? seamlessSheet.isDark
-        ? 'border-white/15'
-        : 'border-black/10'
-      : baseTokens.cardBorder,
+    cardBorder: seamlessSheet ? 'border-transparent' : baseTokens.cardBorder,
     wishItemBg: seamlessSheet
       ? seamlessSheet.isDark
-        ? 'bg-white/[0.05]'
-        : 'bg-white/60'
+        ? 'bg-white/[0.06]'
+        : 'bg-white/50'
       : baseTokens.isDark
         ? 'bg-[#10182B]/56'
         : 'bg-white/54',
     inputBg: seamlessSheet
       ? seamlessSheet.isDark
-        ? 'bg-white/[0.08]'
-        : 'bg-white/84'
+        ? 'bg-white/[0.09]'
+        : 'bg-white/78'
       : baseTokens.isDark
         ? 'bg-[#0C1222]/62'
         : 'bg-white/68',
@@ -493,7 +487,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   // Always replay smooth direction-aware animations on both scroll down and scroll up (flicker-free IntersectionObserver)
   const enableBidirectionalScroll = true;
   const styleSurfaceClass = seamlessSheet
-    ? `rounded-2xl border ${seamlessSheet.isDark ? 'border-white/14 bg-white/[0.03]' : 'border-[#C6A35B]/25 bg-white/[0.28]'} shadow-none`
+    ? 'border-0 bg-transparent shadow-none'
     : getStyleSurfaceClass(visualStyle, tokens, true);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
@@ -883,17 +877,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         {
           ...(customHeadingFontCss ? { '--diy-font-family': customHeadingFontCss } : {}),
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
-          ...(seamlessSheet ? { backgroundColor: seamlessSheet.outerBackdropHex } : {}),
         } as React.CSSProperties
       }
-      className={`relative min-h-full w-full overflow-x-clip ${
-        isSeamlessMonolith ? '' : 'bg-[#121014]'
-      } ${tokens.bodyColor}`}
+      className={`relative min-h-full w-full overflow-x-clip bg-[#121014] ${tokens.bodyColor}`}
     >
-      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS
+      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Preserved on ALL templates so the wedding photo shines beautifully!)
           - Live public page (!isPreview): fixed inset-0 (rock-solid 60fps on iOS Safari & Android Chrome!)
           - Studio preview (isPreview): sticky top-0 inside the preview scroll container */}
-      {card.heroPhotoUrl && !isSeamlessMonolith && (
+      {card.heroPhotoUrl && (
         <div
           aria-hidden="true"
           className={
@@ -1217,16 +1208,20 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </div>
       )}
 
-      {/* UNIFIED CONTINUOUS DESIGNER CANVAS SHELL (Holds Hero + All Sections + Footer seamlessly!) */}
+      {/* ONE SINGLE TRANSLUCENT OUTER INVITATION FRAME OVER COVER PHOTO (Zero redundant inner section boxes!) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
         className={`relative z-10 ${
           seamlessSheet
             ? `${
                 isMobileFrame
-                  ? 'mx-0 my-0 rounded-none'
-                  : 'mx-0 my-0 max-w-[780px] sm:mx-auto sm:my-6 sm:rounded-[28px] sm:border'
-              } overflow-hidden sm:shadow-[0_28px_76px_-24px_rgba(32,24,18,0.28)]`
+                  ? 'mx-2 my-2 rounded-[22px]'
+                  : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
+              } overflow-hidden border backdrop-blur-[10px] ${
+                seamlessSheet.isDark
+                  ? 'bg-[#0E1320]/76'
+                  : 'bg-[#FFFDF9]/74'
+              } shadow-[0_28px_80px_-20px_rgba(24,18,14,0.34)]`
             : isUnifiedSheet
               ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                   baseTokens.isDark
@@ -1238,7 +1233,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         style={
           seamlessSheet
             ? {
-                backgroundImage: `${seamlessSheet.ambientAuraCss}, ${seamlessSheet.sheetGradient}`,
+                backgroundImage: seamlessSheet.ambientAuraCss,
                 borderColor: seamlessSheet.softBorderHex,
                 '--seamless-accent': seamlessSheet.accentHex,
                 '--seamless-border': seamlessSheet.softBorderHex,
@@ -1378,14 +1373,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 replayNonce={animationReplayNonce}
               >
                 <div
-                  style={
-                    seamlessSheet
-                      ? { borderColor: seamlessSheet.softBorderHex }
-                      : undefined
-                  }
                   className={`mx-auto max-w-2xl ${
                     isSeamlessMonolith
-                      ? 'border-y bg-transparent shadow-none'
+                      ? 'border-0 bg-transparent shadow-none'
                       : `${styleTokens.cardRadiusClass} border ${
                           visualStyle === 'editorial-newspaper'
                             ? 'border-2 border-[#1F1F1F]/70 bg-[#FAF8F4]/58 text-[#1F1F1F] shadow-sm'
@@ -1401,7 +1391,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                                       : 'border-[#C5A059]/45 bg-gradient-to-b from-white/58 to-white/48 shadow-[0_14px_36px_rgba(197,160,89,0.14)]'
                                     : `${tokens.cardBorder} ${tokens.cardBg} shadow-sm`
                         }`
-                  } ${isMobileFrame ? 'p-4' : 'p-5 sm:p-7'} text-center`}
+                  } ${isMobileFrame ? 'p-3' : 'p-4 sm:p-6'} text-center`}
                 >
                   <EditableSlot
                     slotId="countdown-eyebrow"
@@ -1480,6 +1470,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   tokens={tokens}
                   isBirthday={isBirthday}
                   isMobileFrame={isMobileFrame}
+                  seamless={isSeamlessMonolith}
                   onSelectDate={isPreview ? onCalendarDateChange : undefined}
                 />
               </CardMotionReveal>
@@ -1842,7 +1833,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   className="min-w-0"
                 >
                 <div
-                  className={`min-w-0 ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`}
+                  className={`min-w-0 ${
+                    isSeamlessMonolith
+                      ? 'border-0 bg-transparent px-2 py-2 shadow-none sm:px-3'
+                      : `${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Users className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />
@@ -2048,7 +2043,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   className="min-w-0"
                 >
                 <div
-                  className={`min-w-0 ${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`}
+                  className={`min-w-0 ${
+                    isSeamlessMonolith
+                      ? 'border-0 bg-transparent px-2 py-2 shadow-none sm:px-3'
+                      : `${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <MessageCircleHeart className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />

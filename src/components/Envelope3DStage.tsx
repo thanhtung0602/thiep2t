@@ -23,6 +23,10 @@ import {
   resolveTemplateEnvelopeSignature,
 } from '../utils/templateEnvelopeSignatures';
 import { BespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
+import {
+  ATELIER_NEW_ENVELOPE_ARCHITECTURES,
+  Envelope3DAtelierStyles,
+} from './Envelope3DAtelierStyles';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
@@ -137,6 +141,54 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     emoji: '💠',
     label: 'Hộp kim cương tách đôi chéo 3D',
     desc: 'Hai nửa hộp vát cạnh tách trượt theo đường chéo 45° tỏa luồng sáng lăng kính lộ thiệp mời',
+  },
+  {
+    id: 'wax-ribbon-untie',
+    emoji: '🎀',
+    label: 'Tháo dây ruy-băng lụa & mở nơ 3D',
+    desc: 'Kéo bung chiếc nơ lụa trung tâm, dải ruy-băng tuột ra để hai vạt giấy can mở sang hai bên',
+  },
+  {
+    id: 'lotus-bloom-3d',
+    emoji: '🌸',
+    label: 'Đóa sen 8 cánh nở rộ 3D',
+    desc: 'Kéo tỏa nhụy sen vàng trung tâm, 8 cánh sen xếp lớp đồng loạt nở rộ hé lộ thiệp cưới',
+  },
+  {
+    id: 'vintage-locket',
+    emoji: '💛',
+    label: 'Mề đay trái tim mở bản lề 3D',
+    desc: 'Vuốt mở nắp mề đay vàng cổ điển chạm khắc tên dâu rể xoay bản lề 160° lộ tấm thiệp bên trong',
+  },
+  {
+    id: 'sliding-glass-shoji',
+    emoji: '🏯',
+    label: 'Cửa kính lùa cẩm thạch 2 cánh 3D',
+    desc: 'Trượt ngang tách mở hai cánh cửa kính mờ khung nan đồng ánh kim hé lộ thiệp sáng rực rỡ',
+  },
+  {
+    id: 'polaroid-fan-deal',
+    emoji: '🎞️',
+    label: 'Xấp ảnh Polaroid xòe quạt 3D',
+    desc: 'Vuốt ngang xòe rộng xấp ảnh cưới Polaroid xếp chồng theo dáng quạt nghệ thuật lộ thiệp chính',
+  },
+  {
+    id: 'glass-bell-jar',
+    emoji: '🔔',
+    label: 'Lồng kính pha lê nhấc mở 3D',
+    desc: 'Kéo nhấc vòm lồng kính pha lê trong suốt lên cao khỏi đế đồng cổ điển để tấm thiệp tỏa sáng',
+  },
+  {
+    id: 'hourglass-flip',
+    emoji: '⏳',
+    label: 'Khung xoay trục đứng 180° 3D',
+    desc: 'Vuốt dọc lật xoay tấm biển chữ lồng trên trục đồng ngang 180° hiện mặt thiệp sang trọng phía sau',
+  },
+  {
+    id: 'zipper-pouch-peel',
+    emoji: '✨',
+    label: 'Túi lụa kéo khóa ánh kim 3D',
+    desc: 'Giữ móc khóa trái tim vàng kéo trượt từ trái sang phải mở miệng túi lụa cho thiệp trượt lên',
   },
 ];
 
@@ -1053,6 +1105,46 @@ const STYLE_LABELS: Record<
     defaultBtn: '⤢ Kéo Tách Chéo Hộp Kim Cương',
     hint: 'Giữ viên đá quý và kéo tách chéo 45° để hai nửa kim cương trượt mở',
   },
+  'wax-ribbon-untie': {
+    badge: 'Tháo Dây Ruy-Băng Lụa 3D',
+    defaultBtn: '↓ Kéo Dây Nơ Lụa Để Tháo Mở',
+    hint: 'Giữ chiếc nơ lụa giữa và kéo xuống hoặc sang ngang để tháo ruy-băng mở vạt thiệp',
+  },
+  'lotus-bloom-3d': {
+    badge: 'Đóa Sen 8 Cánh Nở Rộ 3D',
+    defaultBtn: '✦ Kéo Tỏa 8 Cánh Sen Vàng',
+    hint: 'Giữ nhụy sen ở giữa và kéo ra ngoài để 8 cánh sen đồng loạt bung nở',
+  },
+  'vintage-locket': {
+    badge: 'Mề Đay Vàng Mở Bản Lề 3D',
+    defaultBtn: '← Vuốt Sang Trái Mở Nắp Mề Đay',
+    hint: 'Giữ nắp mề đay khắc tên và vuốt từ phải sang trái để xoay mở bản lề vàng',
+  },
+  'sliding-glass-shoji': {
+    badge: 'Cửa Kính Lùa Cẩm Thạch 3D',
+    defaultBtn: '↔ Trượt Ngang Mở Hai Cánh Kính',
+    hint: 'Giữ trên cánh kính mờ và trượt ngang để hai cánh cửa nan đồng lùa sang hai bên',
+  },
+  'polaroid-fan-deal': {
+    badge: 'Xấp Ảnh Polaroid Xòe Quạt 3D',
+    defaultBtn: '↔ Vuốt Ngang Xòe Quạt Ảnh Cưới',
+    hint: 'Giữ xấp ảnh Polaroid và vuốt ngang để các bức ảnh xòe quạt lộ thiệp mời',
+  },
+  'glass-bell-jar': {
+    badge: 'Lồng Kính Pha Lê Nhấc Mở 3D',
+    defaultBtn: '↑ Kéo Nhấc Vòm Kính Pha Lê Lên',
+    hint: 'Giữ vòm lồng kính và kéo thẳng lên trên để nhấc lồng pha lê hé lộ thiệp',
+  },
+  'hourglass-flip': {
+    badge: 'Khung Xoay Trục Đứng 180° 3D',
+    defaultBtn: '↕ Vuốt Dọc Lật Xoay Khung 180°',
+    hint: 'Giữ tấm biển chữ lồng và vuốt lên hoặc xuống để xoay lật đứng 180°',
+  },
+  'zipper-pouch-peel': {
+    badge: 'Túi Lụa Kéo Khóa Ánh Kim 3D',
+    defaultBtn: '→ Kéo Khóa Trái Tim Sang Phải',
+    hint: 'Giữ móc khóa trái tim vàng và kéo trượt từ trái sang phải để mở túi lụa',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1063,12 +1155,15 @@ function computeInteractivePullProgress(
   let raw = 0;
   switch (architecture) {
     case 'ticket-sleeve':
-      // Rip top perforated tear-strip left -> right
-      raw = dx / 135;
+    case 'zipper-pouch-peel':
+      // Rip top perforated tear-strip OR unzip satin clutch left -> right
+      raw = dx / 130;
       break;
     case 'slider-matchbox':
-      // Slide tray right OR slide outer sleeve left
-      raw = Math.abs(dx) / 115;
+    case 'sliding-glass-shoji':
+    case 'polaroid-fan-deal':
+      // Slide tray / shoji glass doors / polaroid fan horizontally
+      raw = Math.abs(dx) / 110;
       break;
     case 'crystal-prism':
       // Pull velvet drawer downward OR slide clasp right
@@ -1076,16 +1171,23 @@ function computeInteractivePullProgress(
       break;
     case 'gift-box':
     case 'classic-envelope':
-      // Lift ribbon lid / top flap upward (or tug sideways)
-      raw = Math.max(-dy, Math.abs(dx) * 0.72) / 95;
+    case 'glass-bell-jar':
+      // Lift ribbon lid / top flap / glass bell jar upward
+      raw = Math.max(-dy, Math.abs(dx) * 0.65) / 95;
       break;
     case 'book-folio':
-      // Turn hardcover right -> left (or horizontal swipe)
+    case 'vintage-locket':
+      // Turn hardcover / hinged locket lid right -> left
       raw = Math.max(-dx, Math.abs(dx) * 0.65) / 105;
       break;
     case 'fan-accordion':
-      // Unfold Z-Fold up or down
-      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.65) / 100;
+    case 'hourglass-flip':
+      // Unfold Z-Fold OR flip vertical gimbal plaque up or down
+      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.6) / 100;
+      break;
+    case 'wax-ribbon-untie':
+      // Pull satin bow downward or outward
+      raw = Math.max(dy, Math.abs(dx) * 0.85) / 95;
       break;
     case 'royal-doors':
     case 'butterfly-wings':
@@ -1099,6 +1201,7 @@ function computeInteractivePullProgress(
       break;
     case 'imperial-scroll':
     case 'trifold-gate':
+    case 'lotus-bloom-3d':
     case 'vinyl-turntable':
     case 'camera-shutter':
     case 'origami-diamond':
@@ -1229,7 +1332,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       architecture === 'slider-matchbox' ||
       architecture === 'origami-diamond' ||
       architecture === 'gift-box' ||
-      architecture === 'fan-accordion'
+      architecture === 'fan-accordion' ||
+      architecture === 'wax-ribbon-untie' ||
+      architecture === 'lotus-bloom-3d' ||
+      architecture === 'vintage-locket' ||
+      architecture === 'polaroid-fan-deal'
     ) {
       return Math.min(closedStageScale, isCompactViewport ? 0.68 : 0.86);
     }
@@ -1788,7 +1895,30 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               contained ? 'max-w-[330px]' : 'max-w-[385px] sm:max-w-[430px]'
             } flex-col items-center`}
           >
-            {/* 6 NEW 3D ARCHITECTURES (11..16) */}
+            {/* 8 NEW ATELIER 3D ARCHITECTURES (17..24) */}
+            {ATELIER_NEW_ENVELOPE_ARCHITECTURES.has(architecture) && (
+              <Envelope3DAtelierStyles
+                architecture={architecture}
+                palette={palette}
+                phase={phase}
+                tilt={tilt}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                shortDate={shortDate}
+                weddingDateDisplay={weddingDateDisplay}
+                initials={initials}
+                isBirthday={isBirthday}
+                coverPhoto={coverPhoto}
+                dragProgress={p}
+                isDragging={isDragging}
+                renderInnerInvitationFace={renderInnerInvitationFace}
+                renderSparkleBurst={renderSparkleBurst}
+                renderWaxEmblem={renderWaxEmblem}
+              />
+            )}
+
+            {/* 6 EXTRA 3D ARCHITECTURES (11..16) */}
             {(architecture === 'velvet-curtain' ||
               architecture === 'fan-accordion' ||
               architecture === 'butterfly-wings' ||

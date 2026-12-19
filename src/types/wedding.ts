@@ -176,7 +176,15 @@ export type Envelope3DStyleOption =
   | 'butterfly-wings'
   | 'camera-shutter'
   | 'slider-matchbox'
-  | 'origami-diamond';
+  | 'origami-diamond'
+  | 'wax-ribbon-untie'
+  | 'lotus-bloom-3d'
+  | 'vintage-locket'
+  | 'sliding-glass-shoji'
+  | 'polaroid-fan-deal'
+  | 'glass-bell-jar'
+  | 'hourglass-flip'
+  | 'zipper-pouch-peel';
 
 export type GalleryStyleOption =
   | 'auto'

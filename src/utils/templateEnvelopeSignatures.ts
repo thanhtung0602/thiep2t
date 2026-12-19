@@ -89,7 +89,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'polaroid-editorial': {
-    architecture: 'camera-shutter',
+    architecture: 'polaroid-fan-deal',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'confetti-ribbon',
     sealShape: 'monogram-crest',
@@ -161,7 +161,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'lavender-blush': {
-    architecture: 'butterfly-wings',
+    architecture: 'vintage-locket',
     cameraEntry: 'orbital-sweep-right',
     particleTheme: 'sakura-blossoms',
     sealShape: 'heart-locket',
@@ -182,7 +182,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'curtain-lift',
   },
   'ribbon-champagne': {
-    architecture: 'gift-box',
+    architecture: 'wax-ribbon-untie',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'gold-sparks',
     sealShape: 'heart-locket',
@@ -224,14 +224,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'coffee-espresso': {
-    architecture: 'imperial-scroll',
+    architecture: 'hourglass-flip',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'gold-sparks',
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },
   'glass-blur-modern': {
-    architecture: 'origami-diamond',
+    architecture: 'glass-bell-jar',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'starlight-prism',
     sealShape: 'diamond-gem',
@@ -268,7 +268,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'spin-bloom',
   },
   'genz-ig-story': {
-    architecture: 'camera-shutter',
+    architecture: 'zipper-pouch-peel',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'confetti-ribbon',
     sealShape: 'heart-locket',
@@ -326,7 +326,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'curtain-lift',
   },
   'birthday-rose-couture': {
-    architecture: 'book-folio',
+    architecture: 'zipper-pouch-peel',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'rose-petals',
     sealShape: 'heart-locket',
@@ -416,14 +416,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
 
   // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-cam-thach-hoang-kim': {
-    architecture: 'slider-matchbox',
+    architecture: 'sliding-glass-shoji',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'gold-sparks',
     sealShape: 'diamond-gem',
     revealTransition: 'rise-float',
   },
   'vn-duyen-tram-nam': {
-    architecture: 'classic-envelope',
+    architecture: 'wax-ribbon-untie',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'gold-sparks',
     sealShape: 'imperial-octagon',
@@ -479,7 +479,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'vn-sen-hong-thuan-viet': {
-    architecture: 'trifold-gate',
+    architecture: 'lotus-bloom-3d',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'sakura-blossoms',
     sealShape: 'heart-locket',

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  CalendarPlus,
   Check,
   ChevronDown,
   Crown,
@@ -17,7 +16,6 @@ import {
   Menu,
   MessageCircleHeart,
   Moon,
-  Music,
   QrCode,
   Share2,
   Sparkles,
@@ -27,13 +25,11 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { Atelier3DEditorialGallery } from '../components/Atelier3DEditorialGallery';
 import { BrandLogo } from '../components/BrandLogo';
-import { InteractiveThemeShowcaseCard } from '../components/InteractiveThemeShowcaseCard';
-import { THEME_LIST, THEME_TOKENS } from '../components/ThemeTokens';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient } from '../services/apiClient';
-import { TemplateItem, ThemeId } from '../types/wedding';
+import { TemplateItem } from '../types/wedding';
 import { usePageSeo } from '../utils/seo';
 
 const AuthModal = lazy(() =>
@@ -82,28 +78,12 @@ const EDITORIAL_SERIF_STYLE = {
   fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
 } as const;
 
-const HERO_SHOWCASE_TEMPLATE_SLUG: Record<ThemeId, string> = {
-  'modern-ivory': 'gia-huy-khanh-linh-canh-luon',
-  'royal-crimson': 'tuan-anh-ngoc-mai-hong-nhung',
-  'garden-floral': 'duc-anh-thao-vy',
-  'midnight-velvet': 'minh-khoi-khanh-linh',
-  'ocean-azure': 'quoc-huy-bao-ngoc',
-  'lotus-pastel': 'bao-duy-khanh-vy',
-  'espresso-brown': 'nhat-minh-hong-nhung',
-  'monochrome-noir': 'trung-kien-phuong-thao',
-  'anime-sakura': 'khanh-hung-yuri-anime',
-  'chibi-pastel': 'minh-nhat-tra-my-chibi',
-  'genz-y2k-pop': 'hoang-son-mie-y2k',
-};
-
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const { applyTemplateToDraft, isVip } = useWedding();
   const { user, isAuthenticated, logout } = useAuth();
 
-  const [heroTheme, setHeroTheme] = useState<ThemeId>('modern-ivory');
-  const [heroEnvelopeOpen, setHeroEnvelopeOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -140,19 +120,6 @@ export const LandingPage: React.FC = () => {
 
   const handleUseTemplate = (tpl: TemplateItem) => {
     applyTemplateToDraft(tpl);
-    navigate('/create');
-  };
-
-  const heroTokens = THEME_TOKENS[heroTheme];
-  const matchedHeroTemplate =
-    FULL_TEMPLATE_CATALOG.find((tpl) => tpl.slug === HERO_SHOWCASE_TEMPLATE_SLUG[heroTheme]) ||
-    FULL_TEMPLATE_CATALOG.find(
-      (tpl) => tpl.themeId === heroTheme && tpl.category !== 'birthday'
-    ) ||
-    FULL_TEMPLATE_CATALOG[0];
-
-  const handleQuickCreateFromHeroTheme = () => {
-    applyTemplateToDraft(matchedHeroTemplate);
     navigate('/create');
   };
 
@@ -630,16 +597,15 @@ export const LandingPage: React.FC = () => {
           onPrefetchStudio={prefetchStudioRoute}
         />
 
-        {/* 4. INTERACTIVE 3D ENVELOPE SHOWCASE */}
-        <section className="border-t border-white/45 bg-transparent py-14 sm:py-20">
+        {/* 4. COMPACT 4-METRIC TRUST STRIP */}
+        <section className="border-t border-white/45 bg-transparent py-10 sm:py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            {/* Compact 4-Metric Trust Strip */}
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mb-10 grid max-w-4xl grid-cols-2 divide-y divide-white/65 overflow-hidden rounded-2xl border border-white/75 bg-white/56 shadow-[0_14px_34px_-20px_rgba(73,60,48,0.16)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+              className="mx-auto grid max-w-4xl grid-cols-2 divide-y divide-white/65 overflow-hidden rounded-2xl border border-white/75 bg-white/56 shadow-[0_14px_34px_-20px_rgba(73,60,48,0.16)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0"
             >
               {[
                 { value: `${FULL_TEMPLATE_CATALOG.length} Mẫu`, label: 'Bố cục độc bản 0 trùng lặp' },
@@ -657,143 +623,6 @@ export const LandingPage: React.FC = () => {
                   <p className="mt-0.5 text-[11px] font-medium text-[#6B5B4A]">{stat.label}</p>
                 </div>
               ))}
-            </motion.div>
-
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto max-w-5xl"
-            >
-              <div className="overflow-hidden rounded-[26px] border border-white/75 bg-white/56 p-4 shadow-[0_24px_60px_-24px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:p-6 lg:p-7">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8D7650]">
-                      INTERACTIVE 3D ENVELOPE
-                    </p>
-                    <h2
-                      style={EDITORIAL_SERIF_STYLE}
-                      className="mt-1 text-2xl font-semibold text-[#493C30] sm:text-3xl"
-                    >
-                      Chạm Thử {THEME_LIST.length} Phong Cách &amp; Mở Phong Bì 3D
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#7A6855]">
-                      Chọn bảng màu yêu thích và tương tác trực tiếp với phong bì bên dưới
-                    </p>
-                  </div>
-                  <Link
-                    to="/cuoi/hoang-nam-minh-anh?mau=1"
-                    className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-3.5 py-1.5 text-xs font-semibold text-[#8D7650] transition hover:border-[#C6A35B] hover:bg-white"
-                  >
-                    <Eye className="h-3.5 w-3.5 text-[#C6A35B]" />
-                    <span>Xem thiệp mẫu Full</span>
-                  </Link>
-                </div>
-
-                {/* Theme Swatch Pill Strip */}
-                <div className="no-scrollbar -mx-1 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-                  {THEME_LIST.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        setHeroTheme(t.id);
-                        setHeroEnvelopeOpen(false);
-                      }}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                        heroTheme === t.id
-                          ? 'bg-gradient-to-r from-[#C6A35B] to-[#A6823B] text-white shadow-sm'
-                          : 'border border-[#EDE5D8] bg-[#F7F4ED] text-[#493C30] hover:border-[#C6A35B] hover:bg-white'
-                      }`}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: t.swatchPrimary }}
-                      />
-                      <span>{t.shortLabel}</span>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Clean 2-Column Interactive Stage */}
-                <div className="mt-5 grid grid-cols-1 items-center gap-5 border-t border-[#EDE5D8] pt-5 lg:grid-cols-12 lg:gap-7">
-                  <div className="lg:col-span-7">
-                    <InteractiveThemeShowcaseCard
-                      themeId={heroTheme}
-                      isOpen={heroEnvelopeOpen}
-                      onOpenChange={setHeroEnvelopeOpen}
-                      fullPreviewSlug={matchedHeroTemplate.slug}
-                      template={matchedHeroTemplate}
-                    />
-                  </div>
-
-                  <div className="flex flex-col justify-between space-y-4 text-left lg:col-span-5">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                            matchedHeroTemplate.isVip
-                              ? 'bg-gradient-to-r from-[#C6A35B] to-[#A6823B] text-white'
-                              : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                          }`}
-                        >
-                          {matchedHeroTemplate.isVip && <Crown className="h-2.5 w-2.5" />}
-                          {matchedHeroTemplate.isVip ? 'Bản VIP' : 'Miễn phí'}
-                        </span>
-                        <span className="truncate text-[11px] font-medium text-[#8D7650]">
-                          {matchedHeroTemplate.name}
-                        </span>
-                      </div>
-
-                      <h3
-                        style={EDITORIAL_SERIF_STYLE}
-                        className="mt-2 text-2xl font-semibold leading-snug text-[#493C30]"
-                      >
-                        {heroTokens.label}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#6B5B4A] sm:text-[13px]">
-                        {heroTokens.description}
-                      </p>
-                    </div>
-
-                    <ul className="space-y-2 border-y border-[#EDE5D8] py-3.5 text-xs text-[#493C30]">
-                      <li className="flex items-center gap-2.5">
-                        <MailOpen className="h-3.5 w-3.5 shrink-0 text-[#C6A35B]" />
-                        <span>Mở phong bì 3D tương tác &amp; tự động cuộn mượt</span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <Music className="h-3.5 w-3.5 shrink-0 text-[#8D7650]" />
-                        <span>Nhạc nền có lời tự phát mượt trên iPhone &amp; Android</span>
-                      </li>
-                      <li className="flex items-center gap-2.5">
-                        <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-[#C6A35B]" />
-                        <span>Tự đổi Âm lịch, Google Maps &amp; lưu lịch .ics 1 chạm</span>
-                      </li>
-                    </ul>
-
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-                      <button
-                        type="button"
-                        onClick={handleQuickCreateFromHeroTheme}
-                        onMouseEnter={prefetchStudioRoute}
-                        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A35B] to-[#9E7D3F] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition hover:-translate-y-0.5 hover:brightness-105"
-                      >
-                        <Wand2 className="h-3.5 w-3.5 text-white" />
-                        <span>Dùng phong cách này</span>
-                      </button>
-
-                      <Link
-                        to={`/cuoi/${matchedHeroTemplate.slug}?mau=1`}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-4 py-2.5 text-xs font-semibold text-[#493C30] transition hover:border-[#C6A35B] hover:bg-white hover:text-[#8D7650]"
-                      >
-                        <Eye className="h-3.5 w-3.5 text-[#C6A35B]" />
-                        <span>Xem chi tiết mẫu này</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </motion.div>
           </div>
         </section>

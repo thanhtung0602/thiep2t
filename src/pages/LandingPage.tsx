@@ -597,37 +597,7 @@ export const LandingPage: React.FC = () => {
           onPrefetchStudio={prefetchStudioRoute}
         />
 
-        {/* 4. COMPACT 4-METRIC TRUST STRIP */}
-        <section className="border-t border-white/45 bg-transparent py-10 sm:py-12">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto grid max-w-4xl grid-cols-2 divide-y divide-white/65 overflow-hidden rounded-2xl border border-white/75 bg-white/56 shadow-[0_14px_34px_-20px_rgba(73,60,48,0.16)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0"
-            >
-              {[
-                { value: `${FULL_TEMPLATE_CATALOG.length} Mẫu`, label: 'Bố cục độc bản 0 trùng lặp' },
-                { value: '16 Kiểu', label: 'Mở phong bì 3D tương tác' },
-                { value: '22 Kiểu', label: 'Album ảnh cưới 3D sáng tạo' },
-                { value: 'Miễn phí', label: 'Tạo xong trong 3 phút' },
-              ].map((stat) => (
-                <div key={stat.label} className="px-4 py-3.5 text-center">
-                  <p
-                    style={EDITORIAL_SERIF_STYLE}
-                    className="text-xl font-semibold text-[#8D7650] sm:text-2xl"
-                  >
-                    {stat.value}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#6B5B4A]">{stat.label}</p>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 5. CLEAN 6-CARD FEATURE BENTO + 3-STEP JOURNEY */}
+        {/* 4. CLEAN 6-CARD FEATURE BENTO + 3-STEP JOURNEY */}
         <section id="tinh-nang" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <motion.div

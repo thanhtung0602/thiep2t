@@ -639,7 +639,15 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     ctaLabel: 'Mở Hộp Quà Concert',
   },
 
-  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-cam-thach-hoang-kim': {
+    vessel: 'sliding-drawer-box',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Hộp Quà Cẩm Thạch Hoàng Kim',
+    ctaLabel: 'Mở Hộp Quà Cẩm Thạch',
+  },
   'vn-duyen-tram-nam': {
     vessel: 'red-packet-curved',
     palette: 'ivory-champagne',

@@ -51,6 +51,60 @@ interface VnTraditionalSeed {
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   // ==================== MẪU THIỆP ĐỘC QUYỀN MỚI (100% NGUYÊN BẢN BẢN QUYỀN SẠCH) ====================
+  // 0A. Thiệp Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi Hiện Đại (Free)
+  {
+    id: 'tpl-vn-cam-thach-hoang-kim',
+    slug: 'tuan-kiet-thu-ha-cam-thach',
+    templateName: 'Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi',
+    subtitle:
+      'Nền cẩm thạch kem vàng thanh lịch, hai khung ảnh cưới nghiêng chéo viền vàng cổ điển cùng tên cô dâu chú rể đối xứng tinh tế',
+    category: 'modern',
+    categoryLabel: 'Hiện đại Sang trọng',
+    tags: ['Cẩm Thạch Vàng', 'Ảnh Nghiêng Đôi', 'Hiện đại', 'Tối giản'],
+    coverLayout: 'vn-cam-thach-hoang-kim',
+    themeId: 'modern-ivory',
+    isVip: false,
+    badge: 'Mới',
+    envelopeStyle: 'auto',
+    groomFull: 'Nguyễn Tuấn Kiệt',
+    groomShort: 'Tuấn Kiệt',
+    groomFather: 'Ông Nguyễn Minh Quang',
+    groomMother: 'Bà Lê Thị Hồng Nhung',
+    groomAddress: 'Quận 1, TP. Hồ Chí Minh',
+    brideFull: 'Trần Thu Hà',
+    brideShort: 'Thu Hà',
+    brideFather: 'Ông Trần Văn Thành',
+    brideMother: 'Bà Phạm Minh Châu',
+    brideAddress: 'Quận 3, TP. Hồ Chí Minh',
+    heroPhoto:
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85',
+    groomAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    brideAvatar:
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+    ],
+    dateDisplay: 'Chủ Nhật, 22 Tháng 11, 2026',
+    timeDisplay: '18:00',
+    lunarDate: 'Nhằm ngày 13 tháng 10 năm Bính Ngọ',
+    targetIsoDate: '2026-11-22T18:00:00+07:00',
+    ceremonyTitle: 'Tiệc Mừng Lễ Thành Hôn',
+    ceremonyTime: '18:00',
+    venueName: 'GEM CENTER SAIGON',
+    address: 'Số 8 Nguyễn Bỉnh Khiêm, Đa Kao, Quận 1, TP. HCM',
+    storyTitle: 'Khoảnh Khắc Hoàng Kim',
+    storyText:
+      'Từ những rung động đầu tiên đến lời hẹn ước trăm năm — sự hiện diện của Quý khách là món quà quý giá nhất trong ngày hạnh phúc của chúng tôi.',
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    accentColor: '#A78555',
+    bgColor: '#FAF5EB',
+  },
+
   // 0. Thiệp Duyên Trăm Năm — Kem Sữa & Vàng Nhạt Tối Giản (Free)
   {
     id: 'tpl-vn-duyen-tram-nam',

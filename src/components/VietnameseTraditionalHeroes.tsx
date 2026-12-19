@@ -20,7 +20,8 @@ export type VnTraditionalLayout =
   | 'vn-canh-luon-tinh-khoi'
   | 'vn-hoa-mau-don-vuon-xuan'
   | 'vn-bach-hop-khung-vang'
-  | 'vn-duyen-tram-nam';
+  | 'vn-duyen-tram-nam'
+  | 'vn-cam-thach-hoang-kim';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -40,6 +41,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-hoa-mau-don-vuon-xuan',
   'vn-bach-hop-khung-vang',
   'vn-duyen-tram-nam',
+  'vn-cam-thach-hoang-kim',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -75,6 +77,277 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const photoStyle: React.CSSProperties = {
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
+
+  // 0A. MẪU MỚI — CẨM THẠCH HOÀNG KIM (NỀN CẨM THẠCH KEM VÀNG, HAI KHUNG ẢNH NGHIÊNG CHÉO & TÊN ĐỐI XỨNG)
+  if (layout === 'vn-cam-thach-hoang-kim') {
+    const parsedDate = new Date(card.targetIsoDate);
+    const validDate = !Number.isNaN(parsedDate.getTime())
+      ? parsedDate
+      : new Date('2026-11-22T18:00:00+07:00');
+    const dd = String(validDate.getDate()).padStart(2, '0');
+    const mm = String(validDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = validDate.getFullYear();
+    const dotDate = `${dd}.${mm}.${yyyy}`;
+    const timeFormatted = (card.weddingTimeDisplay || '18:00').replace(':', 'h');
+    const secondPhotoUrl = card.gallery?.[0] || card.heroPhotoUrl;
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+
+    const MarbleGoldLeafSprig: React.FC<{ className?: string }> = ({ className = '' }) => (
+      <svg
+        viewBox="0 0 220 260"
+        className={`pointer-events-none select-none text-[#C3A36E] ${className}`}
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M196 14 C138 56, 88 118, 36 236"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M162 42 C112 24, 78 40, 68 72 C106 80, 140 66, 162 42 Z"
+          fill="currentColor"
+          fillOpacity="0.16"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M132 82 C82 72, 48 94, 44 128 C84 132, 114 112, 132 82 Z"
+          fill="currentColor"
+          fillOpacity="0.14"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M150 76 C180 112, 174 152, 140 174 C126 140, 130 106, 150 76 Z"
+          fill="currentColor"
+          fillOpacity="0.14"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M98 134 C58 136, 32 162, 34 194 C68 190, 90 168, 98 134 Z"
+          fill="currentColor"
+          fillOpacity="0.12"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M114 148 C144 176, 140 212, 112 234 C98 206, 100 174, 114 148 Z"
+          fill="currentColor"
+          fillOpacity="0.12"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+        {/* Delicate gold leaf veins */}
+        <path
+          d="M150 48 L88 64 M120 92 L62 114 M144 92 L148 156"
+          stroke="currentColor"
+          strokeWidth="0.9"
+          strokeOpacity="0.55"
+        />
+      </svg>
+    );
+
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FBF7EE] via-[#FFFDF8] to-[#F5ECDC] px-4 pb-12 pt-10 text-center text-[#241E18] sm:px-8 sm:pb-16 sm:pt-14`}
+      >
+        {/* Subtle Warm Golden-Marble Vein Background Texture (100% Original SVG) */}
+        <svg
+          viewBox="0 0 600 900"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M-30 130 C120 90, 210 210, 390 165 C510 135, 560 80, 640 64"
+            stroke="#DFCBA6"
+            strokeWidth="2.2"
+            strokeOpacity="0.55"
+          />
+          <path
+            d="M-20 430 C160 390, 260 510, 440 450 C520 422, 570 390, 630 375"
+            stroke="#E5D4B3"
+            strokeWidth="1.8"
+            strokeOpacity="0.5"
+          />
+          <path
+            d="M-10 710 C150 660, 290 770, 480 715 C550 694, 585 675, 635 660"
+            stroke="#D7BF94"
+            strokeWidth="1.6"
+            strokeOpacity="0.45"
+          />
+          <path
+            d="M80 260 C210 290, 310 250, 490 310"
+            stroke="#EADCC0"
+            strokeWidth="1.2"
+            strokeOpacity="0.55"
+          />
+        </svg>
+
+        {/* Botanical Gold-Olive Corner Leaves (Upper-Right & Lower-Left) */}
+        <MarbleGoldLeafSprig className="thiep-float-gentle absolute -right-10 top-12 z-[1] h-52 w-44 opacity-75 sm:-right-6 sm:top-16 sm:h-64 sm:w-56" />
+        <MarbleGoldLeafSprig className="thiep-float-gentle absolute -left-10 bottom-14 z-[1] h-52 w-44 rotate-[172deg] opacity-70 sm:-left-6 sm:bottom-16 sm:h-64 sm:w-56" />
+
+        <div className="relative z-10 mx-auto max-w-[460px]">
+          {/* TOP EDITORIAL HEADING: SAVE THE DATE */}
+          <EditableSlot
+            slotId="hero-vn-eyebrow"
+            label="Tiêu đề Save The Date"
+            defaultText="SAVE THE DATE"
+            editableText
+            controls={subElementControls}
+            className="inline-block"
+          >
+            {({ text, color }) => (
+              <p
+                style={{
+                  fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                  ...(color ? { color } : {}),
+                }}
+                className="text-[18px] font-medium uppercase tracking-[0.16em] text-[#1F1B17] sm:text-[22px]"
+              >
+                {text}
+              </p>
+            )}
+          </EditableSlot>
+          <div className="mx-auto mt-2.5 flex items-center justify-center gap-2">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#B7945E]" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#B7945E]" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#B7945E]" />
+          </div>
+
+          {/* DIAGONAL STAGGERED DUAL-PORTRAIT & CROSS-QUADRANT NAME PLATES */}
+          <div className="relative mx-auto mt-4 aspect-[1/1.24] w-full max-w-[430px]">
+            {/* UPPER-RIGHT QUADRANT: CÔ DÂU */}
+            <div className="absolute right-[2%] top-[13%] z-30 flex w-[45%] flex-col items-center text-center">
+              <span className="font-serif text-[13px] italic tracking-wide text-[#A78555] sm:text-[15px]">
+                Cô Dâu
+              </span>
+              <EditableSlot
+                slotId="hero-bride-name"
+                label="Tên Cô Dâu"
+                defaultText={bride}
+                editableText
+                controls={subElementControls}
+                className="mt-1 inline-block max-w-full"
+              >
+                {({ text, color }) => (
+                  <h2
+                    style={{
+                      fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                      ...(color ? { color } : {}),
+                    }}
+                    className={`font-semibold uppercase leading-[1.2] tracking-[0.04em] text-[#A78555] ${
+                      isMobileFrame ? 'text-[22px]' : 'text-[23px] sm:text-[29px]'
+                    }`}
+                  >
+                    {text}
+                  </h2>
+                )}
+              </EditableSlot>
+            </div>
+
+            {/* UPPER-LEFT TILTED PORTRAIT FRAME (-14.5deg) */}
+            <div
+              data-image-asset="hero"
+              style={{ transform: 'translate(-50%, -50%) rotate(-14.5deg)' }}
+              className="absolute left-[34%] top-[36%] z-20 aspect-[2/3] w-[39%] overflow-hidden border-[3px] border-[#A78555] bg-[#FFFDF8] p-1 shadow-[0_18px_38px_-14px_rgba(73,60,48,0.28)]"
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                data-image-asset="hero"
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* LOWER-RIGHT TILTED PORTRAIT FRAME (+11.5deg) */}
+            <div
+              data-image-asset="gallery-0"
+              style={{ transform: 'translate(-50%, -50%) rotate(11.5deg)' }}
+              className="absolute left-[67%] top-[67%] z-20 aspect-[2/3] w-[39%] overflow-hidden border-[3px] border-[#A78555] bg-[#FFFDF8] p-1 shadow-[0_18px_38px_-14px_rgba(73,60,48,0.28)]"
+            >
+              <img
+                src={secondPhotoUrl}
+                alt={`Ảnh cưới ${groom} & ${bride}`}
+                data-image-asset="gallery-0"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* LOWER-LEFT QUADRANT: CHÚ RỂ */}
+            <div className="absolute bottom-[10%] left-[2%] z-30 flex w-[45%] flex-col items-center text-center">
+              <span className="font-serif text-[13px] italic tracking-wide text-[#A78555] sm:text-[15px]">
+                Chú Rể
+              </span>
+              <EditableSlot
+                slotId="hero-groom-name"
+                label="Tên Chú Rể"
+                defaultText={groom}
+                editableText
+                controls={subElementControls}
+                className="mt-1 inline-block max-w-full"
+              >
+                {({ text, color }) => (
+                  <h1
+                    style={{
+                      fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                      ...(color ? { color } : {}),
+                    }}
+                    className={`font-semibold uppercase leading-[1.2] tracking-[0.04em] text-[#A78555] ${
+                      isMobileFrame ? 'text-[22px]' : 'text-[23px] sm:text-[29px]'
+                    }`}
+                  >
+                    {text}
+                  </h1>
+                )}
+              </EditableSlot>
+            </div>
+          </div>
+
+          {/* BOTTOM EDITORIAL DATE, LUNAR & VENUE STRIP */}
+          <div className="relative z-20 mt-4 border-t border-[#DEC9A2]/80 pt-5">
+            <EditableSlot
+              slotId="hero-date"
+              label="Giờ & Ngày Cưới"
+              defaultText={`${timeFormatted} | ${dotDate}`}
+              editableText
+              controls={subElementControls}
+              className="inline-block"
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="text-[15px] font-bold tracking-[0.18em] text-[#8F6D3F] sm:text-[17px]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
+
+            {card.lunarDateDisplay && (
+              <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#8C7557]">
+                ({card.lunarDateDisplay})
+              </p>
+            )}
+
+            {primaryEvent?.venueName && (
+              <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C4A35]">
+                {primaryEvent.venueName}
+              </p>
+            )}
+
+            {freeWatermark && <div className="mt-4 flex justify-center">{freeWatermark}</div>}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // 0. MẪU MỚI — DUYÊN TRĂM NĂM (KEM SỮA, VÀNG NHẠT, HOA VĂN TRUYỀN THỐNG TỐI GIẢN, TÊN DÂU RỂ NỔI BẬT)
   if (layout === 'vn-duyen-tram-nam') {

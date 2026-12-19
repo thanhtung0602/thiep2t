@@ -382,6 +382,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'gold-shimmer', 'wave-words', 'breath-bloom',
     'silk-sway', 'calligraphy-brush', 'ribbon-drift', 'wave-float', 5.1,
   ]),
+  'vn-cam-thach-hoang-kim': sig([
+    'gold-shimmer-rise', 'wave-float', 'silk-sway', 'breath-bloom',
+    'calligraphy-brush', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
+  ]),
 };
 
 /**

@@ -242,6 +242,30 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       };
     }
 
+    if (coverLayout === 'vn-cam-thach-hoang-kim') {
+      return {
+        subtitle: 'CẨM THẠCH HOÀNG KIM • ẢNH NGHIÊNG ĐÔI HIỆN ĐẠI',
+        buttonLabel: 'Mở Thiệp Cẩm Thạch Hoàng Kim',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#D8C094] bg-gradient-to-b from-[#FFFDF8] to-[#F5ECDB] px-3.5 py-3 text-center text-[#3A2E22]">
+            <span className="text-[8px] font-semibold uppercase tracking-[0.24em] text-[#241E18]">
+              SAVE THE DATE
+            </span>
+            <div className="my-1.5 h-px w-10 bg-[#C6A35B]" />
+            <h3
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="text-lg font-semibold uppercase tracking-[0.06em] text-[#A78555]"
+            >
+              {groomName} &amp; {brideName}
+            </h3>
+            <p className="mt-1 text-[9.5px] font-bold tracking-[0.16em] text-[#8D7650]">
+              {weddingTimeDisplay.replace(':', 'h')} | {shortDate}
+            </p>
+          </div>
+        ),
+      };
+    }
+
     if (coverLayout === 'vn-duyen-tram-nam') {
       return {
         subtitle: 'DUYÊN TRĂM NĂM • KEM SỮA VÀNG NHẠT TỐI GIẢN',

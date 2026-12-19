@@ -2360,6 +2360,143 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* VN-18: Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi Hiện Đại (Original Editorial) */}
+      {layout === 'vn-cam-thach-hoang-kim' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#FBF7EE] via-[#FFFDF8] to-[#F3E9D7] px-2.5 pt-3.5 ${bottomSafe || 'pb-3'} text-center text-[#26201A]`}
+        >
+          {/* Subtle Warm Golden Marble Veins (Original SVG) */}
+          <svg
+            viewBox="0 0 240 360"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M-20 74 C45 58, 92 108, 168 88 C210 76, 232 52, 265 44"
+              stroke="#DCC8A2"
+              strokeWidth="1.4"
+              strokeOpacity="0.65"
+            />
+            <path
+              d="M-10 218 C64 202, 114 252, 186 226 C222 212, 240 198, 260 190"
+              stroke="#E2D1AE"
+              strokeWidth="1.2"
+              strokeOpacity="0.55"
+            />
+            <path
+              d="M14 316 C86 290, 152 332, 250 296"
+              stroke="#D5BD91"
+              strokeWidth="1"
+              strokeOpacity="0.45"
+            />
+          </svg>
+
+          {/* Upper-Right Botanical Gold Leaf Sprig (Original SVG) */}
+          <svg
+            viewBox="0 0 120 140"
+            className="pointer-events-none absolute -right-4 top-5 z-[2] h-24 w-24 text-[#C6A772] opacity-65"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M108 12 C74 34, 48 64, 24 118" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M90 26 C64 16, 46 24, 42 40 C60 44, 78 38, 90 26 Z" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M72 48 C46 42, 30 54, 28 70 C48 72, 64 62, 72 48 Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M84 44 C98 62, 94 82, 76 92 C70 74, 72 58, 84 44 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M54 74 C34 74, 22 86, 22 102 C40 100, 50 90, 54 74 Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="0.9" />
+          </svg>
+
+          {/* Lower-Left Botanical Gold Leaf Sprig (Original SVG) */}
+          <svg
+            viewBox="0 0 120 140"
+            className="pointer-events-none absolute -bottom-3 -left-5 z-[2] h-24 w-24 rotate-[172deg] text-[#C6A772] opacity-60"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M108 12 C74 34, 48 64, 24 118" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M90 26 C64 16, 46 24, 42 40 C60 44, 78 38, 90 26 Z" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M72 48 C46 42, 30 54, 28 70 C48 72, 64 62, 72 48 Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M84 44 C98 62, 94 82, 76 92 C70 74, 72 58, 84 44 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="0.9" />
+          </svg>
+
+          {/* Top Editorial Heading */}
+          <div className="relative z-10 pt-0.5">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#241E18]"
+            >
+              SAVE THE DATE
+            </p>
+            <div className="mx-auto mt-1 h-px w-8 bg-[#C6A35B]/60" />
+          </div>
+
+          {/* Diagonal Staggered Dual-Portrait & Cross-Quadrant Names Stage */}
+          <div className="relative z-10 my-1 flex-1">
+            {/* Upper-Right Bride Name Plate */}
+            <div className="absolute right-[3%] top-[16%] z-30 w-[44%] text-center">
+              <p className="font-serif text-[7px] italic tracking-wide text-[#A78555]">Cô Dâu</p>
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className={`mt-0.5 truncate font-semibold uppercase tracking-[0.04em] text-[#A78555] ${
+                  compact ? 'text-[10px]' : 'text-[12.5px]'
+                }`}
+              >
+                {brideName}
+              </p>
+            </div>
+
+            {/* Upper-Left Tilted Portrait (-14deg) */}
+            <div
+              style={{ transform: 'translate(-50%, -50%) rotate(-14deg)' }}
+              className="absolute left-[34%] top-[38%] z-20 aspect-[2/3] w-[39%] overflow-hidden border-[2px] border-[#A78555] bg-[#FFFDF8] p-[1.5px] shadow-[0_8px_18px_rgba(73,60,48,0.18)]"
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* Lower-Right Tilted Portrait (+11.5deg) */}
+            <div
+              style={{ transform: 'translate(-50%, -50%) rotate(11.5deg)' }}
+              className="absolute left-[67%] top-[68%] z-20 aspect-[2/3] w-[39%] overflow-hidden border-[2px] border-[#A78555] bg-[#FFFDF8] p-[1.5px] shadow-[0_8px_18px_rgba(73,60,48,0.18)]"
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                src={optimizeThumbUrl(template.preset.gallery?.[0] || template.previewImage)}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* Lower-Left Groom Name Plate */}
+            <div className="absolute bottom-[10%] left-[2%] z-30 w-[44%] text-center">
+              <p className="font-serif text-[7px] italic tracking-wide text-[#A78555]">Chú Rể</p>
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className={`mt-0.5 truncate font-semibold uppercase tracking-[0.04em] text-[#A78555] ${
+                  compact ? 'text-[10px]' : 'text-[12.5px]'
+                }`}
+              >
+                {groomName}
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom Date Hairline */}
+          <div className="relative z-10 pb-0.5">
+            <p className="text-[7px] font-semibold uppercase tracking-[0.2em] text-[#8E6F44]">
+              22 · 11 · 2026
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* VN-16: Bách Hợp Trắng - Khung Đa Giác Ánh Kim (VIP) */}
       {layout === 'vn-bach-hop-khung-vang' && (
         <div

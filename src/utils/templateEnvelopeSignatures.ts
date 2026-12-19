@@ -414,7 +414,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
 
-  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-cam-thach-hoang-kim': {
+    architecture: 'slider-matchbox',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'rise-float',
+  },
   'vn-duyen-tram-nam': {
     architecture: 'classic-envelope',
     cameraEntry: 'dolly-tilt-up',

@@ -662,7 +662,15 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     intervalMs: 3900,
   },
 
-  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-cam-thach-hoang-kim': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'zoom-in',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Cẩm Thạch Hoàng Kim',
+    intervalMs: 4100,
+  },
   'vn-duyen-tram-nam': {
     transition: 'silk-crossfade',
     frame: 'editorial-gold-thin',
@@ -830,6 +838,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',
   'vn-duyen-tram-nam': 'luxury-spotlight-stage',
+  'vn-cam-thach-hoang-kim': 'editorial-split-duo',
   'vn-canh-luon-tinh-khoi': 'luxury-spotlight-stage',
   'golden-circle-velvet': 'luxury-spotlight-stage',
   'birthday-rose-couture': 'luxury-spotlight-stage',
@@ -900,6 +909,7 @@ const CURATED_NEW_FRAME_OVERRIDES: Partial<Record<TemplateCoverLayout, GalleryFr
   'golden-circle-velvet': 'champagne-mirror-frame',
   'heritage-gold': 'champagne-mirror-frame',
   'vn-duyen-tram-nam': 'champagne-mirror-frame',
+  'vn-cam-thach-hoang-kim': 'editorial-gold-thin',
   'vn-canh-luon-tinh-khoi': 'editorial-gold-thin',
   'minimal-lily': 'editorial-gold-thin',
   'split-vertical-noir': 'editorial-gold-thin',

@@ -482,7 +482,15 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'luxury-boxes',
   },
 
-  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-cam-thach-hoang-kim': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'pullquote-card',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'luxury-boxes',
+  },
   'vn-duyen-tram-nam': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'magazine-monogram',

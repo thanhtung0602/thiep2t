@@ -696,7 +696,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const formTwoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
   const cardPadClass = isMobileFrame ? 'p-4' : 'p-4 sm:p-8';
   const sectionPadClass = isMobileFrame ? 'px-3 py-10' : 'px-4 py-12 sm:py-14';
-  const fieldClass = `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3.5 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
+  const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet);
+  const fieldClass = isPurePaperSheet
+    ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#6F5A41] placeholder:text-[#9A8B78]`
+    : `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3.5 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
 
   const timelineItems =
     card.timeline && card.timeline.length > 0 ? card.timeline : DEFAULT_WEDDING_TIMELINE;
@@ -879,12 +882,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
         } as React.CSSProperties
       }
-      className={`relative min-h-full w-full overflow-x-clip bg-[#121014] ${tokens.bodyColor}`}
+      className={`relative min-h-full w-full overflow-x-clip ${
+        isPurePaperSheet ? 'bg-[#ECE6DC]' : 'bg-[#121014]'
+      } ${tokens.bodyColor}`}
     >
-      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Preserved on ALL templates so the wedding photo shines beautifully!)
+      {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Preserved on translucent templates; omitted on pure matte cotton-paper sheets so the paper itself shines cleanly!)
           - Live public page (!isPreview): fixed inset-0 (rock-solid 60fps on iOS Safari & Android Chrome!)
           - Studio preview (isPreview): sticky top-0 inside the preview scroll container */}
-      {card.heroPhotoUrl && (
+      {card.heroPhotoUrl && !isPurePaperSheet && (
         <div
           aria-hidden="true"
           className={
@@ -1208,20 +1213,26 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </div>
       )}
 
-      {/* ONE SINGLE TRANSLUCENT OUTER INVITATION FRAME OVER COVER PHOTO (Zero redundant inner section boxes!) */}
+      {/* ONE SINGLE OUTER INVITATION SHEET (Pure matte cotton paper for stationery sheets; translucent frosted glass over cover photo for others) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
         className={`relative z-10 ${
           seamlessSheet
-            ? `${
-                isMobileFrame
-                  ? 'mx-2 my-2 rounded-[22px]'
-                  : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
-              } overflow-hidden border backdrop-blur-[12px] ${
-                seamlessSheet.isDark
-                  ? 'bg-[#0D111C]/78'
-                  : 'bg-[#FFFDF9]/78'
-              } shadow-[0_30px_84px_-20px_rgba(24,18,14,0.36)]`
+            ? isPurePaperSheet
+              ? `${
+                  isMobileFrame
+                    ? 'mx-0 my-0 rounded-none border-0'
+                    : 'mx-0 my-0 max-w-[680px] sm:mx-auto sm:my-8 sm:rounded-[4px] sm:border'
+                } overflow-hidden bg-[#FAF6EE] shadow-[0_18px_56px_-18px_rgba(45,35,24,0.22)]`
+              : `${
+                  isMobileFrame
+                    ? 'mx-2 my-2 rounded-[22px]'
+                    : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
+                } overflow-hidden border backdrop-blur-[12px] ${
+                  seamlessSheet.isDark
+                    ? 'bg-[#0D111C]/78'
+                    : 'bg-[#FFFDF9]/78'
+                } shadow-[0_30px_84px_-20px_rgba(24,18,14,0.36)]`
             : isUnifiedSheet
               ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                   baseTokens.isDark
@@ -1233,7 +1244,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         style={
           seamlessSheet
             ? {
-                backgroundImage: seamlessSheet.ambientAuraCss,
+                backgroundImage: isPurePaperSheet
+                  ? `${seamlessSheet.ambientAuraCss}, ${seamlessSheet.sheetGradient}`
+                  : seamlessSheet.ambientAuraCss,
                 borderColor: seamlessSheet.softBorderHex,
                 '--seamless-accent': seamlessSheet.accentHex,
                 '--seamless-border': seamlessSheet.softBorderHex,
@@ -1714,7 +1727,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     replayNonce={animationReplayNonce}
                   >
                     <div
-                      className={`mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm sm:p-6`}
+                      className={
+                        isPurePaperSheet
+                          ? 'mx-auto mt-8 max-w-2xl border-t border-[#D9CEBC]/75 bg-transparent px-1 pt-6 shadow-none'
+                          : `mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm sm:p-6`
+                      }
                     >
                       <h3 className={`text-center font-serif text-lg font-semibold ${tokens.headingColor}`}>
                         {isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Dự Kiến'}
@@ -2140,11 +2157,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                            className={`rounded-2xl border ${
-                              isNewest
-                                ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
-                                : tokens.cardBorder
-                            } ${tokens.wishItemBg} p-3.5`}
+                            className={
+                              isPurePaperSheet
+                                ? `border-b ${
+                                    isNewest ? 'border-[#8B7355]' : 'border-[#D9CEBC]/70'
+                                  } bg-transparent px-0 py-3`
+                                : `rounded-2xl border ${
+                                    isNewest
+                                      ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
+                                      : tokens.cardBorder
+                                  } ${tokens.wishItemBg} p-3.5`
+                            }
                           >
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
                               <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${tokens.headingColor}`}>

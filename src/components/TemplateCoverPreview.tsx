@@ -2360,6 +2360,62 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* VN-19: Giấy Mộc Tối Giản — Thiệp Giấy Liền Mạch (Zero Boxes, Fine Cotton Stationery) */}
+      {layout === 'vn-giay-moc-toi-gian' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F5EFE4] px-3.5 pt-4 ${bottomSafe || 'pb-3.5'} text-center text-[#2B241D]`}
+        >
+          {/* Ultra-subtle fine stationery hairline margin */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 border border-[#D8CCB9]/65"
+          />
+
+          <div className="relative z-10 flex flex-col items-center">
+            <svg
+              viewBox="0 0 90 24"
+              className="h-4 w-14 text-[#9A8468] opacity-75"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M10 17 C28 11, 62 11, 80 17" stroke="currentColor" strokeWidth="0.9" />
+              <path d="M45 12 L45 4" stroke="currentColor" strokeWidth="0.9" />
+              <circle cx="45" cy="3" r="1.3" fill="currentColor" />
+            </svg>
+            <p className="mt-1.5 text-[6.5px] font-medium uppercase tracking-[0.28em] text-[#8B7355]">
+              THIỆP MỜI LỄ THÀNH HÔN
+            </p>
+            <h4
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="mt-1.5 text-[15px] font-medium leading-tight tracking-[0.02em] text-[#2B241D]"
+            >
+              {groomName} <span className="italic text-[#8B7355]">&amp;</span> {brideName}
+            </h4>
+            <div className="mt-1.5 flex items-center gap-2 border-y border-[#D8CCB9]/75 px-2.5 py-0.5 text-[6.5px] font-medium tracking-[0.18em] text-[#6E5C49]">
+              <span>{template.preset.weddingDateDisplay}</span>
+            </div>
+          </div>
+
+          <div className="relative z-10 my-2 w-[74%] flex-1 overflow-hidden">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={`${groomName} & ${brideName}`}
+              className="h-full w-full object-cover"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1.5 border border-white/50"
+            />
+          </div>
+
+          <p className="relative z-10 font-serif text-[7px] italic text-[#7B6B58]">
+            Một tờ giấy mộc — Trọn vẹn lời hẹn ước
+          </p>
+        </div>
+      )}
+
       {/* VN-18: Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi Hiện Đại (Original Editorial) */}
       {layout === 'vn-cam-thach-hoang-kim' && (
         <div

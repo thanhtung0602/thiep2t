@@ -51,6 +51,60 @@ interface VnTraditionalSeed {
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   // ==================== MẪU THIỆP ĐỘC QUYỀN MỚI (100% NGUYÊN BẢN BẢN QUYỀN SẠCH) ====================
+  // 00. Thiệp Giấy Mộc Tối Giản — Một Tờ Thiệp Giấy Liền Khối Không Ô Khung (Free)
+  {
+    id: 'tpl-vn-giay-moc-toi-gian',
+    slug: 'minh-khoi-ha-vy-giay-moc',
+    templateName: 'Giấy Mộc Tối Giản — Thiệp Giấy Liền Mạch',
+    subtitle:
+      'Một tờ giấy cotton kem ngà liền mạch từ đầu đến cuối, không ô khung rườm rà, chữ in thanh lịch như thiệp giấy nghệ thuật cao cấp',
+    category: 'modern',
+    categoryLabel: 'Tối giản Thiệp Giấy',
+    tags: ['Tối giản', 'Thiệp Giấy', 'Liền Khối', 'Cotton Kem'],
+    coverLayout: 'vn-giay-moc-toi-gian',
+    themeId: 'modern-ivory',
+    isVip: false,
+    badge: 'Mới',
+    envelopeStyle: 'auto',
+    groomFull: 'Trần Minh Khôi',
+    groomShort: 'Minh Khôi',
+    groomFather: 'Ông Trần Đình Nam',
+    groomMother: 'Bà Nguyễn Thu Thủy',
+    groomAddress: 'Quận Tây Hồ, Hà Nội',
+    brideFull: 'Phạm Hạ Vy',
+    brideShort: 'Hạ Vy',
+    brideFather: 'Ông Phạm Đức Hòa',
+    brideMother: 'Bà Lê Mai Phương',
+    brideAddress: 'Quận Hoàn Kiếm, Hà Nội',
+    heroPhoto:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    groomAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    brideAvatar:
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+    ],
+    dateDisplay: 'Chủ Nhật, 15 Tháng 11, 2026',
+    timeDisplay: '17:30',
+    lunarDate: 'Nhằm ngày 06 tháng 10 năm Bính Ngọ',
+    targetIsoDate: '2026-11-15T17:30:00+07:00',
+    ceremonyTitle: 'Lễ Thành Hôn & Tiệc Mừng',
+    ceremonyTime: '17:30',
+    venueName: 'NHÀ HÀNG SEN TÂY HỒ',
+    address: '614 Lạc Long Quân, Quận Tây Hồ, Hà Nội',
+    storyTitle: 'Một Tờ Thư Hẹn Ước',
+    storyText:
+      'Chúng tôi chọn những điều mộc mạc và chân thành nhất để gửi trao lời mời này — mong được đón Quý vị cùng chung vui trong ngày trọng đại của hai gia đình.',
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    accentColor: '#8B7355',
+    bgColor: '#FBF8F2',
+  },
+
   // 0A. Thiệp Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi Hiện Đại (Free)
   {
     id: 'tpl-vn-cam-thach-hoang-kim',

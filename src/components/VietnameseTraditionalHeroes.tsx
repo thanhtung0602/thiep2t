@@ -2,6 +2,7 @@ import React from 'react';
 import { VN_TRADITIONAL_TEMPLATE_ITEMS } from '../data/vietnameseTraditionalTemplates';
 import { TemplateCoverLayout, WeddingCardData } from '../types/wedding';
 import { EditableSlot, SubElementControls } from './EditableSlot';
+import { SmartCoupleNames } from './SmartCoupleNames';
 
 export type VnTraditionalLayout =
   | 'vn-trau-cau-xanh'
@@ -21,7 +22,8 @@ export type VnTraditionalLayout =
   | 'vn-hoa-mau-don-vuon-xuan'
   | 'vn-bach-hop-khung-vang'
   | 'vn-duyen-tram-nam'
-  | 'vn-cam-thach-hoang-kim';
+  | 'vn-cam-thach-hoang-kim'
+  | 'vn-giay-moc-toi-gian';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -42,6 +44,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-bach-hop-khung-vang',
   'vn-duyen-tram-nam',
   'vn-cam-thach-hoang-kim',
+  'vn-giay-moc-toi-gian',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -77,6 +80,188 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const photoStyle: React.CSSProperties = {
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
+
+  // 00. MẪU MỚI — GIẤY MỘC TỐI GIẢN (MỘT TỜ GIẤY COTTON LIỀN MẠCH, KHÔNG Ô KHUNG, IN CHỮ THANH LỊCH)
+  if (layout === 'vn-giay-moc-toi-gian') {
+    const parsedDate = new Date(card.targetIsoDate);
+    const validDate = !Number.isNaN(parsedDate.getTime())
+      ? parsedDate
+      : new Date('2026-11-15T17:30:00+07:00');
+    const dd = String(validDate.getDate()).padStart(2, '0');
+    const mm = String(validDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = validDate.getFullYear();
+    const weekdayNames = [
+      'Chủ Nhật',
+      'Thứ Hai',
+      'Thứ Ba',
+      'Thứ Tư',
+      'Thứ Năm',
+      'Thứ Sáu',
+      'Thứ Bảy',
+    ];
+    const weekday = weekdayNames[validDate.getDay()];
+    const timeFormatted = (card.weddingTimeDisplay || '17:30').replace(':', 'h');
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} pb-8 text-center text-[#2B241D] sm:pb-12`}
+      >
+        <div
+          className={`relative z-10 mx-auto flex max-w-[540px] flex-col items-center ${
+            isMobileFrame ? 'px-6 pt-8' : 'px-6 pt-10 sm:px-10 sm:pt-14'
+          }`}
+        >
+          {/* Minimal fine-line botanical olive sprig directly printed on cotton paper */}
+          <svg
+            viewBox="0 0 120 34"
+            className="pointer-events-none h-7 w-24 text-[#9A8468] opacity-75"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M12 24 C36 16, 84 16, 108 24" stroke="currentColor" strokeWidth="0.9" />
+            <path d="M60 18 L60 6" stroke="currentColor" strokeWidth="0.9" />
+            <path
+              d="M60 11 C54 7, 48 8, 46 13 C52 14, 57 13, 60 11 Z"
+              stroke="currentColor"
+              strokeWidth="0.8"
+            />
+            <path
+              d="M60 11 C66 7, 72 8, 74 13 C68 14, 63 13, 60 11 Z"
+              stroke="currentColor"
+              strokeWidth="0.8"
+            />
+            <circle cx="60" cy="4.5" r="1.4" fill="currentColor" />
+          </svg>
+
+          {/* Quiet letterpress eyebrow */}
+          <EditableSlot
+            slotId="hero-eyebrow"
+            label="Lời mở đầu"
+            defaultText="THIỆP MỜI LỄ THÀNH HÔN"
+            controls={subElementControls}
+            className="mt-4"
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="text-[10px] font-medium uppercase tracking-[0.34em] text-[#8B7355] sm:text-[11px]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          {/* Editorial couple names printed directly on the paper — zero boxes */}
+          <EditableSlot
+            slotId="hero-couple-names"
+            label="Tên cô dâu chú rể"
+            defaultText={`${groom} & ${bride}`}
+            controls={subElementControls}
+            className="mt-5 w-full"
+          >
+            {(slot) => {
+              const isDefault = slot.text === `${groom} & ${bride}`;
+              return (
+                <h1
+                  style={{
+                    fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                    ...(slot.color ? { color: slot.color } : {}),
+                  }}
+                  className={`font-medium leading-[1.14] tracking-[0.02em] text-[#2B241D] ${
+                    isMobileFrame ? 'text-[2.2rem]' : 'text-[2.35rem] sm:text-[3.35rem]'
+                  }`}
+                >
+                  {isDefault ? (
+                    <SmartCoupleNames
+                      left={groom}
+                      sep={
+                        <span className="mx-2 font-serif italic font-normal text-[#8B7355]">
+                          &amp;
+                        </span>
+                      }
+                      sepText="&"
+                      right={bride}
+                    />
+                  ) : (
+                    slot.text
+                  )}
+                </h1>
+              );
+            }}
+          </EditableSlot>
+
+          {/* Hairline date block directly on cotton paper */}
+          <div className="mt-6 flex w-full max-w-[360px] items-center justify-center gap-4 border-y border-[#D8CCB9]/80 py-3">
+            <span className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#6E5C49]">
+              {weekday}
+            </span>
+            <span className="h-3.5 w-px bg-[#D8CCB9]" aria-hidden="true" />
+            <span
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="text-xl font-semibold tracking-[0.14em] text-[#2B241D] sm:text-2xl"
+            >
+              {dd} · {mm} · {yyyy}
+            </span>
+            <span className="h-3.5 w-px bg-[#D8CCB9]" aria-hidden="true" />
+            <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#6E5C49]">
+              {timeFormatted}
+            </span>
+          </div>
+
+          {card.lunarDateDisplay && (
+            <p className="mt-2.5 font-serif text-xs italic tracking-wide text-[#847563] sm:text-[13px]">
+              ({card.lunarDateDisplay})
+            </p>
+          )}
+
+          {/* Frameless editorial wedding portrait nestled naturally on the paper */}
+          <div className="hero-image-frame relative mt-7 w-full max-w-[390px] overflow-hidden">
+            <img
+              src={card.heroPhotoUrl}
+              data-image-asset="hero"
+              alt={`${groom} & ${bride}`}
+              style={photoStyle}
+              className="aspect-[4/5] w-full object-cover transition-transform duration-700"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 border border-white/45"
+            />
+          </div>
+
+          {/* Poetic letterpress invitation sentence & venue */}
+          <EditableSlot
+            slotId="hero-subtitle"
+            label="Lời kính mời"
+            defaultText="Trân trọng kính mời Quý khách tới dự bữa tiệc chung vui cùng hai gia đình chúng tôi"
+            controls={subElementControls}
+            className="mt-7 max-w-[360px]"
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="font-serif text-sm italic leading-relaxed text-[#574B3E] sm:text-[15px]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          {primaryEvent && (
+            <div className="mt-4 space-y-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#2B241D]">
+                {primaryEvent.venueName}
+              </p>
+              <p className="text-[11px] leading-relaxed text-[#847563]">{primaryEvent.address}</p>
+            </div>
+          )}
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
 
   // 0A. MẪU MỚI — CẨM THẠCH HOÀNG KIM (NỀN CẨM THẠCH KEM VÀNG, HAI KHUNG ẢNH NGHIÊNG CHÉO & TÊN ĐỐI XỨNG)
   if (layout === 'vn-cam-thach-hoang-kim') {

@@ -483,7 +483,15 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'luxury-boxes',
   },
 
-  // === 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-giay-moc-toi-gian': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'split-banner',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-cam-thach-hoang-kim': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

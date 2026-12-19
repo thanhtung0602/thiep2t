@@ -56,6 +56,8 @@ export interface SeamlessSheetConfig {
   footerTextHex: string;
   /** Seamless footer accent link color */
   footerAccentHex: string;
+  /** True for pure tactile cotton-paper invitations (matte warm paper surface, zero floating boxes) */
+  purePaperSheet?: boolean;
 }
 
 /**
@@ -63,7 +65,25 @@ export interface SeamlessSheetConfig {
  * Every template floats as ONE cohesive, translucent designer sheet over the couple's cover photo.
  */
 export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetConfig> = {
-  // ==================== GROUP A: 18 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ====================
+  // ==================== GROUP A: 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ====================
+  'vn-giay-moc-toi-gian': {
+    label: 'Giấy Mộc Cotton Liền Mạch',
+    texture: 'architectural-linen',
+    marginFrame: 'double-hairline',
+    divider: 'editorial-rule',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#ECE6DC',
+    sheetGradient: 'linear-gradient(180deg, #FCF9F4 0%, #FAF6EE 52%, #F6F0E6 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 85% 320px at 50% 0%, rgba(255,255,255,0.65) 0%, transparent 70%), radial-gradient(ellipse 90% 420px at 50% 100%, rgba(226,214,195,0.22) 0%, transparent 70%)',
+    patternStrokeHex: '#DDD2BF',
+    accentHex: '#8B7355',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(182, 165, 140, 0.42)',
+    footerTextHex: '#4C4238',
+    footerAccentHex: '#7A6347',
+  },
   'vn-cam-thach-hoang-kim': {
     label: 'Cẩm Thạch Kem Vàng Liền Khối',
     texture: 'marble-veins',

@@ -242,6 +242,30 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       };
     }
 
+    if (coverLayout === 'vn-giay-moc-toi-gian') {
+      return {
+        subtitle: 'GIẤY MỘC TỐI GIẢN • THIỆP GIẤY COTTON LIỀN MẠCH',
+        buttonLabel: 'Mở Thiệp Giấy Mộc',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden border border-[#D8CCB9] bg-[#FAF6EE] px-4 py-3.5 text-center text-[#2B241D]">
+            <span className="text-[7.5px] font-medium uppercase tracking-[0.28em] text-[#8B7355]">
+              THIỆP MỜI LỄ THÀNH HÔN
+            </span>
+            <div className="my-1.5 h-px w-10 bg-[#D8CCB9]" />
+            <h3
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="text-lg font-medium tracking-[0.03em] text-[#2B241D]"
+            >
+              {groomName} <span className="italic text-[#8B7355]">&amp;</span> {brideName}
+            </h3>
+            <p className="mt-1 text-[9.5px] font-medium tracking-[0.18em] text-[#6E5C49]">
+              {weddingTimeDisplay.replace(':', 'h')} · {shortDate}
+            </p>
+          </div>
+        ),
+      };
+    }
+
     if (coverLayout === 'vn-cam-thach-hoang-kim') {
       return {
         subtitle: 'CẨM THẠCH HOÀNG KIM • ẢNH NGHIÊNG ĐÔI HIỆN ĐẠI',

@@ -338,6 +338,35 @@ function getEnvelopePalette(
     };
   }
 
+  if (coverLayout === 'vn-giay-moc-toi-gian') {
+    return {
+      backdrop:
+        'radial-gradient(circle at 50% 35%, rgba(214,200,180,0.34) 0%, rgba(36,30,24,0.92) 76%)',
+      ambientGlow: 'rgba(186, 165, 136, 0.36)',
+      envBase: 'linear-gradient(155deg, #FCF9F4 0%, #EFE8DC 100%)',
+      envLeftFlap: 'linear-gradient(135deg, #FCF9F4 0%, #F3ECE0 100%)',
+      envRightFlap: 'linear-gradient(225deg, #FAF6EE 0%, #ECE4D6 100%)',
+      envBottomFlap: 'linear-gradient(180deg, #FCF9F4 0%, #F2EAE0 100%)',
+      envTopFlap: 'linear-gradient(180deg, #FFFFFF 0%, #F0E8DA 100%)',
+      linerBg: 'linear-gradient(135deg, #CFC0AA 0%, #9E886B 58%, #6E5B43 100%)',
+      linerPatternColor: 'rgba(252,249,244,0.3)',
+      trimColor: '#8B7355',
+      textOnEnv: '#2B241D',
+      accentText: '#8B7355',
+      waxOuter: 'radial-gradient(circle at 32% 28%, #EFE7D8 0%, #9E876A 54%, #69563F 100%)',
+      waxInner: 'radial-gradient(circle at 35% 30%, #D3C3AA 0%, #8B7355 68%, #584632 100%)',
+      waxText: '#FCF9F4',
+      waxGlow: 'rgba(139, 115, 85, 0.45)',
+      cardBg: 'linear-gradient(180deg, #FCF9F4 0%, #F5EFE4 100%)',
+      cardBorder: '#D8CCB9',
+      cardText: '#2B241D',
+      cardMuted: '#847563',
+      btnClass:
+        'rounded-full bg-gradient-to-r from-[#6F5A41] via-[#8B7355] to-[#5B4B3A] text-[#FCF9F4] shadow-[0_12px_30px_rgba(91,75,58,0.38)]',
+      isDark: false,
+    };
+  }
+
   if (coverLayout === 'vn-cam-thach-hoang-kim') {
     return {
       backdrop:

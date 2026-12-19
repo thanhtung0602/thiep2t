@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -308,8 +309,24 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
   contained = false,
 }) => {
   const prefersReduced = useReducedMotion();
+  const scrollRootRef = useContext(CardScrollRootContext);
   const [playId, setPlayId] = useState(0);
   const [active, setActive] = useState(false);
+  const [containedHeight, setContainedHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (!contained || !active) return;
+    const rootEl = scrollRootRef?.current;
+    if (!rootEl) return;
+    const measure = () => {
+      const h = Math.round(rootEl.clientHeight);
+      if (h > 120) setContainedHeight(h);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(rootEl);
+    return () => ro?.disconnect();
+  }, [contained, active, scrollRootRef, playId]);
 
   useEffect(() => {
     if (!isOpen || prefersReduced) {
@@ -325,10 +342,6 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
   if (!active || prefersReduced) return null;
 
   const colors = getOpeningThemeColors(themeId);
-  const wrapperClass = contained
-    ? "pointer-events-none absolute inset-0 z-40 overflow-hidden"
-    : "pointer-events-none fixed inset-0 z-50 overflow-hidden";
-
   const monogram = isBirthday
     ? `🎂 ${groomName.trim().charAt(0).toUpperCase() || "H"}`
     : `${groomName.trim().charAt(0).toUpperCase() || "N"} & ${brideName.trim().charAt(0).toUpperCase() || "A"}`;
@@ -337,9 +350,25 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
     <AnimatePresence>
       <div
         key={`open-fx-${playId}-${preset}`}
-        className={wrapperClass}
+        className={
+          contained
+            ? "pointer-events-none absolute inset-0 z-40"
+            : "pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        }
         aria-hidden="true"
       >
+        <div
+          style={
+            contained
+              ? { height: containedHeight ? `${containedHeight}px` : "100%" }
+              : undefined
+          }
+          className={
+            contained
+              ? "sticky top-0 left-0 right-0 w-full overflow-hidden"
+              : "relative h-full w-full overflow-hidden"
+          }
+        >
         {/* 1. ROYAL CURTAIN */}
         {preset === "royal-curtain" && (
           <>
@@ -536,6 +565,7 @@ export const OpeningTransitionStage: React.FC<OpeningTransitionStageProps> = ({
             className="absolute inset-0 bg-white/80"
           />
         )}
+        </div>
       </div>
     </AnimatePresence>
   );

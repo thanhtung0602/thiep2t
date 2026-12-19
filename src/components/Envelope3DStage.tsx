@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpen,
@@ -1302,6 +1302,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       ? { w: window.innerWidth, h: window.innerHeight }
       : { w: 1024, h: 800 }
   );
+  const stageOverlayRef = useRef<HTMLDivElement | null>(null);
+  const [containedViewportHeight, setContainedViewportHeight] = useState<number | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1313,9 +1315,60 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  // When rendered in contained Studio preview mode inside a tall scrollable WeddingCardView,
+  // pin the envelope stage to the visible scrollport height (sticky top-0) instead of centering
+  // halfway down the 4000px+ full card height.
+  useLayoutEffect(() => {
+    if (!contained || isOpen) {
+      setContainedViewportHeight(null);
+      return;
+    }
+    const overlayEl = stageOverlayRef.current;
+    if (!overlayEl || typeof window === 'undefined') return;
+
+    let scrollParent: HTMLElement | null = overlayEl.parentElement;
+    while (
+      scrollParent &&
+      scrollParent !== document.body &&
+      scrollParent !== document.documentElement
+    ) {
+      const oy = window.getComputedStyle(scrollParent).overflowY;
+      if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && scrollParent.clientHeight > 0) {
+        break;
+      }
+      scrollParent = scrollParent.parentElement;
+    }
+
+    const target =
+      scrollParent &&
+      scrollParent !== document.body &&
+      scrollParent !== document.documentElement
+        ? scrollParent
+        : overlayEl.parentElement;
+
+    const measure = () => {
+      if (!target) return;
+      const h = Math.round(target.clientHeight);
+      if (h > 120) {
+        setContainedViewportHeight(h);
+      }
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' && target ? new ResizeObserver(measure) : null;
+    if (ro && target) ro.observe(target);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [contained, isOpen, architecture, themeId]);
+
   const isCompactViewport = contained || viewportSize.w < 540;
   const closedStageScale = contained
-    ? 0.9
+    ? containedViewportHeight
+      ? Math.max(0.76, Math.min(0.92, (containedViewportHeight - 170) / 420))
+      : 0.9
     : Math.max(
         0.74,
         Math.min(1, (viewportSize.w - 28) / 375, (viewportSize.h - 215) / 375)
@@ -1730,18 +1783,38 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     <AnimatePresence>
       {!isOpen && (
         <motion.div
+          ref={stageOverlayRef}
           key={`envelope-3d-${architecture}-${themeId}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: isFinishing ? 0 : 1 }}
           exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
           transition={{ duration: isFinishing ? 0.45 : 0.85, ease: [0.22, 1, 0.36, 1] }}
-          onMouseMove={handleStageMouseMove}
-          onMouseLeave={handleStageMouseLeave}
+          onMouseMove={contained ? undefined : handleStageMouseMove}
+          onMouseLeave={contained ? undefined : handleStageMouseLeave}
           style={{ background: palette.backdrop }}
-          className={`${
-            contained ? 'absolute inset-0 z-40' : 'fixed inset-0 z-50'
-          } flex flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 pb-6 pt-16 backdrop-blur-md sm:px-4 sm:py-6`}
+          className={
+            contained
+              ? 'absolute inset-0 z-40'
+              : 'fixed inset-0 z-50 overflow-x-hidden overflow-y-auto backdrop-blur-md'
+          }
         >
+          <div
+            onMouseMove={contained ? handleStageMouseMove : undefined}
+            onMouseLeave={contained ? handleStageMouseLeave : undefined}
+            style={
+              contained
+                ? {
+                    background: palette.backdrop,
+                    height: containedViewportHeight ? `${containedViewportHeight}px` : '100%',
+                  }
+                : undefined
+            }
+            className={
+              contained
+                ? 'sticky top-0 left-0 right-0 flex w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 py-4 backdrop-blur-md sm:px-4'
+                : 'relative flex min-h-full w-full flex-col items-center justify-center overflow-x-hidden px-3 pb-6 pt-16 sm:px-4 sm:py-6'
+            }
+          >
           {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage */}
           {coverPhoto && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -4137,6 +4210,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 : styleMeta.hint}
             </p>
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

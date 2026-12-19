@@ -752,6 +752,10 @@ const ILLUSTRATED_STATIONERY_LAYOUTS = new Set<TemplateCoverLayout>([
   'genz-meme-groupchat',
 ]);
 
+const UNIFIED_SHEET_DEFAULT_LAYOUTS = new Set<TemplateCoverLayout>([
+  'vn-cam-thach-hoang-kim',
+]);
+
 export function resolveCardCanvasMode(
   card?: Pick<WeddingCardData, 'templateName' | 'slug' | 'customDesign'> | null
 ): ResolvedCardCanvasMode {
@@ -760,6 +764,9 @@ export function resolveCardCanvasMode(
     return explicit;
   }
   const coverLayout = resolveTemplateCoverLayout(card);
+  if (coverLayout && UNIFIED_SHEET_DEFAULT_LAYOUTS.has(coverLayout)) {
+    return 'unified-card-sheet';
+  }
   if (coverLayout && PHOTO_MAGAZINE_OVERLAY_LAYOUTS.has(coverLayout)) {
     return 'photo-magazine-overlay';
   }

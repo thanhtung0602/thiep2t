@@ -152,45 +152,11 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FBF7EE] via-[#FFFDF8] to-[#F5ECDC] px-4 pb-12 pt-10 text-center text-[#241E18] sm:px-8 sm:pb-16 sm:pt-14`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-8 pt-10 text-center text-[#241E18] sm:px-8 sm:pb-12 sm:pt-14`}
       >
-        {/* Subtle Warm Golden-Marble Vein Background Texture (100% Original SVG) */}
-        <svg
-          viewBox="0 0 600 900"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M-30 130 C120 90, 210 210, 390 165 C510 135, 560 80, 640 64"
-            stroke="#DFCBA6"
-            strokeWidth="2.2"
-            strokeOpacity="0.55"
-          />
-          <path
-            d="M-20 430 C160 390, 260 510, 440 450 C520 422, 570 390, 630 375"
-            stroke="#E5D4B3"
-            strokeWidth="1.8"
-            strokeOpacity="0.5"
-          />
-          <path
-            d="M-10 710 C150 660, 290 770, 480 715 C550 694, 585 675, 635 660"
-            stroke="#D7BF94"
-            strokeWidth="1.6"
-            strokeOpacity="0.45"
-          />
-          <path
-            d="M80 260 C210 290, 310 250, 490 310"
-            stroke="#EADCC0"
-            strokeWidth="1.2"
-            strokeOpacity="0.55"
-          />
-        </svg>
-
         {/* Botanical Gold-Olive Corner Leaves (Upper-Right & Lower-Left) */}
         <MarbleGoldLeafSprig className="thiep-float-gentle absolute -right-10 top-12 z-[1] h-52 w-44 opacity-75 sm:-right-6 sm:top-16 sm:h-64 sm:w-56" />
-        <MarbleGoldLeafSprig className="thiep-float-gentle absolute -left-10 bottom-14 z-[1] h-52 w-44 rotate-[172deg] opacity-70 sm:-left-6 sm:bottom-16 sm:h-64 sm:w-56" />
+        <MarbleGoldLeafSprig className="thiep-float-gentle absolute -left-10 bottom-10 z-[1] h-52 w-44 rotate-[172deg] opacity-70 sm:-left-6 sm:bottom-12 sm:h-64 sm:w-56" />
 
         <div className="relative z-10 mx-auto max-w-[460px]">
           {/* TOP EDITORIAL HEADING: SAVE THE DATE */}
@@ -310,8 +276,13 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
           </div>
 
-          {/* BOTTOM EDITORIAL DATE, LUNAR & VENUE STRIP */}
-          <div className="relative z-20 mt-4 border-t border-[#DEC9A2]/80 pt-5">
+          {/* BOTTOM EDITORIAL DATE, LUNAR & VENUE STRIP (Blends seamlessly into the continuous marble sheet) */}
+          <div className="relative z-20 mt-4 pt-3">
+            <div className="mx-auto mb-4 flex items-center justify-center gap-2">
+              <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C8AD7A]" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-[#C8AD7A]" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C8AD7A]" />
+            </div>
             <EditableSlot
               slotId="hero-date"
               label="Giờ & Ngày Cưới"

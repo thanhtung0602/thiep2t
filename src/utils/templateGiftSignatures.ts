@@ -642,11 +642,11 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
   // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-giay-moc-toi-gian': {
     vessel: 'double-gate-keepsake',
-    palette: 'ivory-champagne',
+    palette: 'sage-botanical',
     motif: 'botanical-sprig',
     emblem: 'heart',
-    titleLabel: 'Phong Thư Mừng Cưới Giấy Mộc',
-    ctaLabel: 'Mở Phong Thư Giấy Mộc',
+    titleLabel: 'Phong Thư Mừng Cưới Sương Rêu',
+    ctaLabel: 'Mở Phong Thư Sương Rêu',
   },
   'vn-cam-thach-hoang-kim': {
     vessel: 'sliding-drawer-box',

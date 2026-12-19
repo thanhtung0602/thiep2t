@@ -698,7 +698,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const sectionPadClass = isMobileFrame ? 'px-3 py-10' : 'px-4 py-12 sm:py-14';
   const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet);
   const fieldClass = isPurePaperSheet
-    ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#6F5A41] placeholder:text-[#9A8B78]`
+    ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-current placeholder:opacity-55`
     : `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3.5 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
 
   const timelineItems =
@@ -880,10 +880,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         {
           ...(customHeadingFontCss ? { '--diy-font-family': customHeadingFontCss } : {}),
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
+          ...(isPurePaperSheet && seamlessSheet
+            ? { backgroundColor: seamlessSheet.outerBackdropHex }
+            : {}),
         } as React.CSSProperties
       }
       className={`relative min-h-full w-full overflow-x-clip ${
-        isPurePaperSheet ? 'bg-[#ECE6DC]' : 'bg-[#121014]'
+        isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
     >
       {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Preserved on translucent templates; omitted on pure matte cotton-paper sheets so the paper itself shines cleanly!)
@@ -1223,7 +1226,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   isMobileFrame
                     ? 'mx-0 my-0 rounded-none border-0'
                     : 'mx-0 my-0 max-w-[680px] sm:mx-auto sm:my-8 sm:rounded-[4px] sm:border'
-                } overflow-hidden bg-[#FAF6EE] shadow-[0_18px_56px_-18px_rgba(45,35,24,0.22)]`
+                } overflow-hidden shadow-[0_18px_56px_-18px_rgba(25,43,35,0.2)]`
               : `${
                   isMobileFrame
                     ? 'mx-2 my-2 rounded-[22px]'
@@ -1729,7 +1732,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     <div
                       className={
                         isPurePaperSheet
-                          ? 'mx-auto mt-8 max-w-2xl border-t border-[#D9CEBC]/75 bg-transparent px-1 pt-6 shadow-none'
+                          ? `mx-auto mt-8 max-w-2xl border-t ${tokens.cardBorder} bg-transparent px-1 pt-6 shadow-none`
                           : `mx-auto mt-8 max-w-2xl rounded-2xl border ${tokens.cardBorder} ${tokens.cardBg} p-5 shadow-sm sm:p-6`
                       }
                     >
@@ -2160,7 +2163,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                             className={
                               isPurePaperSheet
                                 ? `border-b ${
-                                    isNewest ? 'border-[#8B7355]' : 'border-[#D9CEBC]/70'
+                                    isNewest ? tokens.accentBorder : tokens.cardBorder
                                   } bg-transparent px-0 py-3`
                                 : `rounded-2xl border ${
                                     isNewest

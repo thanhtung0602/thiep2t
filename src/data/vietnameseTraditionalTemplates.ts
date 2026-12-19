@@ -51,18 +51,18 @@ interface VnTraditionalSeed {
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   // ==================== MẪU THIỆP ĐỘC QUYỀN MỚI (100% NGUYÊN BẢN BẢN QUYỀN SẠCH) ====================
-  // 00. Thiệp Giấy Mộc Tối Giản — Một Tờ Thiệp Giấy Liền Khối Không Ô Khung (Free)
+  // 00. Thiệp Sương Rêu Bắc Âu — Thiệp Giấy Tối Giản Liền Mạch (Free)
   {
     id: 'tpl-vn-giay-moc-toi-gian',
-    slug: 'minh-khoi-ha-vy-giay-moc',
-    templateName: 'Giấy Mộc Tối Giản — Thiệp Giấy Liền Mạch',
+    slug: 'minh-khoi-ha-vy-suong-reu',
+    templateName: 'Sương Rêu Bắc Âu — Thiệp Giấy Tối Giản',
     subtitle:
-      'Một tờ giấy cotton kem ngà liền mạch từ đầu đến cuối, không ô khung rườm rà, chữ in thanh lịch như thiệp giấy nghệ thuật cao cấp',
+      'Một tờ giấy mỹ thuật xanh rêu sương liền mạch theo phong cách Bắc Âu đương đại, không ô khung rườm rà, chữ in xanh thông đậm thanh thoát',
     category: 'modern',
-    categoryLabel: 'Tối giản Thiệp Giấy',
-    tags: ['Tối giản', 'Thiệp Giấy', 'Liền Khối', 'Cotton Kem'],
+    categoryLabel: 'Bắc Âu Tối Giản',
+    tags: ['Xanh Rêu Sương', 'Tối Giản Bắc Âu', 'Thiệp Giấy', 'Liền Khối'],
     coverLayout: 'vn-giay-moc-toi-gian',
-    themeId: 'modern-ivory',
+    themeId: 'garden-floral',
     isVip: false,
     badge: 'Mới',
     envelopeStyle: 'auto',
@@ -96,13 +96,13 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     ceremonyTime: '17:30',
     venueName: 'NHÀ HÀNG SEN TÂY HỒ',
     address: '614 Lạc Long Quân, Quận Tây Hồ, Hà Nội',
-    storyTitle: 'Một Tờ Thư Hẹn Ước',
+    storyTitle: 'Một Tờ Thư Giữa Rừng Xanh',
     storyText:
-      'Chúng tôi chọn những điều mộc mạc và chân thành nhất để gửi trao lời mời này — mong được đón Quý vị cùng chung vui trong ngày trọng đại của hai gia đình.',
+      'Giữa nhịp sống vội vã, chúng tôi chọn sự tĩnh lặng và chân thành nhất để gửi trao lời mời này — mong được đón Quý vị cùng chung vui trong ngày hạnh phúc của hai gia đình.',
     trackId: 'canon-ivory',
     trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
-    accentColor: '#8B7355',
-    bgColor: '#FBF8F2',
+    accentColor: '#4E6B5C',
+    bgColor: '#F3F6F1',
   },
 
   // 0A. Thiệp Cẩm Thạch Hoàng Kim — Ảnh Nghiêng Đôi Hiện Đại (Free)

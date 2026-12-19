@@ -244,21 +244,21 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
 
     if (coverLayout === 'vn-giay-moc-toi-gian') {
       return {
-        subtitle: 'GIẤY MỘC TỐI GIẢN • THIỆP GIẤY COTTON LIỀN MẠCH',
-        buttonLabel: 'Mở Thiệp Giấy Mộc',
+        subtitle: 'SƯƠNG RÊU BẮC ÂU • THIỆP GIẤY TỐI GIẢN',
+        buttonLabel: 'Mở Bìa Sổ Sương Rêu',
         cardContent: (
-          <div className="relative flex w-full flex-col items-center overflow-hidden border border-[#D8CCB9] bg-[#FAF6EE] px-4 py-3.5 text-center text-[#2B241D]">
-            <span className="text-[7.5px] font-medium uppercase tracking-[0.28em] text-[#8B7355]">
-              THIỆP MỜI LỄ THÀNH HÔN
+          <div className="relative flex w-full flex-col items-center overflow-hidden border border-[#B9C8BD] bg-[#F3F6F1] px-4 py-3.5 text-center text-[#192B23]">
+            <span className="text-[7.5px] font-semibold uppercase tracking-[0.28em] text-[#4E6B5C]">
+              NORDIC EDITION
             </span>
-            <div className="my-1.5 h-px w-10 bg-[#D8CCB9]" />
+            <div className="my-1.5 h-px w-10 bg-[#B9C8BD]" />
             <h3
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-              className="text-lg font-medium tracking-[0.03em] text-[#2B241D]"
+              className="text-lg font-medium tracking-[0.02em] text-[#192B23]"
             >
-              {groomName} <span className="italic text-[#8B7355]">&amp;</span> {brideName}
+              {groomName} <span className="italic text-[#4E6B5C]">&amp;</span> {brideName}
             </h3>
-            <p className="mt-1 text-[9.5px] font-medium tracking-[0.18em] text-[#6E5C49]">
+            <p className="mt-1 text-[9.5px] font-medium tracking-[0.18em] text-[#4E6B5C]">
               {weddingTimeDisplay.replace(':', 'h')} · {shortDate}
             </p>
           </div>

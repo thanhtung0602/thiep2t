@@ -485,8 +485,8 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
 
   // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-giay-moc-toi-gian': {
-    sectionOrder: ORDER_COUPLE_FIRST,
-    coupleLayout: 'split-banner',
+    sectionOrder: ORDER_EDITORIAL,
+    coupleLayout: 'magazine-monogram',
     storyLayout: 'stationery-letter',
     eventsLayout: 'editorial-rows',
     galleryLayout: 'museum-frames',

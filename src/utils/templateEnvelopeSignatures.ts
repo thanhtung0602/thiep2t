@@ -416,9 +416,9 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
 
   // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-giay-moc-toi-gian': {
-    architecture: 'wax-ribbon-untie',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'gold-sparks',
+    architecture: 'book-folio',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'emerald-leaves',
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },

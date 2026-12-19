@@ -81,7 +81,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
 
-  // 00. MẪU MỚI — GIẤY MỘC TỐI GIẢN (MỘT TỜ GIẤY COTTON LIỀN MẠCH, KHÔNG Ô KHUNG, IN CHỮ THANH LỊCH)
+  // 00. MẪU MỚI — SƯƠNG RÊU BẮC ÂU (THIỆP GIẤY MỸ THUẬT XANH RÊU SƯƠNG LIỀN MẠCH, PHONG CÁCH EDITORIAL BẮC ÂU KHÔNG Ô KHUNG)
   if (layout === 'vn-giay-moc-toi-gian') {
     const parsedDate = new Date(card.targetIsoDate);
     const validDate = !Number.isNaN(parsedDate.getTime())
@@ -105,118 +105,98 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
     return (
       <section
-        className={`relative overflow-hidden bg-transparent ${topOffset} pb-8 text-center text-[#2B241D] sm:pb-12`}
+        className={`relative overflow-hidden bg-transparent ${topOffset} pb-8 text-left text-[#192B23] sm:pb-12`}
       >
+        {/* Subtle Pressed Eucalyptus Line Branch floating delicately on the right paper margin */}
+        <svg
+          viewBox="0 0 180 260"
+          className="pointer-events-none absolute -right-4 top-6 z-0 h-52 w-36 text-[#688777] opacity-35 sm:right-2 sm:h-64 sm:w-44"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M148 10 C122 68, 92 142, 46 244" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          <ellipse cx="116" cy="54" rx="22" ry="11" transform="rotate(-34 116 54)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.1" />
+          <ellipse cx="140" cy="86" rx="20" ry="10" transform="rotate(26 140 86)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.08" />
+          <ellipse cx="94" cy="112" rx="24" ry="11.5" transform="rotate(-28 94 112)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.1" />
+          <ellipse cx="118" cy="148" rx="21" ry="10" transform="rotate(24 118 148)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.08" />
+          <ellipse cx="70" cy="176" rx="22" ry="10.5" transform="rotate(-24 70 176)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.09" />
+          <ellipse cx="92" cy="208" rx="18" ry="9" transform="rotate(22 92 208)" stroke="currentColor" strokeWidth="1" fill="currentColor" fillOpacity="0.07" />
+        </svg>
+
         <div
-          className={`relative z-10 mx-auto flex max-w-[540px] flex-col items-center ${
-            isMobileFrame ? 'px-6 pt-8' : 'px-6 pt-10 sm:px-10 sm:pt-14'
+          className={`relative z-10 mx-auto max-w-[560px] ${
+            isMobileFrame ? 'px-5 pt-7' : 'px-6 pt-9 sm:px-10 sm:pt-12'
           }`}
         >
-          {/* Minimal fine-line botanical olive sprig directly printed on cotton paper */}
-          <svg
-            viewBox="0 0 120 34"
-            className="pointer-events-none h-7 w-24 text-[#9A8468] opacity-75"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M12 24 C36 16, 84 16, 108 24" stroke="currentColor" strokeWidth="0.9" />
-            <path d="M60 18 L60 6" stroke="currentColor" strokeWidth="0.9" />
-            <path
-              d="M60 11 C54 7, 48 8, 46 13 C52 14, 57 13, 60 11 Z"
-              stroke="currentColor"
-              strokeWidth="0.8"
-            />
-            <path
-              d="M60 11 C66 7, 72 8, 74 13 C68 14, 63 13, 60 11 Z"
-              stroke="currentColor"
-              strokeWidth="0.8"
-            />
-            <circle cx="60" cy="4.5" r="1.4" fill="currentColor" />
-          </svg>
-
-          {/* Quiet letterpress eyebrow */}
-          <EditableSlot
-            slotId="hero-eyebrow"
-            label="Lời mở đầu"
-            defaultText="THIỆP MỜI LỄ THÀNH HÔN"
-            controls={subElementControls}
-            className="mt-4"
-          >
-            {(slot) => (
-              <p
-                style={slot.color ? { color: slot.color } : undefined}
-                className="text-[10px] font-medium uppercase tracking-[0.34em] text-[#8B7355] sm:text-[11px]"
-              >
-                {slot.text}
-              </p>
-            )}
-          </EditableSlot>
-
-          {/* Editorial couple names printed directly on the paper — zero boxes */}
-          <EditableSlot
-            slotId="hero-couple-names"
-            label="Tên cô dâu chú rể"
-            defaultText={`${groom} & ${bride}`}
-            controls={subElementControls}
-            className="mt-5 w-full"
-          >
-            {(slot) => {
-              const isDefault = slot.text === `${groom} & ${bride}`;
-              return (
-                <h1
-                  style={{
-                    fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
-                    ...(slot.color ? { color: slot.color } : {}),
-                  }}
-                  className={`font-medium leading-[1.14] tracking-[0.02em] text-[#2B241D] ${
-                    isMobileFrame ? 'text-[2.2rem]' : 'text-[2.35rem] sm:text-[3.35rem]'
-                  }`}
-                >
-                  {isDefault ? (
-                    <SmartCoupleNames
-                      left={groom}
-                      sep={
-                        <span className="mx-2 font-serif italic font-normal text-[#8B7355]">
-                          &amp;
-                        </span>
-                      }
-                      sepText="&"
-                      right={bride}
-                    />
-                  ) : (
-                    slot.text
-                  )}
-                </h1>
-              );
-            }}
-          </EditableSlot>
-
-          {/* Hairline date block directly on cotton paper */}
-          <div className="mt-6 flex w-full max-w-[360px] items-center justify-center gap-4 border-y border-[#D8CCB9]/80 py-3">
-            <span className="text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#6E5C49]">
-              {weekday}
-            </span>
-            <span className="h-3.5 w-px bg-[#D8CCB9]" aria-hidden="true" />
-            <span
-              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-              className="text-xl font-semibold tracking-[0.14em] text-[#2B241D] sm:text-2xl"
+          {/* Nordic Minimalist Editorial Top Hairline Masthead */}
+          <div className="flex items-center justify-between border-b border-[#B9C8BD] pb-3">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu"
+              defaultText="THIỆP CƯỚI · NORDIC EDITION"
+              controls={subElementControls}
             >
-              {dd} · {mm} · {yyyy}
-            </span>
-            <span className="h-3.5 w-px bg-[#D8CCB9]" aria-hidden="true" />
-            <span className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#6E5C49]">
-              {timeFormatted}
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#4E6B5C] sm:text-[10.5px]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
+            <span className="font-serif text-xs font-medium tracking-[0.22em] text-[#4E6B5C]">
+              {dd}.{mm}.{yyyy}
             </span>
           </div>
 
-          {card.lunarDateDisplay && (
-            <p className="mt-2.5 font-serif text-xs italic tracking-wide text-[#847563] sm:text-[13px]">
-              ({card.lunarDateDisplay})
+          {/* Asymmetric Sculptural Couple Typography directly printed on cool sage-mist paper */}
+          <div className="mt-7 sm:mt-9">
+            <p className="font-serif text-xs italic tracking-[0.12em] text-[#5B7768]">
+              Trân trọng kính mời tới lễ thành hôn của
             </p>
-          )}
+            <EditableSlot
+              slotId="hero-couple-names"
+              label="Tên cô dâu chú rể"
+              defaultText={`${groom} & ${bride}`}
+              controls={subElementControls}
+              className="mt-2.5 w-full"
+            >
+              {(slot) => {
+                const isDefault = slot.text === `${groom} & ${bride}`;
+                return (
+                  <h1
+                    style={{
+                      fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                      ...(slot.color ? { color: slot.color } : {}),
+                    }}
+                    className={`font-medium leading-[1.1] tracking-[-0.01em] text-[#192B23] ${
+                      isMobileFrame ? 'text-[2.25rem]' : 'text-[2.45rem] sm:text-[3.5rem]'
+                    }`}
+                  >
+                    {isDefault ? (
+                      <SmartCoupleNames
+                        align="left"
+                        left={groom}
+                        sep={
+                          <span className="mx-2 font-serif italic font-normal text-[#4E6B5C]">
+                            &amp;
+                          </span>
+                        }
+                        sepText="&"
+                        right={bride}
+                      />
+                    ) : (
+                      slot.text
+                    )}
+                  </h1>
+                );
+              }}
+            </EditableSlot>
+          </div>
 
-          {/* Frameless editorial wedding portrait nestled naturally on the paper */}
-          <div className="hero-image-frame relative mt-7 w-full max-w-[390px] overflow-hidden">
+          {/* Frameless Nordic Arch-Top Editorial Portrait directly on the continuous sheet */}
+          <div className="hero-image-frame relative mt-7 w-full overflow-hidden rounded-t-[200px] sm:mt-8">
             <img
               src={card.heroPhotoUrl}
               data-image-asset="hero"
@@ -226,36 +206,57 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 border border-white/45"
+              className="pointer-events-none absolute inset-3 rounded-t-[190px] border border-white/45"
             />
           </div>
 
-          {/* Poetic letterpress invitation sentence & venue */}
+          {/* Clean Two-Column Hairline Date & Venue Strip (Zero Boxes!) */}
+          <div className="mt-7 grid grid-cols-1 gap-4 border-y border-[#B9C8BD] py-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-7">
+            <div className="flex items-baseline gap-3 sm:border-r sm:border-[#B9C8BD] sm:pr-7">
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className="text-4xl font-medium leading-none tracking-tight text-[#192B23]"
+              >
+                {dd}
+              </span>
+              <div className="space-y-0.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#4E6B5C]">
+                  {weekday} · Tháng {mm}, {yyyy}
+                </p>
+                <p className="text-[11px] font-medium text-[#5A7265]">
+                  Lúc {timeFormatted}
+                  {card.lunarDateDisplay ? ` · ${card.lunarDateDisplay}` : ''}
+                </p>
+              </div>
+            </div>
+
+            {primaryEvent && (
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#192B23]">
+                  {primaryEvent.venueName}
+                </p>
+                <p className="text-[11px] leading-relaxed text-[#5A7265]">{primaryEvent.address}</p>
+              </div>
+            )}
+          </div>
+
+          {/* Understated Poetic Invitation Footnote */}
           <EditableSlot
             slotId="hero-subtitle"
             label="Lời kính mời"
-            defaultText="Trân trọng kính mời Quý khách tới dự bữa tiệc chung vui cùng hai gia đình chúng tôi"
+            defaultText="Sự hiện diện của Quý khách là niềm hạnh phúc trọn vẹn nhất trong ngày chung đôi của chúng tôi."
             controls={subElementControls}
-            className="mt-7 max-w-[360px]"
+            className="mt-5"
           >
             {(slot) => (
               <p
                 style={slot.color ? { color: slot.color } : undefined}
-                className="font-serif text-sm italic leading-relaxed text-[#574B3E] sm:text-[15px]"
+                className="font-serif text-sm italic leading-relaxed text-[#425B4E] sm:text-[15px]"
               >
                 {slot.text}
               </p>
             )}
           </EditableSlot>
-
-          {primaryEvent && (
-            <div className="mt-4 space-y-0.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#2B241D]">
-                {primaryEvent.venueName}
-              </p>
-              <p className="text-[11px] leading-relaxed text-[#847563]">{primaryEvent.address}</p>
-            </div>
-          )}
 
           {freeWatermark}
         </div>

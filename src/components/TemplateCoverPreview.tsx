@@ -2360,43 +2360,45 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* VN-19: Giấy Mộc Tối Giản — Thiệp Giấy Liền Mạch (Zero Boxes, Fine Cotton Stationery) */}
+      {/* VN-19: Sương Rêu Bắc Âu — Thiệp Giấy Tối Giản Liền Mạch (Nordic Mist Sage & Deep Pine) */}
       {layout === 'vn-giay-moc-toi-gian' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F5EFE4] px-3.5 pt-4 ${bottomSafe || 'pb-3.5'} text-center text-[#2B241D]`}
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F5F8F3] via-[#EEF3EC] to-[#E5EDE3] px-3.5 pt-3.5 ${bottomSafe || 'pb-3.5'} text-left text-[#192B23]`}
         >
-          {/* Ultra-subtle fine stationery hairline margin */}
-          <div
+          {/* Subtle Pressed Eucalyptus Line Branch on right margin */}
+          <svg
+            viewBox="0 0 110 160"
+            className="pointer-events-none absolute -right-2 top-3 z-[1] h-28 w-20 text-[#688777] opacity-40"
+            fill="none"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-2 border border-[#D8CCB9]/65"
-          />
+          >
+            <path d="M90 8 C74 44, 56 90, 28 150" stroke="currentColor" strokeWidth="1.2" />
+            <ellipse cx="72" cy="36" rx="13" ry="6.5" transform="rotate(-32 72 36)" stroke="currentColor" strokeWidth="0.9" fill="currentColor" fillOpacity="0.12" />
+            <ellipse cx="86" cy="58" rx="12" ry="6" transform="rotate(24 86 58)" stroke="currentColor" strokeWidth="0.9" fill="currentColor" fillOpacity="0.1" />
+            <ellipse cx="58" cy="76" rx="14" ry="6.5" transform="rotate(-26 58 76)" stroke="currentColor" strokeWidth="0.9" fill="currentColor" fillOpacity="0.12" />
+            <ellipse cx="72" cy="100" rx="12" ry="5.5" transform="rotate(22 72 100)" stroke="currentColor" strokeWidth="0.9" fill="currentColor" fillOpacity="0.1" />
+          </svg>
 
-          <div className="relative z-10 flex flex-col items-center">
-            <svg
-              viewBox="0 0 90 24"
-              className="h-4 w-14 text-[#9A8468] opacity-75"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path d="M10 17 C28 11, 62 11, 80 17" stroke="currentColor" strokeWidth="0.9" />
-              <path d="M45 12 L45 4" stroke="currentColor" strokeWidth="0.9" />
-              <circle cx="45" cy="3" r="1.3" fill="currentColor" />
-            </svg>
-            <p className="mt-1.5 text-[6.5px] font-medium uppercase tracking-[0.28em] text-[#8B7355]">
-              THIỆP MỜI LỄ THÀNH HÔN
-            </p>
+          {/* Top Nordic Hairline Masthead */}
+          <div className="relative z-10 w-full">
+            <div className="flex items-center justify-between border-b border-[#B9C8BD] pb-1.5">
+              <p className="text-[6px] font-semibold uppercase tracking-[0.24em] text-[#4E6B5C]">
+                NORDIC EDITION
+              </p>
+              <span className="font-serif text-[6.5px] font-medium tracking-[0.16em] text-[#4E6B5C]">
+                {template.preset.weddingDateDisplay}
+              </span>
+            </div>
             <h4
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-              className="mt-1.5 text-[15px] font-medium leading-tight tracking-[0.02em] text-[#2B241D]"
+              className="mt-2 text-[15px] font-medium leading-[1.12] tracking-[-0.01em] text-[#192B23]"
             >
-              {groomName} <span className="italic text-[#8B7355]">&amp;</span> {brideName}
+              {groomName} <span className="italic text-[#4E6B5C]">&amp;</span> {brideName}
             </h4>
-            <div className="mt-1.5 flex items-center gap-2 border-y border-[#D8CCB9]/75 px-2.5 py-0.5 text-[6.5px] font-medium tracking-[0.18em] text-[#6E5C49]">
-              <span>{template.preset.weddingDateDisplay}</span>
-            </div>
           </div>
 
-          <div className="relative z-10 my-2 w-[74%] flex-1 overflow-hidden">
+          {/* Frameless Arch-Top Portrait */}
+          <div className="relative z-10 my-2 w-full flex-1 overflow-hidden rounded-t-[90px]">
             <img
               loading="lazy"
               decoding="async"
@@ -2406,13 +2408,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-1.5 border border-white/50"
+              className="pointer-events-none absolute inset-1.5 rounded-t-[84px] border border-white/50"
             />
           </div>
 
-          <p className="relative z-10 font-serif text-[7px] italic text-[#7B6B58]">
-            Một tờ giấy mộc — Trọn vẹn lời hẹn ước
-          </p>
+          <div className="relative z-10 flex items-center justify-between border-t border-[#B9C8BD] pt-1.5 text-[6.5px] font-medium tracking-[0.14em] text-[#4E6B5C]">
+            <span>SƯƠNG RÊU BẮC ÂU</span>
+            <span className="font-serif italic text-[#192B23]">Thiệp giấy liền mạch</span>
+          </div>
         </div>
       )}
 

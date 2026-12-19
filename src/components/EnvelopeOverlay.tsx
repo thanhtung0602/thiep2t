@@ -242,6 +242,43 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
       };
     }
 
+    if (coverLayout === 'vn-duyen-tram-nam') {
+      return {
+        subtitle: 'DUYÊN TRĂM NĂM • KEM SỮA VÀNG NHẠT TỐI GIẢN',
+        buttonLabel: 'Mở Phong Bì Duyên Trăm Năm',
+        cardContent: (
+          <div className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-[#DFC79A] bg-gradient-to-b from-[#FFFDF8] to-[#F7EEDB] px-3.5 py-3 text-center text-[#7D4F1D]">
+            <svg
+              viewBox="0 0 100 100"
+              className="h-9 w-9 text-[#8B5823]"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="3.5" />
+              <path
+                d="M30 20 V32 H44 V18 M70 20 V32 H56 V18 M18 42 H82 M18 52 H36 V62 H20 M82 52 H64 V62 H80 M39 42 V66 M61 42 V66 M30 66 H70 M40 52 H60 M28 76 H72"
+                stroke="currentColor"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="mt-1.5 text-[7.5px] font-semibold uppercase tracking-[0.22em] text-[#8D714D]">
+              TRÂN TRỌNG KÍNH MỜI
+            </span>
+            <h3
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className="mt-1 text-lg font-bold uppercase tracking-[0.06em] text-[#83521E]"
+            >
+              {groomName} &amp; {brideName}
+            </h3>
+            <p className="mt-1 text-[9.5px] font-bold tracking-[0.16em] text-[#8C6D46]">
+              {weddingTimeDisplay.replace(':', 'h')} | {shortDate}
+            </p>
+          </div>
+        ),
+      };
+    }
+
     if (coverLayout === 'vn-canh-luon-tinh-khoi') {
       const gInit = (groomName.trim().split(' ').pop() || 'G').charAt(0).toUpperCase();
       const bInit = (brideName.trim().split(' ').pop() || 'K').charAt(0).toUpperCase();

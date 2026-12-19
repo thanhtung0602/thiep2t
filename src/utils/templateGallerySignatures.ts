@@ -662,7 +662,15 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     intervalMs: 3900,
   },
 
-  // === 16 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-duyen-tram-nam': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Duyên Trăm Năm',
+    intervalMs: 4300,
+  },
   'vn-do-hong-gap-ba': {
     transition: 'accordion-fold',
     frame: 'imperial-lacquer',
@@ -821,6 +829,7 @@ const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
 const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',
+  'vn-duyen-tram-nam': 'luxury-spotlight-stage',
   'vn-canh-luon-tinh-khoi': 'luxury-spotlight-stage',
   'golden-circle-velvet': 'luxury-spotlight-stage',
   'birthday-rose-couture': 'luxury-spotlight-stage',
@@ -890,6 +899,7 @@ const CURATED_NEW_FRAME_OVERRIDES: Partial<Record<TemplateCoverLayout, GalleryFr
   'ribbon-champagne': 'champagne-mirror-frame',
   'golden-circle-velvet': 'champagne-mirror-frame',
   'heritage-gold': 'champagne-mirror-frame',
+  'vn-duyen-tram-nam': 'champagne-mirror-frame',
   'vn-canh-luon-tinh-khoi': 'editorial-gold-thin',
   'minimal-lily': 'editorial-gold-thin',
   'split-vertical-noir': 'editorial-gold-thin',

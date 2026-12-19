@@ -414,7 +414,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
 
-  // === 16 VIETNAMESE HERITAGE & BESPOKE TEMPLATES (16 DIFFERENT 3D MECHANISMS!) ===
+  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-duyen-tram-nam': {
+    architecture: 'classic-envelope',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'rise-float',
+  },
   'vn-do-hong-gap-ba': {
     architecture: 'fan-accordion',
     cameraEntry: 'hero-zoom-forward',

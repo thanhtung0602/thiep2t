@@ -2147,6 +2147,102 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* VN-17: Duyên Trăm Năm — Kem Sữa Vàng Nhạt Tối Giản */}
+      {layout === 'vn-duyen-tram-nam' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FCF7EC] to-[#F6EBD6] px-3.5 pt-3.5 ${bottomSafe || 'pb-3.5'} text-[#7D4F1D]`}
+        >
+          {/* Delicate inner pale-gold frame */}
+          <div className="pointer-events-none absolute inset-1.5 rounded-lg border border-[#E2CCA2]/65" />
+
+          {/* Top-right fine-line botanical floral SVG */}
+          <svg
+            viewBox="0 0 120 120"
+            className="pointer-events-none absolute -right-2 -top-2 h-20 w-20 text-[#C6A77B] opacity-85"
+            fill="none"
+            aria-hidden="true"
+          >
+            <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+              <path d="M8 8 C38 18, 72 44, 108 86" />
+              <circle cx="78" cy="36" r="14" />
+              <circle cx="78" cy="36" r="7" />
+              <ellipse cx="42" cy="18" rx="3" ry="7" />
+              <ellipse cx="42" cy="18" rx="7" ry="3" />
+              <path d="M82 54 C96 52, 106 58, 112 68 C100 70, 90 66, 82 54 Z" />
+            </g>
+          </svg>
+
+          {/* Bottom-left mirrored fine-line botanical floral SVG */}
+          <svg
+            viewBox="0 0 120 120"
+            className="pointer-events-none absolute -bottom-2 -left-2 h-20 w-20 rotate-180 text-[#C6A77B] opacity-85"
+            fill="none"
+            aria-hidden="true"
+          >
+            <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+              <path d="M8 8 C38 18, 72 44, 108 86" />
+              <circle cx="78" cy="36" r="14" />
+              <circle cx="78" cy="36" r="7" />
+              <ellipse cx="42" cy="18" rx="3" ry="7" />
+              <ellipse cx="42" cy="18" rx="7" ry="3" />
+              <path d="M82 54 C96 52, 106 58, 112 68 C100 70, 90 66, 82 54 Z" />
+            </g>
+          </svg>
+
+          {/* Top-left traditional geometric round medallion + prominent couple names */}
+          <div className="relative z-10 text-left">
+            <svg
+              viewBox="0 0 100 100"
+              className={`${compact ? 'h-9 w-9' : 'h-11 w-11'} text-[#8B5823]`}
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="3.5" />
+              <path
+                d="M30 20 V32 H44 V18 M70 20 V32 H56 V18 M18 42 H82 M18 52 H36 V62 H20 M82 52 H64 V62 H80 M39 42 V66 M61 42 V66 M30 66 H70 M40 52 H60 M28 76 H72 M38 76 V84 M62 76 V84"
+                stroke="currentColor"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <p className="mt-2 text-[5.5px] font-semibold uppercase leading-relaxed tracking-[0.18em] text-[#8C6D46]">
+              TRÂN TRỌNG KÍNH MỜI BẠN
+              <br />
+              THAM DỰ LỄ CƯỚI CỦA
+            </p>
+
+            <div
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className={`mt-1.5 font-semibold uppercase leading-[1.06] tracking-[0.05em] text-[#83521E] ${
+                compact ? 'text-base' : 'text-[19px]'
+              }`}
+            >
+              <p className="truncate">{groomName}</p>
+              <p className="truncate">&amp; {brideName}</p>
+            </div>
+          </div>
+
+          {/* Bottom-right date, lunar & closing grace line */}
+          <div className="relative z-10 ml-auto mt-auto text-right">
+            <p className="text-[9.5px] font-bold tracking-[0.14em] text-[#7D4F1D]">
+              10h30 | 25.11.2030
+            </p>
+            <p className="mt-0.5 text-[5px] uppercase tracking-[0.12em] text-[#8D714D]">
+              (NHẰM NGÀY 01 THÁNG 11 ÂM LỊCH)
+            </p>
+            <div className="my-1.5 flex items-center justify-end gap-1 text-[#C4A060]">
+              <span className="h-px w-10 bg-[#C4A060]/60" />
+              <span className="text-[6px]">❖</span>
+              <span className="h-px w-5 bg-[#C4A060]/60" />
+            </div>
+            <p className="text-[5px] font-medium uppercase leading-relaxed tracking-[0.12em] text-[#7E613E]">
+              SỰ HIỆN DIỆN CỦA BẠN LÀ NIỀM VINH HẠNH
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* VN-14: Cánh Lượn Tinh Khôi - Gập Ba Đương Đại (VIP) */}
       {layout === 'vn-canh-luon-tinh-khoi' && (
         <div

@@ -482,7 +482,15 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'luxury-boxes',
   },
 
-  // === 16 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 17 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  'vn-duyen-tram-nam': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'ceremonial-plaques',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-do-hong-gap-ba': {
     sectionOrder: ORDER_COUPLE_FIRST,
     coupleLayout: 'twin-arch',

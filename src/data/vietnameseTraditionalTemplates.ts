@@ -50,7 +50,60 @@ interface VnTraditionalSeed {
 }
 
 const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
-  // ==================== 4 MẪU THIỆP ĐỘC QUYỀN MỚI (100% NGUYÊN BẢN BẢN QUYỀN SẠCH) ====================
+  // ==================== MẪU THIỆP ĐỘC QUYỀN MỚI (100% NGUYÊN BẢN BẢN QUYỀN SẠCH) ====================
+  // 0. Thiệp Duyên Trăm Năm — Kem Sữa & Vàng Nhạt Tối Giản (Free)
+  {
+    id: 'tpl-vn-duyen-tram-nam',
+    slug: 'dang-phuc-minh-anh-duyen-tram-nam',
+    templateName: 'Duyên Trăm Năm — Kem Sữa Vàng Nhạt',
+    subtitle: 'Nền kem sữa vàng nhạt thanh tao, hoa văn truyền thống tối giản cùng tên cô dâu chú rể nổi bật',
+    category: 'traditional',
+    categoryLabel: 'Truyền thống Việt Nam',
+    tags: ['Truyền thống', 'Kem Sữa Vàng Nhạt', 'Tối giản'],
+    coverLayout: 'vn-duyen-tram-nam',
+    themeId: 'modern-ivory',
+    isVip: false,
+    badge: 'Mới',
+    envelopeStyle: 'auto',
+    groomFull: 'Nguyễn Đăng Phúc',
+    groomShort: 'Đăng Phúc',
+    groomFather: 'Ông Nguyễn Quốc Bảo',
+    groomMother: 'Bà Trần Ngọc Lan',
+    groomAddress: 'Quận Ba Đình, Hà Nội',
+    brideFull: 'Lê Minh Ánh',
+    brideShort: 'Minh Ánh',
+    brideFather: 'Ông Lê Văn Hùng',
+    brideMother: 'Bà Phạm Thu Hương',
+    brideAddress: 'Quận Cầu Giấy, Hà Nội',
+    heroPhoto:
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    groomAvatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    brideAvatar:
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+    ],
+    dateDisplay: 'Thứ Hai, 25 Tháng 11, 2030',
+    timeDisplay: '10:30',
+    lunarDate: 'Nhằm ngày 01 tháng 11 năm Canh Tuất',
+    targetIsoDate: '2030-11-25T10:30:00+07:00',
+    ceremonyTitle: 'Tiệc Mừng Lễ Thành Hôn',
+    ceremonyTime: '10:30',
+    venueName: 'NHÀ HÀNG BORCELLE',
+    address: 'Số 123 Đường Tràng Thi, Hoàn Kiếm, Hà Nội',
+    storyTitle: 'Duyên Trăm Năm',
+    storyText:
+      'Sự hiện diện của bạn là niềm vinh hạnh lớn lao của gia đình chúng tôi trong ngày trọng đại kết duyên trăm năm.',
+    trackId: 'canon-ivory',
+    trackTitle: 'Khúc Nhạc Hôn Lễ (Canon in D Piano)',
+    accentColor: '#9C6B30',
+    bgColor: '#FCF8F0',
+  },
+
   // 1. Thiệp Đỏ Nhung Gập Ba — Hạnh Phúc Viên Mãn (Free)
   {
     id: 'tpl-vn-do-hong-gap-ba',

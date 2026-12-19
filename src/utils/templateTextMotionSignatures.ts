@@ -378,6 +378,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'arch-feather-settle', 'gold-shimmer', 'breath-bloom', 'wave-words',
     'wave-float', 'silk-sway', 'calligraphy-brush', 'orbital-glide', 4.9,
   ]),
+  'vn-duyen-tram-nam': sig([
+    'editorial-letter-glide', 'gold-shimmer', 'wave-words', 'breath-bloom',
+    'silk-sway', 'calligraphy-brush', 'ribbon-drift', 'wave-float', 5.1,
+  ]),
 };
 
 /**

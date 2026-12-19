@@ -19,7 +19,8 @@ export type VnTraditionalLayout =
   | 'vn-do-hong-gap-ba'
   | 'vn-canh-luon-tinh-khoi'
   | 'vn-hoa-mau-don-vuon-xuan'
-  | 'vn-bach-hop-khung-vang';
+  | 'vn-bach-hop-khung-vang'
+  | 'vn-duyen-tram-nam';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -38,6 +39,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-canh-luon-tinh-khoi',
   'vn-hoa-mau-don-vuon-xuan',
   'vn-bach-hop-khung-vang',
+  'vn-duyen-tram-nam',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -73,6 +75,261 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const photoStyle: React.CSSProperties = {
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
+
+  // 0. MẪU MỚI — DUYÊN TRĂM NĂM (KEM SỮA, VÀNG NHẠT, HOA VĂN TRUYỀN THỐNG TỐI GIẢN, TÊN DÂU RỂ NỔI BẬT)
+  if (layout === 'vn-duyen-tram-nam') {
+    const parsedDate = new Date(card.targetIsoDate);
+    const validDate = !Number.isNaN(parsedDate.getTime())
+      ? parsedDate
+      : new Date('2030-11-25T10:30:00+07:00');
+    const dd = String(validDate.getDate()).padStart(2, '0');
+    const mm = String(validDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = validDate.getFullYear();
+    const dotDate = `${dd}.${mm}.${yyyy}`;
+    const timeFormatted = (card.weddingTimeDisplay || '10:30').replace(':', 'h');
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+    const lunarUpper = (card.lunarDateDisplay || 'NHẰM NGÀY 01 THÁNG 11 ÂM LỊCH').toUpperCase();
+
+    const DuyenCrestSvg = () => (
+      <svg
+        viewBox="0 0 120 120"
+        className="thiep-emblem-pulse h-20 w-20 text-[#8B5823] sm:h-24 sm:w-24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="3.5" />
+        <circle cx="60" cy="60" r="46" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.45" />
+        {/* Stylized Minimalist Vietnamese Traditional Longevity / Song Hy Geometric Fretwork */}
+        <path
+          d="M36 22 V36 H52 V20 M84 22 V36 H68 V20 M22 48 H98 M20 60 H42 V72 H24 M100 60 H78 V72 H96 M46 48 V76 M74 48 V76 M36 76 H84 M48 60 H72 M32 88 H88 M44 88 V99 M76 88 V99 M60 36 V48 M60 76 V88"
+          stroke="currentColor"
+          strokeWidth="4.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+
+    const MinimalBotanicalCorner: React.FC<{ className?: string }> = ({ className = '' }) => (
+      <svg
+        viewBox="0 0 220 220"
+        className={`pointer-events-none select-none text-[#C4A57B] ${className}`}
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Delicate Fine-Line Botanical Rose & Blossom Branch */}
+        <g stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+          {/* Main arching stem */}
+          <path d="M12 12 C62 28, 118 68, 182 142" strokeOpacity="0.7" />
+          <path d="M44 10 C84 36, 134 52, 206 86" strokeOpacity="0.55" />
+          {/* Blossom 1 (Large line-art rose) */}
+          <g transform="translate(136 62)">
+            <path d="M0 -24 C14 -22, 24 -10, 22 4 C20 18, 6 26, -8 22 C-22 18, -28 4, -22 -10 C-18 -20, -8 -25, 0 -24 Z" />
+            <path d="M-2 -14 C8 -14, 14 -6, 12 4 C10 12, 0 16, -8 12 C-14 8, -16 -2, -10 -10 C-7 -13, -4 -14, -2 -14 Z" />
+            <path d="M-3 -5 C3 -6, 7 -1, 5 4 C3 8, -3 8, -5 4 C-7 0, -5 -4, -3 -5 Z" />
+            <path d="M-16 -18 C-26 -24, -32 -14, -24 -6" />
+            <path d="M18 -16 C28 -20, 34 -8, 24 0" />
+            <path d="M16 14 C24 24, 12 34, 2 24" />
+          </g>
+          {/* Blossom 2 (Delicate 6-petal star flower) */}
+          <g transform="translate(68 28)">
+            <ellipse cx="0" cy="-12" rx="4" ry="10" />
+            <ellipse cx="0" cy="12" rx="4" ry="10" />
+            <ellipse cx="-12" cy="0" rx="10" ry="4" />
+            <ellipse cx="12" cy="0" rx="10" ry="4" />
+            <ellipse cx="-8.5" cy="-8.5" rx="4" ry="9" transform="rotate(-45 -8.5 -8.5)" />
+            <ellipse cx="8.5" cy="8.5" rx="4" ry="9" transform="rotate(-45 8.5 8.5)" />
+            <circle cx="0" cy="0" r="3" fill="currentColor" fillOpacity="0.45" />
+          </g>
+          {/* Blossom 3 (Side accent flower) */}
+          <g transform="translate(178 128) scale(0.78)">
+            <ellipse cx="0" cy="-11" rx="3.8" ry="9.5" />
+            <ellipse cx="0" cy="11" rx="3.8" ry="9.5" />
+            <ellipse cx="-11" cy="0" rx="9.5" ry="3.8" />
+            <ellipse cx="11" cy="0" rx="9.5" ry="3.8" />
+            <circle cx="0" cy="0" r="2.8" fill="currentColor" fillOpacity="0.45" />
+          </g>
+          {/* Fine veined leaves */}
+          <path d="M96 38 C108 18, 126 12, 140 16 C132 30, 114 40, 96 38 Z" />
+          <path d="M100 35 L132 19" strokeOpacity="0.55" />
+          <path d="M148 92 C170 86, 192 92, 206 106 C188 112, 166 108, 148 92 Z" />
+          <path d="M154 94 L198 104" strokeOpacity="0.55" />
+          <path d="M122 104 C132 124, 148 140, 166 146 C158 128, 144 112, 122 104 Z" />
+          <circle cx="156" cy="164" r="4" fill="currentColor" fillOpacity="0.4" />
+          <circle cx="192" cy="160" r="2.8" fill="currentColor" fillOpacity="0.35" />
+        </g>
+      </svg>
+    );
+
+    return (
+      <section
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}
+      >
+        <div
+          className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[660px]'}`}
+        >
+          {/* Milky Cream & Pale Gold Minimalist Vietnamese Heritage Stationery Card */}
+          <div className="relative overflow-hidden rounded-[26px] border border-[#E5D3B3] bg-gradient-to-b from-[#FFFDF8]/92 via-[#FCF8EE]/90 to-[#F7EEDB]/92 shadow-[0_24px_64px_-22px_rgba(122,78,29,0.22)]">
+            {/* Subtle inner champagne hairline frame */}
+            <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#DFC79A]/55" />
+
+            {/* Top-Right Minimalist Fine-Line Floral Etching */}
+            <MinimalBotanicalCorner className="absolute -right-4 -top-4 h-44 w-44 opacity-85 sm:h-56 sm:w-56" />
+
+            {/* Bottom-Left Mirrored Minimalist Fine-Line Floral Etching */}
+            <MinimalBotanicalCorner className="absolute -bottom-5 -left-5 h-44 w-44 rotate-180 opacity-85 sm:h-56 sm:w-56" />
+
+            <div className="relative z-10 flex min-h-[560px] flex-col justify-between px-6 py-9 sm:min-h-[660px] sm:px-11 sm:py-12">
+              {/* UPPER-LEFT FOCAL ZONE: TRADITIONAL CREST + INVITATION EYEBROW + BOLD COUPLE NAMES */}
+              <div className="max-w-[88%] text-left">
+                <div className="mb-5 inline-flex items-center gap-3">
+                  <DuyenCrestSvg />
+                </div>
+
+                <EditableSlot
+                  slotId="hero-eyebrow"
+                  label="Lời mở đầu thiệp"
+                  defaultText="TRÂN TRỌNG KÍNH MỜI BẠN\nTHAM DỰ LỄ CƯỚI CỦA"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="whitespace-pre-line text-[11px] font-medium uppercase leading-relaxed tracking-[0.2em] text-[#7D5830] sm:text-xs"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <div className="mt-4 space-y-1">
+                  <EditableSlot
+                    slotId="hero-groom"
+                    label="Tên chú rể"
+                    defaultText={groom.toUpperCase()}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <h1
+                        style={{
+                          fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                          ...(color ? { color } : {}),
+                        }}
+                        className="text-[2.35rem] font-semibold uppercase leading-[1.06] tracking-[0.06em] text-[#83521E] sm:text-[3.35rem]"
+                      >
+                        {text}
+                      </h1>
+                    )}
+                  </EditableSlot>
+
+                  <EditableSlot
+                    slotId="hero-bride"
+                    label="Tên cô dâu"
+                    defaultText={`& ${bride.toUpperCase()}`}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={{
+                          fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                          ...(color ? { color } : {}),
+                        }}
+                        className="text-[2.35rem] font-semibold uppercase leading-[1.06] tracking-[0.06em] text-[#83521E] sm:text-[3.35rem]"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+                </div>
+              </div>
+
+              {/* SUBTLE CLICKABLE COUPLE PORTRAIT MEDALLION (Balanced in middle-right breathing space) */}
+              {card.heroPhotoUrl && (
+                <div className="my-6 flex justify-end sm:my-7">
+                  <div
+                    data-image-asset="hero"
+                    className="hero-image-frame relative w-[168px] overflow-hidden rounded-t-[90px] rounded-b-[20px] border-2 border-[#DFC79A] bg-[#FFFDF8] p-1.5 shadow-[0_14px_34px_-12px_rgba(122,78,29,0.28)] sm:w-[208px]"
+                  >
+                    <div className="aspect-[3/3.7] w-full overflow-hidden rounded-t-[82px] rounded-b-[14px]">
+                      <img
+                        src={card.heroPhotoUrl}
+                        data-image-asset="hero"
+                        alt={`${groom} & ${bride}`}
+                        style={photoStyle}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* LOWER-RIGHT DIAGONAL BALANCE ZONE: TIME, DATE, LUNAR, VENUE & CLOSING NOTE */}
+              <div className="ml-auto max-w-[92%] text-right sm:max-w-[82%]">
+                <EditableSlot
+                  slotId="hero-date"
+                  label="Ngày giờ cử hành hôn lễ"
+                  defaultText={`${timeFormatted}  |  ${dotDate}`}
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="text-lg font-bold tracking-[0.16em] text-[#7D4F1D] sm:text-2xl"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+
+                <p className="mt-1 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#8D714D] sm:text-xs">
+                  ({lunarUpper})
+                </p>
+
+                {primaryEvent && (
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6E4922] sm:text-xs">
+                    {primaryEvent.venueName}
+                    {primaryEvent.address ? (
+                      <span className="font-normal text-[#8D714D]"> | {primaryEvent.address}</span>
+                    ) : null}
+                  </p>
+                )}
+
+                {/* Minimalist Pale Gold Hairline & Diamond Divider */}
+                <div className="my-3.5 flex items-center justify-end gap-2 text-[#B8904D]">
+                  <span className="h-px w-20 bg-gradient-to-l from-[#C4A060] to-transparent sm:w-28" />
+                  <span className="text-[10px]">❖ ❖</span>
+                  <span className="h-px w-10 bg-gradient-to-r from-[#C4A060] to-transparent sm:w-14" />
+                </div>
+
+                <EditableSlot
+                  slotId="hero-subtitle"
+                  label="Lời cảm ơn cuối trang bìa"
+                  defaultText="SỰ HIỆN DIỆN CỦA BẠN LÀ NIỀM VINH HẠNH\nCỦA GIA ĐÌNH CHÚNG TÔI !"
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="whitespace-pre-line text-[10.5px] font-medium uppercase leading-relaxed tracking-[0.14em] text-[#7E613E] sm:text-[11.5px]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+              </div>
+            </div>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
 
   // 0C. MẪU MỚI 1 — HỒNG NHUNG GẬP BA - HẠNH PHÚC VIÊN MÃN (3-TIER RED VELVET VERTICAL FOLDOUT)
   if (layout === 'vn-do-hong-gap-ba') {

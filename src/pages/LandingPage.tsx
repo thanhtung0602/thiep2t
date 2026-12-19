@@ -223,15 +223,34 @@ export const LandingPage: React.FC = () => {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#F7F4ED] text-[#493C30]">
-      {/* 1. LUXURY EDITORIAL GLASS NAVIGATION HEADER */}
-      <header className="sticky top-0 z-40 border-b border-[#EDE5D8] bg-[#F7F4ED]/90 shadow-[0_6px_24px_-16px_rgba(73,60,48,0.14)] backdrop-blur-xl">
+    <div className="relative min-h-screen overflow-x-clip bg-[#F4EDE3] text-[#493C30]">
+      {/* CONTINUOUS FULL-PAGE SOFT-BLURRED WEDDING VENUE BACKGROUND (TRANSPARENT EDITORIAL DEPTH) */}
+      <motion.div
+        aria-hidden="true"
+        initial={prefersReducedMotion ? { scale: 1.04 } : { scale: 1.1 }}
+        animate={{ scale: 1.04 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 2.1, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden will-change-transform"
+      >
+        <img
+          src="/images/landing-wedding-venue-bg.webp"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-cover object-center blur-[4px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F1]/58 via-[#F7F4ED]/46 to-[#F2EAE0]/62" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.28)_0%,rgba(237,229,216,0.2)_78%)]" />
+      </motion.div>
+
+      {/* 1. TRANSLUCENT FROSTED GLASS NAVIGATION HEADER */}
+      <header className="sticky top-0 z-40 border-b border-white/55 bg-[#FAF7F1]/58 shadow-[0_8px_28px_-14px_rgba(73,60,48,0.12)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
           <BrandLogo />
 
           <nav
             aria-label="Điều hướng chính"
-            className="hidden items-center gap-1 rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/80 p-1 text-xs font-medium text-[#6B5B4A] backdrop-blur-md md:flex"
+            className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/52 p-1 text-xs font-medium text-[#5A4C3E] backdrop-blur-md md:flex"
           >
             <a
               href="#mau-thiep"
@@ -419,28 +438,8 @@ export const LandingPage: React.FC = () => {
       </header>
 
       <main className="relative z-10">
-        {/* 2. CINEMATIC LUXURY WEDDING HERO SECTION (~2s CHOREOGRAPHY) */}
-        <section className="relative flex min-h-[540px] items-center justify-center overflow-hidden bg-[#F7F4ED] py-16 sm:min-h-[600px] sm:py-24 lg:min-h-[650px]">
-          {/* Animated Luxury Stationery / Wedding Venue Background (Zoom 1.08 -> 1.0) */}
-          <motion.div
-            aria-hidden="true"
-            initial={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1.08, opacity: 0.72 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 2.0, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute inset-0 z-0 will-change-transform"
-          >
-            <img
-              src="/images/landing-wedding-venue-bg.webp"
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-              className="h-full w-full object-cover object-center blur-[2px]"
-            />
-            {/* Soft Editorial Ivory Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#F7F4ED]/82 via-[#F7F4ED]/72 to-[#F7F4ED]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.45)_0%,rgba(237,229,216,0.35)_75%)]" />
-          </motion.div>
-
+        {/* 2. CINEMATIC TRANSLUCENT LUXURY HERO SECTION (~2s CHOREOGRAPHY) */}
+        <section className="relative flex min-h-[520px] items-center justify-center overflow-hidden bg-transparent py-16 sm:min-h-[580px] sm:py-24 lg:min-h-[620px]">
           {/* Subtle Decorative Botanical Floral Accents (Left Top & Right Bottom) */}
           <svg
             aria-hidden="true"
@@ -632,7 +631,7 @@ export const LandingPage: React.FC = () => {
         />
 
         {/* 4. INTERACTIVE 3D ENVELOPE SHOWCASE */}
-        <section className="border-t border-[#EDE5D8] bg-[#EDE5D8]/40 py-14 sm:py-20">
+        <section className="border-t border-white/45 bg-transparent py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             {/* Compact 4-Metric Trust Strip */}
             <motion.div
@@ -640,7 +639,7 @@ export const LandingPage: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mb-10 grid max-w-4xl grid-cols-2 divide-y divide-[#EDE5D8] overflow-hidden rounded-2xl border border-[#EDE5D8] bg-[#FFFFFF] shadow-[0_14px_34px_-20px_rgba(73,60,48,0.14)] sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+              className="mx-auto mb-10 grid max-w-4xl grid-cols-2 divide-y divide-white/65 overflow-hidden rounded-2xl border border-white/75 bg-white/56 shadow-[0_14px_34px_-20px_rgba(73,60,48,0.16)] backdrop-blur-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0"
             >
               {[
                 { value: `${FULL_TEMPLATE_CATALOG.length} Mẫu`, label: 'Bố cục độc bản 0 trùng lặp' },
@@ -667,7 +666,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-5xl"
             >
-              <div className="overflow-hidden rounded-[24px] border border-[#EDE5D8] bg-[#FFFFFF] p-4 shadow-[0_24px_60px_-24px_rgba(73,60,48,0.16)] sm:p-6 lg:p-7">
+              <div className="overflow-hidden rounded-[26px] border border-white/75 bg-white/56 p-4 shadow-[0_24px_60px_-24px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:p-6 lg:p-7">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8D7650]">
@@ -800,7 +799,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* 5. CLEAN 6-CARD FEATURE BENTO + 3-STEP JOURNEY */}
-        <section id="tinh-nang" className="border-t border-[#EDE5D8] bg-[#F7F4ED] py-14 sm:py-20">
+        <section id="tinh-nang" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
@@ -809,7 +808,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-2xl text-center"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
                 <Sparkles className="h-3 w-3 text-[#C6A35B]" />
                 <span>Trải Nghiệm Khác Biệt</span>
               </span>
@@ -819,7 +818,7 @@ export const LandingPage: React.FC = () => {
               >
                 Đầy Đủ Tiện Ích Cho Ngày Trọng Đại
               </h2>
-              <p className="mt-2 text-sm text-[#7A6855]">
+              <p className="mt-2 text-sm text-[#5A4C3E]">
                 Mọi tính năng được thiết kế tinh gọn — dễ tùy chỉnh cho dâu rể và mở thiệp mượt mà cho khách mời.
               </p>
             </motion.div>
@@ -830,9 +829,9 @@ export const LandingPage: React.FC = () => {
                 return (
                   <article
                     key={item.title}
-                    className="rounded-[20px] border border-[#EDE5D8] bg-[#FFFFFF] p-5 shadow-[0_12px_30px_-18px_rgba(73,60,48,0.12)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A35B] sm:p-6"
+                    className="rounded-[22px] border border-white/75 bg-white/56 p-5 shadow-[0_14px_34px_-18px_rgba(73,60,48,0.14)] backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A35B] hover:bg-white/72 sm:p-6"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/80 bg-white/80 shadow-2xs">
                       <Icon className={`h-5 w-5 ${item.accent}`} />
                     </div>
                     <h3
@@ -841,7 +840,7 @@ export const LandingPage: React.FC = () => {
                     >
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#6B5B4A] sm:text-[13px]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#5A4C3E] sm:text-[13px]">
                       {item.desc}
                     </p>
                   </article>
@@ -851,7 +850,7 @@ export const LandingPage: React.FC = () => {
 
             {/* Compact 3-Step Horizontal Strip + Facebook Invite Banner */}
             <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="rounded-[20px] border border-[#EDE5D8] bg-[#FFFFFF] p-5 shadow-[0_12px_30px_-18px_rgba(73,60,48,0.12)] sm:p-6 lg:col-span-8">
+              <div className="rounded-[22px] border border-white/75 bg-white/56 p-5 shadow-[0_14px_34px_-18px_rgba(73,60,48,0.14)] backdrop-blur-xl sm:p-6 lg:col-span-8">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3
                     style={EDITORIAL_SERIF_STYLE}
@@ -885,7 +884,7 @@ export const LandingPage: React.FC = () => {
                   ].map((s) => (
                     <li
                       key={s.step}
-                      className="rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED] p-3.5"
+                      className="rounded-2xl border border-white/75 bg-white/58 p-3.5"
                     >
                       <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#FFFFFF] font-serif text-[11px] font-bold text-[#8D7650] ring-1 ring-[#C6A35B]/50">
                         {s.step}
@@ -899,7 +898,7 @@ export const LandingPage: React.FC = () => {
                 </ol>
               </div>
 
-              <div className="flex flex-col justify-between rounded-[20px] border border-[#C6A35B]/55 bg-gradient-to-br from-[#FFFFFF] to-[#F7F4ED] p-5 shadow-[0_12px_30px_-18px_rgba(73,60,48,0.14)] sm:p-6 lg:col-span-4">
+              <div className="flex flex-col justify-between rounded-[22px] border border-[#C6A35B]/55 bg-gradient-to-br from-white/64 to-[#FAF1E0]/66 p-5 shadow-[0_14px_34px_-18px_rgba(73,60,48,0.14)] backdrop-blur-xl sm:p-6 lg:col-span-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-3 py-1 text-[10.5px] font-semibold text-[#8D7650]">
                     <Share2 className="h-3 w-3 text-[#C6A35B]" /> Công cụ miễn phí
@@ -928,7 +927,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* 6. CLEAN TRANSPARENT PRICING SECTION */}
-        <section id="bang-gia" className="border-t border-[#EDE5D8] bg-[#EDE5D8]/35 py-14 sm:py-20">
+        <section id="bang-gia" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
@@ -937,7 +936,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-2xl text-center"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
                 <Crown className="h-3 w-3 text-[#C6A35B]" />
                 <span>Chi Phí Minh Bạch</span>
               </span>
@@ -947,14 +946,14 @@ export const LandingPage: React.FC = () => {
               >
                 Thanh Toán Một Lần — Dùng Trọn Đời
               </h2>
-              <p className="mt-2 text-sm text-[#7A6855]">
+              <p className="mt-2 text-sm text-[#5A4C3E]">
                 Thiết kế thử thoải mái hoàn toàn miễn phí. Chỉ nâng cấp VIP khi bạn muốn mở khóa toàn bộ đặc quyền.
               </p>
             </motion.div>
 
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* Free Plan */}
-              <div className="flex flex-col justify-between rounded-[24px] border border-[#EDE5D8] bg-[#FFFFFF] p-6 shadow-[0_14px_36px_-20px_rgba(73,60,48,0.14)] sm:p-7">
+              <div className="flex flex-col justify-between rounded-[26px] border border-white/75 bg-white/58 p-6 shadow-[0_16px_40px_-20px_rgba(73,60,48,0.16)] backdrop-blur-xl sm:p-7">
                 <div>
                   <div className="flex items-center justify-between">
                     <h3
@@ -1010,7 +1009,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* VIP Plan */}
-              <div className="flex flex-col justify-between rounded-[24px] border-2 border-[#C6A35B] bg-gradient-to-b from-[#FFFFFF] via-[#FFFDF9] to-[#F7F4ED] p-6 text-[#493C30] shadow-[0_20px_50px_-18px_rgba(198,163,91,0.34)] sm:p-7">
+              <div className="flex flex-col justify-between rounded-[26px] border-2 border-[#C6A35B]/85 bg-gradient-to-b from-white/70 via-[#FFFDF9]/64 to-[#F7F0E2]/68 p-6 text-[#493C30] shadow-[0_20px_50px_-18px_rgba(198,163,91,0.32)] backdrop-blur-xl sm:p-7">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3
@@ -1079,7 +1078,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* 7. SEO-CRAWLABLE FAQ ACCORDION */}
-        <section id="cau-hoi-thuong-gap" className="border-t border-[#EDE5D8] bg-[#F7F4ED] py-14 sm:py-20">
+        <section id="cau-hoi-thuong-gap" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
@@ -1088,7 +1087,7 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto max-w-2xl text-center"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
                 Giải đáp nhanh
               </span>
               <h2
@@ -1105,7 +1104,7 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={item.q}
-                    className="overflow-hidden rounded-2xl border border-[#EDE5D8] bg-[#FFFFFF] shadow-2xs transition hover:border-[#C6A35B]"
+                    className="overflow-hidden rounded-2xl border border-white/75 bg-white/56 shadow-2xs backdrop-blur-xl transition hover:border-[#C6A35B] hover:bg-white/72"
                   >
                     <button
                       type="button"
@@ -1141,12 +1140,8 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 8. FOOTER COLLECTION SECTION — THE ART OF LOVE */}
-        <section className="relative overflow-hidden border-t border-[#EDE5D8] bg-gradient-to-b from-[#F7F4ED] via-[#F2ECE0] to-[#EDE5D8] py-16 sm:py-24">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(198,163,91,0.12)_0%,transparent_65%)]"
-          />
+        {/* 8. FOOTER COLLECTION SECTION — THE ART OF LOVE (FROSTED GLASS OVER TRANSPARENT BACKDROP) */}
+        <section className="relative overflow-hidden border-t border-white/45 bg-transparent py-14 sm:py-20">
           <motion.div
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -1154,6 +1149,7 @@ export const LandingPage: React.FC = () => {
             transition={{ duration: prefersReducedMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8"
           >
+            <div className="rounded-[28px] border border-white/75 bg-white/52 px-6 py-10 shadow-[0_22px_56px_-22px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:px-12 sm:py-14">
             <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8D7650]">
               THE ART OF LOVE
             </p>
@@ -1206,6 +1202,7 @@ export const LandingPage: React.FC = () => {
                 <span>Soạn thư mời Facebook</span>
               </Link>
             </div>
+            </div>
           </motion.div>
         </section>
       </main>
@@ -1227,8 +1224,8 @@ export const LandingPage: React.FC = () => {
         )}
       </Suspense>
 
-      {/* CLEAN EDITORIAL IVORY FOOTER */}
-      <footer className="relative z-10 border-t border-[#EDE5D8] bg-[#FFFFFF] py-10">
+      {/* TRANSLUCENT FROSTED GLASS FOOTER */}
+      <footer className="relative z-10 border-t border-white/55 bg-white/48 py-10 backdrop-blur-xl">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-12">
             <div className="lg:col-span-5">

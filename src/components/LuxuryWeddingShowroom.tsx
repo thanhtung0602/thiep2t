@@ -207,7 +207,7 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
   return (
     <section
       id={sectionId}
-      className="relative z-10 border-t border-[#EDE5D8] bg-[#F7F4ED] py-12 sm:py-16 lg:py-20"
+      className="relative z-10 border-t border-white/45 bg-transparent py-12 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         {/* EDITORIAL SHOWROOM SECTION HEADER */}
@@ -234,8 +234,8 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
           </p>
         </motion.div>
 
-        {/* STICKY LUXURY SEARCH, CATEGORIES & ADVANCED FILTER BAR */}
-        <div className="sticky top-[54px] z-30 -mx-4 mt-8 border-y border-[#EDE5D8] bg-[#F7F4ED]/95 px-4 py-3.5 shadow-[0_12px_32px_-20px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-[20px] lg:border lg:px-5">
+        {/* STICKY LUXURY SEARCH, CATEGORIES & ADVANCED FILTER BAR (FROSTED GLASS) */}
+        <div className="sticky top-[54px] z-30 -mx-4 mt-8 border-y border-white/75 bg-[#FAF7F1]/74 px-4 py-3.5 shadow-[0_12px_32px_-20px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-[22px] lg:border lg:px-5">
           {/* Row 1: Search Input + Advanced Filter Toggle + Favorites + Sort + Mobile Column Toggle */}
           <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative flex-1 lg:max-w-md">
@@ -525,7 +525,7 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mx-auto mt-10 max-w-lg rounded-[24px] border border-dashed border-[#DFC79A] bg-white p-10 text-center shadow-xs"
+            className="mx-auto mt-10 max-w-lg rounded-[24px] border border-dashed border-[#DFC79A] bg-white/65 p-10 text-center shadow-xs backdrop-blur-xl"
           >
             <Sparkles className="mx-auto h-8 w-8 text-[#C6A35B]" />
             <h3

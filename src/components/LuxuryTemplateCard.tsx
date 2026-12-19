@@ -100,7 +100,7 @@ export const LuxuryTemplateCard: React.FC<LuxuryTemplateCardProps> = React.memo(
                   transformPerspective: 1000,
                 }
           }
-          className="group relative flex h-full flex-col rounded-[16px] border border-[#EDE5D8] bg-white p-2.5 shadow-[0_8px_24px_-14px_rgba(73,60,48,0.14)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-[5px] hover:border-[#C6A35B] hover:shadow-[0_22px_46px_-18px_rgba(73,60,48,0.22)] sm:p-3"
+          className="group relative flex h-full flex-col rounded-[16px] border border-white/80 bg-white/74 p-2.5 shadow-[0_10px_28px_-14px_rgba(73,60,48,0.16)] backdrop-blur-md transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:-translate-y-[5px] hover:border-[#C6A35B] hover:bg-white/92 hover:shadow-[0_22px_46px_-18px_rgba(73,60,48,0.22)] sm:p-3"
         >
           {/* THUMBNAIL STAGE (Preserves exact 9:14 invitation aspect ratio + Skeleton shimmer backdrop) */}
           <div

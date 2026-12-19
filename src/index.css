@@ -725,3 +725,24 @@
   object-position: var(--hero-photo-position, 50% 50%);
   animation: thiepPhotoBreathe 11s ease-in-out infinite;
 }
+
+/* =========================================================================
+   40 SEAMLESS MONOLITHIC WEDDING SHEETS ("BỐ CỤC KHỐI LIỀN")
+   Melts detached floating cards into one cohesive handcrafted stationery scroll
+   ========================================================================= */
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) > section,
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) > div > section {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-sm,
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-md,
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-lg {
+  box-shadow: none !important;
+}
+
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .backdrop-blur-md,
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .backdrop-blur-xl {
+  backdrop-filter: none !important;
+}

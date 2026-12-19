@@ -42,6 +42,7 @@ import {
   resolveCardCanvasMode,
   resolveTemplateBodyBlueprint,
 } from '../utils/templateBodyBlueprints';
+import { getSeamlessSheetConfig } from '../utils/seamlessSheetThemes';
 import { resolveAnimationPreset } from '../utils/cardAnimations';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
@@ -59,6 +60,7 @@ import {
 } from './CardBodyLayouts';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
+import { SeamlessSectionDivider, SeamlessSheetBackdropArt } from './SeamlessSheetDecor';
 import {
   CardAutoScrollProvider,
   CardMotionReveal,
@@ -190,25 +192,35 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     canvasMode === 'photo-backdrop-full' || canvasMode === 'photo-magazine-overlay';
   const isUnifiedSheet =
     canvasMode === 'unified-card-sheet' || canvasMode === 'illustrated-stationery';
-  const isSeamlessMarbleSheet =
-    resolvedCoverLayout === 'vn-cam-thach-hoang-kim' && isUnifiedSheet;
+  const seamlessSheet = isUnifiedSheet ? getSeamlessSheetConfig(resolvedCoverLayout) : null;
+  const isSeamlessMonolith = Boolean(seamlessSheet);
   const tokens = {
     ...baseTokens,
-    // Keep every section 100% transparent & airy so the full-bleed cover photo (or unified marble sheet) shines seamlessly
+    // Keep every section transparent so the continuous sheet or full-bleed cover photo shines seamlessly
     sectionAltBg: 'bg-transparent',
-    cardBg: isSeamlessMarbleSheet
-      ? 'bg-[#FFFDF8]/42 shadow-none'
+    cardBg: seamlessSheet
+      ? seamlessSheet.isDark
+        ? 'bg-white/[0.03] shadow-none'
+        : 'bg-white/[0.34] shadow-none'
       : baseTokens.isDark
         ? 'bg-gradient-to-b from-[#0F1629]/62 via-[#0B101E]/52 to-[#0F1629]/60 shadow-[0_14px_38px_rgba(0,0,0,0.28)]'
         : 'bg-gradient-to-b from-white/58 via-white/44 to-white/52 shadow-[0_12px_32px_rgba(32,24,18,0.1)]',
-    cardBorder: isSeamlessMarbleSheet ? 'border-[#DFCBA8]/65' : baseTokens.cardBorder,
-    wishItemBg: isSeamlessMarbleSheet
-      ? 'bg-[#FFFDF8]/65'
+    cardBorder: seamlessSheet
+      ? seamlessSheet.isDark
+        ? 'border-white/15'
+        : 'border-black/10'
+      : baseTokens.cardBorder,
+    wishItemBg: seamlessSheet
+      ? seamlessSheet.isDark
+        ? 'bg-white/[0.05]'
+        : 'bg-white/60'
       : baseTokens.isDark
         ? 'bg-[#10182B]/56'
         : 'bg-white/54',
-    inputBg: isSeamlessMarbleSheet
-      ? 'bg-[#FFFDF8]/88'
+    inputBg: seamlessSheet
+      ? seamlessSheet.isDark
+        ? 'bg-white/[0.08]'
+        : 'bg-white/84'
       : baseTokens.isDark
         ? 'bg-[#0C1222]/62'
         : 'bg-white/68',
@@ -480,7 +492,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   );
   // Always replay smooth direction-aware animations on both scroll down and scroll up (flicker-free IntersectionObserver)
   const enableBidirectionalScroll = true;
-  const styleSurfaceClass = getStyleSurfaceClass(visualStyle, tokens, true);
+  const styleSurfaceClass = seamlessSheet
+    ? `rounded-2xl border ${seamlessSheet.isDark ? 'border-white/14 bg-white/[0.03]' : 'border-[#C6A35B]/25 bg-white/[0.28]'} shadow-none`
+    : getStyleSurfaceClass(visualStyle, tokens, true);
   const stickerPack = resolveThemeStickerPack(card);
   const effectiveGuestName = isVipCard
     ? (guestName?.trim() || (isPreview ? card.customDesign?.vipGuestPreviewName?.trim() : '') || '')
@@ -869,16 +883,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         {
           ...(customHeadingFontCss ? { '--diy-font-family': customHeadingFontCss } : {}),
           ...(fontScalePercent ? { fontSize: fontScalePercent } : {}),
+          ...(seamlessSheet ? { backgroundColor: seamlessSheet.outerBackdropHex } : {}),
         } as React.CSSProperties
       }
       className={`relative min-h-full w-full overflow-x-clip ${
-        isSeamlessMarbleSheet ? 'bg-[#EFE6D6]' : 'bg-[#121014]'
+        isSeamlessMonolith ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
     >
       {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS
           - Live public page (!isPreview): fixed inset-0 (rock-solid 60fps on iOS Safari & Android Chrome!)
           - Studio preview (isPreview): sticky top-0 inside the preview scroll container */}
-      {card.heroPhotoUrl && !isSeamlessMarbleSheet && (
+      {card.heroPhotoUrl && !isSeamlessMonolith && (
         <div
           aria-hidden="true"
           className={
@@ -1204,13 +1219,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
       {/* UNIFIED CONTINUOUS DESIGNER CANVAS SHELL (Holds Hero + All Sections + Footer seamlessly!) */}
       <div
+        data-seamless-sheet={seamlessSheet ? 'true' : undefined}
         className={`relative z-10 ${
-          isSeamlessMarbleSheet
+          seamlessSheet
             ? `${
                 isMobileFrame
                   ? 'mx-0 my-0 rounded-none'
-                  : 'mx-0 my-0 max-w-[780px] sm:mx-auto sm:my-6 sm:rounded-[28px] sm:border sm:border-[#DFCBA8]'
-              } overflow-hidden bg-gradient-to-b from-[#FBF7EE] via-[#FFFDF8] to-[#F5ECDC] sm:shadow-[0_28px_72px_-24px_rgba(73,60,48,0.24)]`
+                  : 'mx-0 my-0 max-w-[780px] sm:mx-auto sm:my-6 sm:rounded-[28px] sm:border'
+              } overflow-hidden sm:shadow-[0_28px_76px_-24px_rgba(32,24,18,0.28)]`
             : isUnifiedSheet
               ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                   baseTokens.isDark
@@ -1220,11 +1236,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               : ''
         }`}
         style={
-          isSeamlessMarbleSheet
+          seamlessSheet
             ? {
-                backgroundImage:
-                  'radial-gradient(ellipse 90% 420px at 18% 12%, rgba(226, 206, 166, 0.28) 0%, transparent 62%), radial-gradient(ellipse 85% 460px at 84% 48%, rgba(222, 198, 152, 0.24) 0%, transparent 60%), radial-gradient(ellipse 90% 440px at 22% 86%, rgba(226, 206, 166, 0.28) 0%, transparent 62%)',
-              }
+                backgroundImage: `${seamlessSheet.ambientAuraCss}, ${seamlessSheet.sheetGradient}`,
+                borderColor: seamlessSheet.softBorderHex,
+                '--seamless-accent': seamlessSheet.accentHex,
+                '--seamless-border': seamlessSheet.softBorderHex,
+                '--seamless-surface': seamlessSheet.softSurfaceBg,
+              } as React.CSSProperties
             : canvasMode === 'illustrated-stationery'
               ? {
                   backgroundImage:
@@ -1234,47 +1253,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               : undefined
         }
       >
-      {/* Continuous subtle golden-marble veins spanning the entire unified sheet seamlessly */}
-      {isSeamlessMarbleSheet && (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 600 1800"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-45"
-          fill="none"
-        >
-          <path
-            d="M-30 140 C130 96, 220 220, 410 172 C520 142, 570 86, 640 70"
-            stroke="#DFCBA6"
-            strokeWidth="2.2"
-            strokeOpacity="0.6"
-          />
-          <path
-            d="M-20 520 C160 475, 270 600, 460 535 C540 505, 585 470, 640 450"
-            stroke="#E5D4B3"
-            strokeWidth="1.9"
-            strokeOpacity="0.55"
-          />
-          <path
-            d="M-20 940 C150 890, 290 1010, 490 950 C555 930, 595 905, 640 890"
-            stroke="#D7BF94"
-            strokeWidth="1.8"
-            strokeOpacity="0.5"
-          />
-          <path
-            d="M-30 1360 C140 1315, 260 1435, 450 1380 C530 1355, 585 1320, 640 1300"
-            stroke="#E2CFA9"
-            strokeWidth="2"
-            strokeOpacity="0.55"
-          />
-          <path
-            d="M-10 1690 C170 1650, 310 1740, 500 1685 C565 1665, 600 1645, 640 1630"
-            stroke="#D7BF94"
-            strokeWidth="1.6"
-            strokeOpacity="0.5"
-          />
-        </svg>
-      )}
+      {/* Continuous full-sheet custom stationery texture & architectural margin frame for the 40 monolithic templates */}
+      {seamlessSheet && <SeamlessSheetBackdropArt config={seamlessSheet} />}
       {/* 1. HERO COVER — Distinct layout per template visual style + DIY Canvas Elements */}
       <CardMotionReveal
         preset={resolvedAnimPreset}
@@ -1349,7 +1329,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
       {orderedSections.map((sectionKey, sectionIndex) => {
         const chapterDivider =
-          sectionIndex > 0 ? (
+          seamlessSheet ? (
+            <SeamlessSectionDivider
+              motif={seamlessSheet.divider}
+              accentHex={seamlessSheet.accentHex}
+            />
+          ) : sectionIndex > 0 ? (
             <div
               aria-hidden="true"
               className="pointer-events-none mx-auto flex max-w-xs items-center justify-center gap-3 py-1 opacity-75"
@@ -1380,7 +1365,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           return wrapInteractive(
             <section
               className={`relative z-20 ${
-                effectiveGuestName || isSeamlessMarbleSheet ? 'mt-0' : '-mt-6'
+                effectiveGuestName || isSeamlessMonolith ? 'mt-0' : '-mt-6'
               } px-3 ${
                 isMobileFrame ? 'pb-8' : 'px-4 pb-12 sm:pb-14'
               }`}
@@ -1393,9 +1378,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 replayNonce={animationReplayNonce}
               >
                 <div
+                  style={
+                    seamlessSheet
+                      ? { borderColor: seamlessSheet.softBorderHex }
+                      : undefined
+                  }
                   className={`mx-auto max-w-2xl ${
-                    isSeamlessMarbleSheet
-                      ? 'border-y border-[#DFCBA8]/70 bg-transparent shadow-none'
+                    isSeamlessMonolith
+                      ? 'border-y bg-transparent shadow-none'
                       : `${styleTokens.cardRadiusClass} border ${
                           visualStyle === 'editorial-newspaper'
                             ? 'border-2 border-[#1F1F1F]/70 bg-[#FAF8F4]/58 text-[#1F1F1F] shadow-sm'
@@ -2217,18 +2207,29 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       >
       <footer
         data-card-section="footer"
+        style={
+          seamlessSheet
+            ? {
+                borderColor: seamlessSheet.softBorderHex,
+                color: seamlessSheet.footerTextHex,
+              }
+            : undefined
+        }
         className={`relative z-10 border-t px-4 pt-12 text-center ${
           isPreview ? 'pb-16' : 'pb-24 sm:pb-14'
         } ${
-          isSeamlessMarbleSheet
-            ? 'border-[#DFCBA8]/75 bg-transparent text-[#493C30]'
+          seamlessSheet
+            ? 'bg-transparent'
             : tokens.isDark
               ? 'border-white/12 bg-gradient-to-t from-[#090C14]/75 via-[#090C14]/42 to-transparent text-[#FAF5EC]'
               : 'border-[#C5A059]/20 bg-gradient-to-t from-[#1E1915]/68 via-[#1E1915]/36 to-transparent text-[#FAF5EC]'
         }`}
       >
         <KineticTextBlock role="hero-name" delay={0.08}>
-          <p className={`font-serif text-xl italic ${isSeamlessMarbleSheet ? 'text-[#A78555]' : ''}`}>
+          <p
+            style={seamlessSheet ? { color: seamlessSheet.footerAccentHex } : undefined}
+            className="font-serif text-xl italic"
+          >
             {isBirthday
               ? `Happy Birthday ${card.groom.shortName}`
               : `${card.groom.shortName} & ${card.bride.shortName}`}
@@ -2241,10 +2242,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </p>
         {!(isVipCard && card.hideBranding) && (
           <div
+            style={
+              seamlessSheet
+                ? {
+                    borderColor: seamlessSheet.softBorderHex,
+                    backgroundColor: seamlessSheet.softSurfaceBg,
+                  }
+                : undefined
+            }
             className={`mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] opacity-90 ${
-              isSeamlessMarbleSheet
-                ? 'border-[#DFCBA8] bg-[#FFFDF8]/75 text-[#6B5B4A]'
-                : 'border-white/15 bg-white/5'
+              seamlessSheet ? '' : 'border-white/15 bg-white/5'
             }`}
           >
             <span>
@@ -2252,8 +2259,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             </span>
             <Link
               to="/"
+              style={seamlessSheet ? { color: seamlessSheet.footerAccentHex } : undefined}
               className={`font-semibold underline-offset-2 hover:underline ${
-                isSeamlessMarbleSheet ? 'text-[#A78555]' : 'text-[#E8CFA0]'
+                seamlessSheet ? '' : 'text-[#E8CFA0]'
               }`}
             >
               Thiệp 2T

@@ -1,5 +1,6 @@
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { TemplateItem } from '../types/wedding';
+import { getSeamlessSheetConfig, SEAMLESS_SHEET_LAYOUT_COUNT } from './seamlessSheetThemes';
 
 export type LuxuryCategoryId =
   | 'all'
@@ -23,6 +24,7 @@ export type LuxuryColorFilter =
 
 export type LuxuryLayoutFilter =
   | 'all'
+  | 'seamless-monolith'
   | 'arch-heritage'
   | 'editorial-minimal'
   | 'photo-cinema'
@@ -84,6 +86,7 @@ export const LUXURY_COLOR_OPTIONS: {
 
 export const LUXURY_LAYOUT_OPTIONS: { id: LuxuryLayoutFilter; label: string }[] = [
   { id: 'all', label: 'Mọi bố cục' },
+  { id: 'seamless-monolith', label: `Khối liền (${SEAMLESS_SHEET_LAYOUT_COUNT} mẫu)` },
   { id: 'arch-heritage', label: 'Khung vòm & Di sản' },
   { id: 'editorial-minimal', label: 'Tạp chí & Tối giản' },
   { id: 'photo-cinema', label: 'Toàn ảnh & Điện ảnh' },
@@ -164,6 +167,9 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
 
 function inferLayoutGroup(tpl: TemplateItem): Exclude<LuxuryLayoutFilter, 'all'> {
   const layout = tpl.coverLayout;
+  if (getSeamlessSheetConfig(layout)) {
+    return 'seamless-monolith';
+  }
   if (
     layout.includes('arch') ||
     layout.includes('dong-son') ||

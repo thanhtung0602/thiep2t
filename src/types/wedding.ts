@@ -216,7 +216,13 @@ export type Envelope3DStyleOption =
   | 'bamboo-blind-roll'
   | 'magnetic-book-clasp'
   | 'postage-airmail-tear'
-  | 'mirror-compact-open';
+  | 'mirror-compact-open'
+  | 'cover-velvet-blossom'
+  | 'cover-champagne-arch'
+  | 'cover-emerald-garden'
+  | 'cover-crimson-songhy'
+  | 'cover-midnight-starlight'
+  | 'cover-photo-polaroid';
 
 export type GalleryStyleOption =
   | 'auto'

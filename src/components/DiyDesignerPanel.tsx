@@ -1512,10 +1512,10 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold text-[#1F1F1F]">
-                  Kiểu mở phong bì 3D (16 phong cách)
+                  Kiểu mở thiệp &amp; phong bì ({ENVELOPE_3D_STYLE_OPTIONS.length - 1} phong cách)
                 </p>
                 <p className="text-[10px] text-[#6B645C]">
-                  16 cơ chế mở 3D độc lập: rèm nhung, cánh bướm, ống kính, xếp đàn Z-Fold, hộp trượt, tách kim cương...
+                  Bìa thiệp mời toàn màn hình hoa rơi có nút “Mở thiệp”, màn lụa êm ái &amp; phong bì 3D tương tác...
                 </p>
               </div>
               {onPreviewEnvelope3D && (

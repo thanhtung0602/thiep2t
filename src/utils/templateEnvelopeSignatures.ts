@@ -117,7 +117,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'midnight-gala': {
-    architecture: 'book-folio',
+    architecture: 'cover-midnight-starlight',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'starlight-prism',
     sealShape: 'monogram-crest',
@@ -231,7 +231,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'glass-blur-modern': {
-    architecture: 'glass-bell-jar',
+    architecture: 'cover-photo-polaroid',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'starlight-prism',
     sealShape: 'diamond-gem',
@@ -416,7 +416,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
 
   // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-giay-moc-toi-gian': {
-    architecture: 'fullscreen-silk-veil',
+    architecture: 'cover-emerald-garden',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'emerald-leaves',
     sealShape: 'wax-round',
@@ -430,7 +430,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'vn-duyen-tram-nam': {
-    architecture: 'wax-ribbon-untie',
+    architecture: 'cover-champagne-arch',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'gold-sparks',
     sealShape: 'imperial-octagon',
@@ -451,7 +451,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'vn-hoa-mau-don-vuon-xuan': {
-    architecture: 'fullscreen-mist-bloom',
+    architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'rose-petals',
     sealShape: 'heart-locket',
@@ -472,7 +472,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'vn-vu-quy-hoa-hong': {
-    architecture: 'ribbon-corset-lace',
+    architecture: 'cover-crimson-songhy',
     cameraEntry: 'dramatic-drop-bounce',
     particleTheme: 'rose-petals',
     sealShape: 'imperial-octagon',

@@ -759,3 +759,91 @@
 [data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .backdrop-blur-xl {
   backdrop-filter: none !important;
 }
+
+/* =========================================================================
+   EDITORIAL COVER CARD OPENING ANIMATIONS (GPU-only transform + opacity)
+   ========================================================================= */
+@keyframes t2t-cover-fall {
+  0% {
+    transform: translate3d(0, -32px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(var(--t2t-sway, 14px), 52vh, 0) rotate(140deg);
+    opacity: 0.65;
+  }
+  88% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(calc(var(--t2t-sway, 14px) * -0.5), 108vh, 0) rotate(280deg);
+    opacity: 0;
+  }
+}
+
+@keyframes t2t-cover-rise {
+  0% {
+    transform: translate3d(0, 32px, 0) scale(0.7);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translate3d(var(--t2t-sway, 12px), -50vh, 0) scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(calc(var(--t2t-sway, 12px) * -0.4), -106vh, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes t2t-cover-twinkle {
+  0%, 100% {
+    transform: translate3d(0, -18vh, 0) scale(0.75);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translate3d(var(--t2t-sway, 10px), -58vh, 0) scale(1.15);
+    opacity: 0.82;
+  }
+}
+
+@keyframes t2t-cover-seal-pulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px var(--t2t-seal-ring, rgba(157, 109, 99, 0.45)), 0 0 0 0 var(--t2t-seal-ring, rgba(157, 109, 99, 0.35));
+  }
+  50% {
+    box-shadow: 0 8px 26px var(--t2t-seal-ring, rgba(157, 109, 99, 0.55)), 0 0 0 8px rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes t2t-cover-btn-shine {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translate3d(420%, 0, 0) skewX(-20deg);
+  }
+}
+
+.t2t-cover-seal-pulse {
+  animation: t2t-cover-seal-pulse 2.4s ease-in-out infinite;
+}
+
+.t2t-cover-btn-shine {
+  animation: t2t-cover-btn-shine 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t2t-cover-particle,
+  .t2t-cover-seal-pulse,
+  .t2t-cover-btn-shine {
+    animation: none !important;
+  }
+}

@@ -33,6 +33,10 @@ import {
   FullScreenEnvelopeStage,
   GRAND_3D_ENVELOPE_ARCHITECTURES,
 } from './Envelope3DGrandStyles';
+import {
+  EDITORIAL_COVER_ARCHITECTURES,
+  EditorialCoverOpeningStage,
+} from './EnvelopeEditorialCovers';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
@@ -51,6 +55,42 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     emoji: '✨',
     label: 'Tự động theo mẫu',
     desc: 'Tự chọn kiểu mở phong bì hợp nhất với phong cách thiệp đang dùng',
+  },
+  {
+    id: 'cover-velvet-blossom',
+    emoji: '🌸',
+    label: 'Bìa thiệp Hồng Nhung & Hoa Rơi',
+    desc: 'Nền đỏ nhung hoa rơi nhẹ nhàng, thẻ mời kem ấm gắn ấn sáp trái tim & nút "Mở thiệp" lấp lánh',
+  },
+  {
+    id: 'cover-champagne-arch',
+    emoji: '🏛️',
+    label: 'Bìa thiệp Vòm Kem Sữa & Nhũ Vàng',
+    desc: 'Thiệp bìa khung vòm giấy kem viền vàng Champagne, bụi sao bay lên & ấn monogram nổi bật',
+  },
+  {
+    id: 'cover-emerald-garden',
+    emoji: '🌿',
+    label: 'Bìa thiệp Khu Vườn Xanh Rêu & Lá Rơi',
+    desc: 'Nền xanh rêu Bắc Âu lá rơi êm dịu, thẻ mời giấy lanh vẽ cành khuynh diệp & dấu sáp lá xanh',
+  },
+  {
+    id: 'cover-crimson-songhy',
+    emoji: '🏮',
+    label: 'Bìa thiệp Đỏ Son Song Hỷ Hoàng Gia',
+    desc: 'Nền đỏ sơn mài tia sáng vàng, thẻ mời viền gấm cổ điển gắn dấu sáp chữ Song Hỷ & nút "Mở thiệp hỷ"',
+  },
+  {
+    id: 'cover-midnight-starlight',
+    emoji: '🌙',
+    label: 'Bìa thiệp Dạ Tiệc Đêm Sao & Pha Lê',
+    desc: 'Bầu trời xanh đêm lấp lánh ánh sao, thẻ mời dạ tiệc viền ánh kim & dấu sao vàng tinh xảo',
+  },
+  {
+    id: 'cover-photo-polaroid',
+    emoji: '📸',
+    label: 'Bìa thiệp Khung Ảnh Cưới Lãng Mạn',
+    desc: 'Nền ảnh cưới mờ ấm áp kèm thẻ mời in khung ảnh vòm cặp đôi, tên khách mời & nút "Mở thiệp"',
   },
   {
     id: 'classic-envelope',
@@ -1356,6 +1396,36 @@ const STYLE_LABELS: Record<
     defaultBtn: '↑ Kéo Mở Nắp Hộp Gương Ngọc Trai',
     hint: 'Giữ nắp gương tròn ngọc trai và kéo lên trên để bật mở thiệp',
   },
+  'cover-velvet-blossom': {
+    badge: 'Bìa Thiệp Hồng Nhung & Hoa Rơi',
+    defaultBtn: 'Mở thiệp',
+    hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp mời',
+  },
+  'cover-champagne-arch': {
+    badge: 'Bìa Thiệp Vòm Kem Sữa & Nhũ Vàng',
+    defaultBtn: 'Mở thiệp',
+    hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp mời',
+  },
+  'cover-emerald-garden': {
+    badge: 'Bìa Thiệp Khu Vườn Xanh Rêu',
+    defaultBtn: 'Mở thiệp',
+    hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp mời',
+  },
+  'cover-crimson-songhy': {
+    badge: 'Bìa Thiệp Đỏ Son Song Hỷ Hoàng Gia',
+    defaultBtn: 'Mở thiệp hỷ',
+    hint: 'Chạm nút Mở thiệp hỷ hoặc vuốt nhẹ lên trên để mở thiệp cưới',
+  },
+  'cover-midnight-starlight': {
+    badge: 'Bìa Thiệp Dạ Tiệc Đêm Sao',
+    defaultBtn: 'Mở thiệp',
+    hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp dạ tiệc',
+  },
+  'cover-photo-polaroid': {
+    badge: 'Bìa Thiệp Khung Ảnh Cưới Lãng Mạn',
+    defaultBtn: 'Mở thiệp',
+    hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp cưới',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1394,7 +1464,13 @@ function computeInteractivePullProgress(
     case 'music-box-crank':
     case 'bamboo-blind-roll':
     case 'mirror-compact-open':
-      // Lift ribbon lid / top flap / bell jar / full-screen silk veil / cap / clamshell upward
+    case 'cover-velvet-blossom':
+    case 'cover-champagne-arch':
+    case 'cover-emerald-garden':
+    case 'cover-crimson-songhy':
+    case 'cover-midnight-starlight':
+    case 'cover-photo-polaroid':
+      // Lift ribbon lid / top flap / bell jar / full-screen silk veil / editorial cover card upward
       raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':
@@ -1500,6 +1576,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     coverLayout
   );
   const isFullScreenStyle = FULLSCREEN_ENVELOPE_ARCHITECTURES.has(architecture);
+  const isEditorialCoverStyle = EDITORIAL_COVER_ARCHITECTURES.has(architecture);
+  const isFullOverlayStyle = isFullScreenStyle || isEditorialCoverStyle;
   const styleMeta = STYLE_LABELS[architecture];
   const cameraEntry = templateSignature?.cameraEntry || 'hero-zoom-forward';
   const particleTheme = templateSignature?.particleTheme || 'gold-sparks';
@@ -1687,7 +1765,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // Full-screen gentle opening styles glide open in one seamless continuous breath directly into the live Hero!
+    // Full-screen gentle opening styles & editorial cover cards glide open in one seamless continuous breath!
+    if (isEditorialCoverStyle) {
+      const tFin = window.setTimeout(() => {
+        setPhase('finishing');
+      }, 540);
+      const tDone = window.setTimeout(() => {
+        onOpen();
+      }, 860);
+      timersRef.current = [tFin, tDone];
+      return;
+    }
+
     if (isFullScreenStyle) {
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
@@ -2063,18 +2152,56 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           onMouseMove={contained ? undefined : handleStageMouseMove}
           onMouseLeave={contained ? undefined : handleStageMouseLeave}
           style={{
-            background: isFullScreenStyle ? 'transparent' : palette.backdrop,
+            background: isFullOverlayStyle ? 'transparent' : palette.backdrop,
             willChange: 'opacity',
           }}
           className={
             contained
               ? 'absolute inset-0 z-40'
               : `fixed inset-0 z-50 overflow-x-hidden ${
-                  isFullScreenStyle ? 'overflow-hidden' : 'overflow-y-auto'
+                  isFullOverlayStyle ? 'overflow-hidden' : 'overflow-y-auto'
                 }`
           }
         >
-          {isFullScreenStyle ? (
+          {isEditorialCoverStyle ? (
+            <div
+              style={
+                contained
+                  ? { height: containedViewportHeight ? `${containedViewportHeight}px` : '100%' }
+                  : undefined
+              }
+              className={
+                contained
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
+                  : 'relative h-full w-full overflow-hidden'
+              }
+            >
+              <EditorialCoverOpeningStage
+                architecture={architecture}
+                phase={phase}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                coverPhoto={coverPhoto}
+                weddingDateDisplay={weddingDateDisplay}
+                shortDate={shortDate}
+                initials={initials}
+                isBirthday={isBirthday}
+                guestName={guestName}
+                dragProgress={dragProgress}
+                isDragging={isDragging}
+                normalizedPasscode={normalizedPasscode}
+                pinInput={pinInput}
+                pinError={pinError}
+                onPinChange={onPinChange}
+                onDirectOpen={triggerOpenSequence}
+                onPointerDown={handleEnvelopePointerDown}
+                onPointerMove={handleEnvelopePointerMove}
+                onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+              />
+            </div>
+          ) : isFullScreenStyle ? (
             <div
               style={
                 contained

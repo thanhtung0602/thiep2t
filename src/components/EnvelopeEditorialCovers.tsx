@@ -680,11 +680,11 @@ const FloralBloomChoreographyLayer: React.FC<{
             src={idx % 2 === 0 ? spec.floralPrimaryUrl : spec.floralSecondaryUrl}
             alt=""
             animate={{
-              x: isStarted ? petal.x * distScale : petal.x * distScale * (0.28 + p * 0.35),
-              y: isStarted ? petal.y * distScale : petal.y * distScale * (0.28 + p * 0.35),
-              scale: isStarted ? 1.38 : 0.72 + p * 0.25,
+              x: isStarted ? petal.x * distScale * 1.28 : petal.x * distScale * (0.64 + p * 0.25),
+              y: isStarted ? petal.y * distScale * 1.28 : petal.y * distScale * (0.64 + p * 0.25),
+              scale: isStarted ? 1.44 : 0.85 + p * 0.22,
               rotate: isStarted ? petal.deg + 42 : petal.deg,
-              opacity: isFinishing ? 0 : isStarted ? [0.75, 0.98, 0] : idx % 2 === 0 ? 0.78 : 0.34,
+              opacity: isFinishing ? 0 : isStarted ? [0.75, 0.98, 0] : idx % 2 === 0 ? 0.88 : 0.52,
             }}
             transition={
               isDragging
@@ -692,7 +692,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                 : { duration: 1.82, delay: isStarted ? petal.delay * 1.6 : 0, ease: BLOOM_EASE }
             }
             style={{ willChange: 'transform, opacity' }}
-            className={`pointer-events-none absolute left-1/2 top-1/2 z-[18] -ml-14 -mt-14 select-none object-contain ${
+            className={`pointer-events-none absolute left-1/2 top-1/2 z-[5] -ml-14 -mt-14 select-none object-contain ${
               contained ? 'w-24' : 'w-32 sm:w-40'
             }`}
           />
@@ -743,7 +743,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
             contained ? '-left-10 top-6 w-32' : '-left-14 top-6 w-44 sm:-left-18 sm:w-56'
           }`}
         />
@@ -761,7 +761,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
             contained ? '-right-10 top-6 w-32' : '-right-14 top-6 w-44 sm:-right-18 sm:w-56'
           }`}
         />
@@ -778,7 +778,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-bottom-6 -left-8 w-28' : '-bottom-8 -left-12 w-40 sm:w-48'
           }`}
         />
@@ -795,7 +795,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-bottom-6 -right-8 w-28' : '-bottom-8 -right-12 w-40 sm:w-48'
           }`}
         />
@@ -841,7 +841,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : { duration: 1.9, ease: BLOOM_EASE }}
           style={{ willChange: 'transform, opacity' }}
-          className="pointer-events-none absolute inset-0 z-[18]"
+          className="pointer-events-none absolute inset-0 z-[5]"
         >
           <img
             src={spec.floralPrimaryUrl}
@@ -918,7 +918,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-left-8 -top-8 w-28' : '-left-12 -top-11 w-40 sm:w-52'
           }`}
         />
@@ -935,7 +935,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-bottom-8 -right-8 w-28' : '-bottom-11 -right-12 w-40 sm:w-52'
           }`}
         />
@@ -995,7 +995,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
             contained ? '-left-8 -top-8 w-28' : '-left-12 -top-11 w-40 sm:w-52'
           }`}
         />
@@ -1012,7 +1012,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-right-7 -top-7 w-26' : '-right-10 -top-9 w-36 sm:w-48'
           }`}
         />
@@ -1029,7 +1029,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-bottom-8 -right-8 w-28' : '-bottom-10 -right-11 w-40 sm:w-50'
           }`}
         />
@@ -1080,7 +1080,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute left-1/2 z-[18] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.24)] ${
+          className={`pointer-events-none absolute left-1/2 z-[5] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.24)] ${
             contained ? '-top-10 w-[112%]' : '-top-12 w-[116%] sm:-top-14'
           }`}
         />
@@ -1097,7 +1097,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute z-[18] select-none object-contain ${
+          className={`pointer-events-none absolute z-[5] select-none object-contain ${
             contained ? '-bottom-8 -right-8 w-28' : '-bottom-10 -right-10 w-40 sm:w-52'
           }`}
         />
@@ -1140,7 +1140,7 @@ const FloralBloomChoreographyLayer: React.FC<{
   // 7. BUTTERFLY WINGS 3D FLORAL FLAP (Đôi cánh bướm hoa vỗ mở 3D hai bên)
   if (spec.bloomMotion === 'butterfly-wings') {
     return (
-      <div style={{ perspective: '900px' }} className="pointer-events-none absolute inset-0 z-[18]">
+      <div style={{ perspective: '900px' }} className="pointer-events-none absolute inset-0 z-[5]">
         {/* Left Upper Butterfly Floral Wing */}
         <motion.img
           aria-hidden="true"
@@ -1288,15 +1288,15 @@ const FloralBloomChoreographyLayer: React.FC<{
               src={idx % 2 === 0 ? spec.floralPrimaryUrl : spec.floralSecondaryUrl}
               alt=""
               animate={{
-                x: isStarted ? tx : tx * (0.34 + p * 0.25),
-                y: isStarted ? ty : ty * (0.34 + p * 0.25),
-                scale: isStarted ? 1.44 : 0.8 + p * 0.2,
+                x: isStarted ? tx * 1.25 : tx * (0.66 + p * 0.24),
+                y: isStarted ? ty * 1.25 : ty * (0.66 + p * 0.24),
+                scale: isStarted ? 1.46 : 0.88 + p * 0.2,
                 rotate: isStarted ? deg + 28 : deg,
-                opacity: isFinishing ? 0 : isStarted ? [0.8, 0.95, 0] : idx % 2 === 0 ? 0.82 : 0.36,
+                opacity: isFinishing ? 0 : isStarted ? [0.8, 0.95, 0] : idx % 2 === 0 ? 0.88 : 0.52,
               }}
               transition={isDragging ? dragTrans : bloomTrans}
               style={{ willChange: 'transform, opacity' }}
-              className={`pointer-events-none absolute left-1/2 top-1/2 z-[18] -ml-14 -mt-14 select-none object-contain ${
+              className={`pointer-events-none absolute left-1/2 top-1/2 z-[5] -ml-14 -mt-14 select-none object-contain ${
                 contained ? 'w-24' : 'w-32 sm:w-44'
               }`}
             />
@@ -1348,7 +1348,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute left-1/2 z-[18] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+          className={`pointer-events-none absolute left-1/2 z-[5] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
             contained ? '-top-11 w-32' : '-top-14 w-44 sm:w-56'
           }`}
         />
@@ -1365,7 +1365,7 @@ const FloralBloomChoreographyLayer: React.FC<{
           }}
           transition={isDragging ? dragTrans : bloomTrans}
           style={{ willChange: 'transform, opacity' }}
-          className={`pointer-events-none absolute left-1/2 z-[18] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+          className={`pointer-events-none absolute left-1/2 z-[5] -translate-x-1/2 select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
             contained ? '-bottom-11 w-32' : '-bottom-14 w-44 sm:w-56'
           }`}
         />
@@ -1448,7 +1448,7 @@ const FloralBloomChoreographyLayer: React.FC<{
         }}
         transition={isDragging ? dragTrans : bloomTrans}
         style={{ willChange: 'transform, opacity' }}
-        className={`pointer-events-none absolute z-[18] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+        className={`pointer-events-none absolute z-[5] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
           contained
             ? '-left-8 -top-8 w-28'
             : '-left-11 -top-10 w-36 sm:-left-14 sm:-top-12 sm:w-48 md:w-56'
@@ -1467,7 +1467,7 @@ const FloralBloomChoreographyLayer: React.FC<{
         }}
         transition={isDragging ? dragTrans : bloomTrans}
         style={{ willChange: 'transform, opacity' }}
-        className={`pointer-events-none absolute z-[18] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
+        className={`pointer-events-none absolute z-[5] select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.22)] ${
           contained
             ? '-bottom-8 -right-8 w-28'
             : '-bottom-10 -right-11 w-36 sm:-bottom-12 sm:-right-14 sm:w-48 md:w-56'
@@ -1868,7 +1868,7 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
           animate={cardExitAnimate}
           transition={isDragging ? dragTrans : cardExitTrans}
           style={{ willChange: 'transform, opacity' }}
-          className="relative z-10"
+          className="relative z-20"
         >
           {/* Top Embossed Pulsing Medallion / Wax Seal Crest */}
           <motion.div

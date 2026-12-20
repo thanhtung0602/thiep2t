@@ -1701,70 +1701,90 @@ app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, asyn
 });
 
 // Webhook endpoint for real-time bank transaction auto-confirmation (SePay / Casso / MB)
-app.post('/api/v1/billing/webhook/vietqr', webhookLimiter, async (req, res) => {
-  const webhookSecret = process.env.VIETQR_WEBHOOK_SECRET;
-  if (IS_PRODUCTION && !webhookSecret) {
-    res.status(503).json({
-      error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET trên môi trường production.',
-    });
-    return;
-  }
-
-  if (webhookSecret) {
-    const authHeader = String(req.headers.authorization || '');
-    const customSecret = String(req.headers['x-webhook-secret'] || '');
-    const matches =
-      tokensEqualConstantTime(authHeader, `Apikey ${webhookSecret}`) ||
-      tokensEqualConstantTime(authHeader, `Bearer ${webhookSecret}`) ||
-      tokensEqualConstantTime(customSecret, webhookSecret);
-    if (!matches) {
-      res.status(401).json({ error: 'Webhook secret không hợp lệ.' });
+// Accepts both /webhook/vietqr and /vietqr/webhook aliases so SePay configs work without 404.
+app.post(
+  ['/api/v1/billing/webhook/vietqr', '/api/v1/billing/vietqr/webhook'],
+  webhookLimiter,
+  async (req, res) => {
+    const webhookSecret = (process.env.VIETQR_WEBHOOK_SECRET || '').trim();
+    if (IS_PRODUCTION && !webhookSecret) {
+      res.status(503).json({
+        success: false,
+        error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET trên môi trường production.',
+      });
       return;
     }
+
+    if (webhookSecret) {
+      const trimmedAuth = String(req.headers.authorization || '').trim();
+      const hasAuthScheme = /^(apikey|bearer)\s+/i.test(trimmedAuth);
+      const extractedAuthToken = hasAuthScheme
+        ? trimmedAuth.replace(/^(apikey|bearer)\s+/i, '').trim()
+        : '';
+      const customSecret = String(req.headers['x-webhook-secret'] || '').trim();
+      const matches =
+        (Boolean(extractedAuthToken) &&
+          tokensEqualConstantTime(extractedAuthToken, webhookSecret)) ||
+        (Boolean(customSecret) && tokensEqualConstantTime(customSecret, webhookSecret));
+      if (!matches) {
+        res.status(401).json({ success: false, error: 'Webhook secret không hợp lệ.' });
+        return;
+      }
+    }
+
+    const body = req.body as Record<string, unknown>;
+    const rawRecords = Array.isArray(body?.data)
+      ? (body.data as Array<Record<string, unknown>>)
+      : [body];
+
+    const matchedOrders: string[] = [];
+    // 7-day grace window so manual SePay "Phát lại" (replay) on previously failed webhooks still unlocks VIP
+    const GRACE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+    for (const record of rawRecords) {
+      if (!record || typeof record !== 'object') continue;
+      if (record.transferType && String(record.transferType).toLowerCase() !== 'in') {
+        continue;
+      }
+      const rawAcc = String(record.accountNumber || record.account_number || '').replace(/\D+/g, '');
+      const merchantAcc = VIP_MERCHANT_BANK.accountNumber.replace(/\D+/g, '');
+      if (rawAcc && rawAcc !== merchantAcc && !rawAcc.endsWith(merchantAcc)) {
+        continue;
+      }
+      const content = String(
+        record.content || record.transaction_content || record.description || ''
+      ).toUpperCase();
+      const rawCodeField = String(record.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const rawAmountVal = record.transferAmount ?? record.amount_in ?? record.amount ?? 0;
+      const amount =
+        typeof rawAmountVal === 'number'
+          ? rawAmountVal
+          : Number(String(rawAmountVal).replace(/[^\d.]/g, '')) || 0;
+
+      const directCodeMatch = /^VIP[A-Z0-9]{6}$/.test(rawCodeField) ? rawCodeField : null;
+      const contentCodeMatch = content.match(/(?<![A-Z0-9])VIP[\s-]?([A-Z0-9]{6})(?![A-Z0-9])/);
+      const transferCode = directCodeMatch || (contentCodeMatch ? `VIP${contentCodeMatch[1]}` : null);
+      if (!transferCode) continue;
+
+      const order = await dbGet<DbVipOrderRow>(
+        'SELECT * FROM vip_orders WHERE upper(transfer_content) = ? LIMIT 1',
+        transferCode
+      );
+
+      if (!order || (order.status !== 'pending' && order.status !== 'expired')) continue;
+      const orderAge = Date.now() - new Date(order.created_at).getTime();
+      if (order.status === 'expired' && (!Number.isFinite(orderAge) || orderAge > GRACE_WINDOW_MS)) {
+        continue;
+      }
+      if (amount >= order.amount_vnd) {
+        await unlockVipForUser(order.user_id, order.id);
+        matchedOrders.push(order.id);
+      }
+    }
+
+    res.json({ success: true, ok: true, matchedOrders });
   }
-
-  const body = req.body as Record<string, unknown>;
-  const rawRecords = Array.isArray(body?.data)
-    ? (body.data as Array<Record<string, unknown>>)
-    : [body];
-
-  const matchedOrders: string[] = [];
-  const GRACE_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-  for (const record of rawRecords) {
-    if (!record || typeof record !== 'object') continue;
-    if (record.transferType && String(record.transferType).toLowerCase() !== 'in') {
-      continue;
-    }
-    const rawAcc = String(record.accountNumber || record.account_number || '').replace(/\s+/g, '');
-    if (rawAcc && rawAcc !== VIP_MERCHANT_BANK.accountNumber) {
-      continue;
-    }
-    const content = String(
-      record.content || record.transaction_content || record.description || ''
-    ).toUpperCase();
-    const amount = Number(record.transferAmount ?? record.amount_in ?? record.amount ?? 0);
-    const codeMatch = content.match(/(?<![A-Z0-9])(VIP[A-Z0-9]{6})(?![A-Z0-9])/);
-    if (!codeMatch) continue;
-
-    const order = await dbGet<DbVipOrderRow>(
-      'SELECT * FROM vip_orders WHERE upper(transfer_content) = ? LIMIT 1',
-      codeMatch[1]
-    );
-
-    if (!order || (order.status !== 'pending' && order.status !== 'expired')) continue;
-    const orderAge = Date.now() - new Date(order.created_at).getTime();
-    if (order.status === 'expired' && (!Number.isFinite(orderAge) || orderAge > GRACE_WINDOW_MS)) {
-      continue;
-    }
-    if (amount >= order.amount_vnd) {
-      await unlockVipForUser(order.user_id, order.id);
-      matchedOrders.push(order.id);
-    }
-  }
-
-  res.json({ ok: true, matchedOrders });
-});
+);
 
 app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (req, res) => {
   const user = await getAuthenticatedUser(req);

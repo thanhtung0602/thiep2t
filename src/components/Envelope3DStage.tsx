@@ -455,6 +455,7 @@ export function resolveEnvelope3DArchitecture(
 export interface Envelope3DStageProps {
   isOpen: boolean;
   onStartOpen?: () => void;
+  onPeekChange?: (peeking: boolean) => void;
   onOpen: () => void;
   groomName: string;
   brideName: string;
@@ -1644,6 +1645,7 @@ function computeInteractivePullProgress(
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   isOpen,
   onStartOpen,
+  onPeekChange,
   onOpen,
   groomName,
   brideName,
@@ -1852,6 +1854,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       dragPointerRef.current = null;
       setDragProgress(0);
       setIsDragging(false);
+      onPeekChange?.(false);
       setDragDelta({ x: 0, y: 0 });
       setShowDragHintToast(false);
       setPhase('sealed');
@@ -2016,6 +2019,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (!st.captured && dist > 6) {
       st.captured = true;
       setIsDragging(true);
+      if (!normalizedPasscode) {
+        onPeekChange?.(true);
+      }
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {
@@ -2090,6 +2096,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     // Snap back gently and show tactile drag hint if user only tapped or released too early
     setIsDragging(false);
+    onPeekChange?.(false);
     setDragProgress(0);
     setDragDelta({ x: 0, y: 0 });
     if (!cancelled) {
@@ -2280,15 +2287,19 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {!isOpen && (
         <motion.div
           ref={stageOverlayRef}
           key={`envelope-3d-${architecture}-${themeId}`}
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 1 }}
           animate={{ opacity: isFinishing ? 0 : 1 }}
           exit={{ opacity: 0, transition: { duration: 1.15, ease: [0.22, 0.82, 0.32, 1] } }}
-          transition={{ duration: isFinishing ? 1.2 : 1.05, ease: [0.22, 0.82, 0.32, 1] }}
+          transition={
+            isFinishing
+              ? { duration: 1.2, ease: [0.22, 0.82, 0.32, 1] }
+              : { duration: 0 }
+          }
           onMouseMove={contained ? undefined : handleStageMouseMove}
           onMouseLeave={contained ? undefined : handleStageMouseLeave}
           style={{

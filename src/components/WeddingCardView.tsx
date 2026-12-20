@@ -240,8 +240,29 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   };
 
   const [internalEnvelopeOpen, setInternalEnvelopeOpen] = useState(isPreview);
+  const [isEnvelopeOpening, setIsEnvelopeOpening] = useState(false);
+  const [isEnvelopePeeking, setIsEnvelopePeeking] = useState(false);
   const isEnvelopeOpen =
     envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalEnvelopeOpen;
+  // Strictly hide the underlying wedding card until the user starts opening or dragging the envelope
+  const isCardBodyVisible = isEnvelopeOpen || isEnvelopeOpening || isEnvelopePeeking;
+
+  // Reset envelope sealed state whenever navigating to a different live invitation slug
+  useEffect(() => {
+    if (!isPreview) {
+      setInternalEnvelopeOpen(false);
+      setIsEnvelopeOpening(false);
+      setIsEnvelopePeeking(false);
+    }
+  }, [card.slug, isPreview]);
+
+  // Reset opening/peeking flags whenever the envelope is closed again (e.g., toggling preview envelope in Studio)
+  useEffect(() => {
+    if (!isEnvelopeOpen) {
+      setIsEnvelopeOpening(false);
+      setIsEnvelopePeeking(false);
+    }
+  }, [isEnvelopeOpen]);
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(() => musicPlayer.getPlayingState());
   const userMutedRef = useRef(false);
@@ -532,6 +553,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   }, [isPreview, isEnvelopeOpen]);
 
   const handleStartEnvelopeAudio = () => {
+    setIsEnvelopeOpening(true);
     if (card.music.enabled && !isPreview && !userMutedRef.current) {
       musicPlayer.unlockAudioContext();
       if (!musicPlayer.getPlayingState()) {
@@ -896,7 +918,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         } as React.CSSProperties
       }
       data-wedding-card-root="true"
-      className={`relative min-h-full w-full overflow-x-clip ${
+      className={`relative w-full overflow-x-clip ${
+        !isPreview && !isEnvelopeOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-full'
+      } ${
         isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
     >
@@ -906,11 +930,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {card.heroPhotoUrl && !isPurePaperSheet && (
         <div
           aria-hidden="true"
-          className={
+          className={`${
             isPreview
               ? 'pointer-events-none sticky top-0 z-0 -mb-[100dvh] h-[100dvh] w-full overflow-hidden'
               : 'pointer-events-none fixed inset-0 z-0 overflow-hidden'
-          }
+          } transition-opacity duration-200 ${
+            isCardBodyVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
+          }`}
         >
           <img
             src={card.heroPhotoUrl}
@@ -997,6 +1023,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       <EnvelopeOverlay
         isOpen={isEnvelopeOpen}
         onStartOpen={handleStartEnvelopeAudio}
+        onPeekChange={setIsEnvelopePeeking}
         onOpen={handleOpenEnvelope}
         groomName={card.groom.shortName || card.groom.fullName}
         brideName={card.bride.shortName || card.bride.fullName}
@@ -1232,7 +1259,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {/* ONE SINGLE OUTER INVITATION SHEET (Pure matte cotton paper for stationery sheets; translucent frosted glass over cover photo for others) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
-        className={`relative z-10 ${
+        aria-hidden={!isCardBodyVisible || undefined}
+        className={`relative z-10 transition-opacity duration-200 ${
+          isCardBodyVisible
+            ? 'opacity-100 visible'
+            : 'pointer-events-none select-none opacity-0 invisible'
+        } ${
           seamlessSheet
             ? isPurePaperSheet
               ? `${

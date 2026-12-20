@@ -7,6 +7,7 @@ import { Envelope3DStage } from './Envelope3DStage';
 interface EnvelopeOverlayProps {
   isOpen: boolean;
   onStartOpen?: () => void;
+  onPeekChange?: (peeking: boolean) => void;
   onOpen: () => void;
   groomName: string;
   brideName: string;
@@ -32,6 +33,7 @@ interface EnvelopeOverlayProps {
 export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   isOpen,
   onStartOpen,
+  onPeekChange,
   onOpen,
   groomName,
   brideName,
@@ -633,6 +635,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
     <Envelope3DStage
       isOpen={isOpen}
       onStartOpen={onStartOpen}
+      onPeekChange={onPeekChange}
       onOpen={onOpen}
       groomName={groomName}
       brideName={brideName}

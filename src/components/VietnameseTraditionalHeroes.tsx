@@ -2518,15 +2518,15 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
     return (
       <section
-        className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#1E293B] sm:px-6 sm:pb-18 sm:pt-18`}
+        className={`relative ${topOffset} overflow-hidden bg-transparent pb-6 text-[#1E293B] sm:pb-8`}
       >
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto w-full">
           {freeWatermark}
 
-          {/* Authentic 3-Tier Folded Paper Sheet (exact vertical trifold proportions from photo) */}
-          <div className="relative overflow-hidden rounded-sm border border-[#E2E8F0] bg-white shadow-[0_22px_55px_rgba(30,58,95,0.16)]">
+          {/* Unified Pure-White Porcelain Paper Sheet (no nested box-inside-box!) */}
+          <div className="relative overflow-hidden bg-transparent">
             {/* ==================== TIER 1: TOP CALLIGRAPHY FLAP ==================== */}
-            <div className="relative overflow-hidden px-5 pb-8 pt-9 sm:px-10 sm:pb-12 sm:pt-12">
+            <div className="relative overflow-hidden px-5 pb-8 pt-6 sm:px-10 sm:pb-10 sm:pt-9">
               {/* Top-Right Watercolor Navy Floral Cluster draping across Fold 1 */}
               <img
                 src="/images/stickers/vn-navy-floral.webp"
@@ -2588,7 +2588,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             <div className="h-px w-full bg-gradient-to-r from-[#E2E8F0] via-[#CBD5E1] to-[#E2E8F0] shadow-[0_3px_8px_rgba(30,58,95,0.12)]" />
 
             {/* ==================== TIER 2: FORMAL INVITATION & DUAL FAMILY PANEL ==================== */}
-            <div className="relative overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#FBFDFF] to-[#FFFFFF] px-5 py-9 text-center sm:px-10 sm:py-11">
+            <div className="relative overflow-hidden bg-transparent px-5 py-8 text-center sm:px-10 sm:py-10">
               {/* Soft Left-Bottom Counterbalancing Navy Floral Spray */}
               <img
                 src="/images/stickers/vn-navy-floral.webp"
@@ -2766,7 +2766,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             <div className="h-px w-full bg-gradient-to-r from-[#E2E8F0] via-[#CBD5E1] to-[#E2E8F0] shadow-[0_3px_8px_rgba(30,58,95,0.12)]" />
 
             {/* ==================== TIER 3: MINIMALIST WEDDING TIMELINE & COUPLE PORTRAIT ==================== */}
-            <div className="relative overflow-hidden bg-white/30 px-5 py-8 text-center backdrop-blur-[6px] sm:px-10 sm:py-10">
+            <div className="relative overflow-hidden bg-transparent px-5 py-8 text-center sm:px-10 sm:py-10">
               {/* Bottom-Right Watercolor Navy Floral Corner */}
               <img
                 src="/images/stickers/vn-navy-floral.webp"

@@ -2060,7 +2060,13 @@ export const CreateEditorPage: React.FC = () => {
                                   { id: 'luxury-dark', label: 'Dạ tiệc' },
                                   { id: 'destination', label: 'Biển' },
                                 ] as { id: TemplateCategory; label: string }[]
-                              ).map((cat) => (
+                              )
+                                .filter(
+                                  (cat) =>
+                                    cat.id === 'all' ||
+                                    FULL_TEMPLATE_CATALOG.some((t) => t.category === cat.id)
+                                )
+                                .map((cat) => (
                                 <button
                                   key={cat.id}
                                   type="button"

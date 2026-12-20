@@ -229,47 +229,22 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
 ];
 
 /**
- * Curated 30-template Modern White-Stationery Editorial Collection (Navy-White Pure Paper aesthetic).
- * Every single template has a distinct layout, color palette, modern ornament, opening style & album.
+ * Curated 5-suite Flagship Pure-White Wedding Collection.
+ * Every suite has its own distinct layout, palette, exclusive artwork/ornament, opening choreography & album.
  */
-const CURATED_30_LAYOUT_ORDER: TemplateCoverLayout[] = [
+const CURATED_5_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-hoa-xanh-navy',
   'vn-vuon-hoa-hong-phai',
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
-  'vn-suong-tim-oai-huong',
-  'vn-thanh-am-xanh-su',
-  'vn-giay-moc-toi-gian',
-  'vn-cam-thach-hoang-kim',
   'vn-duyen-tram-nam',
-  'vn-canh-luon-tinh-khoi',
-  'vn-hoa-mau-don-vuon-xuan',
-  'vn-bach-hop-khung-vang',
-  'vn-sen-hong-thuan-viet',
-  'vn-ao-dai-do-son',
-  'vn-tre-ngoc-lang-que',
-  'minimal-lily',
-  'envelope-olive',
-  'polaroid-editorial',
-  'midnight-gala',
-  'newspaper-vogue',
-  'wax-seal-kraft',
-  'window-frame-cream',
-  'double-happiness-ivory',
-  'split-vertical-noir',
-  'film-strip-retro',
-  'glass-blur-modern',
-  'genz-het-e-bill',
-  'genz-ig-story',
-  'birthday-floral-brunch',
-  'birthday-rose-couture',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(
   ALL_TEMPLATE_CANDIDATES.map((item) => [item.coverLayout, item])
 );
 
-export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_30_LAYOUT_ORDER.map((layout) =>
+export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_5_LAYOUT_ORDER.map((layout) =>
   CANDIDATES_BY_LAYOUT.get(layout)
 ).filter((item): item is TemplateItem => Boolean(item));
 

@@ -548,6 +548,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-phong-cach-don-gian': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-giay-moc-toi-gian': {
     sectionOrder: ORDER_EDITORIAL,
     coupleLayout: 'magazine-monogram',

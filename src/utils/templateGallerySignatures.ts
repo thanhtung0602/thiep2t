@@ -727,6 +727,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Hồng Đào Kem Ánh Nhũ',
     intervalMs: 3600,
   },
+  'vn-phong-cach-don-gian': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Phong Cách Đơn Giản',
+    intervalMs: 3800,
+  },
   'vn-giay-moc-toi-gian': {
     transition: 'silk-crossfade',
     frame: 'botanical-wreath-frame',

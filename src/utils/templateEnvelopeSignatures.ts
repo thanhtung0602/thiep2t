@@ -471,6 +471,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'heart-locket',
     revealTransition: 'spin-bloom',
   },
+  'vn-phong-cach-don-gian': {
+    architecture: 'cinema-paper-envelope',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
   'vn-giay-moc-toi-gian': {
     architecture: 'cover-emerald-garden',
     cameraEntry: 'orbital-sweep-left',

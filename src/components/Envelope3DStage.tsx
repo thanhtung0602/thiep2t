@@ -91,6 +91,12 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Ảnh cưới tràn viền hiệu ứng zoom điện ảnh, tên dâu rể kiểu tạp chí Vogue và nút kính mờ ánh kim',
   },
   {
+    id: 'cinema-paper-envelope',
+    emoji: '💌',
+    label: 'Phong Bì Giấy Mộc • Dấu Sáp Đỏ Đơn Giản',
+    desc: 'Phong bì giấy kem trên nền giấy kraft mộc mạc, dấu sáp đỏ son dập nổi và tấm thiệp nhũ vàng trượt lên thanh lịch',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1529,6 +1535,11 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Bước Vào Thiệp Cưới',
     hint: 'Chạm nút Bước Vào Thiệp Cưới hoặc vuốt nhẹ lên trên',
   },
+  'cinema-paper-envelope': {
+    badge: 'Phong Bì Giấy Mộc Dấu Sáp Đỏ',
+    defaultBtn: 'Mở Thiệp',
+    hint: 'Chạm nút Mở Thiệp hoặc dấu sáp đỏ để rút thiệp cưới ra',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1579,6 +1590,7 @@ function computeInteractivePullProgress(
     case 'cover-spiral-ribbon':
     case 'cinema-wax-folio-letter':
     case 'cinema-editorial-magazine':
+    case 'cinema-paper-envelope':
       // Lift ribbon lid / top flap / bell jar / full-screen silk veil / editorial cover card upward
       raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;

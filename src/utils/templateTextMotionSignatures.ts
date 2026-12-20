@@ -422,6 +422,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'silk-ribbon-unfurl', 'breath-bloom', 'silk-sway', 'gold-shimmer',
     'wave-float', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
   ]),
+  'vn-phong-cach-don-gian': sig([
+    'calligraphy-ink-reveal', 'silk-sway', 'wave-float', 'gold-shimmer',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'breath-bloom', 5.0,
+  ]),
 };
 
 /**

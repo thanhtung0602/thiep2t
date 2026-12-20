@@ -31,7 +31,8 @@ export type VnTraditionalLayout =
   | 'vn-thanh-am-xanh-su'
   | 'vn-hoang-gia-do-ruou'
   | 'vn-luc-bao-vang-dong'
-  | 'vn-hong-dao-anh-nhu';
+  | 'vn-hong-dao-anh-nhu'
+  | 'vn-phong-cach-don-gian';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -61,6 +62,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-hoang-gia-do-ruou',
   'vn-luc-bao-vang-dong',
   'vn-hong-dao-anh-nhu',
+  'vn-phong-cach-don-gian',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {

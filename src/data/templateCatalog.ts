@@ -229,11 +229,13 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
 ];
 
 /**
- * Curated 5-suite Luxury Wedding Collection:
+ * Curated 6-suite Luxury Wedding Collection:
+ * 1 Signature Paper Minimalist Suite (Phong Cách Đơn Giản) +
  * 2 Classical Editorial Suites + 3 High-Saturation Metallic Gold Luxury Suites
  * (Đỏ Rượu Vang Vàng Kim, Xanh Lục Bảo Vàng Đồng, Hồng Đào Đậm Kem Ánh Nhũ).
  */
-const CURATED_5_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
+const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
+  'vn-phong-cach-don-gian',
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
   'vn-hoang-gia-do-ruou',
@@ -245,7 +247,7 @@ const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(
   ALL_TEMPLATE_CANDIDATES.map((item) => [item.coverLayout, item])
 );
 
-export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_5_LUXURY_LAYOUT_ORDER.map((layout) =>
+export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_6_LUXURY_LAYOUT_ORDER.map((layout) =>
   CANDIDATES_BY_LAYOUT.get(layout)
 ).filter((item): item is TemplateItem => Boolean(item));
 

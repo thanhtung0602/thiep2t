@@ -646,4 +646,23 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
       opacity: 0.28,
     },
   },
+
+  // M4. Phong Cách Đơn Giản — Giấy Kem Hoa Màu Nước trên nền Kraft Ấm
+  'vn-phong-cach-don-gian': {
+    label: 'Phong Cách Đơn Giản',
+    isDark: false,
+    purePaperSheet: true,
+    texture: 'botanical-parchment',
+    marginFrame: 'double-hairline',
+    divider: 'botanical-sprig',
+    outerBackdropHex: '#D3C9B7',
+    sheetGradient: 'linear-gradient(180deg, #FBF8F1 0%, #FBF8F1 100%)',
+    ambientAuraCss: 'none',
+    patternStrokeHex: '#B79B5C',
+    accentHex: '#26402F',
+    softSurfaceBg: '#FBF8F1',
+    softBorderHex: 'rgba(183, 155, 92, 0.5)',
+    footerTextHex: '#2A2A24',
+    footerAccentHex: '#7A5C1E',
+  },
 };

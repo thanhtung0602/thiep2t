@@ -124,6 +124,14 @@ function getPaletteForStyle(
       bokehColor: 'rgba(235, 134, 154, 0.38)',
     };
   }
+  if (coverLayout === 'vn-phong-cach-don-gian') {
+    return {
+      primary: 'petal',
+      secondary: 'leaf',
+      colors: ['#EBA9A2', '#F0BBB3', '#9DB693', '#C9A24E', '#F8DDD6'],
+      bokehColor: 'rgba(183, 155, 92, 0.28)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',

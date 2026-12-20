@@ -1,0 +1,2587 @@
+import React, { useId, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Check, Copy } from 'lucide-react';
+import { CardSectionKey, GuestbookWish, WeddingCardData } from '../types/wedding';
+import { buildVietQrUrl } from '../utils/slugify';
+import { resolveCardFontCss } from '../utils/fontCatalog';
+
+export interface SimplePaperInvitationViewProps {
+  card: WeddingCardData;
+  isPreview?: boolean;
+  isVipCard?: boolean;
+  guestName?: string;
+  wishes: GuestbookWish[];
+  onOpenLightbox: (index: number) => void;
+  onOpenGiftModal: () => void;
+  onSubmitRsvpAndWish: (payload: {
+    guestName: string;
+    guestCount: number;
+    status: 'attending' | 'declined';
+    wishMessage: string;
+  }) => Promise<void>;
+}
+
+const WEEKDAY_NAMES = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+];
+
+const DEFAULT_TIMELINE = [
+  { id: 'tl-1', time: '10:00', title: 'Đón khách', desc: 'Đón tiếp và chụp ảnh lưu niệm' },
+  { id: 'tl-2', time: '11:00', title: 'Lễ thành hôn', desc: 'Nghi thức dành cho hai họ' },
+  { id: 'tl-3', time: '12:00', title: 'Khai tiệc', desc: 'Cùng nâng ly chúc mừng' },
+];
+
+const POLAROID_LEFT_META = [
+  { aspect: '3 / 4', rotate: -2 },
+  { aspect: '1 / 1', rotate: 1.5 },
+  { aspect: '3 / 4', rotate: -1 },
+  { aspect: '1 / 1', rotate: 1.5 },
+];
+
+const POLAROID_RIGHT_META = [
+  { aspect: '1 / 1', rotate: 2 },
+  { aspect: '3 / 4', rotate: -1.5 },
+  { aspect: '1 / 1', rotate: 2 },
+  { aspect: '3 / 4', rotate: -1.5 },
+];
+
+const FOIL_STYLE: React.CSSProperties = {
+  background:
+    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  color: 'transparent',
+};
+
+const SHEET_SHADOW =
+  '0 1px 1px rgba(0,0,0,0.08), 0 14px 28px -12px rgba(40,30,20,0.4)';
+
+function stripPrefix(name: string, prefix: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return '';
+  const regex = new RegExp(`^${prefix}\\s+`, 'i');
+  return trimmed.replace(regex, '').trim();
+}
+
+function parseCardTargetDate(isoDate?: string): Date {
+  if (isoDate) {
+    const parsed = new Date(isoDate);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return new Date(2027, 2, 20, 11, 0, 0);
+}
+
+function buildGoogleMapEmbedUrl(query: string): string {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+}
+
+export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps> = ({
+  card,
+  isPreview = false,
+  isVipCard = false,
+  guestName,
+  wishes,
+  onOpenLightbox,
+  onOpenGiftModal,
+  onSubmitRsvpAndWish,
+}) => {
+  const rawUid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const uid = rawUid || 'pdg';
+
+  const hiddenSet = useMemo(
+    () => new Set<CardSectionKey>(card.customDesign?.hiddenSections || []),
+    [card.customDesign?.hiddenSections]
+  );
+
+  const accent = card.customDesign?.customAccentColor || '#26402F';
+  const customFontCss = resolveCardFontCss(
+    card.customDesign?.fontFamily,
+    card.customDesign?.fontStyle
+  );
+  const scriptFont = customFontCss || "'Great Vibes', cursive";
+  const serifFont = "'Cormorant Garamond', serif";
+  const bodyFont = "'Be Vietnam Pro', system-ui, sans-serif";
+
+  const targetDate = useMemo(
+    () => parseCardTargetDate(card.targetIsoDate),
+    [card.targetIsoDate]
+  );
+
+  const dayNum = targetDate.getDate();
+  const monthNum = targetDate.getMonth() + 1;
+  const yearNum = targetDate.getFullYear();
+  const dd = String(dayNum).padStart(2, '0');
+  const mm = String(monthNum).padStart(2, '0');
+  const weekdayLabel = WEEKDAY_NAMES[targetDate.getDay()] || 'Thứ Bảy';
+  const timeShort =
+    (card.weddingTimeDisplay || '11:00').match(/\d{1,2}:\d{2}/)?.[0] || '11:00';
+
+  const daysRemaining = useMemo(() => {
+    const diff = targetDate.getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / 86400000));
+  }, [targetDate]);
+
+  // Accurate Monday-first calendar grid for target month
+  const calendarCells = useMemo(() => {
+    const firstDayOfMonth = new Date(yearNum, monthNum - 1, 1);
+    const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+    // Monday=0 .. Sunday=6
+    const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+    const cells: Array<{ label: string; isEvent: boolean }> = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push({ label: '', isEvent: false });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ label: String(d), isEvent: d === dayNum });
+    }
+    while (cells.length % 7 !== 0) {
+      cells.push({ label: '', isEvent: false });
+    }
+    return cells;
+  }, [yearNum, monthNum, dayNum]);
+
+  // Confirmation deadline: 7 days before wedding date
+  const rsvpDeadlineLabel = useMemo(() => {
+    const dl = new Date(targetDate.getTime() - 7 * 86400000);
+    const dStr = String(dl.getDate()).padStart(2, '0');
+    const mStr = String(dl.getMonth() + 1).padStart(2, '0');
+    return `${dStr}/${mStr}/${dl.getFullYear()}`;
+  }, [targetDate]);
+
+  const primaryEvent = card.events[0];
+  const secondaryEvents = card.events.slice(1);
+  const mapQuery =
+    primaryEvent?.address || primaryEvent?.venueName || 'Hà Nội, Việt Nam';
+  const mapDirectionsUrl =
+    primaryEvent?.mapUrl ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+
+  const timelineRows = useMemo(() => {
+    if (card.timeline && card.timeline.length > 0) {
+      return card.timeline.map((item) => {
+        const parts = item.title.split(' - ');
+        return {
+          id: item.id,
+          time: item.time,
+          title: parts[0] || item.title,
+          desc: parts.slice(1).join(' - ') || '',
+        };
+      });
+    }
+    return DEFAULT_TIMELINE;
+  }, [card.timeline]);
+
+  // Gallery photos split into 2 staggered Polaroid columns
+  const galleryPhotos = useMemo(() => {
+    const list = (card.gallery || []).filter(Boolean);
+    if (list.length > 0) return list.slice(0, 8);
+    return [card.heroPhotoUrl].filter(Boolean);
+  }, [card.gallery, card.heroPhotoUrl]);
+
+  const leftPhotos = galleryPhotos
+    .map((url, index) => ({ url, index }))
+    .filter((_, i) => i % 2 === 0);
+  const rightPhotos = galleryPhotos
+    .map((url, index) => ({ url, index }))
+    .filter((_, i) => i % 2 === 1);
+
+  // RSVP + Wish local state
+  const [guestFullName, setGuestFullName] = useState(guestName || '');
+  const [guestCount, setGuestCount] = useState('1');
+  const [attend, setAttend] = useState<'yes' | 'no'>('yes');
+  const [wishText, setWishText] = useState('');
+  const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<'groom' | 'bride' | null>(null);
+
+  const handleCopyAccount = async (side: 'groom' | 'bride', accountNumber: string) => {
+    if (!accountNumber.trim()) return;
+    try {
+      await navigator.clipboard.writeText(accountNumber.trim());
+    } catch {
+      // ignore clipboard fallback
+    }
+    setCopiedKey(side);
+    window.setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = guestFullName.trim();
+    if (!cleanName) {
+      setFormError('Vui lòng nhập họ và tên của bạn.');
+      return;
+    }
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      const parsedCount = Math.max(1, Math.min(20, Math.floor(Number(guestCount) || 1)));
+      await onSubmitRsvpAndWish({
+        guestName: cleanName,
+        guestCount: attend === 'yes' ? parsedCount : 0,
+        status: attend === 'yes' ? 'attending' : 'declined',
+        wishMessage: wishText.trim(),
+      });
+      setSent(true);
+      setWishText('');
+    } catch {
+      setFormError('Có lỗi nhỏ khi gửi, vui lòng thử lại sau giây lát.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const groomQrUrl = card.bankGroom.customQrImageUrl?.trim()
+    ? card.bankGroom.customQrImageUrl.trim()
+    : card.bankGroom.accountNumber?.trim()
+      ? buildVietQrUrl(
+          card.bankGroom.bankId,
+          card.bankGroom.accountNumber,
+          card.bankGroom.accountHolder
+        )
+      : '';
+
+  const brideQrUrl = card.bankBride.customQrImageUrl?.trim()
+    ? card.bankBride.customQrImageUrl.trim()
+    : card.bankBride.accountNumber?.trim()
+      ? buildVietQrUrl(
+          card.bankBride.bankId,
+          card.bankBride.accountNumber,
+          card.bankBride.accountHolder
+        )
+      : '';
+
+  const groomShort = card.groom.shortName || card.groom.fullName || 'Chú Rể';
+  const brideShort = card.bride.shortName || card.bride.fullName || 'Cô Dâu';
+
+  const groomFatherClean = stripPrefix(card.groom.fatherName || '', 'Ông');
+  const groomMotherClean = stripPrefix(card.groom.motherName || '', 'Bà');
+  const brideFatherClean = stripPrefix(card.bride.fatherName || '', 'Ông');
+  const brideMotherClean = stripPrefix(card.bride.motherName || '', 'Bà');
+
+  const isYes = attend === 'yes';
+
+  // Unique SVG symbol IDs
+  const grainId = `pdg-grain-${uid}`;
+  const wcId = `pdg-wc-${uid}`;
+  const blushId = `pdg-blush-${uid}`;
+  const blush2Id = `pdg-blush2-${uid}`;
+  const leafId = `pdg-leaf-${uid}`;
+  const wcLeafId = `pdg-wc-leaf-${uid}`;
+  const wcPeonyId = `pdg-wc-peony-${uid}`;
+  const wcBouquetId = `pdg-wc-bouquet-${uid}`;
+
+  const sheetReveal = {
+    initial: { opacity: 0, y: 20 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.12 },
+    transition: { duration: 0.72, ease: [0.22, 0.84, 0.32, 1] as const },
+  };
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        background: '#D3C9B7',
+        fontFamily: bodyFont,
+        color: '#2A2A24',
+        lineHeight: 1.6,
+      }}
+      className="relative min-h-screen"
+    >
+      <div
+        style={{
+          position: 'relative',
+          maxWidth: '480px',
+          margin: '0 auto',
+          background: '#D3C9B7',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Shared SVG Definitions: Paper Grain, Watercolor Displacement, Blush Peony & Eucalyptus Bouquet */}
+        <svg
+          width="0"
+          height="0"
+          style={{ position: 'absolute' }}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <filter id={grainId} x="0" y="0" width="100%" height="100%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.85"
+                numOctaves={2}
+                seed={4}
+              />
+              <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 0.42  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.5 0"
+              />
+            </filter>
+            <filter id={wcId} x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.03"
+                numOctaves={3}
+                seed={7}
+                result="n"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="n"
+                scale={9}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="d"
+              />
+              <feGaussianBlur in="d" stdDeviation="0.5" />
+            </filter>
+            <radialGradient id={blushId} cx="50%" cy="85%" r="85%">
+              <stop offset="0" stopColor="#EBA9A2" />
+              <stop offset="1" stopColor="#F8DDD6" />
+            </radialGradient>
+            <radialGradient id={blush2Id} cx="50%" cy="80%" r="80%">
+              <stop offset="0" stopColor="#D98C88" />
+              <stop offset="1" stopColor="#F0BBB3" />
+            </radialGradient>
+            <linearGradient id={leafId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#5E7D5C" />
+              <stop offset="1" stopColor="#9DB693" />
+            </linearGradient>
+            <g id={wcLeafId}>
+              <path
+                d="M0 0C18-24 54-24 72 0C54 24 18 24 0 0Z"
+                fill={`url(#${leafId})`}
+                opacity="0.85"
+              />
+              <path
+                d="M4 0H62"
+                stroke="#4A6849"
+                strokeWidth="1"
+                opacity="0.5"
+              />
+            </g>
+            <g id={wcPeonyId}>
+              <g fill={`url(#${blushId})`} opacity="0.7">
+                <ellipse cx="0" cy="-36" rx="30" ry="40" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(60)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(120)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(180)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(240)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(300)" />
+              </g>
+              <g fill={`url(#${blush2Id})`} opacity="0.75">
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(30)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(102)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(174)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(246)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(318)" />
+              </g>
+              <circle r="9" fill="#E3B24F" opacity="0.85" />
+              <circle r="4" fill="#C98A2E" opacity="0.9" />
+            </g>
+            <g id={wcBouquetId}>
+              <g filter={`url(#${wcId})`}>
+                <path
+                  d="M20 230C80 170 130 120 210 40"
+                  fill="none"
+                  stroke="#6E8B6A"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M90 238C120 180 180 140 270 120"
+                  fill="none"
+                  stroke="#6E8B6A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <use href={`#${wcLeafId}`} transform="translate(40 200) rotate(-70) scale(1.1)" />
+                <use href={`#${wcLeafId}`} transform="translate(70 170) rotate(-120) scale(1)" />
+                <use href={`#${wcLeafId}`} transform="translate(110 130) rotate(-30) scale(1.2)" />
+                <use href={`#${wcLeafId}`} transform="translate(150 95) rotate(-130) scale(0.95)" />
+                <use href={`#${wcLeafId}`} transform="translate(120 215) rotate(-20) scale(1)" />
+                <use href={`#${wcLeafId}`} transform="translate(190 160) rotate(10) scale(0.9)" />
+                <use href={`#${wcPeonyId}`} transform="translate(110 90) scale(0.95)" />
+                <use href={`#${wcPeonyId}`} transform="translate(205 60) scale(0.62)" />
+                <use href={`#${wcPeonyId}`} transform="translate(190 150) scale(0.7)" />
+                <circle cx="60" cy="110" r="9" fill="#F0BBB3" opacity="0.8" />
+                <circle cx="250" cy="100" r="7" fill="#F0BBB3" opacity="0.8" />
+                <circle cx="35" cy="150" r="6" fill="#EBA9A2" opacity="0.8" />
+              </g>
+            </g>
+          </defs>
+        </svg>
+
+        {/* 1. BÌA THIỆP */}
+        <motion.section
+          data-card-section="hero"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.78, ease: [0.22, 0.84, 0.32, 1] }}
+          style={{ padding: '20px 16px 28px' }}
+        >
+          <div
+            style={{
+              position: 'relative',
+              background: '#FBF8F1',
+              boxShadow:
+                '0 1px 1px rgba(0,0,0,0.08), 0 18px 34px -12px rgba(40,30,20,0.45)',
+              minHeight: '720px',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                bottom: '12px',
+                left: '12px',
+                border: '1px solid #B79B5C',
+                pointerEvents: 'none',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '17px',
+                right: '17px',
+                bottom: '17px',
+                left: '17px',
+                border: '1px solid rgba(183,155,92,0.5)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* Top-Left & Bottom-Right Watercolor Peony Bouquets */}
+            <svg
+              width="300"
+              height="225"
+              viewBox="0 0 320 240"
+              aria-hidden="true"
+              style={{ position: 'absolute', top: '6px', left: '-34px', pointerEvents: 'none' }}
+            >
+              <use href={`#${wcBouquetId}`} />
+            </svg>
+            <svg
+              width="300"
+              height="225"
+              viewBox="0 0 320 240"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                bottom: '6px',
+                right: '-34px',
+                transform: 'rotate(180deg)',
+                pointerEvents: 'none',
+              }}
+            >
+              <use href={`#${wcBouquetId}`} />
+            </svg>
+
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                boxSizing: 'border-box',
+                padding: '198px 24px 190px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                textAlign: 'center',
+                gap: '26px',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.32em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Thiệp mời cưới
+              </p>
+
+              {guestName?.trim() && (
+                <p
+                  style={{
+                    margin: '-12px 0 -8px',
+                    fontFamily: serifFont,
+                    fontStyle: 'italic',
+                    fontSize: '17px',
+                    color: '#4A4636',
+                  }}
+                >
+                  Trân trọng kính mời: <strong style={{ color: accent }}>{guestName.trim()}</strong>
+                </p>
+              )}
+
+              <h1
+                style={{
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  fontWeight: 400,
+                }}
+              >
+                <span
+                  style={{
+                    ...FOIL_STYLE,
+                    fontFamily: scriptFont,
+                    fontSize: 'clamp(52px, 15vw, 76px)',
+                    lineHeight: 1.15,
+                    padding: '0 8px',
+                  }}
+                >
+                  {groomShort}
+                </span>
+                <span
+                  style={{
+                    fontFamily: serifFont,
+                    fontStyle: 'italic',
+                    fontSize: '30px',
+                    lineHeight: 1.1,
+                    color: '#2A2A24',
+                  }}
+                >
+                  &amp;
+                </span>
+                <span
+                  style={{
+                    ...FOIL_STYLE,
+                    fontFamily: scriptFont,
+                    fontSize: 'clamp(52px, 15vw, 76px)',
+                    lineHeight: 1.15,
+                    padding: '0 8px',
+                  }}
+                >
+                  {brideShort}
+                </span>
+              </h1>
+
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '2px',
+                }}
+              >
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: serifFont,
+                    fontSize: '34px',
+                    lineHeight: 1.2,
+                    letterSpacing: '0.08em',
+                    color: '#2A2A24',
+                  }}
+                >
+                  {dd} · {mm} · {yearNum}
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: '12px',
+                    letterSpacing: '0.22em',
+                    textTransform: 'uppercase',
+                    color: '#7A5C1E',
+                    fontWeight: 500,
+                  }}
+                >
+                  {weekdayLabel} · {timeShort}
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 2. LỜI MỜI & HAI GIA ĐÌNH */}
+        {!hiddenSet.has('story') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="story"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '64px 28px 56px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '18px',
+                overflow: 'hidden',
+              }}
+            >
+              <svg
+                width="200"
+                height="150"
+                viewBox="0 0 320 240"
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '-26px',
+                  right: '-48px',
+                  transform: 'scaleX(-1)',
+                  opacity: 0.9,
+                  pointerEvents: 'none',
+                }}
+              >
+                <use href={`#${wcBouquetId}`} />
+              </svg>
+
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Trân trọng kính mời
+              </p>
+              <h2
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '52px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                {card.loveStoryTitle || 'Lễ Thành Hôn'}
+              </h2>
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontFamily: serifFont,
+                  fontStyle: 'italic',
+                  fontSize: '20px',
+                  lineHeight: 1.55,
+                  color: '#3E3C30',
+                }}
+              >
+                {card.loveStoryText ||
+                  'Hân hạnh được đón tiếp quý khách đến chung vui và chứng kiến giây phút trọng đại của đôi trẻ cùng gia đình chúng tôi.'}
+              </p>
+
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '1px',
+                  background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
+                  margin: '8px 0',
+                }}
+              />
+
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '28px',
+                }}
+              >
+                <div
+                  style={{
+                    flex: '1 1 150px',
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px',
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: '0 0 8px',
+                      fontSize: '12px',
+                      letterSpacing: '0.24em',
+                      textTransform: 'uppercase',
+                      color: '#7A5C1E',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Nhà trai
+                  </p>
+                  {groomFatherClean && (
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                      Ông {groomFatherClean}
+                    </p>
+                  )}
+                  {groomMotherClean && (
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                      Bà {groomMotherClean}
+                    </p>
+                  )}
+                  {card.groom.familyAddress && (
+                    <p
+                      style={{
+                        margin: '2px 0 0',
+                        fontSize: '14px',
+                        lineHeight: 1.7,
+                        color: '#4A4636',
+                      }}
+                    >
+                      {card.groom.familyAddress}
+                    </p>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    flex: '1 1 150px',
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px',
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: '0 0 8px',
+                      fontSize: '12px',
+                      letterSpacing: '0.24em',
+                      textTransform: 'uppercase',
+                      color: '#7A5C1E',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Nhà gái
+                  </p>
+                  {brideFatherClean && (
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                      Ông {brideFatherClean}
+                    </p>
+                  )}
+                  {brideMotherClean && (
+                    <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                      Bà {brideMotherClean}
+                    </p>
+                  )}
+                  {card.bride.familyAddress && (
+                    <p
+                      style={{
+                        margin: '2px 0 0',
+                        fontSize: '14px',
+                        lineHeight: 1.7,
+                        color: '#4A4636',
+                      }}
+                    >
+                      {card.bride.familyAddress}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 3. CHÚ RỂ & CÔ DÂU (ẢNH POLAROID & WASHI TAPE) */}
+        {!hiddenSet.has('couple') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="couple"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '56px 24px 64px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '16px',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Hai chúng tôi
+              </p>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '52px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                Chú rể &amp; Cô dâu
+              </h2>
+
+              <div
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '52px',
+                  marginTop: '28px',
+                }}
+              >
+                {/* Polaroid Chú Rể */}
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '250px',
+                    maxWidth: '100%',
+                    boxSizing: 'border-box',
+                    padding: '12px 12px 20px',
+                    background: '#FFFFFF',
+                    boxShadow:
+                      '0 2px 3px rgba(0,0,0,0.12), 0 12px 22px -8px rgba(40,30,20,0.45)',
+                    transform: 'rotate(-2.5deg)',
+                  }}
+                >
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: '-14px',
+                      left: '50%',
+                      width: '84px',
+                      height: '26px',
+                      marginLeft: '-42px',
+                      background: 'rgba(226,208,160,0.75)',
+                      transform: 'rotate(3deg)',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.15)',
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: '100%',
+                      aspectRatio: '4 / 5',
+                      background: '#E6E2D6',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {card.groom.avatarUrl ? (
+                      <img
+                        src={card.groom.avatarUrl}
+                        alt={card.groom.fullName}
+                        loading="lazy"
+                        className="wedding-photo-vivid h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-sm text-[#4A4636]">
+                        Ảnh chú rể
+                      </div>
+                    )}
+                  </div>
+                  <p
+                    style={{
+                      margin: '14px 0 0',
+                      fontSize: '11px',
+                      letterSpacing: '0.24em',
+                      textTransform: 'uppercase',
+                      color: '#7A5C1E',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {card.groom.roleTitle || 'Chú rể'}
+                  </p>
+                  <p
+                    style={{
+                      margin: '2px 0 0',
+                      fontFamily: scriptFont,
+                      fontSize: '40px',
+                      lineHeight: 1.2,
+                      color: '#2A2A24',
+                    }}
+                  >
+                    {groomShort}
+                  </p>
+                  {(groomFatherClean || groomMotherClean) && (
+                    <p
+                      style={{
+                        margin: '4px 0 0',
+                        fontSize: '13px',
+                        lineHeight: 1.5,
+                        color: '#4A4636',
+                      }}
+                    >
+                      Con trai ông {groomFatherClean}
+                      {groomMotherClean ? (
+                        <>
+                          <br />
+                          và bà {groomMotherClean}
+                        </>
+                      ) : null}
+                    </p>
+                  )}
+                </div>
+
+                {/* Polaroid Cô Dâu */}
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '250px',
+                    maxWidth: '100%',
+                    boxSizing: 'border-box',
+                    padding: '12px 12px 20px',
+                    background: '#FFFFFF',
+                    boxShadow:
+                      '0 2px 3px rgba(0,0,0,0.12), 0 12px 22px -8px rgba(40,30,20,0.45)',
+                    transform: 'rotate(2deg)',
+                  }}
+                >
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: '-14px',
+                      left: '50%',
+                      width: '84px',
+                      height: '26px',
+                      marginLeft: '-42px',
+                      background: 'rgba(226,208,160,0.75)',
+                      transform: 'rotate(-3deg)',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.15)',
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: '100%',
+                      aspectRatio: '4 / 5',
+                      background: '#E6E2D6',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {card.bride.avatarUrl ? (
+                      <img
+                        src={card.bride.avatarUrl}
+                        alt={card.bride.fullName}
+                        loading="lazy"
+                        className="wedding-photo-vivid h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-sm text-[#4A4636]">
+                        Ảnh cô dâu
+                      </div>
+                    )}
+                  </div>
+                  <p
+                    style={{
+                      margin: '14px 0 0',
+                      fontSize: '11px',
+                      letterSpacing: '0.24em',
+                      textTransform: 'uppercase',
+                      color: '#7A5C1E',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {card.bride.roleTitle || 'Cô dâu'}
+                  </p>
+                  <p
+                    style={{
+                      margin: '2px 0 0',
+                      fontFamily: scriptFont,
+                      fontSize: '40px',
+                      lineHeight: 1.2,
+                      color: '#2A2A24',
+                    }}
+                  >
+                    {brideShort}
+                  </p>
+                  {(brideFatherClean || brideMotherClean) && (
+                    <p
+                      style={{
+                        margin: '4px 0 0',
+                        fontSize: '13px',
+                        lineHeight: 1.5,
+                        color: '#4A4636',
+                      }}
+                    >
+                      Con gái ông {brideFatherClean}
+                      {brideMotherClean ? (
+                        <>
+                          <br />
+                          và bà {brideMotherClean}
+                        </>
+                      ) : null}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 4. ĐẾM NGƯỢC (VÉ GIẤY) */}
+        {!hiddenSet.has('countdown') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="countdown"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: accent,
+                boxShadow: '0 14px 28px -12px rgba(20,25,20,0.55)',
+                padding: '48px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '6px',
+              }}
+            >
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '-14px',
+                  top: '50%',
+                  width: '28px',
+                  height: '28px',
+                  marginTop: '-14px',
+                  borderRadius: '50%',
+                  background: '#D3C9B7',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  right: '-14px',
+                  top: '50%',
+                  width: '28px',
+                  height: '28px',
+                  marginTop: '-14px',
+                  borderRadius: '50%',
+                  background: '#D3C9B7',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '10px',
+                  right: '10px',
+                  bottom: '10px',
+                  left: '10px',
+                  border: '1px dashed rgba(227,201,140,0.6)',
+                  pointerEvents: 'none',
+                }}
+              />
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#E3C98C',
+                  fontWeight: 600,
+                }}
+              >
+                Đếm ngược
+              </p>
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontFamily: serifFont,
+                  fontStyle: 'italic',
+                  fontWeight: 500,
+                  fontSize: '104px',
+                  lineHeight: 1.05,
+                  color: '#FBF8F1',
+                }}
+              >
+                {daysRemaining}
+              </p>
+              <p style={{ position: 'relative', margin: 0, fontSize: '15px', color: '#FBF8F1' }}>
+                {daysRemaining > 0
+                  ? 'ngày nữa là đến ngày trọng đại'
+                  : 'Ngày trọng đại đã tới — Chung vui cùng chúng tôi!'}
+              </p>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 5. LỊCH & CHƯƠNG TRÌNH */}
+        {!hiddenSet.has('events') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="events"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '0 28px 56px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+              }}
+            >
+              {/* Dark Binder Bar with 5 Punched Holes */}
+              <div
+                aria-hidden="true"
+                style={{
+                  width: 'calc(100% + 56px)',
+                  height: '34px',
+                  margin: '0 -28px 28px',
+                  background: '#2F3A30',
+                  display: 'flex',
+                  justifyContent: 'space-around',
+                  alignItems: 'center',
+                  padding: '0 18px',
+                  boxSizing: 'border-box',
+                }}
+              >
+                {[0, 1, 2, 3, 4].map((dot) => (
+                  <span
+                    key={dot}
+                    style={{
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '50%',
+                      background: '#D3C9B7',
+                      boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.5)',
+                    }}
+                  />
+                ))}
+              </div>
+
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Ngày vui của chúng tôi
+              </p>
+              <p
+                style={{
+                  margin: '6px 0 20px',
+                  fontFamily: serifFont,
+                  fontWeight: 500,
+                  fontSize: '40px',
+                  lineHeight: 1.15,
+                  color: '#2A2A24',
+                }}
+              >
+                Tháng {mm} · {yearNum}
+              </p>
+
+              {/* 7-Column Calendar with Hand-Drawn Crimson Circle */}
+              <div style={{ width: '100%' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                    marginBottom: '8px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: '#4A4636',
+                    lineHeight: '24px',
+                  }}
+                >
+                  <span>T2</span>
+                  <span>T3</span>
+                  <span>T4</span>
+                  <span>T5</span>
+                  <span>T6</span>
+                  <span>T7</span>
+                  <span>CN</span>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                    rowGap: '4px',
+                  }}
+                >
+                  {calendarCells.map((cell, idx) => (
+                    <div
+                      key={`cal-${idx}`}
+                      style={{
+                        position: 'relative',
+                        minHeight: '44px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {cell.isEvent ? (
+                        <>
+                          <svg
+                            width="46"
+                            height="42"
+                            viewBox="0 0 46 42"
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              left: '50%',
+                              top: '50%',
+                              margin: '-21px 0 0 -23px',
+                            }}
+                          >
+                            <path
+                              d="M23 3C35 2 44 10 43 21C42 33 32 40 21 39C9 38 2 30 3 20C4 10 13 4 25 4C30 4 34 5 36 7"
+                              fill="none"
+                              stroke="#8E2431"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                          <span
+                            style={{
+                              position: 'relative',
+                              fontSize: '17px',
+                              fontWeight: 600,
+                              color: '#8E2431',
+                            }}
+                          >
+                            {cell.label}
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '15px', color: '#2A2A24' }}>
+                          {cell.label}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {card.lunarDateDisplay && (
+                <p
+                  style={{
+                    margin: '14px 0 0',
+                    fontFamily: serifFont,
+                    fontStyle: 'italic',
+                    fontSize: '16px',
+                    color: '#4A4636',
+                  }}
+                >
+                  (Nhằm {card.lunarDateDisplay})
+                </p>
+              )}
+
+              <div
+                style={{
+                  width: '100%',
+                  height: '1px',
+                  background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
+                  margin: '36px 0 28px',
+                }}
+              />
+
+              <h3
+                style={{
+                  margin: '0 0 24px',
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '44px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                Chương trình
+              </h3>
+
+              <div
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '22px',
+                  textAlign: 'left',
+                }}
+              >
+                {timelineRows.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}
+                  >
+                    <p
+                      style={{
+                        margin: 0,
+                        width: '68px',
+                        flex: 'none',
+                        fontFamily: serifFont,
+                        fontWeight: 600,
+                        fontSize: '26px',
+                        lineHeight: 1.2,
+                        color: '#7A5C1E',
+                      }}
+                    >
+                      {item.time}
+                    </p>
+                    <div
+                      style={{
+                        borderLeft: '1px solid #B79B5C',
+                        paddingLeft: '20px',
+                        minWidth: 0,
+                      }}
+                    >
+                      <p style={{ margin: 0, fontSize: '16px', fontWeight: 600 }}>
+                        {item.title}
+                      </p>
+                      {item.desc && (
+                        <p style={{ margin: 0, fontSize: '14px', color: '#4A4636' }}>
+                          {item.desc}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 6. ĐỊA ĐIỂM & BẢN ĐỒ */}
+        {!hiddenSet.has('events') && primaryEvent && (
+          <motion.section {...sheetReveal} style={{ padding: '20px 16px' }}>
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '48px 24px 36px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '14px',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Địa điểm
+              </p>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: serifFont,
+                  fontStyle: 'italic',
+                  fontWeight: 500,
+                  fontSize: '34px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                {primaryEvent.venueName}
+              </h2>
+              <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7, color: '#3E3C30' }}>
+                {primaryEvent.address}
+                <br />
+                Lúc {primaryEvent.time || timeShort} · {primaryEvent.date || `${weekdayLabel}, ${dd}/${mm}/${yearNum}`}
+              </p>
+
+              {/* White Polaroid-Bordered Map Frame with Crimson Pin */}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  marginTop: '10px',
+                  padding: '10px',
+                  boxSizing: 'border-box',
+                  background: '#FFFFFF',
+                  boxShadow:
+                    '0 2px 3px rgba(0,0,0,0.12), 0 10px 18px -8px rgba(40,30,20,0.4)',
+                }}
+              >
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    height: '200px',
+                    background: '#E6E2D6',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <iframe
+                    title={`Bản đồ ${primaryEvent.venueName}`}
+                    src={buildGoogleMapEmbedUrl(mapQuery)}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    style={{ width: '100%', height: '100%', border: 0 }}
+                  />
+                </div>
+                <svg
+                  width="34"
+                  height="44"
+                  viewBox="0 0 34 44"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: '50%',
+                    top: '50%',
+                    margin: '-40px 0 0 -17px',
+                    filter: 'drop-shadow(0 3px 3px rgba(0,0,0,0.35))',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <path
+                    d="M17 43C17 43 32 28 32 16C32 7.7 25.3 1 17 1C8.7 1 2 7.7 2 16C2 28 17 43 17 43Z"
+                    fill="#8E2431"
+                  />
+                  <circle cx="17" cy="16" r="6" fill="#FBF8F1" />
+                </svg>
+              </div>
+
+              <a
+                href={mapDirectionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  boxSizing: 'border-box',
+                  width: '100%',
+                  minHeight: '52px',
+                  marginTop: '6px',
+                  background: accent,
+                  color: '#FBF8F1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  letterSpacing: '0.16em',
+                  textTransform: 'uppercase',
+                  textDecoration: 'none',
+                }}
+                className="transition hover:brightness-110"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 18s6-5.2 6-9.5a6 6 0 10-12 0C4 12.8 10 18 10 18z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="10" cy="8.5" r="2" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                Chỉ đường
+              </a>
+
+              {secondaryEvents.length > 0 && (
+                <div
+                  style={{
+                    width: '100%',
+                    marginTop: '14px',
+                    paddingTop: '18px',
+                    borderTop: '1px solid rgba(183,155,92,0.45)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  {secondaryEvents.map((ev) => (
+                    <div key={ev.id} style={{ textAlign: 'center' }}>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '11px',
+                          letterSpacing: '0.2em',
+                          textTransform: 'uppercase',
+                          color: '#7A5C1E',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {ev.title}
+                      </p>
+                      <p
+                        style={{
+                          margin: '2px 0 0',
+                          fontFamily: serifFont,
+                          fontStyle: 'italic',
+                          fontSize: '21px',
+                          color: accent,
+                        }}
+                      >
+                        {ev.venueName}
+                      </p>
+                      <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#4A4636' }}>
+                        {ev.time} · {ev.date} — {ev.address}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.section>
+        )}
+
+        {/* 7. ALBUM HÌNH CƯỚI (2-COLUMN STAGGERED POLAROIDS) */}
+        {!hiddenSet.has('gallery') && galleryPhotos.length > 0 && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="gallery"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '52px 20px 56px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '12px',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Khoảnh khắc
+              </p>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '52px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                Album hình cưới
+              </h2>
+
+              <div
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  gap: '14px',
+                  marginTop: '20px',
+                  alignItems: 'flex-start',
+                }}
+              >
+                {/* Left Column */}
+                <div
+                  style={{
+                    flex: '1 1 0',
+                    minWidth: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '22px',
+                  }}
+                >
+                  {leftPhotos.map((photo, idx) => {
+                    const meta = POLAROID_LEFT_META[idx % POLAROID_LEFT_META.length];
+                    return (
+                      <button
+                        key={`left-${photo.index}`}
+                        type="button"
+                        onClick={() => onOpenLightbox(photo.index)}
+                        style={{
+                          padding: '8px 8px 22px',
+                          background: '#FFFFFF',
+                          border: 0,
+                          boxShadow:
+                            '0 2px 3px rgba(0,0,0,0.12), 0 10px 18px -8px rgba(40,30,20,0.4)',
+                          transform: `rotate(${meta.rotate}deg)`,
+                          cursor: 'pointer',
+                        }}
+                        className="block w-full transition duration-300 hover:scale-[1.03]"
+                      >
+                        <div
+                          style={{
+                            width: '100%',
+                            aspectRatio: meta.aspect,
+                            background: '#E6E2D6',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <img
+                            src={photo.url}
+                            alt={`Ảnh cưới ${photo.index + 1}`}
+                            loading="lazy"
+                            className="wedding-photo-vivid h-full w-full object-cover"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Right Staggered Column */}
+                {rightPhotos.length > 0 && (
+                  <div
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '22px',
+                      marginTop: '36px',
+                    }}
+                  >
+                    {rightPhotos.map((photo, idx) => {
+                      const meta = POLAROID_RIGHT_META[idx % POLAROID_RIGHT_META.length];
+                      return (
+                        <button
+                          key={`right-${photo.index}`}
+                          type="button"
+                          onClick={() => onOpenLightbox(photo.index)}
+                          style={{
+                            padding: '8px 8px 22px',
+                            background: '#FFFFFF',
+                            border: 0,
+                            boxShadow:
+                              '0 2px 3px rgba(0,0,0,0.12), 0 10px 18px -8px rgba(40,30,20,0.4)',
+                            transform: `rotate(${meta.rotate}deg)`,
+                            cursor: 'pointer',
+                          }}
+                          className="block w-full transition duration-300 hover:scale-[1.03]"
+                        >
+                          <div
+                            style={{
+                              width: '100%',
+                              aspectRatio: meta.aspect,
+                              background: '#E6E2D6',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <img
+                              src={photo.url}
+                              alt={`Ảnh cưới ${photo.index + 1}`}
+                              loading="lazy"
+                              className="wedding-photo-vivid h-full w-full object-cover"
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 8. XÁC NHẬN THAM DỰ (RSVP & SỔ LƯU BÚT) */}
+        {!hiddenSet.has('rsvp') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="rsvp"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '52px 24px 40px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '14px',
+                overflow: 'hidden',
+              }}
+            >
+              <svg
+                width="190"
+                height="143"
+                viewBox="0 0 320 240"
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: '-22px',
+                  left: '-44px',
+                  opacity: 0.9,
+                  pointerEvents: 'none',
+                }}
+              >
+                <use href={`#${wcBouquetId}`} />
+              </svg>
+
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                RSVP
+              </p>
+              <h2
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '48px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                Xác nhận tham dự
+              </h2>
+              <p
+                style={{
+                  position: 'relative',
+                  margin: 0,
+                  fontFamily: serifFont,
+                  fontStyle: 'italic',
+                  fontSize: '19px',
+                  lineHeight: 1.5,
+                  color: '#3E3C30',
+                }}
+              >
+                Vui lòng xác nhận trước ngày {rsvpDeadlineLabel} để gia đình chuẩn bị chu đáo.
+              </p>
+
+              <div
+                style={{
+                  position: 'relative',
+                  boxSizing: 'border-box',
+                  width: '100%',
+                  marginTop: '12px',
+                  textAlign: 'left',
+                }}
+              >
+                {!sent ? (
+                  <form
+                    onSubmit={handleSubmit}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <label
+                        htmlFor={`rsvp-name-${uid}`}
+                        style={{ fontSize: '13px', fontWeight: 600, color: '#4A4636' }}
+                      >
+                        Họ và tên
+                      </label>
+                      <input
+                        id={`rsvp-name-${uid}`}
+                        type="text"
+                        autoComplete="name"
+                        value={guestFullName}
+                        onChange={(e) => setGuestFullName(e.target.value)}
+                        placeholder="Nhập họ và tên của bạn"
+                        style={{
+                          boxSizing: 'border-box',
+                          width: '100%',
+                          height: '48px',
+                          padding: '0 2px',
+                          border: 0,
+                          borderBottom: '1px solid #6B6A5E',
+                          borderRadius: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                          color: '#2A2A24',
+                          background: 'transparent',
+                          outline: 'none',
+                        }}
+                      />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <label
+                        htmlFor={`rsvp-count-${uid}`}
+                        style={{ fontSize: '13px', fontWeight: 600, color: '#4A4636' }}
+                      >
+                        Số người tham dự
+                      </label>
+                      <input
+                        id={`rsvp-count-${uid}`}
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={guestCount}
+                        onChange={(e) => setGuestCount(e.target.value)}
+                        placeholder="Ví dụ: 2"
+                        style={{
+                          boxSizing: 'border-box',
+                          width: '100%',
+                          height: '48px',
+                          padding: '0 2px',
+                          border: 0,
+                          borderBottom: '1px solid #6B6A5E',
+                          borderRadius: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                          color: '#2A2A24',
+                          background: 'transparent',
+                          outline: 'none',
+                        }}
+                      />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#4A4636' }}>
+                        Bạn sẽ đến chứ?
+                      </span>
+                      <div style={{ display: 'flex', gap: '12px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setAttend('yes')}
+                          aria-pressed={isYes}
+                          style={{
+                            flex: '1 1 0',
+                            minWidth: 0,
+                            minHeight: '48px',
+                            border: `1px solid ${accent}`,
+                            borderRadius: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '15px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            background: isYes ? accent : 'transparent',
+                            color: isYes ? '#FBF8F1' : accent,
+                          }}
+                        >
+                          Tôi sẽ đến
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAttend('no')}
+                          aria-pressed={!isYes}
+                          style={{
+                            flex: '1 1 0',
+                            minWidth: 0,
+                            minHeight: '48px',
+                            border: `1px solid ${accent}`,
+                            borderRadius: 0,
+                            fontFamily: 'inherit',
+                            fontSize: '15px',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            background: !isYes ? accent : 'transparent',
+                            color: !isYes ? '#FBF8F1' : accent,
+                          }}
+                        >
+                          Rất tiếc, tôi bận
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <label
+                        htmlFor={`rsvp-wish-${uid}`}
+                        style={{ fontSize: '13px', fontWeight: 600, color: '#4A4636' }}
+                      >
+                        Lời chúc
+                      </label>
+                      <textarea
+                        id={`rsvp-wish-${uid}`}
+                        value={wishText}
+                        onChange={(e) => setWishText(e.target.value)}
+                        placeholder="Gửi đôi lời chúc đến cô dâu chú rể"
+                        style={{
+                          boxSizing: 'border-box',
+                          width: '100%',
+                          height: '120px',
+                          padding: '12px 14px',
+                          border: '1px solid #6B6A5E',
+                          borderRadius: 0,
+                          fontFamily: 'inherit',
+                          fontSize: '16px',
+                          lineHeight: 1.5,
+                          color: '#2A2A24',
+                          background: 'transparent',
+                          resize: 'none',
+                          outline: 'none',
+                        }}
+                      />
+                    </div>
+
+                    {formError && (
+                      <p style={{ margin: '-10px 0 0', fontSize: '13px', color: '#8E2431' }}>
+                        {formError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      style={{
+                        width: '100%',
+                        minHeight: '56px',
+                        border: 0,
+                        borderRadius: 0,
+                        background: accent,
+                        color: '#FBF8F1',
+                        fontFamily: 'inherit',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        letterSpacing: '0.18em',
+                        textTransform: 'uppercase',
+                        cursor: submitting ? 'wait' : 'pointer',
+                        opacity: submitting ? 0.75 : 1,
+                      }}
+                    >
+                      {submitting ? 'Đang gửi...' : 'Gửi lời chúc'}
+                    </button>
+                  </form>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      textAlign: 'center',
+                      gap: '12px',
+                      padding: '16px 0',
+                    }}
+                  >
+                    <p
+                      style={{
+                        margin: 0,
+                        fontFamily: scriptFont,
+                        fontSize: '56px',
+                        lineHeight: 1.2,
+                        color: accent,
+                      }}
+                    >
+                      Cảm ơn bạn!
+                    </p>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: '16px',
+                        lineHeight: 1.7,
+                        color: '#3E3C30',
+                      }}
+                    >
+                      Lời chúc của bạn đã được ghi nhận. Hẹn gặp bạn trong ngày vui của chúng tôi.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSent(false)}
+                      style={{
+                        minHeight: '48px',
+                        padding: '0 24px',
+                        marginTop: '8px',
+                        border: `1px solid ${accent}`,
+                        borderRadius: 0,
+                        background: 'transparent',
+                        color: accent,
+                        fontFamily: 'inherit',
+                        fontSize: '15px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Gửi lời chúc khác
+                    </button>
+                  </div>
+                )}
+
+                {/* Saved Guestbook Wishes Wall */}
+                {wishes.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: '28px',
+                      paddingTop: '20px',
+                      borderTop: '1px solid rgba(183,155,92,0.45)',
+                    }}
+                  >
+                    <p
+                      style={{
+                        margin: '0 0 12px',
+                        fontSize: '11px',
+                        letterSpacing: '0.24em',
+                        textTransform: 'uppercase',
+                        color: '#7A5C1E',
+                        fontWeight: 600,
+                        textAlign: 'center',
+                      }}
+                    >
+                      Sổ lưu bút ({wishes.length})
+                    </p>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                        maxHeight: '260px',
+                        overflowY: 'auto',
+                        paddingRight: '4px',
+                      }}
+                    >
+                      {wishes.slice(0, 12).map((w) => (
+                        <div
+                          key={w.id}
+                          style={{
+                            borderLeft: '2px solid #B79B5C',
+                            background: 'rgba(211,201,183,0.18)',
+                            padding: '10px 14px',
+                          }}
+                        >
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: '13px',
+                              fontWeight: 600,
+                              color: accent,
+                            }}
+                          >
+                            {w.authorName}
+                          </p>
+                          <p
+                            style={{
+                              margin: '3px 0 0',
+                              fontSize: '13.5px',
+                              lineHeight: 1.55,
+                              color: '#3E3C30',
+                            }}
+                          >
+                            {w.message}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 9. HỘP MỪNG CƯỚI (2 THẺ NGÂN HÀNG KIM LOẠI + VIETQR) */}
+        {!hiddenSet.has('gift') && (
+          <motion.section
+            {...sheetReveal}
+            data-card-section="gift"
+            style={{ padding: '20px 16px' }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                background: '#FBF8F1',
+                boxShadow: SHEET_SHADOW,
+                padding: '52px 20px 48px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '14px',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '12px',
+                  letterSpacing: '0.28em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                Gửi yêu thương
+              </p>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: scriptFont,
+                  fontWeight: 400,
+                  fontSize: '52px',
+                  lineHeight: 1.2,
+                  color: accent,
+                }}
+              >
+                Hộp mừng cưới
+              </h2>
+              <p
+                style={{
+                  margin: '0 0 8px',
+                  fontFamily: serifFont,
+                  fontStyle: 'italic',
+                  fontSize: '19px',
+                  lineHeight: 1.5,
+                  color: '#3E3C30',
+                }}
+              >
+                Sự hiện diện của bạn là niềm vui lớn nhất của chúng tôi. Nếu muốn gửi lời chúc mừng, bạn có thể dùng thông tin bên dưới.
+              </p>
+
+              <div
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '20px',
+                }}
+              >
+                {/* Groom Bank Card */}
+                <div
+                  style={{
+                    position: 'relative',
+                    boxSizing: 'border-box',
+                    width: '100%',
+                    padding: '22px',
+                    borderRadius: '14px',
+                    background: 'linear-gradient(135deg, #2F4A3A, #17261E)',
+                    boxShadow: '0 12px 22px -10px rgba(10,20,15,0.7)',
+                    display: 'flex',
+                    gap: '14px',
+                    alignItems: 'stretch',
+                    textAlign: 'left',
+                    color: '#FBF8F1',
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '18px',
+                    }}
+                  >
+                    <div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '11px',
+                          letterSpacing: '0.24em',
+                          textTransform: 'uppercase',
+                          color: '#E3C98C',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Chú rể
+                      </p>
+                      <svg
+                        width="38"
+                        height="28"
+                        viewBox="0 0 38 28"
+                        aria-hidden="true"
+                        style={{ marginTop: '10px', display: 'block' }}
+                      >
+                        <rect
+                          x="1"
+                          y="1"
+                          width="36"
+                          height="26"
+                          rx="5"
+                          fill="#D9BE7E"
+                          stroke="#9A7A2E"
+                        />
+                        <path
+                          d="M1 10H37M1 18H37M14 1V27M24 1V27"
+                          stroke="#9A7A2E"
+                          strokeWidth="1"
+                          fill="none"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyAccount('groom', card.bankGroom.accountNumber || '')
+                        }
+                        title="Sao chép số tài khoản"
+                        style={{
+                          margin: 0,
+                          padding: 0,
+                          border: 0,
+                          background: 'transparent',
+                          color: '#FBF8F1',
+                          fontFamily: 'inherit',
+                          fontSize: '15px',
+                          letterSpacing: '0.1em',
+                          lineHeight: 1.5,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>{card.bankGroom.accountNumber || 'Chưa cập nhật STK'}</span>
+                        {copiedKey === 'groom' ? (
+                          <Check className="h-3.5 w-3.5 text-[#E3C98C]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 opacity-70" />
+                        )}
+                      </button>
+                      <p
+                        style={{
+                          margin: '2px 0 0',
+                          fontSize: '13px',
+                          lineHeight: 1.5,
+                          color: '#E8E2D0',
+                        }}
+                      >
+                        {card.bankGroom.accountHolder || card.groom.fullName} ·{' '}
+                        {card.bankGroom.bankName || 'Ngân hàng'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenGiftModal}
+                    title="Phóng to mã QR chú rể"
+                    style={{
+                      flex: 'none',
+                      width: '104px',
+                      height: '104px',
+                      padding: '4px',
+                      border: 0,
+                      background: '#FFFFFF',
+                      borderRadius: '6px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    {groomQrUrl ? (
+                      <img
+                        src={groomQrUrl}
+                        alt="Mã QR chú rể"
+                        loading="lazy"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '12px', color: '#4A4636' }}>Mã QR chú rể</span>
+                    )}
+                  </button>
+                </div>
+
+                {/* Bride Bank Card */}
+                <div
+                  style={{
+                    position: 'relative',
+                    boxSizing: 'border-box',
+                    width: '100%',
+                    padding: '22px',
+                    borderRadius: '14px',
+                    background: 'linear-gradient(135deg, #5A2430, #2F1018)',
+                    boxShadow: '0 12px 22px -10px rgba(30,10,15,0.7)',
+                    display: 'flex',
+                    gap: '14px',
+                    alignItems: 'stretch',
+                    textAlign: 'left',
+                    color: '#FBF8F1',
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '18px',
+                    }}
+                  >
+                    <div>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: '11px',
+                          letterSpacing: '0.24em',
+                          textTransform: 'uppercase',
+                          color: '#E3C98C',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Cô dâu
+                      </p>
+                      <svg
+                        width="38"
+                        height="28"
+                        viewBox="0 0 38 28"
+                        aria-hidden="true"
+                        style={{ marginTop: '10px', display: 'block' }}
+                      >
+                        <rect
+                          x="1"
+                          y="1"
+                          width="36"
+                          height="26"
+                          rx="5"
+                          fill="#D9BE7E"
+                          stroke="#9A7A2E"
+                        />
+                        <path
+                          d="M1 10H37M1 18H37M14 1V27M24 1V27"
+                          stroke="#9A7A2E"
+                          strokeWidth="1"
+                          fill="none"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyAccount('bride', card.bankBride.accountNumber || '')
+                        }
+                        title="Sao chép số tài khoản"
+                        style={{
+                          margin: 0,
+                          padding: 0,
+                          border: 0,
+                          background: 'transparent',
+                          color: '#FBF8F1',
+                          fontFamily: 'inherit',
+                          fontSize: '15px',
+                          letterSpacing: '0.1em',
+                          lineHeight: 1.5,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>{card.bankBride.accountNumber || 'Chưa cập nhật STK'}</span>
+                        {copiedKey === 'bride' ? (
+                          <Check className="h-3.5 w-3.5 text-[#E3C98C]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 opacity-70" />
+                        )}
+                      </button>
+                      <p
+                        style={{
+                          margin: '2px 0 0',
+                          fontSize: '13px',
+                          lineHeight: 1.5,
+                          color: '#F0E4DC',
+                        }}
+                      >
+                        {card.bankBride.accountHolder || card.bride.fullName} ·{' '}
+                        {card.bankBride.bankName || 'Ngân hàng'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenGiftModal}
+                    title="Phóng to mã QR cô dâu"
+                    style={{
+                      flex: 'none',
+                      width: '104px',
+                      height: '104px',
+                      padding: '4px',
+                      border: 0,
+                      background: '#FFFFFF',
+                      borderRadius: '6px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      alignSelf: 'center',
+                    }}
+                  >
+                    {brideQrUrl ? (
+                      <img
+                        src={brideQrUrl}
+                        alt="Mã QR cô dâu"
+                        loading="lazy"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span style={{ fontSize: '12px', color: '#4A4636' }}>Mã QR cô dâu</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* 10. LỜI CẢM ƠN */}
+        <motion.section
+          {...sheetReveal}
+          data-card-section="footer"
+          style={{ padding: isPreview ? '20px 16px 56px' : '20px 16px 92px' }}
+        >
+          <div
+            style={{
+              position: 'relative',
+              background: '#FBF8F1',
+              boxShadow: SHEET_SHADOW,
+              padding: '52px 24px 190px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: '10px',
+              overflow: 'hidden',
+            }}
+          >
+            <p
+              style={{
+                ...FOIL_STYLE,
+                position: 'relative',
+                margin: 0,
+                fontFamily: scriptFont,
+                fontSize: '64px',
+                lineHeight: 1.25,
+                padding: '0 8px',
+              }}
+            >
+              Cảm ơn bạn
+            </p>
+            <p
+              style={{
+                position: 'relative',
+                margin: 0,
+                fontFamily: serifFont,
+                fontStyle: 'italic',
+                fontSize: '20px',
+                lineHeight: 1.55,
+                color: '#3E3C30',
+              }}
+            >
+              Rất mong được đón tiếp bạn
+              <br />
+              trong ngày vui của chúng tôi.
+            </p>
+            <p
+              style={{
+                position: 'relative',
+                margin: '10px 0 0',
+                fontFamily: serifFont,
+                fontSize: '24px',
+                lineHeight: 1.3,
+                letterSpacing: '0.06em',
+                color: '#2A2A24',
+              }}
+            >
+              {groomShort} &amp; {brideShort}
+            </p>
+            {!(isVipCard && card.hideBranding) && (
+              <p
+                style={{
+                  position: 'relative',
+                  margin: '12px 0 0',
+                  fontSize: '12px',
+                  letterSpacing: '0.12em',
+                  color: '#7A5C1E',
+                }}
+              >
+                Thiệp cưới online · thiep2t.id.vn
+              </p>
+            )}
+
+            <svg
+              width="260"
+              height="195"
+              viewBox="0 0 320 240"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                bottom: '-20px',
+                left: '-30px',
+                pointerEvents: 'none',
+              }}
+            >
+              <use href={`#${wcBouquetId}`} />
+            </svg>
+            <svg
+              width="260"
+              height="195"
+              viewBox="0 0 320 240"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                bottom: '-20px',
+                right: '-30px',
+                transform: 'scaleX(-1)',
+                pointerEvents: 'none',
+              }}
+            >
+              <use href={`#${wcBouquetId}`} />
+            </svg>
+          </div>
+        </motion.section>
+
+        {/* Full-Page Kraft Paper Grain Overlay */}
+        <svg
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            opacity: 0.55,
+            mixBlendMode: 'multiply',
+            zIndex: 20,
+          }}
+        >
+          <rect width="100%" height="100%" filter={`url(#${grainId})`} />
+        </svg>
+      </div>
+    </div>
+  );
+};

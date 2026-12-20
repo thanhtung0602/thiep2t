@@ -2965,6 +2965,100 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* M4: Phong Cách Đơn Giản — Giấy Kem Hoa Màu Nước & Viền Vàng Kép */}
+      {layout === 'vn-phong-cach-don-gian' && (
+        <div
+          className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-[#D3C9B7] p-2.5 ${bottomSafe || ''}`}
+        >
+          <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#FBF8F1] px-3 py-5 text-center shadow-[0_10px_22px_-8px_rgba(40,30,20,0.45)]">
+            {/* Double Gold Border */}
+            <div className="pointer-events-none absolute inset-[5px] border border-[#B79B5C]" />
+            <div className="pointer-events-none absolute inset-[8px] border border-[#B79B5C]/50" />
+
+            {/* Top-Left & Bottom-Right Watercolor Peony Accent SVGs */}
+            <svg
+              viewBox="0 0 120 90"
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-2 -top-1 w-[58%] opacity-85"
+            >
+              <path d="M8 85C30 62 50 44 82 14" fill="none" stroke="#6E8B6A" strokeWidth="1.4" />
+              <ellipse cx="42" cy="34" rx="18" ry="15" fill="#EBA9A2" opacity="0.65" />
+              <ellipse cx="42" cy="34" rx="11" ry="9" fill="#D98C88" opacity="0.72" />
+              <circle cx="42" cy="34" r="3.2" fill="#E3B24F" />
+              <ellipse cx="74" cy="22" rx="12" ry="10" fill="#F0BBB3" opacity="0.65" />
+              <circle cx="74" cy="22" r="2.2" fill="#E3B24F" />
+              <ellipse cx="22" cy="64" rx="11" ry="5" transform="rotate(-48 22 64)" fill="#789675" opacity="0.78" />
+              <ellipse cx="56" cy="54" rx="12" ry="5" transform="rotate(-18 56 54)" fill="#789675" opacity="0.72" />
+            </svg>
+            <svg
+              viewBox="0 0 120 90"
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 -right-2 w-[58%] rotate-180 opacity-85"
+            >
+              <path d="M8 85C30 62 50 44 82 14" fill="none" stroke="#6E8B6A" strokeWidth="1.4" />
+              <ellipse cx="42" cy="34" rx="18" ry="15" fill="#EBA9A2" opacity="0.65" />
+              <ellipse cx="42" cy="34" rx="11" ry="9" fill="#D98C88" opacity="0.72" />
+              <circle cx="42" cy="34" r="3.2" fill="#E3B24F" />
+              <ellipse cx="74" cy="22" rx="12" ry="10" fill="#F0BBB3" opacity="0.65" />
+              <circle cx="74" cy="22" r="2.2" fill="#E3B24F" />
+              <ellipse cx="22" cy="64" rx="11" ry="5" transform="rotate(-48 22 64)" fill="#789675" opacity="0.78" />
+              <ellipse cx="56" cy="54" rx="12" ry="5" transform="rotate(-18 56 54)" fill="#789675" opacity="0.72" />
+            </svg>
+
+            <p className="relative z-10 mt-3 text-[5.5px] font-semibold uppercase tracking-[0.28em] text-[#7A5C1E]">
+              THIỆP MỜI CƯỚI
+            </p>
+
+            <div className="relative z-10 flex flex-col items-center">
+              <p
+                style={{
+                  fontFamily: "'Great Vibes', cursive",
+                  background:
+                    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                }}
+                className={`px-1 leading-[1.12] ${compact ? 'text-[17px]' : 'text-[22px]'}`}
+              >
+                {groomName}
+              </p>
+              <span
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="text-[10px] italic leading-none text-[#2A2A24]"
+              >
+                &amp;
+              </span>
+              <p
+                style={{
+                  fontFamily: "'Great Vibes', cursive",
+                  background:
+                    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                }}
+                className={`px-1 leading-[1.12] ${compact ? 'text-[17px]' : 'text-[22px]'}`}
+              >
+                {brideName}
+              </p>
+            </div>
+
+            <div className="relative z-10 mb-2 flex flex-col items-center">
+              <p
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className={`tracking-[0.08em] text-[#2A2A24] ${compact ? 'text-[10px]' : 'text-[12px]'}`}
+              >
+                20 · 03 · 2027
+              </p>
+              <p className="text-[5px] font-medium uppercase tracking-[0.22em] text-[#7A5C1E]">
+                THỨ BẢY · 11:00
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

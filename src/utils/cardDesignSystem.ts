@@ -159,6 +159,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-hoang-gia-do-ruou': 'imperial-royal',
   'vn-luc-bao-vang-dong': 'gala-cinema',
   'vn-hong-dao-anh-nhu': 'botanical-garden',
+  'vn-phong-cach-don-gian': 'botanical-garden',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

@@ -8,7 +8,8 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-botanical-iris'
   | 'cinema-silk-ribbon-unveil'
   | 'cinema-wax-folio-letter'
-  | 'cinema-editorial-magazine';
+  | 'cinema-editorial-magazine'
+  | 'cinema-paper-envelope';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -16,6 +17,7 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-silk-ribbon-unveil',
   'cinema-wax-folio-letter',
   'cinema-editorial-magazine',
+  'cinema-paper-envelope',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -1022,7 +1024,318 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   }
 
   // =========================================================================
-  // 5. CINEMA EDITORIAL MAGAZINE — Bìa Tạp Chí Ảnh Cưới Điện Ảnh Toàn Màn Hình
+  // 5. CINEMA PAPER ENVELOPE — Phong Bì Giấy Mộc Dấu Sáp Đỏ (Phong Cách Đơn Giản)
+  // =========================================================================
+  if (architecture === 'cinema-paper-envelope') {
+    const shortGroom = groomName.trim().split(/\s+/).slice(-1)[0] || groomName;
+    const shortBride = brideName.trim().split(/\s+/).slice(-1)[0] || brideName;
+    const coupleLine = isBirthday ? groomName : `${shortGroom} & ${shortBride}`;
+    const dottedDate = shortDate.replace(/\./g, ' · ');
+    const sealText = initials.replace(/\s+/g, '');
+    const flapRotate = isStarted ? 180 : Math.min(180, p * 180);
+    const cardShift = isStarted ? -145 : -(p * 115);
+    const sealScale = isStarted ? 0.55 : 1 - p * 0.4;
+    const sealAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.4);
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#D3C9B7',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#2A2A24',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-8"
+      >
+        {/* Subtle Kraft Paper Grain Overlay */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          style={{ mixBlendMode: 'multiply' }}
+        >
+          <defs>
+            <filter id="pdg-env-grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.85"
+                numOctaves={2}
+                seed={4}
+              />
+              <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 0.42  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.5 0"
+              />
+            </filter>
+          </defs>
+          <rect width="100%" height="100%" filter="url(#pdg-env-grain)" />
+        </svg>
+
+        {/* Finishing Fade Veil */}
+        {isFinishing && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.7, ease: SILK_EASE }}
+            style={{ backgroundColor: '#D3C9B7' }}
+            className="pointer-events-none absolute inset-0 z-40"
+          />
+        )}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.04 }
+              : { opacity: 1, scale: 1 }
+          }
+          transition={{ duration: 0.65, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-6"
+        >
+          <p
+            style={{
+              margin: 0,
+              fontSize: '12px',
+              letterSpacing: '0.3em',
+              textTransform: 'uppercase',
+              color: '#4A4636',
+              fontWeight: 600,
+            }}
+          >
+            Bạn có một lời mời
+          </p>
+
+          {/* 3D Paper Envelope Assembly */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              position: 'relative',
+              width: contained ? '296px' : '340px',
+              maxWidth: '100%',
+              height: contained ? '202px' : '232px',
+              marginTop: contained ? '72px' : '108px',
+              perspective: '1000px',
+              cursor: 'pointer',
+            }}
+          >
+            {/* Envelope Back */}
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(135deg, #EFE6D3, #DCCFB6)',
+                boxShadow: '0 14px 30px -10px rgba(40,30,20,0.5)',
+              }}
+            />
+
+            {/* Inner Cream Invitation Card Rising Out */}
+            <motion.div
+              animate={{ y: cardShift }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              style={{
+                position: 'absolute',
+                zIndex: 2,
+                left: '16px',
+                right: '16px',
+                top: '12px',
+                height: contained ? '182px' : '210px',
+                background: '#FBF8F1',
+                boxShadow: '0 2px 8px rgba(40,30,20,0.25)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                paddingTop: '22px',
+                textAlign: 'center',
+                willChange: 'transform',
+              }}
+            >
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '10px',
+                  letterSpacing: '0.3em',
+                  textTransform: 'uppercase',
+                  color: '#7A5C1E',
+                  fontWeight: 600,
+                }}
+              >
+                {isBirthday ? 'Thiệp mời sinh nhật' : 'Thiệp mời cưới'}
+              </p>
+              <p
+                style={{
+                  margin: '6px 0 0',
+                  fontFamily: "'Great Vibes', cursive",
+                  fontSize: contained ? '30px' : '36px',
+                  lineHeight: 1.25,
+                  padding: '0 8px',
+                  background:
+                    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                }}
+              >
+                {coupleLine}
+              </p>
+              <p
+                style={{
+                  margin: '2px 0 0',
+                  fontFamily: "'Cormorant Garamond', serif",
+                  fontSize: '18px',
+                  letterSpacing: '0.1em',
+                  color: '#2A2A24',
+                }}
+              >
+                {dottedDate}
+              </p>
+            </motion.div>
+
+            {/* Envelope Front Folded Triangles */}
+            <svg
+              width="340"
+              height="232"
+              viewBox="0 0 340 232"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                zIndex: 3,
+                left: 0,
+                top: 0,
+                width: '100%',
+                height: '100%',
+                pointerEvents: 'none',
+              }}
+            >
+              <polygon points="0,0 172,128 0,232" fill="#E2D5BC" />
+              <polygon points="340,0 168,128 340,232" fill="#E2D5BC" />
+              <polygon points="0,232 170,98 340,232" fill="#EADFC9" />
+              <polyline points="0,0 172,128 0,232" fill="none" stroke="#C9B992" strokeWidth="1" />
+              <polyline points="340,0 168,128 340,232" fill="none" stroke="#C9B992" strokeWidth="1" />
+              <polyline points="0,232 170,98 340,232" fill="none" stroke="#C9B992" strokeWidth="1" />
+            </svg>
+
+            <p
+              style={{
+                position: 'absolute',
+                zIndex: 3,
+                left: 0,
+                right: 0,
+                bottom: '18px',
+                margin: 0,
+                padding: '0 16px',
+                textAlign: 'center',
+                fontFamily: "'Great Vibes', cursive",
+                fontSize: contained ? '21px' : '24px',
+                lineHeight: 1.2,
+                color: '#4A3B22',
+                pointerEvents: 'none',
+              }}
+            >
+              {cleanGuest ? `Kính gửi ${cleanGuest}` : 'Kính gửi quý khách'}
+            </p>
+
+            {/* Top Triangular Flap */}
+            <motion.div
+              animate={{ rotateX: flapRotate }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              style={{
+                position: 'absolute',
+                zIndex: isStarted || p > 0.45 ? 1 : 4,
+                left: 0,
+                right: 0,
+                top: 0,
+                height: '58.6%',
+                transformOrigin: '50% 0%',
+                filter: 'drop-shadow(0 4px 4px rgba(40,30,20,0.25))',
+                pointerEvents: 'none',
+                willChange: 'transform',
+              }}
+            >
+              <svg
+                width="340"
+                height="136"
+                viewBox="0 0 340 136"
+                aria-hidden="true"
+                style={{ display: 'block', width: '100%', height: '100%' }}
+              >
+                <polygon points="0,0 340,0 170,132" fill="#EFE6D3" stroke="#C9B992" />
+              </svg>
+            </motion.div>
+
+            {/* Crimson Wax Seal */}
+            <motion.div
+              animate={{ opacity: sealAlpha, scale: sealScale }}
+              transition={isDragging ? dragTrans : { duration: 0.55, ease: SILK_EASE }}
+              style={{
+                position: 'absolute',
+                zIndex: 6,
+                left: '50%',
+                top: '44.8%',
+                width: contained ? '54px' : '62px',
+                height: contained ? '54px' : '62px',
+                marginLeft: contained ? '-27px' : '-31px',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle at 38% 32%, #B8434F, #7E1F2B 60%, #561019)',
+                boxShadow:
+                  '0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 3px rgba(255,255,255,0.08), inset 0 -3px 6px rgba(0,0,0,0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: "'Cormorant Garamond', serif",
+                fontStyle: 'italic',
+                fontWeight: 600,
+                fontSize: contained ? '19px' : '22px',
+                color: '#F2C9CC',
+                willChange: 'transform, opacity',
+              }}
+            >
+              {sealText}
+            </motion.div>
+          </div>
+
+          {/* Optional PIN + Sharp Forest-Green CTA Button */}
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '52px',
+                padding: '0 32px',
+                marginTop: '8px',
+                border: '1px solid #26402F',
+                background: '#26402F',
+                color: '#FBF8F1',
+                fontFamily: 'inherit',
+                fontSize: '13px',
+                fontWeight: 600,
+                letterSpacing: '0.18em',
+                textTransform: 'uppercase',
+                cursor: 'pointer',
+                boxShadow: '0 10px 22px -10px rgba(20,30,22,0.55)',
+              }}
+              className="transition hover:brightness-110 active:scale-[0.98]"
+            >
+              Mở thiệp
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 6. CINEMA EDITORIAL MAGAZINE — Bìa Tạp Chí Ảnh Cưới Điện Ảnh Toàn Màn Hình
   // =========================================================================
   return (
     <div

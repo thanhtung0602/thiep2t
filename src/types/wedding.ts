@@ -231,7 +231,8 @@ export type Envelope3DStyleOption =
   | 'cinema-botanical-iris'
   | 'cinema-silk-ribbon-unveil'
   | 'cinema-wax-folio-letter'
-  | 'cinema-editorial-magazine';
+  | 'cinema-editorial-magazine'
+  | 'cinema-paper-envelope';
 
 export type GalleryStyleOption =
   | 'auto'
@@ -438,7 +439,8 @@ export type TemplateCoverLayout =
   | 'vn-thanh-am-xanh-su'
   | 'vn-hoang-gia-do-ruou'
   | 'vn-luc-bao-vang-dong'
-  | 'vn-hong-dao-anh-nhu';
+  | 'vn-hong-dao-anh-nhu'
+  | 'vn-phong-cach-don-gian';
 
 export interface TemplateItem {
   id: string;

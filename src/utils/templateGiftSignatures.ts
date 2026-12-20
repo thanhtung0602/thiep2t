@@ -704,6 +704,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Hồng Đào Ánh Nhũ',
     ctaLabel: 'Mở Hộp Quà Hồng Đào',
   },
+  'vn-phong-cach-don-gian': {
+    vessel: 'double-gate-keepsake',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Hộp Mừng Cưới Giấy Kem',
+    ctaLabel: 'Mở Hộp Mừng Cưới',
+  },
   'vn-giay-moc-toi-gian': {
     vessel: 'double-gate-keepsake',
     palette: 'sage-botanical',

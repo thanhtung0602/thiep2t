@@ -99,6 +99,31 @@ function getPaletteForStyle(
   }
 
   // Bespoke layout-specific atmospheres for richer variety across all 67 templates!
+  // Rich-saturation Metallic Gold Luxury Suites
+  if (coverLayout === 'vn-hoang-gia-do-ruou') {
+    return {
+      primary: 'gold',
+      secondary: 'petal',
+      colors: ['#FBE6A6', '#E5B852', '#FFF4CE', '#FDA4AF', '#D4A03C'],
+      bokehColor: 'rgba(242, 204, 114, 0.44)',
+    };
+  }
+  if (coverLayout === 'vn-luc-bao-vang-dong') {
+    return {
+      primary: 'star',
+      secondary: 'leaf',
+      colors: ['#F6DF9F', '#DDA95B', '#6EE7B7', '#FFF5D6', '#B9843B'],
+      bokehColor: 'rgba(221, 169, 91, 0.4)',
+    };
+  }
+  if (coverLayout === 'vn-hong-dao-anh-nhu') {
+    return {
+      primary: 'petal',
+      secondary: 'gold',
+      colors: ['#F47292', '#FBE2C6', '#F8A5B8', '#E9B59E', '#FFF2E6'],
+      bokehColor: 'rgba(235, 134, 154, 0.38)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',
@@ -210,6 +235,23 @@ const BOKEH_ORBS = [
   { left: '20%', top: '62%', size: 96, x: 18, y: 24, dur: 10.2, delay: -4.1 },
   { left: '78%', top: '74%', size: 120, x: -20, y: -26, dur: 8.8, delay: -1.6 },
   { left: '50%', top: '42%', size: 145, x: 16, y: -18, dur: 12.2, delay: -5.2 },
+];
+
+const GOLD_DUST_SPARKS = [
+  { left: '8%', top: '14%', size: 5, dur: 4.1, delay: -0.4 },
+  { left: '22%', top: '28%', size: 4, dur: 4.8, delay: -1.9 },
+  { left: '38%', top: '12%', size: 6, dur: 5.2, delay: -3.1 },
+  { left: '64%', top: '18%', size: 5, dur: 4.4, delay: -0.8 },
+  { left: '86%', top: '15%', size: 6, dur: 5.0, delay: -2.4 },
+  { left: '91%', top: '36%', size: 4, dur: 4.2, delay: -1.3 },
+  { left: '14%', top: '48%', size: 6, dur: 5.4, delay: -2.7 },
+  { left: '46%', top: '44%', size: 4, dur: 4.6, delay: -0.5 },
+  { left: '76%', top: '52%', size: 5, dur: 4.9, delay: -3.4 },
+  { left: '28%', top: '68%', size: 5, dur: 4.3, delay: -1.6 },
+  { left: '58%', top: '72%', size: 6, dur: 5.1, delay: -2.9 },
+  { left: '84%', top: '66%', size: 4, dur: 4.5, delay: -0.9 },
+  { left: '18%', top: '86%', size: 5, dur: 4.7, delay: -2.2 },
+  { left: '72%', top: '88%', size: 6, dur: 5.3, delay: -3.6 },
 ];
 
 export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = React.memo(({
@@ -394,6 +436,27 @@ export const AmbientCelebrationLayer: React.FC<AmbientCelebrationLayerProps> = R
             } as React.CSSProperties
           }
           className="thiep-bokeh-orb absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+        />
+      ))}
+
+      {/* 0b. Twinkling Metallic Gold Dust & Shimmer Micro-Sparkles */}
+      {GOLD_DUST_SPARKS.slice(0, contained ? 8 : 14).map((spark, idx) => (
+        <span
+          key={`gold-dust-${idx}`}
+          style={
+            {
+              left: spark.left,
+              top: spark.top,
+              width: spark.size,
+              height: spark.size,
+              background:
+                'radial-gradient(circle, #FFFDF0 0%, #F7DF94 45%, rgba(212,168,72,0) 78%)',
+              boxShadow: '0 0 8px rgba(247, 223, 148, 0.72)',
+              '--dust-dur': `${spark.dur}s`,
+              '--dust-delay': `${spark.delay}s`,
+            } as React.CSSProperties
+          }
+          className="gold-dust-twinkle pointer-events-none absolute rounded-full"
         />
       ))}
 

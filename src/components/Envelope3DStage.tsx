@@ -4698,7 +4698,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   : undefined
               }
               transition={{ duration: 0.45, ease: 'easeInOut' }}
-              className={`inline-flex min-h-[46px] w-full select-none items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
+              className={`luxury-shimmer-surface inline-flex min-h-[46px] w-full select-none items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
             >
               {normalizedPasscode ? (
                 <Lock className="h-4 w-4 shrink-0" />

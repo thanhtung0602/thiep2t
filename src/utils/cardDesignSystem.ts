@@ -156,6 +156,9 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-nang-som-champagne': 'architectural-arch',
   'vn-suong-tim-oai-huong': 'botanical-garden',
   'vn-thanh-am-xanh-su': 'architectural-arch',
+  'vn-hoang-gia-do-ruou': 'imperial-royal',
+  'vn-luc-bao-vang-dong': 'gala-cinema',
+  'vn-hong-dao-anh-nhu': 'botanical-garden',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

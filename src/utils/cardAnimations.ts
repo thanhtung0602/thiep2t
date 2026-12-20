@@ -256,9 +256,9 @@ export function getRevealMotionSpec(
         };
       default:
         return {
-          hidden: { opacity: 0, y: 38, rotateX: 6 },
-          visible: { opacity: 1, y: 0, rotateX: 0 },
-          duration: 1.42,
+          hidden: { opacity: 0, y: 34, scale: 0.94, rotateX: 5 },
+          visible: { opacity: 1, y: 0, scale: 1, rotateX: 0 },
+          duration: 1.38,
           ease: SILK_EASE,
         };
     }
@@ -306,9 +306,9 @@ export function getRevealMotionSpec(
         };
       default:
         return {
-          hidden: { opacity: 0, y: 36 },
-          visible: { opacity: 1, y: 0 },
-          duration: 1.32,
+          hidden: { opacity: 0, y: 32, scale: 0.95 },
+          visible: { opacity: 1, y: 0, scale: 1 },
+          duration: 1.3,
           ease: SILK_EASE,
         };
     }
@@ -361,20 +361,20 @@ export function getRevealMotionSpec(
         };
       default:
         return {
-          hidden: { opacity: 0, y: 38 },
-          visible: { opacity: 1, y: 0 },
-          duration: 1.45,
+          hidden: { opacity: 0, y: 32, scale: 0.95 },
+          visible: { opacity: 1, y: 0, scale: 1 },
+          duration: 1.38,
           ease: SILK_EASE,
         };
     }
   }
 
-  // 5. GENTLE MINIMAL (Slow Calm Fade-Up)
+  // 5. GENTLE MINIMAL (Slow Calm Fade-Up + Subtle Scale)
   if (preset === 'gentle-minimal') {
     return {
-      hidden: { opacity: 0, y: role === 'slide-down' ? -22 : 26 },
-      visible: { opacity: 1, y: 0 },
-      duration: 1.3,
+      hidden: { opacity: 0, y: role === 'slide-down' ? -22 : 26, scale: 0.95 },
+      visible: { opacity: 1, y: 0, scale: 1 },
+      duration: 1.28,
       ease: SMOOTH_EASE,
     };
   }

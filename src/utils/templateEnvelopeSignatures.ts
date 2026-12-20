@@ -450,6 +450,27 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'curtain-lift',
   },
+  'vn-hoang-gia-do-ruou': {
+    architecture: 'cover-crimson-songhy',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'imperial-octagon',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-luc-bao-vang-dong': {
+    architecture: 'cover-emerald-garden',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-hong-dao-anh-nhu': {
+    architecture: 'cover-velvet-blossom',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
   'vn-giay-moc-toi-gian': {
     architecture: 'cover-emerald-garden',
     cameraEntry: 'orbital-sweep-left',

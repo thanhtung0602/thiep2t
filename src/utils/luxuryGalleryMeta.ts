@@ -119,6 +119,7 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
     layout.includes('olive') ||
     layout.includes('tropical') ||
     layout.includes('tre-ngoc') ||
+    layout.includes('luc-bao') ||
     theme === 'ocean-azure' ||
     theme === 'garden-floral'
   ) {
@@ -127,6 +128,7 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
   if (
     layout.includes('crimson') ||
     layout.includes('do-hong') ||
+    layout.includes('do-ruou') ||
     layout.includes('vu-quy') ||
     layout.includes('ao-dai') ||
     layout.includes('song-hy') ||
@@ -137,6 +139,7 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
   if (
     layout.includes('mau-don') ||
     layout.includes('sen-hong') ||
+    layout.includes('hong-dao') ||
     layout.includes('lavender') ||
     layout.includes('peach') ||
     layout.includes('rose') ||
@@ -225,8 +228,11 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     Math.max(0, FULL_TEMPLATE_CATALOG.length - idx);
 
   const displayCategory =
-    tpl.categoryLabel === 'Phong cách cổ điển'
-      ? 'Phong cách cổ điển'
+    tpl.categoryLabel === 'Phong cách cổ điển' ||
+    tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
+    tpl.coverLayout === 'vn-luc-bao-vang-dong' ||
+    tpl.coverLayout === 'vn-hong-dao-anh-nhu'
+      ? tpl.categoryLabel
       : isBirthday
         ? 'Sinh nhật'
         : tpl.category === 'traditional'

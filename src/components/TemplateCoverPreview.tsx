@@ -2812,6 +2812,159 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </p>
         </div>
       )}
+
+      {/* M1: Hoàng Gia Đỏ Rượu Vang & Vàng Kim (Metallic Gold Gradient + Layered Florals) */}
+      {layout === 'vn-hoang-gia-do-ruou' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#640E1D] via-[#4C0915] to-[#34050E] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#FAE8C4]`}
+        >
+          <div className="relative z-10 flex flex-col items-center">
+            <span className="metallic-gold-frame flex h-6 w-6 items-center justify-center rounded-full p-[1px]">
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#4A0814] font-serif text-[10px] font-bold text-[#FBE6A6]">
+                囍
+              </span>
+            </span>
+            <p className="mt-1 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#F2D382]">
+              ĐỎ RƯỢU VANG • ÁNH KIM
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[76%] flex-1 overflow-visible">
+            <div className="metallic-gold-frame colored-shadow-wine h-full w-full rounded-t-[82px] rounded-b-lg p-[2px]">
+              <div className="h-full w-full overflow-hidden rounded-t-[80px] rounded-b-[6px] bg-[#3B0610] p-0.5">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="wedding-photo-vivid h-full w-full rounded-t-[76px] rounded-b object-cover"
+                />
+              </div>
+            </div>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-champagne-rose.webp"
+              alt=""
+              className="pointer-events-none absolute -left-5 -top-3 z-20 w-16 select-none object-contain"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-blush-peony.webp"
+              alt=""
+              className="pointer-events-none absolute -bottom-3 -right-5 z-20 w-16 rotate-[168deg] select-none object-contain"
+            />
+          </div>
+
+          <div className="relative z-10">
+            <p className={`metallic-gold-text-light font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="mt-0.5 text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#E8C46A]">
+              18 · 10 · 2026
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* M2: Ngọc Lục Bảo & Vàng Đồng Hoàng Kim */}
+      {layout === 'vn-luc-bao-vang-dong' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#114536] via-[#0C352A] to-[#08241C] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#ECF4EE]`}
+        >
+          <div className="relative z-10">
+            <p className="text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#E6C175]">
+              LỤC BẢO • VÀNG ĐỒNG
+            </p>
+            <p className={`metallic-gold-text-light mt-0.5 font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[78%] flex-1 overflow-visible">
+            <div className="metallic-bronze-frame colored-shadow-emerald h-full w-full rounded-2xl p-[2px]">
+              <div className="h-full w-full overflow-hidden rounded-[14px] bg-[#0B2D23] p-0.5">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="wedding-photo-vivid h-full w-full rounded-xl object-cover"
+                />
+              </div>
+            </div>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-nordic-sage.webp"
+              alt=""
+              className="pointer-events-none absolute -right-5 -top-4 z-20 w-16 rotate-[86deg] select-none object-contain"
+            />
+            <div className="metallic-bronze-frame absolute -bottom-2 -left-2 z-20 h-9 w-9 rounded-full p-[1.5px] shadow">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={optimizeThumbUrl(template.preset.gallery?.[1] || template.previewImage)}
+                alt={template.name}
+                className="wedding-photo-vivid h-full w-full rounded-full object-cover"
+              />
+            </div>
+          </div>
+
+          <p className="relative z-10 text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#EDC478]">
+            14 · 11 · 2026
+          </p>
+        </div>
+      )}
+
+      {/* M3: Hồng Đào Đậm & Kem Ánh Nhũ */}
+      {layout === 'vn-hong-dao-anh-nhu' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFFBF8] via-[#FFF1EA] to-[#FCE0E4] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#6B1D31]`}
+        >
+          <p className="relative z-10 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#B53852]">
+            HỒNG ĐÀO • KEM ÁNH NHŨ
+          </p>
+
+          <div className="relative z-10 my-1.5 w-[74%] flex-1 overflow-visible">
+            <div className="metallic-rosegold-frame colored-shadow-peach h-full w-full rounded-[90px] p-[2px]">
+              <div className="h-full w-full overflow-hidden rounded-[88px] bg-[#FFF8F4] p-0.5">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="wedding-photo-vivid h-full w-full rounded-[84px] object-cover"
+                />
+              </div>
+            </div>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-blush-peony.webp"
+              alt=""
+              className="pointer-events-none absolute -bottom-3 -left-5 z-20 w-18 select-none object-contain"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-champagne-rose.webp"
+              alt=""
+              className="pointer-events-none absolute -right-4 -top-3 z-20 w-14 rotate-[92deg] select-none object-contain"
+            />
+          </div>
+
+          <div className="relative z-10">
+            <p className={`metallic-rosegold-text font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName} &amp; {brideName}
+            </p>
+            <p className="mt-0.5 text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#B53852]">
+              06 · 12 · 2026
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

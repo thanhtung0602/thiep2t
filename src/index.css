@@ -749,9 +749,9 @@
   box-shadow: none !important;
 }
 
-[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-sm,
-[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-md,
-[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-lg {
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-sm:not([class*="colored-shadow-"]),
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-md:not([class*="colored-shadow-"]),
+[data-seamless-sheet="true"] [data-card-section]:not([data-card-section="hero"]) .shadow-lg:not([class*="colored-shadow-"]) {
   box-shadow: none !important;
 }
 
@@ -836,14 +836,268 @@
 }
 
 .t2t-cover-btn-shine {
-  animation: t2t-cover-btn-shine 3.2s ease-in-out infinite;
+  animation: t2t-cover-btn-shine 3.4s ease-in-out infinite;
   will-change: transform;
+}
+
+/* =========================================================================
+   LUXURY METALLIC GOLD, SHIMMER SWEEP, GOLD-DUST BOKEH, WIND SWAY & VIVID PHOTO
+   ========================================================================= */
+
+/* 1. Multi-stop Metallic Gold Gradient Typography (replaces flat #d4af37) */
+@keyframes metallicGoldSheen {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.metallic-gold-text {
+  background-image: linear-gradient(
+    118deg,
+    #7E5215 0%,
+    #C99A3F 22%,
+    #F8E5A2 44%,
+    #B68129 66%,
+    #E6C574 84%,
+    #825617 100%
+  );
+  background-size: 210% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: metallicGoldSheen 5.5s ease-in-out infinite;
+}
+
+.metallic-gold-text-light {
+  background-image: linear-gradient(
+    118deg,
+    #C99A3B 0%,
+    #F9E6A6 26%,
+    #FFF8DC 48%,
+    #DFB55B 70%,
+    #FAE8AD 88%,
+    #C49234 100%
+  );
+  background-size: 210% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: metallicGoldSheen 5.2s ease-in-out infinite;
+}
+
+.metallic-rosegold-text {
+  background-image: linear-gradient(
+    118deg,
+    #8E3E4C 0%,
+    #CE7B6F 26%,
+    #F5D2B8 48%,
+    #B85966 72%,
+    #E9B59E 88%,
+    #8A3B49 100%
+  );
+  background-size: 210% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: metallicGoldSheen 5.5s ease-in-out infinite;
+}
+
+/* 2. Metallic Gold Gradient Border & Luxury Shimmer Button */
+.metallic-gold-frame {
+  background: linear-gradient(
+    135deg,
+    #8F601C 0%,
+    #E5C270 28%,
+    #FFF0BC 50%,
+    #C48F35 74%,
+    #7D5014 100%
+  );
+}
+
+.metallic-bronze-frame {
+  background: linear-gradient(
+    135deg,
+    #7C4E1D 0%,
+    #D4A359 30%,
+    #F6DF9F 52%,
+    #A97532 76%,
+    #6B4216 100%
+  );
+}
+
+.metallic-rosegold-frame {
+  background: linear-gradient(
+    135deg,
+    #A8485C 0%,
+    #E5A58E 30%,
+    #FBE5D4 52%,
+    #C76B78 76%,
+    #8F394C 100%
+  );
+}
+
+.metallic-gold-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    125deg,
+    #92631D 0%,
+    #D6AA4F 34%,
+    #F3DC96 52%,
+    #BF8C34 74%,
+    #875917 100%
+  );
+  color: #241608;
+  box-shadow: 0 12px 28px -8px rgba(176, 128, 42, 0.52), inset 0 1px 1px rgba(255, 250, 224, 0.55);
+}
+
+.metallic-gold-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* 3. Diagonal Light Shimmer Sweep every 3.6s (Envelopes, Hero Nameplates, Luxury CTAs) */
+@keyframes luxuryShimmerGlide {
+  0% {
+    transform: translate3d(-165%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  42% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0.85;
+  }
+  48%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.luxury-shimmer-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.luxury-shimmer-surface::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -15% 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 248, 220, 0.14) 30%,
+    rgba(255, 252, 238, 0.44) 50%,
+    rgba(255, 248, 220, 0.14) 70%,
+    transparent 100%
+  );
+  animation: luxuryShimmerGlide 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+  z-index: 25;
+}
+
+/* 4. Twinkling Gold Dust Sparkles & Soft Bokeh */
+@keyframes goldDustTwinkle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0.12;
+  }
+  45% {
+    transform: translate3d(4px, -10px, 0) scale(1.2);
+    opacity: 0.88;
+  }
+  70% {
+    transform: translate3d(-3px, -16px, 0) scale(0.95);
+    opacity: 0.55;
+  }
+}
+
+.gold-dust-twinkle {
+  animation: goldDustTwinkle var(--dust-dur, 4.4s) ease-in-out var(--dust-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* 5. Gentle Organic Wind Sway for Side & Corner Botanical Clusters */
+@keyframes floralWindSway {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(3.2deg) translate3d(3px, -4px, 0);
+  }
+}
+
+@keyframes floralWindSwayAlt {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-3.4deg) translate3d(-3px, 4px, 0);
+  }
+}
+
+.floral-wind-sway {
+  transform-origin: top right;
+  animation: floralWindSway 7.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.floral-wind-sway-alt {
+  transform-origin: bottom left;
+  animation: floralWindSwayAlt 8.8s ease-in-out -2.2s infinite;
+  will-change: transform;
+}
+
+/* 6. Soft Colored 3D Elevation Shadows */
+.colored-shadow-gold {
+  box-shadow:
+    0 14px 36px -10px rgba(196, 146, 56, 0.34),
+    0 4px 14px -4px rgba(138, 96, 26, 0.18) !important;
+}
+
+.colored-shadow-wine {
+  box-shadow:
+    0 18px 42px -10px rgba(128, 18, 36, 0.38),
+    0 6px 18px -4px rgba(212, 168, 78, 0.24) !important;
+}
+
+.colored-shadow-emerald {
+  box-shadow:
+    0 18px 42px -10px rgba(14, 62, 48, 0.36),
+    0 6px 18px -4px rgba(204, 158, 82, 0.24) !important;
+}
+
+.colored-shadow-peach {
+  box-shadow:
+    0 16px 38px -10px rgba(196, 83, 104, 0.32),
+    0 6px 16px -4px rgba(235, 166, 138, 0.26) !important;
+}
+
+/* 7. Automatic Subtle CSS Photo Enhancement (Crisp, Luminous & Skin-Safe) */
+.wedding-photo-vivid,
+[data-wedding-card-root="true"] img[data-image-asset],
+[data-wedding-card-root="true"] .hero-image-frame img,
+[data-wedding-card-root="true"] [data-card-section="gallery"] img:not([aria-hidden="true"]):not([data-no-enhance="true"]),
+[data-wedding-card-root="true"] [data-card-section="couple"] img:not([aria-hidden="true"]):not([data-no-enhance="true"]) {
+  filter: brightness(1.03) contrast(1.05) saturate(1.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .t2t-cover-particle,
   .t2t-cover-seal-pulse,
-  .t2t-cover-btn-shine {
+  .t2t-cover-btn-shine,
+  .metallic-gold-text,
+  .metallic-gold-text-light,
+  .metallic-rosegold-text,
+  .luxury-shimmer-surface::after,
+  .gold-dust-twinkle,
+  .floral-wind-sway,
+  .floral-wind-sway-alt {
     animation: none !important;
   }
 }

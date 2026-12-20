@@ -229,18 +229,23 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
 ];
 
 /**
- * Curated 2-template Classical Wedding Collection (003 & 004 — Phong cách cổ điển).
+ * Curated 5-suite Luxury Wedding Collection:
+ * 2 Classical Editorial Suites + 3 High-Saturation Metallic Gold Luxury Suites
+ * (Đỏ Rượu Vang Vàng Kim, Xanh Lục Bảo Vàng Đồng, Hồng Đào Đậm Kem Ánh Nhũ).
  */
-const CURATED_2_LAYOUT_ORDER: TemplateCoverLayout[] = [
+const CURATED_5_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
+  'vn-hoang-gia-do-ruou',
+  'vn-luc-bao-vang-dong',
+  'vn-hong-dao-anh-nhu',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(
   ALL_TEMPLATE_CANDIDATES.map((item) => [item.coverLayout, item])
 );
 
-export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_2_LAYOUT_ORDER.map((layout) =>
+export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_5_LUXURY_LAYOUT_ORDER.map((layout) =>
   CANDIDATES_BY_LAYOUT.get(layout)
 ).filter((item): item is TemplateItem => Boolean(item));
 

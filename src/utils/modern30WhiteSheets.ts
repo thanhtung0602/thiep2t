@@ -570,4 +570,80 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerTextHex: '#593D2E',
     modernAccent: 'pearl-ribbon-arch',
   }),
+
+  // ==================== 3 RICH-SATURATION METALLIC GOLD LUXURY SHEETS ====================
+  // M1. Hoàng Gia Đỏ Rượu Vang & Vàng Kim (Deep Bordeaux Wine Velvet + Metallic Gold)
+  'vn-hoang-gia-do-ruou': {
+    label: 'Hoàng Gia Đỏ Rượu Vang & Vàng Kim',
+    isDark: true,
+    purePaperSheet: true,
+    texture: 'silk-brocade',
+    marginFrame: 'double-hairline',
+    divider: 'imperial-knot',
+    outerBackdropHex: '#33050D',
+    sheetGradient:
+      'linear-gradient(180deg, #620F1D 0%, #4E0A16 48%, #3B0610 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 380px at 50% 8%, rgba(242,209,122,0.22) 0%, transparent 66%), radial-gradient(ellipse 80% 320px at 86% 68%, rgba(216,162,74,0.14) 0%, transparent 64%)',
+    patternStrokeHex: '#E6C26E',
+    accentHex: '#E8C46A',
+    softSurfaceBg: 'rgba(84, 12, 24, 0.65)',
+    softBorderHex: 'rgba(232, 196, 106, 0.42)',
+    footerTextHex: '#F5DFA9',
+    footerAccentHex: '#F8E3A3',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-champagne-rose.webp',
+      opacity: 0.22,
+    },
+  },
+
+  // M2. Ngọc Lục Bảo & Vàng Đồng Hoàng Kim (Deep Velvet Emerald + Metallic Bronze-Gold)
+  'vn-luc-bao-vang-dong': {
+    label: 'Ngọc Lục Bảo & Vàng Đồng Hoàng Kim',
+    isDark: true,
+    purePaperSheet: true,
+    texture: 'velvet-starlight',
+    marginFrame: 'corner-brackets',
+    divider: 'diamond-hairline',
+    outerBackdropHex: '#07221A',
+    sheetGradient:
+      'linear-gradient(180deg, #104234 0%, #0C3429 50%, #08261E 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 380px at 50% 10%, rgba(226,184,104,0.2) 0%, transparent 66%), radial-gradient(ellipse 75% 300px at 14% 72%, rgba(52,168,128,0.14) 0%, transparent 64%)',
+    patternStrokeHex: '#DDA95B',
+    accentHex: '#E4B76A',
+    softSurfaceBg: 'rgba(12, 52, 41, 0.68)',
+    softBorderHex: 'rgba(221, 169, 91, 0.42)',
+    footerTextHex: '#F2DC9F',
+    footerAccentHex: '#F6DF9F',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-nordic-sage.webp',
+      opacity: 0.24,
+    },
+  },
+
+  // M3. Hồng Đào Đậm & Kem Ánh Nhũ (Deep Coral-Peach + Shimmering Champagne Cream)
+  'vn-hong-dao-anh-nhu': {
+    label: 'Hồng Đào Đậm & Kem Ánh Nhũ',
+    isDark: false,
+    purePaperSheet: true,
+    texture: 'pastel-watercolor',
+    marginFrame: 'organic-deckle',
+    divider: 'heart-filigree',
+    outerBackdropHex: '#F1D7DC',
+    sheetGradient:
+      'linear-gradient(180deg, #FFFBF8 0%, #FFF2EB 48%, #FCE3E5 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 360px at 84% 10%, rgba(214,82,108,0.16) 0%, transparent 65%), radial-gradient(ellipse 80% 340px at 16% 62%, rgba(235,172,118,0.16) 0%, transparent 64%)',
+    patternStrokeHex: '#DE9AA8',
+    accentHex: '#B53852',
+    softSurfaceBg: 'rgba(255, 248, 244, 0.84)',
+    softBorderHex: 'rgba(196, 86, 108, 0.36)',
+    footerTextHex: '#7A1E34',
+    footerAccentHex: '#B53852',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-blush-peony.webp',
+      opacity: 0.28,
+    },
+  },
 };

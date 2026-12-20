@@ -1899,20 +1899,20 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
             style={{ boxShadow: spec.cardShadow }}
             className={`relative ${spec.cardRadiusClass}`}
           >
-            {/* Clipped Paper Background + Crisp Inner Watercolor Floral Art */}
+            {/* Clipped Paper Background + Crisp Inner Watercolor Floral Art + Diagonal Light Shimmer */}
             <div
               style={{
                 background: spec.cardBg,
                 border: spec.cardBorder,
               }}
-              className={`absolute inset-0 overflow-hidden ${spec.cardRadiusClass}`}
+              className={`luxury-shimmer-surface absolute inset-0 overflow-hidden ${spec.cardRadiusClass}`}
             >
               <img
                 src={spec.floralPrimaryUrl}
                 alt=""
                 aria-hidden="true"
                 style={{ opacity: spec.innerFloralOpacity }}
-                className={`pointer-events-none absolute select-none object-contain ${
+                className={`floral-wind-sway pointer-events-none absolute select-none object-contain ${
                   contained
                     ? '-left-8 -top-7 w-36'
                     : '-left-10 -top-9 w-48 sm:-left-12 sm:-top-10 sm:w-64'
@@ -1923,7 +1923,7 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
                 alt=""
                 aria-hidden="true"
                 style={{ opacity: spec.innerFloralOpacity * 0.9 }}
-                className={`pointer-events-none absolute rotate-180 select-none object-contain ${
+                className={`floral-wind-sway-alt pointer-events-none absolute rotate-180 select-none object-contain ${
                   contained
                     ? '-bottom-8 -right-8 w-36'
                     : '-bottom-10 -right-10 w-48 sm:-bottom-11 sm:-right-12 sm:w-64'
@@ -1968,7 +1968,7 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
                   <img
                     src={coverPhoto}
                     alt={`${groomName} & ${brideName}`}
-                    className="h-full w-full rounded-t-full object-cover"
+                    className="wedding-photo-vivid h-full w-full rounded-t-full object-cover"
                   />
                 </div>
               )}

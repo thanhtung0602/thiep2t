@@ -895,6 +895,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             : {}),
         } as React.CSSProperties
       }
+      data-wedding-card-root="true"
       className={`relative min-h-full w-full overflow-x-clip ${
         isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
@@ -2055,7 +2056,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                               ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
                               : undefined
                           }
-                          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-2.5 text-xs font-semibold sm:text-sm ${tokens.buttonTextOnAccent} shadow-sm transition`}
+                          className={`luxury-shimmer-surface inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-2.5 text-xs font-semibold sm:text-sm ${tokens.buttonTextOnAccent} shadow-sm transition`}
                         >
                           <Send className="h-3.5 w-3.5 shrink-0" />
                           <span>Gửi Xác Nhận Tham Dự</span>
@@ -2379,7 +2380,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               src={card.gallery[lightboxIndex]}
               alt={`Ảnh kỷ niệm ${lightboxIndex + 1}`}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[80vh] max-w-[92vw] select-none rounded-2xl object-contain shadow-2xl"
+              className="wedding-photo-vivid max-h-[80vh] max-w-[92vw] select-none rounded-2xl object-contain shadow-2xl"
             />
 
             {card.gallery.length > 1 && (

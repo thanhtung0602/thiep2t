@@ -109,6 +109,273 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const heroWeekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const heroWeekday = heroWeekdays[heroDateObj.getDay()];
 
+  // M4. PHONG CÁCH ĐƠN GIẢN — Thiệp Giấy Kem Viền Vàng Kép & Hoa Mẫu Đơn Màu Nước
+  if (layout === 'vn-phong-cach-don-gian') {
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+    const foilStyle: React.CSSProperties = {
+      background:
+        'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
+      WebkitBackgroundClip: 'text',
+      backgroundClip: 'text',
+      color: 'transparent',
+    };
+    const timeShort =
+      (card.weddingTimeDisplay || '11:00').match(/\d{1,2}:\d{2}/)?.[0] ||
+      card.weddingTimeDisplay ||
+      '11:00';
+    return (
+      <section
+        className={`relative overflow-hidden bg-[#FBF8F1] ${topOffset} px-5 py-12 text-center text-[#2A2A24] sm:px-8 sm:py-16`}
+      >
+        {/* Shared Watercolor Peony & Eucalyptus SVG Defs */}
+        <svg
+          width="0"
+          height="0"
+          style={{ position: 'absolute' }}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <filter id="pdg-hero-wc" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.03"
+                numOctaves={3}
+                seed={7}
+                result="n"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="n"
+                scale={9}
+                xChannelSelector="R"
+                yChannelSelector="G"
+                result="d"
+              />
+              <feGaussianBlur in="d" stdDeviation="0.5" />
+            </filter>
+            <radialGradient id="pdg-hero-blush" cx="50%" cy="85%" r="85%">
+              <stop offset="0" stopColor="#EBA9A2" />
+              <stop offset="1" stopColor="#F8DDD6" />
+            </radialGradient>
+            <radialGradient id="pdg-hero-blush2" cx="50%" cy="80%" r="80%">
+              <stop offset="0" stopColor="#D98C88" />
+              <stop offset="1" stopColor="#F0BBB3" />
+            </radialGradient>
+            <linearGradient id="pdg-hero-leaf" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#5E7D5C" />
+              <stop offset="1" stopColor="#9DB693" />
+            </linearGradient>
+            <g id="pdg-hero-leaf-sym">
+              <path
+                d="M0 0C18-24 54-24 72 0C54 24 18 24 0 0Z"
+                fill="url(#pdg-hero-leaf)"
+                opacity="0.85"
+              />
+              <path d="M4 0H62" stroke="#4A6849" strokeWidth="1" opacity="0.5" />
+            </g>
+            <g id="pdg-hero-peony-sym">
+              <g fill="url(#pdg-hero-blush)" opacity="0.7">
+                <ellipse cx="0" cy="-36" rx="30" ry="40" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(60)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(120)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(180)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(240)" />
+                <ellipse cx="0" cy="-36" rx="30" ry="40" transform="rotate(300)" />
+              </g>
+              <g fill="url(#pdg-hero-blush2)" opacity="0.75">
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(30)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(102)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(174)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(246)" />
+                <ellipse cx="0" cy="-20" rx="20" ry="27" transform="rotate(318)" />
+              </g>
+              <circle r="9" fill="#E3B24F" opacity="0.85" />
+              <circle r="4" fill="#C98A2E" opacity="0.9" />
+            </g>
+            <g id="pdg-hero-bouquet">
+              <g filter="url(#pdg-hero-wc)">
+                <path
+                  d="M20 230C80 170 130 120 210 40"
+                  fill="none"
+                  stroke="#6E8B6A"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M90 238C120 180 180 140 270 120"
+                  fill="none"
+                  stroke="#6E8B6A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <use href="#pdg-hero-leaf-sym" transform="translate(40 200) rotate(-70) scale(1.1)" />
+                <use href="#pdg-hero-leaf-sym" transform="translate(70 170) rotate(-120) scale(1)" />
+                <use href="#pdg-hero-leaf-sym" transform="translate(110 130) rotate(-30) scale(1.2)" />
+                <use href="#pdg-hero-leaf-sym" transform="translate(150 95) rotate(-130) scale(0.95)" />
+                <use href="#pdg-hero-leaf-sym" transform="translate(120 215) rotate(-20) scale(1)" />
+                <use href="#pdg-hero-leaf-sym" transform="translate(190 160) rotate(10) scale(0.9)" />
+                <use href="#pdg-hero-peony-sym" transform="translate(110 90) scale(0.95)" />
+                <use href="#pdg-hero-peony-sym" transform="translate(205 60) scale(0.62)" />
+                <use href="#pdg-hero-peony-sym" transform="translate(190 150) scale(0.7)" />
+                <circle cx="60" cy="110" r="9" fill="#F0BBB3" opacity="0.8" />
+                <circle cx="250" cy="100" r="7" fill="#F0BBB3" opacity="0.8" />
+                <circle cx="35" cy="150" r="6" fill="#EBA9A2" opacity="0.8" />
+              </g>
+            </g>
+          </defs>
+        </svg>
+
+        {/* Double Gold Inset Frames */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 border border-[#B79B5C]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[17px] border border-[#B79B5C]/50"
+        />
+
+        {/* Top-Left & Bottom-Right Watercolor Peony Bouquets */}
+        <svg
+          width="280"
+          height="210"
+          viewBox="0 0 320 240"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-8 top-1 z-0 opacity-95 sm:w-[300px]"
+        >
+          <use href="#pdg-hero-bouquet" />
+        </svg>
+        <svg
+          width="280"
+          height="210"
+          viewBox="0 0 320 240"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 bottom-1 z-0 rotate-180 opacity-95 sm:w-[300px]"
+        >
+          <use href="#pdg-hero-bouquet" />
+        </svg>
+
+        <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[460px] flex-col items-center justify-between py-16 sm:min-h-[600px] sm:py-20">
+          <EditableSlot
+            slotId="hero-eyebrow"
+            label="Dòng mở đầu bìa thiệp"
+            defaultText="THIỆP MỜI CƯỚI"
+            editableText
+            controls={subElementControls}
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#7A5C1E]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div className="my-6 flex flex-col items-center">
+            <EditableSlot
+              slotId="hero-groom-name"
+              label="Tên Chú rể (Bìa)"
+              defaultText={groom}
+              editableText
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <span
+                  style={{
+                    ...(slot.color ? { color: slot.color } : foilStyle),
+                    fontFamily: "'Great Vibes', cursive",
+                  }}
+                  className={`inline-block px-2 leading-[1.15] ${
+                    isMobileFrame ? 'text-[52px]' : 'text-[56px] sm:text-[74px]'
+                  }`}
+                >
+                  {slot.text}
+                </span>
+              )}
+            </EditableSlot>
+
+            <span
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              className="my-0.5 text-[28px] italic leading-none text-[#2A2A24]"
+            >
+              &amp;
+            </span>
+
+            <EditableSlot
+              slotId="hero-bride-name"
+              label="Tên Cô dâu (Bìa)"
+              defaultText={bride}
+              editableText
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <span
+                  style={{
+                    ...(slot.color ? { color: slot.color } : foilStyle),
+                    fontFamily: "'Great Vibes', cursive",
+                  }}
+                  className={`inline-block px-2 leading-[1.15] ${
+                    isMobileFrame ? 'text-[52px]' : 'text-[56px] sm:text-[74px]'
+                  }`}
+                >
+                  {slot.text}
+                </span>
+              )}
+            </EditableSlot>
+          </div>
+
+          <div className="flex flex-col items-center gap-1">
+            <EditableSlot
+              slotId="hero-date"
+              label="Ngày cưới (Bìa)"
+              defaultText={`${heroDay} · ${heroMonth} · ${heroYear}`}
+              editableText
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={{
+                    fontFamily: "'Cormorant Garamond', Georgia, serif",
+                    ...(slot.color ? { color: slot.color } : undefined),
+                  }}
+                  className="text-[30px] leading-tight tracking-[0.08em] text-[#2A2A24] sm:text-[34px]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
+
+            <EditableSlot
+              slotId="hero-time"
+              label="Thứ & Giờ (Bìa)"
+              defaultText={`${heroWeekday} · ${timeShort}`}
+              editableText
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7A5C1E]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
+
+            {primaryEvent?.venueName && (
+              <p className="mt-1.5 text-xs italic text-[#4A4636]">{primaryEvent.venueName}</p>
+            )}
+
+            {freeWatermark}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // M1. HOÀNG GIA ĐỎ RƯỢU VANG & VÀNG KIM (Rich Bordeaux Wine + Metallic Gold Gradient + Layered Florals)
   if (layout === 'vn-hoang-gia-do-ruou') {
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];

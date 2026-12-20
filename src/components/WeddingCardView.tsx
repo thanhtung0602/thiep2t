@@ -58,7 +58,6 @@ import {
   CardGiftBanner,
   CardStorySection,
 } from './CardBodyLayouts';
-import { SimplePaperInvitationView } from './SimplePaperInvitationView';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import { SeamlessSectionDivider, SeamlessSheetBackdropArt } from './SeamlessSheetDecor';
@@ -692,50 +691,6 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     }
   };
 
-  const handleSimplePaperSubmit = async (payload: {
-    guestName: string;
-    guestCount: number;
-    status: 'attending' | 'declined';
-    wishMessage: string;
-  }) => {
-    const cleanName = payload.guestName.trim();
-    const cleanWish = payload.wishMessage.trim();
-    await submitRsvp({
-      slug: card.slug,
-      guestName: cleanName,
-      phone: 'Chưa cung cấp',
-      status: payload.status,
-      guestCount: payload.status === 'attending' ? Math.max(1, payload.guestCount) : 0,
-      side: 'groom',
-      note: cleanWish,
-    });
-    if (cleanWish) {
-      const tempId = `optimistic-${Date.now()}`;
-      setOptimisticWishes((prev) => [
-        {
-          id: tempId,
-          slug: card.slug,
-          authorName: cleanName,
-          relationship: 'Khách mời thân thiết',
-          message: cleanWish,
-          createdAt: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
-      try {
-        await submitWish({
-          slug: card.slug,
-          authorName: cleanName,
-          relationship: 'Khách mời thân thiết',
-          message: cleanWish,
-        });
-      } catch {
-        // Optimistic wish already rendered
-      }
-    }
-    handleSendHeartBurst();
-  };
-
   // Layout helpers that strictly respect BOTH actual mobile viewports AND Mobile Preview Frame (390px)
   const twoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
   const threeColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3';
@@ -1274,31 +1229,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </div>
       )}
 
-      {/* DEDICATED BESPOKE RENDERER FOR "PHONG CÁCH ĐƠN GIẢN" PAPER STATIONERY */}
-      {resolvedCoverLayout === 'vn-phong-cach-don-gian' ? (
-        <div className="relative z-10">
-          <SimplePaperInvitationView
-            card={card}
-            isPreview={isPreview}
-            isVipCard={isVipCard}
-            guestName={effectiveGuestName}
-            wishes={wishes}
-            orderedSections={orderedSections}
-            resolvedAnimPreset={resolvedAnimPreset}
-            enableBidirectionalScroll={enableBidirectionalScroll}
-            animationReplayNonce={animationReplayNonce}
-            canvasOverlay={canvasOverlay}
-            blockControls={blockControls}
-            subElementControls={resolvedSubControls}
-            onOpenLightbox={(idx) => setLightboxIndex(idx)}
-            onOpenGiftModal={() => setIsGiftModalOpen(true)}
-            onCalendarDateChange={onCalendarDateChange}
-            onSelectImageAsset={onSelectImageAsset}
-            onSubmitRsvpAndWish={handleSimplePaperSubmit}
-          />
-        </div>
-      ) : (
-      /* ONE SINGLE OUTER INVITATION SHEET (Pure matte cotton paper for stationery sheets; translucent frosted glass over cover photo for others) */
+      {/* ONE SINGLE OUTER INVITATION SHEET (Pure matte cotton paper for stationery sheets; translucent frosted glass over cover photo for others) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
         className={`relative z-10 ${
@@ -2346,7 +2277,6 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       </footer>
       </CardMotionReveal>
       </div>
-      )}
 
       {/* UNIVERSAL DIRECT CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}
       <UniversalTextEditLayer

@@ -4,7 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
-// Retry lazy-loaded route chunks cleanly once if a new deploy just replaced chunk hashes
+// Retry lazy-loaded route chunks cleanly AT MOST ONCE per 60s if a new deploy just replaced chunk hashes
 function lazyWithRetry<T extends React.ComponentType<any>>(
   importer: () => Promise<{ default: T }>
 ) {
@@ -12,16 +12,22 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
     try {
       return await importer();
     } catch (err) {
+      let shouldReload = false;
       try {
         const key = 'thiep2t_chunk_reload_ts';
         const last = Number(sessionStorage.getItem(key) || '0');
-        if (Date.now() - last > 15000) {
+        if (Date.now() - last >= 60000) {
           sessionStorage.setItem(key, String(Date.now()));
-          window.location.reload();
-          return await new Promise<{ default: T }>(() => {});
+          shouldReload = true;
         }
       } catch {
-        // Ignore storage restrictions
+        shouldReload = false;
+      }
+      if (shouldReload) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('_v', String(Date.now()));
+        window.location.replace(url.toString());
+        return await new Promise<{ default: T }>(() => {});
       }
       throw err;
     }

@@ -283,12 +283,15 @@
           if (window.__THIEP2T_BOOTED__) return;
           try {
             var last = Number(sessionStorage.getItem(KEY) || '0');
-            if (Date.now() - last < 15000) {
+            if (Date.now() - last < 60000) {
               showBootFallback();
               return;
             }
             sessionStorage.setItem(KEY, String(Date.now()));
-          } catch (e) {}
+          } catch (e) {
+            showBootFallback();
+            return;
+          }
           var url = new URL(window.location.href);
           url.searchParams.set('_v', String(Date.now()));
           window.location.replace(url.toString());

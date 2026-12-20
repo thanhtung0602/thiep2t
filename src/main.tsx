@@ -11,14 +11,6 @@ declare global {
 
 window.__THIEP2T_BOOTED__ = true;
 
-// Clear recovery cooldowns once the app boots cleanly so future deploys can auto-recover
-try {
-  sessionStorage.removeItem('thiep2t_asset_reload_ts');
-  sessionStorage.removeItem('thiep2t_chunk_reload_ts');
-} catch {
-  // Ignore storage restrictions
-}
-
 // Clean temporary cache-buster param `_v` from URL bar after stale-asset recovery
 try {
   const currentUrl = new URL(window.location.href);
@@ -30,18 +22,22 @@ try {
   // Ignore URL cleanup errors
 }
 
-// Official Vite handler: auto-recover once when a lazy-loaded route chunk becomes stale right after a deploy
+// Official Vite handler: auto-recover AT MOST ONCE per 60s when a lazy-loaded route chunk
+// becomes stale right after a deploy (never clear the cooldown key on boot to prevent reload loops!)
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault();
   try {
     const key = 'thiep2t_chunk_reload_ts';
     const last = Number(sessionStorage.getItem(key) || '0');
-    if (Date.now() - last < 15000) return;
+    if (Date.now() - last < 60000) return;
     sessionStorage.setItem(key, String(Date.now()));
   } catch {
-    // Ignore storage restrictions
+    // If sessionStorage is blocked, do NOT auto-reload blindly
+    return;
   }
-  window.location.reload();
+  const url = new URL(window.location.href);
+  url.searchParams.set('_v', String(Date.now()));
+  window.location.replace(url.toString());
 });
 
 createRoot(document.getElementById('root')!).render(

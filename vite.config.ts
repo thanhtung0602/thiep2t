@@ -12,14 +12,14 @@ export default defineConfig({
     modulePreload: false,
     rollupOptions: {
       output: {
-        // Stable entry filenames so even a briefly cached index.html on Cloudflare CDN
-        // always resolves to valid JS/CSS instead of 404 SPA text/html MIME errors.
-        entryFileNames: 'assets/app.js',
+        // Content-hashed entry + chunk filenames ensure index.html (no-store) ALWAYS
+        // loads matching entry JS & lazy route chunks — preventing stale app.js 404 reload loops.
+        entryFileNames: 'assets/app-[hash].js',
         chunkFileNames: 'assets/chunks/[name]-[hash].js',
         assetFileNames(assetInfo) {
           const fileName = assetInfo.names?.[0] || assetInfo.name || '';
           if (fileName === 'index.css' || fileName === 'app.css') {
-            return 'assets/app.css';
+            return 'assets/app-[hash][extname]';
           }
           return 'assets/chunks/[name]-[hash][extname]';
         },

@@ -41,7 +41,17 @@ export class ErrorBoundary extends React.Component<
             </p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem('thiep2t_asset_reload_ts');
+                  sessionStorage.removeItem('thiep2t_chunk_reload_ts');
+                } catch {
+                  // Ignore storage restrictions
+                }
+                const url = new URL(window.location.href);
+                url.searchParams.set('_v', String(Date.now()));
+                window.location.replace(url.toString());
+              }}
               className="mt-6 inline-flex items-center justify-center rounded-full bg-[#2C2824] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1a1815]"
             >
               Tải lại trang

@@ -193,8 +193,8 @@ export const AboutPage: React.FC = () => {
               desc: 'Đa dạng từ Truyền thống Việt Nam (Song Hỷ, Lạc Việt, Sơn Mài), Hiện đại tối giản, Sân vườn hoa lá đến Gen Z, Chibi và Thiệp Sinh Nhật.',
             },
             {
-              title: '24 Kiểu Mở Phong Bì 3D Tương Tác',
-              desc: 'Trải nghiệm tự tay kéo xé mép răng cưa, tháo nơ ruy-băng, mở đóa sen 3D, kéo cửa kính cẩm thạch hay rút ngăn hộp pha lê đầy bất ngờ.',
+              title: '40 Kiểu Mở Thiệp 3D & Full Màn Hình',
+              desc: 'Từ màn lụa full màn hình nhẹ nhàng, cửa kính cẩm thạch, hộp nhẫn cưới, đồng hồ quả quýt, mành trúc đến hộp nhạc và xé tem hàng không.',
             },
             {
               title: 'Tiện Ích Cưới Thông Minh 1 Chạm',

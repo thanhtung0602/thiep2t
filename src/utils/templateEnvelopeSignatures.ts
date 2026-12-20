@@ -61,7 +61,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'minimal-lily': {
-    architecture: 'slider-matchbox',
+    architecture: 'fullscreen-horizon-split',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'starlight-prism',
     sealShape: 'monogram-crest',
@@ -75,14 +75,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'curtain-lift',
   },
   'heritage-gold': {
-    architecture: 'origami-diamond',
+    architecture: 'pocket-watch-lid',
     cameraEntry: 'orbital-sweep-right',
     particleTheme: 'gold-sparks',
     sealShape: 'diamond-gem',
     revealTransition: 'spin-bloom',
   },
   'arch-ivory': {
-    architecture: 'butterfly-wings',
+    architecture: 'origami-crane-unfold',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'sakura-blossoms',
     sealShape: 'wax-round',
@@ -124,7 +124,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'santorini-arch': {
-    architecture: 'ticket-sleeve',
+    architecture: 'postage-airmail-tear',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'starlight-prism',
     sealShape: 'wax-round',
@@ -147,7 +147,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'window-frame-cream': {
-    architecture: 'royal-doors',
+    architecture: 'stained-glass-arch',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'sakura-blossoms',
     sealShape: 'monogram-crest',
@@ -175,7 +175,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'split-vertical-noir': {
-    architecture: 'origami-diamond',
+    architecture: 'magnetic-book-clasp',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'starlight-prism',
     sealShape: 'monogram-crest',
@@ -189,7 +189,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'golden-circle-velvet': {
-    architecture: 'velvet-curtain',
+    architecture: 'jewelry-clamshell',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'gold-sparks',
     sealShape: 'diamond-gem',
@@ -210,7 +210,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'spin-bloom',
   },
   'royal-blue-silver': {
-    architecture: 'crystal-prism',
+    architecture: 'mirror-compact-open',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'starlight-prism',
     sealShape: 'diamond-gem',
@@ -319,7 +319,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'birthday-champagne-gala': {
-    architecture: 'velvet-curtain',
+    architecture: 'champagne-cork-pop',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'gold-sparks',
     sealShape: 'monogram-crest',
@@ -416,7 +416,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
 
   // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
   'vn-giay-moc-toi-gian': {
-    architecture: 'book-folio',
+    architecture: 'fullscreen-silk-veil',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'emerald-leaves',
     sealShape: 'wax-round',
@@ -444,35 +444,35 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'vn-canh-luon-tinh-khoi': {
-    architecture: 'book-folio',
+    architecture: 'fullscreen-atelier-gates',
     cameraEntry: 'orbital-sweep-right',
     particleTheme: 'starlight-prism',
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
   'vn-hoa-mau-don-vuon-xuan': {
-    architecture: 'butterfly-wings',
+    architecture: 'fullscreen-mist-bloom',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'rose-petals',
     sealShape: 'heart-locket',
     revealTransition: 'zoom-portal',
   },
   'vn-bach-hop-khung-vang': {
-    architecture: 'origami-diamond',
+    architecture: 'perfume-bottle-cap',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'emerald-leaves',
     sealShape: 'diamond-gem',
     revealTransition: 'rise-float',
   },
   'vn-hoa-xanh-navy': {
-    architecture: 'classic-envelope',
+    architecture: 'music-box-crank',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'starlight-prism',
     sealShape: 'heart-locket',
     revealTransition: 'rise-float',
   },
   'vn-vu-quy-hoa-hong': {
-    architecture: 'trifold-gate',
+    architecture: 'ribbon-corset-lace',
     cameraEntry: 'dramatic-drop-bounce',
     particleTheme: 'rose-petals',
     sealShape: 'imperial-octagon',
@@ -500,7 +500,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'curtain-lift',
   },
   'vn-tre-ngoc-lang-que': {
-    architecture: 'imperial-scroll',
+    architecture: 'bamboo-blind-roll',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'emerald-leaves',
     sealShape: 'monogram-crest',

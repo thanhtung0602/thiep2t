@@ -27,6 +27,12 @@ import {
   ATELIER_NEW_ENVELOPE_ARCHITECTURES,
   Envelope3DAtelierStyles,
 } from './Envelope3DAtelierStyles';
+import {
+  Envelope3DGrandStyles,
+  FULLSCREEN_ENVELOPE_ARCHITECTURES,
+  FullScreenEnvelopeStage,
+  GRAND_3D_ENVELOPE_ARCHITECTURES,
+} from './Envelope3DGrandStyles';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
@@ -189,6 +195,102 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     emoji: '✨',
     label: 'Túi lụa kéo khóa ánh kim 3D',
     desc: 'Giữ móc khóa trái tim vàng kéo trượt từ trái sang phải mở miệng túi lụa cho thiệp trượt lên',
+  },
+  {
+    id: 'fullscreen-silk-veil',
+    emoji: '🕊️',
+    label: 'Màn lụa full màn hình nhẹ nhàng',
+    desc: 'Lớp màn lụa phủ trọn màn hình thanh thoát, vuốt nhẹ lên trên để vén màn lộ thẳng thiệp cưới êm ái',
+  },
+  {
+    id: 'fullscreen-horizon-split',
+    emoji: '🌅',
+    label: 'Tách đôi chân trời full màn hình',
+    desc: 'Toàn màn hình chia đôi theo đường chân trời mạ vàng, vuốt nhẹ để hai nửa trượt mở mượt mà',
+  },
+  {
+    id: 'fullscreen-atelier-gates',
+    emoji: '🏛️',
+    label: 'Đôi cánh cửa full màn hình êm ái',
+    desc: 'Hai cánh cửa giấy lanh phủ kín màn hình, vuốt ngang để mở nhẹ sang hai bên lộ thiệp cưới',
+  },
+  {
+    id: 'fullscreen-mist-bloom',
+    emoji: '🌫️',
+    label: 'Sương mờ lan tỏa full màn hình',
+    desc: 'Màn sương lãng mạn phủ toàn màn hình kèm vòng hào quang trung tâm nhẹ nhàng tan dần mở thiệp',
+  },
+  {
+    id: 'perfume-bottle-cap',
+    emoji: '🧴',
+    label: 'Lọ nước hoa pha lê rút nắp 3D',
+    desc: 'Kéo nắp vàng chạm khắc lên trên để mở lọ pha lê và đẩy nhãn thiệp cưới trồi lên lấp lánh',
+  },
+  {
+    id: 'jewelry-clamshell',
+    emoji: '💍',
+    label: 'Hộp nhẫn cưới nhung mở nắp 3D',
+    desc: 'Kéo nắp hộp nhẫn nhung gập mở 150° lên trên hé lộ thiệp cưới sang trọng nằm trên đệm nhung',
+  },
+  {
+    id: 'origami-crane-unfold',
+    emoji: '🦢',
+    label: 'Hạc giấy Origami bung 4 cánh 3D',
+    desc: 'Kéo tách ấn sáp trung tâm để 4 cánh giấy tam giác Origami đồng loạt bung nở ra bốn góc',
+  },
+  {
+    id: 'champagne-cork-pop',
+    emoji: '🥂',
+    label: 'Nút bần Champagne bật mở 3D',
+    desc: 'Đẩy nút bần ánh kim lên trên bật mở bọc vàng champagne kéo tấm thiệp cưới trồi lên rực rỡ',
+  },
+  {
+    id: 'pocket-watch-lid',
+    emoji: '🕰️',
+    label: 'Đồng hồ quả quýt bật nắp 3D',
+    desc: 'Vuốt sang trái mở nắp tròn chạm khắc cổ điển xoay bản lề 155° lộ mặt thiệp cưới bên trong',
+  },
+  {
+    id: 'music-box-crank',
+    emoji: '🎶',
+    label: 'Hộp nhạc cổ điển mở nắp 3D',
+    desc: 'Kéo mở nắp hộp nhạc gỗ chạm khắc đồng thời lên dây cót xoay nhẹ mở ra tấm thiệp cưới',
+  },
+  {
+    id: 'stained-glass-arch',
+    emoji: '⛪',
+    label: 'Vòm kính nhà thờ mở đôi 3D',
+    desc: 'Vuốt ngang mở hai cánh cửa vòm nhà thờ cổ điển xoay rộng 135° đón ánh sáng vào tấm thiệp',
+  },
+  {
+    id: 'ribbon-corset-lace',
+    emoji: '🎀',
+    label: 'Dây đan Corset rút mở 3D',
+    desc: 'Kéo dây ruy-băng đan chéo xuống dưới để nới lỏng và trượt mở đôi vạt thiệp thanh lịch',
+  },
+  {
+    id: 'bamboo-blind-roll',
+    emoji: '🎋',
+    label: 'Mành trúc hoàng gia cuộn lên 3D',
+    desc: 'Kéo thanh mành trúc ánh lụa cuộn dần lên trên thanh gỗ để mở trọn tấm thiệp cưới bên dưới',
+  },
+  {
+    id: 'magnetic-book-clasp',
+    emoji: '🧲',
+    label: 'Khóa nam châm da cao cấp 3D',
+    desc: 'Vuốt gạt dây khóa nam châm trái tim để lật mở bìa da thủ công sang trọng',
+  },
+  {
+    id: 'postage-airmail-tear',
+    emoji: '✈️',
+    label: 'Thư hàng không xé tem viền 3D',
+    desc: 'Vuốt từ trái sang phải xé dải tem viền đỏ xanh Par Avion để rút lá thư cưới bên trong',
+  },
+  {
+    id: 'mirror-compact-open',
+    emoji: '🪞',
+    label: 'Hộp gương ngọc trai mở nắp 3D',
+    desc: 'Kéo nắp hộp gương tròn khảm ngọc trai bật mở 150° để tấm thiệp cưới tỏa sáng rạng rỡ',
   },
 ];
 
@@ -1174,6 +1276,86 @@ const STYLE_LABELS: Record<
     defaultBtn: '→ Kéo Khóa Trái Tim Sang Phải',
     hint: 'Giữ móc khóa trái tim vàng và kéo trượt từ trái sang phải để mở túi lụa',
   },
+  'fullscreen-silk-veil': {
+    badge: 'Màn Lụa Full Màn Hình Nhẹ Nhàng',
+    defaultBtn: 'Vuốt Nhẹ Lên Để Mở Thiệp',
+    hint: 'Chạm và vuốt nhẹ hướng lên trên để vén màn lụa êm ái',
+  },
+  'fullscreen-horizon-split': {
+    badge: 'Tách Đôi Chân Trời Full Màn Hình',
+    defaultBtn: 'Vuốt Nhẹ Tách Đôi Màn Hình',
+    hint: 'Chạm và vuốt nhẹ lên hoặc xuống để tách đôi chân trời mở thiệp',
+  },
+  'fullscreen-atelier-gates': {
+    badge: 'Đôi Cánh Cửa Full Màn Hình Êm Ái',
+    defaultBtn: 'Vuốt Ngang Mở Đôi Cánh Cửa',
+    hint: 'Chạm và vuốt ngang nhẹ nhàng để mở hai cánh cửa lộ thiệp cưới',
+  },
+  'fullscreen-mist-bloom': {
+    badge: 'Sương Mờ Lan Tỏa Full Màn Hình',
+    defaultBtn: 'Vuốt Nhẹ Để Màn Sương Tan Dần',
+    hint: 'Chạm và vuốt nhẹ theo bất kỳ hướng nào để vén màn sương mở thiệp',
+  },
+  'perfume-bottle-cap': {
+    badge: 'Lọ Nước Hoa Pha Lê 3D',
+    defaultBtn: '↑ Kéo Nhấc Nắp Nước Hoa Lên',
+    hint: 'Giữ nắp vàng phía trên và kéo lên để mở lọ pha lê lộ thiệp',
+  },
+  'jewelry-clamshell': {
+    badge: 'Hộp Nhẫn Cưới Nhung 3D',
+    defaultBtn: '↑ Kéo Lên Mở Nắp Hộp Nhẫn',
+    hint: 'Giữ nắp hộp nhung và kéo lên trên để mở nắp hộp nhẫn cưới',
+  },
+  'origami-crane-unfold': {
+    badge: 'Hạc Giấy Origami 4 Cánh 3D',
+    defaultBtn: '✦ Kéo Bung 4 Cánh Giấy Origami',
+    hint: 'Giữ con dấu trung tâm và kéo ra ngoài để 4 cánh giấy bung mở',
+  },
+  'champagne-cork-pop': {
+    badge: 'Nút Bần Champagne Bật Mở 3D',
+    defaultBtn: '↑ Đẩy Nút Champagne Lên Trên',
+    hint: 'Giữ nút bần vàng phía trên và kéo lên để bật mở thiệp chúc mừng',
+  },
+  'pocket-watch-lid': {
+    badge: 'Đồng Hồ Quả Quýt Cổ Điển 3D',
+    defaultBtn: '← Vuốt Sang Trái Mở Nắp Đồng Hồ',
+    hint: 'Giữ nắp đồng hồ tròn và vuốt sang trái để xoay mở bản lề vàng',
+  },
+  'music-box-crank': {
+    badge: 'Hộp Nhạc Cổ Điển 3D',
+    defaultBtn: '↑ Kéo Mở Nắp Hộp Nhạc Cổ Điển',
+    hint: 'Giữ nắp hộp nhạc và kéo lên trên để xoay cót mở thiệp',
+  },
+  'stained-glass-arch': {
+    badge: 'Vòm Kính Nhà Thờ Mở Đôi 3D',
+    defaultBtn: '↔ Vuốt Ngang Mở Cửa Vòm Kính',
+    hint: 'Giữ cánh cửa vòm và vuốt sang ngang để mở rộng hai cánh kính',
+  },
+  'ribbon-corset-lace': {
+    badge: 'Dây Đan Corset Rút Mở 3D',
+    defaultBtn: '↓ Kéo Dây Ruy-Băng Đan Chéo Xuống',
+    hint: 'Giữ dải dây đan giữa và kéo xuống dưới để mở hai vạt thiệp',
+  },
+  'bamboo-blind-roll': {
+    badge: 'Mành Trúc Hoàng Gia Cuộn Lên 3D',
+    defaultBtn: '↑ Kéo Cuộn Mành Trúc Lên Trên',
+    hint: 'Giữ thân mành trúc và kéo thẳng lên trên để cuộn mở thiệp',
+  },
+  'magnetic-book-clasp': {
+    badge: 'Khóa Nam Châm Da Cao Cấp 3D',
+    defaultBtn: '← Vuốt Gạt Khóa Mở Bìa Da',
+    hint: 'Giữ bìa da và vuốt từ phải sang trái để gạt khóa nam châm mở bìa',
+  },
+  'postage-airmail-tear': {
+    badge: 'Thư Hàng Không Xé Tem 3D',
+    defaultBtn: '→ Vuốt Xé Dải Tem Hàng Không',
+    hint: 'Giữ dải tem viền đỏ xanh và vuốt từ trái sang phải để xé mở thư',
+  },
+  'mirror-compact-open': {
+    badge: 'Hộp Gương Ngọc Trai 3D',
+    defaultBtn: '↑ Kéo Mở Nắp Hộp Gương Ngọc Trai',
+    hint: 'Giữ nắp gương tròn ngọc trai và kéo lên trên để bật mở thiệp',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1185,34 +1367,48 @@ function computeInteractivePullProgress(
   switch (architecture) {
     case 'ticket-sleeve':
     case 'zipper-pouch-peel':
-      // Rip top perforated tear-strip OR unzip satin clutch left -> right
-      raw = dx / 130;
+    case 'postage-airmail-tear':
+      // Rip top perforated tear-strip OR unzip satin clutch / airmail strip left -> right
+      raw = dx / 125;
       break;
     case 'slider-matchbox':
     case 'sliding-glass-shoji':
     case 'polaroid-fan-deal':
-      // Slide tray / shoji glass doors / polaroid fan horizontally
-      raw = Math.abs(dx) / 110;
+    case 'fullscreen-atelier-gates':
+    case 'stained-glass-arch':
+      // Slide tray / shoji glass doors / polaroid fan / full-screen gates / stained glass horizontally
+      raw = Math.abs(dx) / 105;
       break;
     case 'crystal-prism':
-      // Pull velvet drawer downward OR slide clasp right
-      raw = Math.max(dy, dx * 0.85) / 105;
+    case 'ribbon-corset-lace':
+      // Pull velvet drawer or corset lace downward
+      raw = Math.max(dy, Math.abs(dx) * 0.75) / 100;
       break;
     case 'gift-box':
     case 'classic-envelope':
     case 'glass-bell-jar':
-      // Lift ribbon lid / top flap / glass bell jar upward
-      raw = Math.max(-dy, Math.abs(dx) * 0.65) / 95;
+    case 'fullscreen-silk-veil':
+    case 'perfume-bottle-cap':
+    case 'jewelry-clamshell':
+    case 'champagne-cork-pop':
+    case 'music-box-crank':
+    case 'bamboo-blind-roll':
+    case 'mirror-compact-open':
+      // Lift ribbon lid / top flap / bell jar / full-screen silk veil / cap / clamshell upward
+      raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':
     case 'vintage-locket':
-      // Turn hardcover / hinged locket lid right -> left
-      raw = Math.max(-dx, Math.abs(dx) * 0.65) / 105;
+    case 'pocket-watch-lid':
+    case 'magnetic-book-clasp':
+      // Turn hardcover / hinged locket / pocket watch / leather portfolio right -> left
+      raw = Math.max(-dx, Math.abs(dx) * 0.65) / 100;
       break;
     case 'fan-accordion':
     case 'hourglass-flip':
-      // Unfold Z-Fold OR flip vertical gimbal plaque up or down
-      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.6) / 100;
+    case 'fullscreen-horizon-split':
+      // Unfold Z-Fold / flip gimbal / split full-screen horizon vertically
+      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.55) / 96;
       break;
     case 'wax-ribbon-untie':
       // Pull satin bow downward or outward
@@ -1282,6 +1478,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const timersRef = useRef<number[]>([]);
   const nudgeTimerRef = useRef<number | null>(null);
   const openingTriggeredRef = useRef(false);
+  const dragRafRef = useRef<number | null>(null);
+  const tiltRafRef = useRef<number | null>(null);
+  const pendingDragRef = useRef<{ progress: number; dx: number; dy: number } | null>(null);
+  const pendingTiltRef = useRef<{ rx: number; ry: number } | null>(null);
   const dragPointerRef = useRef<{
     pointerId: number;
     startX: number;
@@ -1299,6 +1499,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     envelopeStyle,
     coverLayout
   );
+  const isFullScreenStyle = FULLSCREEN_ENVELOPE_ARCHITECTURES.has(architecture);
   const styleMeta = STYLE_LABELS[architecture];
   const cameraEntry = templateSignature?.cameraEntry || 'hero-zoom-forward';
   const particleTheme = templateSignature?.particleTheme || 'gold-sparks';
@@ -1310,6 +1511,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (nudgeTimerRef.current !== null) {
       window.clearTimeout(nudgeTimerRef.current);
       nudgeTimerRef.current = null;
+    }
+    if (dragRafRef.current !== null) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    if (tiltRafRef.current !== null) {
+      window.cancelAnimationFrame(tiltRafRef.current);
+      tiltRafRef.current = null;
     }
   };
 
@@ -1418,7 +1627,11 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       architecture === 'wax-ribbon-untie' ||
       architecture === 'lotus-bloom-3d' ||
       architecture === 'vintage-locket' ||
-      architecture === 'polaroid-fan-deal'
+      architecture === 'polaroid-fan-deal' ||
+      architecture === 'origami-crane-unfold' ||
+      architecture === 'pocket-watch-lid' ||
+      architecture === 'stained-glass-arch' ||
+      architecture === 'magnetic-book-clasp'
     ) {
       return Math.min(closedStageScale, isCompactViewport ? 0.68 : 0.86);
     }
@@ -1461,40 +1674,46 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     openingTriggeredRef.current = true;
     dragPointerRef.current = null;
+    if (dragRafRef.current !== null) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
     setIsDragging(false);
-    setDragProgress(0);
-    setDragDelta({ x: 0, y: 0 });
+    // Keep dragProgress at 1 (never snap back to 0!) so the opening animation continues forward seamlessly
+    setDragProgress(1);
 
     // Trigger audio unlock + playback synchronously inside the user's onClick / onTouchEnd / pointer gesture (iOS Safari compliant!)
     onStartOpen?.();
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
+    // Full-screen gentle opening styles glide open in one seamless continuous breath directly into the live Hero!
+    if (isFullScreenStyle) {
+      const tFin = window.setTimeout(() => {
+        setPhase('finishing');
+      }, 720);
+      const tDone = window.setTimeout(() => {
+        onOpen();
+      }, 1080);
+      timersRef.current = [tFin, tDone];
+      return;
+    }
+
     const liftDelay =
       architecture === 'classic-envelope'
-        ? 580
-        : architecture === 'ticket-sleeve'
-          ? 560
+        ? 460
+        : architecture === 'ticket-sleeve' || architecture === 'postage-airmail-tear'
+          ? 440
           : architecture === 'vinyl-turntable'
-            ? 520
-            : architecture === 'crystal-prism'
+            ? 440
+            : architecture === 'book-folio' || architecture === 'magnetic-book-clasp'
               ? 420
-              : architecture === 'gift-box'
-                ? 440
-                : architecture === 'trifold-gate'
-                  ? 460
-                  : architecture === 'royal-doors'
-                    ? 420
-                    : architecture === 'book-folio'
-                      ? 480
-                      : architecture === 'imperial-scroll'
-                        ? 420
-                        : 360;
+              : 340;
 
     const holdAfterLift =
       architecture === 'vinyl-turntable' || architecture === 'book-folio' || architecture === 'trifold-gate'
-        ? 1080
-        : 980;
+        ? 820
+        : 740;
 
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
@@ -1512,22 +1731,35 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   };
 
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (phase !== 'sealed') return;
+    if (phase !== 'sealed' || isDragging || isFullScreenStyle || isCompactViewport) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setTilt({
-      rx: Math.max(-10, Math.min(12, 4 - ny * 8)),
-      ry: Math.max(-12, Math.min(12, nx * 10)),
-    });
+    pendingTiltRef.current = {
+      rx: Math.max(-8, Math.min(10, 4 - ny * 6)),
+      ry: Math.max(-10, Math.min(10, nx * 8)),
+    };
+    if (tiltRafRef.current === null) {
+      tiltRafRef.current = window.requestAnimationFrame(() => {
+        tiltRafRef.current = null;
+        if (pendingTiltRef.current) {
+          setTilt(pendingTiltRef.current);
+        }
+      });
+    }
   };
 
   const handleStageMouseLeave = () => {
-    if (phase !== 'sealed') return;
+    if (phase !== 'sealed' || isFullScreenStyle) return;
+    pendingTiltRef.current = null;
+    if (tiltRafRef.current !== null) {
+      window.cancelAnimationFrame(tiltRafRef.current);
+      tiltRafRef.current = null;
+    }
     setTilt({ rx: 4, ry: 0 });
   };
 
-  // Unified interactive drag / tear / pull / swipe + tap engine for ALL 16 3D envelopes
+  // Unified rAF-throttled 60fps interactive drag / tear / pull / swipe engine for ALL 40 opening styles
   const handleEnvelopePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (phase !== 'sealed' || openingTriggeredRef.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1566,11 +1798,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     const nextProgress = computeInteractivePullProgress(architecture, dx, dy);
     st.lastProgress = nextProgress;
-    setDragProgress(nextProgress);
-    setDragDelta({ x: dx, y: dy });
 
-    // Auto-complete opening cleanly once the user physically tears / pulls past 62%
-    if (nextProgress >= 0.62) {
+    // Auto-complete opening smoothly once the user drags past 56% (full-screen) or 60% (3D)
+    const threshold = isFullScreenStyle ? 0.56 : 0.6;
+    if (nextProgress >= threshold) {
       try {
         if (e.currentTarget.hasPointerCapture(e.pointerId)) {
           e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1579,6 +1810,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
         // Ignore release errors
       }
       triggerOpenSequence();
+      return;
+    }
+
+    pendingDragRef.current = { progress: nextProgress, dx, dy };
+    if (dragRafRef.current === null) {
+      dragRafRef.current = window.requestAnimationFrame(() => {
+        dragRafRef.current = null;
+        const next = pendingDragRef.current;
+        if (!next || openingTriggeredRef.current) return;
+        setDragProgress(next.progress);
+        setDragDelta({ x: next.dx, y: next.dy });
+      });
     }
   };
 
@@ -1607,12 +1850,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     if (phase !== 'sealed' || openingTriggeredRef.current) {
       setIsDragging(false);
-      setDragProgress(0);
-      setDragDelta({ x: 0, y: 0 });
       return;
     }
 
-    if (!cancelled && st.lastProgress >= 0.36) {
+    if (!cancelled && st.lastProgress >= (isFullScreenStyle ? 0.24 : 0.34)) {
       // Genuine drag/tear/pull gesture reached threshold -> open smoothly!
       triggerOpenSequence();
       return;
@@ -1761,7 +2002,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     };
     const colors = particleColors[particleTheme] || particleColors['gold-sparks'];
     const isPetal = particleTheme === 'rose-petals' || particleTheme === 'sakura-blossoms' || particleTheme === 'emerald-leaves';
-    return SPARKLE_ANGLES.concat([22, 68, 112, 158, 202, 248, 292, 338]).map((deg, idx) => {
+    const angles = isCompactViewport
+      ? SPARKLE_ANGLES
+      : SPARKLE_ANGLES.concat([22, 68, 112, 158, 202, 248, 292, 338]);
+    return angles.map((deg, idx) => {
       const rad = (deg * Math.PI) / 180;
       const dist = idx < 8 ? 115 : 165;
       const tx = Math.cos(rad) * dist;
@@ -1770,20 +2014,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       return (
         <motion.span
           key={deg}
-          initial={{ x: 0, y: 0, scale: 0.3, opacity: 1, rotateX: 0, rotateY: 0, rotateZ: 0 }}
+          initial={{ x: 0, y: 0, scale: 0.3, opacity: 1, rotateZ: 0 }}
           animate={{
             x: tx,
             y: ty,
-            scale: [0.6, 1.35, 0.2],
-            opacity: [1, 0.95, 0],
-            rotateX: (idx % 2 === 0 ? 1 : -1) * 240,
-            rotateY: (idx % 3 === 0 ? 1 : -1) * 280,
+            scale: [0.6, 1.3, 0.2],
+            opacity: [1, 0.9, 0],
             rotateZ: deg + 120,
           }}
-          transition={{ duration: 0.95, delay: (idx % 4) * 0.04, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.85, delay: (idx % 4) * 0.035, ease: [0.16, 1, 0.3, 1] }}
           style={{
+            willChange: 'transform, opacity',
             backgroundColor: col,
-            boxShadow: `0 0 14px ${col}`,
             borderRadius: isPetal ? '70% 10% 70% 10%' : particleTheme === 'confetti-ribbon' ? '2px' : '9999px',
           }}
           className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${
@@ -1816,17 +2058,67 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           key={`envelope-3d-${architecture}-${themeId}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: isFinishing ? 0 : 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-          transition={{ duration: isFinishing ? 0.45 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ opacity: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } }}
+          transition={{ duration: isFinishing ? 0.42 : 0.65, ease: [0.22, 1, 0.36, 1] }}
           onMouseMove={contained ? undefined : handleStageMouseMove}
           onMouseLeave={contained ? undefined : handleStageMouseLeave}
-          style={{ background: palette.backdrop }}
+          style={{
+            background: isFullScreenStyle ? 'transparent' : palette.backdrop,
+            willChange: 'opacity',
+          }}
           className={
             contained
               ? 'absolute inset-0 z-40'
-              : 'fixed inset-0 z-50 overflow-x-hidden overflow-y-auto backdrop-blur-md'
+              : `fixed inset-0 z-50 overflow-x-hidden ${
+                  isFullScreenStyle ? 'overflow-hidden' : 'overflow-y-auto'
+                }`
           }
         >
+          {isFullScreenStyle ? (
+            <div
+              style={
+                contained
+                  ? { height: containedViewportHeight ? `${containedViewportHeight}px` : '100%' }
+                  : undefined
+              }
+              className={
+                contained
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
+                  : 'relative h-full w-full overflow-hidden'
+              }
+            >
+              <FullScreenEnvelopeStage
+                architecture={architecture}
+                phase={phase}
+                palette={palette}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                coverPhoto={coverPhoto}
+                weddingDateDisplay={weddingDateDisplay}
+                shortDate={shortDate}
+                initials={initials}
+                isBirthday={isBirthday}
+                isVip={isVip}
+                guestName={guestName}
+                dragProgress={dragProgress}
+                isDragging={isDragging}
+                hint={styleMeta.hint}
+                defaultBtn={styleMeta.defaultBtn}
+                showDragHintToast={showDragHintToast}
+                nudgeCount={nudgeCount}
+                normalizedPasscode={normalizedPasscode}
+                pinInput={pinInput}
+                pinError={pinError}
+                onPinChange={onPinChange}
+                onTriggerNudge={triggerGestureNudge}
+                onPointerDown={handleEnvelopePointerDown}
+                onPointerMove={handleEnvelopePointerMove}
+                onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+              />
+            </div>
+          ) : (
           <div
             onMouseMove={contained ? handleStageMouseMove : undefined}
             onMouseLeave={contained ? handleStageMouseLeave : undefined}
@@ -1840,37 +2132,35 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             }
             className={
               contained
-                ? 'sticky top-0 left-0 right-0 flex w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 py-4 backdrop-blur-md sm:px-4'
+                ? 'sticky top-0 left-0 right-0 flex w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4'
                 : 'relative flex min-h-full w-full flex-col items-center justify-center overflow-x-hidden px-3 pb-6 pt-16 sm:px-4 sm:py-6'
             }
           >
-          {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage */}
+          {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage (Zero expensive live blur filter!) */}
           {coverPhoto && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
               <img
                 src={coverPhoto}
                 alt=""
-                className="h-full w-full scale-110 object-cover opacity-25 blur-xl"
+                className="h-full w-full scale-105 object-cover opacity-18"
               />
               <div
                 style={{ background: palette.backdrop }}
-                className="absolute inset-0 opacity-78"
+                className="absolute inset-0 opacity-86"
               />
             </div>
           )}
 
-          {/* Floating Soft Golden Bokeh Light Orbs */}
+          {/* Pure-GPU Radial Ambient Bokeh (No blur-xl / blur-2xl filter cost!) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             {[
-              { left: '14%', top: '18%', size: 90, dur: 6.5 },
-              { left: '82%', top: '24%', size: 120, dur: 7.8 },
-              { left: '20%', top: '76%', size: 105, dur: 7.2 },
-              { left: '78%', top: '74%', size: 84, dur: 6.1 },
+              { left: '16%', top: '20%', size: 190 },
+              { left: '84%', top: '26%', size: 220 },
+              { left: '22%', top: '76%', size: 200 },
+              { left: '78%', top: '74%', size: 170 },
             ].map((orb, idx) => (
-              <motion.span
+              <span
                 key={idx}
-                animate={{ y: [0, -16, 0], opacity: [0.16, 0.34, 0.16] }}
-                transition={{ duration: orb.dur, repeat: Infinity, ease: 'easeInOut' }}
                 style={{
                   left: orb.left,
                   top: orb.top,
@@ -1878,27 +2168,24 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   height: orb.size,
                   background: `radial-gradient(circle, ${palette.ambientGlow} 0%, transparent 70%)`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
+                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full opacity-28"
               />
             ))}
           </div>
 
-          {/* Ambient spotlight */}
+          {/* Pure-GPU Ambient Spotlight */}
           <motion.div
             aria-hidden="true"
             animate={{
-              scale: isLifting ? 1.55 : [1, 1.08, 1],
-              opacity: isLifting ? 0.88 : [0.45, 0.65, 0.45],
+              scale: isLifting ? 1.45 : 1,
+              opacity: isLifting ? 0.8 : 0.45,
             }}
-            transition={{
-              duration: isLifting ? 0.9 : 4.2,
-              repeat: isLifting ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
             style={{
+              willChange: 'transform, opacity',
               background: `radial-gradient(circle, ${palette.ambientGlow} 0%, rgba(0,0,0,0) 68%)`,
             }}
-            className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-[44%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           />
 
           {/* Top Floating Editorial Header & Personalized Guest Invitation Card */}
@@ -1997,6 +2284,29 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               contained ? 'max-w-[330px]' : 'max-w-[385px] sm:max-w-[430px]'
             } flex-col items-center`}
           >
+            {/* 12 NEW GRAND 3D ARCHITECTURES (29..40) */}
+            {GRAND_3D_ENVELOPE_ARCHITECTURES.has(architecture) && (
+              <Envelope3DGrandStyles
+                architecture={architecture}
+                palette={palette}
+                phase={phase}
+                tilt={tilt}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                coverPhoto={coverPhoto}
+                weddingDateDisplay={weddingDateDisplay}
+                shortDate={shortDate}
+                initials={initials}
+                isBirthday={isBirthday}
+                dragProgress={dragProgress}
+                isDragging={isDragging}
+                renderInnerInvitationFace={renderInnerInvitationFace}
+                renderSparkleBurst={renderSparkleBurst}
+                renderWaxEmblem={renderWaxEmblem}
+              />
+            )}
+
             {/* 8 NEW ATELIER 3D ARCHITECTURES (17..24) */}
             {ATELIER_NEW_ENVELOPE_ARCHITECTURES.has(architecture) && (
               <Envelope3DAtelierStyles
@@ -4240,6 +4550,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             </p>
           </motion.div>
           </div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

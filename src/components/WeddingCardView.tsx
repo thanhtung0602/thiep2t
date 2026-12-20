@@ -1008,17 +1008,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         venueAddress={card.events[0]?.address}
       />
 
-      {/* Grand Choreographed Opening Transition (Double Curtain / Golden Bloom / Silk Veil / Iris Burst / Shutter) */}
-      <OpeningTransitionStage
-        isOpen={isEnvelopeOpen}
-        replayNonce={animationReplayNonce}
-        preset={resolvedAnimPreset}
-        themeId={card.themeId}
-        groomName={card.groom.shortName || card.groom.fullName}
-        brideName={card.bride.shortName || card.bride.fullName}
-        isBirthday={isBirthday}
-        contained={isPreview}
-      />
+      {/* Grand Choreographed Opening Transition (plays only when user explicitly clicks "Hiệu ứng mở" in Studio so live envelope opening transitions directly into Hero with ZERO double-curtain flash or stutter) */}
+      {animationReplayNonce > 0 && (
+        <OpeningTransitionStage
+          isOpen={isEnvelopeOpen}
+          replayNonce={animationReplayNonce}
+          preset={resolvedAnimPreset}
+          themeId={card.themeId}
+          groomName={card.groom.shortName || card.groom.fullName}
+          brideName={card.bride.shortName || card.bride.fullName}
+          isBirthday={isBirthday}
+          contained={isPreview}
+        />
+      )}
 
       {/* Compact Floating Corner Controls Stack (Top-Right: Music + Gentle Auto-Scroll) */}
       {isEnvelopeOpen && !isPreview && (
@@ -1271,8 +1273,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         preset={resolvedAnimPreset}
         role="hero"
         bidirectional={enableBidirectionalScroll}
-        delay={0.22}
-        replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
+        delay={0.08}
+        replayNonce={animationReplayNonce}
       >
         <div
           className={
@@ -1303,8 +1305,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           preset={resolvedAnimPreset}
           role="slide-down"
           bidirectional={enableBidirectionalScroll}
-          delay={0.35}
-          replayNonce={animationReplayNonce + (isEnvelopeOpen ? 1000 : 0)}
+          delay={0.14}
+          replayNonce={animationReplayNonce}
           className={`relative z-30 ${isSeamlessMonolith ? 'my-3' : '-mt-5 mb-4'} ${isMobileFrame ? 'px-3' : 'px-4'}`}
         >
           <div

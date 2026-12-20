@@ -184,7 +184,23 @@ export type Envelope3DStyleOption =
   | 'polaroid-fan-deal'
   | 'glass-bell-jar'
   | 'hourglass-flip'
-  | 'zipper-pouch-peel';
+  | 'zipper-pouch-peel'
+  | 'fullscreen-silk-veil'
+  | 'fullscreen-horizon-split'
+  | 'fullscreen-atelier-gates'
+  | 'fullscreen-mist-bloom'
+  | 'perfume-bottle-cap'
+  | 'jewelry-clamshell'
+  | 'origami-crane-unfold'
+  | 'champagne-cork-pop'
+  | 'pocket-watch-lid'
+  | 'music-box-crank'
+  | 'stained-glass-arch'
+  | 'ribbon-corset-lace'
+  | 'bamboo-blind-roll'
+  | 'magnetic-book-clasp'
+  | 'postage-airmail-tear'
+  | 'mirror-compact-open';
 
 export type GalleryStyleOption =
   | 'auto'

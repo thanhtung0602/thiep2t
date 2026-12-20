@@ -1033,7 +1033,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#6B5B4A] sm:mx-0">
                 Nền tảng thiết kế thiệp cưới online &amp; thiệp sinh nhật điện tử độc bản tại Việt Nam —{' '}
-                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp không trùng lặp, 24 phong bì 3D &amp; 22 kiểu Album 3D.
+                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp không trùng lặp, 40 kiểu mở thiệp 3D &amp; Full màn hình, 22 kiểu Album 3D.
               </p>
               <div className="mt-3.5 flex items-center justify-center gap-2 sm:justify-start">
                 <Link

@@ -582,8 +582,8 @@ export const ContactPage: React.FC = () => {
             <Clock className="h-4 w-4" />
             <span className="text-[11px] font-bold uppercase tracking-wider">Giờ làm việc</span>
           </div>
-          <p className="mt-2 font-semibold text-[#1E1713]">08:00 – 22:00</p>
-          <p className="mt-1 text-xs text-[#5C5149]">Tất cả các ngày trong tuần (kể cả Thứ 7 &amp; CN)</p>
+          <p className="mt-2 font-semibold text-[#1E1713]">Hỗ trợ 24/7</p>
+          <p className="mt-1 text-xs text-[#5C5149]">Luôn sẵn sàng tất cả các ngày trong tuần (kể cả Thứ 7, CN &amp; ngày lễ)</p>
         </div>
 
         <div className="rounded-2xl border border-[#E8D9BF]/75 bg-white/75 p-4">

@@ -1040,7 +1040,7 @@ export const LandingPage: React.FC = () => {
                   to="/lien-he"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-3.5 py-1.5 text-[11px] font-semibold text-[#8D7650] transition hover:border-[#C6A35B] hover:bg-white"
                 >
-                  <MessageCircleHeart className="h-3.5 w-3.5 text-[#C6A35B]" /> Hỗ trợ dâu rể 08:00 – 22:00
+                  <MessageCircleHeart className="h-3.5 w-3.5 text-[#C6A35B]" /> Hỗ trợ dâu rể 24/7
                 </Link>
               </div>
             </div>

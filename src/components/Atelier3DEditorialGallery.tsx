@@ -93,6 +93,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
   const dragDeltaXRef = useRef(0);
   const didDragRef = useRef(false);
   const [liveDragOffset, setLiveDragOffset] = useState(0);
+  const prevOffsetsRef = useRef<Map<string, number>>(new Map());
 
   // Track responsive breakpoint cleanly for adaptive 3D stage density
   useEffect(() => {
@@ -238,34 +239,72 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
     }, 60);
   };
 
-  // Visible spatial slots: adaptive for 2, 3, or 5+ templates
+  // Visible spatial slots: keep all templates mounted when total <= 8 so clicking left/right
+  // NEVER unmounts/remounts DOM nodes or re-decodes images (eliminates frame stutter!).
   const visibleSlots = useMemo(() => {
     if (total === 0) return [];
-    const offsets =
-      total === 2
-        ? [0, 1]
-        : viewportTier === 'desktop'
-          ? total >= 5
-            ? [-2, -1, 0, 1, 2]
-            : total >= 3
-              ? [-1, 0, 1]
-              : [0]
-          : total >= 3
-            ? [-1, 0, 1]
-            : [0];
+    const maxVisibleOffset =
+      viewportTier === 'desktop' ? (total >= 5 ? 2 : total >= 3 ? 1 : 0) : total >= 3 ? 1 : 0;
 
+    const getCircularOffset = (idx: number): number => {
+      if (total === 2) {
+        return idx === safeActiveIndex ? 0 : 1;
+      }
+      let diff = idx - safeActiveIndex;
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+      return diff;
+    };
+
+    if (total <= 8) {
+      return curatedTemplates.map((template, idx) => {
+        const offset = getCircularOffset(idx);
+        const hiddenBack = Math.abs(offset) > maxVisibleOffset;
+        return {
+          offset,
+          idx,
+          template,
+          hiddenBack,
+        };
+      });
+    }
+
+    const offsets: number[] = [];
+    for (let o = -maxVisibleOffset; o <= maxVisibleOffset; o += 1) {
+      offsets.push(o);
+    }
     return offsets.map((offset) => {
       const idx = wrapIndex(safeActiveIndex + offset, total);
       return {
         offset,
         idx,
         template: curatedTemplates[idx],
+        hiddenBack: false,
       };
     });
   }, [viewportTier, total, safeActiveIndex, curatedTemplates]);
 
-  // Compute bespoke stepped Atelier 3D plane coordinates per slot
-  const getSlotTransform = (offset: number) => {
+  // Remember each card's previous offset after render so wrap-around cards never fly across the stage
+  useEffect(() => {
+    const nextMap = new Map<string, number>();
+    visibleSlots.forEach((s) => nextMap.set(s.template.id, s.offset));
+    prevOffsetsRef.current = nextMap;
+  }, [visibleSlots]);
+
+  // Compute bespoke stepped Atelier 3D plane coordinates per slot (pure 2D/GPU transforms — 0 blur jitter)
+  const getSlotTransform = (offset: number, hiddenBack = false) => {
+    if (hiddenBack) {
+      const side = offset >= 0 ? 1 : -1;
+      return {
+        x: side * (viewportTier === 'mobile' ? 175 : 320),
+        y: 34,
+        scale: 0.56,
+        rotateY: 0,
+        opacity: 0,
+        zIndex: 1,
+      };
+    }
+
     const abs = Math.abs(offset);
     const dragShift = liveDragOffset * (offset === 0 ? 1 : 0.65);
 
@@ -274,7 +313,6 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
         return {
           x: dragShift,
           y: 0,
-          z: 0,
           scale: 1,
           rotateY: 0,
           opacity: 1,
@@ -284,10 +322,9 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
       return {
         x: offset * 142 + dragShift,
         y: 8,
-        z: 0,
         scale: 0.82,
         rotateY: 0,
-        opacity: 0.52,
+        opacity: 0.54,
         zIndex: 18,
       };
     }
@@ -297,7 +334,6 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
         return {
           x: dragShift,
           y: -6,
-          z: 50,
           scale: 1,
           rotateY: 0,
           opacity: 1,
@@ -307,9 +343,8 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
       return {
         x: offset * 185 + dragShift,
         y: 12,
-        z: -60,
         scale: 0.8,
-        rotateY: prefersReduced ? 0 : -offset * 10,
+        rotateY: prefersReduced ? 0 : -offset * 9,
         opacity: 0.72,
         zIndex: 20,
       };
@@ -320,7 +355,6 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
       return {
         x: dragShift,
         y: -8,
-        z: 64,
         scale: 1,
         rotateY: 0,
         opacity: 1,
@@ -329,23 +363,21 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
     }
     if (abs === 1) {
       return {
-        x: offset * 212 + dragShift,
+        x: offset * 204 + dragShift,
         y: 12,
-        z: -72,
-        scale: 0.8,
-        rotateY: prefersReduced ? 0 : -offset * 12,
-        opacity: 0.74,
+        scale: 0.81,
+        rotateY: prefersReduced ? 0 : -offset * 10,
+        opacity: 0.78,
         zIndex: 20,
       };
     }
     // Far exhibition plane (±2)
     return {
-      x: offset * 184 + dragShift,
+      x: offset * 168 + dragShift,
       y: 26,
-      z: -155,
-      scale: 0.65,
-      rotateY: prefersReduced ? 0 : -offset * 10,
-      opacity: 0.34,
+      scale: 0.66,
+      rotateY: prefersReduced ? 0 : -offset * 8,
+      opacity: 0.4,
       zIndex: 10,
     };
   };
@@ -472,7 +504,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
             </motion.div>
 
             {/* MAIN ATELIER GRID: 3D STAGE (8 COLS) + INDEPENDENT INFO PANEL (4 COLS) */}
-            <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">
+            <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-10">
               {/* LEFT / MAIN: ORIGINAL 3D EDITORIAL EXHIBITION STAGE */}
               <div className="relative lg:col-span-8">
                 <div
@@ -482,20 +514,26 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                   onPointerCancel={finalizeStageDrag}
                   onPointerLeave={finalizeStageDrag}
                   style={{ perspective: viewportTier === 'mobile' ? undefined : '1400px' }}
-                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-white/75 bg-white/42 shadow-[0_28px_70px_-34px_rgba(73,60,48,0.22)] backdrop-blur-xl sm:h-[490px] lg:h-[545px]"
+                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-white/75 shadow-[0_28px_70px_-34px_rgba(73,60,48,0.22)] sm:h-[490px] lg:h-[545px]"
                 >
+                  {/* Isolated static frosted backdrop layer — GPU caches blur ONCE, zero re-blur during card animation */}
+                  <div
+                    aria-hidden="true"
+                    style={{ transform: 'translateZ(0)', contain: 'strict' }}
+                    className="pointer-events-none absolute inset-0 z-0 bg-white/46 backdrop-blur-md"
+                  />
                   {/* Architectural Gallery Hairline Frame & Floor Pedestal Glow */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#C6A35B]/20"
+                    className="pointer-events-none absolute inset-3 z-0 rounded-[20px] border border-[#C6A35B]/20"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-6 left-1/2 h-10 w-[260px] -translate-x-1/2 rounded-full bg-[#493C30]/12 blur-2xl sm:w-[340px]"
+                    className="pointer-events-none absolute bottom-6 left-1/2 z-0 h-10 w-[260px] -translate-x-1/2 rounded-full bg-[#493C30]/12 blur-2xl sm:w-[340px]"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-10 bottom-10 hidden h-px bg-gradient-to-r from-transparent via-[#C6A35B]/35 to-transparent sm:block"
+                    className="pointer-events-none absolute inset-x-10 bottom-10 z-0 hidden h-px bg-gradient-to-r from-transparent via-[#C6A35B]/35 to-transparent sm:block"
                   />
 
                   {/* Subtle Top Exhibition Coordinate Tag */}
@@ -508,12 +546,15 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                     {String(total).padStart(2, '0')}
                   </div>
 
-                  {/* WINDOWED 3D EXHIBITION CARDS (ONLY 3–5 IN DOM FOR OPTIMAL PERFORMANCE) */}
-                  <div className="relative flex h-full w-full items-center justify-center">
-                    {visibleSlots.map(({ offset, idx, template }) => {
-                      const isCenter = offset === 0;
+                  {/* PERSISTENT GPU-SMOOTH 3D EXHIBITION CARDS (ZERO UNMOUNT/REMOUNT JITTER) */}
+                  <div className="relative z-10 flex h-full w-full items-center justify-center">
+                    {visibleSlots.map(({ offset, idx, template, hiddenBack }) => {
+                      const isCenter = offset === 0 && !hiddenBack;
                       const slotMeta = getLuxuryTemplateMeta(template);
-                      const pos = getSlotTransform(offset);
+                      const pos = getSlotTransform(offset, hiddenBack);
+                      const prevOffset = prevOffsetsRef.current.get(template.id);
+                      const isWrapTeleport =
+                        prevOffset !== undefined && Math.abs(offset - prevOffset) >= 3;
 
                       return (
                         <motion.div
@@ -522,28 +563,29 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                           animate={{
                             x: pos.x,
                             y: pos.y,
-                            z: pos.z,
                             scale: pos.scale,
                             rotateY: pos.rotateY,
                             opacity: pos.opacity,
                           }}
                           transition={
-                            prefersReduced
-                              ? { duration: 0.16 }
-                              : {
-                                  type: 'spring',
-                                  stiffness: 145,
-                                  damping: 24,
-                                  mass: 1.05,
-                                }
+                            prefersReduced || isWrapTeleport
+                              ? { duration: 0.01 }
+                              : liveDragOffset !== 0
+                                ? { duration: 0.06, ease: 'linear' }
+                                : {
+                                    duration: 0.5,
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }
                           }
                           style={{
                             zIndex: pos.zIndex,
-                            transformPerspective: viewportTier === 'mobile' ? undefined : 1400,
+                            backfaceVisibility: 'hidden',
+                            WebkitBackfaceVisibility: 'hidden',
+                            pointerEvents: hiddenBack ? 'none' : 'auto',
                             willChange: 'transform, opacity',
                           }}
                           onClick={() => {
-                            if (didDragRef.current) return;
+                            if (didDragRef.current || hiddenBack) return;
                             if (isCenter) {
                               setPreviewTemplate(template);
                             } else {
@@ -570,43 +612,14 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                           }`}
                         >
                           <div
-                            className={`relative overflow-hidden rounded-[18px] bg-[#FFFFFF] p-2 transition-shadow duration-500 ${
+                            className={`relative overflow-hidden rounded-[18px] bg-[#FFFFFF] p-2 ${
                               isCenter
-                                ? 'border border-[#C6A35B]/75 shadow-[0_30px_65px_-20px_rgba(73,60,48,0.34),0_0_0_1px_rgba(198,163,91,0.18)]'
-                                : 'border border-[#EDE5D8] shadow-[0_18px_40px_-22px_rgba(73,60,48,0.22)] hover:border-[#C6A35B]/60'
+                                ? 'border border-[#C6A35B]/80 shadow-[0_26px_54px_-20px_rgba(73,60,48,0.34)]'
+                                : 'border border-[#EDE5D8] shadow-[0_16px_34px_-22px_rgba(73,60,48,0.2)] hover:border-[#C6A35B]/60'
                             }`}
                           >
-                            {/* Subtle Overhead Exhibition Light Reflection on Center Card */}
-                            {isCenter && (
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-20 bg-gradient-to-b from-white/30 to-transparent"
-                              />
-                            )}
-
                             <div className="relative overflow-hidden rounded-[12px] bg-[#F7F4ED]">
                               <TemplateCoverPreview template={template} hideBadge />
-
-                              {/* Clean Tier Badge on Center Invitation */}
-                              {isCenter && (
-                                <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex items-center gap-1">
-                                  {template.isVip ? (
-                                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C6A35B] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white shadow-xs">
-                                      <Crown className="h-2.5 w-2.5" />
-                                      <span>VIP</span>
-                                    </span>
-                                  ) : (
-                                    <span className="rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#493C30] shadow-xs">
-                                      FREE
-                                    </span>
-                                  )}
-                                  {template.badge === 'Mới' && (
-                                    <span className="rounded-full bg-[#493C30] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#F7F4ED]">
-                                      NEW
-                                    </span>
-                                  )}
-                                </div>
-                              )}
 
                               {/* Subtle Click Cue on Side Cards */}
                               {!isCenter && viewportTier !== 'mobile' && (
@@ -614,14 +627,27 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                               )}
                             </div>
 
-                            {/* Minimalist Exhibition Plate under Artwork */}
+                            {/* Minimalist Exhibition Plate under Artwork (Tier pill placed cleanly here so artwork text is 100% clear) */}
                             <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-2">
                               <span className="truncate font-serif text-[12px] font-semibold text-[#493C30]">
                                 {template.name}
                               </span>
-                              <span className="shrink-0 font-mono text-[9.5px] text-[#8D7650]">
-                                {slotMeta.code}
-                              </span>
+                              <div className="flex shrink-0 items-center gap-1">
+                                {isCenter && (
+                                  <span
+                                    className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wider ${
+                                      template.isVip
+                                        ? 'bg-[#C6A35B] text-white'
+                                        : 'border border-[#DFC79A] bg-[#F7F4ED] text-[#493C30]'
+                                    }`}
+                                  >
+                                    {template.isVip ? 'VIP' : 'FREE'}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[9.5px] text-[#8D7650]">
+                                  {slotMeta.code}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </motion.div>
@@ -633,9 +659,10 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.92 }}
+                    onPointerDown={(e) => e.stopPropagation()}
                     onClick={handlePrev}
                     aria-label="Mẫu thiệp trước"
-                    className="absolute left-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] backdrop-blur-md transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:left-4 sm:h-12 sm:w-12"
+                    className="absolute left-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:left-4 sm:h-12 sm:w-12"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </motion.button>
@@ -643,9 +670,10 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.92 }}
+                    onPointerDown={(e) => e.stopPropagation()}
                     onClick={handleNext}
                     aria-label="Mẫu thiệp tiếp theo"
-                    className="absolute right-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] backdrop-blur-md transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:right-4 sm:h-12 sm:w-12"
+                    className="absolute right-3 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/95 text-[#493C30] shadow-[0_10px_24px_-8px_rgba(73,60,48,0.22)] transition hover:border-[#C6A35B] hover:text-[#8D7650] sm:right-4 sm:h-12 sm:w-12"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </motion.button>
@@ -700,16 +728,17 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                 </div>
               </div>
 
-              {/* RIGHT / BELOW: INDEPENDENT EDITORIAL INFORMATION PANEL (FROSTED GLASS) */}
+              {/* RIGHT / BELOW: INDEPENDENT EDITORIAL INFORMATION PANEL (FIXED MIN-HEIGHT — ZERO VERTICAL JUMP!) */}
               <div className="lg:col-span-4">
-                <div className="rounded-[24px] border border-white/75 bg-white/62 p-6 shadow-[0_20px_50px_-28px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:p-7">
-                  <AnimatePresence mode="wait">
+                <div className="flex flex-col justify-between rounded-[24px] border border-white/75 bg-white/72 p-6 shadow-[0_20px_50px_-28px_rgba(73,60,48,0.18)] backdrop-blur-md sm:p-7 lg:min-h-[545px]">
+                  <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={activeTemplate.id}
-                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="flex flex-1 flex-col justify-between"
                     >
                       {/* Code, Style & VIP/FREE Tier */}
                       <div className="flex flex-wrap items-center justify-between gap-2">

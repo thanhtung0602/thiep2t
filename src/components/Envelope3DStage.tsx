@@ -59,38 +59,62 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
-    label: 'Bìa thiệp Hồng Nhung & Hoa Rơi',
-    desc: 'Nền đỏ nhung hoa rơi nhẹ nhàng, thẻ mời kem ấm gắn ấn sáp trái tim & nút "Mở thiệp" lấp lánh',
+    label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
+    desc: '4 cụm mẫu đơn hồng phấn nở bung 4 góc chéo kèm 16 cánh hoa tỏa tròn khi bấm Mở thiệp',
   },
   {
     id: 'cover-champagne-arch',
-    emoji: '🏛️',
-    label: 'Bìa thiệp Vòm Kem Sữa & Nhũ Vàng',
-    desc: 'Thiệp bìa khung vòm giấy kem viền vàng Champagne, bụi sao bay lên & ấn monogram nổi bật',
+    emoji: '🪷',
+    label: 'Hoa Tỏa Ra • Vòng Hoa 8 Cánh Bung Tròn',
+    desc: '8 lớp hoa hồng Champagne xếp vòng Mandala bung nở đồng loạt 360° quanh bìa vòm kem sữa',
   },
   {
     id: 'cover-emerald-garden',
     emoji: '🌿',
-    label: 'Bìa thiệp Khu Vườn Xanh Rêu & Lá Rơi',
-    desc: 'Nền xanh rêu Bắc Âu lá rơi êm dịu, thẻ mời giấy lanh vẽ cành khuynh diệp & dấu sáp lá xanh',
+    label: 'Hoa Tỏa Ra • Cổng Hoa Xanh Rêu Rẽ Đôi',
+    desc: 'Hai dải hoa trà & khuynh diệp rẽ rộng sang trái - phải như bước qua cổng vườn bí mật',
   },
   {
     id: 'cover-crimson-songhy',
     emoji: '🏮',
-    label: 'Bìa thiệp Đỏ Son Song Hỷ Hoàng Gia',
-    desc: 'Nền đỏ sơn mài tia sáng vàng, thẻ mời viền gấm cổ điển gắn dấu sáp chữ Song Hỷ & nút "Mở thiệp hỷ"',
+    label: 'Hoa Tỏa Ra • Xoáy Hoa Đỏ Son Song Hỷ',
+    desc: 'Các cụm hoa hồng đỏ & cánh vàng cuộn xoáy tròn theo chiều kim đồng hồ mở lộ thiệp hỷ',
   },
   {
     id: 'cover-midnight-starlight',
-    emoji: '🌙',
-    label: 'Bìa thiệp Dạ Tiệc Đêm Sao & Pha Lê',
-    desc: 'Bầu trời xanh đêm lấp lánh ánh sao, thẻ mời dạ tiệc viền ánh kim & dấu sao vàng tinh xảo',
+    emoji: '🎆',
+    label: 'Hoa Tỏa Ra • Pháo Hoa Đêm Sao 2 Tầng',
+    desc: 'Vòng sóng ánh kim & 2 đợt pháo hoa sao ngân hà bung sáng liên tiếp trên nền dạ tiệc đêm',
   },
   {
     id: 'cover-photo-polaroid',
-    emoji: '📸',
-    label: 'Bìa thiệp Khung Ảnh Cưới Lãng Mạn',
-    desc: 'Nền ảnh cưới mờ ấm áp kèm thẻ mời in khung ảnh vòm cặp đôi, tên khách mời & nút "Mở thiệp"',
+    emoji: '🕊️',
+    label: 'Hoa Tỏa Ra • Màn Hoa Bách Hợp Bay Lên',
+    desc: 'Hoa bách hợp trắng quanh khung ảnh cưới bay bổng lên cao như vén khăn voan cô dâu',
+  },
+  {
+    id: 'cover-sakura-waterfall',
+    emoji: '🌺',
+    label: 'Hoa Tỏa Ra • Thác Hoa Anh Đào Tuôn Rơi',
+    desc: 'Vòm hoa anh đào phía trên vỡ bung thành thác 22 cánh hoa tuôn chéo mềm mại khắp màn hình',
+  },
+  {
+    id: 'cover-butterfly-flora',
+    emoji: '🦋',
+    label: 'Hoa Tỏa Ra • Đôi Cánh Bướm Hoa Vỗ 3D',
+    desc: 'Hai cánh bướm kết từ hoa màu nước vỗ mở 3D hai bên sườn thiệp rồi bay tỏa cánh hoa tím',
+  },
+  {
+    id: 'cover-sunburst-gold',
+    emoji: '☀️',
+    label: 'Hoa Tỏa Ra • Hào Quang Tia Nắng Vàng',
+    desc: '12 tia nắng ánh kim cùng 6 chùm hoa hồng kem bung tỏa rực rỡ từ tâm bìa như bình minh',
+  },
+  {
+    id: 'cover-spiral-ribbon',
+    emoji: '🎀',
+    label: 'Hoa Tỏa Ra • Rèm Hoa Tách Đôi Trên Dưới',
+    desc: 'Dải hoa xanh sứ phía trên nâng lên và dải hoa dưới trượt xuống tách ngang mở trọn thiệp',
   },
   {
     id: 'classic-envelope',
@@ -1426,6 +1450,26 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Mở thiệp',
     hint: 'Chạm nút Mở thiệp hoặc vuốt nhẹ lên trên để mở thiệp cưới',
   },
+  'cover-sakura-waterfall': {
+    badge: 'Hoa Tỏa Ra • Thác Hoa Anh Đào',
+    defaultBtn: 'Mở thác hoa',
+    hint: 'Chạm nút Mở thác hoa hoặc vuốt nhẹ để hoa anh đào tuôn rơi mở thiệp',
+  },
+  'cover-butterfly-flora': {
+    badge: 'Hoa Tỏa Ra • Cánh Bướm Hoa 3D',
+    defaultBtn: 'Mở cánh hoa',
+    hint: 'Chạm nút Mở cánh hoa hoặc vuốt nhẹ để đôi cánh bướm hoa vỗ mở 3D',
+  },
+  'cover-sunburst-gold': {
+    badge: 'Hoa Tỏa Ra • Hào Quang Tia Nắng',
+    defaultBtn: 'Mở ánh hoa',
+    hint: 'Chạm nút Mở ánh hoa hoặc vuốt nhẹ để tia nắng và hoa bung tỏa',
+  },
+  'cover-spiral-ribbon': {
+    badge: 'Hoa Tỏa Ra • Rèm Hoa Tách Trên Dưới',
+    defaultBtn: 'Mở rèm hoa',
+    hint: 'Chạm nút Mở rèm hoa hoặc vuốt nhẹ để hai dải hoa tách đôi mở thiệp',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1470,6 +1514,10 @@ function computeInteractivePullProgress(
     case 'cover-crimson-songhy':
     case 'cover-midnight-starlight':
     case 'cover-photo-polaroid':
+    case 'cover-sakura-waterfall':
+    case 'cover-butterfly-flora':
+    case 'cover-sunburst-gold':
+    case 'cover-spiral-ribbon':
       // Lift ribbon lid / top flap / bell jar / full-screen silk veil / editorial cover card upward
       raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;

@@ -93,7 +93,7 @@ export const LandingPage: React.FC = () => {
   usePageSeo({
     title: `Thiệp 2T — Luxury Wedding Gallery & Tạo Thiệp Cưới Online Đẹp, Miễn Phí (${FULL_TEMPLATE_CATALOG.length} Mẫu)`,
     description:
-      `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online và thiệp sinh nhật điện tử độc bản tại Thiệp 2T (thiep2t.id.vn). 46 kiểu mở thiệp 3D & bìa mời toàn màn hình, 22 kiểu Album ảnh 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & lì xì VietQR.`,
+      `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online và thiệp sinh nhật điện tử độc bản tại Thiệp 2T (thiep2t.id.vn). 50 kiểu mở thiệp 3D & Hoa Tỏa Ra toàn màn hình, 22 kiểu Album ảnh 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & lì xì VietQR.`,
     canonicalPath: '/',
   });
 
@@ -834,7 +834,7 @@ export const LandingPage: React.FC = () => {
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#493C30]">
                     {[
-                      `Mở khóa trọn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu VIP, 46 kiểu mở thiệp & 22 kiểu Album 3D`,
+                      `Mở khóa trọn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu VIP, 50 kiểu mở thiệp & 22 kiểu Album 3D`,
                       'Cá nhân hóa tên từng khách mời trên link Zalo/Messenger, phong bì & đầu thiệp',
                       'Nhúng Video Pre-Wedding HD, Bảng màu Dress Code & hiệu ứng rơi độc quyền',
                       'Khóa thiệp bằng Mã PIN + Xóa hoàn toàn logo Thiệp 2T + Tải MP3 riêng',
@@ -1033,7 +1033,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#6B5B4A] sm:mx-0">
                 Nền tảng thiết kế thiệp cưới online &amp; thiệp sinh nhật điện tử độc bản tại Việt Nam —{' '}
-                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp không trùng lặp, 46 kiểu mở thiệp 3D &amp; bìa mời toàn màn hình, 22 kiểu Album 3D.
+                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp không trùng lặp, 50 kiểu mở thiệp 3D &amp; Hoa Tỏa Ra toàn màn hình, 22 kiểu Album 3D.
               </p>
               <div className="mt-3.5 flex items-center justify-center gap-2 sm:justify-start">
                 <Link

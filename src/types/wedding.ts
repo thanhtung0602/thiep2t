@@ -222,7 +222,11 @@ export type Envelope3DStyleOption =
   | 'cover-emerald-garden'
   | 'cover-crimson-songhy'
   | 'cover-midnight-starlight'
-  | 'cover-photo-polaroid';
+  | 'cover-photo-polaroid'
+  | 'cover-sakura-waterfall'
+  | 'cover-butterfly-flora'
+  | 'cover-sunburst-gold'
+  | 'cover-spiral-ribbon';
 
 export type GalleryStyleOption =
   | 'auto'

@@ -458,14 +458,14 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'vn-bach-hop-khung-vang': {
-    architecture: 'perfume-bottle-cap',
+    architecture: 'cover-butterfly-flora',
     cameraEntry: 'hero-zoom-forward',
     particleTheme: 'emerald-leaves',
     sealShape: 'diamond-gem',
     revealTransition: 'rise-float',
   },
   'vn-hoa-xanh-navy': {
-    architecture: 'music-box-crank',
+    architecture: 'cover-spiral-ribbon',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'starlight-prism',
     sealShape: 'heart-locket',
@@ -486,7 +486,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'rise-float',
   },
   'vn-sen-hong-thuan-viet': {
-    architecture: 'lotus-bloom-3d',
+    architecture: 'cover-sakura-waterfall',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'sakura-blossoms',
     sealShape: 'heart-locket',
@@ -507,7 +507,7 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'curtain-lift',
   },
   'vn-hoa-mai-nam-bo': {
-    architecture: 'gift-box',
+    architecture: 'cover-sunburst-gold',
     cameraEntry: 'orbital-sweep-right',
     particleTheme: 'gold-sparks',
     sealShape: 'imperial-octagon',

@@ -224,19 +224,22 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     (tpl.isVip ? 18 : 12) +
     Math.max(0, FULL_TEMPLATE_CATALOG.length - idx);
 
-  const displayCategory = isBirthday
-    ? 'Sinh nhật'
-    : tpl.category === 'traditional'
-      ? 'Truyền thống'
-      : tpl.category === 'luxury-dark'
-        ? 'Luxury'
-        : tpl.category === 'floral'
-          ? 'Hoa lá'
-          : tpl.category === 'modern'
-            ? 'Hiện đại'
-            : tpl.category === 'destination'
-              ? 'Biển & Du lịch'
-              : 'Gen Z & Sáng tạo';
+  const displayCategory =
+    tpl.categoryLabel === 'Phong cách cổ điển'
+      ? 'Phong cách cổ điển'
+      : isBirthday
+        ? 'Sinh nhật'
+        : tpl.category === 'traditional'
+          ? 'Truyền thống'
+          : tpl.category === 'luxury-dark'
+            ? 'Luxury'
+            : tpl.category === 'floral'
+              ? 'Hoa lá'
+              : tpl.category === 'modern'
+                ? 'Hiện đại'
+                : tpl.category === 'destination'
+                  ? 'Biển & Du lịch'
+                  : 'Gen Z & Sáng tạo';
 
   META_MAP.set(tpl.id, {
     code: `T2T-${String(idx + 1).padStart(3, '0')}`,

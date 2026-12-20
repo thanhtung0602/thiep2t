@@ -789,8 +789,8 @@ const COVER_LAYOUT_TOKEN_OVERRIDES: Partial<Record<TemplateCoverLayout, Partial<
     footerText: 'text-[#7A4C45]',
   },
   'vn-khuynh-diep-suong-mai': {
-    label: 'Khuynh Diệp Sương Mai — Cổng Vòm Thảo Mộc',
-    shortLabel: 'Khuynh Diệp',
+    label: 'Phong Cách Cổ Điển 01',
+    shortLabel: 'Cổ Điển 01',
     isDark: false,
     swatchPrimary: '#F8FBF7',
     swatchAccent: '#355E4B',
@@ -817,8 +817,8 @@ const COVER_LAYOUT_TOKEN_OVERRIDES: Partial<Record<TemplateCoverLayout, Partial<
     footerText: 'text-[#2A4A3B]',
   },
   'vn-nang-som-champagne': {
-    label: 'Nắng Sớm Champagne — Tạp Chí Bìa Đôi',
-    shortLabel: 'Nắng Champagne',
+    label: 'Phong Cách Cổ Điển 02',
+    shortLabel: 'Cổ Điển 02',
     isDark: false,
     swatchPrimary: '#FFFDF7',
     swatchAccent: '#9C7430',

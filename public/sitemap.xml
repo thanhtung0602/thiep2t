@@ -19,18 +19,6 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://thiep2t.id.vn/cuoi/van-nam-huyen-trang-navy</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://thiep2t.id.vn/cuoi/minh-quan-thao-nhi-hong-phai</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://thiep2t.id.vn/cuoi/hoang-bach-khanh-chi-khuynh-diep</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -38,12 +26,6 @@
   </url>
   <url>
     <loc>https://thiep2t.id.vn/cuoi/quang-khai-ngoc-han-champagne</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://thiep2t.id.vn/cuoi/dang-phuc-minh-anh-duyen-tram-nam</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

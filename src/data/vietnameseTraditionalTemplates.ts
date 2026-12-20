@@ -107,12 +107,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-khuynh-diep-suong-mai',
     slug: 'hoang-bach-khanh-chi-khuynh-diep',
-    templateName: 'Khuynh Diệp Sương Mai — Cổng Vòm Thảo Mộc',
+    templateName: 'Phong Cách Cổ Điển 01',
     subtitle:
       'Giấy mỹ thuật xanh sương liền khối kết hợp khung vòm ảnh cưới ôm hoa trà trắng - khuynh diệp màu nước, mở thiệp cổng hoa vườn rẽ đôi',
     category: 'floral',
-    categoryLabel: 'Thảo Mộc Đà Lạt',
-    tags: ['Khuynh Diệp', 'Hoa Trà Trắng', 'Cổng Vòm', 'Liền Khối'],
+    categoryLabel: 'Phong cách cổ điển',
+    tags: ['Phong cách cổ điển', 'Khuynh Diệp', 'Cổng Vòm', 'Liền Khối'],
     coverLayout: 'vn-khuynh-diep-suong-mai',
     themeId: 'garden-floral',
     isVip: true,
@@ -159,12 +159,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-nang-som-champagne',
     slug: 'quang-khai-ngoc-han-champagne',
-    templateName: 'Nắng Sớm Champagne — Tạp Chí Bìa Đôi',
+    templateName: 'Phong Cách Cổ Điển 02',
     subtitle:
       'Bố cục tạp chí bất đối xứng hiện đại trên nền giấy kem mật ong phủ hoa hồng Champagne màu nước, mở thiệp hào quang 12 tia nắng vàng',
     category: 'modern',
-    categoryLabel: 'Editorial Champagne',
-    tags: ['Tạp Chí Đôi', 'Hoa Champagne', 'Kem Vàng', 'Liền Khối'],
+    categoryLabel: 'Phong cách cổ điển',
+    tags: ['Phong cách cổ điển', 'Hoa Champagne', 'Kem Vàng', 'Liền Khối'],
     coverLayout: 'vn-nang-som-champagne',
     themeId: 'modern-ivory',
     isVip: true,

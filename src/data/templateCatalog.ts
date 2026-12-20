@@ -229,22 +229,18 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
 ];
 
 /**
- * Curated 5-suite Flagship Pure-White Wedding Collection.
- * Every suite has its own distinct layout, palette, exclusive artwork/ornament, opening choreography & album.
+ * Curated 2-template Classical Wedding Collection (003 & 004 — Phong cách cổ điển).
  */
-const CURATED_5_LAYOUT_ORDER: TemplateCoverLayout[] = [
-  'vn-hoa-xanh-navy',
-  'vn-vuon-hoa-hong-phai',
+const CURATED_2_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
-  'vn-duyen-tram-nam',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(
   ALL_TEMPLATE_CANDIDATES.map((item) => [item.coverLayout, item])
 );
 
-export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_5_LAYOUT_ORDER.map((layout) =>
+export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_2_LAYOUT_ORDER.map((layout) =>
   CANDIDATES_BY_LAYOUT.get(layout)
 ).filter((item): item is TemplateItem => Boolean(item));
 

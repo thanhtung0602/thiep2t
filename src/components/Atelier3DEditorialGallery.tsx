@@ -238,19 +238,21 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
     }, 60);
   };
 
-  // Visible spatial slots: 5 cards on desktop (-2..+2), 3 cards on tablet/mobile (-1..+1)
+  // Visible spatial slots: adaptive for 2, 3, or 5+ templates
   const visibleSlots = useMemo(() => {
     if (total === 0) return [];
     const offsets =
-      viewportTier === 'desktop'
-        ? total >= 5
-          ? [-2, -1, 0, 1, 2]
+      total === 2
+        ? [0, 1]
+        : viewportTier === 'desktop'
+          ? total >= 5
+            ? [-2, -1, 0, 1, 2]
+            : total >= 3
+              ? [-1, 0, 1]
+              : [0]
           : total >= 3
             ? [-1, 0, 1]
-            : [0]
-        : total >= 3
-          ? [-1, 0, 1]
-          : [0];
+            : [0];
 
     return offsets.map((offset) => {
       const idx = wrapIndex(safeActiveIndex + offset, total);
@@ -430,7 +432,11 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
               {/* Curated Quick Filter Strip + Mode Toggle */}
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:items-center">
                 <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-white/75 bg-white/60 p-1 shadow-2xs backdrop-blur-md">
-                  {ATELIER_CURATED_TABS.map((tab) => {
+                  {ATELIER_CURATED_TABS.filter(
+                    (tab) =>
+                      tab.id === 'all' ||
+                      FULL_TEMPLATE_CATALOG.some((tpl) => matchesLuxuryCategory(tpl, tab.id))
+                  ).map((tab) => {
                     const isActive = curatedCategory === tab.id;
                     return (
                       <button

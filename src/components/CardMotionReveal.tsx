@@ -108,9 +108,9 @@ export function useBidirectionalInView(
 
     const rootEl = scrollRoot?.current ?? null;
 
-    // Entry observer triggers inside the lower-third viewing sweet spot (-11% bottom / -6% tall)
-    // so during gentle auto-scroll, guests watch the full entrance unfold clearly instead of offscreen.
-    const entryMargin = tallSection ? "0px 0px -6% 0px" : "0px 0px -11% 0px";
+    // Wait until elements scroll up near the vertical center of the viewport (-38% from bottom;
+    // -26% for tall outer containers) so guests watch every entrance unfold right in their focal zone.
+    const entryMargin = tallSection ? "0px 0px -26% 0px" : "0px 0px -38% 0px";
     const entryObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
@@ -157,7 +157,36 @@ export function useBidirectionalInView(
       exitObserver.observe(node);
     }
 
-    // Ensure elements sitting at the very bottom (e.g. short Footer) always reveal as scroll reaches the end
+    // Ensure elements sitting in the bottom 38% of the page (e.g. Footer / bottom cards)
+    // always reveal smoothly once the user (or auto-scroll) reaches near the bottom.
+    const revealIfVisibleAtPageEnd = () => {
+      const scrollEl = rootEl;
+      let remainingBottom = Infinity;
+      let viewTop = 0;
+      let viewBottom = window.innerHeight;
+
+      if (scrollEl) {
+        remainingBottom =
+          scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+        const rootRect = scrollEl.getBoundingClientRect();
+        viewTop = rootRect.top;
+        viewBottom = rootRect.bottom;
+      } else {
+        const docEl = document.documentElement;
+        remainingBottom = docEl.scrollHeight - window.scrollY - window.innerHeight;
+      }
+
+      if (remainingBottom > 180) return;
+
+      const rect = node.getBoundingClientRect();
+      if (rect.top <= viewBottom - 8 && rect.bottom >= viewTop) {
+        hasEnteredRef.current = true;
+        setState((prev) =>
+          prev.isVisible ? prev : { ...prev, isVisible: true },
+        );
+      }
+    };
+
     const handleNearBottom = () => {
       const rect = node.getBoundingClientRect();
       if (rect.top <= window.innerHeight + 24 && rect.bottom >= 0) {
@@ -167,12 +196,18 @@ export function useBidirectionalInView(
         );
       }
     };
+
+    const scrollTarget: EventTarget = rootEl || window;
+    scrollTarget.addEventListener("scroll", revealIfVisibleAtPageEnd, {
+      passive: true,
+    });
     window.addEventListener("thiep2t:autoscroll-near-bottom", handleNearBottom);
 
     entryObserver.observe(node);
     return () => {
       entryObserver.disconnect();
       exitObserver?.disconnect();
+      scrollTarget.removeEventListener("scroll", revealIfVisibleAtPageEnd);
       window.removeEventListener(
         "thiep2t:autoscroll-near-bottom",
         handleNearBottom,

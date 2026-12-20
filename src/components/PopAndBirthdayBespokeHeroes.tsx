@@ -223,46 +223,47 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
     );
   }
 
-  // 5. GENZ IG STORY — Full-Screen Social Story UI Card
+  // 5. GENZ IG STORY — 2026 Minimalist Pure-White Social Journal Story
   if (layout === 'genz-ig-story') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#FDE2E4]/38 via-[#FCE7F3]/20 to-transparent px-4 pb-16 pt-16 sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-[370px] overflow-hidden rounded-[34px] border-[5px] border-[#1F1F1F] bg-[#111111] shadow-2xl">
-          <div className="relative aspect-[9/14] w-full overflow-hidden">
-            <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
-            {/* Top Story Progress Bars & User Handle */}
-            <div className="absolute inset-x-3 top-3 z-10">
-              <div className="grid grid-cols-3 gap-1">
-                <span className="h-1 rounded-full bg-white" />
-                <span className="h-1 rounded-full bg-white/80" />
-                <span className="h-1 rounded-full bg-white/35" />
-              </div>
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-white">
-                <div className="flex min-w-0 items-center gap-2">
-                  <img src={card.bride.avatarUrl} alt="avatar" className="h-7 w-7 shrink-0 rounded-full border-2 border-[#EC4899] object-cover" />
-                  <span className="truncate text-xs font-bold">@{groom.toLowerCase().replace(/\s+/g, '')}_{bride.toLowerCase().replace(/\s+/g, '')}</span>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#EC4899] px-2 py-0.5 text-[9px] font-black uppercase">LIVE</span>
-              </div>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-center text-[#1E293B] sm:px-8 sm:pt-14`}>
+        <div className="mx-auto max-w-[390px]">
+          {freeWatermark}
+          {/* Clean Hairline Story Progress Indicator */}
+          <div className="mb-4 grid grid-cols-3 gap-1.5 px-1">
+            <span className="h-1 rounded-full bg-[#E11D48]" />
+            <span className="h-1 rounded-full bg-[#E11D48]/55" />
+            <span className="h-1 rounded-full bg-[#CBD5E1]" />
+          </div>
+          <div className="mb-4 flex items-center justify-between gap-2 px-1">
+            <div className="flex min-w-0 items-center gap-2">
+              <img src={card.bride.avatarUrl} alt="avatar" className="h-7 w-7 shrink-0 rounded-full border border-[#E11D48] object-cover" />
+              <span className="truncate font-mono text-[11px] font-semibold text-[#334155]">
+                @{groom.toLowerCase().replace(/\s+/g, '')}_{bride.toLowerCase().replace(/\s+/g, '')}
+              </span>
             </div>
-            {/* Bottom Story Sticker Overlay */}
-            <div className="absolute inset-x-4 bottom-5 z-10 text-center text-white">
-              {freeWatermark}
-              <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} ♥ ${bride}`} editableText controls={subElementControls}>
-                {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className="font-serif text-3xl font-bold drop-shadow">
-                    {text}
-                  </h1>
-                )}
-              </EditableSlot>
-              <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-bold backdrop-blur-md">
-                <span>📅 {card.weddingDateDisplay}</span>
-              </div>
-              <div className="mt-3 flex justify-center gap-2 text-lg">
-                <span>😍</span><span>💍</span><span>🥂</span><span>🔥</span>
-              </div>
+            <span className="shrink-0 rounded-full border border-[#E11D48]/35 bg-[#FFF1F2] px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#E11D48]">
+              STORY • 2027
+            </span>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white p-2 shadow-[0_14px_34px_rgba(30,41,59,0.1)]">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl">
+              <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
             </div>
+          </div>
+
+          <div className="mt-6">
+            <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
+              {({ text, color }) => (
+                <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="text-3xl font-semibold text-[#1E293B] sm:text-4xl">
+                  {text}
+                </h1>
+              )}
+            </EditableSlot>
+            <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-1 text-xs font-semibold tracking-wider text-[#E11D48]">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
           </div>
         </div>
       </section>
@@ -445,28 +446,28 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
     );
   }
 
-  // 11. BIRTHDAY FLORAL BRUNCH — Garden Tea-Party Brunch Arch Card
+  // 11. BIRTHDAY FLORAL BRUNCH — 2026 Botanical Tea-Party Pure-White Arch
   if (layout === 'birthday-floral-brunch') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#5C2B33] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg rounded-t-[200px] rounded-b-3xl border border-[#EBC9C2]/80 bg-white/30 px-6 pb-9 pt-10 shadow-lg backdrop-blur-[6px] sm:px-10">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#244026] sm:px-8 sm:pt-16`}>
+        <div className="mx-auto max-w-lg bg-transparent px-2">
           {freeWatermark}
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B85D6E]">
-            GARDEN FLORAL BRUNCH • {bdayAge}
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#3F6642]">
+            GARDEN TEA BRUNCH • {bdayAge}
           </p>
-          <div className="mx-auto mt-5 max-w-[270px] overflow-hidden rounded-t-[160px] rounded-b-2xl border-2 border-[#EBC9C2] p-2">
+          <div className="mx-auto mt-6 max-w-[265px] overflow-hidden rounded-t-[160px] rounded-b-2xl border border-[#C4D4BC] bg-white p-2 shadow-[0_14px_34px_rgba(36,64,38,0.1)]">
             <div className="aspect-[3/3.6] overflow-hidden rounded-t-[150px] rounded-b-xl">
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={groom} className="h-full w-full object-cover" />
             </div>
           </div>
           <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={groom} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="mt-5 text-3xl italic text-[#5C2B33] sm:text-5xl">
+              <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="mt-6 text-3xl italic font-semibold text-[#244026] sm:text-5xl">
                 {text}
               </h1>
             )}
           </EditableSlot>
-          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A25563]">
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#3F6642]">
             {card.weddingDateDisplay} • {card.weddingTimeDisplay}
           </p>
         </div>
@@ -503,33 +504,35 @@ export const PopAndBirthdayBespokeHero: React.FC<PopAndBirthdayBespokeHeroProps>
     );
   }
 
-  // 13. BIRTHDAY ROSE COUTURE — Haute Couture Birthday Magazine Cover
+  // 13. BIRTHDAY ROSE COUTURE — 2026 Pearl & Champagne Pure-White Couture Cover
   if (layout === 'birthday-rose-couture') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#4A1828] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-lg overflow-hidden border-2 border-[#C85A78]/70 bg-white/30 p-4 shadow-xl backdrop-blur-[6px] sm:p-6">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-center text-[#4F3225] sm:px-8 sm:pt-14`}>
+        <div className="mx-auto max-w-lg bg-transparent px-2">
           {freeWatermark}
-          <p className="font-serif text-3xl font-black tracking-[0.12em] text-[#B83B60] sm:text-5xl sm:tracking-[0.16em]">
+          <p className="font-serif text-3xl font-semibold tracking-[0.18em] text-[#9A6B4A] sm:text-5xl">
             COUTURE
           </p>
-          <div className="mt-1 flex justify-between border-y border-[#EBC5D0] py-1 text-[9.5px] font-bold uppercase tracking-[0.24em] text-[#8E4B5E]">
-            <span>BIRTHDAY ISSUE</span>
+          <div className="mt-2 flex justify-between border-y border-[#E2CFC6] py-1.5 text-[9.5px] font-bold uppercase tracking-[0.24em] text-[#8F7265]">
+            <span>PEARL EDITION</span>
             <span>{bdayAge}</span>
           </div>
-          <div className="relative mt-4 aspect-[4/5] w-full overflow-hidden">
-            <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={groom} className="h-full w-full object-cover" />
-            <div className="absolute inset-x-4 bottom-4 bg-white/92 px-4 py-3 shadow-lg backdrop-blur-xs">
-              <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={groom} editableText controls={subElementControls}>
-                {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className="font-serif text-3xl italic font-semibold text-[#4A1828]">
-                    {text}
-                  </h1>
-                )}
-              </EditableSlot>
-              <p className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#B83B60]">
-                {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-              </p>
+          <div className="relative mt-5 overflow-hidden rounded-2xl border border-[#E2CFC6] bg-white p-2 shadow-[0_14px_34px_rgba(79,50,37,0.1)]">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl">
+              <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={groom} className="h-full w-full object-cover" />
             </div>
+          </div>
+          <div className="mt-6">
+            <EditableSlot slotId="hero-names" label="Tên chủ tiệc" defaultText={groom} editableText controls={subElementControls}>
+              {({ text, color }) => (
+                <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="text-3xl italic font-semibold text-[#4F3225] sm:text-4xl">
+                  {text}
+                </h1>
+              )}
+            </EditableSlot>
+            <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A6B4A]">
+              {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+            </p>
           </div>
         </div>
       </section>

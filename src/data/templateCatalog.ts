@@ -1,4 +1,4 @@
-import { TemplateItem, WeddingCardData } from '../types/wedding';
+import { TemplateCoverLayout, TemplateItem, WeddingCardData } from '../types/wedding';
 import { buildCardPreset, EXTRA_CARDS_BY_SLUG, EXTRA_TEMPLATE_ITEMS } from './extraTemplates';
 import { GENZ_CARDS_BY_SLUG, GENZ_TEMPLATE_ITEMS } from './extraTemplatesGenZ';
 import { GENZ_SLANG_CARDS_BY_SLUG, GENZ_SLANG_TEMPLATE_ITEMS } from './genzSlangTemplates';
@@ -218,7 +218,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
   },
 ];
 
-export const FULL_TEMPLATE_CATALOG: TemplateItem[] = [
+const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
   ...VN_TRADITIONAL_TEMPLATE_ITEMS,
   ...GENZ_SLANG_TEMPLATE_ITEMS,
   ...CARTOON_TEMPLATE_ITEMS,
@@ -227,6 +227,51 @@ export const FULL_TEMPLATE_CATALOG: TemplateItem[] = [
   ...CORE_12_ITEMS,
   ...EXTRA_TEMPLATE_ITEMS,
 ];
+
+/**
+ * Curated 30-template Modern White-Stationery Editorial Collection (Navy-White Pure Paper aesthetic).
+ * Every single template has a distinct layout, color palette, modern ornament, opening style & album.
+ */
+const CURATED_30_LAYOUT_ORDER: TemplateCoverLayout[] = [
+  'vn-hoa-xanh-navy',
+  'vn-vuon-hoa-hong-phai',
+  'vn-khuynh-diep-suong-mai',
+  'vn-nang-som-champagne',
+  'vn-suong-tim-oai-huong',
+  'vn-thanh-am-xanh-su',
+  'vn-giay-moc-toi-gian',
+  'vn-cam-thach-hoang-kim',
+  'vn-duyen-tram-nam',
+  'vn-canh-luon-tinh-khoi',
+  'vn-hoa-mau-don-vuon-xuan',
+  'vn-bach-hop-khung-vang',
+  'vn-sen-hong-thuan-viet',
+  'vn-ao-dai-do-son',
+  'vn-tre-ngoc-lang-que',
+  'minimal-lily',
+  'envelope-olive',
+  'polaroid-editorial',
+  'midnight-gala',
+  'newspaper-vogue',
+  'wax-seal-kraft',
+  'window-frame-cream',
+  'double-happiness-ivory',
+  'split-vertical-noir',
+  'film-strip-retro',
+  'glass-blur-modern',
+  'genz-het-e-bill',
+  'genz-ig-story',
+  'birthday-floral-brunch',
+  'birthday-rose-couture',
+];
+
+const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(
+  ALL_TEMPLATE_CANDIDATES.map((item) => [item.coverLayout, item])
+);
+
+export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_30_LAYOUT_ORDER.map((layout) =>
+  CANDIDATES_BY_LAYOUT.get(layout)
+).filter((item): item is TemplateItem => Boolean(item));
 
 export const ALL_SEED_CARDS: Record<string, WeddingCardData> = {
   ...VN_TRADITIONAL_CARDS_BY_SLUG,

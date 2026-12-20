@@ -160,7 +160,7 @@ export const AboutPage: React.FC = () => {
   usePageSeo({
     title: 'Giới Thiệu Thiệp 2T — Studio Thiết Kế Thiệp Cưới & Sinh Nhật Online',
     description:
-      'Tìm hiểu về Thiệp 2T (thiep2t.id.vn) — nền tảng thiết kế thiệp cưới điện tử và thiệp sinh nhật online tinh khôi tại Việt Nam với 62 mẫu chọn lọc độc bản.',
+      'Tìm hiểu về Thiệp 2T (thiep2t.id.vn) — nền tảng thiết kế thiệp cưới điện tử và thiệp sinh nhật online tinh khôi tại Việt Nam với 30 mẫu giấy trắng hiện đại tinh tuyển.',
     canonicalPath: '/gioi-thieu',
   });
 

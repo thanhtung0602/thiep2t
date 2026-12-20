@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, Compass, Film, Heart, Sparkles, Star } from 'lucide-react';
+import { Coffee, Compass, Film, Sparkles, Star } from 'lucide-react';
 import { TemplateCoverLayout, WeddingCardData } from '../types/wedding';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 
@@ -65,11 +65,11 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
 
-  // 1. NEWSPAPER VOGUE — Authentic Broadsheet Front Page
+  // 1. NEWSPAPER VOGUE — Crisp Pure-White Broadsheet Front Page
   if (layout === 'newspaper-vogue') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-14 pt-14 text-[#161513] sm:px-6 sm:pt-18`}>
-        <div className="mx-auto max-w-2xl border-y-4 border-double border-[#161513]/75 bg-[#FAF8F3]/32 px-4 py-6 shadow-lg backdrop-blur-[6px] sm:px-8 sm:py-8">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-[#161513] sm:px-8 sm:pt-14`}>
+        <div className="mx-auto max-w-2xl border-y-2 border-double border-[#18181B]/75 bg-transparent py-6 sm:py-8">
           {freeWatermark}
           <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#161513] pb-2 font-mono text-[9px] uppercase tracking-wider sm:text-[9.5px] sm:tracking-widest">
             <span>VOL. 2027 • NO. 01</span>
@@ -115,48 +115,42 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 2. WAX SEAL KRAFT — Handmade Kraft Paper Mailer + Twine Ribbon + Red Wax Stamp
+  // 2. WAX SEAL KRAFT — 2026 Modern Linen-White Letterpress & Wax Seal
   if (layout === 'wax-seal-kraft') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3F2E1E] sm:px-8 sm:pt-20`}>
-        <div className="relative mx-auto max-w-lg rounded-sm border-2 border-dashed border-[#8D6E4C]/75 bg-[#EFE3CF]/34 p-6 shadow-lg backdrop-blur-[6px] sm:p-9">
-          {/* Vintage Postage Stamp Top Right */}
-          <div className="absolute right-2.5 top-2.5 flex h-11 w-10 flex-col items-center justify-center border-2 border-dotted border-[#8D6E4C] bg-[#FAF3E6] text-[7.5px] font-bold uppercase text-[#8D6E4C] sm:right-4 sm:top-4 sm:h-14 sm:w-12 sm:text-[8px]">
-            <span>POST</span>
-            <Heart className="my-0.5 h-3 w-3 fill-[#A42429] text-[#A42429] sm:h-3.5 sm:w-3.5" />
-            <span>2027</span>
-          </div>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#42281A] sm:px-8 sm:pt-16`}>
+        <div className="relative mx-auto max-w-lg bg-transparent px-2 py-2 sm:px-4">
           {freeWatermark}
-          <EditableSlot slotId="hero-kicker" label="Tiêu đề giấy Kraft" defaultText="HANDMADE WITH LOVE • THƯ MỜI CƯỚI" editableText controls={subElementControls}>
+          <EditableSlot slotId="hero-kicker" label="Tiêu đề Thư Tay" defaultText="HANDMADE LETTERPRESS • THƯ MỜI CƯỚI" editableText controls={subElementControls}>
             {({ text, color }) => (
-              <p style={color ? { color } : undefined} className="px-10 text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A5B3E] sm:px-0 sm:tracking-[0.26em]">
+              <p style={color ? { color } : undefined} className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#7A4C32]">
                 {text}
               </p>
             )}
           </EditableSlot>
 
-          {/* Twine-Wrapped Vintage Photo Card */}
-          <div className="relative mx-auto mt-6 max-w-[300px] border-4 border-[#FAF5EB] bg-white shadow-lg">
+          {/* Silk-Thread Wrapped Fine-Art Portrait with Terracotta Wax Seal */}
+          <div className="relative mx-auto mt-6 max-w-[300px] border border-[#D8C7B2] bg-white p-2 shadow-[0_16px_38px_rgba(66,40,26,0.12)]">
             <div className="aspect-[4/4.4] w-full overflow-hidden">
-              <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover sepia-[12%]" />
+              <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
             </div>
-            {/* Horizontal Twine Line + Red Wax Seal */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-6 h-0.5 bg-[#8D6E4C]/80" />
-            <span className="absolute -bottom-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[#E6B8B8] bg-gradient-to-br from-[#B91C28] to-[#7D1119] font-serif text-sm font-bold text-white shadow-lg">
+            {/* Fine Silk Thread & Warm Wax Seal */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-7 h-px bg-[#9C6C4E]/65" />
+            <span className="absolute -bottom-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#9C4A32] to-[#7A3522] font-serif text-xs font-bold tracking-wider text-white shadow-md">
               {groom.charAt(0)}{bride.charAt(0)}
             </span>
           </div>
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={{ fontFamily: '"Dancing Script", cursive', ...(color ? { color } : {}) }} className="mt-9 text-3xl font-bold text-[#3F2E1E] sm:text-5xl">
+              <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className="mt-9 text-3xl italic font-semibold text-[#42281A] sm:text-5xl">
                 {text}
               </h1>
             )}
           </EditableSlot>
           <EditableSlot slotId="hero-date" label="Ngày cưới" defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <p style={color ? { color } : undefined} className="mt-2 font-mono text-xs font-semibold tracking-[0.18em] text-[#7A5B3E]">
+              <p style={color ? { color } : undefined} className="mt-2 font-mono text-xs font-semibold tracking-[0.18em] text-[#7A4C32]">
                 {text}
               </p>
             )}
@@ -166,45 +160,44 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 3. WINDOW FRAME CREAM — French Mullioned Courtyard Window Opening
+  // 3. WINDOW FRAME CREAM — Crisp Pure-White Architectural Arch Window
   if (layout === 'window-frame-cream') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#3D3127] sm:px-8 sm:pt-20`}>
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#3E301C] sm:px-8 sm:pt-16`}>
         <div className="mx-auto max-w-lg">
           {freeWatermark}
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Khung Cửa Sổ" defaultText="OPEN THE WINDOW TO OUR FOREVER" editableText controls={subElementControls}>
             {({ text, color }) => (
-              <p style={color ? { color } : undefined} className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#9A846A]">
+              <p style={color ? { color } : undefined} className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#82725B]">
                 {text}
               </p>
             )}
           </EditableSlot>
 
-          {/* Arched French Window with Mullion Crossbars */}
-          <div className="relative mx-auto mt-6 max-w-[320px] rounded-t-[170px] border-[8px] border-[#EAE0D0] bg-white p-2 shadow-2xl sm:max-w-[360px]">
-            <div className="relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[158px]">
+          {/* Architectural Fine-Line Arched Window */}
+          <div className="relative mx-auto mt-6 max-w-[310px] rounded-t-[170px] border border-[#DFD2BD] bg-white p-2 shadow-[0_16px_40px_rgba(62,48,28,0.1)] sm:max-w-[350px]">
+            <div className="relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[162px]">
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
-              {/* Subtle Window Pane Mullions */}
-              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-[#F7F1E7]/70" />
-              <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 bg-[#F7F1E7]/70" />
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/75" />
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-white/75" />
             </div>
-            {/* Window Sill Ledge */}
-            <div className="-mx-4 mt-2 rounded-md border border-[#D8CBB8] bg-[#FFFDF9] px-5 py-4 shadow-md">
-              <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
-                {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className={`font-serif font-semibold text-[#3D3127] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
-                    {text}
-                  </h1>
-                )}
-              </EditableSlot>
-              <EditableSlot slotId="hero-date" label="Ngày giờ" defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`} editableText controls={subElementControls}>
-                {({ text, color }) => (
-                  <p style={color ? { color } : undefined} className="mt-1 text-xs font-medium tracking-[0.18em] text-[#8F785D]">
-                    {text}
-                  </p>
-                )}
-              </EditableSlot>
-            </div>
+          </div>
+
+          <div className="mt-6">
+            <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
+              {({ text, color }) => (
+                <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`font-semibold text-[#3E301C] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
+                  {text}
+                </h1>
+              )}
+            </EditableSlot>
+            <EditableSlot slotId="hero-date" label="Ngày giờ" defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`} editableText controls={subElementControls}>
+              {({ text, color }) => (
+                <p style={color ? { color } : undefined} className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7C6238]">
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
           </div>
         </div>
       </section>
@@ -296,27 +289,27 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 6. DOUBLE HAPPINESS IVORY — Sculptural Ivory Card with Bold Vermilion 囍 Cutout
+  // 6. DOUBLE HAPPINESS IVORY — Pure White Contemporary Song Hỷ Minimalism
   if (layout === 'double-happiness-ivory') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#2F251E] sm:px-8 sm:pt-20`}>
-        <div className="mx-auto max-w-xl rounded-xl border border-[#DFD2BC]/75 bg-white/28 px-6 py-10 shadow-lg backdrop-blur-[6px] sm:px-10">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#4F151C] sm:px-8 sm:pt-16`}>
+        <div className="mx-auto max-w-xl bg-transparent px-2 py-2 sm:px-4">
           {freeWatermark}
           <div className="flex items-center justify-center gap-4">
-            <span className="h-px flex-1 bg-[#B91C28]/35" />
-            <span className="font-serif text-4xl font-bold text-[#B91C28]">囍</span>
-            <span className="h-px flex-1 bg-[#B91C28]/35" />
+            <span className="h-px flex-1 bg-[#961E2A]/30" />
+            <span className="font-serif text-4xl font-bold text-[#961E2A]">囍</span>
+            <span className="h-px flex-1 bg-[#961E2A]/30" />
           </div>
           <EditableSlot slotId="hero-kicker" label="Tiêu đề Hỷ Ngà" defaultText="LỄ THÀNH HÔN • TỐI GIẢN Á ĐÔNG" editableText controls={subElementControls}>
             {({ text, color }) => (
-              <p style={color ? { color } : undefined} className="mt-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#9E1B24]">
+              <p style={color ? { color } : undefined} className="mt-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#961E2A]">
                 {text}
               </p>
             )}
           </EditableSlot>
 
           {/* Pill Capsule Portrait */}
-          <div className="mx-auto mt-6 max-w-[260px] rounded-full border-2 border-[#B91C28]/35 p-2 sm:max-w-[295px]">
+          <div className="mx-auto mt-6 max-w-[250px] rounded-full border border-[#961E2A]/35 bg-white p-2 shadow-[0_14px_34px_rgba(150,30,42,0.1)] sm:max-w-[285px]">
             <div className="aspect-[3/4] w-full overflow-hidden rounded-full">
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
             </div>
@@ -324,12 +317,12 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
 
           <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${card.groom.fullName} — ${card.bride.fullName}`} editableText controls={subElementControls}>
             {({ text, color }) => (
-              <h1 style={color ? { color } : undefined} className={`mt-6 font-serif font-semibold text-[#2B221B] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
+              <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`mt-6 font-semibold text-[#4F151C] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-3xl md:text-4xl'}`}>
                 {text}
               </h1>
             )}
           </EditableSlot>
-          <p className="mt-2 text-xs font-bold uppercase tracking-[0.22em] text-[#B91C28]">
+          <p className="mt-2 text-xs font-bold uppercase tracking-[0.22em] text-[#961E2A]">
             {card.weddingDateDisplay} • {card.weddingTimeDisplay}
           </p>
         </div>
@@ -337,49 +330,51 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 7. SPLIT VERTICAL NOIR — High-Fashion 50/50 Vertical Split (Obsidian Spine Left + Monochrome Photo Right)
+  // 7. SPLIT VERTICAL NOIR — 2026 High-Fashion Pure White & Architectural Ink Split
   if (layout === 'split-vertical-noir') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#111111]/74 via-[#111111]/48 to-transparent text-white`}>
-        <div className={`mx-auto grid max-w-5xl ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
-          {/* Left Stark Obsidian Editorial Panel */}
-          <div className="flex flex-col justify-between px-6 py-14 text-left sm:px-12 sm:py-18">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-[#141417] sm:px-8 sm:pt-14`}>
+        <div className={`mx-auto grid max-w-3xl items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-12'}`}>
+          {/* Left Crisp Pure-White Architectural Typography Panel */}
+          <div className={`flex flex-col justify-between border-l-2 border-[#18181B] pl-5 text-left ${isMobileFrame ? '' : 'sm:col-span-5'}`}>
             <div>
               {freeWatermark}
               <EditableSlot slotId="hero-kicker" label="Nhãn Couture Noir" defaultText="EDITION NOIR • WEDDING INVITE" editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <p style={color ? { color } : undefined} className="font-mono text-[10px] uppercase tracking-[0.34em] text-white/60">
+                  <p style={color ? { color } : undefined} className="font-mono text-[9.5px] uppercase tracking-[0.3em] text-[#6B6B73]">
                     {text}
                   </p>
                 )}
               </EditableSlot>
             </div>
-            <div className="my-10">
+            <div className="my-7">
               <EditableSlot slotId="hero-groom" label="Tên chú rể" defaultText={groom.toUpperCase()} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className="font-serif text-3xl font-light tracking-[0.08em] sm:text-6xl sm:tracking-[0.14em]">
+                  <h1 style={color ? { color } : undefined} className="font-serif text-3xl font-light tracking-[0.08em] text-[#141417] sm:text-5xl sm:tracking-[0.12em]">
                     {text}
                   </h1>
                 )}
               </EditableSlot>
-              <span className="my-3 block h-px w-16 bg-white/40" />
+              <span className="my-3 block h-px w-14 bg-[#18181B]" />
               <EditableSlot slotId="hero-bride" label="Tên cô dâu" defaultText={bride.toUpperCase()} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h2 style={color ? { color } : undefined} className="font-serif text-3xl font-light tracking-[0.08em] sm:text-6xl sm:tracking-[0.14em]">
+                  <h2 style={color ? { color } : undefined} className="font-serif text-3xl font-light tracking-[0.08em] text-[#141417] sm:text-5xl sm:tracking-[0.12em]">
                     {text}
                   </h2>
                 )}
               </EditableSlot>
             </div>
-            <div className="border-t border-white/20 pt-4 font-mono text-xs tracking-[0.2em] text-white/80">
-              <p>{card.weddingDateDisplay}</p>
-              <p className="mt-1 text-white/55">{card.weddingTimeDisplay} • {primaryVenue || card.groom.familyAddress}</p>
+            <div className="border-t border-[#D1D1D6] pt-3.5 font-mono text-[11px] tracking-[0.18em] text-[#27272A]">
+              <p className="font-semibold">{card.weddingDateDisplay}</p>
+              <p className="mt-1 text-[#6B6B73]">{card.weddingTimeDisplay} • {primaryVenue || card.groom.familyAddress}</p>
             </div>
           </div>
 
-          {/* Right Full-Bleed High-Contrast Portrait */}
-          <div className="relative min-h-[360px] overflow-hidden md:min-h-[540px]">
-            <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover grayscale-[25%]" />
+          {/* Right Framed High-Contrast Editorial Portrait */}
+          <div className={`relative overflow-hidden border border-[#D1D1D6] bg-white p-2 shadow-[0_14px_34px_rgba(20,20,23,0.1)] ${isMobileFrame ? '' : 'sm:col-span-7'}`}>
+            <div className="aspect-[4/5] w-full overflow-hidden">
+              <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover grayscale-[20%] contrast-[1.04]" />
+            </div>
           </div>
         </div>
       </section>
@@ -496,50 +491,50 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 11. FILM STRIP RETRO — 35mm Analog Contact Sheet with Sprocket Holes
+  // 11. FILM STRIP RETRO — 2026 Pure White Gallery 35mm Contact Sheet
   if (layout === 'film-strip-retro') {
     const SprocketRow = () => (
-      <div className="flex justify-between gap-2 px-3 py-2">
+      <div className="flex justify-between gap-2 border-y border-[#D4CCC2] px-2 py-2">
         {Array.from({ length: 12 }).map((_, i) => (
-          <span key={i} className="h-3 w-4 rounded-[2px] bg-[#2D2A26]" />
+          <span key={i} className="h-2.5 w-3.5 rounded-[2px] border border-[#C6BCB0] bg-[#F5F2ED]" />
         ))}
       </div>
     );
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#181614]/72 via-[#181614]/44 to-transparent px-3 pb-16 pt-16 text-[#F5ECE0] sm:px-6 sm:pt-20`}>
-        <div className="mx-auto max-w-2xl rounded-xl border border-[#3A352E]/70 bg-[#0F0E0C]/44 shadow-xl backdrop-blur-[6px]">
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-[#2E241C] sm:px-8 sm:pt-14`}>
+        <div className="mx-auto max-w-2xl bg-transparent">
           <SprocketRow />
-          <div className="px-4 py-3 text-center">
+          <div className="py-5 text-center">
             {freeWatermark}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] tracking-[0.14em] text-[#F59E0B] sm:tracking-[0.22em]">
-              <span className="inline-flex items-center gap-1"><Film className="h-3.5 w-3.5" /> KODAK PORTRA 400</span>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-1 font-mono text-[10px] tracking-[0.14em] text-[#7A6D61] sm:tracking-[0.22em]">
+              <span className="inline-flex items-center gap-1"><Film className="h-3.5 w-3.5 text-[#4A3C31]" /> PORTRA 400 • 35MM</span>
               <span>FRAME 24A</span>
             </div>
-            {/* 3-Frame Film Strip */}
+            {/* 3-Frame White-Matted Contact Strip */}
             <div className={`grid grid-cols-1 gap-2.5 ${isMobileFrame ? '' : 'sm:grid-cols-12'}`}>
-              <div className={`relative aspect-[16/11] overflow-hidden border border-[#3A352E] ${isMobileFrame ? '' : 'sm:col-span-8'}`}>
+              <div className={`relative aspect-[16/11] overflow-hidden border border-[#D4CCC2] bg-white p-1 ${isMobileFrame ? '' : 'sm:col-span-8'}`}>
                 <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
-                <span className="absolute bottom-2 right-2.5 font-mono text-xs font-bold tracking-widest text-[#FF8A3D] drop-shadow">
-                  ’27 • {card.weddingTimeDisplay}
+                <span className="absolute bottom-2.5 right-3 rounded bg-white/85 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#4A3C31]">
+                  {card.weddingTimeDisplay}
                 </span>
               </div>
               <div className={`grid grid-cols-2 gap-2.5 ${isMobileFrame ? '' : 'sm:col-span-4 sm:grid-cols-1'}`}>
-                <div className="aspect-[4/3] overflow-hidden border border-[#3A352E] sm:aspect-auto">
+                <div className="aspect-[4/3] overflow-hidden border border-[#D4CCC2] bg-white p-1 sm:aspect-auto">
                   <img src={secondaryPhoto} alt="Film 2" className="h-full w-full object-cover" />
                 </div>
-                <div className="aspect-[4/3] overflow-hidden border border-[#3A352E] sm:aspect-auto">
+                <div className="aspect-[4/3] overflow-hidden border border-[#D4CCC2] bg-white p-1 sm:aspect-auto">
                   <img src={tertiaryPhoto} alt="Film 3" className="h-full w-full object-cover" />
                 </div>
               </div>
             </div>
             <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
               {({ text, color }) => (
-                <h1 style={color ? { color } : undefined} className={`mt-5 font-serif font-semibold tracking-wider text-[#FAF3E6] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl'}`}>
+                <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`mt-5 font-semibold tracking-wider text-[#2E241C] ${isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'}`}>
                   {text}
                 </h1>
               )}
             </EditableSlot>
-            <p className="mt-1 font-mono text-xs uppercase tracking-[0.22em] text-[#F59E0B]">
+            <p className="mt-1.5 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#665343]">
               {card.weddingDateDisplay}
             </p>
           </div>
@@ -653,36 +648,42 @@ export const EditorialBespokeHero: React.FC<EditorialBespokeHeroProps> = ({
     );
   }
 
-  // 15. GLASS BLUR MODERN — Translucent Frosted Acrylic Floating Card Over Full-Bleed Backdrop
+  // 15. GLASS BLUR MODERN — 2026 Coastal Porcelain-White Panoramic Editorial
   return (
-    <section className={`relative ${topOffset} flex min-h-[540px] items-center justify-center overflow-hidden px-4 pb-16 pt-16 text-center text-white sm:min-h-[620px] sm:px-8 sm:pt-20`}>
-      <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/55" />
-      <div className="relative z-10 mx-auto w-full max-w-md rounded-3xl border border-white/40 bg-white/18 px-6 py-9 shadow-[0_28px_70px_rgba(0,0,0,0.35)] backdrop-blur-md sm:px-10">
+    <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#133A54] sm:px-8 sm:pt-16`}>
+      <div className="relative z-10 mx-auto max-w-xl">
         {freeWatermark}
-        <EditableSlot slotId="hero-kicker" label="Tiêu đề Hiện Đại" defaultText="MODERN GLASS • WEDDING INVITATION" editableText controls={subElementControls}>
+        <EditableSlot slotId="hero-kicker" label="Tiêu đề Biển Xanh" defaultText="COASTAL HORIZON • WEDDING INVITATION" editableText controls={subElementControls}>
           {({ text, color }) => (
-            <p style={color ? { color } : undefined} className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em]">
+            <p style={color ? { color } : undefined} className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#1F5C82]">
               <Sparkles className="h-3 w-3" /> {text}
             </p>
           )}
         </EditableSlot>
+
+        {/* Panoramic Horizon Framed Portrait on Pure White Paper */}
+        <div className="mx-auto mt-6 overflow-hidden rounded-[28px] border border-[#B8D4E6] bg-white p-2 shadow-[0_16px_40px_rgba(19,58,84,0.12)]">
+          <div className="aspect-[16/11] w-full overflow-hidden rounded-[20px]">
+            <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
+          </div>
+        </div>
+
         <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
           {({ text, color }) => (
-            <h1 style={color ? { color } : undefined} className={`mt-5 font-serif font-semibold tracking-wide text-white drop-shadow ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
+            <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`mt-7 font-semibold tracking-wide text-[#133A54] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
               {text}
             </h1>
           )}
         </EditableSlot>
-        <div className="mx-auto my-4 h-px w-20 bg-white/55" />
+        <div className="mx-auto my-3.5 h-px w-20 bg-[#B8D4E6]" />
         <EditableSlot slotId="hero-date" label="Ngày giờ cưới" defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`} editableText controls={subElementControls}>
           {({ text, color }) => (
-            <p style={color ? { color } : undefined} className="text-xs font-semibold uppercase tracking-[0.22em] text-white/95">
+            <p style={color ? { color } : undefined} className="text-xs font-semibold uppercase tracking-[0.22em] text-[#1F5C82]">
               {text}
             </p>
           )}
         </EditableSlot>
-        {primaryVenue && <p className="mt-1.5 text-xs text-white/85">{primaryVenue}</p>}
+        {primaryVenue && <p className="mt-1.5 text-xs text-[#58798F]">{primaryVenue}</p>}
       </div>
     </section>
   );

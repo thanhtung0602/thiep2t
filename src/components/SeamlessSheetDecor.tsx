@@ -5,6 +5,7 @@ import {
   SeamlessPaperTexture,
   SeamlessSheetConfig,
 } from '../utils/seamlessSheetThemes';
+import { ModernSheetAccentArt } from './ModernSheetAccents';
 
 /**
  * Full-height continuous SVG surface texture for monolithic seamless wedding cards.
@@ -224,6 +225,11 @@ export const SeamlessSheetBackdropArt: React.FC<{ config: SeamlessSheetConfig }>
               className="absolute -bottom-10 -left-12 w-52 rotate-[12deg] select-none object-contain sm:-bottom-12 sm:-left-14 sm:w-68"
             />
           </div>
+        )}
+
+        {/* 4. UNIQUE 2026 MODERN MINIMALIST ACCENT (NON-REPEATING PER TEMPLATE) */}
+        {config.modernAccent && (
+          <ModernSheetAccentArt accent={config.modernAccent} color={config.accentHex} />
         )}
       </>
     );

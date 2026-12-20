@@ -86,29 +86,29 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
               </div>
             </div>
 
-            {/* Sculpted Olive Linen Pocket Front */}
-            <div className="relative z-20 -mt-16 rounded-b-2xl rounded-t-md bg-gradient-to-b from-[#7E966C] to-[#5E744F] px-6 pb-7 pt-10 text-white shadow-2xl">
-              <div className="mx-auto -mt-15 mb-4 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#FAF5EC] bg-gradient-to-br from-[#DFC07D] to-[#9E782E] shadow-lg">
-                <Heart className="h-5 w-5 fill-white text-white" />
+            {/* Tailored Olive Linen Pocket Slip */}
+            <div className="relative z-20 -mt-14 rounded-2xl border border-[#C7CEBC] bg-[#F7F8F3] px-6 pb-7 pt-9 text-[#2C3A23] shadow-[0_14px_32px_rgba(44,58,35,0.12)]">
+              <div className="mx-auto -mt-14 mb-4 flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-[#4F6342] shadow-md">
+                <Heart className="h-4.5 w-4.5 fill-white text-white" />
               </div>
               <EditableSlot slotId="hero-groom" label="Tên chú rể" defaultText={groom} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
+                  <h1 style={color ? { color } : undefined} className={`font-serif italic leading-tight text-[#2C3A23] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                     {text}
                   </h1>
                 )}
               </EditableSlot>
-              <span className="my-1 block font-serif text-base italic text-[#E9DFC8]">&amp;</span>
+              <span className="my-1 block font-serif text-base italic text-[#6E7A65]">&amp;</span>
               <EditableSlot slotId="hero-bride" label="Tên cô dâu" defaultText={bride} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <h2 style={color ? { color } : undefined} className={`font-serif italic leading-tight ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
+                  <h2 style={color ? { color } : undefined} className={`font-serif italic leading-tight text-[#2C3A23] ${isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
                     {text}
                   </h2>
                 )}
               </EditableSlot>
               <EditableSlot slotId="hero-date" label="Ngày cưới" defaultText={`${card.weddingDateDisplay} • ${card.weddingTimeDisplay}`} editableText controls={subElementControls}>
                 {({ text, color }) => (
-                  <p style={color ? { color } : undefined} className="mt-4 inline-block border-t border-white/35 pt-2.5 text-xs font-semibold tracking-[0.2em] text-[#F5F2E9]">
+                  <p style={color ? { color } : undefined} className="mt-4 inline-block border-t border-[#C7CEBC] pt-2.5 text-xs font-semibold tracking-[0.2em] text-[#4F6342]">
                     {text}
                   </p>
                 )}
@@ -561,18 +561,17 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
     );
   }
 
-  // 11. MIDNIGHT GALA — Cinema Red-Carpet Premiere Poster with Starry Spotlight
+  // 11. MIDNIGHT GALA — 2026 Porcelain White & Deep Navy Starlight Editorial Premiere
   if (layout === 'midnight-gala') {
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-gradient-to-b from-[#080C18]/72 via-[#080C18]/44 to-transparent px-4 pb-16 pt-16 text-center text-[#FAF3E6] sm:px-8 sm:pt-20`}>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(226,194,117,0.22),transparent_70%)]" />
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-12 text-center text-[#132245] sm:px-8 sm:pt-16`}>
         <div className="relative z-10 mx-auto max-w-2xl">
           {freeWatermark}
-          <div className="flex items-center justify-center gap-2 text-[#E5C158]">
+          <div className="flex items-center justify-center gap-2 text-[#9B7832]">
             <Star className="h-3.5 w-3.5 fill-current" />
-            <EditableSlot slotId="hero-kicker" label="Tiêu đề Gala" defaultText="THE GRAND EVENING GALA • PREMIERE" editableText controls={subElementControls}>
+            <EditableSlot slotId="hero-kicker" label="Tiêu đề Gala" defaultText="THE EVENING GALA • PREMIERE" editableText controls={subElementControls}>
               {({ text, color }) => (
-                <p style={color ? { color } : undefined} className="text-[10px] font-bold uppercase tracking-[0.34em]">
+                <p style={color ? { color } : undefined} className="text-[10px] font-bold uppercase tracking-[0.32em]">
                   {text}
                 </p>
               )}
@@ -580,31 +579,31 @@ export const ClassicBespokeHero: React.FC<ClassicBespokeHeroProps> = ({
             <Star className="h-3.5 w-3.5 fill-current" />
           </div>
 
-          {/* Wide Cinema 16:10 Poster Frame */}
-          <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#E2C275]/55 bg-[#0F1629] shadow-[0_30px_80px_rgba(0,0,0,0.75)]">
-            <div className="relative aspect-[16/11] w-full overflow-hidden">
+          {/* Crisp Porcelain Framed Cinema Portrait */}
+          <div className="relative mt-6 overflow-hidden rounded-2xl border border-[#C6A35B]/65 bg-white p-2 shadow-[0_18px_45px_rgba(19,34,69,0.12)]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
               <img src={card.heroPhotoUrl} data-image-asset="hero" style={photoStyle} alt={`${groom} & ${bride}`} className="h-full w-full object-cover" />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080C18] via-[#080C18]/25 to-transparent" />
             </div>
-            <div className="relative -mt-14 px-6 pb-8 pt-4">
-              <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
-                {({ text, color }) => (
-                  <h1 style={color ? { color } : undefined} className={`font-serif font-semibold uppercase tracking-[0.08em] text-[#FFF8E7] sm:tracking-[0.16em] ${isMobileFrame ? 'text-2xl' : 'text-2xl sm:text-4xl md:text-5xl'}`}>
-                    {text}
-                  </h1>
-                )}
-              </EditableSlot>
-              <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-3 border-t border-[#E2C275]/35 pt-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C158]">
-                <span>{card.weddingDateDisplay}</span>
-                <span>•</span>
-                <span>{card.weddingTimeDisplay}</span>
-                {primaryVenue && (
-                  <>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {primaryVenue}</span>
-                  </>
-                )}
-              </div>
+          </div>
+
+          <div className="relative mt-7 px-2">
+            <EditableSlot slotId="hero-names" label="Tên cặp đôi" defaultText={`${groom} & ${bride}`} editableText controls={subElementControls}>
+              {({ text, color }) => (
+                <h1 style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', ...(color ? { color } : {}) }} className={`font-semibold uppercase tracking-[0.1em] text-[#132245] sm:tracking-[0.16em] ${isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl md:text-5xl'}`}>
+                  {text}
+                </h1>
+              )}
+            </EditableSlot>
+            <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-3 border-y border-[#C4CFE2] py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1A2B52]">
+              <span>{card.weddingDateDisplay}</span>
+              <span className="text-[#9B7832]">•</span>
+              <span>{card.weddingTimeDisplay}</span>
+              {primaryVenue && (
+                <>
+                  <span className="text-[#9B7832]">•</span>
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-[#9B7832]" /> {primaryVenue}</span>
+                </>
+              )}
             </div>
           </div>
         </div>

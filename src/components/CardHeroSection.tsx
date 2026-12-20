@@ -824,128 +824,89 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
 
     // === VIRAL GEN Z SLANG HEROES ===
 
-    // G. HÓA ĐƠN CHỐT ĐƠN TÌNH YÊU (Hết ế rồi mấy ní!)
+    // G. HÓA ĐƠN CHỐT ĐƠN TÌNH YÊU (2026 Minimalist Swiss Receipt Editorial on Pure White Paper)
     if (heroFrame === 'genz-bill') {
       return (
         <section
-          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-16 pt-16 text-center text-[#1F1F1F] sm:px-8 sm:pt-20`}
+          className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-12 pt-10 text-center text-[#181818] sm:px-8 sm:pt-14`}
         >
-          <div className="relative z-10 mx-auto max-w-md">
+          <div className="relative z-10 mx-auto max-w-md text-left">
             {FreeWatermark}
 
-            {/* Authentic Thermal Receipt Card */}
-            <div className="relative rounded-3xl border-[3px] border-[#1F1F1F] bg-white p-4 text-left shadow-[8px_8px_0_#1F1F1F] sm:p-5">
-              {/* Top Floating Gen Z Slang Pill */}
-              <div className="mx-auto -mt-8 mb-3 flex justify-center">
-                <EditableSlot
-                  slotId="hero-bill-top"
-                  label="Nhãn Hết Ế Rồi Mấy Ní"
-                  defaultText="🧾 HẾT Ế RỒI MẤY NÍ ƠI! 💍"
-                  editableText
-                  controls={subElementControls}
-                >
-                  {({ text, color, bgColor }) => (
-                    <span
-                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1F1F1F] bg-[#FEF08A] px-4 py-1 text-[11px] font-black uppercase tracking-wider text-[#1F1F1F] shadow-[3px_3px_0_#1F1F1F]"
-                    >
-                      {text}
-                    </span>
-                  )}
-                </EditableSlot>
-              </div>
+            <div className="border-b border-dashed border-[#181818]/35 pb-3 text-center font-mono">
+              <EditableSlot
+                slotId="hero-bill-top"
+                label="Nhãn Chốt Đơn"
+                defaultText="RECEIPT #2027 • CHỐT ĐƠN TRỌN ĐỜI"
+                editableText
+                controls={subElementControls}
+              >
+                {({ text, color }) => (
+                  <p
+                    style={color ? { color } : undefined}
+                    className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#BE123C]"
+                  >
+                    {text}
+                  </p>
+                )}
+              </EditableSlot>
+              <p className="mt-1 text-[9.5px] uppercase tracking-[0.18em] text-[#6E6A63]">
+                CHÍNH SÁCH: KHÔNG HOÀN • KHÔNG ĐỔI TRẢ
+              </p>
+            </div>
 
-              <div className="border-b-2 border-dashed border-[#1F1F1F]/35 pb-2.5 text-center font-mono">
-                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#E11D48]">
-                  HÓA ĐƠN CHỐT ĐƠN TRỌN ĐỜI #2027
-                </p>
-                <p className="mt-0.5 text-[10px] font-bold text-[#525252]">
-                  CHÍNH SÁCH: KHÔNG HOÀN • KHÔNG ĐỔI TRẢ ✅
-                </p>
+            {/* Clean Framed Couple Portrait */}
+            <div className="relative mt-5 border border-[#D4D0C8] bg-white p-1.5 shadow-[0_12px_28px_rgba(24,24,24,0.08)]">
+              <div className="aspect-[4/3.4] overflow-hidden">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                  className="h-full w-full object-cover"
+                />
               </div>
+            </div>
 
-              {/* Couple Photo Inside Receipt */}
-              <div className="relative mt-4">
-                <div className="aspect-[4/3.2] overflow-hidden rounded-2xl border-2 border-[#1F1F1F]">
-                  <img
-                    src={card.heroPhotoUrl}
-                    alt={`${card.groom.shortName} & ${card.bride.shortName}`}
-                    className="h-full w-full object-cover"
+            {/* Crisp Minimalist Receipt Line Items */}
+            <div className="mt-5 space-y-1.5 border-y border-dashed border-[#181818]/30 py-3 font-mono text-[11px] text-[#333333]">
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">01 × Chú Rể ({card.groom.shortName})</span>
+                <span className="font-bold text-[#BE123C]">100% HỢP</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">01 × Cô Dâu ({card.bride.shortName})</span>
+                <span className="font-bold text-[#BE123C]">100% YÊU</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">∞ × Tiệc Cưới Chung Vui</span>
+                <span className="font-bold text-[#181818]">ĐÃ XÁC NHẬN</span>
+              </div>
+            </div>
+
+            <div className="mt-5 text-center">
+              <h1
+                style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+                className={`font-semibold tracking-tight text-[#181818] ${
+                  isMobileFrame ? 'text-3xl' : 'text-3xl sm:text-4xl'
+                }`}
+              >
+                {card.groom.shortName} <span className="text-[#BE123C]">&amp;</span>{' '}
+                {card.bride.shortName}
+              </h1>
+              <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#BE123C]">
+                {card.weddingDateDisplay} • {card.weddingTimeDisplay}
+              </p>
+              <p className="mt-1 font-mono text-[10px] text-[#6E6A63]">
+                {card.lunarDateDisplay}
+              </p>
+              {/* Minimalist Receipt Barcode */}
+              <div className="mx-auto mt-4 flex h-6 max-w-[180px] items-stretch justify-center gap-[2px] opacity-70">
+                {[2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2].map((w, i) => (
+                  <span
+                    key={i}
+                    style={{ width: `${w * 1.8}px` }}
+                    className="h-full bg-[#181818]"
                   />
-                </div>
-                <EditableSlot
-                  slotId="hero-bill-tag"
-                  label="Nhãn 10 Điểm Không Có Nhưng"
-                  defaultText="10 ĐIỂM KHÔNG CÓ NHƯNG 💯"
-                  editableText
-                  controls={subElementControls}
-                  className="absolute -left-2 -top-2.5 z-20"
-                >
-                  {({ text, color, bgColor }) => (
-                    <span
-                      style={{ ...(color ? { color } : {}), ...(bgColor ? { backgroundColor: bgColor } : {}) }}
-                      className="inline-block -rotate-6 rounded-full border-2 border-[#1F1F1F] bg-[#FB7185] px-3 py-0.5 text-[10px] font-black text-white shadow"
-                    >
-                      {text}
-                    </span>
-                  )}
-                </EditableSlot>
-                <EditableSlot
-                  slotId="hero-bill-sticker"
-                  label="Sticker Chốt Đơn"
-                  controls={subElementControls}
-                  className="absolute -bottom-7 -right-5 z-20"
-                >
-                  <img
-                    src={STICKER_IMG.electricMascot}
-                    alt="Sticker Chốt Đơn"
-                    decoding="async"
-                  className="animate-float-gentle-alt h-24 w-24 object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.28)] sm:h-28 sm:w-28"
-                  />
-                </EditableSlot>
-              </div>
-
-              {/* Receipt Line Items */}
-              <div className="mt-5 space-y-1.5 border-y-2 border-dashed border-[#1F1F1F]/30 py-3 font-mono text-[11px]">
-                <div className="flex justify-between gap-2">
-                  <span className="font-bold">1x Chú Rể ({card.groom.shortName})</span>
-                  <span className="font-black text-[#E11D48]">OVER HỢP</span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="font-bold">1x Cô Dâu ({card.bride.shortName})</span>
-                  <span className="font-black text-[#E11D48]">OVER YÊU</span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="font-bold">∞x Mâm Cỗ Chờ Mấy Ní</span>
-                  <span className="font-black text-[#059669]">0Đ (MANG BỤNG ĐÓI)</span>
-                </div>
-              </div>
-
-              <div className="mt-3 text-center">
-                <h1
-                  className={`font-sans font-black tracking-tight text-[#1F1F1F] ${
-                    isMobileFrame ? 'text-2xl' : 'text-3xl sm:text-4xl'
-                  }`}
-                >
-                  {card.groom.shortName} <span className="text-[#E11D48]">♥</span>{' '}
-                  {card.bride.shortName}
-                </h1>
-                <p className="mt-1.5 text-xs font-extrabold text-[#BE123C]">
-                  {card.weddingDateDisplay} • {card.weddingTimeDisplay}
-                </p>
-                <p className="mt-1 font-mono text-[10px] font-semibold text-[#525252]">
-                  {card.lunarDateDisplay}
-                </p>
-                {/* Fake Receipt Barcode */}
-                <div className="mx-auto mt-3 flex h-7 max-w-[200px] items-stretch justify-center gap-[2px] opacity-80">
-                  {[2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2].map((w, i) => (
-                    <span
-                      key={i}
-                      style={{ width: `${w * 2}px` }}
-                      className="h-full bg-[#1F1F1F]"
-                    />
-                  ))}
-                </div>
+                ))}
               </div>
             </div>
           </div>

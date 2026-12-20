@@ -1,4 +1,6 @@
+import { ModernSheetAccentId } from '../components/ModernSheetAccents';
 import { TemplateCoverLayout } from '../types/wedding';
+import { MODERN_30_WHITE_SHEETS } from './modern30WhiteSheets';
 
 export type SeamlessPaperTexture =
   | 'marble-veins'
@@ -64,6 +66,8 @@ export interface SeamlessSheetConfig {
     secondaryUrl?: string;
     opacity?: number;
   };
+  /** Optional unique 2026 minimalist architectural/monoline sheet accent */
+  modernAccent?: ModernSheetAccentId;
 }
 
 /**
@@ -1395,5 +1399,5 @@ export function getSeamlessSheetConfig(
   coverLayout?: TemplateCoverLayout | null
 ): SeamlessSheetConfig | null {
   if (!coverLayout) return null;
-  return SEAMLESS_SHEET_CONFIGS[coverLayout] || null;
+  return MODERN_30_WHITE_SHEETS[coverLayout] || SEAMLESS_SHEET_CONFIGS[coverLayout] || null;
 }

@@ -1094,12 +1094,22 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li>
                   <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8D7650]">
-                    Chính sách bảo mật (Privacy Policy)
+                    Bảo mật thông tin
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/quy-dinh-thanh-toan" className="transition hover:text-[#8D7650]">
+                    Quy định thanh toán
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/chinh-sach-hoan-tien" className="transition hover:text-[#8D7650]">
+                    Hoàn tiền &amp; Hủy dịch vụ
                   </Link>
                 </li>
                 <li>
                   <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8D7650]">
-                    Điều khoản sử dụng (Terms)
+                    Điều khoản sử dụng
                   </Link>
                 </li>
                 <li>
@@ -1114,11 +1124,14 @@ export const LandingPage: React.FC = () => {
           <div className="mt-7 flex flex-col items-center justify-between gap-3 border-t border-[#EDE5D8] pt-5 text-[11px] text-[#7A6855] sm:flex-row">
             <span>© {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung đôi.</span>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-              <Link to="/gioi-thieu" className="transition hover:text-[#8D7650]">
-                Giới thiệu
-              </Link>
               <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8D7650]">
-                Chính sách bảo mật
+                Bảo mật thông tin
+              </Link>
+              <Link to="/quy-dinh-thanh-toan" className="transition hover:text-[#8D7650]">
+                Quy định thanh toán
+              </Link>
+              <Link to="/chinh-sach-hoan-tien" className="transition hover:text-[#8D7650]">
+                Hoàn tiền &amp; Hủy dịch vụ
               </Link>
               <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8D7650]">
                 Điều khoản sử dụng

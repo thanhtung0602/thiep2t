@@ -53,6 +53,12 @@ const AboutPage = lazyWithRetry(() =>
 const PrivacyPolicyPage = lazyWithRetry(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.PrivacyPolicyPage }))
 );
+const PaymentPolicyPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.PaymentPolicyPage }))
+);
+const RefundPolicyPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.RefundPolicyPage }))
+);
 const TermsOfServicePage = lazyWithRetry(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.TermsOfServicePage }))
 );
@@ -94,11 +100,19 @@ export const App: React.FC = () => {
                 <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
                 <Route path="/gioi-thieu" element={<AboutPage />} />
                 <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
+                <Route path="/quy-dinh-thanh-toan" element={<PaymentPolicyPage />} />
+                <Route path="/chinh-sach-hoan-tien" element={<RefundPolicyPage />} />
                 <Route path="/dieu-khoan-su-dung" element={<TermsOfServicePage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
                 <Route path="/about" element={<Navigate to="/gioi-thieu" replace />} />
                 <Route path="/privacy-policy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
                 <Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
+                <Route path="/bao-mat-thong-tin" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
+                <Route path="/payment-policy" element={<Navigate to="/quy-dinh-thanh-toan" replace />} />
+                <Route path="/thanh-toan" element={<Navigate to="/quy-dinh-thanh-toan" replace />} />
+                <Route path="/refund-policy" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
+                <Route path="/hoan-tien" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
+                <Route path="/huy-dich-vu" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
                 <Route path="/terms" element={<Navigate to="/dieu-khoan-su-dung" replace />} />
                 <Route path="/contact" element={<Navigate to="/lien-he" replace />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -5,12 +5,14 @@ import {
   Check,
   Clock,
   Copy,
+  CreditCard,
   FileText,
   Globe,
   Heart,
   Info,
   Mail,
   MessageCircleHeart,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -21,11 +23,13 @@ import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient } from '../services/apiClient';
 import { usePageSeo } from '../utils/seo';
 
-type InfoPageKind = 'about' | 'privacy' | 'terms' | 'contact';
+type InfoPageKind = 'about' | 'privacy' | 'payment' | 'refund' | 'terms' | 'contact';
 
 const INFO_NAV_ITEMS: { kind: InfoPageKind; label: string; to: string }[] = [
   { kind: 'about', label: 'Giới thiệu', to: '/gioi-thieu' },
-  { kind: 'privacy', label: 'Chính sách bảo mật', to: '/chinh-sach-bao-mat' },
+  { kind: 'privacy', label: 'Bảo mật thông tin', to: '/chinh-sach-bao-mat' },
+  { kind: 'payment', label: 'Quy định thanh toán', to: '/quy-dinh-thanh-toan' },
+  { kind: 'refund', label: 'Hoàn tiền & Hủy dịch vụ', to: '/chinh-sach-hoan-tien' },
   { kind: 'terms', label: 'Điều khoản sử dụng', to: '/dieu-khoan-su-dung' },
   { kind: 'contact', label: 'Liên hệ', to: '/lien-he' },
 ];
@@ -189,8 +193,8 @@ export const AboutPage: React.FC = () => {
               desc: 'Đa dạng từ Truyền thống Việt Nam (Song Hỷ, Lạc Việt, Sơn Mài), Hiện đại tối giản, Sân vườn hoa lá đến Gen Z, Chibi và Thiệp Sinh Nhật.',
             },
             {
-              title: '16 Kiểu Mở Phong Bì Tương Tác',
-              desc: 'Trải nghiệm tự tay kéo xé mép răng cưa, tháo dây lụa cuốn thư, kéo vén rèm nhung hay rút ngăn hộp pha lê đầy bất ngờ.',
+              title: '24 Kiểu Mở Phong Bì 3D Tương Tác',
+              desc: 'Trải nghiệm tự tay kéo xé mép răng cưa, tháo nơ ruy-băng, mở đóa sen 3D, kéo cửa kính cẩm thạch hay rút ngăn hộp pha lê đầy bất ngờ.',
             },
             {
               title: 'Tiện Ích Cưới Thông Minh 1 Chạm',
@@ -247,10 +251,10 @@ export const PrivacyPolicyPage: React.FC = () => {
   return (
     <InfoPageShell
       activeKind="privacy"
-      eyebrow="Privacy Policy • Quyền Riêng Tư"
-      title="Chính Sách Bảo Mật"
-      subtitle="Thiệp 2T tôn trọng và cam kết bảo vệ quyền riêng tư, hình ảnh cưới và dữ liệu khách mời của bạn."
-      updatedAt="16/12/2026"
+      eyebrow="Privacy Policy • Bảo Mật Thông Tin"
+      title="Chính Sách Bảo Mật Thông Tin"
+      subtitle="Thiệp 2T tôn trọng và cam kết bảo vệ quyền riêng tư, hình ảnh cưới, thông tin giao dịch và dữ liệu khách mời theo quy định pháp luật Việt Nam."
+      updatedAt="20/12/2026"
       icon={<ShieldCheck className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -271,6 +275,11 @@ export const PrivacyPolicyPage: React.FC = () => {
             <strong>Dữ liệu khách mời (RSVP &amp; Lời chúc):</strong> Họ tên, số điện thoại (nếu có),
             trạng thái tham dự, số người đi cùng và lời chúc phúc do khách mời tự nguyện gửi trên trang
             thiệp công khai.
+          </li>
+          <li>
+            <strong>Dữ liệu giao dịch nâng cấp VIP:</strong> Mã đơn hàng (`VIPXXXXXX`), thời điểm thanh toán
+            và trạng thái kích hoạt gói. Thiệp 2T <strong>không lưu trữ</strong> mật khẩu ngân hàng, mã PIN,
+            OTP hay thông tin thẻ thanh toán của bạn.
           </li>
           <li>
             <strong>Dữ liệu kỹ thuật cơ bản:</strong> Loại trình duyệt, thiết bị và bộ nhớ tạm
@@ -325,9 +334,9 @@ export const PrivacyPolicyPage: React.FC = () => {
           5. Quyền của người dùng đối với dữ liệu cá nhân
         </h2>
         <p>
-          Bạn có toàn quyền xem, chỉnh sửa nội dung thiệp, xuất danh sách khách mời ra file Excel hoặc yêu
-          cầu xóa bỏ thiệp và dữ liệu tài khoản bất cứ lúc nào. Mọi yêu cầu liên quan đến quyền riêng tư
-          vui lòng gửi về{' '}
+          Phù hợp với Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, bạn có toàn quyền xem, chỉnh sửa nội
+          dung thiệp, xuất danh sách khách mời ra file Excel hoặc yêu cầu xóa bỏ thiệp và dữ liệu tài khoản bất
+          cứ lúc nào. Mọi yêu cầu liên quan đến quyền riêng tư vui lòng gửi về{' '}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className="font-semibold text-[#8A6522] underline underline-offset-2"
@@ -340,6 +349,265 @@ export const PrivacyPolicyPage: React.FC = () => {
           </Link>
           .
         </p>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export const PaymentPolicyPage: React.FC = () => {
+  usePageSeo({
+    title: 'Quy Định Thanh Toán — Thiệp 2T',
+    description:
+      'Quy định thanh toán gói VIP, phương thức chuyển khoản VietQR MB Bank tự động, thời gian kích hoạt và quy trình đối soát tại Thiệp 2T (thiep2t.id.vn).',
+    canonicalPath: '/quy-dinh-thanh-toan',
+  });
+
+  return (
+    <InfoPageShell
+      activeKind="payment"
+      eyebrow="Payment Policy • Thanh Toán Minh Bạch"
+      title="Quy Định Thanh Toán"
+      subtitle="Hướng dẫn chi tiết phương thức thanh toán VietQR tự động, mức phí niêm yết minh bạch và cam kết kích hoạt Gói VIP nhanh chóng tại Thiệp 2T."
+      updatedAt="20/12/2026"
+      icon={<CreditCard className="h-6 w-6" />}
+    >
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          1. Bảng giá &amp; hình thức dịch vụ
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Gói Cơ Bản (0đ — Miễn phí):</strong> Tạo, chỉnh sửa và xuất bản thiệp cưới / thiệp sinh nhật
+            online với các mẫu miễn phí, đầy đủ tính năng RSVP, sổ lưu bút, chỉ đường Google Maps, nhạc nền và mã
+            QR mừng cưới.
+          </li>
+          <li>
+            <strong>Gói VIP Độc Bản (99.000đ — giá gốc 169.000đ):</strong> Thanh toán <strong>01 lần duy nhất</strong>{' '}
+            cho toàn bộ quyền lợi VIP trọn đời trên tài khoản (mở khóa toàn bộ kho mẫu VIP, cá nhân hóa tên từng
+            khách mời &amp; tạo link Zalo hàng loạt, Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi VIP, khóa mã PIN
+            riêng tư, xóa logo thương hiệu, tải nhạc MP3 riêng và xuất file Excel khách mời).
+          </li>
+          <li>
+            <strong>Không tự động gia hạn:</strong> Thiệp 2T không thu phí định kỳ hàng tháng và không phát sinh
+            bất kỳ chi phí ẩn nào sau khi nâng cấp.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          2. Phương thức thanh toán chính thức (VietQR tự động)
+        </h2>
+        <p>
+          Toàn bộ giao dịch nâng cấp Gói VIP trên <strong>thiep2t.id.vn</strong> được thực hiện bằng hình thức{' '}
+          <strong>chuyển khoản ngân hàng qua mã VietQR</strong> trực tiếp tới tài khoản chính chủ duy nhất:
+        </p>
+        <div className="rounded-2xl border border-[#DFC79A]/80 bg-[#FFFDF8]/90 p-4 text-xs sm:text-sm">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <span className="text-[#7B6E64]">Ngân hàng:</span>{' '}
+              <strong className="text-[#1E1713]">MB Bank (Ngân hàng Quân Đội)</strong>
+            </div>
+            <div>
+              <span className="text-[#7B6E64]">Số tài khoản:</span>{' '}
+              <strong className="font-mono text-[#1E1713]">0969856119</strong>
+            </div>
+            <div>
+              <span className="text-[#7B6E64]">Chủ tài khoản:</span>{' '}
+              <strong className="text-[#1E1713]">LE THANH TUNG</strong>
+            </div>
+            <div>
+              <span className="text-[#7B6E64]">Số tiền niêm yết:</span>{' '}
+              <strong className="text-[#8A6522]">99.000đ / 1 lần</strong>
+            </div>
+          </div>
+          <p className="mt-2.5 border-t border-[#EDE2CF] pt-2.5 text-xs text-[#4A4039]">
+            <strong>Nội dung chuyển khoản:</strong> Mã đơn tự động dạng{' '}
+            <code className="rounded bg-[#F4EAD8] px-1.5 py-0.5 font-mono font-bold text-[#6E4F1A]">
+              VIPXXXXXX
+            </code>{' '}
+            hiển thị ngay trong hộp thoại nâng cấp VIP (mã QR đã điền sẵn số tiền và nội dung chính xác).
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          3. Thời gian xác nhận &amp; kích hoạt dịch vụ
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Kích hoạt tự động 24/7:</strong> Khi chuyển khoản đúng số tiền và đúng mã nội dung{' '}
+            <code className="font-mono text-xs font-semibold">VIPXXXXXX</code>, hệ thống đối soát tự động (SePay /
+            VietQR) sẽ kích hoạt Gói VIP ngay lập tức trong vòng <strong>5 – 30 giây</strong>.
+          </li>
+          <li>
+            <strong>Hiệu lực mã QR thanh toán:</strong> Mỗi mã đơn chờ thanh toán có hiệu lực tối ưu trong{' '}
+            <strong>15 phút</strong>. Nếu quá 15 phút chưa chuyển khoản, vui lòng tạo mã VietQR mới để đảm bảo
+            đối soát tức thì.
+          </li>
+          <li>
+            <strong>Đối soát thủ công hỗ trợ 24/7:</strong> Trường hợp bạn chuyển khoản đúng tiền nhưng ghi sai
+            hoặc thiếu mã nội dung, hoặc đường truyền ngân hàng chậm trễ khiến gói chưa tự động mở khóa, đội ngũ
+            Thiệp 2T sẽ kiểm tra và kích hoạt thủ công trong vòng <strong>15 – 30 phút</strong> ngay khi nhận được
+            ảnh biên lai.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          4. Bảo mật thanh toán &amp; hỗ trợ sự cố
+        </h2>
+        <p>
+          Thiệp 2T <strong>không yêu cầu cung cấp mật khẩu ngân hàng, mã OTP hay thông tin thẻ tín dụng</strong>.
+          Khách hàng thanh toán trực tiếp trên ứng dụng ngân hàng chính thức của mình bằng quét mã VietQR.
+        </p>
+        <p>
+          Mọi thắc mắc về thanh toán hoặc cần đối soát giao dịch, vui lòng gửi thông tin kèm ảnh biên lai qua{' '}
+          <Link to="/lien-he" className="font-semibold text-[#8A6522] underline underline-offset-2">
+            trang Liên hệ
+          </Link>{' '}
+          hoặc email{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[#8A6522] underline underline-offset-2"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+          . Tham khảo thêm{' '}
+          <Link to="/chinh-sach-hoan-tien" className="font-semibold text-[#8A6522] underline underline-offset-2">
+            Chính sách hoàn tiền &amp; hủy dịch vụ
+          </Link>
+          .
+        </p>
+      </section>
+    </InfoPageShell>
+  );
+};
+
+export const RefundPolicyPage: React.FC = () => {
+  usePageSeo({
+    title: 'Chính Sách Hoàn Tiền & Hủy Dịch Vụ (Sản Phẩm Số) — Thiệp 2T',
+    description:
+      'Quy định hoàn tiền, hủy dịch vụ và xử lý sự cố thanh toán cho sản phẩm số thiệp cưới điện tử & Gói VIP tại Thiệp 2T (thiep2t.id.vn).',
+    canonicalPath: '/chinh-sach-hoan-tien',
+  });
+
+  return (
+    <InfoPageShell
+      activeKind="refund"
+      eyebrow="Refund & Cancellation • Sản Phẩm Số"
+      title="Chính Sách Hoàn Tiền & Hủy Dịch Vụ"
+      subtitle="Quy định minh bạch về hoàn tiền, đổi gói và hủy dịch vụ đối với sản phẩm số (thiệp điện tử & Gói VIP) nhằm bảo vệ quyền lợi chính đáng của khách hàng."
+      updatedAt="20/12/2026"
+      icon={<RotateCcw className="h-6 w-6" />}
+    >
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          1. Đặc thù của sản phẩm số (Digital Product)
+        </h2>
+        <p>
+          Thiệp cưới điện tử và quyền lợi <strong>Gói VIP Độc Bản</strong> tại <strong>Thiệp 2T</strong> là sản
+          phẩm số được bàn giao và mở khóa toàn bộ tính năng trực tuyến ngay lập tức sau khi hệ thống xác nhận
+          thanh toán. Trước khi nâng cấp, người dùng luôn có thể <strong>dùng thử miễn phí toàn bộ trình chỉnh sửa
+          Studio và xem trước trực tiếp 100% mẫu thiệp</strong> (bao gồm cả các mẫu VIP) để đảm bảo phù hợp với nhu
+          cầu của mình.
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          2. Các trường hợp được hoàn tiền 100%
+        </h2>
+        <p>Thiệp 2T cam kết <strong>hoàn tiền 100%</strong> giá trị thanh toán trong các trường hợp sau:</p>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Thanh toán trùng lặp:</strong> Khách hàng vô tình chuyển khoản từ 02 lần trở lên cho cùng một
+            tài khoản / đơn nâng cấp Gói VIP → hoàn lại 100% số tiền của các giao dịch bị trùng.
+          </li>
+          <li>
+            <strong>Chuyển thừa số tiền:</strong> Khách hàng chuyển khoản cao hơn mức giá niêm yết (99.000đ) → hoàn
+            lại 100% phần tiền chênh lệch.
+          </li>
+          <li>
+            <strong>Lỗi kỹ thuật từ hệ thống Thiệp 2T:</strong> Tài khoản đã thanh toán thành công nhưng không thể
+            kích hoạt Gói VIP, không thể xuất bản hoặc sử dụng tính năng VIP đã cam kết và đội ngũ kỹ thuật không
+            thể khắc phục trong vòng <strong>24 giờ</strong> kể từ khi tiếp nhận báo lỗi.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          3. Các trường hợp không áp dụng hoàn tiền
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            Tài khoản đã được kích hoạt Gói VIP thành công và khách hàng đã sử dụng quyền lợi sản phẩm số (xuất bản
+            thiệp VIP, tạo link mời cá nhân hóa, xóa logo thương hiệu, tải nhạc riêng hoặc xuất file Excel khách
+            mời).
+          </li>
+          <li>
+            Khách hàng thay đổi nhu cầu cá nhân, đổi ý hoặc chọn nhầm nền tảng sau khi gói dịch vụ số đã được kích
+            hoạt đầy đủ và hoạt động bình thường.
+          </li>
+          <li>
+            Tài khoản bị tạm ngừng hoặc chấm dứt do vi phạm nghiêm trọng{' '}
+            <Link to="/dieu-khoan-su-dung" className="font-semibold text-[#8A6522] underline underline-offset-2">
+              Điều khoản sử dụng
+            </Link>{' '}
+            (lừa đảo tài chính, phát tán nội dung trái pháp luật).
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          4. Chính sách hủy dịch vụ &amp; xóa dữ liệu
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Không ràng buộc gia hạn:</strong> Gói VIP chỉ thanh toán 01 lần duy nhất, không lưu thẻ và
+            không tự động trừ tiền định kỳ, nên khách hàng không cần lo lắng về phí gia hạn.
+          </li>
+          <li>
+            <strong>Chủ động ngừng hiển thị hoặc xóa tài khoản:</strong> Bạn có thể dừng sử dụng dịch vụ, chỉnh sửa
+            nội dung hoặc yêu cầu xóa vĩnh viễn trang thiệp và tài khoản bất cứ lúc nào mà không mất bất kỳ khoản
+            phí hủy nào.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          5. Quy trình &amp; thời gian xử lý hoàn tiền
+        </h2>
+        <ol className="list-decimal space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            Gửi yêu cầu trong vòng <strong>07 ngày</strong> kể từ thời điểm giao dịch qua{' '}
+            <Link to="/lien-he" className="font-semibold text-[#8A6522] underline underline-offset-2">
+              trang Liên hệ
+            </Link>{' '}
+            hoặc email{' '}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-semibold text-[#8A6522] underline underline-offset-2"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+            , kèm email tài khoản, mã đơn <code className="font-mono text-xs font-semibold">VIPXXXXXX</code>, ảnh
+            biên lai chuyển khoản và thông tin tài khoản ngân hàng nhận hoàn tiền.
+          </li>
+          <li>
+            Đội ngũ Thiệp 2T xác minh giao dịch và phản hồi kết quả trong vòng <strong>24 giờ</strong> (hỗ trợ
+            24/7).
+          </li>
+          <li>
+            Sau khi xác nhận đủ điều kiện, số tiền hoàn trả sẽ được chuyển trực tiếp về tài khoản ngân hàng của
+            khách hàng trong vòng <strong>1 – 3 ngày làm việc</strong> (miễn phí giao dịch hoàn tiền).
+          </li>
+        </ol>
       </section>
     </InfoPageShell>
   );
@@ -359,7 +627,7 @@ export const TermsOfServicePage: React.FC = () => {
       eyebrow="Terms of Service • Quy Định Sử Dụng"
       title="Điều Khoản Sử Dụng"
       subtitle="Các quy định cơ bản nhằm đảm bảo trải nghiệm an toàn, minh bạch và tôn trọng bản quyền cho mọi người dùng Thiệp 2T."
-      updatedAt="16/12/2026"
+      updatedAt="20/12/2026"
       icon={<FileText className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -422,8 +690,15 @@ export const TermsOfServicePage: React.FC = () => {
             khách mời, mật khẩu riêng tư, xóa dấu thương hiệu và hỗ trợ ưu tiên.
           </li>
           <li>
-            Trường hợp thanh toán bị gián đoạn hoặc chưa tự động kích hoạt, đội ngũ Thiệp 2T sẽ kiểm tra
-            và hỗ trợ kích hoạt thủ công hoặc hoàn tiền 100% nếu phát sinh lỗi kỹ thuật từ hệ thống.
+            Quy trình thanh toán VietQR, kích hoạt gói và hoàn tiền sản phẩm số được quy định chi tiết tại{' '}
+            <Link to="/quy-dinh-thanh-toan" className="font-semibold text-[#8A6522] underline underline-offset-2">
+              Quy định thanh toán
+            </Link>{' '}
+            và{' '}
+            <Link to="/chinh-sach-hoan-tien" className="font-semibold text-[#8A6522] underline underline-offset-2">
+              Chính sách hoàn tiền &amp; hủy dịch vụ
+            </Link>
+            .
           </li>
         </ul>
       </section>

@@ -644,6 +644,37 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                           : 'Tôi Đã Chuyển Khoản — Xác Nhận & Mở VIP'}
                       </span>
                     </button>
+
+                    <p className="mt-3 text-center text-[10.5px] leading-relaxed text-white/60">
+                      Khi thanh toán, bạn đồng ý với{' '}
+                      <a
+                        href="/quy-dinh-thanh-toan"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E8CFA0] underline underline-offset-2 hover:text-white"
+                      >
+                        Quy định thanh toán
+                      </a>
+                      ,{' '}
+                      <a
+                        href="/chinh-sach-hoan-tien"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E8CFA0] underline underline-offset-2 hover:text-white"
+                      >
+                        Chính sách hoàn tiền
+                      </a>{' '}
+                      &amp;{' '}
+                      <a
+                        href="/dieu-khoan-su-dung"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E8CFA0] underline underline-offset-2 hover:text-white"
+                      >
+                        Điều khoản sử dụng
+                      </a>
+                      .
+                    </p>
                   </>
                 ) : (
                   <div className="mt-5 space-y-3">

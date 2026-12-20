@@ -105,7 +105,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   const isFinishing = phase === 'finishing';
   const p = isStarted ? 1 : Math.max(0, Math.min(1, dragProgress));
   const dragTrans = { duration: 0.04, ease: 'linear' as const };
-  const openTrans = { duration: 1.55, ease: SILK_EASE };
+  const openTrans = { duration: 2.35, ease: SILK_EASE };
   const cleanGuest = guestName?.trim() || '';
 
   const renderPinField = (darkTone: boolean) => {
@@ -1079,7 +1079,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, ease: SILK_EASE }}
+            transition={{ duration: 1.05, ease: SILK_EASE }}
             style={{ backgroundColor: '#D3C9B7' }}
             className="pointer-events-none absolute inset-0 z-40"
           />
@@ -1091,7 +1091,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               ? { opacity: 0, scale: 1.04 }
               : { opacity: 1, scale: 1 }
           }
-          transition={{ duration: 0.65, ease: SILK_EASE }}
+          transition={{ duration: 1.0, ease: SILK_EASE }}
           className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-6"
         >
           <p
@@ -1136,7 +1136,11 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             {/* Inner Cream Invitation Card Rising Out */}
             <motion.div
               animate={{ y: cardShift }}
-              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.55, delay: isStarted ? 0.85 : 0, ease: SILK_EASE }
+              }
               style={{
                 position: 'absolute',
                 zIndex: 2,
@@ -1243,7 +1247,11 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             {/* Top Triangular Flap */}
             <motion.div
               animate={{ rotateX: flapRotate }}
-              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.3, delay: isStarted ? 0.22 : 0, ease: SILK_EASE }
+              }
               style={{
                 position: 'absolute',
                 zIndex: isStarted || p > 0.45 ? 1 : 4,
@@ -1271,7 +1279,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             {/* Crimson Wax Seal */}
             <motion.div
               animate={{ opacity: sealAlpha, scale: sealScale }}
-              transition={isDragging ? dragTrans : { duration: 0.55, ease: SILK_EASE }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
               style={{
                 position: 'absolute',
                 zIndex: 6,

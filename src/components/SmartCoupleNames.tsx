@@ -191,29 +191,13 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
   const alignItemsClass =
     align === 'left' ? 'items-start' : align === 'right' ? 'items-end' : 'items-center';
 
-  const enableLivingSplit = !textMotion.disabled;
-  const tempoSec = textMotion.signature.tempoSec;
-  const isWaveHero = textMotion.signature.heroNameMotion === 'wave-words';
-
-  const groomClass = enableLivingSplit
-    ? isWaveHero
-      ? 'thiep-live-wave-word'
-      : getLivingMotionCssClass(textMotion.signature.groomNameMotion)
-    : '';
-  const sepClass = enableLivingSplit ? 'thiep-live-heartbeat-pulse' : '';
-  const brideClass = enableLivingSplit
-    ? isWaveHero
-      ? 'thiep-live-wave-word'
-      : getLivingMotionCssClass(textMotion.signature.brideNameMotion)
-    : '';
-
-  const mkStyle = (delaySec: number): React.CSSProperties | undefined =>
-    enableLivingSplit
-      ? ({
-          '--tk-tempo': `${tempoSec}s`,
-          '--tk-delay': `${delaySec}s`,
-        } as React.CSSProperties)
-      : undefined;
+  // Keep couple names crisp, steady, and effortlessly legible (no perpetual waving/bobbing)
+  void textMotion;
+  void getLivingMotionCssClass;
+  const groomClass = '';
+  const sepClass = '';
+  const brideClass = '';
+  const mkStyle = (_delaySec: number): React.CSSProperties | undefined => undefined;
 
   if (layout.stacked) {
     return (

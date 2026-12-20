@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlignCenterHorizontal,
   ArrowDown,
@@ -41,7 +41,13 @@ import { DEFAULT_SECTION_ORDER, getSectionLabel } from '../utils/cardDesignSyste
 import { CARD_CANVAS_MODE_OPTIONS } from '../utils/templateBodyBlueprints';
 import { GALLERY_STYLE_OPTIONS } from '../utils/templateGallerySignatures';
 import { getWeddingStickerById, StickerCategory, WEDDING_STICKER_PACK } from '../data/weddingStickers';
-import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
+import {
+  CARD_FONT_CATEGORIES,
+  CARD_FONT_OPTIONS,
+  CardFontCategory,
+  ensureAllStudioFontsLoaded,
+  ensureCardFontLoaded,
+} from '../utils/fontCatalog';
 import { DIY_DRAG_MIME } from './CanvasElementsLayer';
 import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
 
@@ -108,7 +114,14 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
   onPreviewEnvelope3D,
 }) => {
   const [subTab, setSubTab] = useState<'canvas' | 'layout' | 'style'>('canvas');
+  const [fontCategoryFilter, setFontCategoryFilter] = useState<'Tất cả' | CardFontCategory>('Tất cả');
   const [stickerCat, setStickerCat] = useState<StickerCategory>('all');
+
+  useEffect(() => {
+    if (subTab === 'style' || subTab === 'canvas') {
+      ensureAllStudioFontsLoaded();
+    }
+  }, [subTab]);
   const [newText, setNewText] = useState('');
   const [newTextFont, setNewTextFont] = useState<CardFontId>('dancing-script');
   const [draggedSection, setDraggedSection] = useState<CardSectionKey | null>(null);
@@ -1210,25 +1223,47 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {CARD_FONT_OPTIONS.map((font) => {
+            <div className="mb-2 flex flex-wrap gap-1">
+              {CARD_FONT_CATEGORIES.map((cat) => {
+                const active = fontCategoryFilter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setFontCategoryFilter(cat)}
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                      active
+                        ? 'border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0]'
+                        : 'border-[#E6DDD3] bg-white text-[#5C534A] hover:border-[#C5A059]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="grid max-h-[300px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
+              {CARD_FONT_OPTIONS.filter(
+                (font) => fontCategoryFilter === 'Tất cả' || font.category === fontCategoryFilter
+              ).map((font) => {
                 const isSelected = customDesign?.fontFamily === font.id;
                 return (
                   <button
                     key={font.id}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      ensureCardFontLoaded(font.id);
                       onChangeCustomDesign((prev) => ({
                         ...prev,
                         fontFamily: font.id,
                         fontStyle:
-                          font.category === 'Thư pháp'
+                          font.category === 'Thư pháp' || font.category === 'Trẻ trung'
                             ? 'handwriting'
                             : font.category === 'Hiện đại'
                               ? 'sans'
                               : 'serif',
-                      }))
-                    }
+                      }));
+                    }}
                     className={`cursor-pointer rounded-xl border px-2.5 py-2 text-left transition ${
                       isSelected
                         ? 'border-[#C5A059] bg-[#1F1F1F] text-[#E8CFA0] ring-1 ring-[#C5A059]'

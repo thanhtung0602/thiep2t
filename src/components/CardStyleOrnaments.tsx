@@ -26,7 +26,12 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   sectionIndex = '02',
 }) => {
   const accentStyle = customAccentColor ? { color: customAccentColor } : undefined;
-  const headingSize = isMobileFrame ? 'text-[1.65rem] leading-tight' : 'text-[1.75rem] leading-tight sm:text-[2.25rem]';
+  const headingSize = isMobileFrame
+    ? 'text-[1.72rem] leading-[1.18]'
+    : 'text-[1.85rem] leading-[1.18] sm:text-[2.35rem]';
+  const headingClarityClass = tokens.isDark
+    ? 'drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]'
+    : 'drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]';
   const editorialSerif = {
     fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
   } as const;
@@ -34,26 +39,24 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   // 1. EDITORIAL MAGAZINE — Refined Couture Masthead with Ultra-Fine Hairlines
   if (visualStyle === 'editorial-newspaper') {
     return (
-      <div className="mb-3 text-center">
-        <KineticTextBlock role="eyebrow" delay={0.04}>
-          <div className="mx-auto flex max-w-md items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] opacity-75">
-            <span className="h-px flex-1 bg-current opacity-30" />
+      <div className="mb-2 text-center">
+        <KineticTextBlock role="eyebrow" delay={0.03}>
+          <div className={`mx-auto flex max-w-md items-center justify-center gap-3 text-[10.5px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}>
+            <span className="h-px flex-1 bg-current opacity-35" />
             <span>{eyebrow}</span>
-            <span className="h-px flex-1 bg-current opacity-30" />
+            <span className="h-px flex-1 bg-current opacity-35" />
           </div>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-2.5 font-medium tracking-[0.02em] ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1.5 font-bold tracking-[0.01em] ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-1.5 text-xs italic ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
@@ -63,33 +66,31 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   if (visualStyle === 'imperial-royal') {
     return (
       <div className="mb-2 text-center">
-        <div className="mb-2.5 flex items-center justify-center gap-3 text-[#C6A35B]">
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C6A35B]/80" />
-          <span className="thiep-emblem-pulse flex h-6 w-6 items-center justify-center rounded-full border border-[#C6A35B]/75 bg-[#8B1E24]/90 font-serif text-[11px] font-semibold text-[#F9E5A9]">
+        <div className="mb-1.5 flex items-center justify-center gap-3 text-[#C6A35B]">
+          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C6A35B]/85" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#C6A35B]/80 bg-[#8B1E24] font-serif text-[11px] font-bold text-[#F9E5A9]">
             囍
           </span>
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C6A35B]/80" />
+          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C6A35B]/85" />
         </div>
-        <KineticTextBlock role="eyebrow" delay={0.04}>
+        <KineticTextBlock role="eyebrow" delay={0.03}>
           <p
             style={accentStyle}
-            className={`text-[10px] font-semibold uppercase tracking-[0.32em] ${tokens.accentText}`}
+            className={`text-[10.5px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}
           >
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-1.5 font-semibold tracking-tight ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1 font-bold tracking-tight ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-2 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
@@ -99,60 +100,56 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   if (visualStyle === 'botanical-garden') {
     return (
       <div className="mb-2 text-center">
-        <svg viewBox="0 0 120 26" className="thiep-ornament-sway mx-auto mb-1.5 h-5 w-24 opacity-85" fill="none">
+        <svg viewBox="0 0 120 26" className="mx-auto mb-1 h-4.5 w-22 opacity-85" fill="none">
           <path d="M12 16 Q60 6 108 16" stroke="#7A8F6B" strokeWidth="1.2" strokeLinecap="round" />
           <ellipse cx="44" cy="11" rx="7.5" ry="2.8" transform="rotate(-22 44 11)" fill="#84A98C" fillOpacity="0.65" />
           <ellipse cx="76" cy="11" rx="7.5" ry="2.8" transform="rotate(22 76 11)" fill="#84A98C" fillOpacity="0.65" />
           <circle cx="60" cy="11" r="2.4" fill="#C6A35B" />
         </svg>
-        <KineticTextBlock role="eyebrow" delay={0.04}>
+        <KineticTextBlock role="eyebrow" delay={0.03}>
           <p
             style={accentStyle}
-            className={`text-[10px] font-semibold uppercase tracking-[0.3em] ${tokens.accentText}`}
+            className={`text-[10.5px] font-bold uppercase tracking-[0.26em] ${tokens.accentText}`}
           >
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-1.5 italic font-medium ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1 font-bold ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
   }
 
-  // 4. CHIBI KAWAII & BIRTHDAY PARTY — Soft Luxury Pastel Ribbon (Modernized, Zero Harsh Comic Shadow)
+  // 4. CHIBI KAWAII & BIRTHDAY PARTY — Soft Luxury Pastel Ribbon (Crisp & Clear)
   if (visualStyle === 'chibi-kawaii' || visualStyle === 'birthday-party') {
     const isBdayStyle = visualStyle === 'birthday-party';
     return (
       <div className="mb-2 text-center">
-        <KineticTextBlock role="eyebrow" delay={0.04} inline>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B8C6]/70 bg-white/75 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#A24564]">
+        <KineticTextBlock role="eyebrow" delay={0.03} inline>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B8C6]/80 bg-white/85 px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A3858]">
             {isBdayStyle ? <Cake className="h-3 w-3 text-[#C6A35B]" /> : <Sparkles className="h-3 w-3 text-[#C6A35B]" />}
             <span>{eyebrow}</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-2.5 font-semibold tracking-tight ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1.5 font-bold tracking-tight ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
@@ -162,53 +159,49 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   if (visualStyle === 'anime-manga') {
     return (
       <div className="mb-2 text-center">
-        <KineticTextBlock role="eyebrow" delay={0.04} inline>
-          <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B8558A]">
+        <KineticTextBlock role="eyebrow" delay={0.03} inline>
+          <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#B84780]">
             <span>CH.{sectionIndex}</span>
-            <span className="h-px w-5 bg-[#B8558A]/45" />
+            <span className="h-px w-5 bg-[#B84780]/50" />
             <span>{eyebrow}</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-2 italic font-semibold ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1.5 font-bold ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
   }
 
-  // 6. GEN Z MODERN — Refined Pearl-Noir Editorial Header (No Harsh Neon Boxes)
+  // 6. GEN Z MODERN — Refined Pearl-Noir Editorial Header
   if (visualStyle === 'genz-y2k') {
     return (
       <div className="mb-2 text-center">
-        <KineticTextBlock role="eyebrow" delay={0.04} inline>
-          <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#E5C68E]">
+        <KineticTextBlock role="eyebrow" delay={0.03} inline>
+          <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.26em] text-[#F0D59E]">
             <span>{sectionIndex}</span>
-            <span className="h-px w-5 bg-[#E5C68E]/50" />
+            <span className="h-px w-5 bg-[#F0D59E]/55" />
             <span>{eyebrow}</span>
           </span>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-2 font-medium tracking-tight text-[#FAF4EC] ${headingSize}`}
+            className={`mt-1.5 font-bold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className="mt-1.5 text-xs text-[#D5C9E0]">{subtitle}</p>
-          </KineticTextBlock>
+          <p className="mt-1 text-xs font-medium text-[#E0D6EC]">{subtitle}</p>
         )}
       </div>
     );
@@ -218,37 +211,35 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   if (visualStyle === 'gala-cinema' || visualStyle === 'birthday-luxury') {
     return (
       <div className="mb-2 text-center">
-        <div className="mb-2 flex items-center justify-center gap-3 text-[#DFBE74]">
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#DFBE74]/75" />
-          <span className="thiep-emblem-pulse inline-flex">
+        <div className="mb-1.5 flex items-center justify-center gap-3 text-[#DFBE74]">
+          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#DFBE74]/80" />
+          <span className="inline-flex">
             {visualStyle === 'birthday-luxury' ? (
               <Crown className="h-3.5 w-3.5" />
             ) : (
               <Star className="h-3 w-3 fill-current" />
             )}
           </span>
-          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#DFBE74]/75" />
+          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#DFBE74]/80" />
         </div>
-        <KineticTextBlock role="eyebrow" delay={0.04}>
+        <KineticTextBlock role="eyebrow" delay={0.03}>
           <p
             style={accentStyle}
-            className={`text-[10px] font-semibold uppercase tracking-[0.32em] ${tokens.accentText}`}
+            className={`text-[10.5px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}
           >
             {eyebrow}
           </p>
         </KineticTextBlock>
-        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+        <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
           <h2
             style={editorialSerif}
-            className={`mt-1.5 font-medium italic ${tokens.headingColor} ${headingSize}`}
+            className={`mt-1 font-bold ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
           >
             {title}
           </h2>
         </KineticTextBlock>
         {subtitle && (
-          <KineticTextBlock role="detail" delay={0.22}>
-            <p className={`mt-1.5 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-          </KineticTextBlock>
+          <p className={`mt-1 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
         )}
       </div>
     );
@@ -257,31 +248,29 @@ export const StyleSectionHeader: React.FC<StyleSectionHeaderProps> = ({
   // 8. ARCHITECTURAL ARCH — Minimalist Champagne Hairline
   return (
     <div className="mb-2 text-center">
-      <KineticTextBlock role="eyebrow" delay={0.04}>
+      <KineticTextBlock role="eyebrow" delay={0.03}>
         <p
           style={accentStyle}
-          className={`text-[10px] font-semibold uppercase tracking-[0.32em] ${tokens.accentText}`}
+          className={`text-[10.5px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}
         >
           {eyebrow}
         </p>
       </KineticTextBlock>
-      <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.14}>
+      <KineticTextBlock role="heading" sectionSeed={sectionIndex} delay={0.08}>
         <h2
           style={editorialSerif}
-          className={`mt-2 italic font-medium ${tokens.headingColor} ${headingSize}`}
+          className={`mt-1 font-bold tracking-tight ${tokens.headingColor} ${headingClarityClass} ${headingSize}`}
         >
           {title}
         </h2>
       </KineticTextBlock>
-      <div className="mx-auto mt-3 flex items-center justify-center gap-2.5">
-        <span className="h-px w-10 bg-[#C6A35B]/55" />
-        <span className="thiep-emblem-pulse h-1.5 w-1.5 rotate-45 bg-[#C6A35B]" />
-        <span className="h-px w-10 bg-[#C6A35B]/55" />
+      <div className="mx-auto mt-2 flex items-center justify-center gap-2.5">
+        <span className="h-px w-10 bg-[#C6A35B]/60" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-[#C6A35B]" />
+        <span className="h-px w-10 bg-[#C6A35B]/60" />
       </div>
       {subtitle && (
-        <KineticTextBlock role="detail" delay={0.22}>
-          <p className={`mt-2 text-xs ${tokens.mutedColor}`}>{subtitle}</p>
-        </KineticTextBlock>
+        <p className={`mt-1.5 text-xs font-medium ${tokens.mutedColor}`}>{subtitle}</p>
       )}
     </div>
   );

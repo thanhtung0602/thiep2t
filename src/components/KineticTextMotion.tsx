@@ -528,34 +528,27 @@ export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
     );
   }
 
-  const entranceSpec = getKineticEntranceSpec(
-    config.style,
-    role,
-    enterFrom,
-    isAutoScrolling,
-    delay
-  );
+  const entranceSpec = useMemo(() => {
+    const dir = enterFrom === 'top' ? -1 : 1;
+    const isName = role === 'hero-name' || role === 'groom-name' || role === 'bride-name';
+    return {
+      hidden: { opacity: 0, y: dir * (isName ? 12 : 8) },
+      visible: { opacity: 1, y: 0 },
+      transition: {
+        duration: isAutoScrolling ? 0.42 : 0.52,
+        delay: Math.min(delay * 0.5, 0.14),
+        ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+      },
+    };
+  }, [enterFrom, role, isAutoScrolling, delay]);
 
-  const livingMotion = getLivingMotionForRole(config.signature, role, sectionSeed);
-  const tempoSec = config.signature.tempoSec;
-  const phaseDelaySec = getRolePhaseOffsetSec(role);
-
-  let innerContent: React.ReactNode = children;
-  let wrapperLivingClass = skipLivingWrapper ? '' : getLivingMotionCssClass(livingMotion);
-
-  if (!skipLivingWrapper && livingMotion === 'wave-words') {
-    const waveResult = enhanceChildrenWithWordWave(
-      children,
-      Math.max(3.2, tempoSec - 0.5),
-      phaseDelaySec,
-      { idx: 0 }
-    );
-    if (waveResult.applied) {
-      innerContent = waveResult.rendered;
-      // Individual words carry the rolling wave; don't double-animate the container!
-      wrapperLivingClass = '';
-    }
-  }
+  // Keep typography calm & readable: clean one-time fade-up reveal only (no distracting infinite wave/bobbing loops!)
+  void getKineticEntranceSpec;
+  void getLivingMotionForRole;
+  void getRolePhaseOffsetSec;
+  void enhanceChildrenWithWordWave;
+  void skipLivingWrapper;
+  void sectionSeed;
 
   return (
     <div
@@ -565,25 +558,11 @@ export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
       <motion.div
         initial={entranceSpec.hidden}
         animate={isVisible ? entranceSpec.visible : entranceSpec.hidden}
-        transition={isVisible ? entranceSpec.transition : { duration: 0.22, ease: 'easeOut' }}
+        transition={isVisible ? entranceSpec.transition : { duration: 0.2, ease: 'easeOut' }}
         style={{ willChange: isVisible ? 'auto' : 'transform, opacity' }}
         className={inline ? 'inline-block max-w-full' : 'block max-w-full'}
       >
-        <div
-          style={
-            wrapperLivingClass
-              ? ({
-                  '--tk-tempo': `${tempoSec}s`,
-                  '--tk-delay': `${phaseDelaySec}s`,
-                } as React.CSSProperties)
-              : undefined
-          }
-          className={`${inline ? 'inline-block max-w-full' : 'block max-w-full'} ${
-            isVisible ? wrapperLivingClass : ''
-          }`}
-        >
-          {innerContent}
-        </div>
+        {children}
       </motion.div>
     </div>
   );

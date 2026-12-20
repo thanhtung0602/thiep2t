@@ -44,7 +44,7 @@ import {
 } from '../utils/templateBodyBlueprints';
 import { getSeamlessSheetConfig } from '../utils/seamlessSheetThemes';
 import { resolveAnimationPreset } from '../utils/cardAnimations';
-import { resolveCardFontCss } from '../utils/fontCatalog';
+import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { formatRelativeDateVi } from '../utils/slugify';
 import { normalizeDressCode, toSafeYouTubeEmbedUrl } from '../utils/vipFeatures';
 import {
@@ -455,6 +455,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const [rsvpNote, setRsvpNote] = useState('');
   const [rsvpToast, setRsvpToast] = useState<string | null>(null);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const [rsvpWishTab, setRsvpWishTab] = useState<'rsvp' | 'wishes'>('rsvp');
 
   // Guestbook state
   const [wishAuthor, setWishAuthor] = useState('');
@@ -694,12 +695,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const twoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
   const threeColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3';
   const formTwoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
-  const cardPadClass = isMobileFrame ? 'p-4' : 'p-4 sm:p-8';
-  const sectionPadClass = isMobileFrame ? 'px-3 py-10' : 'px-4 py-12 sm:py-14';
+  const cardPadClass = isMobileFrame ? 'p-3.5' : 'p-4 sm:p-6';
+  const sectionPadClass = isMobileFrame ? 'px-3 py-6' : 'px-4 py-7 sm:py-9';
   const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet);
   const fieldClass = isPurePaperSheet
-    ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-current placeholder:opacity-55`
-    : `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3.5 py-2.5 text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
+    ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2 text-xs sm:text-sm ${tokens.inputText} outline-none transition focus:border-current placeholder:opacity-55`
+    : `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3 py-2 text-xs sm:text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
 
   const timelineItems =
     card.timeline && card.timeline.length > 0 ? card.timeline : DEFAULT_WEDDING_TIMELINE;
@@ -734,6 +735,15 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     customDesign?.fontFamily,
     customDesign?.fontStyle
   );
+
+  // Ensure any custom Google Font chosen in Studio loads automatically on live guest cards too
+  useEffect(() => {
+    ensureCardFontLoaded(customDesign?.fontFamily);
+    customDesign?.canvasElements?.forEach((el) => ensureCardFontLoaded(el.fontFamily));
+    Object.values(customDesign?.subElementOverrides || {}).forEach((ov) =>
+      ensureCardFontLoaded(ov?.fontFamily)
+    );
+  }, [customDesign?.fontFamily, customDesign?.canvasElements, customDesign?.subElementOverrides]);
   const customFontScope = customHeadingFontCss ? (customDesign?.fontScope || 'headings') : undefined;
   const fontScalePercent =
     customDesign?.fontSizeScale && customDesign.fontSizeScale !== 1
@@ -1849,354 +1859,318 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         if (sectionKey === 'rsvp') {
           return wrapInteractive(
             <section className={sectionPadClass}>
-              <div className={`mx-auto grid max-w-5xl ${twoColClass} gap-6 sm:gap-8`}>
-                <CardMotionReveal
-                  preset={resolvedAnimPreset}
-                  role="slide-left"
-                  tallSection
-                  bidirectional={enableBidirectionalScroll}
-                  replayNonce={animationReplayNonce}
-                  className="min-w-0"
-                >
+              <div className="mx-auto max-w-xl">
+                <StyleSectionHeader
+                  visualStyle={visualStyle}
+                  tokens={tokens}
+                  eyebrow={isBirthday ? 'Phản Hồi & Chúc Mừng' : 'Phản Hồi & Lời Chúc'}
+                  title={isBirthday ? 'Tham Dự & Lời Chúc' : 'Xác Nhận & Chúc Phúc'}
+                  isMobileFrame={isMobileFrame}
+                  customAccentColor={customDesign?.customAccentColor}
+                  sectionIndex="05"
+                />
+
+                {/* Compact 2-Tab Switcher (Saves 55%+ vertical length on mobile & desktop!) */}
                 <div
-                  className={`min-w-0 ${
+                  className={`mx-auto mt-3.5 grid max-w-sm grid-cols-2 gap-1.5 rounded-full border p-1 ${
+                    isPurePaperSheet
+                      ? `${tokens.cardBorder} bg-transparent`
+                      : tokens.isDark
+                        ? 'border-white/15 bg-white/8'
+                        : 'border-[#DFD2BE] bg-white/75'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setRsvpWishTab('rsvp')}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition ${
+                      rsvpWishTab === 'rsvp'
+                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-xs`
+                        : `${tokens.mutedColor} hover:opacity-100`
+                    }`}
+                  >
+                    <Users className="h-3.5 w-3.5 shrink-0" />
+                    <span>Xác nhận dự tiệc</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRsvpWishTab('wishes')}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition ${
+                      rsvpWishTab === 'wishes'
+                        ? `${tokens.accentBg} ${tokens.buttonTextOnAccent} shadow-xs`
+                        : `${tokens.mutedColor} hover:opacity-100`
+                    }`}
+                  >
+                    <MessageCircleHeart className="h-3.5 w-3.5 shrink-0" />
+                    <span>Lời chúc ({wishes.length})</span>
+                  </button>
+                </div>
+
+                <div
+                  className={`mt-4 min-w-0 ${
                     isSeamlessMonolith
-                      ? 'border-0 bg-transparent px-2 py-2 shadow-none sm:px-3'
+                      ? 'border-0 bg-transparent px-1 py-1 shadow-none sm:px-2'
                       : `${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Users className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />
-                    <KineticTextBlock role="heading" sectionSeed="05" delay={0.08} inline>
-                      <h2
-                        className={`font-serif font-semibold ${tokens.headingColor} ${
-                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                        }`}
-                      >
-                        Xác Nhận Tham Dự (RSVP)
-                      </h2>
-                    </KineticTextBlock>
-                  </div>
-                  <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                    {isBirthday
-                      ? 'Vui lòng xác nhận trước ngày tiệc để chủ tiệc chuẩn bị đón tiếp bạn chu đáo nhất nhé!'
-                      : 'Vui lòng phản hồi trước ngày cưới để hai gia đình đón tiếp bạn chu đáo nhất.'}
-                  </p>
-
-                  {rsvpToast && (
-                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>{rsvpToast}</span>
-                    </div>
-                  )}
-
-                  {rsvpError && (
-                    <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
-                      {rsvpError}
-                    </div>
-                  )}
-
-                  <form onSubmit={handleSubmitRsvp} className="mt-5 space-y-3.5">
+                  {rsvpWishTab === 'rsvp' ? (
                     <div>
-                      <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                        Họ và tên khách mời *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={rsvpName}
-                        onChange={(e) => setRsvpName(e.target.value)}
-                        placeholder="Ví dụ: Nguyễn Minh Tuấn"
-                        className={fieldClass}
-                      />
-                    </div>
+                      {rsvpToast && (
+                        <div className="mb-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          <span>{rsvpToast}</span>
+                        </div>
+                      )}
+                      {rsvpError && (
+                        <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
+                          {rsvpError}
+                        </div>
+                      )}
 
-                    <div>
-                      <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                        Số điện thoại (Zalo)
-                      </label>
-                      <input
-                        type="tel"
-                        value={rsvpPhone}
-                        onChange={(e) => setRsvpPhone(e.target.value)}
-                        placeholder="0912 xxx xxx"
-                        className={fieldClass}
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setRsvpStatus('attending')}
-                        className={`cursor-pointer rounded-xl border px-2 py-2.5 text-center text-xs font-semibold transition ${
-                          rsvpStatus === 'attending'
-                            ? `${tokens.accentBg} border-transparent ${tokens.buttonTextOnAccent} shadow-sm`
-                            : `${tokens.inputBorder} ${tokens.inputBg} ${tokens.mutedColor} hover:border-[#C5A059]`
-                        }`}
-                      >
-                        Sẽ tham dự
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRsvpStatus('declined')}
-                        className={`cursor-pointer rounded-xl border px-2 py-2.5 text-center text-xs font-semibold transition ${
-                          rsvpStatus === 'declined'
-                            ? 'border-[#1F1F1F] bg-[#1F1F1F] text-white shadow-sm'
-                            : `${tokens.inputBorder} ${tokens.inputBg} ${tokens.mutedColor} hover:border-[#C5A059]`
-                        }`}
-                      >
-                        Rất tiếc bận việc
-                      </button>
-                    </div>
-
-                    <div className={`grid ${formTwoColClass} gap-3`}>
-                      <div className="min-w-0">
-                        <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                          Số người tham dự (1–50)
-                        </label>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) <= 1}
-                            onClick={() =>
-                              setRsvpGuests(String(Math.max(1, (Number(rsvpGuests) || 1) - 1)))
-                            }
-                            aria-label="Giảm số người"
-                            className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} text-base font-bold ${tokens.inputText} transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-45`}
-                          >
-                            −
-                          </button>
+                      <form onSubmit={handleSubmitRsvp} className="space-y-2.5">
+                        <div className={`grid ${formTwoColClass} gap-2.5`}>
                           <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            max={50}
-                            value={rsvpGuests}
-                            disabled={rsvpStatus === 'declined'}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              if (raw === '') {
-                                setRsvpGuests('');
-                                return;
-                              }
-                              const num = Math.floor(Number(raw));
-                              if (!Number.isNaN(num)) {
-                                setRsvpGuests(String(Math.max(1, Math.min(50, num))));
-                              }
-                            }}
-                            onBlur={() => {
-                              const num = Math.floor(Number(rsvpGuests) || 1);
-                              setRsvpGuests(String(Math.max(1, Math.min(50, num))));
-                            }}
-                            placeholder="Nhập số người"
-                            className={`${fieldClass} text-center font-semibold tabular-nums disabled:opacity-50`}
+                            type="text"
+                            required
+                            value={rsvpName}
+                            onChange={(e) => setRsvpName(e.target.value)}
+                            placeholder="Họ và tên khách mời *"
+                            className={fieldClass}
                           />
+                          <input
+                            type="tel"
+                            value={rsvpPhone}
+                            onChange={(e) => setRsvpPhone(e.target.value)}
+                            placeholder="Số điện thoại / Zalo"
+                            className={fieldClass}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
-                            disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) >= 50}
-                            onClick={() =>
-                              setRsvpGuests(String(Math.min(50, (Number(rsvpGuests) || 1) + 1)))
-                            }
-                            aria-label="Tăng số người"
-                            className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} text-base font-bold ${tokens.inputText} transition hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-45`}
+                            onClick={() => setRsvpStatus('attending')}
+                            className={`cursor-pointer rounded-xl border px-2 py-2 text-center text-xs font-semibold transition ${
+                              rsvpStatus === 'attending'
+                                ? `${tokens.accentBg} border-transparent ${tokens.buttonTextOnAccent} shadow-xs`
+                                : `${tokens.inputBorder} ${tokens.inputBg} ${tokens.mutedColor} hover:border-[#C5A059]`
+                            }`}
                           >
-                            +
+                            ✓ Sẽ tham dự
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRsvpStatus('declined')}
+                            className={`cursor-pointer rounded-xl border px-2 py-2 text-center text-xs font-semibold transition ${
+                              rsvpStatus === 'declined'
+                                ? 'border-[#1F1F1F] bg-[#1F1F1F] text-white shadow-xs'
+                                : `${tokens.inputBorder} ${tokens.inputBg} ${tokens.mutedColor} hover:border-[#C5A059]`
+                            }`}
+                          >
+                            Rất tiếc bận việc
                           </button>
                         </div>
-                      </div>
 
-                      <div className="min-w-0">
-                        <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                          Bạn là khách của
-                        </label>
-                        <select
-                          value={rsvpSide}
-                          onChange={(e) => setRsvpSide(e.target.value as 'groom' | 'bride')}
+                        <div className="grid grid-cols-[118px_1fr] items-center gap-2">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) <= 1}
+                              onClick={() =>
+                                setRsvpGuests(String(Math.max(1, (Number(rsvpGuests) || 1) - 1)))
+                              }
+                              aria-label="Giảm số người"
+                              className={`flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border ${tokens.inputBorder} ${tokens.inputBg} text-sm font-bold ${tokens.inputText} disabled:opacity-45`}
+                            >
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              max={50}
+                              value={rsvpGuests}
+                              disabled={rsvpStatus === 'declined'}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw === '') {
+                                  setRsvpGuests('');
+                                  return;
+                                }
+                                const num = Math.floor(Number(raw));
+                                if (!Number.isNaN(num)) {
+                                  setRsvpGuests(String(Math.max(1, Math.min(50, num))));
+                                }
+                              }}
+                              onBlur={() => {
+                                const num = Math.floor(Number(rsvpGuests) || 1);
+                                setRsvpGuests(String(Math.max(1, Math.min(50, num))));
+                              }}
+                              aria-label="Số người tham dự"
+                              className={`${fieldClass} h-9 px-1 text-center font-semibold tabular-nums disabled:opacity-50`}
+                            />
+                            <button
+                              type="button"
+                              disabled={rsvpStatus === 'declined' || (Number(rsvpGuests) || 1) >= 50}
+                              onClick={() =>
+                                setRsvpGuests(String(Math.min(50, (Number(rsvpGuests) || 1) + 1)))
+                              }
+                              aria-label="Tăng số người"
+                              className={`flex h-9 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border ${tokens.inputBorder} ${tokens.inputBg} text-sm font-bold ${tokens.inputText} disabled:opacity-45`}
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <select
+                            value={rsvpSide}
+                            onChange={(e) => setRsvpSide(e.target.value as 'groom' | 'bride')}
+                            className={`${fieldClass} h-9`}
+                          >
+                            <option value="groom">
+                              {isBirthday ? 'Bạn bè / Đồng nghiệp' : 'Khách Nhà Trai'}
+                            </option>
+                            <option value="bride">
+                              {isBirthday ? 'Gia đình / Người thân' : 'Khách Nhà Gái'}
+                            </option>
+                          </select>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={rsvpNote}
+                          onChange={(e) => setRsvpNote(e.target.value)}
+                          placeholder={
+                            isBirthday
+                              ? `Ghi chú gửi ${card.groom.shortName} (tuỳ chọn)...`
+                              : 'Ghi chú thêm: ăn chay, đi cùng gia đình... (tuỳ chọn)'
+                          }
                           className={fieldClass}
+                        />
+
+                        <button
+                          type="submit"
+                          style={
+                            customDesign?.customAccentColor
+                              ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
+                              : undefined
+                          }
+                          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-2.5 text-xs font-semibold sm:text-sm ${tokens.buttonTextOnAccent} shadow-sm transition`}
                         >
-                          <option value="groom">
-                            {isBirthday ? 'Bạn bè / Đồng nghiệp' : 'Khách Nhà Trai'}
-                          </option>
-                          <option value="bride">
-                            {isBirthday ? 'Gia đình / Người thân' : 'Khách Nhà Gái'}
-                          </option>
-                        </select>
-                      </div>
+                          <Send className="h-3.5 w-3.5 shrink-0" />
+                          <span>Gửi Xác Nhận Tham Dự</span>
+                        </button>
+                      </form>
                     </div>
-
+                  ) : (
                     <div>
-                      <label className={`mb-1.5 block text-xs font-medium ${tokens.headingColor}`}>
-                        {isBirthday
-                          ? 'Ghi chú thêm (đi cùng bạn bè, món yêu thích...)'
-                          : 'Ghi chú thêm (ăn chay, đi cùng gia đình...)'}
-                      </label>
-                      <input
-                        type="text"
-                        value={rsvpNote}
-                        onChange={(e) => setRsvpNote(e.target.value)}
-                        placeholder={
-                          isBirthday
-                            ? `Nhắn gửi tới ${card.groom.shortName}...`
-                            : 'Nhắn gửi tới cô dâu chú rể...'
-                        }
-                        className={fieldClass}
-                      />
-                    </div>
+                      {wishToast && (
+                        <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          <span>{wishToast}</span>
+                        </div>
+                      )}
 
-                    <button
-                      type="submit"
-                      style={
-                        customDesign?.customAccentColor
-                          ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
-                          : undefined
-                      }
-                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-3 text-sm font-semibold ${tokens.buttonTextOnAccent} shadow-md transition`}
-                    >
-                      <Send className="h-4 w-4 shrink-0" />
-                      <span>Gửi Xác Nhận Tham Dự</span>
-                    </button>
-                  </form>
-                </div>
-                </CardMotionReveal>
+                      <form onSubmit={handleSubmitWish} className="space-y-2.5">
+                        <div className={`grid ${formTwoColClass} gap-2.5`}>
+                          <input
+                            type="text"
+                            required
+                            value={wishAuthor}
+                            onChange={(e) => setWishAuthor(e.target.value)}
+                            placeholder="Tên của bạn *"
+                            className={fieldClass}
+                          />
+                          <input
+                            type="text"
+                            value={wishRelation}
+                            onChange={(e) => setWishRelation(e.target.value)}
+                            placeholder="Mối quan hệ (vd: Bạn đại học)"
+                            className={fieldClass}
+                          />
+                        </div>
+                        <textarea
+                          rows={2}
+                          required
+                          value={wishMessage}
+                          onChange={(e) => setWishMessage(e.target.value)}
+                          placeholder={
+                            isBirthday
+                              ? `Viết lời chúc sinh nhật gửi tới ${card.groom.shortName}...`
+                              : `Viết lời chúc hạnh phúc gửi ${card.groom.shortName} & ${card.bride.shortName}...`
+                          }
+                          className={`${fieldClass} resize-none`}
+                        />
+                        <button
+                          type="submit"
+                          disabled={wishSubmitting}
+                          className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold transition disabled:opacity-60 ${
+                            tokens.isDark
+                              ? 'bg-[#C5A059] text-[#121824] hover:bg-[#D5B26E]'
+                              : 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
+                          }`}
+                        >
+                          <Heart className="h-3.5 w-3.5" />
+                          <span>
+                            {wishSubmitting
+                              ? 'Đang gửi...'
+                              : isBirthday
+                                ? 'Gửi Lời Chúc Sinh Nhật'
+                                : 'Gửi Lời Chúc Phúc'}
+                          </span>
+                        </button>
+                      </form>
 
-                <CardMotionReveal
-                  preset={resolvedAnimPreset}
-                  role="slide-right"
-                  delay={0.22}
-                  tallSection
-                  bidirectional={enableBidirectionalScroll}
-                  replayNonce={animationReplayNonce}
-                  className="min-w-0"
-                >
-                <div
-                  className={`min-w-0 ${
-                    isSeamlessMonolith
-                      ? 'border-0 bg-transparent px-2 py-2 shadow-none sm:px-3'
-                      : `${styleTokens.cardRadiusClass} border ${tokens.cardBorder} ${tokens.cardBg} ${cardPadClass} shadow-sm`
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <MessageCircleHeart className={`h-5 w-5 shrink-0 ${tokens.accentText}`} />
-                    <KineticTextBlock role="heading" sectionSeed="06" delay={0.12} inline>
-                      <h2
-                        className={`font-serif font-semibold ${tokens.headingColor} ${
-                          isMobileFrame ? 'text-xl' : 'text-xl sm:text-2xl'
-                        }`}
-                      >
-                        {isBirthday ? 'Sổ Lưu Bút Chúc Mừng Sinh Nhật' : 'Sổ Lưu Bút Chúc Phúc'}
-                      </h2>
-                    </KineticTextBlock>
-                  </div>
-                  <p className={`mt-1.5 text-xs leading-relaxed ${tokens.mutedColor}`}>
-                    {isBirthday
-                      ? `Gửi lời chúc tuổi mới thật ý nghĩa đến ${card.groom.shortName}.`
-                      : `Gửi lời chúc ngọt ngào lưu giữ làm kỷ niệm cho ${card.groom.shortName} & ${card.bride.shortName}.`}
-                  </p>
-
-                  {wishToast && (
-                    <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>{wishToast}</span>
+                      {wishes.length > 0 && (
+                        <div className="mt-4 max-h-52 space-y-2 overflow-y-auto pr-1">
+                          <AnimatePresence initial={false}>
+                            {wishes.map((wish) => {
+                              const isNewest = wish.id === latestWishId;
+                              return (
+                                <motion.div
+                                  key={wish.id}
+                                  layout
+                                  initial={{ opacity: 0, y: -10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: 0.3 }}
+                                  className={
+                                    isPurePaperSheet
+                                      ? `border-b ${
+                                          isNewest ? tokens.accentBorder : tokens.cardBorder
+                                        } bg-transparent px-0 py-2`
+                                      : `rounded-xl border ${
+                                          isNewest
+                                            ? 'border-[#C5A059] ring-1 ring-[#C5A059]/30'
+                                            : tokens.cardBorder
+                                        } ${tokens.wishItemBg} px-3 py-2`
+                                  }
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-1">
+                                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${tokens.headingColor}`}>
+                                      <span>{wish.authorName}</span>
+                                      {isNewest && (
+                                        <span className="rounded-full bg-[#C5A059]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#9A7432]">
+                                          Mới ✨
+                                        </span>
+                                      )}
+                                    </span>
+                                    <span className={`text-[10px] ${tokens.mutedColor}`}>
+                                      {wish.relationship} • {formatRelativeDateVi(wish.createdAt)}
+                                    </span>
+                                  </div>
+                                  <p className={`mt-1 text-xs leading-snug ${tokens.bodyColor}`}>
+                                    “{wish.message}”
+                                  </p>
+                                </motion.div>
+                              );
+                            })}
+                          </AnimatePresence>
+                        </div>
+                      )}
                     </div>
                   )}
-
-                  <form onSubmit={handleSubmitWish} className="mt-4 space-y-3">
-                    <div className={`grid ${formTwoColClass} gap-3`}>
-                      <input
-                        type="text"
-                        required
-                        value={wishAuthor}
-                        onChange={(e) => setWishAuthor(e.target.value)}
-                        placeholder="Tên của bạn *"
-                        className={fieldClass}
-                      />
-                      <input
-                        type="text"
-                        value={wishRelation}
-                        onChange={(e) => setWishRelation(e.target.value)}
-                        placeholder="Vai trò (vd: Bạn đại học)"
-                        className={fieldClass}
-                      />
-                    </div>
-                    <textarea
-                      rows={2}
-                      required
-                      value={wishMessage}
-                      onChange={(e) => setWishMessage(e.target.value)}
-                      placeholder={
-                        isBirthday
-                          ? `Viết lời chúc mừng sinh nhật gửi tới ${card.groom.shortName}...`
-                          : 'Viết lời chúc hạnh phúc gửi hai bạn...'
-                      }
-                      className={`${fieldClass} resize-none`}
-                    />
-                    <button
-                      type="submit"
-                      disabled={wishSubmitting}
-                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold transition active:scale-98 disabled:opacity-60 ${
-                        tokens.isDark
-                          ? 'bg-[#C5A059] text-[#121824] hover:bg-[#D5B26E]'
-                          : 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
-                      }`}
-                    >
-                      <Heart className="h-3.5 w-3.5" />
-                      <span>
-                        {wishSubmitting
-                          ? 'Đang gửi lời chúc...'
-                          : isBirthday
-                            ? 'Gửi Lời Chúc Sinh Nhật'
-                            : 'Gửi Lời Chúc Phúc'}
-                      </span>
-                    </button>
-                  </form>
-
-                  <div className="mt-5 max-h-72 space-y-3 overflow-y-auto pr-1">
-                    <AnimatePresence initial={false}>
-                      {wishes.map((wish) => {
-                        const isNewest = wish.id === latestWishId;
-                        return (
-                          <motion.div
-                            key={wish.id}
-                            layout
-                            initial={{ opacity: 0, y: -16, scale: 0.96 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                            className={
-                              isPurePaperSheet
-                                ? `border-b ${
-                                    isNewest ? tokens.accentBorder : tokens.cardBorder
-                                  } bg-transparent px-0 py-3`
-                                : `rounded-2xl border ${
-                                    isNewest
-                                      ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
-                                      : tokens.cardBorder
-                                  } ${tokens.wishItemBg} p-3.5`
-                            }
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${tokens.headingColor}`}>
-                                <span>{wish.authorName}</span>
-                                {isNewest && (
-                                  <span className="rounded-full bg-[#C5A059]/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#9A7432]">
-                                    Vừa gửi ✨
-                                  </span>
-                                )}
-                              </span>
-                              <span className={`text-[10px] ${tokens.mutedColor}`}>
-                                {wish.relationship} • {formatRelativeDateVi(wish.createdAt)}
-                              </span>
-                            </div>
-                            <p className={`mt-1.5 text-xs leading-relaxed ${tokens.bodyColor}`}>
-                              “{wish.message}”
-                            </p>
-                          </motion.div>
-                        );
-                      })}
-                    </AnimatePresence>
-                  </div>
                 </div>
-                </CardMotionReveal>
               </div>
             </section>
           );
@@ -2246,8 +2220,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               }
             : undefined
         }
-        className={`relative z-10 border-t px-4 pt-12 text-center ${
-          isPreview ? 'pb-16' : 'pb-24 sm:pb-14'
+        className={`relative z-10 border-t px-4 pt-8 text-center ${
+          isPreview ? 'pb-12' : 'pb-20 sm:pb-10'
         } ${
           seamlessSheet
             ? 'bg-transparent'

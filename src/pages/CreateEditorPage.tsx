@@ -100,7 +100,7 @@ import {
 } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
 import { exportGuestListToExcel } from '../utils/excelExport';
-import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
+import { CARD_FONT_OPTIONS, ensureAllStudioFontsLoaded } from '../utils/fontCatalog';
 import { getCardVipRestriction } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
@@ -207,6 +207,10 @@ export const CreateEditorPage: React.FC = () => {
       'Tự tay thiết kế thiệp cưới điện tử và thiệp sinh nhật online kéo thả trực tiếp trên điện thoại & máy tính. Chọn hơn 50 mẫu thiệp, gắn nhạc nền, ảnh cưới HD, Google Maps, RSVP xuất Excel và VietQR.',
     canonicalPath: '/create',
   });
+
+  useEffect(() => {
+    ensureAllStudioFontsLoaded();
+  }, []);
 
   const [openSection, setOpenSection] = useState<AccordionSection>(
     searchParams.get('mode') === 'diy' ? 'diy' : 'theme'

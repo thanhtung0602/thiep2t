@@ -91,12 +91,28 @@ export type CardSectionKey =
 export type CardFontId =
   | 'playfair'
   | 'cormorant'
+  | 'prata'
+  | 'bodoni-moda'
+  | 'fraunces'
   | 'lora'
   | 'dancing-script'
   | 'great-vibes'
+  | 'alex-brush'
+  | 'allura'
+  | 'windsong'
   | 'pacifico'
   | 'be-vietnam'
-  | 'montserrat';
+  | 'plus-jakarta'
+  | 'montserrat'
+  | 'lexend'
+  | 'space-grotesk'
+  | 'viaoda-libre'
+  | 'yeseva-one'
+  | 'philosopher'
+  | 'eb-garamond'
+  | 'patrick-hand'
+  | 'comfortaa'
+  | 'amatic-sc';
 
 export interface CanvasElement {
   id: string;

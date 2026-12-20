@@ -200,7 +200,7 @@ export const SeamlessSectionDivider: React.FC<{
   return (
     <div
       aria-hidden="true"
-      className="relative z-10 mx-auto my-2 flex max-w-md items-center justify-center gap-3 px-6 opacity-80"
+      className="relative z-10 mx-auto my-0.5 flex max-w-md items-center justify-center gap-3 px-6 opacity-75"
     >
       <span
         className="h-px flex-1"

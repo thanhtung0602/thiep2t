@@ -10,21 +10,21 @@ import {
 // couple / birthday photos look inside the frame while 3D/Anime character stickers stay permanent!
 const REAL_COUPLE_PHOTOS = {
   robocatHero:
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   pirateHero:
-    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-garden-sunlight.webp',
   forestHero:
-    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-dalat-pine.webp',
   magicMoonHero:
-    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   electricHero:
-    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-aodai-red.webp',
   birthdayHero:
     'https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=1200&q=85',
   groomAvatar:
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    '/images/vn-wedding/groom-vest-classic.webp',
   brideAvatar:
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    '/images/vn-wedding/bride-gown-garden.webp',
   bdayGallery2:
     'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=80',
   bdayGallery3:
@@ -32,7 +32,7 @@ const REAL_COUPLE_PHOTOS = {
   bdayGallery4:
     'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=80',
   weddingExtra:
-    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+    '/images/vn-wedding/couple-dalat-pine.webp',
 };
 
 interface CartoonSeed {

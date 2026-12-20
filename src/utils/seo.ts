@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export const SITE_ORIGIN = 'https://thiep2t.id.vn';
 export const DEFAULT_OG_IMAGE =
-  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85';
+  'https://thiep2t.id.vn/images/vn-wedding/couple-studio-ivory.webp';
 
 export interface PageSeoConfig {
   title: string;

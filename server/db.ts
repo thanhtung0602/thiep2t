@@ -757,7 +757,7 @@ export async function seedInitialDatabase(): Promise<void> {
       motherName: 'Bà Trần Thị Lan Hương',
       familyAddress: 'Số 28 Phố Phan Đình Phùng, Ba Đình, Hà Nội',
       avatarUrl:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+        '/images/vn-wedding/groom-vest-classic.webp',
     },
     bride: {
       fullName: 'Phạm Minh Anh',
@@ -767,10 +767,10 @@ export async function seedInitialDatabase(): Promise<void> {
       motherName: 'Bà Lê Thu Hà',
       familyAddress: 'Số 14 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
       avatarUrl:
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+        '/images/vn-wedding/bride-gown-garden.webp',
     },
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     weddingDateDisplay: 'Chủ Nhật, 14 Tháng 02, 2027',
     weddingTimeDisplay: '11:00',
     lunarDateDisplay: 'Tức ngày 09 Tháng Giêng năm Đinh Mùi',
@@ -822,12 +822,12 @@ export async function seedInitialDatabase(): Promise<void> {
       { id: 'tl-9', time: '14:00', title: 'Kết thúc tiệc', icon: 'music' },
     ],
     gallery: [
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-red.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     ],
     music: {
       enabled: true,

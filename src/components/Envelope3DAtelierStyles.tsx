@@ -531,7 +531,7 @@ export const Envelope3DAtelierStyles: React.FC<Envelope3DAtelierStylesProps> = (
   if (architecture === 'polaroid-fan-deal') {
     const fallbackPhoto =
       coverPhoto ||
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80';
+      '/images/vn-wedding/couple-studio-ivory.webp';
     return (
       <motion.div
         initial={{ opacity: 0, y: 48, scale: 0.88, rotateX: 12 }}

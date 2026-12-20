@@ -84,7 +84,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
   const coverPhoto =
     heroPhotoUrl ||
     groomAvatarUrl ||
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80';
+    '/images/vn-wedding/couple-studio-ivory.webp';
 
   const bespokeVariant = resolveBespokeEnvelopeVariant(heroFrame, coverLayout);
 

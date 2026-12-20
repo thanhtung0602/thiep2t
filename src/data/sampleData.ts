@@ -357,7 +357,7 @@ export const DEFAULT_WEDDING_CARD: WeddingCardData = {
     motherName: 'Bà Trần Thị Lan Hương',
     familyAddress: 'Số 28 Phố Phan Đình Phùng, Ba Đình, Hà Nội',
     avatarUrl:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/groom-vest-classic.webp',
   },
   bride: {
     fullName: 'Phạm Minh Anh',
@@ -367,10 +367,10 @@ export const DEFAULT_WEDDING_CARD: WeddingCardData = {
     motherName: 'Bà Lê Thu Hà',
     familyAddress: 'Số 14 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
     avatarUrl:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/bride-gown-garden.webp',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   weddingDateDisplay: 'Chủ Nhật, 14 Tháng 02, 2027',
   weddingTimeDisplay: '11:00',
   lunarDateDisplay: 'Tức ngày 09 Tháng Giêng năm Đinh Mùi',
@@ -412,12 +412,12 @@ export const DEFAULT_WEDDING_CARD: WeddingCardData = {
   ],
   timeline: DEFAULT_WEDDING_TIMELINE,
   gallery: [
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+    '/images/vn-wedding/couple-studio-ivory.webp',
+    '/images/vn-wedding/couple-garden-sunlight.webp',
+    '/images/vn-wedding/couple-dalat-pine.webp',
+    '/images/vn-wedding/couple-aodai-red.webp',
+    '/images/vn-wedding/couple-aodai-ivory.webp',
+    '/images/vn-wedding/bride-gown-classic.webp',
   ],
   music: {
     enabled: true,
@@ -462,7 +462,7 @@ export const ROYAL_CRIMSON_SAMPLE: WeddingCardData = {
     familyAddress: 'Số 82 Phố Nguyễn Du, Hai Bà Trưng, Hà Nội',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-aodai-red.webp',
   music: {
     enabled: true,
     trackId: 'eternal-vow',
@@ -504,7 +504,7 @@ export const GARDEN_FLORAL_SAMPLE: WeddingCardData = {
     familyAddress: 'Số 68 Đường Nguyễn Văn Trỗi, Phú Nhuận, TP.HCM',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-garden-sunlight.webp',
   weddingDateDisplay: 'Thứ Bảy, 20 Tháng 03, 2027',
   weddingTimeDisplay: '16:30',
   lunarDateDisplay: 'Tức ngày 13 Tháng Hai năm Đinh Mùi',
@@ -571,7 +571,7 @@ export const MIDNIGHT_VELVET_SAMPLE: WeddingCardData = {
     familyAddress: 'Quận 1, Thành phố Hồ Chí Minh',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-dalat-pine.webp',
   weddingDateDisplay: 'Thứ Bảy, 10 Tháng 04, 2027',
   weddingTimeDisplay: '18:30',
   lunarDateDisplay: 'Tức ngày 04 Tháng Ba năm Đinh Mùi',
@@ -634,7 +634,7 @@ export const OCEAN_AZURE_SAMPLE: WeddingCardData = {
     familyAddress: 'Hải Châu, Thành phố Đà Nẵng',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-aodai-ivory.webp',
   weddingDateDisplay: 'Chủ Nhật, 02 Tháng 05, 2027',
   weddingTimeDisplay: '17:00',
   lunarDateDisplay: 'Tức ngày 26 Tháng Ba năm Đinh Mùi',
@@ -696,7 +696,7 @@ export const LOTUS_PASTEL_SAMPLE: WeddingCardData = {
     familyAddress: 'Đường Lê Lợi, Thành phố Huế',
   },
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1400&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   weddingDateDisplay: 'Chủ Nhật, 23 Tháng 05, 2027',
   weddingTimeDisplay: '11:00',
   lunarDateDisplay: 'Tức ngày 18 Tháng Tư năm Đinh Mùi',
@@ -716,7 +716,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'envelope-olive',
     themeId: 'garden-floral',
     previewImage:
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     badge: 'Mới',
     isVip: false,
     preset: {
@@ -735,7 +735,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'arch-crimson',
     themeId: 'royal-crimson',
     previewImage:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-red.webp',
     badge: 'VIP',
     isVip: true,
     preset: {
@@ -754,7 +754,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'minimal-lily',
     themeId: 'modern-ivory',
     previewImage:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     badge: 'Mới',
     isVip: false,
     preset: {
@@ -773,14 +773,14 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'song-hy-arch',
     themeId: 'royal-crimson',
     previewImage:
-      'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     badge: 'VIP',
     isVip: true,
     preset: {
       ...ROYAL_CRIMSON_SAMPLE,
       templateName: 'Song Hỷ Đỏ Kem - Khung Vòm',
       heroPhotoUrl:
-        'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1400&q=85',
+        '/images/vn-wedding/couple-aodai-ivory.webp',
     },
   },
   {
@@ -794,7 +794,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'heritage-gold',
     themeId: 'royal-crimson',
     previewImage:
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     badge: 'VIP',
     isVip: true,
     preset: {
@@ -813,13 +813,13 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'arch-ivory',
     themeId: 'modern-ivory',
     previewImage:
-      'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-editorial-bw.webp',
     isVip: false,
     preset: {
       ...DEFAULT_WEDDING_CARD,
       templateName: 'Khung Vòm Viền Vàng - Kem Ngà',
       heroPhotoUrl:
-        'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1400&q=85',
+        '/images/vn-wedding/couple-editorial-bw.webp',
     },
   },
   {
@@ -833,7 +833,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'polaroid-editorial',
     themeId: 'modern-ivory',
     previewImage:
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     badge: 'Mới',
     isVip: true,
     preset: {
@@ -852,7 +852,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'calligraphy-crimson',
     themeId: 'royal-crimson',
     previewImage:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-red.webp',
     isVip: true,
     preset: {
       ...ROYAL_CRIMSON_SAMPLE,
@@ -870,13 +870,13 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'sage-lotus',
     themeId: 'lotus-pastel',
     previewImage:
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     isVip: false,
     preset: {
       ...LOTUS_PASTEL_SAMPLE,
       templateName: 'Khung Xanh Ngọc & Hoa Sen',
       heroPhotoUrl:
-        'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1400&q=85',
+        '/images/vn-wedding/couple-dalat-pine.webp',
     },
   },
   {
@@ -890,7 +890,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'calligraphy-emerald',
     themeId: 'garden-floral',
     previewImage:
-      'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     isVip: false,
     preset: {
       ...GARDEN_FLORAL_SAMPLE,
@@ -908,7 +908,7 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'midnight-gala',
     themeId: 'midnight-velvet',
     previewImage:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     badge: 'VIP',
     isVip: true,
     preset: {
@@ -927,13 +927,13 @@ export const TEMPLATE_CATALOG: TemplateItem[] = [
     coverLayout: 'santorini-arch',
     themeId: 'ocean-azure',
     previewImage:
-      'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     isVip: false,
     preset: {
       ...OCEAN_AZURE_SAMPLE,
       templateName: 'Biển Xanh Khung Vòm Trắng',
       heroPhotoUrl:
-        'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1400&q=85',
+        '/images/vn-wedding/couple-garden-sunlight.webp',
     },
   },
 ];

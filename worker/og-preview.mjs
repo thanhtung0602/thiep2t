@@ -8,7 +8,7 @@
 const SITE_ORIGIN = 'https://thiep2t.id.vn';
 const DEFAULT_API_ORIGIN = 'https://thiep2t-api.onrender.com';
 const DEFAULT_OG_IMAGE =
-  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85';
+  'https://thiep2t.id.vn/images/vn-wedding/couple-studio-ivory.webp';
 
 function cleanText(raw, maxLen = 180) {
   if (typeof raw !== 'string') return '';

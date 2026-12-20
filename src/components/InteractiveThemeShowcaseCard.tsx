@@ -23,9 +23,9 @@ interface InteractiveThemeShowcaseCardProps {
 }
 
 const SECONDARY_WEDDING_PHOTO =
-  'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=480&q=75';
+  '/images/vn-wedding/couple-studio-ivory.webp';
 const COASTAL_WEDDING_PHOTO =
-  'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=520&q=75';
+  '/images/vn-wedding/couple-garden-sunlight.webp';
 
 function toShowcaseThumb(url: string): string {
   if (!url || !url.includes('images.unsplash.com')) return url;

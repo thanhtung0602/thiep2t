@@ -48,7 +48,7 @@ export const AuthPage: React.FC = () => {
             <div className="mb-6 overflow-hidden rounded-t-[110px] rounded-b-3xl border-2 border-[#E8D5B0] bg-white p-2 shadow-[0_18px_45px_rgba(197,160,89,0.2)]">
               <div className="aspect-[16/9] overflow-hidden rounded-t-[100px] rounded-b-2xl">
                 <img
-                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85"
+                  src="/images/vn-wedding/couple-studio-ivory.webp"
                   alt="Ảnh cưới Thiệp 2T"
                   className="h-full w-full object-cover"
                 />

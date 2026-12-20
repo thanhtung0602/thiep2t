@@ -126,16 +126,16 @@ const GENZ_SLANG_SEEDS: GenZSlangSeed[] = [
     brideShort: 'Ngọc Diệp',
     brideRole: 'Cô Dâu Over Hợp • Over Yêu',
     heroPhoto:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     groomAvatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/groom-vest-classic.webp',
     brideAvatar:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/bride-gown-garden.webp',
     gallery: [
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     ],
     dateDisplay: 'Chủ Nhật, 29 Tháng 08, 2027',
     timeDisplay: '18:00',
@@ -172,16 +172,16 @@ const GENZ_SLANG_SEEDS: GenZSlangSeed[] = [
     brideShort: 'Bảo Trâm',
     brideRole: 'Nữ Chính Slay Nhất Hệ Mặt Trời',
     heroPhoto:
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     groomAvatar:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/groom-vest-ivory.webp',
     brideAvatar:
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/bride-aodai-red.webp',
     gallery: [
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-red.webp',
     ],
     dateDisplay: 'Thứ Bảy, 11 Tháng 09, 2027',
     timeDisplay: '18:30',
@@ -218,16 +218,16 @@ const GENZ_SLANG_SEEDS: GenZSlangSeed[] = [
     brideShort: 'Thanh Thảo',
     brideRole: 'Cô Dâu “Chốt Lịch Liền Tay!”',
     heroPhoto:
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     groomAvatar:
-      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/groom-aodai-red.webp',
     brideAvatar:
-      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/bride-aodai-ivory.webp',
     gallery: [
-      'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1000&q=80',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     ],
     dateDisplay: 'Chủ Nhật, 24 Tháng 10, 2027',
     timeDisplay: '11:30',
@@ -264,16 +264,16 @@ const GENZ_SLANG_SEEDS: GenZSlangSeed[] = [
     brideShort: 'Khánh Vy',
     brideRole: 'Headliner • Cô Dâu Slay',
     heroPhoto:
-      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     groomAvatar:
-      'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/groom-aodai-ivory.webp',
     brideAvatar:
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+      '/images/vn-wedding/bride-gown-classic.webp',
     gallery: [
-      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1000&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     ],
     dateDisplay: 'Thứ Bảy, 20 Tháng 11, 2027',
     timeDisplay: '19:00',

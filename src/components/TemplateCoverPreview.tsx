@@ -72,7 +72,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               </div>
               <div className="aspect-[3/4] w-[48%] translate-y-2 rotate-6 overflow-hidden border-2 border-white bg-white shadow-md">
                 <img loading="lazy" decoding="async"
-                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
+                  src="/images/vn-wedding/couple-garden-sunlight.webp"
                   alt={template.name}
                   className="h-full w-full object-cover"
                 />
@@ -247,7 +247,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             <div className="relative -mt-9 w-[48%] translate-x-6 rotate-6 rounded-[2px] border border-[#E5DEC9] bg-white p-1 pb-3 shadow-xl">
               <div className="aspect-square overflow-hidden">
                 <img loading="lazy" decoding="async"
-                  src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
+                  src="/images/vn-wedding/couple-garden-sunlight.webp"
                   alt={template.name}
                   className="h-full w-full object-cover"
                 />
@@ -430,21 +430,21 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
             <div className="overflow-hidden rounded-tr-full border border-[#C5A059]/40">
               <img loading="lazy" decoding="async"
-                src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80"
+                src="/images/vn-wedding/couple-studio-ivory.webp"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-bl-lg border border-[#C5A059]/40">
               <img loading="lazy" decoding="async"
-                src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80"
+                src="/images/vn-wedding/couple-garden-sunlight.webp"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-br-lg border border-[#C5A059]/40">
               <img loading="lazy" decoding="async"
-                src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=500&q=80"
+                src="/images/vn-wedding/couple-dalat-pine.webp"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />
@@ -652,7 +652,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
             <div className="flex-1 overflow-hidden rounded-sm border border-white/20">
               <img loading="lazy" decoding="async"
-                src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80"
+                src="/images/vn-wedding/couple-studio-ivory.webp"
                 alt={template.name}
                 className="h-full w-full object-cover"
               />

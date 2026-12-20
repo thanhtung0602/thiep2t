@@ -34,17 +34,17 @@ interface CustomCoupleSeed {
 }
 
 const GROOM_PORTRAITS = [
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+  '/images/vn-wedding/groom-vest-classic.webp',
+  '/images/vn-wedding/groom-vest-ivory.webp',
+  '/images/vn-wedding/groom-aodai-red.webp',
+  '/images/vn-wedding/groom-aodai-ivory.webp',
 ];
 
 const BRIDE_PORTRAITS = [
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80',
-  'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+  '/images/vn-wedding/bride-gown-garden.webp',
+  '/images/vn-wedding/bride-aodai-red.webp',
+  '/images/vn-wedding/bride-aodai-ivory.webp',
+  '/images/vn-wedding/bride-gown-classic.webp',
 ];
 
 function pickPortrait(list: string[], key: string): string {
@@ -156,7 +156,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Nguyễn Kim Dung',
     brideAddress: 'Phố Hai Bà Trưng, Hoàn Kiếm, Hà Nội',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1525772764200-be829a350797?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     dateDisplay: 'Thứ Bảy, 27 Tháng 02, 2027',
     timeDisplay: '18:00',
     lunarDisplay: 'Ngày 22 Tháng Giêng năm Đinh Mùi',
@@ -191,7 +191,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Phạm Thanh Nga',
     brideAddress: 'Đường Bùi Thị Xuân, Phường 2, Đà Lạt',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     dateDisplay: 'Chủ Nhật, 07 Tháng 03, 2027',
     timeDisplay: '11:30',
     lunarDisplay: 'Ngày 30 Tháng Giêng năm Đinh Mùi',
@@ -226,7 +226,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Võ Thị Thu Thủy',
     brideAddress: 'Đường Ba Cu, TP. Vũng Tàu',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     dateDisplay: 'Thứ Bảy, 13 Tháng 03, 2027',
     timeDisplay: '18:00',
     lunarDisplay: 'Ngày 06 Tháng Hai năm Đinh Mùi',
@@ -261,7 +261,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Trương Mỹ Lệ',
     brideAddress: 'Đường Trần Hưng Đạo, Phan Thiết, Bình Thuận',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     dateDisplay: 'Chủ Nhật, 21 Tháng 03, 2027',
     timeDisplay: '17:00',
     lunarDisplay: 'Ngày 14 Tháng Hai năm Đinh Mùi',
@@ -296,7 +296,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Đinh Ngọc Ánh',
     brideAddress: 'Phường 1, TP. Đà Lạt, Lâm Đồng',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-red.webp',
     dateDisplay: 'Thứ Bảy, 27 Tháng 03, 2027',
     timeDisplay: '11:30',
     lunarDisplay: 'Ngày 20 Tháng Hai năm Đinh Mùi',
@@ -331,7 +331,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Lê Thị Mỹ Dung',
     brideAddress: 'Đường Xuân Diệu, TP. Quy Nhơn',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-red.webp',
     dateDisplay: 'Chủ Nhật, 04 Tháng 04, 2027',
     timeDisplay: '11:00',
     lunarDisplay: 'Ngày 28 Tháng Hai năm Đinh Mùi',
@@ -365,7 +365,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Phạm Ngọc Lan',
     brideAddress: 'Quận 3, TP. Hồ Chí Minh',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     dateDisplay: 'Thứ Bảy, 17 Tháng 04, 2027',
     timeDisplay: '18:30',
     lunarDisplay: 'Ngày 11 Tháng Ba năm Đinh Mùi',
@@ -400,7 +400,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Đỗ Thị Kim Anh',
     brideAddress: 'Đường Lê Thánh Tôn, TP. Nha Trang',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     dateDisplay: 'Chủ Nhật, 25 Tháng 04, 2027',
     timeDisplay: '11:30',
     lunarDisplay: 'Ngày 19 Tháng Ba năm Đinh Mùi',
@@ -434,7 +434,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Nguyễn Thị Mai',
     brideAddress: 'Phường Điện Biên, TP. Thanh Hóa',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1509927083803-4bd519298ac4?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     dateDisplay: 'Chủ Nhật, 09 Tháng 05, 2027',
     timeDisplay: '11:00',
     lunarDisplay: 'Ngày 04 Tháng Tư năm Đinh Mùi',
@@ -469,7 +469,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Nguyễn Thu Hương',
     brideAddress: 'Dương Đông, TP. Phú Quốc, Kiên Giang',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1545232979-8bf68ee9b1af?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-red.webp',
     dateDisplay: 'Thứ Bảy, 15 Tháng 05, 2027',
     timeDisplay: '17:00',
     lunarDisplay: 'Ngày 10 Tháng Tư năm Đinh Mùi',
@@ -504,7 +504,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Ngô Thị Ngọc Bích',
     brideAddress: 'Phường Cẩm Châu, TP. Hội An',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-aodai-red.webp',
     dateDisplay: 'Chủ Nhật, 30 Tháng 05, 2027',
     timeDisplay: '18:00',
     lunarDisplay: 'Ngày 25 Tháng Tư năm Đinh Mùi',
@@ -539,7 +539,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Vũ Minh Nguyệt',
     brideAddress: 'Phố Kim Mã, Ba Đình, Hà Nội',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     dateDisplay: 'Thứ Bảy, 12 Tháng 06, 2027',
     timeDisplay: '18:30',
     lunarDisplay: 'Ngày 08 Tháng Năm năm Đinh Mùi',
@@ -574,7 +574,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Phạm Thu Hiền',
     brideAddress: 'Phường Phan Đình Phùng, TP. Thái Nguyên',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-editorial-bw.webp',
     dateDisplay: 'Chủ Nhật, 20 Tháng 06, 2027',
     timeDisplay: '11:00',
     lunarDisplay: 'Ngày 16 Tháng Năm năm Đinh Mùi',
@@ -608,7 +608,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Nguyễn Thị Kim Oanh',
     brideAddress: 'Đường Nguyễn Tất Thành, TP. Buôn Ma Thuột',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1470290378698-263fa7ca60ab?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-dalat-pine.webp',
     dateDisplay: 'Thứ Bảy, 26 Tháng 06, 2027',
     timeDisplay: '18:00',
     lunarDisplay: 'Ngày 22 Tháng Năm năm Đinh Mùi',
@@ -644,7 +644,7 @@ const EXTRA_SEEDS: (CustomCoupleSeed & {
     brideMother: 'Bà Vũ Thu Phương',
     brideAddress: 'Phường Hồng Hải, TP. Hạ Long',
     heroPhotoUrl:
-      'https://images.unsplash.com/photo-1505944357431-27579db47558?auto=format&fit=crop&w=1200&q=85',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     dateDisplay: 'Chủ Nhật, 04 Tháng 07, 2027',
     timeDisplay: '17:30',
     lunarDisplay: 'Ngày 01 Tháng Sáu năm Đinh Mùi',

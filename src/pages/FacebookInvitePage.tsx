@@ -256,7 +256,7 @@ export const FacebookInvitePage: React.FC = () => {
 
   const previewCoverImage =
     linkedCard?.heroPhotoUrl ||
-    'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80';
+    '/images/vn-wedding/couple-studio-ivory.webp';
 
   const userAvailableCards = useMemo(() => {
     const list: WeddingCardData[] = [];

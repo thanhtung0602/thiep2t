@@ -34,7 +34,7 @@ const GIA_KHANH_QUYNH_ANH = buildCardPreset({
   brideMother: 'Bà Phạm Ngọc Mai',
   brideAddress: 'Phố Điện Biên Phủ, Hồng Bàng, Hải Phòng',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-aodai-ivory.webp',
   dateDisplay: 'Chủ Nhật, 14 Tháng 03, 2027',
   timeDisplay: '11:00',
   lunarDisplay: 'Ngày 07 Tháng Hai năm Đinh Mùi',
@@ -63,7 +63,7 @@ const QUANG_DUY_HA_LINH = buildCardPreset({
   brideMother: 'Bà Nguyễn Thị Nga',
   brideAddress: 'Phường Tiền An, TP. Bắc Ninh',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   dateDisplay: 'Thứ Bảy, 20 Tháng 03, 2027',
   timeDisplay: '11:30',
   lunarDisplay: 'Ngày 13 Tháng Hai năm Đinh Mùi',
@@ -92,7 +92,7 @@ const VAN_LONG_THU_HA = buildCardPreset({
   brideMother: 'Bà Phạm Thị Hoa',
   brideAddress: 'Đường Hùng Vương, TP. Nam Định',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-editorial-bw.webp',
   dateDisplay: 'Chủ Nhật, 28 Tháng 03, 2027',
   timeDisplay: '11:00',
   lunarDisplay: 'Ngày 21 Tháng Hai năm Đinh Mùi',
@@ -121,7 +121,7 @@ const THANH_TUNG_NGOC_DIEP = buildCardPreset({
   brideMother: 'Bà Trần Bích Ngọc',
   brideAddress: 'Quận Phú Nhuận, TP.HCM',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-dalat-pine.webp',
   dateDisplay: 'Thứ Bảy, 03 Tháng 04, 2027',
   timeDisplay: '18:00',
   lunarDisplay: 'Ngày 27 Tháng Hai năm Đinh Mùi',
@@ -151,7 +151,7 @@ const HOAI_NAM_NGOC_LINH = buildCardPreset({
   brideMother: 'Bà Cao Thị Tuyết',
   brideAddress: 'Đường Nguyễn Văn Cừ, TP. Vinh, Nghệ An',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-garden-sunlight.webp',
   dateDisplay: 'Chủ Nhật, 11 Tháng 04, 2027',
   timeDisplay: '11:00',
   lunarDisplay: 'Ngày 05 Tháng Ba năm Đinh Mùi',
@@ -180,7 +180,7 @@ const BAO_DUY_KHANH_VY = buildCardPreset({
   brideMother: 'Bà Trần Thị Thu Cúc',
   brideAddress: 'Phường Phú Nhuận, TP. Huế',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-dalat-pine.webp',
   dateDisplay: 'Chủ Nhật, 18 Tháng 04, 2027',
   timeDisplay: '11:30',
   lunarDisplay: 'Ngày 12 Tháng Ba năm Đinh Mùi',
@@ -209,7 +209,7 @@ const TAN_PHAT_THUY_TIEN = buildCardPreset({
   brideMother: 'Bà Nguyễn Thị Kim Liên',
   brideAddress: 'Đường Hòa Bình, Ninh Kiều, Cần Thơ',
   heroPhotoUrl:
-    'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&q=85',
+    '/images/vn-wedding/couple-studio-ivory.webp',
   dateDisplay: 'Thứ Bảy, 24 Tháng 04, 2027',
   timeDisplay: '18:00',
   lunarDisplay: 'Ngày 18 Tháng Ba năm Đinh Mùi',
@@ -235,7 +235,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
     coverLayout: 'envelope-olive',
     themeId: 'garden-floral',
     previewImage:
-      'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     badge: 'Mới',
     isVip: false,
     preset: { ...GARDEN_FLORAL_SAMPLE, templateName: 'Phong Bì Xanh Olive - Ảnh Đôi' },
@@ -251,7 +251,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
     coverLayout: 'arch-crimson',
     themeId: 'royal-crimson',
     previewImage:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-red.webp',
     badge: 'VIP',
     isVip: true,
     preset: { ...ROYAL_CRIMSON_SAMPLE, templateName: 'Vòm Đỏ Nhung - Truyền Thống' },
@@ -267,7 +267,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
     coverLayout: 'minimal-lily',
     themeId: 'modern-ivory',
     previewImage:
-      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-studio-ivory.webp',
     badge: 'Mới',
     isVip: false,
     preset: { ...DEFAULT_WEDDING_CARD, templateName: 'Hoa Rum Trắng - Kem Ngà' },
@@ -384,7 +384,7 @@ const CORE_12_ITEMS: TemplateItem[] = [
     coverLayout: 'midnight-gala',
     themeId: 'midnight-velvet',
     previewImage:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
     badge: 'VIP',
     isVip: true,
     preset: { ...MIDNIGHT_VELVET_SAMPLE, templateName: 'Dạ Tiệc Đêm Sao - Viền Vàng' },
@@ -400,13 +400,13 @@ const CORE_12_ITEMS: TemplateItem[] = [
     coverLayout: 'santorini-arch',
     themeId: 'ocean-azure',
     previewImage:
-      'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=80',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
     isVip: false,
     preset: {
       ...OCEAN_AZURE_SAMPLE,
       templateName: 'Biển Xanh Khung Vòm Trắng',
       heroPhotoUrl:
-        'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1400&q=85',
+        '/images/vn-wedding/couple-garden-sunlight.webp',
     },
   },
 ];

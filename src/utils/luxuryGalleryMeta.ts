@@ -222,7 +222,7 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     (tpl.badge === 'Phổ biến' || tpl.badge === 'Bán chạy' ? 40 : 0) +
     (tpl.badge === 'Mới' ? 30 : 0) +
     (tpl.isVip ? 18 : 12) +
-    Math.max(0, 68 - idx);
+    Math.max(0, FULL_TEMPLATE_CATALOG.length - idx);
 
   const displayCategory = isBirthday
     ? 'Sinh nhật'

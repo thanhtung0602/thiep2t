@@ -1765,14 +1765,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // Full-screen gentle opening styles & editorial cover cards glide open in one seamless continuous breath!
+    // Full-screen gentle opening styles & editorial cover cards glide open with radial blooming flowers!
     if (isEditorialCoverStyle) {
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
-      }, 540);
+      }, 780);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 860);
+      }, 1180);
       timersRef.current = [tFin, tDone];
       return;
     }

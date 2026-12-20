@@ -639,7 +639,47 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     ctaLabel: 'Mở Hộp Quà Concert',
   },
 
-  // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 24 VIETNAMESE HERITAGE & BESPOKE WATERCOLOR TEMPLATES ===
+  'vn-vuon-hoa-hong-phai': {
+    vessel: 'red-packet-curved',
+    palette: 'blush-peony',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Mừng Cưới Hồng Phai',
+    ctaLabel: 'Mở Phong Bì Hồng Phai',
+  },
+  'vn-khuynh-diep-suong-mai': {
+    vessel: 'double-gate-keepsake',
+    palette: 'sage-botanical',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Hộp Quà Mừng Khuynh Diệp',
+    ctaLabel: 'Mở Hộp Quà Khuynh Diệp',
+  },
+  'vn-nang-som-champagne': {
+    vessel: 'sliding-drawer-box',
+    palette: 'ivory-champagne',
+    motif: 'art-deco-fan',
+    emblem: 'crown',
+    titleLabel: 'Hộp Quà Nắng Sớm Champagne',
+    ctaLabel: 'Mở Hộp Quà Champagne',
+  },
+  'vn-suong-tim-oai-huong': {
+    vessel: 'cylindrical-hatbox',
+    palette: 'lavender-mist',
+    motif: 'celestial-stars',
+    emblem: 'star',
+    titleLabel: 'Hộp Tròn Ngọc Trai Sương Tím',
+    ctaLabel: 'Mở Hộp Quà Sương Tím',
+  },
+  'vn-thanh-am-xanh-su': {
+    vessel: 'isometric-gift-cube',
+    palette: 'midnight-sapphire',
+    motif: 'geometric-frame',
+    emblem: 'crown',
+    titleLabel: 'Hộp Quà Thanh Âm Xanh Sứ',
+    ctaLabel: 'Mở Hộp Quà Xanh Sứ',
+  },
   'vn-giay-moc-toi-gian': {
     vessel: 'double-gate-keepsake',
     palette: 'sage-botanical',

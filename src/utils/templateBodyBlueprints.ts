@@ -483,7 +483,47 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'luxury-boxes',
   },
 
-  // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 24 VIETNAMESE HERITAGE & BESPOKE WATERCOLOR TEMPLATES ===
+  'vn-vuon-hoa-hong-phai': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
+  'vn-khuynh-diep-suong-mai': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'twin-arch',
+    storyLayout: 'pullquote-card',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
+  'vn-nang-som-champagne': {
+    sectionOrder: ORDER_EDITORIAL,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'ceremonial-plaques',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'luxury-boxes',
+  },
+  'vn-suong-tim-oai-huong': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'twin-arch',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
+  'vn-thanh-am-xanh-su': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'pullquote-card',
+    eventsLayout: 'ceremonial-plaques',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'luxury-boxes',
+  },
   'vn-giay-moc-toi-gian': {
     sectionOrder: ORDER_EDITORIAL,
     coupleLayout: 'magazine-monogram',

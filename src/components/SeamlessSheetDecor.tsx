@@ -184,6 +184,47 @@ export const SeamlessSheetBackdropArt: React.FC<{ config: SeamlessSheetConfig }>
             <span className="absolute bottom-0 right-0 h-5 w-5 border-b border-r" style={{ borderColor: config.accentHex, opacity: 0.45 }} />
           </div>
         )}
+
+        {/* 3. CONTINUOUS WATERCOLOR FLORAL MARGIN SPRAYS FOR EDITORIAL BOTANICAL SHEETS */}
+        {config.floralWatermarks && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <img
+              src={config.floralWatermarks.primaryUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ opacity: config.floralWatermarks.opacity ?? 0.24 }}
+              className="absolute -right-14 top-[28%] w-52 rotate-[165deg] select-none object-contain sm:-right-16 sm:w-72"
+            />
+            <img
+              src={config.floralWatermarks.secondaryUrl || config.floralWatermarks.primaryUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ opacity: (config.floralWatermarks.opacity ?? 0.24) * 0.9 }}
+              className="absolute -left-14 top-[54%] w-52 -rotate-[18deg] select-none object-contain sm:-left-16 sm:w-72"
+            />
+            <img
+              src={config.floralWatermarks.primaryUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ opacity: (config.floralWatermarks.opacity ?? 0.24) * 0.85 }}
+              className="absolute -right-12 top-[78%] w-48 rotate-[195deg] select-none object-contain sm:-right-14 sm:w-64"
+            />
+            <img
+              src={config.floralWatermarks.secondaryUrl || config.floralWatermarks.primaryUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ opacity: (config.floralWatermarks.opacity ?? 0.24) * 0.85 }}
+              className="absolute -bottom-10 -left-12 w-52 rotate-[12deg] select-none object-contain sm:-bottom-12 sm:-left-14 sm:w-68"
+            />
+          </div>
+        )}
       </>
     );
   }

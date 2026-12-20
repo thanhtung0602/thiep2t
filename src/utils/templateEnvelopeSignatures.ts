@@ -414,7 +414,42 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
 
-  // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 24 VIETNAMESE HERITAGE & BESPOKE WATERCOLOR TEMPLATES ===
+  'vn-vuon-hoa-hong-phai': {
+    architecture: 'cover-velvet-blossom',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
+  'vn-khuynh-diep-suong-mai': {
+    architecture: 'cover-emerald-garden',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'wax-round',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-nang-som-champagne': {
+    architecture: 'cover-sunburst-gold',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-suong-tim-oai-huong': {
+    architecture: 'cover-butterfly-flora',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'sakura-blossoms',
+    sealShape: 'heart-locket',
+    revealTransition: 'spin-bloom',
+  },
+  'vn-thanh-am-xanh-su': {
+    architecture: 'cover-spiral-ribbon',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
   'vn-giay-moc-toi-gian': {
     architecture: 'cover-emerald-garden',
     cameraEntry: 'orbital-sweep-left',

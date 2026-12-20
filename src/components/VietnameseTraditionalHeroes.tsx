@@ -23,7 +23,12 @@ export type VnTraditionalLayout =
   | 'vn-bach-hop-khung-vang'
   | 'vn-duyen-tram-nam'
   | 'vn-cam-thach-hoang-kim'
-  | 'vn-giay-moc-toi-gian';
+  | 'vn-giay-moc-toi-gian'
+  | 'vn-vuon-hoa-hong-phai'
+  | 'vn-khuynh-diep-suong-mai'
+  | 'vn-nang-som-champagne'
+  | 'vn-suong-tim-oai-huong'
+  | 'vn-thanh-am-xanh-su';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -45,6 +50,11 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-duyen-tram-nam',
   'vn-cam-thach-hoang-kim',
   'vn-giay-moc-toi-gian',
+  'vn-vuon-hoa-hong-phai',
+  'vn-khuynh-diep-suong-mai',
+  'vn-nang-som-champagne',
+  'vn-suong-tim-oai-huong',
+  'vn-thanh-am-xanh-su',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -80,6 +90,620 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const photoStyle: React.CSSProperties = {
     objectPosition: `${heroFocalPoint.x}% ${heroFocalPoint.y}%`,
   };
+  const secondPhoto = card.gallery?.[1] || card.bride.avatarUrl || card.heroPhotoUrl;
+  const parsedHeroDate = new Date(card.targetIsoDate);
+  const heroDateObj = !Number.isNaN(parsedHeroDate.getTime())
+    ? parsedHeroDate
+    : new Date('2026-09-19T18:00:00+07:00');
+  const heroDay = String(heroDateObj.getDate()).padStart(2, '0');
+  const heroMonth = String(heroDateObj.getMonth() + 1).padStart(2, '0');
+  const heroYear = heroDateObj.getFullYear();
+  const heroWeekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  const heroWeekday = heroWeekdays[heroDateObj.getDay()];
+
+  // B1. VƯỜN HOA HỒNG PHAI — TRANH MÀU NƯỚC ĐÔI (Asymmetric Twin Tilted Portraits + Blush Peonies)
+  if (layout === 'vn-vuon-hoa-hong-phai') {
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-center text-[#8C5249] sm:px-8 sm:pb-12`}
+      >
+        {/* Top-left & lower-right painterly blush peony sprays */}
+        <img
+          src="/images/covers/floral-blush-peony.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-10 -top-6 z-0 w-52 select-none object-contain opacity-90 sm:-left-12 sm:-top-8 sm:w-72"
+        />
+        <img
+          src="/images/covers/floral-blush-peony.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -right-12 z-0 w-52 rotate-180 select-none object-contain opacity-75 sm:-right-14 sm:w-68"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[540px]">
+          {/* Top-Right Editorial Stacked Couple Role & Names */}
+          <div className="ml-auto flex max-w-[230px] flex-col items-end pt-4 text-right sm:max-w-[280px] sm:pt-6">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu"
+              defaultText="SAVE THE DATE"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#B37970]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
+            <div className="mt-2.5 space-y-2">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#9E6E66]">
+                  {card.groom.roleTitle || 'Trưởng Nam'}
+                </p>
+                <EditableSlot
+                  slotId="hero-groom-name"
+                  label="Tên chú rể"
+                  defaultText={groom}
+                  controls={subElementControls}
+                >
+                  {(slot) => (
+                    <h1
+                      style={{
+                        fontFamily: '"Playfair Display", Georgia, serif',
+                        ...(slot.color ? { color: slot.color } : {}),
+                      }}
+                      className={`font-semibold leading-tight text-[#844C44] ${
+                        isMobileFrame ? 'text-[1.65rem]' : 'text-[1.85rem] sm:text-[2.25rem]'
+                      }`}
+                    >
+                      {slot.text}
+                    </h1>
+                  )}
+                </EditableSlot>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#9E6E66]">
+                  {card.bride.roleTitle || 'Trưởng Nữ'}
+                </p>
+                <EditableSlot
+                  slotId="hero-bride-name"
+                  label="Tên cô dâu"
+                  defaultText={bride}
+                  controls={subElementControls}
+                >
+                  {(slot) => (
+                    <h1
+                      style={{
+                        fontFamily: '"Playfair Display", Georgia, serif',
+                        ...(slot.color ? { color: slot.color } : {}),
+                      }}
+                      className={`font-semibold leading-tight text-[#844C44] ${
+                        isMobileFrame ? 'text-[1.65rem]' : 'text-[1.85rem] sm:text-[2.25rem]'
+                      }`}
+                    >
+                      {slot.text}
+                    </h1>
+                  )}
+                </EditableSlot>
+              </div>
+            </div>
+          </div>
+
+          {/* Staggered Diagonal Twin Portrait Frames */}
+          <div
+            className={`relative mx-auto mt-6 ${
+              isMobileFrame ? 'h-[310px] w-[280px]' : 'h-[340px] w-[300px] sm:h-[420px] sm:w-[400px]'
+            }`}
+          >
+            {/* Upper-Right Tilted Photo (+9deg) */}
+            <div
+              data-image-asset="hero"
+              className={`hero-image-frame absolute right-2 top-0 z-10 rotate-[9deg] overflow-hidden rounded-sm border-[5px] border-[#F2C6C9] bg-white shadow-[0_14px_34px_rgba(124,72,64,0.18)] ${
+                isMobileFrame ? 'w-[146px]' : 'w-[158px] sm:w-[205px]'
+              } aspect-[2/3]`}
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={groom}
+                style={photoStyle}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            {/* Lower-Left Tilted Photo (-10deg) */}
+            <div
+              data-image-asset="gallery:1"
+              className={`absolute bottom-0 left-2 z-20 -rotate-[10deg] overflow-hidden rounded-sm border-[5px] border-[#D8C5CF] bg-white shadow-[0_16px_36px_rgba(124,72,64,0.22)] ${
+                isMobileFrame ? 'w-[146px]' : 'w-[158px] sm:w-[205px]'
+              } aspect-[2/3]`}
+            >
+              <img
+                src={secondPhoto}
+                alt={bride}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          {/* Clean Continuous Editorial Date Ribbon */}
+          <div className="mt-8 flex flex-col items-center">
+            <div className="flex items-center gap-4 text-[#844C44]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+                {heroWeekday}
+              </span>
+              <span className="h-5 w-px bg-[#C78F86]" />
+              <span
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                className="text-2xl font-bold leading-none sm:text-3xl"
+              >
+                {heroDay}
+              </span>
+              <span className="h-5 w-px bg-[#C78F86]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+                Tháng {heroMonth} · {heroYear}
+              </span>
+            </div>
+            <p className="mt-2 text-[11px] italic tracking-wide text-[#9A6A62]">
+              ({card.lunarDateDisplay})
+            </p>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
+
+  // B2. KHUYNH DIỆP SƯƠNG MAI — CỔNG VÒM THẢO MỘC (Tall Botanical Arch Portal + Floating Cameo)
+  if (layout === 'vn-khuynh-diep-suong-mai') {
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-center text-[#244134] sm:px-8 sm:pb-12`}
+      >
+        <img
+          src="/images/covers/floral-nordic-sage.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-8 z-0 w-56 rotate-[92deg] select-none object-contain opacity-80 sm:-right-14 sm:w-72"
+        />
+        <img
+          src="/images/covers/floral-nordic-sage.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -left-12 z-0 w-56 -rotate-[12deg] select-none object-contain opacity-75 sm:-left-14 sm:w-72"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[500px]">
+          <EditableSlot
+            slotId="hero-eyebrow"
+            label="Lời mở đầu"
+            defaultText="GARDEN WEDDING INVITATION"
+            controls={subElementControls}
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#557B67]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+            className={`mt-2.5 font-semibold leading-[1.1] text-[#1D382C] ${
+              isMobileFrame ? 'text-[1.95rem]' : 'text-[2.2rem] sm:text-[2.75rem]'
+            }`}
+          >
+            <SmartCoupleNames
+              left={groom}
+              sep={<span className="mx-2 italic font-normal text-[#678E78]">&amp;</span>}
+              sepText="&"
+              right={bride}
+            />
+          </div>
+
+          {/* Grand Botanical Arch Portal with Overlapping Circular Secondary Portrait */}
+          <div className="relative mx-auto mt-6 w-[84%] max-w-[330px] sm:max-w-[360px]">
+            <div
+              data-image-asset="hero"
+              className="hero-image-frame aspect-[3/4] w-full overflow-hidden rounded-t-[180px] rounded-b-xl border-[3px] border-[#82A38F]/65 bg-white p-1.5 shadow-[0_18px_42px_rgba(34,64,50,0.16)]"
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                style={photoStyle}
+                className="h-full w-full rounded-t-[172px] rounded-b-lg object-cover"
+              />
+            </div>
+
+            {/* Floral Crown tucked across top-left of arch */}
+            <img
+              src="/images/covers/floral-nordic-sage.webp"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-8 -top-6 z-20 w-28 select-none object-contain drop-shadow-sm sm:-left-10 sm:w-36"
+            />
+
+            {/* Floating Circular Cameo Inset on lower-right arch corner */}
+            <div
+              data-image-asset="gallery:1"
+              className="absolute -bottom-5 -right-3 z-20 h-24 w-24 overflow-hidden rounded-full border-[3px] border-[#F8FBF7] bg-white shadow-[0_10px_24px_rgba(25,52,40,0.24)] ring-1 ring-[#789A86]/50 sm:-right-5 sm:h-28 sm:w-28"
+            >
+              <img src={secondPhoto} alt={bride} className="h-full w-full object-cover" />
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#355E4B]">
+              {card.weddingTimeDisplay} · {heroWeekday}, {heroDay}.{heroMonth}.{heroYear}
+            </p>
+            <p className="mt-1 text-[11px] italic text-[#567665]">({card.lunarDateDisplay})</p>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
+
+  // B3. NẮNG SỚM CHAMPAGNE — TẠP CHÍ BÌA ĐÔI (Asymmetric Magazine Split + Mini Square Cameo)
+  if (layout === 'vn-nang-som-champagne') {
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-left text-[#573E23] sm:px-8 sm:pb-12`}
+      >
+        <img
+          src="/images/covers/floral-champagne-rose.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-8 z-0 w-48 rotate-[92deg] select-none object-contain opacity-80 sm:-right-12 sm:w-64"
+        />
+        <img
+          src="/images/covers/floral-champagne-rose.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -left-10 z-0 w-48 -rotate-[10deg] select-none object-contain opacity-75 sm:w-64"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[540px]">
+          {/* Editorial Top Hairline Masthead */}
+          <div className="mb-5 flex items-center justify-between border-b border-[#C8A04F]/45 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7430]">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu"
+              defaultText="CHAMPAGNE EDITION"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <span style={slot.color ? { color: slot.color } : undefined}>{slot.text}</span>
+              )}
+            </EditableSlot>
+            <span>
+              {heroDay} · {heroMonth} · {heroYear}
+            </span>
+          </div>
+
+          {/* Asymmetric 2-Column Editorial Split */}
+          <div className="grid grid-cols-12 items-stretch gap-3.5 sm:gap-5">
+            {/* Left Tall Portrait Pill (7 cols) */}
+            <div className="col-span-7">
+              <div
+                data-image-asset="hero"
+                className="hero-image-frame aspect-[3/4.3] w-full overflow-hidden rounded-[22px] border-[2.5px] border-[#D4B066]/70 bg-white p-1 shadow-[0_16px_38px_rgba(92,64,30,0.16)]"
+              >
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  style={photoStyle}
+                  className="h-full w-full rounded-[17px] object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Right Stacked Typography + Secondary Square Portrait (5 cols) */}
+            <div className="col-span-5 flex flex-col justify-between py-1">
+              <div>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#A27B37]">
+                  THE WEDDING OF
+                </p>
+                <EditableSlot
+                  slotId="hero-groom-name"
+                  label="Tên chú rể"
+                  defaultText={groom}
+                  controls={subElementControls}
+                >
+                  {(slot) => (
+                    <h1
+                      style={{
+                        fontFamily: '"Playfair Display", Georgia, serif',
+                        ...(slot.color ? { color: slot.color } : {}),
+                      }}
+                      className={`mt-2 font-semibold leading-[1.12] text-[#4A341B] ${
+                        isMobileFrame ? 'text-xl' : 'text-2xl sm:text-[1.9rem]'
+                      }`}
+                    >
+                      {slot.text}
+                    </h1>
+                  )}
+                </EditableSlot>
+                <div className="my-1.5 flex items-center gap-2">
+                  <span className="h-px w-6 bg-[#C8A04F]/70" />
+                  <span className="font-serif text-base italic text-[#B88B38]">&amp;</span>
+                </div>
+                <EditableSlot
+                  slotId="hero-bride-name"
+                  label="Tên cô dâu"
+                  defaultText={bride}
+                  controls={subElementControls}
+                >
+                  {(slot) => (
+                    <h1
+                      style={{
+                        fontFamily: '"Playfair Display", Georgia, serif',
+                        ...(slot.color ? { color: slot.color } : {}),
+                      }}
+                      className={`font-semibold leading-[1.12] text-[#4A341B] ${
+                        isMobileFrame ? 'text-xl' : 'text-2xl sm:text-[1.9rem]'
+                      }`}
+                    >
+                      {slot.text}
+                    </h1>
+                  )}
+                </EditableSlot>
+              </div>
+
+              <div
+                data-image-asset="gallery:1"
+                className="mt-4 aspect-square w-full overflow-hidden rounded-2xl border-2 border-[#D4B066]/65 bg-white p-1 shadow-md"
+              >
+                <img
+                  src={secondPhoto}
+                  alt={bride}
+                  className="h-full w-full rounded-xl object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Editorial Date Strip */}
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#C8A04F]/40 pt-3 text-[#6E512B]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">
+              {card.weddingTimeDisplay} · {heroWeekday}
+            </span>
+            <span className="text-[11px] italic text-[#8D6E42]">{card.lunarDateDisplay}</span>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
+
+  // B4. SƯƠNG TÍM NGỌC TRAI — KHUNG TRÒN NGUYỆT VIÊN (Circular Floral Wreath Medallion + Flanking Vertical Titles)
+  if (layout === 'vn-suong-tim-oai-huong') {
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-center text-[#4B3068] sm:px-8 sm:pb-12`}
+      >
+        <img
+          src="/images/covers/floral-blush-peony.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-12 -top-8 z-0 w-48 select-none object-contain opacity-65 sm:w-64"
+        />
+        <img
+          src="/images/stickers/vn-white-lily.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-8 -right-10 z-0 w-48 select-none object-contain opacity-65 sm:w-64"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[500px]">
+          <EditableSlot
+            slotId="hero-eyebrow"
+            label="Lời mở đầu"
+            defaultText="TRÂN TRỌNG BÁO TIN HỶ SỰ"
+            controls={subElementControls}
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#8360A8]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          {/* Circular Moon-Gate Floral Wreath Stage with Vertical Labels */}
+          <div className="relative mx-auto mt-5 flex items-center justify-center gap-2 sm:gap-4">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#8A67AF]/80 [writing-mode:vertical-rl]">
+              {card.groom.roleTitle || 'CHÚ RỂ'} · {groom}
+            </span>
+
+            <div className="relative">
+              <div
+                data-image-asset="hero"
+                className={`hero-image-frame relative overflow-hidden rounded-full border-[3px] border-[#C5A9DF] bg-white p-1.5 shadow-[0_18px_42px_rgba(75,48,104,0.18)] ring-4 ring-[#F3EAFA] ${
+                  isMobileFrame ? 'h-56 w-56' : 'h-60 w-60 sm:h-72 sm:w-72'
+                }`}
+              >
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  style={photoStyle}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              </div>
+
+              {/* Watercolor Floral Wreath Clusters at 10 o'clock & 4 o'clock */}
+              <img
+                src="/images/covers/floral-blush-peony.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-7 -top-6 z-20 w-28 select-none object-contain sm:-left-9 sm:w-36"
+              />
+              <img
+                src="/images/stickers/vn-white-lily.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-6 -right-7 z-20 w-28 rotate-180 select-none object-contain sm:-right-9 sm:w-36"
+              />
+            </div>
+
+            <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#8A67AF]/80 [writing-mode:vertical-rl]">
+              {card.bride.roleTitle || 'CÔ DÂU'} · {bride}
+            </span>
+          </div>
+
+          {/* Centered Grand Typography Below Medallion */}
+          <div className="mt-7">
+            <div
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className={`font-semibold leading-tight text-[#442960] ${
+                isMobileFrame ? 'text-[1.75rem]' : 'text-[2rem] sm:text-[2.45rem]'
+              }`}
+            >
+              <SmartCoupleNames
+                left={groom}
+                sep={<span className="mx-2 italic font-normal text-[#9670BD]">&amp;</span>}
+                sepText="&"
+                right={bride}
+              />
+            </div>
+
+            <div className="mt-3 inline-flex items-center gap-3 border-y border-[#C7ACE0]/60 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6A488E]">
+              <span>{heroWeekday}</span>
+              <span>•</span>
+              <span>
+                {heroDay} . {heroMonth} . {heroYear}
+              </span>
+              <span>•</span>
+              <span>{card.weddingTimeDisplay}</span>
+            </div>
+            <p className="mt-2 text-[11px] italic text-[#7B5D9C]">({card.lunarDateDisplay})</p>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
+
+  // B5. THANH ÂM XANH SỨ — KHUNG CỬA SỔ CỔ ĐIỂN (Triple-Pane Editorial Window + Porcelain Monogram Seal)
+  if (layout === 'vn-thanh-am-xanh-su') {
+    const monogram = `${groom.trim().charAt(0).toUpperCase() || 'T'}&${bride.trim().charAt(0).toUpperCase() || 'C'}`;
+    return (
+      <section
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-center text-[#1C3B57] sm:px-8 sm:pb-12`}
+      >
+        <img
+          src="/images/stickers/vn-navy-floral.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-6 z-0 w-44 select-none object-contain opacity-80 sm:-right-12 sm:w-60"
+        />
+        <img
+          src="/images/stickers/vn-navy-floral.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-10 -left-10 z-0 w-44 rotate-180 select-none object-contain opacity-70 sm:-left-12 sm:w-60"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[520px]">
+          <EditableSlot
+            slotId="hero-eyebrow"
+            label="Lời mở đầu"
+            defaultText="PORCELAIN WEDDING SUITE"
+            controls={subElementControls}
+          >
+            {(slot) => (
+              <p
+                style={slot.color ? { color: slot.color } : undefined}
+                className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#4B7599]"
+              >
+                {slot.text}
+              </p>
+            )}
+          </EditableSlot>
+
+          <div
+            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+            className={`mt-2 font-semibold leading-[1.1] text-[#173550] ${
+              isMobileFrame ? 'text-[1.9rem]' : 'text-[2.15rem] sm:text-[2.65rem]'
+            }`}
+          >
+            <SmartCoupleNames
+              left={groom}
+              sep={<span className="mx-2 italic font-normal text-[#5A85AA]">&amp;</span>}
+              sepText="&"
+              right={bride}
+            />
+          </div>
+
+          {/* Triple-Pane Editorial Window Grid + Centered Porcelain Monogram Seal */}
+          <div className="relative mx-auto mt-5 max-w-[420px] space-y-2.5">
+            {/* Top Wide Panoramic Pane */}
+            <div
+              data-image-asset="hero"
+              className="hero-image-frame aspect-[16/10] w-full overflow-hidden rounded-t-2xl rounded-b-md border-2 border-[#7FA3C2]/55 bg-white p-1 shadow-[0_14px_34px_rgba(28,59,87,0.14)]"
+            >
+              <img
+                src={card.heroPhotoUrl}
+                alt={`${groom} & ${bride}`}
+                style={photoStyle}
+                className="h-full w-full rounded-t-xl rounded-b-sm object-cover"
+              />
+            </div>
+
+            {/* Bottom Twin Vertical Panes */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div
+                data-image-asset="groom-avatar"
+                className="aspect-[4/4.6] overflow-hidden rounded-bl-2xl rounded-tr-md rounded-tl-md rounded-br-md border-2 border-[#7FA3C2]/55 bg-white p-1 shadow-md"
+              >
+                <img
+                  src={card.groom.avatarUrl || secondPhoto}
+                  alt={groom}
+                  className="h-full w-full rounded-bl-xl rounded-sm object-cover"
+                />
+              </div>
+              <div
+                data-image-asset="bride-avatar"
+                className="aspect-[4/4.6] overflow-hidden rounded-br-2xl rounded-tl-md rounded-tr-md rounded-bl-md border-2 border-[#7FA3C2]/55 bg-white p-1 shadow-md"
+              >
+                <img
+                  src={card.bride.avatarUrl || secondPhoto}
+                  alt={bride}
+                  className="h-full w-full rounded-br-xl rounded-sm object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Floating Porcelain Monogram Seal at Intersection of the 3 Panes */}
+            <div className="pointer-events-none absolute left-1/2 top-[48%] z-20 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#C4A25D] bg-[#1C3B57] font-serif text-xs font-semibold tracking-wider text-[#F9F4E8] shadow-[0_8px_20px_rgba(28,59,87,0.38)] ring-4 ring-[#F9FCFF]">
+              {monogram}
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col items-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#2B5578]">
+              {heroWeekday} · {heroDay} Tháng {heroMonth}, {heroYear} · {card.weddingTimeDisplay}
+            </p>
+            <p className="mt-1 text-[11px] italic text-[#4E7596]">({card.lunarDateDisplay})</p>
+          </div>
+
+          {freeWatermark}
+        </div>
+      </section>
+    );
+  }
 
   // 00. MẪU MỚI — SƯƠNG RÊU BẮC ÂU (THIỆP GIẤY MỸ THUẬT XANH RÊU SƯƠNG LIỀN MẠCH, PHONG CÁCH EDITORIAL BẮC ÂU KHÔNG Ô KHUNG)
   if (layout === 'vn-giay-moc-toi-gian') {

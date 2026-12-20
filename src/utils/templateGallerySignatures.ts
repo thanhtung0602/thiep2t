@@ -662,7 +662,47 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     intervalMs: 3900,
   },
 
-  // === 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ===
+  // === 24 VIETNAMESE HERITAGE & BESPOKE WATERCOLOR TEMPLATES ===
+  'vn-vuon-hoa-hong-phai': {
+    transition: 'tilt-card-3d',
+    frame: 'botanical-wreath-frame',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Vườn Hoa Hồng Phai',
+    intervalMs: 3600,
+  },
+  'vn-khuynh-diep-suong-mai': {
+    transition: 'curtain-split',
+    frame: 'cathedral-arch',
+    kenBurns: 'zoom-in',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Khuynh Diệp Sương Mai',
+    intervalMs: 3800,
+  },
+  'vn-nang-som-champagne': {
+    transition: 'book-page-turn',
+    frame: 'champagne-mirror-frame',
+    kenBurns: 'pan-right',
+    indicator: 'gold-capsules',
+    captionLabel: 'Nắng Sớm Champagne',
+    intervalMs: 3700,
+  },
+  'vn-suong-tim-oai-huong': {
+    transition: 'iris-circle-bloom',
+    frame: 'oval-cameo',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Sương Tím Ngọc Trai',
+    intervalMs: 3900,
+  },
+  'vn-thanh-am-xanh-su': {
+    transition: 'cinema-glide',
+    frame: 'museum-double-bevel',
+    kenBurns: 'zoom-out',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Thanh Âm Xanh Sứ',
+    intervalMs: 3800,
+  },
   'vn-giay-moc-toi-gian': {
     transition: 'silk-crossfade',
     frame: 'botanical-wreath-frame',

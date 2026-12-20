@@ -2620,6 +2620,259 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* B1: Vườn Hoa Hồng Phai — Tranh Màu Nước Đôi */}
+      {layout === 'vn-vuon-hoa-hong-phai' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFFBF8] via-[#FFF6F2] to-[#FCEEE9] px-3 pt-3 ${bottomSafe || 'pb-3'} text-[#844C44]`}
+        >
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-blush-peony.webp"
+            alt=""
+            className="pointer-events-none absolute -left-5 -top-4 z-0 w-24 select-none object-contain opacity-90"
+          />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-blush-peony.webp"
+            alt=""
+            className="pointer-events-none absolute -bottom-5 -right-5 z-0 w-24 rotate-180 select-none object-contain opacity-80"
+          />
+
+          <div className="relative z-10 ml-auto text-right">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.24em] text-[#B37970]">
+              HỒNG PHAI MÀU NƯỚC
+            </p>
+            <p className={`mt-0.5 font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName}
+            </p>
+            <p className={`font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {brideName}
+            </p>
+          </div>
+
+          <div className="relative z-10 mx-auto my-1 h-28 w-full max-w-[136px]">
+            <div className="absolute right-1 top-0 z-10 aspect-[2/3] w-[54%] rotate-[9deg] overflow-hidden rounded-[2px] border-[3px] border-[#F2C6C9] bg-white shadow-md">
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full object-cover" />
+            </div>
+            <div className="absolute bottom-0 left-1 z-20 aspect-[2/3] w-[54%] -rotate-[10deg] overflow-hidden rounded-[2px] border-[3px] border-[#D8C5CF] bg-white shadow-lg">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={optimizeThumbUrl(template.preset.gallery?.[1] || template.previewImage)}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <p className="relative z-10 text-center text-[6px] font-semibold uppercase tracking-[0.2em] text-[#9A5D54]">
+            18 · 07 · 2026
+          </p>
+        </div>
+      )}
+
+      {/* B2: Khuynh Diệp Sương Mai — Cổng Vòm Thảo Mộc */}
+      {layout === 'vn-khuynh-diep-suong-mai' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#F8FBF7] via-[#F1F6F0] to-[#E7EFE6] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#1D382C]`}
+        >
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-nordic-sage.webp"
+            alt=""
+            className="pointer-events-none absolute -right-5 -top-4 z-0 w-24 rotate-[90deg] select-none object-contain opacity-80"
+          />
+          <div className="relative z-10">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.26em] text-[#557B67]">
+              GARDEN ARCH
+            </p>
+            <p className={`mt-0.5 font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName} <span className="italic text-[#678E78]">&amp;</span> {brideName}
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 w-[76%] flex-1">
+            <div className="h-full w-full overflow-hidden rounded-t-[80px] rounded-b-lg border-2 border-[#82A38F]/70 bg-white p-0.5 shadow-md">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="h-full w-full rounded-t-[76px] rounded-b object-cover"
+              />
+            </div>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-nordic-sage.webp"
+              alt=""
+              className="pointer-events-none absolute -left-4 -top-3 z-20 w-16 select-none object-contain"
+            />
+            <div className="absolute -bottom-2 -right-2 z-20 h-10 w-10 overflow-hidden rounded-full border-2 border-[#F8FBF7] bg-white shadow">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={optimizeThumbUrl(template.preset.gallery?.[1] || template.previewImage)}
+                alt={template.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <p className="relative z-10 text-[6px] font-semibold uppercase tracking-[0.2em] text-[#355E4B]">
+            09 · 08 · 2026
+          </p>
+        </div>
+      )}
+
+      {/* B3: Nắng Sớm Champagne — Tạp Chí Bìa Đôi */}
+      {layout === 'vn-nang-som-champagne' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFFDF7] via-[#FCF6E9] to-[#F5E9D2] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-left text-[#4A341B]`}
+        >
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-champagne-rose.webp"
+            alt=""
+            className="pointer-events-none absolute -right-5 -top-4 z-0 w-24 rotate-[90deg] select-none object-contain opacity-80"
+          />
+          <div className="relative z-10 flex items-center justify-between border-b border-[#C8A04F]/45 pb-1 text-[5.5px] font-semibold uppercase tracking-[0.2em] text-[#9C7430]">
+            <span>CHAMPAGNE</span>
+            <span>19.09.2026</span>
+          </div>
+
+          <div className="relative z-10 my-1.5 grid flex-1 grid-cols-12 gap-1.5">
+            <div className="col-span-7 overflow-hidden rounded-xl border border-[#D4B066]/70 bg-white p-0.5 shadow-sm">
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-lg object-cover" />
+            </div>
+            <div className="col-span-5 flex flex-col justify-between py-0.5">
+              <div>
+                <p className={`font-serif font-semibold leading-tight ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
+                  {groomName}
+                </p>
+                <p className="font-serif text-[8px] italic text-[#B88B38]">&amp;</p>
+                <p className={`font-serif font-semibold leading-tight ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
+                  {brideName}
+                </p>
+              </div>
+              <div className="aspect-square w-full overflow-hidden rounded-lg border border-[#D4B066]/65 bg-white p-0.5 shadow-xs">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={optimizeThumbUrl(template.preset.gallery?.[1] || template.previewImage)}
+                  alt={template.name}
+                  className="h-full w-full rounded object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          <p className="relative z-10 border-t border-[#C8A04F]/35 pt-1 text-center text-[5.5px] font-semibold uppercase tracking-[0.2em] text-[#8D6E42]">
+            NẮNG SỚM EDITORIAL
+          </p>
+        </div>
+      )}
+
+      {/* B4: Sương Tím Ngọc Trai — Khung Tròn Nguyệt Viên */}
+      {layout === 'vn-suong-tim-oai-huong' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FDFBFF] via-[#F7F1FC] to-[#EFE5F8] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#442960]`}
+        >
+          <p className="relative z-10 text-[5.5px] font-semibold uppercase tracking-[0.26em] text-[#8360A8]">
+            NGUYỆT VIÊN NGỌC TRAI
+          </p>
+
+          <div className="relative z-10 my-1 flex items-center justify-center">
+            <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[#C5A9DF] bg-white p-1 shadow-md ring-2 ring-[#F3EAFA]">
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-full object-cover" />
+            </div>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/floral-blush-peony.webp"
+              alt=""
+              className="pointer-events-none absolute -left-4 -top-4 z-20 w-16 select-none object-contain"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/stickers/vn-white-lily.webp"
+              alt=""
+              className="pointer-events-none absolute -bottom-4 -right-4 z-20 w-16 rotate-180 select-none object-contain"
+            />
+          </div>
+
+          <div className="relative z-10">
+            <p className={`font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+              {groomName} <span className="italic text-[#9670BD]">&amp;</span> {brideName}
+            </p>
+            <p className="mt-0.5 text-[5.5px] font-semibold uppercase tracking-[0.2em] text-[#7B5D9C]">
+              11 · 10 · 2026
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* B5: Thanh Âm Xanh Sứ — Khung Cửa Sổ Cổ Điển */}
+      {layout === 'vn-thanh-am-xanh-su' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F9FCFF] via-[#F1F7FC] to-[#E7F0F8] px-2.5 pt-2.5 ${bottomSafe || 'pb-2.5'} text-center text-[#173550]`}
+        >
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-navy-floral.webp"
+            alt=""
+            className="pointer-events-none absolute -right-4 -top-3 z-0 w-20 select-none object-contain opacity-80"
+          />
+          <div className="relative z-10">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.24em] text-[#4B7599]">
+              PORCELAIN SUITE
+            </p>
+            <p className={`mt-0.5 font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[12.5px]'}`}>
+              {groomName} <span className="italic text-[#5A85AA]">&amp;</span> {brideName}
+            </p>
+          </div>
+
+          <div className="relative z-10 my-1.5 flex flex-1 flex-col gap-1">
+            <div className="h-[52%] w-full overflow-hidden rounded-t-xl rounded-b-sm border border-[#7FA3C2]/60 bg-white p-0.5 shadow-xs">
+              <img loading="lazy" decoding="async" src={photo} alt={template.name} className="h-full w-full rounded-t-lg object-cover" />
+            </div>
+            <div className="grid flex-1 grid-cols-2 gap-1">
+              <div className="overflow-hidden rounded-bl-xl rounded-sm border border-[#7FA3C2]/60 bg-white p-0.5">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={optimizeThumbUrl(template.preset.groom?.avatarUrl || template.previewImage)}
+                  alt={groomName}
+                  className="h-full w-full rounded-bl-lg object-cover"
+                />
+              </div>
+              <div className="overflow-hidden rounded-br-xl rounded-sm border border-[#7FA3C2]/60 bg-white p-0.5">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={optimizeThumbUrl(template.preset.bride?.avatarUrl || template.previewImage)}
+                  alt={brideName}
+                  className="h-full w-full rounded-br-lg object-cover"
+                />
+              </div>
+            </div>
+            <span className="pointer-events-none absolute left-1/2 top-[50%] z-20 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#C4A25D] bg-[#1C3B57] font-serif text-[7px] font-semibold text-[#F9F4E8] shadow">
+              {groomName.charAt(0)}&amp;{brideName.charAt(0)}
+            </span>
+          </div>
+
+          <p className="relative z-10 text-[5.5px] font-semibold uppercase tracking-[0.2em] text-[#2B5578]">
+            24 · 10 · 2026
+          </p>
+        </div>
+      )}
     </div>
   );
 });

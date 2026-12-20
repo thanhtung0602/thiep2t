@@ -58,6 +58,12 @@ export interface SeamlessSheetConfig {
   footerAccentHex: string;
   /** True for pure tactile cotton-paper invitations (matte warm paper surface, zero floating boxes) */
   purePaperSheet?: boolean;
+  /** Optional lush watercolor floral bouquets floating along the continuous paper margins */
+  floralWatermarks?: {
+    primaryUrl: string;
+    secondaryUrl?: string;
+    opacity?: number;
+  };
 }
 
 /**
@@ -65,7 +71,122 @@ export interface SeamlessSheetConfig {
  * Every template floats as ONE cohesive, translucent designer sheet over the couple's cover photo.
  */
 export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetConfig> = {
-  // ==================== GROUP A: 19 VIETNAMESE HERITAGE & BESPOKE TEMPLATES ====================
+  // ==================== GROUP A: 24 VIETNAMESE HERITAGE & BESPOKE WATERCOLOR TEMPLATES ====================
+  'vn-vuon-hoa-hong-phai': {
+    label: 'Vườn Hoa Hồng Phai Màu Nước Liền Khối',
+    texture: 'pastel-watercolor',
+    marginFrame: 'organic-deckle',
+    divider: 'heart-filigree',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#F2E5E2',
+    sheetGradient: 'linear-gradient(180deg, #FFFBF8 0%, #FFF7F4 52%, #FCEFEB 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 360px at 14% 8%, rgba(244,196,200,0.24) 0%, transparent 66%), radial-gradient(ellipse 80% 420px at 88% 58%, rgba(232,184,180,0.2) 0%, transparent 65%), radial-gradient(ellipse 86% 360px at 22% 96%, rgba(244,196,200,0.22) 0%, transparent 66%)',
+    patternStrokeHex: '#DFB6B0',
+    accentHex: '#9A5D54',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(182, 126, 118, 0.36)',
+    footerTextHex: '#7A4C45',
+    footerAccentHex: '#9A5D54',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-blush-peony.webp',
+      secondaryUrl: '/images/stickers/vn-peony-blush.webp',
+      opacity: 0.24,
+    },
+  },
+  'vn-khuynh-diep-suong-mai': {
+    label: 'Khuynh Diệp Sương Mai Thảo Mộc Liền Khối',
+    texture: 'botanical-parchment',
+    marginFrame: 'botanical-rails',
+    divider: 'botanical-sprig',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#DCE5DC',
+    sheetGradient: 'linear-gradient(180deg, #F8FBF7 0%, #F1F6F0 52%, #E8F0E7 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 85% 360px at 82% 8%, rgba(164,198,174,0.22) 0%, transparent 65%), radial-gradient(ellipse 80% 400px at 16% 62%, rgba(154,188,166,0.18) 0%, transparent 66%)',
+    patternStrokeHex: '#B6CBB9',
+    accentHex: '#355E4B',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(92, 134, 112, 0.35)',
+    footerTextHex: '#2A4A3B',
+    footerAccentHex: '#355E4B',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-nordic-sage.webp',
+      secondaryUrl: '/images/stickers/vn-white-lily.webp',
+      opacity: 0.26,
+    },
+  },
+  'vn-nang-som-champagne': {
+    label: 'Nắng Sớm Champagne Tạp Chí Liền Khối',
+    texture: 'marble-veins',
+    marginFrame: 'editorial-columns',
+    divider: 'diamond-hairline',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#EDE3D0',
+    sheetGradient: 'linear-gradient(180deg, #FFFDF7 0%, #FCF6E9 52%, #F6EBD6 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 86% 360px at 84% 12%, rgba(232,196,126,0.22) 0%, transparent 64%), radial-gradient(ellipse 82% 400px at 16% 72%, rgba(224,188,118,0.18) 0%, transparent 64%)',
+    patternStrokeHex: '#DFC798',
+    accentHex: '#9C7430',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(196, 156, 86, 0.38)',
+    footerTextHex: '#5C4324',
+    footerAccentHex: '#9C7430',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-champagne-rose.webp',
+      secondaryUrl: '/images/covers/floral-champagne-rose.webp',
+      opacity: 0.24,
+    },
+  },
+  'vn-suong-tim-oai-huong': {
+    label: 'Sương Tím Ngọc Trai Nguyệt Viên Liền Khối',
+    texture: 'pastel-watercolor',
+    marginFrame: 'organic-deckle',
+    divider: 'crescent-star',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#E6DDF0',
+    sheetGradient: 'linear-gradient(180deg, #FDFBFF 0%, #F7F1FC 52%, #F0E7F8 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 360px at 16% 14%, rgba(206,180,235,0.22) 0%, transparent 66%), radial-gradient(ellipse 82% 400px at 86% 68%, rgba(222,194,240,0.2) 0%, transparent 66%)',
+    patternStrokeHex: '#CEB8E3',
+    accentHex: '#6F4A94',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(146, 112, 184, 0.34)',
+    footerTextHex: '#4E346B',
+    footerAccentHex: '#6F4A94',
+    floralWatermarks: {
+      primaryUrl: '/images/covers/floral-blush-peony.webp',
+      secondaryUrl: '/images/stickers/vn-white-lily.webp',
+      opacity: 0.22,
+    },
+  },
+  'vn-thanh-am-xanh-su': {
+    label: 'Thanh Âm Xanh Sứ Cửa Sổ Cổ Điển Liền Khối',
+    texture: 'porcelain-minimal',
+    marginFrame: 'corner-brackets',
+    divider: 'wave-crest',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#DCE7F0',
+    sheetGradient: 'linear-gradient(180deg, #F9FCFF 0%, #F1F7FC 52%, #E8F1F9 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 86% 360px at 82% 10%, rgba(164,198,226,0.2) 0%, transparent 66%), radial-gradient(ellipse 82% 400px at 16% 74%, rgba(154,190,220,0.18) 0%, transparent 66%)',
+    patternStrokeHex: '#B6CEE3',
+    accentHex: '#2B5578',
+    softSurfaceBg: 'transparent',
+    softBorderHex: 'rgba(84, 128, 166, 0.34)',
+    footerTextHex: '#234460',
+    footerAccentHex: '#2B5578',
+    floralWatermarks: {
+      primaryUrl: '/images/stickers/vn-navy-floral.webp',
+      secondaryUrl: '/images/stickers/vn-white-lily.webp',
+      opacity: 0.22,
+    },
+  },
   'vn-giay-moc-toi-gian': {
     label: 'Sương Rêu Bắc Âu Liền Mạch',
     texture: 'botanical-parchment',

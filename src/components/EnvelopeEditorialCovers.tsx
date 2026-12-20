@@ -118,8 +118,8 @@ interface EditorialCoverThemeSpec {
   showPortraitArch?: boolean;
 }
 
-const SILK_EASE = [0.22, 1, 0.36, 1] as const;
-const BLOOM_EASE = [0.16, 1, 0.3, 1] as const;
+const SILK_EASE = [0.25, 0.8, 0.34, 1] as const;
+const BLOOM_EASE = [0.22, 0.82, 0.32, 1] as const;
 const PLAYFAIR = { fontFamily: '"Playfair Display", "Cormorant Garamond", Georgia, serif' } as const;
 const LORA = { fontFamily: '"Lora", "Cormorant Garamond", Georgia, serif' } as const;
 
@@ -665,7 +665,7 @@ const FloralBloomChoreographyLayer: React.FC<{
   contained: boolean;
 }> = ({ spec, isStarted, isFinishing, isDragging, p, contained }) => {
   const dragTrans = { duration: 0.03, ease: 'linear' as const };
-  const bloomTrans = { duration: 0.96, ease: BLOOM_EASE };
+  const bloomTrans = { duration: 1.85, ease: BLOOM_EASE };
   const wingShift = contained ? 120 : 220;
   const distScale = contained ? 0.64 : 1;
 
@@ -689,7 +689,7 @@ const FloralBloomChoreographyLayer: React.FC<{
             transition={
               isDragging
                 ? dragTrans
-                : { duration: 0.95, delay: isStarted ? petal.delay : 0, ease: BLOOM_EASE }
+                : { duration: 1.82, delay: isStarted ? petal.delay * 1.6 : 0, ease: BLOOM_EASE }
             }
             style={{ willChange: 'transform, opacity' }}
             className={`pointer-events-none absolute left-1/2 top-1/2 z-[18] -ml-14 -mt-14 select-none object-contain ${
@@ -710,7 +710,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: vec.rot,
                   opacity: [1, 0.92, 0],
                 }}
-                transition={{ duration: 0.92, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.75, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '14px' : '20px',
@@ -812,7 +812,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: (i % 2 === 0 ? -1 : 1) * 160,
                   opacity: [1, 0.9, 0],
                 }}
-                transition={{ duration: 0.92, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.75, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '21px',
@@ -839,7 +839,7 @@ const FloralBloomChoreographyLayer: React.FC<{
             scale: isStarted ? 1.56 : 1 + p * 0.16,
             opacity: isFinishing ? 0 : isStarted ? 0 : 0.92,
           }}
-          transition={isDragging ? dragTrans : { duration: 1.0, ease: BLOOM_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.9, ease: BLOOM_EASE }}
           style={{ willChange: 'transform, opacity' }}
           className="pointer-events-none absolute inset-0 z-[18]"
         >
@@ -885,7 +885,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: v.rot,
                   opacity: [1, 0.95, 0],
                 }}
-                transition={{ duration: 0.96, delay: v.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.82, delay: v.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '21px',
@@ -945,7 +945,7 @@ const FloralBloomChoreographyLayer: React.FC<{
             aria-hidden="true"
             initial={{ scale: 0.25, opacity: 0.95 }}
             animate={{ scale: 2.8, opacity: 0 }}
-            transition={{ duration: 0.86, ease: BLOOM_EASE }}
+            transition={{ duration: 1.65, ease: BLOOM_EASE }}
             className="pointer-events-none absolute left-1/2 top-1/2 z-30 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F6E1A4]/75 shadow-[0_0_32px_rgba(246,225,164,0.6)]"
           />
         )}
@@ -962,7 +962,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: fw.rot,
                   opacity: [1, 1, 0],
                 }}
-                transition={{ duration: 0.88, delay: fw.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.7, delay: fw.delay * 1.4, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '22px',
@@ -1046,7 +1046,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: (i % 2 === 0 ? 1 : -1) * 150,
                   opacity: [0.95, 0.9, 0],
                 }}
-                transition={{ duration: 0.95, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.8, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '21px',
@@ -1121,7 +1121,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: c.rot,
                   opacity: [0, 1, 0.9, 0],
                 }}
-                transition={{ duration: 0.98, delay: c.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.85, delay: c.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '22px',
@@ -1231,7 +1231,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: vec.rot,
                   opacity: [1, 0.92, 0],
                 }}
-                transition={{ duration: 0.92, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.75, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '21px',
@@ -1259,7 +1259,7 @@ const FloralBloomChoreographyLayer: React.FC<{
             rotate: isStarted ? 36 : p * 12,
             opacity: isFinishing ? 0 : isStarted ? [0.35, 0.9, 0] : 0.22 + p * 0.35,
           }}
-          transition={isDragging ? dragTrans : { duration: 0.96, ease: BLOOM_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.85, ease: BLOOM_EASE }}
           style={{ willChange: 'transform, opacity' }}
           className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2"
         >
@@ -1315,7 +1315,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: vec.rot,
                   opacity: [1, 0.95, 0],
                 }}
-                transition={{ duration: 0.92, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.75, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '22px',
@@ -1416,7 +1416,7 @@ const FloralBloomChoreographyLayer: React.FC<{
                   rotate: vec.rot,
                   opacity: [1, 0.92, 0],
                 }}
-                transition={{ duration: 0.92, delay: vec.delay, ease: BLOOM_EASE }}
+                transition={{ duration: 1.75, delay: vec.delay * 1.5, ease: BLOOM_EASE }}
                 style={{
                   color: spec.burstColors[i % spec.burstColors.length],
                   fontSize: contained ? '15px' : '21px',
@@ -1576,8 +1576,8 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
   const isFinishing = phase === 'finishing';
   const p = isStarted ? 1 : Math.max(0, Math.min(1, dragProgress));
   const dragTrans = { duration: 0.03, ease: 'linear' as const };
-  const bloomTrans = { duration: 0.96, ease: BLOOM_EASE };
-  const cardExitTrans = { duration: 0.84, ease: SILK_EASE };
+  const bloomTrans = { duration: 1.85, ease: BLOOM_EASE };
+  const cardExitTrans = { duration: 1.55, delay: isStarted ? 0.16 : 0, ease: SILK_EASE };
 
   const displayGuestName =
     guestName && guestName.trim().length > 0
@@ -1708,9 +1708,9 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       animate={{
-        opacity: isFinishing ? 0 : isStarted ? 0.24 : 1 - p * 0.2,
+        opacity: isFinishing ? 0 : isStarted ? 0.52 : 1 - p * 0.18,
       }}
-      transition={isDragging ? dragTrans : { duration: 0.78, ease: SILK_EASE }}
+      transition={isDragging ? dragTrans : { duration: 1.45, ease: SILK_EASE }}
       style={{
         background: spec.backdrop,
         willChange: 'opacity',
@@ -1845,7 +1845,7 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
             scale: isStarted ? 2.6 : 0.65 + p * 0.55,
             opacity: isFinishing ? 0 : isStarted ? [0.25, 0.85, 0] : p * 0.45,
           }}
-          transition={isDragging ? dragTrans : { duration: 0.9, ease: BLOOM_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.75, ease: BLOOM_EASE }}
           style={{
             background: spec.bloomHaloColor,
             willChange: 'transform, opacity',
@@ -1878,7 +1878,7 @@ export const EditorialCoverOpeningStage: React.FC<EditorialCoverOpeningStageProp
               scale: isStarted ? 1.32 : 1,
               opacity: isStarted ? 0 : 1,
             }}
-            transition={{ duration: 0.55, ease: BLOOM_EASE }}
+            transition={{ duration: 0.95, ease: BLOOM_EASE }}
             style={
               {
                 top: contained ? '26px' : spec.showPortraitArch ? '28px' : '38px',

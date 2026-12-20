@@ -45,7 +45,7 @@ export interface CinemaLuxuryOpeningStageProps {
   onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => void;
 }
 
-const SILK_EASE = [0.22, 0.84, 0.32, 1] as const;
+const SILK_EASE = [0.37, 0.04, 0.22, 1] as const;
 const PLAYFAIR = {
   fontFamily: '"Playfair Display", "Cormorant Garamond", Georgia, serif',
 } as const;
@@ -105,7 +105,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   const isFinishing = phase === 'finishing';
   const p = isStarted ? 1 : Math.max(0, Math.min(1, dragProgress));
   const dragTrans = { duration: 0.04, ease: 'linear' as const };
-  const openTrans = { duration: 3.1, ease: SILK_EASE };
+  const openTrans = { duration: 2.75, ease: SILK_EASE };
   const cleanGuest = guestName?.trim() || '';
 
   const renderPinField = (darkTone: boolean) => {
@@ -325,12 +325,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isStarted
-              ? { scale: 1.14, opacity: 0, y: -12 }
+              ? { scale: 1.09, opacity: 0, y: -14 }
               : isDragging
                 ? { scale: 1 + p * 0.06, opacity: 1 - p * 0.55 }
                 : { scale: 1, opacity: 1, y: 0 }
           }
-          transition={isDragging ? dragTrans : { duration: 0.72, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.25, ease: SILK_EASE }}
           className="relative z-30 flex max-w-[340px] flex-col items-center px-6 text-center sm:max-w-[420px]"
         >
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#F4D990]/85 sm:text-[11px]">
@@ -520,12 +520,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isStarted
-              ? { scale: 1.22, opacity: 0 }
+              ? { scale: 1.14, opacity: 0 }
               : isDragging
                 ? { scale: 1 + p * 0.08, opacity: 1 - p * 0.45 }
                 : { scale: 1, opacity: 1 }
           }
-          transition={isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.35, ease: SILK_EASE }}
           className="relative z-30 flex w-full max-w-[310px] flex-col items-center px-4 text-center sm:max-w-[360px]"
         >
           {/* Arched Portrait Frame with Layered Botanical Sprays */}
@@ -692,7 +692,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           aria-hidden="true"
           animate={{ scaleY: isStarted ? 0 : 1 - p * 0.4, opacity: isStarted ? 0 : 0.92 }}
-          transition={isDragging ? dragTrans : { duration: 0.7, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.25, ease: SILK_EASE }}
           style={{
             background:
               'linear-gradient(90deg, #A95C61 0%, #E7A9A1 35%, #FCE2DC 52%, #D48C86 76%, #9E5258 100%)',
@@ -705,7 +705,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           aria-hidden="true"
           animate={{ x: `-${ribbonSlide}%`, opacity: isStarted ? 0 : 0.94 }}
-          transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.45, ease: SILK_EASE }}
           style={{
             background:
               'linear-gradient(180deg, #A95C61 0%, #E7A9A1 34%, #FCE2DC 52%, #D48C86 76%, #9E5258 100%)',
@@ -716,7 +716,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           aria-hidden="true"
           animate={{ x: `${ribbonSlide}%`, opacity: isStarted ? 0 : 0.94 }}
-          transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.45, ease: SILK_EASE }}
           style={{
             background:
               'linear-gradient(180deg, #A95C61 0%, #E7A9A1 34%, #FCE2DC 52%, #D48C86 76%, #9E5258 100%)',
@@ -732,12 +732,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isStarted
-              ? { y: -42, scale: 0.92, opacity: 0 }
+              ? { y: -34, scale: 0.95, opacity: 0 }
               : isDragging
                 ? { y: -(p * 26), scale: 1 + p * 0.04, opacity: 1 - p * 0.4 }
                 : { y: 0, scale: 1, opacity: 1 }
           }
-          transition={isDragging ? dragTrans : { duration: 0.78, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.25, ease: SILK_EASE }}
           className="colored-shadow-peach luxury-shimmer-surface relative z-30 mx-4 w-full max-w-[300px] rounded-[28px] border border-[#E5B0A6]/65 bg-white/95 px-6 py-7 text-center backdrop-blur-md sm:max-w-[350px] sm:px-8 sm:py-8"
         >
           {/* Decorative Ribbon Bow Emblem at Top */}
@@ -832,7 +832,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             scale: isStarted ? 1.02 : 0.94,
             opacity: isFinishing ? 0 : isStarted ? 1 : p * 0.65,
           }}
-          transition={isDragging ? dragTrans : { duration: 1.25, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.9, ease: SILK_EASE }}
           style={{
             background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF6EE 100%)',
           }}
@@ -845,7 +845,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             y: `${pocketDrop}%`,
             opacity: isFinishing ? 0 : 1,
           }}
-          transition={isDragging ? dragTrans : { duration: 1.45, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 2.25, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }}
           style={{
             background:
               'linear-gradient(180deg, #FBF8F1 0%, #F3ECE0 58%, #EAE0CE 100%)',
@@ -871,7 +871,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             rotateX: flapRotateX,
             opacity: isFinishing ? 0 : 1,
           }}
-          transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.55, ease: SILK_EASE }}
           style={{
             transformOrigin: 'top center',
             willChange: 'transform, opacity',
@@ -935,7 +935,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             isDragging
               ? dragTrans
               : isStarted
-                ? { duration: 0.55, ease: SILK_EASE }
+                ? { duration: 0.95, ease: SILK_EASE }
                 : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
           }
           aria-label="Bẻ dấu sáp mở phong thư"
@@ -966,12 +966,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isStarted
-              ? { y: 40, opacity: 0 }
+              ? { y: 34, opacity: 0 }
               : isDragging
                 ? { y: p * 20, opacity: 1 - p * 0.45 }
                 : { y: 0, opacity: 1 }
           }
-          transition={isDragging ? dragTrans : { duration: 0.72, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
           className="relative z-30 mb-8 flex w-full max-w-[340px] flex-col items-center px-6 text-center sm:mb-12 sm:max-w-[420px]"
         >
           <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#8D7650]">
@@ -1074,24 +1074,14 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
           <rect width="100%" height="100%" filter="url(#pdg-env-grain)" />
         </svg>
 
-        {/* Finishing Fade Veil */}
-        {isFinishing && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.2, ease: SILK_EASE }}
-            style={{ backgroundColor: '#D3C9B7' }}
-            className="pointer-events-none absolute inset-0 z-40"
-          />
-        )}
-
+        {/* Graceful Float & Dissolve Out directly into the Invitation Sheet (no solid veil flash) */}
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 0, scale: 1.04 }
-              : { opacity: 1, scale: 1 }
+              ? { opacity: 0, y: -16, scale: 1.03 }
+              : { opacity: 1, y: 0, scale: 1 }
           }
-          transition={{ duration: 1.15, ease: SILK_EASE }}
+          transition={{ duration: 1.25, ease: SILK_EASE }}
           className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-6"
         >
           <p
@@ -1139,7 +1129,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.85, delay: isStarted ? 1.25 : 0, ease: SILK_EASE }
+                  : { duration: 1.9, delay: isStarted ? 0.95 : 0, ease: SILK_EASE }
               }
               style={{
                 position: 'absolute',
@@ -1250,7 +1240,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.55, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+                  : { duration: 1.55, delay: isStarted ? 0.2 : 0, ease: SILK_EASE }
               }
               style={{
                 position: 'absolute',
@@ -1279,7 +1269,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             {/* Crimson Wax Seal */}
             <motion.div
               animate={{ opacity: sealAlpha, scale: sealScale }}
-              transition={isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
               style={{
                 position: 'absolute',
                 zIndex: 6,
@@ -1421,12 +1411,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
       <motion.div
         animate={
           isStarted
-            ? { y: -32, opacity: 0 }
+            ? { y: -28, opacity: 0 }
             : isDragging
               ? { y: -(p * 18), opacity: 1 - p * 0.45 }
               : { y: 0, opacity: 1 }
         }
-        transition={isDragging ? dragTrans : { duration: 0.7, ease: SILK_EASE }}
+        transition={isDragging ? dragTrans : { duration: 1.2, ease: SILK_EASE }}
         className="relative z-20 flex flex-col items-center px-6 pt-8 text-center sm:pt-11"
       >
         <div className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#FAF0D7]/90">
@@ -1451,12 +1441,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
       <motion.div
         animate={
           isStarted
-            ? { y: 44, opacity: 0 }
+            ? { y: 36, opacity: 0 }
             : isDragging
               ? { y: -(p * 24), opacity: 1 - p * 0.4 }
               : { y: 0, opacity: 1 }
         }
-        transition={isDragging ? dragTrans : { duration: 0.78, ease: SILK_EASE }}
+        transition={isDragging ? dragTrans : { duration: 1.25, ease: SILK_EASE }}
         className="relative z-20 flex flex-col items-center px-6 pb-8 text-center sm:pb-12"
       >
         <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#F5DDA0]/90">

@@ -113,7 +113,7 @@ export interface Envelope3DGrandStylesProps {
 }
 
 const SERIF_FONT = { fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' } as const;
-const SILK_EASE = [0.22, 0.82, 0.32, 1] as const;
+const SILK_EASE = [0.37, 0.04, 0.22, 1] as const;
 
 /**
  * 4 Serene Full-Screen Gentle Opening Styles (25..28)
@@ -153,7 +153,7 @@ export const FullScreenEnvelopeStage: React.FC<FullScreenEnvelopeStageProps> = (
   const isFinishing = phase === 'finishing';
   const p = isStarted ? 1 : Math.max(0, Math.min(1, dragProgress));
   const dragTrans = { duration: 0.03, ease: 'linear' as const };
-  const gentleTrans = { duration: 1.75, ease: SILK_EASE };
+  const gentleTrans = { duration: 2.45, ease: SILK_EASE };
 
   const renderCenterTypography = (darkTone = palette.isDark) => (
     <div className="relative z-20 mx-auto flex max-w-[340px] flex-col items-center px-5 text-center sm:max-w-[420px]">
@@ -447,7 +447,7 @@ export const FullScreenEnvelopeStage: React.FC<FullScreenEnvelopeStageProps> = (
             scale: isStarted ? 0.55 : 1 - p * 0.25,
             opacity: isStarted ? 0 : 1 - p * 0.8,
           }}
-          transition={isDragging ? dragTrans : { duration: 0.45, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
           style={{
             willChange: 'transform, opacity',
             background: palette.waxOuter,
@@ -526,7 +526,7 @@ export const FullScreenEnvelopeStage: React.FC<FullScreenEnvelopeStageProps> = (
             opacity: isStarted ? 0 : 1 - p * 0.72,
             scale: isStarted ? 0.94 : 1 - p * 0.04,
           }}
-          transition={isDragging ? dragTrans : { duration: 0.45, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
           style={{ willChange: 'transform, opacity' }}
           className="relative z-20 flex flex-col items-center"
         >
@@ -565,7 +565,7 @@ export const FullScreenEnvelopeStage: React.FC<FullScreenEnvelopeStageProps> = (
           scale: isStarted ? 1.18 : 1 + p * 0.08,
           opacity: isFinishing ? 0 : isStarted ? 0 : 1 - p * 0.35,
         }}
-        transition={isDragging ? dragTrans : { duration: 1.85, ease: SILK_EASE }}
+        transition={isDragging ? dragTrans : { duration: 2.45, ease: SILK_EASE }}
         style={{
           willChange: 'transform, opacity',
           background: darkTone
@@ -598,7 +598,7 @@ export const FullScreenEnvelopeStage: React.FC<FullScreenEnvelopeStageProps> = (
             scale: isStarted ? 2.8 : 1 + p * 0.45,
             opacity: isStarted ? 0 : 0.75,
           }}
-          transition={isDragging ? dragTrans : { duration: 1.65, ease: SILK_EASE }}
+          transition={isDragging ? dragTrans : { duration: 2.25, ease: SILK_EASE }}
           style={{
             willChange: 'transform, opacity',
             borderColor: darkTone ? 'rgba(232,207,160,0.45)' : 'rgba(167,133,85,0.4)',

@@ -1897,14 +1897,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // Full-screen gentle opening styles & editorial cover cards glide open slowly & dreamily (4.5s)!
+    // Full-screen gentle opening styles & editorial cover cards glide open slowly & smoothly with zero frozen tail wait!
     if (isCinemaLuxuryStyle) {
+      const isPaperEnvelope = architecture === 'cinema-paper-envelope';
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
-      }, 3300);
+      }, isPaperEnvelope ? 2850 : 2400);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 4500);
+      }, isPaperEnvelope ? 4100 : 3650);
       timersRef.current = [tFin, tDone];
       return;
     }
@@ -1912,10 +1913,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (isEditorialCoverStyle) {
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
-      }, 3300);
+      }, 2400);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 4500);
+      }, 3650);
       timersRef.current = [tFin, tDone];
       return;
     }
@@ -1923,29 +1924,29 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     if (isFullScreenStyle) {
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
-      }, 3300);
+      }, 2400);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 4500);
+      }, 3650);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     const liftDelay =
       architecture === 'classic-envelope'
-        ? 1300
+        ? 1080
         : architecture === 'ticket-sleeve' || architecture === 'postage-airmail-tear'
-          ? 1240
+          ? 1020
           : architecture === 'vinyl-turntable'
-            ? 1240
+            ? 1040
             : architecture === 'book-folio' || architecture === 'magnetic-book-clasp'
-              ? 1200
-              : 1150;
+              ? 1000
+              : 960;
 
     const holdAfterLift =
       architecture === 'vinyl-turntable' || architecture === 'book-folio' || architecture === 'trifold-gate'
-        ? 2150
-        : 2050;
+        ? 1680
+        : 1580;
 
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
@@ -1957,7 +1958,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     const t3 = window.setTimeout(() => {
       onOpen();
-    }, liftDelay + holdAfterLift + 1200);
+    }, liftDelay + holdAfterLift + 1150);
 
     timersRef.current = [t1, t2, t3];
   };
@@ -2294,10 +2295,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           key={`envelope-3d-${architecture}-${themeId}`}
           initial={{ opacity: 1 }}
           animate={{ opacity: isFinishing ? 0 : 1 }}
-          exit={{ opacity: 0, transition: { duration: 1.15, ease: [0.22, 0.82, 0.32, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 1.25, ease: [0.37, 0.04, 0.22, 1] } }}
           transition={
             isFinishing
-              ? { duration: 1.2, ease: [0.22, 0.82, 0.32, 1] }
+              ? { duration: 1.25, ease: [0.37, 0.04, 0.22, 1] }
               : { duration: 0 }
           }
           onMouseMove={contained ? undefined : handleStageMouseMove}

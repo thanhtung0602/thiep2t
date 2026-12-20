@@ -324,10 +324,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
     [customDesign?.canvasElements]
   );
 
-  // Distinct GPU-composited living text motion (auto-pauses on the active slot while editing in Studio)
-  const liveClass = (slotId: string, animClass: string) =>
-    subElementControls?.selectedSlotId === slotId ? '' : animClass;
-
   const renderSection = (sectionKey: CardSectionKey, sectionIndex: number) => {
     const wrapInteractive = (content: React.ReactNode) => (
       <InteractiveSectionBlock
@@ -395,7 +391,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('story-eyebrow', 'thiep-live-ribbon-drift')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -420,7 +415,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <h2
-                    className={liveClass('story-title', 'thiep-live-gold-shimmer')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -449,7 +443,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('story-text', 'thiep-live-breath-bloom')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -515,7 +508,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <p
-                          className={liveClass('story-groom-eyebrow', 'thiep-live-wave-float')}
                           style={{
                             margin: '0 0 8px',
                             fontSize: '12px',
@@ -584,7 +576,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <p
-                          className={liveClass('story-bride-eyebrow', 'thiep-live-wave-counter')}
                           style={{
                             margin: '0 0 8px',
                             fontSize: '12px',
@@ -666,7 +657,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('couple-eyebrow', 'thiep-live-breath-bloom')}
                     style={{
                       margin: 0,
                       fontSize: '12px',
@@ -690,7 +680,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <h2
-                    className={liveClass('couple-title', 'thiep-live-calligraphy-brush')}
                     style={{
                       margin: 0,
                       fontFamily: scriptFont,
@@ -817,7 +806,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   >
                     {(slot) => (
                       <p
-                        className={liveClass('couple-groom-name', 'thiep-live-silk-sway')}
                         style={{
                           margin: '2px 0 0',
                           fontFamily: scriptFont,
@@ -953,7 +941,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   >
                     {(slot) => (
                       <p
-                        className={liveClass('couple-bride-name', 'thiep-live-wave-counter')}
                         style={{
                           margin: '2px 0 0',
                           fontFamily: scriptFont,
@@ -1064,7 +1051,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('countdown-eyebrow', 'thiep-live-ribbon-drift')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -1082,7 +1068,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
 
               <KineticTextBlock role="subheading" delay={0.1}>
                 <p
-                  className="thiep-live-heartbeat-pulse"
                   style={{
                     position: 'relative',
                     margin: 0,
@@ -1111,7 +1096,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('countdown-note', 'thiep-live-breath-bloom')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -1192,7 +1176,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                 >
                   {(slot) => (
                     <p
-                      className={liveClass('events-eyebrow', 'thiep-live-ribbon-drift')}
                       style={{
                         margin: 0,
                         fontSize: '12px',
@@ -1209,7 +1192,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
 
                 <KineticTextBlock role="subheading" delay={0.1}>
                   <p
-                    className="thiep-live-wave-float"
                     style={{
                       margin: '6px 0 20px',
                       fontFamily: serifFont,
@@ -1370,7 +1352,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                 >
                   {(slot) => (
                     <h3
-                      className={liveClass('events-title', 'thiep-live-silk-sway')}
                       style={{
                         margin: '0 0 24px',
                         fontFamily: scriptFont,
@@ -1408,7 +1389,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                       >
                         <KineticTextBlock role="subheading" delay={0.04}>
                           <p
-                            className="thiep-live-gold-shimmer"
                             style={{
                               margin: 0,
                               width: '68px',
@@ -1481,7 +1461,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   >
                     {(slot) => (
                       <p
-                        className={liveClass('venue-eyebrow', 'thiep-live-breath-bloom')}
                         style={{
                           margin: 0,
                           fontSize: '12px',
@@ -1505,7 +1484,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   >
                     {(slot) => (
                       <h2
-                        className={liveClass('venue-title', 'thiep-live-orbital-glide')}
                         style={{
                           margin: 0,
                           fontFamily: serifFont,
@@ -1717,7 +1695,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('gallery-eyebrow', 'thiep-live-ribbon-drift')}
                     style={{
                       margin: 0,
                       fontSize: '12px',
@@ -1741,7 +1718,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <h2
-                    className={liveClass('gallery-title', 'thiep-live-calligraphy-brush')}
                     style={{
                       margin: 0,
                       fontFamily: scriptFont,
@@ -1965,7 +1941,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('rsvp-eyebrow', 'thiep-live-breath-bloom')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -1990,7 +1965,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <h2
-                    className={liveClass('rsvp-title', 'thiep-live-wave-float')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -2381,7 +2355,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('gift-eyebrow', 'thiep-live-ribbon-drift')}
                     style={{
                       margin: 0,
                       fontSize: '12px',
@@ -2405,7 +2378,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <h2
-                    className={liveClass('gift-title', 'thiep-live-gold-shimmer')}
                     style={{
                       margin: 0,
                       fontFamily: scriptFont,
@@ -2990,7 +2962,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   >
                     {(slot) => (
                       <p
-                        className={liveClass('hero-eyebrow', 'thiep-live-breath-bloom')}
                         style={{
                           margin: 0,
                           fontSize: '12px',
@@ -3040,7 +3011,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <span
-                          className={liveClass('hero-groom-name', 'thiep-live-calligraphy-brush')}
                           style={{
                             ...(slot.color ? { color: slot.color } : FOIL_STYLE),
                             fontFamily: scriptFont,
@@ -3057,7 +3027,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
 
                     <KineticTextBlock role="subheading" delay={0.18}>
                       <span
-                        className="thiep-live-heartbeat-pulse"
                         style={{
                           fontFamily: serifFont,
                           fontStyle: 'italic',
@@ -3080,7 +3049,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <span
-                          className={liveClass('hero-bride-name', 'thiep-live-silk-sway')}
                           style={{
                             ...(slot.color ? { color: slot.color } : FOIL_STYLE),
                             fontFamily: scriptFont,
@@ -3113,7 +3081,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <p
-                          className={liveClass('hero-date', 'thiep-live-wave-float')}
                           style={{
                             margin: 0,
                             fontFamily: serifFont,
@@ -3137,7 +3104,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     >
                       {(slot) => (
                         <p
-                          className={liveClass('hero-time-monogram', 'thiep-live-ribbon-drift')}
                           style={{
                             margin: 0,
                             fontSize: '12px',
@@ -3212,7 +3178,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('footer-thanks-title', 'thiep-live-calligraphy-brush')}
                     style={{
                       ...(slot.color ? { color: slot.color } : FOIL_STYLE),
                       position: 'relative',
@@ -3238,7 +3203,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('footer-note', 'thiep-live-breath-bloom')}
                     style={{
                       position: 'relative',
                       margin: 0,
@@ -3263,7 +3227,6 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
               >
                 {(slot) => (
                   <p
-                    className={liveClass('footer-couple-names', 'thiep-live-silk-sway')}
                     style={{
                       position: 'relative',
                       margin: '10px 0 0',

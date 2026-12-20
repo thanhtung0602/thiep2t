@@ -531,20 +531,16 @@ export const KineticTextBlock: React.FC<KineticTextBlockProps> = ({
   const entranceSpec = useMemo(() => {
     const dir = enterFrom === 'top' ? -1 : 1;
     const isName = role === 'hero-name' || role === 'groom-name' || role === 'bride-name';
-    const isHeading = role === 'heading' || role === 'subheading' || isName;
-    const xShift = role === 'groom-name' ? -18 : role === 'bride-name' ? 18 : 0;
     return {
       hidden: {
         opacity: 0,
-        x: xShift,
-        y: dir * (isName ? 26 : isHeading ? 20 : 14),
-        scale: isHeading ? 0.96 : 0.98,
+        y: dir * (isName ? 16 : 10),
       },
-      visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+      visible: { opacity: 1, y: 0 },
       transition: {
-        duration: isAutoScrolling ? 0.62 : 0.72,
-        delay: Math.min(delay * 0.65, 0.2),
-        ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
+        duration: isAutoScrolling ? 0.5 : 0.6,
+        delay: Math.min(delay * 0.5, 0.14),
+        ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
       },
     };
   }, [enterFrom, role, isAutoScrolling, delay]);

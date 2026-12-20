@@ -904,3 +904,113 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
     </div>
   );
 };
+
+export type ScrollRevealVariant =
+  | "fade-up"
+  | "slide-left"
+  | "slide-right"
+  | "zoom-in"
+  | "line-draw"
+  | "polaroid-drop";
+
+interface ScrollRevealItemProps {
+  variant?: ScrollRevealVariant;
+  delay?: number;
+  duration?: number;
+  bidirectional?: boolean;
+  replayNonce?: number;
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}
+
+/**
+ * Progressive per-element scroll reveal ("cuộn đến đâu xuất hiện đến đó").
+ * Works seamlessly on live pages (window scroll) AND inside Studio's scrollable phone frame.
+ */
+export const ScrollRevealItem: React.FC<ScrollRevealItemProps> = ({
+  variant = "fade-up",
+  delay = 0,
+  duration = 0.78,
+  bidirectional = true,
+  replayNonce = 0,
+  className = "",
+  style,
+  children,
+}) => {
+  const prefersReduced = useReducedMotion();
+  const scrollRoot = useCardScrollRoot();
+  const motionDisabled = useContext(CardMotionDisabledContext);
+  const isAutoScrolling = useCardAutoScroll();
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const active = !motionDisabled && !prefersReduced;
+
+  const { isVisible, enterFrom } = useBidirectionalInView(
+    outerRef,
+    scrollRoot,
+    {
+      enabled: active,
+      bidirectional,
+      replayNonce,
+    },
+  );
+
+  if (!active) {
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
+  }
+
+  const dir = enterFrom === "top" ? -1 : 1;
+  const hiddenState = (() => {
+    switch (variant) {
+      case "slide-left":
+        return { opacity: 0, x: -40, y: dir * 16, scale: 0.97 };
+      case "slide-right":
+        return { opacity: 0, x: 40, y: dir * 16, scale: 0.97 };
+      case "zoom-in":
+        return { opacity: 0, y: dir * 22, scale: 0.88 };
+      case "line-draw":
+        return { opacity: 0, scaleX: 0 };
+      case "polaroid-drop":
+        return { opacity: 0, y: dir * 42, scale: 0.9 };
+      case "fade-up":
+      default:
+        return { opacity: 0, y: dir * 32, scale: 0.97 };
+    }
+  })();
+
+  const visibleState =
+    variant === "line-draw"
+      ? { opacity: 1, scaleX: 1 }
+      : { opacity: 1, x: 0, y: 0, scale: 1 };
+
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.16) : delay;
+  const syncedDuration = isAutoScrolling ? Math.min(1.05, duration * 1.05) : duration;
+
+  return (
+    <div ref={outerRef} className={className} style={style}>
+      <motion.div
+        initial={hiddenState}
+        animate={isVisible ? visibleState : hiddenState}
+        transition={
+          isVisible
+            ? {
+                duration: syncedDuration,
+                delay: syncedDelay,
+                ease: [0.16, 1, 0.3, 1],
+              }
+            : { duration: 0.22, ease: "easeOut" }
+        }
+        style={{
+          willChange: isVisible ? "auto" : "transform, opacity",
+          ...(variant === "line-draw" ? { transformOrigin: "50% 50%" } : {}),
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};

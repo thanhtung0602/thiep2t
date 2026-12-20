@@ -11,7 +11,7 @@ import { resolveCardFontCss } from '../utils/fontCatalog';
 import { buildVietQrUrl } from '../utils/slugify';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
-import { CardMotionReveal } from './CardMotionReveal';
+import { CardMotionReveal, ScrollRevealItem } from './CardMotionReveal';
 import { EditableSlot, SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
@@ -465,15 +465,20 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                 )}
               </EditableSlot>
 
-              <div
-                style={{
-                  position: 'relative',
-                  width: '100%',
-                  height: '1px',
-                  background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
-                  margin: '8px 0',
-                }}
-              />
+              <ScrollRevealItem
+                variant="line-draw"
+                bidirectional={enableBidirectionalScroll}
+                replayNonce={animationReplayNonce}
+                style={{ position: 'relative', width: '100%', margin: '8px 0' }}
+              >
+                <div
+                  style={{
+                    width: '100%',
+                    height: '1px',
+                    background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
+                  }}
+                />
+              </ScrollRevealItem>
 
               <div
                 style={{
@@ -484,125 +489,143 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   gap: '28px',
                 }}
               >
-                <div
+                <ScrollRevealItem
+                  variant="slide-left"
+                  delay={0.06}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
                   style={{
                     flex: '1 1 150px',
                     minWidth: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px',
                   }}
                 >
-                  <EditableSlot
-                    slotId="story-groom-eyebrow"
-                    label="Nhãn Nhà trai"
-                    defaultText="Nhà trai"
-                    editableText
-                    controls={subElementControls}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                    }}
                   >
-                    {(slot) => (
+                    <EditableSlot
+                      slotId="story-groom-eyebrow"
+                      label="Nhãn Nhà trai"
+                      defaultText="Nhà trai"
+                      editableText
+                      controls={subElementControls}
+                    >
+                      {(slot) => (
+                        <p
+                          className={liveClass('story-groom-eyebrow', 'thiep-live-wave-float')}
+                          style={{
+                            margin: '0 0 8px',
+                            fontSize: '12px',
+                            letterSpacing: '0.24em',
+                            textTransform: 'uppercase',
+                            color: slot.color || '#7A5C1E',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {slot.text}
+                        </p>
+                      )}
+                    </EditableSlot>
+                    {groomFatherClean && (
+                      <KineticTextBlock role="detail" delay={0.08}>
+                        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                          Ông {groomFatherClean}
+                        </p>
+                      </KineticTextBlock>
+                    )}
+                    {groomMotherClean && (
+                      <KineticTextBlock role="detail" delay={0.14}>
+                        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                          Bà {groomMotherClean}
+                        </p>
+                      </KineticTextBlock>
+                    )}
+                    {card.groom.familyAddress && (
                       <p
-                        className={liveClass('story-groom-eyebrow', 'thiep-live-wave-float')}
                         style={{
-                          margin: '0 0 8px',
-                          fontSize: '12px',
-                          letterSpacing: '0.24em',
-                          textTransform: 'uppercase',
-                          color: slot.color || '#7A5C1E',
-                          fontWeight: 600,
+                          margin: '2px 0 0',
+                          fontSize: '14px',
+                          lineHeight: 1.7,
+                          color: '#4A4636',
                         }}
                       >
-                        {slot.text}
+                        {card.groom.familyAddress}
                       </p>
                     )}
-                  </EditableSlot>
-                  {groomFatherClean && (
-                    <KineticTextBlock role="detail" delay={0.08}>
-                      <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
-                        Ông {groomFatherClean}
-                      </p>
-                    </KineticTextBlock>
-                  )}
-                  {groomMotherClean && (
-                    <KineticTextBlock role="detail" delay={0.14}>
-                      <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
-                        Bà {groomMotherClean}
-                      </p>
-                    </KineticTextBlock>
-                  )}
-                  {card.groom.familyAddress && (
-                    <p
-                      style={{
-                        margin: '2px 0 0',
-                        fontSize: '14px',
-                        lineHeight: 1.7,
-                        color: '#4A4636',
-                      }}
-                    >
-                      {card.groom.familyAddress}
-                    </p>
-                  )}
-                </div>
+                  </div>
+                </ScrollRevealItem>
 
-                <div
+                <ScrollRevealItem
+                  variant="slide-right"
+                  delay={0.12}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
                   style={{
                     flex: '1 1 150px',
                     minWidth: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px',
                   }}
                 >
-                  <EditableSlot
-                    slotId="story-bride-eyebrow"
-                    label="Nhãn Nhà gái"
-                    defaultText="Nhà gái"
-                    editableText
-                    controls={subElementControls}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px',
+                    }}
                   >
-                    {(slot) => (
+                    <EditableSlot
+                      slotId="story-bride-eyebrow"
+                      label="Nhãn Nhà gái"
+                      defaultText="Nhà gái"
+                      editableText
+                      controls={subElementControls}
+                    >
+                      {(slot) => (
+                        <p
+                          className={liveClass('story-bride-eyebrow', 'thiep-live-wave-counter')}
+                          style={{
+                            margin: '0 0 8px',
+                            fontSize: '12px',
+                            letterSpacing: '0.24em',
+                            textTransform: 'uppercase',
+                            color: slot.color || '#7A5C1E',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {slot.text}
+                        </p>
+                      )}
+                    </EditableSlot>
+                    {brideFatherClean && (
+                      <KineticTextBlock role="detail" delay={0.1}>
+                        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                          Ông {brideFatherClean}
+                        </p>
+                      </KineticTextBlock>
+                    )}
+                    {brideMotherClean && (
+                      <KineticTextBlock role="detail" delay={0.16}>
+                        <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
+                          Bà {brideMotherClean}
+                        </p>
+                      </KineticTextBlock>
+                    )}
+                    {card.bride.familyAddress && (
                       <p
-                        className={liveClass('story-bride-eyebrow', 'thiep-live-wave-counter')}
                         style={{
-                          margin: '0 0 8px',
-                          fontSize: '12px',
-                          letterSpacing: '0.24em',
-                          textTransform: 'uppercase',
-                          color: slot.color || '#7A5C1E',
-                          fontWeight: 600,
+                          margin: '2px 0 0',
+                          fontSize: '14px',
+                          lineHeight: 1.7,
+                          color: '#4A4636',
                         }}
                       >
-                        {slot.text}
+                        {card.bride.familyAddress}
                       </p>
                     )}
-                  </EditableSlot>
-                  {brideFatherClean && (
-                    <KineticTextBlock role="detail" delay={0.1}>
-                      <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
-                        Ông {brideFatherClean}
-                      </p>
-                    </KineticTextBlock>
-                  )}
-                  {brideMotherClean && (
-                    <KineticTextBlock role="detail" delay={0.16}>
-                      <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.7 }}>
-                        Bà {brideMotherClean}
-                      </p>
-                    </KineticTextBlock>
-                  )}
-                  {card.bride.familyAddress && (
-                    <p
-                      style={{
-                        margin: '2px 0 0',
-                        fontSize: '14px',
-                        lineHeight: 1.7,
-                        color: '#4A4636',
-                      }}
-                    >
-                      {card.bride.familyAddress}
-                    </p>
-                  )}
-                </div>
+                  </div>
+                </ScrollRevealItem>
               </div>
             </div>
           </section>
@@ -615,6 +638,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
         <CardMotionReveal
           preset={resolvedAnimPreset}
           role="slide-up"
+          tallSection
           bidirectional={enableBidirectionalScroll}
           replayNonce={animationReplayNonce}
         >
@@ -691,12 +715,18 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   marginTop: '28px',
                 }}
               >
-                {/* Polaroid Chú Rể */}
+                {/* Polaroid Chú Rể — xuất hiện mượt từ trái khi cuộn tới */}
+                <ScrollRevealItem
+                  variant="slide-left"
+                  duration={0.86}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  style={{ width: '250px', maxWidth: '100%' }}
+                >
                 <div
                   style={{
                     position: 'relative',
-                    width: '250px',
-                    maxWidth: '100%',
+                    width: '100%',
                     boxSizing: 'border-box',
                     padding: '12px 12px 20px',
                     background: '#FFFFFF',
@@ -819,13 +849,20 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     </p>
                   )}
                 </div>
+                </ScrollRevealItem>
 
-                {/* Polaroid Cô Dâu */}
+                {/* Polaroid Cô Dâu — xuất hiện mượt từ phải khi cuộn tới */}
+                <ScrollRevealItem
+                  variant="slide-right"
+                  duration={0.86}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  style={{ width: '250px', maxWidth: '100%' }}
+                >
                 <div
                   style={{
                     position: 'relative',
-                    width: '250px',
-                    maxWidth: '100%',
+                    width: '100%',
                     boxSizing: 'border-box',
                     padding: '12px 12px 20px',
                     background: '#FFFFFF',
@@ -948,6 +985,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     </p>
                   )}
                 </div>
+                </ScrollRevealItem>
               </div>
             </div>
           </section>
@@ -1098,6 +1136,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
           <CardMotionReveal
             preset={resolvedAnimPreset}
             role="slide-up"
+            tallSection
             bidirectional={enableBidirectionalScroll}
             replayNonce={animationReplayNonce}
           >
@@ -1185,6 +1224,13 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                 </KineticTextBlock>
 
                 {/* 7-Column Calendar with Hand-Drawn Crimson Circle (clickable in Studio to change date!) */}
+                <ScrollRevealItem
+                  variant="zoom-in"
+                  duration={0.8}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  style={{ width: '100%' }}
+                >
                 <div style={{ width: '100%' }}>
                   <div
                     style={{
@@ -1282,6 +1328,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     })}
                   </div>
                 </div>
+                </ScrollRevealItem>
 
                 {card.lunarDateDisplay && (
                   <KineticTextBlock role="detail" delay={0.14}>
@@ -1299,14 +1346,20 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   </KineticTextBlock>
                 )}
 
-                <div
-                  style={{
-                    width: '100%',
-                    height: '1px',
-                    background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
-                    margin: '36px 0 28px',
-                  }}
-                />
+                <ScrollRevealItem
+                  variant="line-draw"
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                  style={{ width: '100%', margin: '36px 0 28px' }}
+                >
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '1px',
+                      background: 'linear-gradient(90deg, transparent, #B79B5C, transparent)',
+                    }}
+                  />
+                </ScrollRevealItem>
 
                 <EditableSlot
                   slotId="events-title"
@@ -1342,46 +1395,54 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   }}
                 >
                   {timelineRows.map((item, idx) => (
-                    <div
+                    <ScrollRevealItem
                       key={item.id}
-                      style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}
+                      variant={idx % 2 === 0 ? 'slide-left' : 'slide-right'}
+                      delay={0.04}
+                      duration={0.76}
+                      bidirectional={enableBidirectionalScroll}
+                      replayNonce={animationReplayNonce}
                     >
-                      <KineticTextBlock role="subheading" delay={0.05 + idx * 0.08}>
-                        <p
-                          className="thiep-live-gold-shimmer"
-                          style={{
-                            margin: 0,
-                            width: '68px',
-                            flex: 'none',
-                            fontFamily: serifFont,
-                            fontWeight: 600,
-                            fontSize: '26px',
-                            lineHeight: 1.2,
-                            color: '#7A5C1E',
-                          }}
-                        >
-                          {item.time}
-                        </p>
-                      </KineticTextBlock>
                       <div
-                        style={{
-                          borderLeft: '1px solid #B79B5C',
-                          paddingLeft: '20px',
-                          minWidth: 0,
-                        }}
+                        style={{ display: 'flex', gap: '20px', alignItems: 'flex-start' }}
                       >
-                        <KineticTextBlock role="detail" delay={0.09 + idx * 0.08}>
-                          <p style={{ margin: 0, fontSize: '16px', fontWeight: 600 }}>
-                            {item.title}
+                        <KineticTextBlock role="subheading" delay={0.04}>
+                          <p
+                            className="thiep-live-gold-shimmer"
+                            style={{
+                              margin: 0,
+                              width: '68px',
+                              flex: 'none',
+                              fontFamily: serifFont,
+                              fontWeight: 600,
+                              fontSize: '26px',
+                              lineHeight: 1.2,
+                              color: '#7A5C1E',
+                            }}
+                          >
+                            {item.time}
                           </p>
                         </KineticTextBlock>
-                        {item.desc && (
-                          <p style={{ margin: 0, fontSize: '14px', color: '#4A4636' }}>
-                            {item.desc}
-                          </p>
-                        )}
+                        <div
+                          style={{
+                            borderLeft: '1px solid #B79B5C',
+                            paddingLeft: '20px',
+                            minWidth: 0,
+                          }}
+                        >
+                          <KineticTextBlock role="detail" delay={0.08}>
+                            <p style={{ margin: 0, fontSize: '16px', fontWeight: 600 }}>
+                              {item.title}
+                            </p>
+                          </KineticTextBlock>
+                          {item.desc && (
+                            <p style={{ margin: 0, fontSize: '14px', color: '#4A4636' }}>
+                              {item.desc}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    </ScrollRevealItem>
                   ))}
                 </div>
               </div>
@@ -1470,11 +1531,17 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   </KineticTextBlock>
 
                   {/* White Polaroid-Bordered Map Frame with Crimson Pin */}
+                  <ScrollRevealItem
+                    variant="zoom-in"
+                    duration={0.82}
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
+                    style={{ width: '100%', marginTop: '10px' }}
+                  >
                   <div
                     style={{
                       position: 'relative',
                       width: '100%',
-                      marginTop: '10px',
                       padding: '10px',
                       boxSizing: 'border-box',
                       background: '#FFFFFF',
@@ -1520,7 +1587,15 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                       <circle cx="17" cy="16" r="6" fill="#FBF8F1" />
                     </svg>
                   </div>
+                  </ScrollRevealItem>
 
+                  <ScrollRevealItem
+                    variant="fade-up"
+                    delay={0.08}
+                    bidirectional={enableBidirectionalScroll}
+                    replayNonce={animationReplayNonce}
+                    style={{ width: '100%' }}
+                  >
                   <a
                     href={mapDirectionsUrl}
                     target="_blank"
@@ -1555,6 +1630,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     </svg>
                     Chỉ đường
                   </a>
+                  </ScrollRevealItem>
 
                   {secondaryEvents.length > 0 && (
                     <div
@@ -1613,6 +1689,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
         <CardMotionReveal
           preset={resolvedAnimPreset}
           role="slide-up"
+          tallSection
           bidirectional={enableBidirectionalScroll}
           replayNonce={animationReplayNonce}
         >
@@ -1701,72 +1778,15 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   {leftPhotos.map((photo, idx) => {
                     const meta = POLAROID_LEFT_META[idx % POLAROID_LEFT_META.length];
                     return (
-                      <button
+                      <ScrollRevealItem
                         key={`left-${photo.index}`}
-                        type="button"
-                        data-image-asset={`gallery:${photo.index}`}
-                        onClick={(e) => {
-                          if (isPreview && onSelectImageAsset) {
-                            e.stopPropagation();
-                            onSelectImageAsset(`gallery:${photo.index}`);
-                            return;
-                          }
-                          onOpenLightbox(photo.index);
-                        }}
-                        style={{
-                          padding: '8px 8px 22px',
-                          background: '#FFFFFF',
-                          border: 0,
-                          boxShadow:
-                            '0 2px 3px rgba(0,0,0,0.12), 0 10px 18px -8px rgba(40,30,20,0.4)',
-                          transform: `rotate(${meta.rotate}deg)`,
-                          cursor: 'pointer',
-                        }}
-                        className="group relative block w-full transition duration-300 hover:scale-[1.03]"
+                        variant="slide-left"
+                        delay={0.04}
+                        duration={0.82}
+                        bidirectional={enableBidirectionalScroll}
+                        replayNonce={animationReplayNonce}
                       >
-                        <div
-                          style={{
-                            width: '100%',
-                            aspectRatio: meta.aspect,
-                            background: '#E6E2D6',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <img
-                            src={photo.url}
-                            data-image-asset={`gallery:${photo.index}`}
-                            alt={`Ảnh cưới ${photo.index + 1}`}
-                            loading="lazy"
-                            className="wedding-photo-vivid h-full w-full object-cover"
-                          />
-                        </div>
-                        {isPreview && (
-                          <span className="pointer-events-none absolute inset-x-2 bottom-1 text-[9px] font-semibold text-[#7A5C1E] opacity-0 transition group-hover:opacity-100">
-                            Đổi ảnh #{photo.index + 1}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Right Staggered Column */}
-                {rightPhotos.length > 0 && (
-                  <div
-                    style={{
-                      flex: '1 1 0',
-                      minWidth: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '22px',
-                      marginTop: '36px',
-                    }}
-                  >
-                    {rightPhotos.map((photo, idx) => {
-                      const meta = POLAROID_RIGHT_META[idx % POLAROID_RIGHT_META.length];
-                      return (
                         <button
-                          key={`right-${photo.index}`}
                           type="button"
                           data-image-asset={`gallery:${photo.index}`}
                           onClick={(e) => {
@@ -1810,6 +1830,79 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                             </span>
                           )}
                         </button>
+                      </ScrollRevealItem>
+                    );
+                  })}
+                </div>
+
+                {/* Right Staggered Column */}
+                {rightPhotos.length > 0 && (
+                  <div
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '22px',
+                      marginTop: '36px',
+                    }}
+                  >
+                    {rightPhotos.map((photo, idx) => {
+                      const meta = POLAROID_RIGHT_META[idx % POLAROID_RIGHT_META.length];
+                      return (
+                        <ScrollRevealItem
+                          key={`right-${photo.index}`}
+                          variant="slide-right"
+                          delay={0.08}
+                          duration={0.82}
+                          bidirectional={enableBidirectionalScroll}
+                          replayNonce={animationReplayNonce}
+                        >
+                          <button
+                            type="button"
+                            data-image-asset={`gallery:${photo.index}`}
+                            onClick={(e) => {
+                              if (isPreview && onSelectImageAsset) {
+                                e.stopPropagation();
+                                onSelectImageAsset(`gallery:${photo.index}`);
+                                return;
+                              }
+                              onOpenLightbox(photo.index);
+                            }}
+                            style={{
+                              padding: '8px 8px 22px',
+                              background: '#FFFFFF',
+                              border: 0,
+                              boxShadow:
+                                '0 2px 3px rgba(0,0,0,0.12), 0 10px 18px -8px rgba(40,30,20,0.4)',
+                              transform: `rotate(${meta.rotate}deg)`,
+                              cursor: 'pointer',
+                            }}
+                            className="group relative block w-full transition duration-300 hover:scale-[1.03]"
+                          >
+                            <div
+                              style={{
+                                width: '100%',
+                                aspectRatio: meta.aspect,
+                                background: '#E6E2D6',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <img
+                                src={photo.url}
+                                data-image-asset={`gallery:${photo.index}`}
+                                alt={`Ảnh cưới ${photo.index + 1}`}
+                                loading="lazy"
+                                className="wedding-photo-vivid h-full w-full object-cover"
+                              />
+                            </div>
+                            {isPreview && (
+                              <span className="pointer-events-none absolute inset-x-2 bottom-1 text-[9px] font-semibold text-[#7A5C1E] opacity-0 transition group-hover:opacity-100">
+                                Đổi ảnh #{photo.index + 1}
+                              </span>
+                            )}
+                          </button>
+                        </ScrollRevealItem>
                       );
                     })}
                   </div>
@@ -1826,6 +1919,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
         <CardMotionReveal
           preset={resolvedAnimPreset}
           role="fade-blur"
+          tallSection
           bidirectional={enableBidirectionalScroll}
           replayNonce={animationReplayNonce}
         >
@@ -1937,7 +2031,11 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                 )}
               </EditableSlot>
 
-              <div
+              <ScrollRevealItem
+                variant="fade-up"
+                delay={0.08}
+                bidirectional={enableBidirectionalScroll}
+                replayNonce={animationReplayNonce}
                 style={{
                   position: 'relative',
                   boxSizing: 'border-box',
@@ -1946,6 +2044,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   textAlign: 'left',
                 }}
               >
+              <div style={{ width: '100%' }}>
                 {!sent ? (
                   <form
                     onSubmit={handleSubmit}
@@ -2242,6 +2341,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   </div>
                 )}
               </div>
+              </ScrollRevealItem>
             </div>
           </section>
         </CardMotionReveal>
@@ -2253,6 +2353,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
         <CardMotionReveal
           preset={resolvedAnimPreset}
           role="zoom-blur"
+          tallSection
           bidirectional={enableBidirectionalScroll}
           replayNonce={animationReplayNonce}
         >
@@ -2351,7 +2452,13 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                   gap: '20px',
                 }}
               >
-                {/* Groom Bank Card */}
+                {/* Groom Bank Card — trượt mượt từ trái */}
+                <ScrollRevealItem
+                  variant="slide-left"
+                  duration={0.82}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                >
                 <div
                   style={{
                     position: 'relative',
@@ -2489,8 +2596,16 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     )}
                   </button>
                 </div>
+                </ScrollRevealItem>
 
-                {/* Bride Bank Card */}
+                {/* Bride Bank Card — trượt mượt từ phải */}
+                <ScrollRevealItem
+                  variant="slide-right"
+                  delay={0.08}
+                  duration={0.82}
+                  bidirectional={enableBidirectionalScroll}
+                  replayNonce={animationReplayNonce}
+                >
                 <div
                   style={{
                     position: 'relative',
@@ -2628,6 +2743,7 @@ export const SimplePaperInvitationView: React.FC<SimplePaperInvitationViewProps>
                     )}
                   </button>
                 </div>
+                </ScrollRevealItem>
               </div>
             </div>
           </section>

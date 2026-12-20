@@ -236,27 +236,27 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           className="pointer-events-none absolute inset-[17px] border border-[#B79B5C]/50"
         />
 
-        {/* Top-Left & Bottom-Right Watercolor Peony Bouquets */}
+        {/* Top-Left & Bottom-Right Watercolor Peony Bouquets (tucked cleanly into corners, never overlapping text) */}
         <svg
-          width="280"
-          height="210"
+          width="240"
+          height="180"
           viewBox="0 0 320 240"
           aria-hidden="true"
-          className="pointer-events-none absolute -left-8 top-1 z-0 opacity-95 sm:w-[300px]"
+          className="pointer-events-none absolute -left-10 -top-4 z-0 w-[205px] opacity-85 sm:-left-8 sm:-top-2 sm:w-[260px]"
         >
           <use href="#pdg-hero-bouquet" />
         </svg>
         <svg
-          width="280"
-          height="210"
+          width="240"
+          height="180"
           viewBox="0 0 320 240"
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 bottom-1 z-0 rotate-180 opacity-95 sm:w-[300px]"
+          className="pointer-events-none absolute -bottom-4 -right-10 z-0 w-[205px] rotate-180 opacity-85 sm:-bottom-2 sm:-right-8 sm:w-[260px]"
         >
           <use href="#pdg-hero-bouquet" />
         </svg>
 
-        <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[460px] flex-col items-center justify-between py-16 sm:min-h-[600px] sm:py-20">
+        <div className="relative z-20 mx-auto flex min-h-[540px] max-w-[460px] flex-col items-center justify-between py-24 sm:min-h-[600px] sm:py-28">
           <EditableSlot
             slotId="hero-eyebrow"
             label="Dòng mở đầu bìa thiệp"
@@ -383,46 +383,48 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       <section
         className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-12 pt-8 text-center text-[#FAE8C4] sm:px-8 sm:pb-14 sm:pt-12`}
       >
-        {/* Slowly wind-swaying corner botanical gold sprays */}
+        {/* Slowly wind-swaying corner botanical gold sprays (strictly behind text & tucked into outer corners) */}
         <img
           src="/images/covers/floral-champagne-rose.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -right-12 -top-8 z-0 w-56 rotate-[92deg] select-none object-contain opacity-65 sm:-right-14 sm:w-72"
+          className="floral-wind-sway pointer-events-none absolute -right-14 -top-10 z-0 w-40 rotate-[92deg] select-none object-contain opacity-45 sm:-right-16 sm:w-52"
         />
         <img
           src="/images/covers/floral-champagne-rose.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-10 -left-12 z-0 w-56 -rotate-[12deg] select-none object-contain opacity-60 sm:-left-14 sm:w-72"
+          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -left-14 z-0 w-40 -rotate-[12deg] select-none object-contain opacity-45 sm:-left-16 sm:w-52"
         />
 
         <div className="relative z-10 mx-auto max-w-[520px]">
-          {/* Imperial Song Hỷ Metallic Seal */}
-          <div className="metallic-gold-frame colored-shadow-wine mx-auto flex h-12 w-12 items-center justify-center rounded-full p-[1.5px]">
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#4A0814] font-serif text-xl font-bold text-[#FBE6A6]">
-              囍
+          <div className="relative z-30">
+            {/* Imperial Song Hỷ Metallic Seal */}
+            <div className="metallic-gold-frame colored-shadow-wine mx-auto flex h-12 w-12 items-center justify-center rounded-full p-[1.5px]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-[#4A0814] font-serif text-xl font-bold text-[#FBE6A6]">
+                囍
+              </div>
             </div>
+
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu Hoàng Gia"
+              defaultText="ROYAL BORDEAUX • LỄ THÀNH HÔN"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="mt-3 text-[10px] font-semibold uppercase tracking-[0.32em] text-[#EED08B]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
           </div>
 
-          <EditableSlot
-            slotId="hero-eyebrow"
-            label="Lời mở đầu Hoàng Gia"
-            defaultText="ROYAL BORDEAUX • LỄ THÀNH HÔN"
-            controls={subElementControls}
-          >
-            {(slot) => (
-              <p
-                style={slot.color ? { color: slot.color } : undefined}
-                className="mt-3 text-[10px] font-semibold uppercase tracking-[0.32em] text-[#EED08B]"
-              >
-                {slot.text}
-              </p>
-            )}
-          </EditableSlot>
-
           {/* Layered Arch Photo Frame with Metallic Gold Gradient Border & Overflowing Florals */}
-          <div className="relative mx-auto mt-6 w-[84%] max-w-[330px] overflow-visible sm:max-w-[365px]">
+          <div className="relative z-10 mx-auto mt-6 w-[84%] max-w-[330px] overflow-visible sm:max-w-[365px]">
             <div className="metallic-gold-frame colored-shadow-wine luxury-shimmer-surface rounded-t-[185px] rounded-b-2xl p-[3px]">
               <div
                 data-image-asset="hero"
@@ -437,23 +439,23 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             </div>
 
-            {/* Layered Watercolor Florals breaking cleanly outside the frame boundary */}
+            {/* Layered Watercolor Florals hugging the arch frame sides — well clear of all text */}
             <img
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -left-10 -top-7 z-20 w-32 select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-left-12 sm:w-40"
+              className="floral-wind-sway pointer-events-none absolute -left-7 top-8 z-20 w-24 select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-left-9 sm:w-28"
             />
             <img
               src="/images/covers/floral-blush-peony.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway-alt pointer-events-none absolute -bottom-7 -right-10 z-20 w-32 rotate-[168deg] select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-right-12 sm:w-40"
+              className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -right-7 z-20 w-24 rotate-[168deg] select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-right-9 sm:w-28"
             />
           </div>
 
           {/* Metallic Gold Gradient Couple Nameplate with Shimmer Sweep */}
-          <div className="luxury-shimmer-surface colored-shadow-wine mx-auto mt-9 max-w-[440px] rounded-2xl border border-[#E8C46A]/45 bg-[#3D0711]/75 px-5 py-5">
+          <div className="luxury-shimmer-surface colored-shadow-wine relative z-30 mx-auto mt-9 max-w-[440px] rounded-2xl border border-[#E8C46A]/45 bg-[#3D0711]/75 px-5 py-5">
             <div
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
               className={`metallic-gold-text-light font-semibold leading-[1.12] ${
@@ -498,49 +500,51 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -left-12 -top-8 z-0 w-56 select-none object-contain opacity-60 sm:-left-14 sm:w-72"
+          className="floral-wind-sway pointer-events-none absolute -left-14 -top-10 z-0 w-40 select-none object-contain opacity-45 sm:-left-16 sm:w-52"
         />
         <img
           src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-10 -right-12 z-0 w-56 rotate-180 select-none object-contain opacity-55 sm:-right-14 sm:w-72"
+          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -right-14 z-0 w-40 rotate-180 select-none object-contain opacity-45 sm:-right-16 sm:w-52"
         />
 
         <div className="relative z-10 mx-auto max-w-[530px]">
-          <EditableSlot
-            slotId="hero-eyebrow"
-            label="Lời mở đầu Lục Bảo"
-            defaultText="EMERALD VELVET • BRONZE EDITION"
-            controls={subElementControls}
-          >
-            {(slot) => (
-              <p
-                style={slot.color ? { color: slot.color } : undefined}
-                className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#E6C175]"
-              >
-                {slot.text}
-              </p>
-            )}
-          </EditableSlot>
+          <div className="relative z-30">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu Lục Bảo"
+              defaultText="EMERALD VELVET • BRONZE EDITION"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#E6C175]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
 
-          {/* Metallic Gold-Bronze Couple Typography Above Layered Frame */}
-          <div
-            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-            className={`metallic-gold-text-light mt-2.5 font-semibold leading-[1.1] ${
-              isMobileFrame ? 'text-[2.05rem]' : 'text-[2.35rem] sm:text-[2.95rem]'
-            }`}
-          >
-            <SmartCoupleNames
-              left={groom}
-              sep={<span className="mx-2 italic font-normal">&amp;</span>}
-              sepText="&"
-              right={bride}
-            />
+            {/* Metallic Gold-Bronze Couple Typography Above Layered Frame */}
+            <div
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className={`metallic-gold-text-light mt-2.5 font-semibold leading-[1.1] ${
+                isMobileFrame ? 'text-[2.05rem]' : 'text-[2.35rem] sm:text-[2.95rem]'
+              }`}
+            >
+              <SmartCoupleNames
+                left={groom}
+                sep={<span className="mx-2 italic font-normal">&amp;</span>}
+                sepText="&"
+                right={bride}
+              />
+            </div>
           </div>
 
           {/* Asymmetric Layered Twin Frames with Metallic Bronze Gradient Border & Overflowing Eucalyptus */}
-          <div className="relative mx-auto mt-7 w-[86%] max-w-[350px] overflow-visible sm:max-w-[390px]">
+          <div className="relative z-10 mx-auto mt-7 w-[86%] max-w-[350px] overflow-visible sm:max-w-[390px]">
             <div className="metallic-bronze-frame colored-shadow-emerald luxury-shimmer-surface rounded-[26px] p-[3px]">
               <div
                 data-image-asset="hero"
@@ -555,12 +559,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             </div>
 
-            {/* Layered Botanical Cluster Overlapping Top-Right Corner Outside Frame */}
+            {/* Layered Botanical Cluster tucked cleanly at Bottom-Right Corner of Frame — NEVER overlaps top names! */}
             <img
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -right-10 -top-8 z-20 w-32 rotate-[86deg] select-none object-contain drop-shadow-[0_10px_20px_rgba(4,24,18,0.55)] sm:-right-12 sm:w-40"
+              className="floral-wind-sway pointer-events-none absolute -bottom-5 -right-7 z-20 w-24 rotate-[176deg] select-none object-contain drop-shadow-[0_10px_20px_rgba(4,24,18,0.55)] sm:-right-9 sm:w-28"
             />
 
             {/* Floating Metallic-Framed Circular Secondary Portrait Breaking Lower-Left Edge */}
@@ -579,7 +583,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           {/* Tinted Emerald-Bronze Floating Date Plinth */}
-          <div className="colored-shadow-emerald mx-auto mt-10 max-w-[420px] rounded-2xl border border-[#DDA95B]/45 bg-[#09281F]/80 px-5 py-4">
+          <div className="colored-shadow-emerald relative z-30 mx-auto mt-10 max-w-[420px] rounded-2xl border border-[#DDA95B]/45 bg-[#09281F]/80 px-5 py-4">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#F5DB9A]">
               {card.weddingTimeDisplay} · {heroWeekday}, {heroDay}.{heroMonth}.{heroYear}
             </p>
@@ -608,34 +612,36 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           src="/images/covers/floral-blush-peony.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -left-10 -top-6 z-0 w-52 select-none object-contain opacity-85 sm:-left-12 sm:w-68"
+          className="floral-wind-sway pointer-events-none absolute -left-14 -top-10 z-0 w-40 select-none object-contain opacity-55 sm:-left-16 sm:w-52"
         />
         <img
           src="/images/covers/floral-blush-peony.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-10 -right-12 z-0 w-52 rotate-180 select-none object-contain opacity-80 sm:-right-14 sm:w-68"
+          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -right-14 z-0 w-40 rotate-180 select-none object-contain opacity-50 sm:-right-16 sm:w-52"
         />
 
         <div className="relative z-10 mx-auto max-w-[520px]">
-          <EditableSlot
-            slotId="hero-eyebrow"
-            label="Lời mở đầu Hồng Đào"
-            defaultText="PEACH COUTURE • SHIMMER EDITION"
-            controls={subElementControls}
-          >
-            {(slot) => (
-              <p
-                style={slot.color ? { color: slot.color } : undefined}
-                className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B53852]"
-              >
-                {slot.text}
-              </p>
-            )}
-          </EditableSlot>
+          <div className="relative z-30">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu Hồng Đào"
+              defaultText="PEACH COUTURE • SHIMMER EDITION"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#B53852]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
+          </div>
 
           {/* Layered Oval-Arch Portrait with Metallic Rose-Gold Border & Overflowing Peonies */}
-          <div className="relative mx-auto mt-6 w-[82%] max-w-[325px] overflow-visible sm:max-w-[355px]">
+          <div className="relative z-10 mx-auto mt-6 w-[82%] max-w-[325px] overflow-visible sm:max-w-[355px]">
             <div className="metallic-rosegold-frame colored-shadow-peach luxury-shimmer-surface rounded-[180px] p-[3px]">
               <div
                 data-image-asset="hero"
@@ -650,23 +656,23 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             </div>
 
-            {/* Layered Peony Bouquet Overlapping Bottom-Left & Top-Right Beyond Frame */}
+            {/* Layered Peony Bouquet hugging the oval frame sides without touching any text */}
             <img
               src="/images/covers/floral-blush-peony.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway-alt pointer-events-none absolute -bottom-7 -left-10 z-20 w-36 select-none object-contain drop-shadow-[0_10px_22px_rgba(181,56,82,0.28)] sm:-left-12 sm:w-44"
+              className="floral-wind-sway-alt pointer-events-none absolute -bottom-3 -left-7 z-20 w-24 select-none object-contain drop-shadow-[0_10px_22px_rgba(181,56,82,0.28)] sm:-left-9 sm:w-28"
             />
             <img
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -right-9 -top-6 z-20 w-28 rotate-[92deg] select-none object-contain drop-shadow-[0_8px_18px_rgba(181,56,82,0.22)] sm:-right-11 sm:w-36"
+              className="floral-wind-sway pointer-events-none absolute -right-6 top-6 z-20 w-24 rotate-[92deg] select-none object-contain drop-shadow-[0_8px_18px_rgba(181,56,82,0.22)] sm:-right-8 sm:w-28"
             />
           </div>
 
           {/* Shimmering Peach-Cream Floating Nameplate with Colored Peach Shadow */}
-          <div className="luxury-shimmer-surface colored-shadow-peach mx-auto mt-9 max-w-[440px] rounded-2xl border border-[#E5A5B4]/65 bg-[#FFFBF8]/92 px-5 py-5">
+          <div className="luxury-shimmer-surface colored-shadow-peach relative z-30 mx-auto mt-9 max-w-[440px] rounded-2xl border border-[#E5A5B4]/65 bg-[#FFFBF8]/92 px-5 py-5">
             <div
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
               className={`metallic-rosegold-text font-semibold leading-[1.12] ${
@@ -867,48 +873,50 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -right-12 -top-8 z-0 w-56 rotate-[92deg] select-none object-contain opacity-80 sm:-right-14 sm:w-72"
+          className="floral-wind-sway pointer-events-none absolute -right-14 -top-10 z-0 w-40 rotate-[92deg] select-none object-contain opacity-45 sm:-right-16 sm:w-52"
         />
         <img
           src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-10 -left-12 z-0 w-56 -rotate-[12deg] select-none object-contain opacity-75 sm:-left-14 sm:w-72"
+          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -left-14 z-0 w-40 -rotate-[12deg] select-none object-contain opacity-45 sm:-left-16 sm:w-52"
         />
 
         <div className="relative z-10 mx-auto max-w-[500px]">
-          <EditableSlot
-            slotId="hero-eyebrow"
-            label="Lời mở đầu"
-            defaultText="CLASSIC BOTANICAL • PHONG CÁCH CỔ ĐIỂN"
-            controls={subElementControls}
-          >
-            {(slot) => (
-              <p
-                style={slot.color ? { color: slot.color } : undefined}
-                className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#557B67]"
-              >
-                {slot.text}
-              </p>
-            )}
-          </EditableSlot>
+          <div className="relative z-30">
+            <EditableSlot
+              slotId="hero-eyebrow"
+              label="Lời mở đầu"
+              defaultText="CLASSIC BOTANICAL • PHONG CÁCH CỔ ĐIỂN"
+              controls={subElementControls}
+            >
+              {(slot) => (
+                <p
+                  style={slot.color ? { color: slot.color } : undefined}
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#557B67]"
+                >
+                  {slot.text}
+                </p>
+              )}
+            </EditableSlot>
 
-          <div
-            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-            className={`metallic-gold-text mt-2.5 font-semibold leading-[1.1] ${
-              isMobileFrame ? 'text-[1.95rem]' : 'text-[2.2rem] sm:text-[2.75rem]'
-            }`}
-          >
-            <SmartCoupleNames
-              left={groom}
-              sep={<span className="mx-2 italic font-normal">&amp;</span>}
-              sepText="&"
-              right={bride}
-            />
+            <div
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className={`metallic-gold-text mt-2.5 font-semibold leading-[1.1] ${
+                isMobileFrame ? 'text-[1.95rem]' : 'text-[2.2rem] sm:text-[2.75rem]'
+              }`}
+            >
+              <SmartCoupleNames
+                left={groom}
+                sep={<span className="mx-2 italic font-normal">&amp;</span>}
+                sepText="&"
+                right={bride}
+              />
+            </div>
           </div>
 
           {/* Grand Botanical Arch Portal with Metallic Gold Rim & Layered Overflowing Florals */}
-          <div className="relative mx-auto mt-6 w-[84%] max-w-[330px] overflow-visible sm:max-w-[360px]">
+          <div className="relative z-10 mx-auto mt-6 w-[84%] max-w-[330px] overflow-visible sm:max-w-[360px]">
             <div className="metallic-gold-frame colored-shadow-gold luxury-shimmer-surface rounded-t-[182px] rounded-b-xl p-[2.5px]">
               <div
                 data-image-asset="hero"
@@ -923,12 +931,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             </div>
 
-            {/* Floral Crown tucked & extending outside top-left of arch */}
+            {/* Floral Sprig tucked cleanly at Bottom-Left of Arch — well clear of top names */}
             <img
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -left-10 -top-7 z-20 w-32 select-none object-contain drop-shadow-md sm:-left-12 sm:w-40"
+              className="floral-wind-sway pointer-events-none absolute -bottom-4 -left-7 z-20 w-24 select-none object-contain drop-shadow-md sm:-left-9 sm:w-28"
             />
 
             {/* Floating Circular Cameo Inset with Metallic Gold Rim */}
@@ -942,7 +950,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
           </div>
 
-          <div className="colored-shadow-gold mx-auto mt-10 flex max-w-[400px] flex-col items-center rounded-2xl border border-[#DFC79A]/55 bg-white/80 px-5 py-3.5">
+          <div className="colored-shadow-gold relative z-30 mx-auto mt-10 flex max-w-[400px] flex-col items-center rounded-2xl border border-[#DFC79A]/55 bg-white/80 px-5 py-3.5">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#355E4B]">
               {card.weddingTimeDisplay} · {heroWeekday}, {heroDay}.{heroMonth}.{heroYear}
             </p>
@@ -965,18 +973,18 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           src="/images/covers/floral-champagne-rose.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -right-10 -top-8 z-0 w-52 rotate-[92deg] select-none object-contain opacity-85 sm:-right-12 sm:w-68"
+          className="floral-wind-sway pointer-events-none absolute -right-14 -top-12 z-0 w-36 rotate-[92deg] select-none object-contain opacity-38 sm:-right-16 sm:w-48"
         />
         <img
           src="/images/covers/floral-champagne-rose.webp"
           alt=""
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-10 -left-10 z-0 w-52 -rotate-[10deg] select-none object-contain opacity-80 sm:w-68"
+          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -left-14 z-0 w-36 -rotate-[10deg] select-none object-contain opacity-40 sm:-left-16 sm:w-48"
         />
 
         <div className="relative z-10 mx-auto max-w-[540px]">
           {/* Editorial Top Hairline Masthead */}
-          <div className="mb-5 flex items-center justify-between border-b border-[#C8A04F]/45 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7430]">
+          <div className="relative z-30 mb-5 flex items-center justify-between border-b border-[#C8A04F]/45 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7430]">
             <EditableSlot
               slotId="hero-eyebrow"
               label="Lời mở đầu"
@@ -995,7 +1003,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           {/* Asymmetric 2-Column Editorial Split with Metallic Gold Frames & Layered Florals */}
           <div className="grid grid-cols-12 items-stretch gap-3.5 sm:gap-5">
             {/* Left Tall Portrait Pill (7 cols) with Overlapping Corner Rose */}
-            <div className="relative col-span-7 overflow-visible">
+            <div className="relative z-10 col-span-7 overflow-visible">
               <div className="metallic-gold-frame colored-shadow-gold luxury-shimmer-surface rounded-[24px] p-[2.5px]">
                 <div
                   data-image-asset="hero"
@@ -1013,12 +1021,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 src="/images/covers/floral-champagne-rose.webp"
                 alt=""
                 aria-hidden="true"
-                className="floral-wind-sway-alt pointer-events-none absolute -bottom-6 -left-8 z-20 w-28 select-none object-contain drop-shadow-md sm:-left-10 sm:w-36"
+                className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -left-6 z-20 w-20 select-none object-contain drop-shadow-md sm:-left-7 sm:w-26"
               />
             </div>
 
             {/* Right Stacked Metallic Gold Typography + Secondary Square Portrait (5 cols) */}
-            <div className="col-span-5 flex flex-col justify-between py-1">
+            <div className="relative z-30 col-span-5 flex flex-col justify-between py-1">
               <div>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#A27B37]">
                   THE WEDDING OF

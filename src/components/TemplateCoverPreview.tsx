@@ -2846,18 +2846,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
-              className="pointer-events-none absolute -left-5 -top-3 z-20 w-16 select-none object-contain"
+              className="pointer-events-none absolute -left-4 top-3 z-20 w-12 select-none object-contain"
             />
             <img
               loading="lazy"
               decoding="async"
               src="/images/covers/floral-blush-peony.webp"
               alt=""
-              className="pointer-events-none absolute -bottom-3 -right-5 z-20 w-16 rotate-[168deg] select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -right-4 z-20 w-12 rotate-[168deg] select-none object-contain"
             />
           </div>
 
-          <div className="relative z-10">
+          <div className="relative z-30">
             <p className={`metallic-gold-text-light font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
               {groomName} &amp; {brideName}
             </p>
@@ -2873,7 +2873,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#114536] via-[#0C352A] to-[#08241C] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#ECF4EE]`}
         >
-          <div className="relative z-10">
+          <div className="relative z-30">
             <p className="text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#E6C175]">
               LỤC BẢO • VÀNG ĐỒNG
             </p>
@@ -2899,7 +2899,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
-              className="pointer-events-none absolute -right-5 -top-4 z-20 w-16 rotate-[86deg] select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -right-4 z-20 w-12 rotate-[176deg] select-none object-contain"
             />
             <div className="metallic-bronze-frame absolute -bottom-2 -left-2 z-20 h-9 w-9 rounded-full p-[1.5px] shadow">
               <img
@@ -2923,7 +2923,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFFBF8] via-[#FFF1EA] to-[#FCE0E4] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#6B1D31]`}
         >
-          <p className="relative z-10 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#B53852]">
+          <p className="relative z-30 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#B53852]">
             HỒNG ĐÀO • KEM ÁNH NHŨ
           </p>
 
@@ -2944,18 +2944,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-blush-peony.webp"
               alt=""
-              className="pointer-events-none absolute -bottom-3 -left-5 z-20 w-18 select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -left-4 z-20 w-12 select-none object-contain"
             />
             <img
               loading="lazy"
               decoding="async"
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
-              className="pointer-events-none absolute -right-4 -top-3 z-20 w-14 rotate-[92deg] select-none object-contain"
+              className="pointer-events-none absolute -right-3 top-3 z-20 w-11 rotate-[92deg] select-none object-contain"
             />
           </div>
 
-          <div className="relative z-10">
+          <div className="relative z-30">
             <p className={`metallic-rosegold-text font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
               {groomName} &amp; {brideName}
             </p>

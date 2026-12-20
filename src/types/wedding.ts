@@ -226,7 +226,12 @@ export type Envelope3DStyleOption =
   | 'cover-sakura-waterfall'
   | 'cover-butterfly-flora'
   | 'cover-sunburst-gold'
-  | 'cover-spiral-ribbon';
+  | 'cover-spiral-ribbon'
+  | 'cinema-velvet-doors'
+  | 'cinema-botanical-iris'
+  | 'cinema-silk-ribbon-unveil'
+  | 'cinema-wax-folio-letter'
+  | 'cinema-editorial-magazine';
 
 export type GalleryStyleOption =
   | 'auto'

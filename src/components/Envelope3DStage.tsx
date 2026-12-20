@@ -37,6 +37,10 @@ import {
   EDITORIAL_COVER_ARCHITECTURES,
   EditorialCoverOpeningStage,
 } from './EnvelopeEditorialCovers';
+import {
+  CINEMA_LUXURY_ARCHITECTURES,
+  CinemaLuxuryOpeningStage,
+} from './CinemaLuxuryOpeningStage';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
@@ -55,6 +59,36 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     emoji: '✨',
     label: 'Tự động theo mẫu',
     desc: 'Tự chọn kiểu mở phong bì hợp nhất với phong cách thiệp đang dùng',
+  },
+  {
+    id: 'cinema-velvet-doors',
+    emoji: '🏛️',
+    label: 'Điện Ảnh Mới • Cổng Nhung Hoàng Kim Tách Đôi',
+    desc: 'Hai cánh cổng nhung đỏ rượu vang khóa bằng ấn Song Hỷ vàng 3D mở bản lề sang hai bên rực rỡ',
+  },
+  {
+    id: 'cinema-botanical-iris',
+    emoji: '🌿',
+    label: 'Điện Ảnh Mới • Vòm Kính Lục Bảo Mở Hào Quang',
+    desc: 'Khung vòm nhà kính lục bảo in ảnh cưới mở cửa chớp hai bên kèm vòng hào quang vàng đồng',
+  },
+  {
+    id: 'cinema-silk-ribbon-unveil',
+    emoji: '🎀',
+    label: 'Điện Ảnh Mới • Dải Lụa Hồng Đào Tháo Nơ',
+    desc: 'Dải ruy-băng lụa chữ thập hồng vàng tháo nơ mượt mà, tách đôi hai lớp giấy lụa mờ trên dưới',
+  },
+  {
+    id: 'cinema-wax-folio-letter',
+    emoji: '✉️',
+    label: 'Điện Ảnh Mới • Phong Thư Giấy Mộc Nắp Tam Giác',
+    desc: 'Bức thư giấy bông toàn màn hình có nắp V dập nổi, nhành lá khuynh diệp kẹp dưới con dấu sáp vàng',
+  },
+  {
+    id: 'cinema-editorial-magazine',
+    emoji: '📸',
+    label: 'Điện Ảnh Mới • Bìa Tạp Chí Ảnh Cưới Full-Screen',
+    desc: 'Ảnh cưới tràn viền hiệu ứng zoom điện ảnh, tên dâu rể kiểu tạp chí Vogue và nút kính mờ ánh kim',
   },
   {
     id: 'cover-velvet-blossom',
@@ -1470,6 +1504,31 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Mở rèm hoa',
     hint: 'Chạm nút Mở rèm hoa hoặc vuốt nhẹ để hai dải hoa tách đôi mở thiệp',
   },
+  'cinema-velvet-doors': {
+    badge: 'Cổng Nhung Hoàng Kim Tách Đôi',
+    defaultBtn: 'Mở Cổng Hỷ',
+    hint: 'Chạm dấu ấn Song Hỷ vàng hoặc vuốt ngang mở hai cánh cổng nhung',
+  },
+  'cinema-botanical-iris': {
+    badge: 'Vòm Kính Lục Bảo Mở Hào Quang',
+    defaultBtn: 'Mở Vòm Ngọc',
+    hint: 'Chạm khung vòm hoặc vuốt nhẹ để mở hào quang lục bảo',
+  },
+  'cinema-silk-ribbon-unveil': {
+    badge: 'Dải Lụa Hồng Đào Tháo Nơ',
+    defaultBtn: 'Tháo Dải Lụa',
+    hint: 'Chạm nút Tháo Dải Lụa hoặc vuốt nhẹ để mở màn giấy lụa',
+  },
+  'cinema-wax-folio-letter': {
+    badge: 'Phong Thư Giấy Mỹ Thuật Nắp Tam Giác',
+    defaultBtn: 'Mở Phong Thư',
+    hint: 'Chạm con dấu sáp vàng hoặc vuốt lên trên để lật nắp phong thư',
+  },
+  'cinema-editorial-magazine': {
+    badge: 'Bìa Tạp Chí Ảnh Cưới Điện Ảnh',
+    defaultBtn: 'Bước Vào Thiệp Cưới',
+    hint: 'Chạm nút Bước Vào Thiệp Cưới hoặc vuốt nhẹ lên trên',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1518,6 +1577,8 @@ function computeInteractivePullProgress(
     case 'cover-butterfly-flora':
     case 'cover-sunburst-gold':
     case 'cover-spiral-ribbon':
+    case 'cinema-wax-folio-letter':
+    case 'cinema-editorial-magazine':
       // Lift ribbon lid / top flap / bell jar / full-screen silk veil / editorial cover card upward
       raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;
@@ -1541,8 +1602,14 @@ function computeInteractivePullProgress(
     case 'royal-doors':
     case 'butterfly-wings':
     case 'holo-flip':
+    case 'cinema-velvet-doors':
+    case 'cinema-botanical-iris':
       // Part doors / wings / flip card horizontally
       raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.55) / 105;
+      break;
+    case 'cinema-silk-ribbon-unveil':
+      // Part top & bottom silk sheets vertically or untie sideways
+      raw = Math.max(Math.abs(dy), Math.abs(dx) * 0.65) / 92;
       break;
     case 'velvet-curtain':
       // Part curtains sideways OR pull tassel cord downward
@@ -1625,7 +1692,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   );
   const isFullScreenStyle = FULLSCREEN_ENVELOPE_ARCHITECTURES.has(architecture);
   const isEditorialCoverStyle = EDITORIAL_COVER_ARCHITECTURES.has(architecture);
-  const isFullOverlayStyle = isFullScreenStyle || isEditorialCoverStyle;
+  const isCinemaLuxuryStyle = CINEMA_LUXURY_ARCHITECTURES.has(architecture);
+  const isFullOverlayStyle =
+    isFullScreenStyle || isEditorialCoverStyle || isCinemaLuxuryStyle;
   const styleMeta = STYLE_LABELS[architecture];
   const cameraEntry = templateSignature?.cameraEntry || 'hero-zoom-forward';
   const particleTheme = templateSignature?.particleTheme || 'gold-sparks';
@@ -1814,6 +1883,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setPhase('unsealing');
 
     // Full-screen gentle opening styles & editorial cover cards glide open slowly & dreamily!
+    if (isCinemaLuxuryStyle) {
+      const tFin = window.setTimeout(() => {
+        setPhase('finishing');
+      }, 1480);
+      const tDone = window.setTimeout(() => {
+        onOpen();
+      }, 2280);
+      timersRef.current = [tFin, tDone];
+      return;
+    }
+
     if (isEditorialCoverStyle) {
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
@@ -2211,7 +2291,45 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 }`
           }
         >
-          {isEditorialCoverStyle ? (
+          {isCinemaLuxuryStyle ? (
+            <div
+              style={
+                contained
+                  ? { height: containedViewportHeight ? `${containedViewportHeight}px` : '100%' }
+                  : undefined
+              }
+              className={
+                contained
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
+                  : 'relative h-full w-full overflow-hidden'
+              }
+            >
+              <CinemaLuxuryOpeningStage
+                architecture={architecture}
+                phase={phase}
+                contained={contained}
+                groomName={groomName}
+                brideName={brideName}
+                coverPhoto={coverPhoto}
+                weddingDateDisplay={weddingDateDisplay}
+                shortDate={shortDate}
+                initials={initials}
+                isBirthday={isBirthday}
+                guestName={guestName}
+                dragProgress={dragProgress}
+                isDragging={isDragging}
+                normalizedPasscode={normalizedPasscode}
+                pinInput={pinInput}
+                pinError={pinError}
+                onPinChange={onPinChange}
+                onDirectOpen={triggerOpenSequence}
+                onPointerDown={handleEnvelopePointerDown}
+                onPointerMove={handleEnvelopePointerMove}
+                onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+              />
+            </div>
+          ) : isEditorialCoverStyle ? (
             <div
               style={
                 contained

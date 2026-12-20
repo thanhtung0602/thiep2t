@@ -109,7 +109,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'hoang-bach-khanh-chi-khuynh-diep',
     templateName: 'Phong Cách Cổ Điển 01',
     subtitle:
-      'Giấy mỹ thuật xanh sương liền khối kết hợp khung vòm ảnh cưới ôm hoa trà trắng - khuynh diệp, mở bằng phong thư giấy mộc nắp tam giác & con dấu sáp',
+      'Giấy mỹ thuật xanh sương liền khối kết hợp khung vòm ảnh cưới ôm hoa trà trắng - khuynh diệp, mở bằng sổ thiệp gập đôi bìa lanh & đai giấy can dấu sáp xanh',
     category: 'floral',
     categoryLabel: 'Phong cách cổ điển',
     tags: ['Phong cách cổ điển', 'Khuynh Diệp', 'Cổng Vòm', 'Phong Thư Dấu Sáp'],
@@ -161,7 +161,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'quang-khai-ngoc-han-champagne',
     templateName: 'Phong Cách Cổ Điển 02',
     subtitle:
-      'Bố cục tạp chí bất đối xứng trên nền kem mật ong ánh kim, mở thiệp bằng bìa tạp chí ảnh cưới tràn viền điện ảnh & nút kính mờ',
+      'Bố cục tạp chí bất đối xứng trên nền kem mật ong ánh kim, mở thiệp bằng hộp trượt ngang nhũ Champagne & ruy-băng rút thiệp',
     category: 'modern',
     categoryLabel: 'Phong cách cổ điển',
     tags: ['Phong cách cổ điển', 'Hoa Champagne', 'Kem Vàng', 'Bìa Tạp Chí Full-Screen'],
@@ -213,7 +213,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'duc-anh-minh-thu-do-ruou-vang',
     templateName: 'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
     subtitle:
-      'Tông Đỏ Rượu Vang nhung sâu phối chữ & viền Vàng Kim chuyển sắc, mở thiệp bằng cổng nhung đôi hoàng gia khóa ấn Song Hỷ 3D',
+      'Tông Đỏ Rượu Vang nhung sâu phối chữ & viền Vàng Kim chuyển sắc, mở thiệp bằng tráp sơn mài nhung đỏ nắp lật 3D khóa ấn Song Hỷ vàng',
     category: 'traditional',
     categoryLabel: 'Đỏ Rượu Vang & Vàng Kim',
     tags: ['Đỏ Rượu Vang', 'Ánh Kim Metallic', 'Cổng Nhung Tách Đôi', 'Song Hỷ'],
@@ -265,7 +265,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'gia-bao-thanh-ngoc-luc-bao',
     templateName: 'Ngọc Lục Bảo — Vàng Đồng Hoàng Kim',
     subtitle:
-      'Sắc Xanh Lục Bảo hoàng gia kết hợp khung vòm Vàng Đồng chuyển sắc, mở thiệp bằng cổng vòm kính lục bảo tỏa hào quang ánh kim',
+      'Sắc Xanh Lục Bảo hoàng gia kết hợp khung vòm Vàng Đồng chuyển sắc, mở thiệp bằng cuốn thư lụa lục bảo & hai trục gỗ dát vàng đồng cuộn mở',
     category: 'luxury-dark',
     categoryLabel: 'Xanh Lục Bảo & Vàng Đồng',
     tags: ['Xanh Lục Bảo', 'Vàng Đồng Ánh Kim', 'Vòm Kính Hào Quang', 'Luxury'],
@@ -369,7 +369,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'minh-khanh-tuong-vy-hong-dao',
     templateName: 'Hồng Đào Đậm — Kem Ánh Nhũ',
     subtitle:
-      'Gam Hồng Đào Đậm rực rỡ hòa cùng nền Kem Ánh Nhũ ngọc trai, mở thiệp bằng dải ruy-băng lụa chữ thập tháo nơ vén hai lớp giấy lụa',
+      'Gam Hồng Đào Đậm rực rỡ hòa cùng nền Kem Ánh Nhũ ngọc trai, mở thiệp bằng phong thư xếp 4 cánh hoa phấn & khuy ngọc trai bung nở 4 hướng',
     category: 'floral',
     categoryLabel: 'Hồng Đào Đậm & Kem Ánh Nhũ',
     tags: ['Hồng Đào Đậm', 'Kem Ánh Nhũ', 'Dải Lụa Tháo Nơ', 'Vàng Hồng Metallic'],

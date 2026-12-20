@@ -62,33 +62,33 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   },
   {
     id: 'cinema-velvet-doors',
-    emoji: '🏛️',
-    label: 'Điện Ảnh Mới • Cổng Nhung Hoàng Kim Tách Đôi',
-    desc: 'Hai cánh cổng nhung đỏ rượu vang khóa bằng ấn Song Hỷ vàng 3D mở bản lề sang hai bên rực rỡ',
+    emoji: '🎁',
+    label: 'Tráp Sơn Mài Nhung Đỏ • Nắp Lật 3D Song Hỷ',
+    desc: 'Tráp nhung đỏ rượu vang viền vàng kim, chạm ấn Song Hỷ bật nắp 3D từ từ hé lộ thiệp hỷ hoàng gia',
   },
   {
     id: 'cinema-botanical-iris',
-    emoji: '🌿',
-    label: 'Điện Ảnh Mới • Vòm Kính Lục Bảo Mở Hào Quang',
-    desc: 'Khung vòm nhà kính lục bảo in ảnh cưới mở cửa chớp hai bên kèm vòng hào quang vàng đồng',
+    emoji: '📜',
+    label: 'Cuốn Thư Lụa Ngọc Lục Bảo • Trục Đồng Cuộn Mở',
+    desc: 'Hai trục gỗ dát vàng đồng cuộn mở nhẹ nhàng trên nền lụa lục bảo, trải phẳng cuốn thư mời cưới sang trọng',
   },
   {
     id: 'cinema-silk-ribbon-unveil',
-    emoji: '🎀',
-    label: 'Điện Ảnh Mới • Dải Lụa Hồng Đào Tháo Nơ',
-    desc: 'Dải ruy-băng lụa chữ thập hồng vàng tháo nơ mượt mà, tách đôi hai lớp giấy lụa mờ trên dưới',
+    emoji: '🌸',
+    label: 'Thiệp Xếp 4 Cánh Hoa Phấn • Khuy Ngọc Trai',
+    desc: 'Khuy ngọc trai ánh hồng tháo mở để 4 cánh tam giác giấy phấn bung nở 3D bốn hướng như đóa mẫu đơn',
   },
   {
     id: 'cinema-wax-folio-letter',
-    emoji: '✉️',
-    label: 'Điện Ảnh Mới • Phong Thư Giấy Mộc Nắp Tam Giác',
-    desc: 'Bức thư giấy bông toàn màn hình có nắp V dập nổi, nhành lá khuynh diệp kẹp dưới con dấu sáp vàng',
+    emoji: '📖',
+    label: 'Sổ Thiệp Gập Đôi Bìa Lanh • Đai Giấy Can',
+    desc: 'Đai giấy can mờ kèm dấu sáp xanh khuynh diệp tách nhẹ, hai cánh bìa lanh gập đôi mở 3D lộ ruột thiệp tinh tế',
   },
   {
     id: 'cinema-editorial-magazine',
-    emoji: '📸',
-    label: 'Điện Ảnh Mới • Bìa Tạp Chí Ảnh Cưới Full-Screen',
-    desc: 'Ảnh cưới tràn viền hiệu ứng zoom điện ảnh, tên dâu rể kiểu tạp chí Vogue và nút kính mờ ánh kim',
+    emoji: '✨',
+    label: 'Hộp Trượt Ngang Nhũ Champagne • Ruy-Băng Kéo',
+    desc: 'Vỏ hộp giấy lanh Champagne có ruy-băng kéo trượt êm sang trái, rút tấm thiệp ảnh cưới viền vàng kim ra giữa',
   },
   {
     id: 'cinema-paper-envelope',
@@ -1512,29 +1512,29 @@ const STYLE_LABELS: Record<
     hint: 'Chạm nút Mở rèm hoa hoặc vuốt nhẹ để hai dải hoa tách đôi mở thiệp',
   },
   'cinema-velvet-doors': {
-    badge: 'Cổng Nhung Hoàng Kim Tách Đôi',
-    defaultBtn: 'Mở Cổng Hỷ',
-    hint: 'Chạm dấu ấn Song Hỷ vàng hoặc vuốt ngang mở hai cánh cổng nhung',
+    badge: 'Tráp Sơn Mài Nhung Đỏ & Ấn Song Hỷ',
+    defaultBtn: 'Mở tráp hỷ',
+    hint: 'Chạm ấn Song Hỷ hoặc vuốt nhẹ lên để mở nắp tráp nhung 3D',
   },
   'cinema-botanical-iris': {
-    badge: 'Vòm Kính Lục Bảo Mở Hào Quang',
-    defaultBtn: 'Mở Vòm Ngọc',
-    hint: 'Chạm khung vòm hoặc vuốt nhẹ để mở hào quang lục bảo',
+    badge: 'Cuốn Thư Lụa Ngọc Lục Bảo',
+    defaultBtn: 'Mở cuốn thư',
+    hint: 'Chạm dấu đồng hoặc vuốt nhẹ để cuộn mở cuốn thư lục bảo',
   },
   'cinema-silk-ribbon-unveil': {
-    badge: 'Dải Lụa Hồng Đào Tháo Nơ',
-    defaultBtn: 'Tháo Dải Lụa',
-    hint: 'Chạm nút Tháo Dải Lụa hoặc vuốt nhẹ để mở màn giấy lụa',
+    badge: 'Thiệp Xếp 4 Cánh Hoa Phấn',
+    defaultBtn: 'Mở cánh thiệp',
+    hint: 'Chạm khuy ngọc trai hoặc vuốt nhẹ để 4 cánh hoa bung mở',
   },
   'cinema-wax-folio-letter': {
-    badge: 'Phong Thư Giấy Mỹ Thuật Nắp Tam Giác',
-    defaultBtn: 'Mở Phong Thư',
-    hint: 'Chạm con dấu sáp vàng hoặc vuốt lên trên để lật nắp phong thư',
+    badge: 'Sổ Thiệp Gập Đôi Bìa Lanh',
+    defaultBtn: 'Mở sổ thiệp',
+    hint: 'Chạm dấu sáp xanh hoặc vuốt ngang để tháo đai giấy can và mở sổ',
   },
   'cinema-editorial-magazine': {
-    badge: 'Bìa Tạp Chí Ảnh Cưới Điện Ảnh',
-    defaultBtn: 'Bước Vào Thiệp Cưới',
-    hint: 'Chạm nút Bước Vào Thiệp Cưới hoặc vuốt nhẹ lên trên',
+    badge: 'Hộp Trượt Ngang Nhũ Champagne',
+    defaultBtn: 'Rút thiệp mời',
+    hint: 'Chạm ruy-băng kéo hoặc vuốt ngang để rút thiệp nhũ Champagne',
   },
   'cinema-paper-envelope': {
     badge: 'Phong Bì Giấy Mộc Dấu Sáp Đỏ',
@@ -1897,15 +1897,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // Full-screen gentle opening styles & editorial cover cards glide open slowly & smoothly with zero frozen tail wait!
+    // Tactile 3-beat physical stationery rituals glide open slowly & smoothly with zero frozen tail wait!
     if (isCinemaLuxuryStyle) {
-      const isPaperEnvelope = architecture === 'cinema-paper-envelope';
       const tFin = window.setTimeout(() => {
         setPhase('finishing');
-      }, isPaperEnvelope ? 2850 : 2400);
+      }, 2850);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, isPaperEnvelope ? 4100 : 3650);
+      }, 4100);
       timersRef.current = [tFin, tDone];
       return;
     }

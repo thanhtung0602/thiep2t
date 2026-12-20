@@ -1283,8 +1283,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             isVipCard={isVipCard}
             guestName={effectiveGuestName}
             wishes={wishes}
+            orderedSections={orderedSections}
+            resolvedAnimPreset={resolvedAnimPreset}
+            enableBidirectionalScroll={enableBidirectionalScroll}
+            animationReplayNonce={animationReplayNonce}
+            canvasOverlay={canvasOverlay}
+            blockControls={blockControls}
+            subElementControls={resolvedSubControls}
             onOpenLightbox={(idx) => setLightboxIndex(idx)}
             onOpenGiftModal={() => setIsGiftModalOpen(true)}
+            onCalendarDateChange={onCalendarDateChange}
+            onSelectImageAsset={onSelectImageAsset}
             onSubmitRsvpAndWish={handleSimplePaperSubmit}
           />
         </div>

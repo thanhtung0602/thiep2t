@@ -943,13 +943,13 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FCFBF9',
   },
 
-  // 2B. Cánh Lượn Sương Hồng — Kính Mờ Anh Đào (Tương tự #1 — Free)
+  // 2B. Sương Hồng Anh Đào — Kính Mờ Khung Vòm Pha Lê (Free)
   {
     id: 'tpl-vn-kinh-mo-suong-hong',
     slug: 'nhat-minh-thao-nhi-suong-hong',
-    templateName: 'Cánh Lượn Sương Hồng — Kính Mờ Anh Đào',
+    templateName: 'Sương Hồng Anh Đào — Kính Mờ Khung Vòm',
     subtitle:
-      'Phong cách kính mờ hồng phấn tinh khôi nổi trên nền ảnh cưới lãng mạn, viền cánh lượn dịu dàng & mở hộp pha lê kính mờ khóa trái tim trượt lên',
+      'Chung nền kính mờ trong suốt nổi trên ảnh cưới lãng mạn, bố cục khung vòm pha lê đứng kèm dải ngày nổi, chữ ký mềm mại & mở hộp pha lê trượt nắp',
     category: 'floral',
     categoryLabel: 'Kính mờ tinh khôi',
     tags: ['Kính mờ tinh khôi', 'Hồng anh đào', 'Hộp pha lê', 'Lãng mạn'],
@@ -996,13 +996,13 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FDF6F7',
   },
 
-  // 2C. Cánh Lượn Rừng Thông — Kính Mờ Xanh Lá (Tương tự #2 — VIP)
+  // 2C. Rừng Thông Đà Lạt — Kính Mờ Bất Đối Xứng (VIP)
   {
     id: 'tpl-vn-kinh-mo-rung-thong',
     slug: 'tuan-kiet-bao-tram-rung-thong',
-    templateName: 'Cánh Lượn Rừng Thông — Kính Mờ Xanh Lá',
+    templateName: 'Rừng Thông Đà Lạt — Kính Mờ Bất Đối Xứng',
     subtitle:
-      'Phong cách kính mờ xanh sương Đà Lạt trong trẻo trên nền ảnh cưới rừng thông mờ ảo & mở cửa sổ vòm biệt thự hai cánh kính đón nắng',
+      'Chung nền kính mờ trong suốt nổi trên ảnh rừng thông Đà Lạt, bố cục bất đối xứng hai ảnh kép nghiêng Polaroid hiện đại & mở cửa sổ vòm biệt thự',
     category: 'floral',
     categoryLabel: 'Kính mờ tinh khôi',
     tags: ['Kính mờ tinh khôi', 'Rừng thông Đà Lạt', 'Cửa sổ vòm', 'Xanh sương'],
@@ -1049,13 +1049,13 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#F4F8F5',
   },
 
-  // 2D. Cánh Lượn Hoàng Hôn — Kính Mờ Champagne (Tương tự #3 — VIP)
+  // 2D. Hoàng Hôn Áo Dài — Kính Mờ Nguyệt Viên (VIP)
   {
     id: 'tpl-vn-kinh-mo-hoang-hon',
     slug: 'hoang-long-minh-chau-hoang-hon',
-    templateName: 'Cánh Lượn Hoàng Hôn — Kính Mờ Champagne',
+    templateName: 'Hoàng Hôn Áo Dài — Kính Mờ Nguyệt Viên',
     subtitle:
-      'Phong cách kính mờ vàng Champagne ấm áp nổi trên nền ảnh áo dài cưới Việt Nam mờ ảo & mở quạt xếp lụa hoàng hôn bung xòe ánh kim',
+      'Chung nền kính mờ trong suốt nổi trên ảnh áo dài cưới Việt Nam, bố cục khung tròn nguyệt viên viền vàng kép, bảng ngày 3 ô & mở quạt lụa bung xòe',
     category: 'modern',
     categoryLabel: 'Kính mờ tinh khôi',
     tags: ['Kính mờ tinh khôi', 'Champagne Gold', 'Áo dài cưới', 'Quạt xếp lụa'],

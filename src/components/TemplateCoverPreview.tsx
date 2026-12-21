@@ -2229,8 +2229,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         const tone =
           layout === 'vn-kinh-mo-suong-hong'
             ? {
-                glassBg: 'bg-[#FFF7F8]/82',
-                border: 'border-[#E6BAC4]',
+                glassBg: 'bg-[#FFF7F8]/58',
+                border: 'border-white/75',
                 ink: 'text-[#45242D]',
                 accent: 'text-[#A85568]',
                 ring: 'border-[#C67B8C]',
@@ -2238,8 +2238,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               }
             : layout === 'vn-kinh-mo-rung-thong'
               ? {
-                  glassBg: 'bg-[#F5FAF6]/82',
-                  border: 'border-[#B6D0BF]',
+                  glassBg: 'bg-[#F5FAF6]/58',
+                  border: 'border-white/75',
                   ink: 'text-[#1F352B]',
                   accent: 'text-[#385E4B]',
                   ring: 'border-[#5D8772]',
@@ -2247,16 +2247,16 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 }
               : layout === 'vn-kinh-mo-hoang-hon'
                 ? {
-                    glassBg: 'bg-[#FDF8EF]/84',
-                    border: 'border-[#DEC396]',
+                    glassBg: 'bg-[#FDF8EF]/60',
+                    border: 'border-white/75',
                     ink: 'text-[#382B1D]',
                     accent: 'text-[#9C7232]',
                     ring: 'border-[#B8904C]',
                     dateText: '11:30 · 20.06.2027',
                   }
                 : {
-                    glassBg: 'bg-[#FFFDF9]/82',
-                    border: 'border-[#DFD8CE]',
+                    glassBg: 'bg-[#FFFDF9]/58',
+                    border: 'border-white/75',
                     ink: 'text-[#241F1C]',
                     accent: 'text-[#8B7344]',
                     ring: 'border-[#9B8A78]',
@@ -2267,23 +2267,23 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           <div
             className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-2.5 pt-3 ${bottomSafe || 'pb-3'} text-center ${tone.ink}`}
           >
-            {/* Full-bleed blurred romantic wedding photo backdrop (Signature Look from Video!) */}
+            {/* Full-bleed crystal-clear romantic wedding photo backdrop */}
             <img
               loading="lazy"
               decoding="async"
               src={photo}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[4px] brightness-95"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-[1.5px] brightness-[1.02]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-white/18"
+              className="pointer-events-none absolute inset-0 bg-white/8"
             />
 
-            {/* Floating Frosted Glass Scalloped Card */}
+            {/* Floating Crystal Frosted Glass Scalloped Card */}
             <div
-              className={`relative z-10 flex w-full flex-1 flex-col justify-between overflow-hidden rounded-[14px] border ${tone.border} ${tone.glassBg} px-2.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(24,18,14,0.34)] backdrop-blur-md`}
+              className={`relative z-10 flex w-full flex-1 flex-col justify-between overflow-hidden rounded-[14px] border ${tone.border} ${tone.glassBg} px-2.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(24,18,14,0.34)] backdrop-blur-[4px]`}
             >
               {/* Scallop side accent dots */}
               <div

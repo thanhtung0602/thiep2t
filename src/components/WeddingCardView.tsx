@@ -719,7 +719,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const formTwoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
   const cardPadClass = isMobileFrame ? 'p-3.5' : 'p-4 sm:p-6';
   const sectionPadClass = isMobileFrame ? 'px-3 py-6' : 'px-4 py-7 sm:py-9';
-  const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet);
+  const isCrystalGlassSheet =
+    resolvedCoverLayout === 'vn-canh-luon-tinh-khoi' ||
+    resolvedCoverLayout === 'vn-kinh-mo-suong-hong' ||
+    resolvedCoverLayout === 'vn-kinh-mo-rung-thong' ||
+    resolvedCoverLayout === 'vn-kinh-mo-hoang-hon';
+  const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet) && !isCrystalGlassSheet;
   const fieldClass = isPurePaperSheet
     ? `w-full min-w-0 rounded-none border-0 border-b ${tokens.inputBorder} bg-transparent px-0 py-2 text-xs sm:text-sm ${tokens.inputText} outline-none transition focus:border-current placeholder:opacity-55`
     : `w-full min-w-0 rounded-xl border ${tokens.inputBorder} ${tokens.inputBg} px-3 py-2 text-xs sm:text-sm ${tokens.inputText} outline-none transition focus:border-[#C5A059]`;
@@ -945,15 +950,17 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               objectPosition: `${card.customDesign?.heroImageFocalPoint?.x ?? 50}% ${card.customDesign?.heroImageFocalPoint?.y ?? 50}%`,
             }}
             className={`h-full w-full scale-[1.04] object-cover ${
-              canvasMode === 'photo-magazine-overlay'
-                ? 'blur-[2px]'
-                : canvasMode === 'photo-backdrop-full'
-                  ? 'blur-[3px]'
-                  : 'blur-[4px] brightness-95'
+              isCrystalGlassSheet
+                ? 'blur-[1.5px] brightness-[1.03] saturate-[1.06]'
+                : canvasMode === 'photo-magazine-overlay'
+                  ? 'blur-[2px]'
+                  : canvasMode === 'photo-backdrop-full'
+                    ? 'blur-[3px]'
+                    : 'blur-[4px] brightness-95'
             }`}
           />
-          {/* Optional subtle custom color wash (never blocks the cover photo!) */}
-          {customDesign?.customBgColor && (
+          {/* Optional subtle custom color wash (skipped on crystal-glass templates so photo stays crisp & luminous!) */}
+          {customDesign?.customBgColor && !isCrystalGlassSheet && (
             <div
               className="absolute inset-0 opacity-38"
               style={{ backgroundColor: customDesign.customBgColor }}
@@ -962,27 +969,31 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           {/* Balanced atmospheric veil so the couple's cover photo is UNMISTAKABLY visible on mobile while text stays crisp */}
           <div
             className={`absolute inset-0 bg-gradient-to-b ${
-              canvasMode === 'photo-magazine-overlay'
-                ? baseTokens.isDark
-                  ? 'from-[#070A12]/44 via-[#070A12]/28 to-[#070A12]/54'
-                  : 'from-[#FFFDF8]/38 via-[#FFFBF5]/26 to-[#FAF4EA]/44'
-                : canvasMode === 'photo-backdrop-full'
+              isCrystalGlassSheet
+                ? 'from-white/10 via-transparent to-white/16'
+                : canvasMode === 'photo-magazine-overlay'
                   ? baseTokens.isDark
-                    ? 'from-[#090D18]/44 via-[#090D18]/30 to-[#090D18]/54'
-                    : 'from-[#FFFDF9]/38 via-[#FFFBF6]/26 to-[#FFF8F0]/42'
-                  : baseTokens.isDark
-                    ? 'from-black/44 via-black/28 to-black/52'
-                    : 'from-[#2A201A]/26 via-[#2A201A]/18 to-[#2A201A]/34'
+                    ? 'from-[#070A12]/44 via-[#070A12]/28 to-[#070A12]/54'
+                    : 'from-[#FFFDF8]/38 via-[#FFFBF5]/26 to-[#FAF4EA]/44'
+                  : canvasMode === 'photo-backdrop-full'
+                    ? baseTokens.isDark
+                      ? 'from-[#090D18]/44 via-[#090D18]/30 to-[#090D18]/54'
+                      : 'from-[#FFFDF9]/38 via-[#FFFBF6]/26 to-[#FFF8F0]/42'
+                    : baseTokens.isDark
+                      ? 'from-black/44 via-black/28 to-black/52'
+                      : 'from-[#2A201A]/26 via-[#2A201A]/18 to-[#2A201A]/34'
             }`}
           />
           {/* Subtle cinema edge vignette */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 35%, transparent 32%, rgba(0,0,0,0.22) 100%)',
-            }}
-          />
+          {!isCrystalGlassSheet && (
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 35%, transparent 32%, rgba(0,0,0,0.22) 100%)',
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -1272,15 +1283,21 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     ? 'mx-0 my-0 rounded-none border-0'
                     : 'mx-0 my-0 max-w-[680px] sm:mx-auto sm:my-8 sm:rounded-[4px] sm:border'
                 } overflow-hidden shadow-[0_18px_56px_-18px_rgba(25,43,35,0.2)]`
-              : `${
-                  isMobileFrame
-                    ? 'mx-2 my-2 rounded-[22px]'
-                    : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
-                } overflow-hidden border backdrop-blur-[12px] ${
-                  seamlessSheet.isDark
-                    ? 'bg-[#0D111C]/78'
-                    : 'bg-[#FFFDF9]/78'
-                } shadow-[0_30px_84px_-20px_rgba(24,18,14,0.36)]`
+              : isCrystalGlassSheet
+                ? `${
+                    isMobileFrame
+                      ? 'mx-2 my-2 rounded-[22px]'
+                      : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
+                  } overflow-hidden border border-white/65 bg-white/36 shadow-[0_24px_70px_-22px_rgba(24,18,14,0.28)] ring-1 ring-inset ring-white/50 backdrop-blur-[5px]`
+                : `${
+                    isMobileFrame
+                      ? 'mx-2 my-2 rounded-[22px]'
+                      : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
+                  } overflow-hidden border backdrop-blur-[12px] ${
+                    seamlessSheet.isDark
+                      ? 'bg-[#0D111C]/78'
+                      : 'bg-[#FFFDF9]/78'
+                  } shadow-[0_30px_84px_-20px_rgba(24,18,14,0.36)]`
             : isUnifiedSheet
               ? `${isMobileFrame ? 'mx-2 my-2 rounded-[22px]' : 'mx-2.5 my-3 max-w-[820px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'} overflow-hidden border border-white/35 ${
                   baseTokens.isDark

@@ -2580,41 +2580,41 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       layout === 'vn-kinh-mo-suong-hong'
         ? {
             ink: '#45242D',
-            muted: '#8A5C68',
+            muted: '#7A4C58',
             accent: '#A85568',
-            border: 'rgba(218, 165, 178, 0.55)',
-            scallop: '#F5E4E8',
-            panelBg: 'rgba(255, 249, 250, 0.72)',
-            photoFrameBg: '#FFF7F8',
+            border: 'rgba(255, 255, 255, 0.72)',
+            scallop: 'rgba(255, 245, 248, 0.75)',
+            panelBg: 'rgba(255, 248, 250, 0.48)',
+            photoFrameBg: 'rgba(255, 250, 251, 0.78)',
           }
         : layout === 'vn-kinh-mo-rung-thong'
           ? {
-              ink: '#1F352B',
-              muted: '#577264',
-              accent: '#385E4B',
-              border: 'rgba(146, 178, 160, 0.52)',
-              scallop: '#E3EDE6',
-              panelBg: 'rgba(247, 252, 248, 0.72)',
-              photoFrameBg: '#F4F9F5',
+              ink: '#1A3026',
+              muted: '#476355',
+              accent: '#2F5744',
+              border: 'rgba(255, 255, 255, 0.72)',
+              scallop: 'rgba(242, 249, 245, 0.75)',
+              panelBg: 'rgba(246, 252, 248, 0.48)',
+              photoFrameBg: 'rgba(248, 253, 250, 0.78)',
             }
           : layout === 'vn-kinh-mo-hoang-hon'
             ? {
-                ink: '#382B1D',
-                muted: '#7D674C',
-                accent: '#9C7232',
-                border: 'rgba(208, 178, 128, 0.55)',
-                scallop: '#F2E7D4',
-                panelBg: 'rgba(254, 250, 242, 0.74)',
-                photoFrameBg: '#FBF5EA',
+                ink: '#342618',
+                muted: '#6E583E',
+                accent: '#946A2A',
+                border: 'rgba(255, 255, 255, 0.74)',
+                scallop: 'rgba(252, 246, 236, 0.75)',
+                panelBg: 'rgba(254, 250, 242, 0.50)',
+                photoFrameBg: 'rgba(255, 251, 244, 0.78)',
               }
             : {
-                ink: '#241F1C',
-                muted: '#786E65',
-                accent: '#8B7344',
-                border: 'rgba(214, 204, 192, 0.6)',
-                scallop: '#ECE8E1',
-                panelBg: 'rgba(255, 253, 250, 0.74)',
-                photoFrameBg: '#F7F4EF',
+                ink: '#221D1A',
+                muted: '#665D54',
+                accent: '#826A3D',
+                border: 'rgba(255, 255, 255, 0.74)',
+                scallop: 'rgba(252, 250, 246, 0.76)',
+                panelBg: 'rgba(255, 253, 250, 0.50)',
+                photoFrameBg: 'rgba(255, 254, 252, 0.80)',
               };
 
     return (

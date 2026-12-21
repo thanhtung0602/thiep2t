@@ -446,7 +446,10 @@ export type TemplateCoverLayout =
   | 'vn-phong-cach-don-gian'
   | 'vn-hien-dai-ky-uc-film'
   | 'vn-hien-dai-bo-bien-xanh'
-  | 'vn-hien-dai-dia-than-tinh-yeu';
+  | 'vn-hien-dai-dia-than-tinh-yeu'
+  | 'vn-kinh-mo-suong-hong'
+  | 'vn-kinh-mo-rung-thong'
+  | 'vn-kinh-mo-hoang-hon';
 
 export interface TemplateItem {
   id: string;

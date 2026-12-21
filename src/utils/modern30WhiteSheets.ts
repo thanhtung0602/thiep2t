@@ -214,22 +214,26 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     modernAccent: 'geometric-medallion-dot',
   }),
 
-  // 10. Cánh Lượn Tinh Khôi — Pure Alabaster White & Scallop Perforation
-  'vn-canh-luon-tinh-khoi': pureWhiteSheet({
-    label: 'Cánh Lượn Tinh Khôi — Trắng Cắt Lượn',
+  // 10. Cánh Lượn Tinh Khôi — Frosted Ivory Glass over Blurred Garden Photo (Redesigned from Video!)
+  'vn-canh-luon-tinh-khoi': {
+    label: 'Cánh Lượn Tinh Khôi — Kính Mờ Sân Vườn',
+    isDark: false,
+    purePaperSheet: false,
     texture: 'porcelain-minimal',
     marginFrame: 'organic-deckle',
-    divider: 'editorial-rule',
+    divider: 'wave-crest',
     outerBackdropHex: '#ECEAE6',
-    sheetGradient: 'linear-gradient(180deg, #FFFFFF 0%, #FCFBFA 60%, #F7F5F2 100%)',
+    sheetGradient: 'linear-gradient(180deg, rgba(255,253,250,0.82) 0%, rgba(252,250,246,0.78) 60%, rgba(248,245,240,0.82) 100%)',
     ambientAuraCss:
-      'radial-gradient(ellipse 80% 300px at 50% 0%, rgba(130,119,110,0.06) 0%, transparent 64%)',
-    patternStrokeHex: '#D8D2CA',
-    accentHex: '#4A423B',
-    softBorderHex: 'rgba(156, 146, 136, 0.34)',
+      'radial-gradient(ellipse 80% 300px at 50% 0%, rgba(186,158,108,0.14) 0%, transparent 64%)',
+    patternStrokeHex: '#D8C7A4',
+    accentHex: '#8B7344',
+    softSurfaceBg: 'rgba(255, 253, 250, 0.72)',
+    softBorderHex: 'rgba(186, 158, 108, 0.36)',
     footerTextHex: '#332D28',
+    footerAccentHex: '#8B7344',
     modernAccent: 'scallop-perforation',
-  }),
+  },
 
   // 11. Mẫu Đơn Hồng Phấn — Pure Rose-White & Subtle Peony Wash Arc
   'vn-hoa-mau-don-vuon-xuan': pureWhiteSheet({
@@ -724,5 +728,68 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     softBorderHex: 'rgba(107, 92, 165, 0.26)',
     footerTextHex: '#1E1B2E',
     footerAccentHex: '#6B5CA5',
+  },
+
+  // FG-1. Cánh Lượn Sương Hồng — Frosted Blush Glass over Blurred Wedding Photo
+  'vn-kinh-mo-suong-hong': {
+    label: 'Cánh Lượn Sương Hồng — Kính Mờ Anh Đào',
+    isDark: false,
+    purePaperSheet: false,
+    texture: 'pastel-watercolor',
+    marginFrame: 'organic-deckle',
+    divider: 'heart-filigree',
+    outerBackdropHex: '#F3E5E8',
+    sheetGradient: 'linear-gradient(180deg, rgba(255,248,250,0.82) 0%, rgba(253,242,245,0.78) 60%, rgba(250,238,242,0.82) 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 80% 300px at 50% 0%, rgba(214,132,152,0.16) 0%, transparent 64%)',
+    patternStrokeHex: '#E0B2BE',
+    accentHex: '#A85568',
+    softSurfaceBg: 'rgba(255, 249, 250, 0.72)',
+    softBorderHex: 'rgba(202, 132, 148, 0.38)',
+    footerTextHex: '#45242D',
+    footerAccentHex: '#A85568',
+    modernAccent: 'scallop-perforation',
+  },
+
+  // FG-2. Cánh Lượn Rừng Thông — Frosted Sage Glass over Blurred Da Lat Pine Photo
+  'vn-kinh-mo-rung-thong': {
+    label: 'Cánh Lượn Rừng Thông — Kính Mờ Xanh Lá',
+    isDark: false,
+    purePaperSheet: false,
+    texture: 'botanical-parchment',
+    marginFrame: 'organic-deckle',
+    divider: 'botanical-sprig',
+    outerBackdropHex: '#E4EDE7',
+    sheetGradient: 'linear-gradient(180deg, rgba(246,251,248,0.82) 0%, rgba(240,248,243,0.78) 60%, rgba(245,250,247,0.82) 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 80% 300px at 50% 0%, rgba(92,140,114,0.15) 0%, transparent 64%)',
+    patternStrokeHex: '#A7C4B3',
+    accentHex: '#385E4B',
+    softSurfaceBg: 'rgba(247, 252, 248, 0.72)',
+    softBorderHex: 'rgba(116, 158, 134, 0.38)',
+    footerTextHex: '#1F352B',
+    footerAccentHex: '#385E4B',
+    modernAccent: 'scallop-perforation',
+  },
+
+  // FG-3. Cánh Lượn Hoàng Hôn — Frosted Champagne Glass over Blurred Ao Dai Photo
+  'vn-kinh-mo-hoang-hon': {
+    label: 'Cánh Lượn Hoàng Hôn — Kính Mờ Champagne',
+    isDark: false,
+    purePaperSheet: false,
+    texture: 'marble-veins',
+    marginFrame: 'organic-deckle',
+    divider: 'wave-crest',
+    outerBackdropHex: '#F0E6D6',
+    sheetGradient: 'linear-gradient(180deg, rgba(254,250,242,0.84) 0%, rgba(250,244,232,0.78) 60%, rgba(253,249,240,0.84) 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 80% 300px at 50% 0%, rgba(198,154,84,0.16) 0%, transparent 64%)',
+    patternStrokeHex: '#D8BE92',
+    accentHex: '#9C7232',
+    softSurfaceBg: 'rgba(254, 250, 242, 0.74)',
+    softBorderHex: 'rgba(196, 158, 96, 0.38)',
+    footerTextHex: '#382B1D',
+    footerAccentHex: '#9C7232',
+    modernAccent: 'scallop-perforation',
   },
 };

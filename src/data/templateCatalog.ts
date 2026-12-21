@@ -244,6 +244,10 @@ const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-hien-dai-ky-uc-film',
   'vn-hien-dai-bo-bien-xanh',
   'vn-hien-dai-dia-than-tinh-yeu',
+  'vn-canh-luon-tinh-khoi',
+  'vn-kinh-mo-suong-hong',
+  'vn-kinh-mo-rung-thong',
+  'vn-kinh-mo-hoang-hon',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(

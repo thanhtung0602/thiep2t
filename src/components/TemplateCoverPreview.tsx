@@ -2221,67 +2221,129 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* VN-14: Cánh Lượn Tinh Khôi - Gập Ba Đương Đại (VIP) */}
-      {layout === 'vn-canh-luon-tinh-khoi' && (
-        <div
-          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#ECE8E1] px-2 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#2B2521]`}
-        >
-          {/* Minimalist 3-panel scalloped card preview */}
-          <div className="relative flex w-full flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#DFD8CE] bg-white px-2.5 py-2.5 shadow-md">
-            {/* Scallop side accent dots */}
-            <div
-              className="pointer-events-none absolute inset-y-2 left-0 w-1.5 opacity-60"
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle at 0 50%, #ECE8E1 3.5px, transparent 4px)',
-                backgroundSize: '6px 12px',
-              }}
+      {/* VN-14 & 3 Frosted Glass Siblings: Cánh Lượn Tinh Khôi — Kính Mờ Trong Suốt Trên Nền Ảnh Cưới Mờ Ảo */}
+      {(layout === 'vn-canh-luon-tinh-khoi' ||
+        layout === 'vn-kinh-mo-suong-hong' ||
+        layout === 'vn-kinh-mo-rung-thong' ||
+        layout === 'vn-kinh-mo-hoang-hon') && (() => {
+        const tone =
+          layout === 'vn-kinh-mo-suong-hong'
+            ? {
+                glassBg: 'bg-[#FFF7F8]/82',
+                border: 'border-[#E6BAC4]',
+                ink: 'text-[#45242D]',
+                accent: 'text-[#A85568]',
+                ring: 'border-[#C67B8C]',
+                dateText: '18:00 · 11.04.2027',
+              }
+            : layout === 'vn-kinh-mo-rung-thong'
+              ? {
+                  glassBg: 'bg-[#F5FAF6]/82',
+                  border: 'border-[#B6D0BF]',
+                  ink: 'text-[#1F352B]',
+                  accent: 'text-[#385E4B]',
+                  ring: 'border-[#5D8772]',
+                  dateText: '16:30 · 02.05.2027',
+                }
+              : layout === 'vn-kinh-mo-hoang-hon'
+                ? {
+                    glassBg: 'bg-[#FDF8EF]/84',
+                    border: 'border-[#DEC396]',
+                    ink: 'text-[#382B1D]',
+                    accent: 'text-[#9C7232]',
+                    ring: 'border-[#B8904C]',
+                    dateText: '11:30 · 20.06.2027',
+                  }
+                : {
+                    glassBg: 'bg-[#FFFDF9]/82',
+                    border: 'border-[#DFD8CE]',
+                    ink: 'text-[#241F1C]',
+                    accent: 'text-[#8B7344]',
+                    ring: 'border-[#9B8A78]',
+                    dateText: '11:30 · 28.03.2027',
+                  };
+
+        return (
+          <div
+            className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-2.5 pt-3 ${bottomSafe || 'pb-3'} text-center ${tone.ink}`}
+          >
+            {/* Full-bleed blurred romantic wedding photo backdrop (Signature Look from Video!) */}
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[4px] brightness-95"
             />
             <div
-              className="pointer-events-none absolute inset-y-2 right-0 w-1.5 opacity-60"
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle at 100% 50%, #ECE8E1 3.5px, transparent 4px)',
-                backgroundSize: '6px 12px',
-              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-white/18"
             />
 
-            {/* Top circular monogram */}
-            <div className="flex flex-col items-center">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-[#82776E] font-serif text-[8px] tracking-widest text-[#3B342F]">
-                {groomName.charAt(0)}/{brideName.charAt(0)}
-              </div>
-              <p
-                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                className={`mt-1 italic leading-tight text-[#241F1C] ${compact ? 'text-xs' : 'text-sm'}`}
-              >
-                {groomName} &amp; {brideName}
-              </p>
-            </div>
-
-            {/* Center crisp square photo */}
-            <div className="mx-auto my-1.5 aspect-square w-[74%] overflow-hidden border border-[#E5DFD7] bg-[#F5F2ED] p-0.5 shadow-sm">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={photo}
-                alt={template.name}
-                className="h-full w-full object-cover"
+            {/* Floating Frosted Glass Scalloped Card */}
+            <div
+              className={`relative z-10 flex w-full flex-1 flex-col justify-between overflow-hidden rounded-[14px] border ${tone.border} ${tone.glassBg} px-2.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(24,18,14,0.34)] backdrop-blur-md`}
+            >
+              {/* Scallop side accent dots */}
+              <div
+                className="pointer-events-none absolute inset-y-2 left-0 w-1.5 opacity-45"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 0 50%, rgba(255,255,255,0.9) 3.5px, transparent 4px)',
+                  backgroundSize: '6px 12px',
+                }}
               />
-            </div>
+              <div
+                className="pointer-events-none absolute inset-y-2 right-0 w-1.5 opacity-45"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 100% 50%, rgba(255,255,255,0.9) 3.5px, transparent 4px)',
+                  backgroundSize: '6px 12px',
+                }}
+              />
 
-            {/* Bottom minimal editorial date */}
-            <div>
-              <p className="text-[5.5px] uppercase tracking-[0.2em] text-[#82776E]">
-                TRÂN TRỌNG KÍNH MỜI
-              </p>
-              <p className="mt-0.5 font-serif text-[10px] font-semibold tracking-[0.14em] text-[#2B2521]">
-                11:30 · 28.03.2027
-              </p>
+              {/* Top circular dotted monogram */}
+              <div className="flex flex-col items-center">
+                <div
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border border-dashed ${tone.ring} font-serif text-[8px] tracking-widest`}
+                >
+                  {groomName.charAt(0)}|{brideName.charAt(0)}
+                </div>
+                <p
+                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                  className={`mt-1 italic leading-tight ${compact ? 'text-[12.5px]' : 'text-[14.5px]'}`}
+                >
+                  {groomName} &amp; {brideName}
+                </p>
+              </div>
+
+              {/* Center crisp framed square photo */}
+              <div
+                className={`mx-auto my-1.5 aspect-square w-[74%] overflow-hidden rounded-[8px] border ${tone.border} bg-white/85 p-0.5 shadow-sm`}
+              >
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="wedding-photo-vivid h-full w-full rounded-[6px] object-cover object-top"
+                />
+              </div>
+
+              {/* Bottom minimal editorial date */}
+              <div>
+                <p className={`text-[5.5px] font-semibold uppercase tracking-[0.22em] ${tone.accent}`}>
+                  TRÂN TRỌNG KÍNH MỜI
+                </p>
+                <p className="mt-0.5 font-serif text-[10px] font-semibold tracking-[0.14em]">
+                  {tone.dateText}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* VN-15: Mẫu Đơn Hồng Phấn — Pure White Rose-Blush Editorial (Zero Duplicate Peony Clipart) */}
       {layout === 'vn-hoa-mau-don-vuon-xuan' && (

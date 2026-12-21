@@ -156,6 +156,38 @@ function getPaletteForStyle(
       bokehColor: 'rgba(124, 111, 166, 0.24)',
     };
   }
+  if (coverLayout === 'vn-canh-luon-tinh-khoi') {
+    return {
+      primary: 'petal',
+      secondary: 'gold',
+      colors: ['#FFFDF8', '#F2E5C6', '#F8D7DD', '#E8CFA0', '#FFFFFF'],
+      bokehColor: 'rgba(220, 196, 148, 0.28)',
+    };
+  }
+  if (coverLayout === 'vn-kinh-mo-suong-hong') {
+    return {
+      primary: 'petal',
+      secondary: 'gold',
+      colors: ['#F8BBD0', '#FCE4EC', '#F48FB1', '#F5D5C8', '#FFFFFF'],
+      bokehColor: 'rgba(230, 152, 174, 0.3)',
+    };
+  }
+  if (coverLayout === 'vn-kinh-mo-rung-thong') {
+    return {
+      primary: 'leaf',
+      secondary: 'gold',
+      colors: ['#A7C9B5', '#D4E8DC', '#7EA890', '#E6D3A3', '#FFFFFF'],
+      bokehColor: 'rgba(126, 168, 144, 0.28)',
+    };
+  }
+  if (coverLayout === 'vn-kinh-mo-hoang-hon') {
+    return {
+      primary: 'gold',
+      secondary: 'petal',
+      colors: ['#F3D59B', '#E5B96A', '#FFF4DC', '#DFB68B', '#FFFFFF'],
+      bokehColor: 'rgba(218, 176, 108, 0.32)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',

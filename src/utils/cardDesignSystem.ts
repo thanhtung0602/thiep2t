@@ -163,6 +163,9 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-hien-dai-ky-uc-film': 'editorial-newspaper',
   'vn-hien-dai-bo-bien-xanh': 'editorial-newspaper',
   'vn-hien-dai-dia-than-tinh-yeu': 'editorial-newspaper',
+  'vn-kinh-mo-suong-hong': 'architectural-arch',
+  'vn-kinh-mo-rung-thong': 'architectural-arch',
+  'vn-kinh-mo-hoang-hon': 'architectural-arch',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

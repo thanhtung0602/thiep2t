@@ -35,7 +35,10 @@ export type VnTraditionalLayout =
   | 'vn-phong-cach-don-gian'
   | 'vn-hien-dai-ky-uc-film'
   | 'vn-hien-dai-bo-bien-xanh'
-  | 'vn-hien-dai-dia-than-tinh-yeu';
+  | 'vn-hien-dai-dia-than-tinh-yeu'
+  | 'vn-kinh-mo-suong-hong'
+  | 'vn-kinh-mo-rung-thong'
+  | 'vn-kinh-mo-hoang-hon';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -69,6 +72,9 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-hien-dai-ky-uc-film',
   'vn-hien-dai-bo-bien-xanh',
   'vn-hien-dai-dia-than-tinh-yeu',
+  'vn-kinh-mo-suong-hong',
+  'vn-kinh-mo-rung-thong',
+  'vn-kinh-mo-hoang-hon',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -2546,8 +2552,14 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // 0D. MẪU MỚI 2 — CÁNH LƯỢN TINH KHÔI - GẬP BA ĐƯƠNG ĐẠI (SCALLOPED 3-PANEL PURE WHITE FOLDOUT)
-  if (layout === 'vn-canh-luon-tinh-khoi') {
+  // 0D. FROSTED GLASS SCALLOPED 3-PANEL COLLECTION (Cánh Lượn Tinh Khôi + 3 mẫu tương tự)
+  //     Redesigned directly from user's reference video: translucent frosted glass floating over blurred wedding photo!
+  if (
+    layout === 'vn-canh-luon-tinh-khoi' ||
+    layout === 'vn-kinh-mo-suong-hong' ||
+    layout === 'vn-kinh-mo-rung-thong' ||
+    layout === 'vn-kinh-mo-hoang-hon'
+  ) {
     const parsedDate = new Date(card.targetIsoDate);
     const validDate = !Number.isNaN(parsedDate.getTime())
       ? parsedDate
@@ -2561,53 +2573,130 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     const ceremonyHour = String(Math.max(8, Number(hourPart) - 2)).padStart(2, '0');
     const gInitial = (groom.trim().split(' ').pop() || 'G').charAt(0).toUpperCase();
     const bInitial = (bride.trim().split(' ').pop() || 'L').charAt(0).toUpperCase();
+    const gFirst = (groom.trim().charAt(0) || 'G').toUpperCase();
+    const bFirst = (bride.trim().charAt(0) || 'K').toUpperCase();
+
+    const glassTone =
+      layout === 'vn-kinh-mo-suong-hong'
+        ? {
+            ink: '#45242D',
+            muted: '#8A5C68',
+            accent: '#A85568',
+            border: 'rgba(218, 165, 178, 0.55)',
+            scallop: '#F5E4E8',
+            panelBg: 'rgba(255, 249, 250, 0.72)',
+            photoFrameBg: '#FFF7F8',
+          }
+        : layout === 'vn-kinh-mo-rung-thong'
+          ? {
+              ink: '#1F352B',
+              muted: '#577264',
+              accent: '#385E4B',
+              border: 'rgba(146, 178, 160, 0.52)',
+              scallop: '#E3EDE6',
+              panelBg: 'rgba(247, 252, 248, 0.72)',
+              photoFrameBg: '#F4F9F5',
+            }
+          : layout === 'vn-kinh-mo-hoang-hon'
+            ? {
+                ink: '#382B1D',
+                muted: '#7D674C',
+                accent: '#9C7232',
+                border: 'rgba(208, 178, 128, 0.55)',
+                scallop: '#F2E7D4',
+                panelBg: 'rgba(254, 250, 242, 0.74)',
+                photoFrameBg: '#FBF5EA',
+              }
+            : {
+                ink: '#241F1C',
+                muted: '#786E65',
+                accent: '#8B7344',
+                border: 'rgba(214, 204, 192, 0.6)',
+                scallop: '#ECE8E1',
+                panelBg: 'rgba(255, 253, 250, 0.74)',
+                photoFrameBg: '#F7F4EF',
+              };
 
     return (
-      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10`}>
+      <section
+        style={{ color: glassTone.ink }}
+        className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-9`}
+      >
         <div
           className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[920px]'}`}
         >
-          {/* 3-Panel Editorial Spread directly on pure white paper */}
-          <div className={`relative grid grid-cols-1 overflow-hidden border-y border-[#E2DCD3] bg-transparent ${isMobileFrame ? '' : 'sm:grid-cols-3'}`}>
-            {/* Scalloped Left Edge SVG Accent (visible on desktop) */}
+          {/* Top Signature Monogram Crest (G & K) */}
+          <div className="mb-3 flex flex-col items-center text-center">
+            <span
+              style={{
+                fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+                color: glassTone.accent,
+              }}
+              className="text-xl italic tracking-[0.26em] sm:text-2xl"
+            >
+              {gFirst} &amp; {bFirst}
+            </span>
+          </div>
+
+          {/* 3-Panel Scalloped Frosted-Glass Spread Floating Over Blurred Wedding Backdrop */}
+          <div
+            style={{
+              borderColor: glassTone.border,
+              backgroundColor: glassTone.panelBg,
+            }}
+            className={`relative grid grid-cols-1 overflow-hidden rounded-[20px] border shadow-[0_18px_46px_-22px_rgba(32,24,18,0.28)] backdrop-blur-md ${isMobileFrame ? '' : 'sm:grid-cols-3'}`}
+          >
+            {/* Scalloped Left Edge SVG Accent */}
             {!isMobileFrame && (
               <svg
                 viewBox="0 0 18 360"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
+                style={{ color: glassTone.scallop }}
+                className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden h-full w-3.5 opacity-85 sm:block"
                 fill="currentColor"
               >
                 <path d="M0 0 H18 C4 12 4 36 18 48 C4 60 4 84 18 96 C4 108 4 132 18 144 C4 156 4 180 18 192 C4 204 4 228 18 240 C4 252 4 276 18 288 C4 300 4 324 18 336 C4 348 4 360 18 360 H0 Z" />
               </svg>
             )}
-            {/* Scalloped Right Edge SVG Accent (visible on desktop) */}
+            {/* Scalloped Right Edge SVG Accent */}
             {!isMobileFrame && (
               <svg
                 viewBox="0 0 18 360"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden h-full w-3.5 text-[#ECE8E1] sm:block"
+                style={{ color: glassTone.scallop }}
+                className="pointer-events-none absolute inset-y-0 right-0 z-20 hidden h-full w-3.5 opacity-85 sm:block"
                 fill="currentColor"
               >
                 <path d="M18 0 H0 C14 12 14 36 0 48 C14 60 14 84 0 96 C14 108 14 132 0 144 C14 156 14 180 0 192 C14 204 14 228 0 240 C14 252 14 276 0 288 C14 300 14 324 0 336 C14 348 14 360 0 360 H18 Z" />
               </svg>
             )}
 
-            {/* ===== LEFT SCALLOPED WING: FAMILIES + EDITORIAL ITALIC NAMES ===== */}
-            <div className={`relative flex flex-col justify-between border-b border-[#EAE4DC]/80 bg-transparent px-6 py-7 text-center text-[#2B2521] ${isMobileFrame ? '' : 'sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8'}`}>
-              <div className="space-y-3 text-[10px] leading-relaxed text-[#5C524A]">
+            {/* ===== PANEL 1: FAMILIES + DREAMY ITALIC NAMES + CEREMONY TIME ===== */}
+            <div
+              style={{ borderColor: glassTone.border }}
+              className={`relative flex flex-col justify-between border-b bg-transparent px-6 py-7 text-center ${isMobileFrame ? '' : 'sm:border-b-0 sm:border-r sm:pl-9 sm:pr-6 sm:py-8'}`}
+            >
+              <div className="space-y-2.5 text-[10px] leading-relaxed">
                 <div>
-                  <p className="font-semibold uppercase tracking-[0.16em] text-[#2B2521]">
+                  <p className="font-semibold uppercase tracking-[0.15em]">
                     {card.groom.fatherName} &amp; {card.groom.motherName}
                   </p>
-                  <p className="text-[9.5px] text-[#82776E]">{card.groom.familyAddress}</p>
+                  <p style={{ color: glassTone.muted }} className="text-[9.5px]">
+                    {card.groom.familyAddress}
+                  </p>
                 </div>
                 <div>
-                  <p className="font-semibold uppercase tracking-[0.16em] text-[#2B2521]">
+                  <p className="font-semibold uppercase tracking-[0.15em]">
                     {card.bride.fatherName} &amp; {card.bride.motherName}
                   </p>
-                  <p className="text-[9.5px] text-[#82776E]">{card.bride.familyAddress}</p>
+                  <p style={{ color: glassTone.muted }} className="text-[9.5px]">
+                    {card.bride.familyAddress}
+                  </p>
                 </div>
-                <p className="pt-1 text-[9px] uppercase tracking-[0.2em] text-[#82776E]">
+                <p
+                  style={{ color: glassTone.muted }}
+                  className="pt-1.5 text-[9px] font-medium uppercase tracking-[0.2em]"
+                >
                   Trân trọng báo tin lễ thành hôn của hai con
                 </p>
               </div>
@@ -2624,15 +2713,20 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     <h1
                       style={{
                         fontFamily: '"Playfair Display", Georgia, serif',
-                        ...(color ? { color } : {}),
+                        color: color || glassTone.ink,
                       }}
-                      className="px-1 text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
+                      className="px-1 text-3xl italic font-normal leading-tight sm:text-4xl"
                     >
                       {text}
                     </h1>
                   )}
                 </EditableSlot>
-                <span className="my-1 block font-serif text-sm italic text-[#A3988E]">&amp;</span>
+                <span
+                  style={{ color: glassTone.accent }}
+                  className="my-1 block font-serif text-base italic"
+                >
+                  &amp;
+                </span>
                 <EditableSlot
                   slotId="hero-bride"
                   label="Tên cô dâu"
@@ -2644,9 +2738,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     <h2
                       style={{
                         fontFamily: '"Playfair Display", Georgia, serif',
-                        ...(color ? { color } : {}),
+                        color: color || glassTone.ink,
                       }}
-                      className="px-1 text-3xl italic font-normal leading-tight text-[#241F1C] sm:text-4xl"
+                      className="px-1 text-3xl italic font-normal leading-tight sm:text-4xl"
                     >
                       {text}
                     </h2>
@@ -2655,56 +2749,78 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
 
               <div>
-                {/* Minimalist hand-drawn wave divider */}
+                {/* Minimalist Hand-Drawn Wave Divider */}
                 <svg
                   viewBox="0 0 120 12"
-                  className="mx-auto mb-3 h-2.5 w-20 text-[#A3988E]"
+                  style={{ color: glassTone.accent }}
+                  className="mx-auto mb-3 h-2.5 w-20 opacity-75"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1"
+                  strokeWidth="1.1"
                 >
                   <path d="M2 6 Q12 1 22 6 T42 6 T62 6 T82 6 T102 6 T118 6" />
                 </svg>
-                <p className="text-[9px] uppercase tracking-[0.22em] text-[#82776E]">
+                <p
+                  style={{ color: glassTone.muted }}
+                  className="text-[9px] uppercase tracking-[0.22em]"
+                >
                   Lễ thành hôn cử hành lúc
                 </p>
-                <p className="mt-1 font-serif text-sm font-semibold tracking-[0.14em] text-[#241F1C]">
+                <p className="mt-1 font-serif text-sm font-semibold tracking-[0.14em]">
                   {ceremonyHour}:00 · {dotDate}
                 </p>
-                <p className="mt-0.5 text-[10px] italic text-[#82776E]">({card.lunarDateDisplay})</p>
+                <p style={{ color: glassTone.muted }} className="mt-0.5 text-[10px] italic">
+                  ({card.lunarDateDisplay})
+                </p>
               </div>
             </div>
 
-            {/* ===== CENTER PANEL: SQUARE FINE-ART PHOTO ===== */}
+            {/* ===== PANEL 2: FINE-ART FRAMED COUPLE PORTRAIT ===== */}
             <div className="relative flex items-center justify-center bg-transparent p-5 sm:p-6">
-              <div className="aspect-[4/4.3] w-full overflow-hidden border border-[#EAE4DC] bg-[#F5F2ED] shadow-sm">
+              <div
+                style={{
+                  borderColor: glassTone.border,
+                  backgroundColor: glassTone.photoFrameBg,
+                }}
+                className="hero-image-frame aspect-[4/4.4] w-full overflow-hidden rounded-[12px] border p-1.5 shadow-[0_14px_32px_-16px_rgba(32,24,18,0.3)]"
+              >
                 <img
                   src={card.heroPhotoUrl}
                   alt={`${groom} & ${bride}`}
                   data-image-asset="hero"
                   style={photoStyle}
-                  className="h-full w-full object-cover"
+                  className="wedding-photo-vivid h-full w-full rounded-[8px] object-cover"
                 />
               </div>
             </div>
 
-            {/* ===== RIGHT SCALLOPED WING: CIRCULAR MONOGRAM + VENUE + DATE ===== */}
-            <div className={`relative flex flex-col items-center justify-between border-t border-[#EAE4DC]/80 bg-transparent px-6 py-7 text-center text-[#2B2521] ${isMobileFrame ? '' : 'sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8'}`}>
-              {/* Circular Dot-Ring Monogram Crest */}
+            {/* ===== PANEL 3: CIRCULAR DOTTED MONOGRAM + VENUE + DATE ===== */}
+            <div
+              style={{ borderColor: glassTone.border }}
+              className={`relative flex flex-col items-center justify-between border-t bg-transparent px-6 py-7 text-center ${isMobileFrame ? '' : 'sm:border-l sm:border-t-0 sm:pl-6 sm:pr-9 sm:py-8'}`}
+            >
+              {/* Circular Dot-Ring Monogram Crest (H | L) */}
               <div className="relative flex h-16 w-16 items-center justify-center">
-                <svg viewBox="0 0 80 80" className="absolute inset-0 h-full w-full text-[#82776E]" fill="none">
+                <svg
+                  viewBox="0 0 80 80"
+                  style={{ color: glassTone.accent }}
+                  className="absolute inset-0 h-full w-full opacity-80"
+                  fill="none"
+                >
                   <circle
                     cx="40"
                     cy="40"
                     r="35"
                     stroke="currentColor"
-                    strokeWidth="1"
-                    strokeDasharray="2 5"
+                    strokeWidth="1.1"
+                    strokeDasharray="2.5 5"
                   />
                 </svg>
-                <div className="font-serif text-base font-medium tracking-widest text-[#2B2521]">
+                <div className="font-serif text-base font-medium tracking-widest">
                   <span>{gInitial}</span>
-                  <span className="mx-0.5 text-[#A3988E]">/</span>
+                  <span style={{ color: glassTone.accent }} className="mx-1 opacity-75">
+                    |
+                  </span>
                   <span>{bInitial}</span>
                 </div>
               </div>
@@ -2721,16 +2837,22 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     <p
                       style={{
                         fontFamily: '"Playfair Display", Georgia, serif',
-                        ...(color ? { color } : {}),
+                        color: color || glassTone.ink,
                       }}
-                      className="text-base italic text-[#3B342F]"
+                      className="text-base italic"
                     >
                       {text}
                     </p>
                   )}
                 </EditableSlot>
-                <div className="mx-auto my-2.5 h-px w-24 bg-[#DCD5CC]" />
-                <p className="text-[9px] uppercase leading-relaxed tracking-[0.18em] text-[#82776E]">
+                <div
+                  style={{ backgroundColor: glassTone.border }}
+                  className="mx-auto my-2.5 h-px w-24"
+                />
+                <p
+                  style={{ color: glassTone.muted }}
+                  className="text-[9px] uppercase leading-relaxed tracking-[0.18em]"
+                >
                   Đến dự bữa tiệc chung vui cùng gia đình chúng tôi tại
                 </p>
 
@@ -2745,15 +2867,15 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     <p
                       style={{
                         fontFamily: '"Playfair Display", Georgia, serif',
-                        ...(color ? { color } : {}),
+                        color: color || glassTone.ink,
                       }}
-                      className="mt-2.5 text-xl italic text-[#241F1C]"
+                      className="mt-2.5 text-xl font-medium italic leading-snug"
                     >
                       {text}
                     </p>
                   )}
                 </EditableSlot>
-                <p className="mt-1 text-[10px] leading-relaxed text-[#6E645C]">
+                <p style={{ color: glassTone.muted }} className="mt-1 text-[10px] leading-relaxed">
                   {primaryEvent?.address || card.groom.familyAddress}
                 </p>
 
@@ -2766,8 +2888,11 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 >
                   {({ text, color }) => (
                     <div
-                      style={color ? { color } : undefined}
-                      className="mt-3.5 border-y border-[#E5DFD7] py-2 font-serif text-base font-semibold tracking-[0.16em] text-[#241F1C]"
+                      style={{
+                        borderColor: glassTone.border,
+                        color: color || glassTone.ink,
+                      }}
+                      className="mt-3.5 border-y py-2 font-serif text-base font-semibold tracking-[0.16em]"
                     >
                       {text}
                     </div>
@@ -2775,13 +2900,13 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 </EditableSlot>
               </div>
 
-              <p className="text-[10px] italic leading-relaxed text-[#82776E]">
+              <p style={{ color: glassTone.muted }} className="text-[10px] italic leading-relaxed">
                 Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi.
               </p>
             </div>
           </div>
 
-          <div className="mt-6 flex justify-center">{freeWatermark}</div>
+          <div className="mt-5 flex justify-center">{freeWatermark}</div>
         </div>
       </section>
     );

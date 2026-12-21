@@ -132,6 +132,30 @@ function getPaletteForStyle(
       bokehColor: 'rgba(183, 155, 92, 0.28)',
     };
   }
+  if (coverLayout === 'vn-hien-dai-ky-uc-film') {
+    return {
+      primary: 'gold',
+      secondary: 'star',
+      colors: ['#C85A3A', '#E2A47E', '#F3D2B3', '#7A6B5C', '#FAF3E8'],
+      bokehColor: 'rgba(200, 90, 58, 0.22)',
+    };
+  }
+  if (coverLayout === 'vn-hien-dai-bo-bien-xanh') {
+    return {
+      primary: 'star',
+      secondary: 'snow',
+      colors: ['#3B82F6', '#93C5FD', '#DBEAFE', '#D9C5A3', '#FFFFFF'],
+      bokehColor: 'rgba(59, 130, 246, 0.22)',
+    };
+  }
+  if (coverLayout === 'vn-hien-dai-dia-than-tinh-yeu') {
+    return {
+      primary: 'star',
+      secondary: 'gold',
+      colors: ['#8B7AC7', '#C4B5FD', '#E2DDF5', '#F3E8FF', '#FFFFFF'],
+      bokehColor: 'rgba(124, 111, 166, 0.24)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',

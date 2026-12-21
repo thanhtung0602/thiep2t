@@ -174,6 +174,93 @@ export const SeamlessSheetBackdropArt: React.FC<{ config: SeamlessSheetConfig }>
           />
         )}
 
+        {/* Y1. MODERN FILM SPROCKET — Repeating 35mm Film Sprocket Rails & Subtle Exposure Hairlines */}
+        {texture === 'modern-film-sprocket' && (
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.34]"
+            fill="none"
+          >
+            <defs>
+              <pattern id="thiep-modern-film-rail" width="22" height="36" patternUnits="userSpaceOnUse">
+                <rect x="6" y="10" width="9" height="14" rx="2" stroke={stroke} strokeWidth="0.9" fill={stroke} fillOpacity="0.1" />
+              </pattern>
+              <pattern id="thiep-modern-film-grid" width="120" height="180" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="90" x2="120" y2="90" stroke={stroke} strokeWidth="0.45" strokeDasharray="3 6" strokeOpacity="0.45" />
+                <circle cx="60" cy="90" r="1.5" fill={stroke} fillOpacity="0.4" />
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="100%" height="100%" fill="url(#thiep-modern-film-grid)" />
+            <rect x="4" y="0" width="22" height="100%" fill="url(#thiep-modern-film-rail)" />
+            <rect x="calc(100% - 26px)" y="0" width="22" height="100%" fill="url(#thiep-modern-film-rail)" />
+          </svg>
+        )}
+
+        {/* Y2. MODERN COASTAL CONTOURS — Architectural Minimalist Ocean Contour Ripples & Scandinavian Dot-Grid */}
+        {texture === 'modern-coastal-contours' && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 600 1800"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.36]"
+            fill="none"
+          >
+            <defs>
+              <pattern id="thiep-coastal-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.85" fill={stroke} fillOpacity="0.38" />
+              </pattern>
+            </defs>
+            <rect width="600" height="1800" fill="url(#thiep-coastal-dots)" />
+            {[160, 178, 196, 620, 638, 656, 1120, 1138, 1156, 1560, 1578, 1596].map((y, idx) => (
+              <path
+                key={idx}
+                d={`M-20 ${y} C 140 ${y - 44}, 260 ${y + 44}, 420 ${y - 26} S 560 ${y + 34}, 630 ${y - 12}`}
+                stroke={stroke}
+                strokeWidth={idx % 3 === 0 ? '1.35' : '0.8'}
+                strokeOpacity={idx % 3 === 0 ? '0.62' : '0.38'}
+              />
+            ))}
+          </svg>
+        )}
+
+        {/* Y3. MODERN VINYL GROOVES — Concentric Indie-Vinyl Soundwave Rings & Swiss Micro-Grid */}
+        {texture === 'modern-vinyl-grooves' && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 600 1800"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-[0.34]"
+            fill="none"
+          >
+            <defs>
+              <pattern id="thiep-vinyl-swiss" width="48" height="48" patternUnits="userSpaceOnUse">
+                <path d="M48 0 H0 V48" stroke={stroke} strokeWidth="0.45" strokeOpacity="0.34" />
+              </pattern>
+            </defs>
+            <rect width="600" height="1800" fill="url(#thiep-vinyl-swiss)" />
+            {[
+              { cx: 560, cy: 260 },
+              { cx: 40, cy: 880 },
+              { cx: 550, cy: 1480 },
+            ].map((center, cIdx) => (
+              <g key={cIdx}>
+                {[55, 82, 110, 138, 166, 195].map((r, rIdx) => (
+                  <circle
+                    key={rIdx}
+                    cx={center.cx}
+                    cy={center.cy}
+                    r={r}
+                    stroke={stroke}
+                    strokeWidth={rIdx % 2 === 0 ? '1.15' : '0.7'}
+                    strokeOpacity={0.55 - rIdx * 0.06}
+                    strokeDasharray={rIdx === 3 ? '6 6' : undefined}
+                  />
+                ))}
+              </g>
+            ))}
+          </svg>
+        )}
+
         {/* 2. SUBTLE CORNER ACCENT ONLY (No redundant inner rectangular box inside the single outer invitation frame) */}
         {(marginFrame === 'corner-brackets' ||
           marginFrame === 'heritage-fret' ||

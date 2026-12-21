@@ -426,6 +426,18 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'calligraphy-ink-reveal', 'silk-sway', 'wave-float', 'gold-shimmer',
     'ribbon-drift', 'wave-words', 'orbital-glide', 'breath-bloom', 5.0,
   ]),
+  'vn-hien-dai-ky-uc-film': sig([
+    'editorial-letter-glide', 'wave-float', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.6,
+  ]),
+  'vn-hien-dai-bo-bien-xanh': sig([
+    'wave-cascade-up', 'orbital-glide', 'wave-float', 'breath-bloom',
+    'silk-sway', 'ribbon-drift', 'wave-words', 'gold-shimmer', 4.6,
+  ]),
+  'vn-hien-dai-dia-than-tinh-yeu': sig([
+    'cinema-spotlight-glow', 'ribbon-drift', 'silk-sway', 'breath-bloom',
+    'wave-float', 'orbital-glide', 'wave-words', 'gold-shimmer', 4.7,
+  ]),
 };
 
 /**

@@ -665,4 +665,64 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerTextHex: '#2A2A24',
     footerAccentHex: '#7A5C1E',
   },
+
+  // Y1. Hiện Đại 01 — Ký Ức Phim Nhựa 35mm
+  'vn-hien-dai-ky-uc-film': {
+    label: 'Hiện Đại 01 — Ký Ức Phim Nhựa 35mm',
+    isDark: false,
+    purePaperSheet: true,
+    texture: 'modern-film-sprocket',
+    marginFrame: 'editorial-columns',
+    divider: 'editorial-rule',
+    outerBackdropHex: '#E5DDD1',
+    sheetGradient: 'linear-gradient(180deg, #F8F5EF 0%, #F4EFE6 55%, #F8F5EF 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 84% 340px at 86% 12%, rgba(200,90,58,0.12) 0%, transparent 64%), radial-gradient(ellipse 76% 360px at 14% 72%, rgba(196,154,108,0.12) 0%, transparent 66%)',
+    patternStrokeHex: '#B88469',
+    accentHex: '#C85A3A',
+    softSurfaceBg: 'rgba(255, 252, 247, 0.88)',
+    softBorderHex: 'rgba(200, 90, 58, 0.28)',
+    footerTextHex: '#1C1B19',
+    footerAccentHex: '#C85A3A',
+  },
+
+  // Y2. Hiện Đại 02 — Bờ Biển Xanh Mát
+  'vn-hien-dai-bo-bien-xanh': {
+    label: 'Hiện Đại 02 — Bờ Biển Xanh Mát',
+    isDark: false,
+    purePaperSheet: true,
+    texture: 'modern-coastal-contours',
+    marginFrame: 'corner-brackets',
+    divider: 'wave-crest',
+    outerBackdropHex: '#D6E4F5',
+    sheetGradient: 'linear-gradient(180deg, #FAFCFF 0%, #F1F6FD 54%, #FAFCFF 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 360px at 18% 10%, rgba(30,77,183,0.11) 0%, transparent 65%), radial-gradient(ellipse 80% 380px at 86% 74%, rgba(59,130,246,0.1) 0%, transparent 65%)',
+    patternStrokeHex: '#6B97E8',
+    accentHex: '#1E4DB7',
+    softSurfaceBg: 'rgba(255, 255, 255, 0.9)',
+    softBorderHex: 'rgba(30, 77, 183, 0.24)',
+    footerTextHex: '#0F234A',
+    footerAccentHex: '#1E4DB7',
+  },
+
+  // Y3. Hiện Đại 03 — Đĩa Than Tình Yêu
+  'vn-hien-dai-dia-than-tinh-yeu': {
+    label: 'Hiện Đại 03 — Đĩa Than Tình Yêu',
+    isDark: false,
+    purePaperSheet: true,
+    texture: 'modern-vinyl-grooves',
+    marginFrame: 'celestial-thin',
+    divider: 'editorial-rule',
+    outerBackdropHex: '#DFDCEB',
+    sheetGradient: 'linear-gradient(180deg, #F8F7FC 0%, #F1EEF9 54%, #F8F7FC 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 88% 360px at 84% 14%, rgba(107,92,165,0.13) 0%, transparent 66%), radial-gradient(ellipse 80% 380px at 14% 70%, rgba(155,140,214,0.12) 0%, transparent 66%)',
+    patternStrokeHex: '#9486C4',
+    accentHex: '#6B5CA5',
+    softSurfaceBg: 'rgba(255, 255, 255, 0.88)',
+    softBorderHex: 'rgba(107, 92, 165, 0.26)',
+    footerTextHex: '#1E1B2E',
+    footerAccentHex: '#6B5CA5',
+  },
 };

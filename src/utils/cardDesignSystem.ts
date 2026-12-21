@@ -160,6 +160,9 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-luc-bao-vang-dong': 'gala-cinema',
   'vn-hong-dao-anh-nhu': 'botanical-garden',
   'vn-phong-cach-don-gian': 'botanical-garden',
+  'vn-hien-dai-ky-uc-film': 'editorial-newspaper',
+  'vn-hien-dai-bo-bien-xanh': 'editorial-newspaper',
+  'vn-hien-dai-dia-than-tinh-yeu': 'editorial-newspaper',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

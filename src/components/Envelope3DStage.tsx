@@ -97,6 +97,24 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Phong bì giấy kem trên nền giấy kraft mộc mạc, dấu sáp đỏ son dập nổi và tấm thiệp nhũ vàng trượt lên thanh lịch',
   },
   {
+    id: 'cinema-film-cassette',
+    emoji: '🎞️',
+    label: 'Hiện Đại • Xé Mép Túi Phim 35mm Rút Dải Ảnh',
+    desc: 'Kéo xé dải răng cưa túi phim 35mm từ trái sang phải, rút dải ảnh phim kỷ niệm cùng thông tin lễ cưới trượt mượt lên',
+  },
+  {
+    id: 'cinema-boarding-sleeve',
+    emoji: '✈️',
+    label: 'Hiện Đại • Mở Bìa Hộ Chiếu Rút Vé Boarding Pass',
+    desc: 'Bật khóa bìa hộ chiếu xanh cobalt lật mở 3D sang trái, rút tấm thẻ Boarding Pass chuyến bay tình yêu trượt êm lên',
+  },
+  {
+    id: 'cinema-vinyl-sleeve',
+    emoji: '💿',
+    label: 'Hiện Đại • Rút & Xoay Đĩa Than LP Từ Vỏ Album',
+    desc: 'Bóc tem niêm phong trên vỏ album cưới vuông tối giản, đĩa than LP khắc rãnh xoay mượt trượt ra khỏi bìa hòa cùng nhạc cưới',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1541,6 +1559,21 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Mở Thiệp',
     hint: 'Chạm nút Mở Thiệp hoặc dấu sáp đỏ để rút thiệp cưới ra',
   },
+  'cinema-film-cassette': {
+    badge: 'Túi Phim 35mm Xé Mép Răng Cưa',
+    defaultBtn: 'Xé mở cuộn phim',
+    hint: 'Kéo dải răng cưa sang phải hoặc chạm nút để rút dải ảnh phim 35mm',
+  },
+  'cinema-boarding-sleeve': {
+    badge: 'Bìa Hộ Chiếu & Thẻ Boarding Pass',
+    defaultBtn: 'Rút vé lên khoang',
+    hint: 'Chạm bìa hộ chiếu hoặc vuốt ngang để lật bìa và rút Boarding Pass',
+  },
+  'cinema-vinyl-sleeve': {
+    badge: 'Vỏ Album & Đĩa Than LP Tình Yêu',
+    defaultBtn: 'Rút đĩa than phát nhạc',
+    hint: 'Chạm vỏ album hoặc kéo đĩa than sang phải để mở nhạc & thiệp cưới',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1617,7 +1650,10 @@ function computeInteractivePullProgress(
     case 'holo-flip':
     case 'cinema-velvet-doors':
     case 'cinema-botanical-iris':
-      // Part doors / wings / flip card horizontally
+    case 'cinema-film-cassette':
+    case 'cinema-boarding-sleeve':
+    case 'cinema-vinyl-sleeve':
+      // Part doors / tear right / slide vinyl / open passport horizontally
       raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.55) / 105;
       break;
     case 'cinema-silk-ribbon-unveil':

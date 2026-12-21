@@ -478,6 +478,27 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },
+  'vn-hien-dai-ky-uc-film': {
+    architecture: 'cinema-film-cassette',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
+  'vn-hien-dai-bo-bien-xanh': {
+    architecture: 'cinema-boarding-sleeve',
+    cameraEntry: 'orbital-sweep-right',
+    particleTheme: 'starlight-prism',
+    sealShape: 'monogram-crest',
+    revealTransition: 'curtain-lift',
+  },
+  'vn-hien-dai-dia-than-tinh-yeu': {
+    architecture: 'cinema-vinyl-sleeve',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'starlight-prism',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
   'vn-giay-moc-toi-gian': {
     architecture: 'cover-emerald-garden',
     cameraEntry: 'orbital-sweep-left',

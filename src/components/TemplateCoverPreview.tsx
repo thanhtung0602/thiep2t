@@ -3059,6 +3059,210 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* Y1: Hiện Đại 01 — Ký Ức Phim Nhựa 35mm (Modern Youth Editorial) */}
+      {layout === 'vn-hien-dai-ky-uc-film' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F7F4EE] px-4 py-3.5 text-[#1C1B19] ${bottomSafe || ''}`}
+        >
+          {/* Left & Right 35mm Film Sprocket Rails */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+            fill="none"
+          >
+            <defs>
+              <pattern id="cover-film-rail" width="12" height="18" patternUnits="userSpaceOnUse">
+                <rect x="3" y="4" width="5" height="8" rx="1" stroke="#B88469" strokeWidth="0.7" fill="#B88469" fillOpacity="0.14" />
+              </pattern>
+            </defs>
+            <rect x="2" y="0" width="12" height="100%" fill="url(#cover-film-rail)" />
+            <rect x="calc(100% - 14px)" y="0" width="12" height="100%" fill="url(#cover-film-rail)" />
+          </svg>
+
+          <div className="relative z-10 flex items-center justify-between border-y border-[#1C1B19]/15 py-1 font-mono text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#73685E]">
+            <span>ISSUE 01</span>
+            <span className="text-[#C85A3A]">35MM FILM</span>
+            <span>2027</span>
+          </div>
+
+          <div className="relative z-10 my-1.5 rounded-[7px] bg-[#1C1B19] p-1.5 shadow-md">
+            <div className="mb-1 flex items-center justify-between px-0.5 font-mono text-[5px] tracking-[0.18em] text-[#E6B89C]/80">
+              <span>◀ 24A</span>
+              <span>KODAK LOVE</span>
+              <span>25 ▶</span>
+            </div>
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[3px]">
+              <img
+                src={template.previewImage}
+                alt={template.name}
+                loading="lazy"
+                decoding="async"
+                className="wedding-photo-vivid h-full w-full object-cover object-top"
+              />
+              <span className="absolute bottom-1.5 right-1.5 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[5.5px] text-[#F5C5A3]">
+                18.04.27
+              </span>
+            </div>
+          </div>
+
+          <div className="relative z-10 text-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold leading-none text-[#1C1B19] ${compact ? 'text-[13px]' : 'text-[15.5px]'}`}
+            >
+              {groomName}{' '}
+              <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#C85A3A] font-sans text-[7px] italic text-white">
+                &amp;
+              </span>{' '}
+              {brideName}
+            </p>
+            <p className="mt-1 font-mono text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#C85A3A]">
+              18 · 04 · 2027 — SAIGON
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Y2: Hiện Đại 02 — Bờ Biển Xanh Mát (Modern Youth Editorial) */}
+      {layout === 'vn-hien-dai-bo-bien-xanh' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F9FBFE] px-3.5 py-3.5 text-[#0F234A] ${bottomSafe || ''}`}
+        >
+          {/* Architectural Coastal Wave Contours & Dot-Grid */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 240 360"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
+            fill="none"
+          >
+            <defs>
+              <pattern id="cover-coastal-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+                <circle cx="7" cy="7" r="0.65" fill="#6B97E8" fillOpacity="0.4" />
+              </pattern>
+            </defs>
+            <rect width="240" height="360" fill="url(#cover-coastal-dots)" />
+            <path d="M-10 72 C60 50, 120 94, 180 62 S230 82, 250 66" stroke="#6B97E8" strokeWidth="1" strokeOpacity="0.55" />
+            <path d="M-10 296 C60 274, 120 318, 180 286 S230 306, 250 290" stroke="#6B97E8" strokeWidth="1" strokeOpacity="0.55" />
+          </svg>
+
+          <div className="relative z-10 flex items-center justify-between border-y border-[#1E4DB7]/20 py-1 font-mono text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#5C739C]">
+            <span>ISSUE 02</span>
+            <span className="text-[#1E4DB7]">COASTAL</span>
+            <span>2027</span>
+          </div>
+
+          <div className="relative z-10 my-1.5 rounded-[12px] border border-[#BFDBFE] bg-white p-1.5 shadow-[0_14px_28px_-14px_rgba(30,77,183,0.32)]">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[8px]">
+              <img
+                src={template.previewImage}
+                alt={template.name}
+                loading="lazy"
+                decoding="async"
+                className="wedding-photo-vivid h-full w-full object-cover object-top"
+              />
+              <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[5px] font-bold uppercase tracking-[0.16em] text-[#1E4DB7]">
+                GATE 01A
+              </span>
+            </div>
+          </div>
+
+          <div className="relative z-10 text-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold leading-none text-[#0F234A] ${compact ? 'text-[13px]' : 'text-[15.5px]'}`}
+            >
+              {groomName}{' '}
+              <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1E4DB7] font-sans text-[7px] italic text-white">
+                &amp;
+              </span>{' '}
+              {brideName}
+            </p>
+            <p className="mt-1 font-mono text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#1E4DB7]">
+              22 · 05 · 2027 — DANANG
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Y3: Hiện Đại 03 — Đĩa Than Tình Yêu (Modern Youth Editorial) */}
+      {layout === 'vn-hien-dai-dia-than-tinh-yeu' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F8F7FC] px-3.5 py-3.5 text-[#1E1B2E] ${bottomSafe || ''}`}
+        >
+          {/* Concentric Vinyl Grooves & Swiss Micro-Grid */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 240 360"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
+            fill="none"
+          >
+            <defs>
+              <pattern id="cover-vinyl-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M24 0 H0 V24" stroke="#9486C4" strokeWidth="0.4" strokeOpacity="0.35" />
+              </pattern>
+            </defs>
+            <rect width="240" height="360" fill="url(#cover-vinyl-grid)" />
+            {[36, 54, 72, 90].map((r, i) => (
+              <circle key={i} cx="210" cy="84" r={r} stroke="#9486C4" strokeWidth="0.7" strokeOpacity={0.5 - i * 0.08} />
+            ))}
+          </svg>
+
+          <div className="relative z-10 flex items-center justify-between border-y border-[#6B5CA5]/22 py-1 font-mono text-[5.5px] font-bold uppercase tracking-[0.2em] text-[#6D6785]">
+            <span>ISSUE 03</span>
+            <span className="text-[#6B5CA5]">VINYL LP</span>
+            <span>SIDE A</span>
+          </div>
+
+          {/* Square Album Sleeve + Peeking Black Vinyl Disc */}
+          <div className="relative z-10 my-2 flex items-center justify-center pr-5">
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'repeating-radial-gradient(circle at 50% 50%, #161422 0px, #161422 1.5px, #27223B 2.5px, #14121F 4px)',
+              }}
+              className="pointer-events-none absolute right-0.5 top-1/2 flex aspect-square w-[64%] -translate-y-1/2 items-center justify-center rounded-full shadow-md"
+            >
+              <div className="flex h-[34%] w-[34%] items-center justify-center rounded-full bg-gradient-to-br from-[#9D8FD1] to-[#5B4C94]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#161422]" />
+              </div>
+            </div>
+            <div className="relative z-10 w-[82%] rounded-[9px] border border-[#D4CEE8] bg-white p-1.5 shadow-[0_14px_26px_-12px_rgba(30,27,46,0.34)]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-[6px]">
+                <img
+                  src={template.previewImage}
+                  alt={template.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="wedding-photo-vivid h-full w-full object-cover object-top"
+                />
+                <span className="absolute bottom-1 left-1 rounded-full bg-[#1E1B2E]/80 px-1.5 py-0.5 font-mono text-[4.5px] font-bold uppercase tracking-[0.16em] text-[#E6E0FA]">
+                  33 RPM
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 text-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold leading-none text-[#1E1B2E] ${compact ? 'text-[13px]' : 'text-[15.5px]'}`}
+            >
+              {groomName}{' '}
+              <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#6B5CA5] font-sans text-[7px] italic text-white">
+                &amp;
+              </span>{' '}
+              {brideName}
+            </p>
+            <p className="mt-1 font-mono text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#6B5CA5]">
+              12 · 06 · 2027 — HANOI
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

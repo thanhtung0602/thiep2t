@@ -230,10 +230,14 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
   const displayCategory =
     tpl.categoryLabel === 'Phong cách cổ điển' ||
     tpl.categoryLabel === 'Phong cách đơn giản' ||
+    tpl.categoryLabel === 'Phong cách hiện đại' ||
     tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
     tpl.coverLayout === 'vn-luc-bao-vang-dong' ||
     tpl.coverLayout === 'vn-hong-dao-anh-nhu' ||
-    tpl.coverLayout === 'vn-phong-cach-don-gian'
+    tpl.coverLayout === 'vn-phong-cach-don-gian' ||
+    tpl.coverLayout === 'vn-hien-dai-ky-uc-film' ||
+    tpl.coverLayout === 'vn-hien-dai-bo-bien-xanh' ||
+    tpl.coverLayout === 'vn-hien-dai-dia-than-tinh-yeu'
       ? tpl.categoryLabel
       : isBirthday
         ? 'Sinh nhật'

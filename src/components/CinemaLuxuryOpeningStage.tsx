@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cake, Heart, Lock } from 'lucide-react';
+import { Cake, Disc3, Heart, Lock, Plane, Scissors } from 'lucide-react';
 import { Envelope3DArchitectureId } from '../utils/templateEnvelopeSignatures';
 
 export type CinemaLuxuryArchitectureId =
@@ -9,7 +9,10 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-silk-ribbon-unveil'
   | 'cinema-wax-folio-letter'
   | 'cinema-editorial-magazine'
-  | 'cinema-paper-envelope';
+  | 'cinema-paper-envelope'
+  | 'cinema-film-cassette'
+  | 'cinema-boarding-sleeve'
+  | 'cinema-vinyl-sleeve';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -18,6 +21,9 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-wax-folio-letter',
   'cinema-editorial-magazine',
   'cinema-paper-envelope',
+  'cinema-film-cassette',
+  'cinema-boarding-sleeve',
+  'cinema-vinyl-sleeve',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -1555,6 +1561,743 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               className="cursor-pointer transition hover:brightness-105 active:scale-[0.98]"
             >
               Mở cuốn thư
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 7. T2T-007 (HIỆN ĐẠI 01) — XÉ MÉP RĂNG CƯA TÚI PHIM 35MM & RÚT DẢI ẢNH
+  //    Tactile Matte Film Keepsake Pouch + Perforated Tear-Strip + Rising 35mm Print
+  // =========================================================================
+  if (architecture === 'cinema-film-cassette') {
+    const tearX = isStarted ? 118 : p * 92;
+    const tearRotate = isStarted ? 7 : p * 5;
+    const tearOpacity = isStarted ? 0 : Math.max(0, 1 - p * 0.9);
+    const filmRise = isStarted ? (contained ? -112 : -134) : -(p * 78);
+    const pouchW = contained ? 280 : 326;
+    const pouchH = contained ? 210 : 242;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 50% 34%, #EBE4D9 0%, #DDD4C6 58%, #CFC5B5 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#1C1B19',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Subtle 35mm Darkroom Margin Sprockets */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-22"
+          fill="none"
+        >
+          <defs>
+            <pattern id="film-stage-rail" width="18" height="32" patternUnits="userSpaceOnUse">
+              <rect x="4" y="8" width="8" height="12" rx="1.5" stroke="#8C6D58" strokeWidth="0.9" />
+            </pattern>
+          </defs>
+          <rect x="8" y="0" width="18" height="100%" fill="url(#film-stage-rail)" />
+          <rect x="calc(100% - 26px)" y="0" width="18" height="100%" fill="url(#film-stage-rail)" />
+        </svg>
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, y: -16, scale: 1.04 }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-6"
+        >
+          <div className="flex items-center gap-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#6E5F53]">
+            <span>35MM ARCHIVE</span>
+            <span className="h-1 w-1 rounded-full bg-[#C85A3A]" />
+            <span>{shortDate}</span>
+          </div>
+
+          {/* 35mm FILM KEEPSAKE POUCH ASSEMBLY */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${pouchW}px`,
+              height: `${pouchH}px`,
+              marginTop: contained ? '68px' : '96px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Pouch Back Wall */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #252320 0%, #171614 100%)',
+                boxShadow: '0 22px 44px -16px rgba(24, 20, 16, 0.56)',
+              }}
+              className="absolute inset-0 z-0 rounded-b-[10px] rounded-t-[4px]"
+            />
+
+            {/* RISING 35MM FILM CONTACT-SHEET INVITATION PRINT */}
+            <motion.div
+              animate={{ y: filmRise }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.65 : 0, ease: SILK_EASE }
+              }
+              style={{
+                left: '14px',
+                right: '14px',
+                top: '14px',
+                height: contained ? '186px' : '214px',
+                background: '#1C1B19',
+                border: '1px solid rgba(230, 184, 156, 0.3)',
+                boxShadow: '0 10px 26px rgba(0, 0, 0, 0.42)',
+                willChange: 'transform',
+              }}
+              className="absolute z-10 flex items-center gap-3 overflow-hidden rounded-[6px] px-4 py-3 text-left text-[#F7F4EE]"
+            >
+              {/* Sprocket holes top & bottom of film print */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-3 top-1.5 flex justify-between opacity-55"
+              >
+                {Array.from({ length: 10 }).map((_, idx) => (
+                  <span key={idx} className="h-1.5 w-2.5 rounded-[1px] bg-[#E5DDD1]/75" />
+                ))}
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-3 bottom-1.5 flex justify-between opacity-55"
+              >
+                {Array.from({ length: 10 }).map((_, idx) => (
+                  <span key={idx} className="h-1.5 w-2.5 rounded-[1px] bg-[#E5DDD1]/75" />
+                ))}
+              </div>
+
+              {/* Photo Frame Inside Film Strip */}
+              <div className="relative z-10 h-[126px] w-[92px] shrink-0 overflow-hidden rounded-[3px] border border-white/15 bg-[#2B2825] sm:h-[146px] sm:w-[106px]">
+                {coverPhoto ? (
+                  <img
+                    src={coverPhoto}
+                    alt={fullCoupleLine}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[#E6B89C]">
+                    <Heart className="h-5 w-5" />
+                  </div>
+                )}
+              </div>
+
+              {/* Film Frame Typography */}
+              <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center">
+                <span className="font-mono text-[8.5px] font-bold uppercase tracking-[0.24em] text-[#E88D6B]">
+                  EXP 24A · LOVE
+                </span>
+                <h2
+                  style={CORMORANT}
+                  className={`mt-1 font-semibold leading-[1.12] text-[#FAF6EF] ${
+                    contained ? 'text-xl' : 'text-2xl'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p className="mt-1.5 font-mono text-[10.5px] tracking-[0.14em] text-[#E6D9C7]">
+                  {dottedDate}
+                </p>
+                <p style={LORA} className="mt-1.5 line-clamp-2 text-[10.5px] italic text-[#C5B9AA]">
+                  {cleanGuest ? `Kính mời ${cleanGuest}` : 'Mời bạn đến chung vui'}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* FRONT MATTE CREAM-PAPER POUCH POCKET (STAYS BELOW TEAR LINE) */}
+            <div
+              style={{
+                top: '36px',
+                background: 'linear-gradient(180deg, #FBF8F2 0%, #EFE8DC 100%)',
+                border: '1px solid #CBBCA6',
+                boxShadow: 'inset 0 6px 14px -10px rgba(28, 27, 25, 0.25)',
+              }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col justify-between rounded-b-[10px] px-5 py-4"
+            >
+              <div className="flex items-center justify-between border-b border-[#1C1B19]/12 pb-2 font-mono text-[8.5px] font-bold uppercase tracking-[0.22em] text-[#7D6E60]">
+                <span>KODAK · WEDDING 400</span>
+                <span className="text-[#C85A3A]">ISO 400</span>
+              </div>
+
+              <div className="my-auto py-2 text-center">
+                <p className="font-mono text-[8.5px] uppercase tracking-[0.26em] text-[#8E7F72]">
+                  {isBirthday ? 'Birthday Film Pack' : 'Wedding Film Pack'}
+                </p>
+                <p
+                  style={CORMORANT}
+                  className="mt-1 truncate text-xl font-semibold text-[#1C1B19] sm:text-2xl"
+                >
+                  {cleanGuest ? `Kính gửi ${cleanGuest}` : coupleLine}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.2em] text-[#8E7F72]">
+                <span>NO. 001 / 2027</span>
+                <span>DEVELOP WITH LOVE</span>
+              </div>
+            </div>
+
+            {/* TOP PERFORATED TERRACOTTA TEAR-STRIP (ZIPS SMOOTHLY TO THE RIGHT) */}
+            <motion.div
+              animate={{
+                x: `${tearX}%`,
+                rotate: tearRotate,
+                opacity: tearOpacity,
+              }}
+              transition={isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }}
+              style={{
+                height: '38px',
+                background: 'linear-gradient(135deg, #D26544 0%, #B84A2C 100%)',
+                border: '1px solid #9F3E23',
+                boxShadow: '0 4px 12px rgba(28, 27, 25, 0.24)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between rounded-t-[6px] px-4 text-[#FFF7F2]"
+            >
+              <div className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.22em]">
+                <Scissors className="h-3.5 w-3.5" />
+                <span>XÉ MỞ TẠI ĐÂY</span>
+              </div>
+              <span className="font-mono text-[10px] font-bold tracking-[0.2em]">▸▸▸</span>
+              {/* Perforated tear dashes along bottom seam */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-2 -bottom-[1px] border-b-2 border-dashed border-[#FBF8F2]/85"
+              />
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: '#1C1B19',
+                color: '#FAF6EF',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -10px rgba(28, 27, 25, 0.52)',
+              }}
+              className="cursor-pointer rounded-full transition hover:bg-[#C85A3A] active:scale-[0.98]"
+            >
+              Xé mở cuộn phim
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 8. T2T-008 (HIỆN ĐẠI 02) — MỞ BÌA HỘ CHIẾU & RÚT THẺ BOARDING PASS
+  //    Cobalt Coastal Passport Folder + 3D Left Hinge + Rising Boarding Pass
+  // =========================================================================
+  if (architecture === 'cinema-boarding-sleeve') {
+    const coverSwing = isStarted ? -136 : -(Math.min(92, p * 92));
+    const ticketRise = isStarted ? (contained ? -44 : -56) : -(p * 30);
+    const claspAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const folderW = contained ? 252 : 292;
+    const folderH = contained ? 314 : 362;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 38% 28%, #E5EFFB 0%, #D2E2F6 58%, #BFD4EE 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#0F234A',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Minimalist Architectural Coastal Wave Contours */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 900"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+          fill="none"
+        >
+          {[140, 162, 460, 482, 740, 762].map((y, idx) => (
+            <path
+              key={idx}
+              d={`M-20 ${y} C 160 ${y - 45}, 320 ${y + 45}, 620 ${y - 18}`}
+              stroke="#4B80DC"
+              strokeWidth={idx % 2 === 0 ? '1.3' : '0.8'}
+              strokeOpacity="0.48"
+            />
+          ))}
+        </svg>
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, y: -14, scale: 1.04 }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#28519A]">
+            <Plane className="h-3.5 w-3.5" />
+            <span>LOVE AIRLINES · BOARDING</span>
+          </div>
+
+          {/* 3D COBALT PASSPORT FOLDER & BOARDING PASS ASSEMBLY */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${folderW}px`,
+              height: `${folderH}px`,
+              perspective: '1350px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Inside Back Folder Spine */}
+            <div
+              style={{
+                background: 'linear-gradient(160deg, #163C8C 0%, #0E2861 100%)',
+                boxShadow: '0 26px 50px -18px rgba(15, 35, 74, 0.5)',
+              }}
+              className="absolute inset-0 z-0 rounded-[12px]"
+            />
+
+            {/* RISING CRISP WHITE BOARDING PASS INVITATION TICKET */}
+            <motion.div
+              animate={{
+                y: ticketRise,
+                scale: isStarted ? 1.04 : 0.96 + p * 0.04,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.85 : 0, ease: SILK_EASE }
+              }
+              style={{
+                background: '#FFFFFF',
+                border: '1px solid #C5DAFA',
+                boxShadow: '0 14px 32px -12px rgba(15, 35, 74, 0.34)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-3 z-10 flex flex-col justify-between overflow-hidden rounded-[9px] p-4 text-left"
+            >
+              {/* Boarding Pass Header Strip */}
+              <div className="flex items-center justify-between border-b border-dashed border-[#93C5FD] pb-2.5">
+                <div>
+                  <p className="font-mono text-[8px] font-bold uppercase tracking-[0.24em] text-[#1E4DB7]">
+                    BOARDING PASS
+                  </p>
+                  <p className="font-mono text-[10px] font-bold text-[#0F234A]">
+                    FLT 2027 · SEAT 01A
+                  </p>
+                </div>
+                <Plane className="h-4 w-4 text-[#1E4DB7]" />
+              </div>
+
+              {/* Couple Photo + Names */}
+              <div className="my-2 flex flex-col items-center text-center">
+                {coverPhoto && (
+                  <div className="mb-2.5 h-20 w-20 overflow-hidden rounded-full border-2 border-[#BFDBFE] p-0.5 shadow-xs sm:h-24 sm:w-24">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-full object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={CORMORANT}
+                  className={`font-bold leading-tight text-[#0F234A] ${
+                    contained ? 'text-2xl' : 'text-[27px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p className="mt-1 font-mono text-[10.5px] font-semibold tracking-[0.16em] text-[#1E4DB7]">
+                  {dottedDate}
+                </p>
+                <p style={LORA} className="mt-1 text-[11px] italic text-[#526B94]">
+                  {cleanGuest ? `Hành khách: ${cleanGuest}` : 'Hành khách danh dự'}
+                </p>
+              </div>
+
+              {/* Minimalist Ticket Barcode Footer */}
+              <div className="border-t border-dashed border-[#93C5FD] pt-2">
+                <div className="flex h-5 items-end justify-between gap-[2px] opacity-75">
+                  {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 1, 2, 1, 2, 3, 1, 2, 1].map(
+                    (w, i) => (
+                      <span
+                        key={i}
+                        style={{ width: `${w * 2}px` }}
+                        className="h-full bg-[#0F234A]"
+                      />
+                    )
+                  )}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* INNER DIAGONAL POCKET LIP (HOLDS BOARDING PASS REALISTICALLY) */}
+            <div
+              aria-hidden="true"
+              style={{
+                clipPath: 'polygon(0 32%, 100% 0, 100% 100%, 0 100%)',
+                background: 'linear-gradient(160deg, #1E4DB7 0%, #143683 100%)',
+              }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-[36%] rounded-b-[12px] opacity-95"
+            />
+
+            {/* FRONT HINGED COBALT PASSPORT COVER (SWINGS OPEN LEFTWARD IN 3D) */}
+            <motion.div
+              animate={{
+                rotateY: coverSwing,
+                opacity: isStarted ? 0.16 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.3 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: 'left center',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(155deg, #1F51BE 0%, #153B8E 56%, #0D2761 100%)',
+                border: '1px solid rgba(191, 219, 254, 0.35)',
+                boxShadow:
+                  '0 18px 34px rgba(13, 39, 97, 0.45), inset 0 1px 0 rgba(255,255,255,0.22)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between rounded-[12px] px-5 py-7 text-center text-white"
+            >
+              <div className="pointer-events-none absolute inset-3 rounded-[8px] border border-[#BFDBFE]/28" />
+
+              <div className="relative z-10">
+                <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.34em] text-[#BFDBFE]">
+                  {isBirthday ? 'PARTY PASSPORT' : 'WEDDING PASSPORT'}
+                </p>
+              </div>
+
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#DBEAFE]/50 bg-white/10 backdrop-blur-xs">
+                  <Plane className="h-8 w-8 text-[#F5E6C8]" />
+                </div>
+                <p
+                  style={CORMORANT}
+                  className="mt-4 text-2xl font-semibold tracking-wide text-white"
+                >
+                  {coupleLine}
+                </p>
+                <p className="mt-1 font-mono text-[10px] tracking-[0.24em] text-[#BFDBFE]">
+                  {dottedDate}
+                </p>
+              </div>
+
+              <div className="relative z-10">
+                <p className="font-mono text-[8.5px] uppercase tracking-[0.24em] text-[#BFDBFE]/80">
+                  {cleanGuest ? `FOR ${cleanGuest}` : 'FIRST CLASS INVITATION'}
+                </p>
+              </div>
+
+              {/* Right Magnetic Snap Clasp Tab */}
+              <motion.div
+                animate={{ opacity: claspAlpha, x: isStarted ? 14 : p * 10 }}
+                transition={isDragging ? dragTrans : { duration: 0.75, ease: SILK_EASE }}
+                style={{
+                  background: 'linear-gradient(180deg, #E5D3B3 0%, #C7A974 100%)',
+                  boxShadow: '-3px 4px 12px rgba(0,0,0,0.3)',
+                }}
+                className="absolute -right-2.5 top-1/2 flex h-11 w-6 -translate-y-1/2 items-center justify-center rounded-r-full text-[9px] font-bold text-[#0F234A]"
+              >
+                ●
+              </motion.div>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: '#1E4DB7',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -10px rgba(30, 77, 183, 0.55)',
+              }}
+              className="cursor-pointer rounded-full transition hover:bg-[#173D93] active:scale-[0.98]"
+            >
+              Rút vé lên khoang
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 9. T2T-009 (HIỆN ĐẠI 03) — RÚT & XOAY ĐĨA THAN LP TỪ VỎ ALBUM CƯỚI
+  //    Square Indie Vinyl Album Jacket + Spinning Grooved 12-inch LP Disc
+  // =========================================================================
+  if (architecture === 'cinema-vinyl-sleeve') {
+    const discX = isStarted ? (contained ? 92 : 114) : 26 + p * 68;
+    const discRotate = isStarted ? 220 : p * 120;
+    const jacketX = isStarted ? (contained ? -34 : -44) : -(p * 24);
+    const stickerAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const jacketSize = contained ? 214 : 254;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 50% 34%, #ECEAF6 0%, #DDD8EC 58%, #CDC6E2 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#1E1B2E',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Subtle Concentric Vinyl Soundwave Rings on Tabletop */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 900"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-32"
+          fill="none"
+        >
+          {[110, 175, 240, 305, 370].map((r, i) => (
+            <circle
+              key={i}
+              cx="300"
+              cy="430"
+              r={r}
+              stroke="#7C6FA6"
+              strokeWidth="0.9"
+              strokeOpacity={0.5 - i * 0.07}
+              strokeDasharray={i === 2 ? '6 8' : undefined}
+            />
+          ))}
+        </svg>
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[380px] flex-col items-center gap-6"
+        >
+          <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#5B4D8E]">
+            <Disc3 className="h-3.5 w-3.5" />
+            <span>LIMITED LP · SIDE A</span>
+          </div>
+
+          {/* VINYL ALBUM JACKET + SLIDING SPINNING 12" RECORD ASSEMBLY */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${jacketSize}px`,
+              height: `${jacketSize}px`,
+              cursor: 'pointer',
+            }}
+            className="relative flex items-center justify-center"
+          >
+            {/* SLIDING & SPINNING GLOSSY GROOVED BLACK VINYL LP DISC */}
+            <motion.div
+              animate={{
+                x: discX,
+                rotate: discRotate,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.2, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }
+              }
+              style={{
+                width: `${jacketSize - 10}px`,
+                height: `${jacketSize - 10}px`,
+                background:
+                  'repeating-radial-gradient(circle at 50% 50%, #151320 0px, #151320 2px, #25203A 3px, #12101C 5px)',
+                boxShadow: '0 18px 38px rgba(24, 19, 44, 0.45)',
+                willChange: 'transform',
+              }}
+              className="pointer-events-none absolute z-10 flex items-center justify-center rounded-full border border-white/12"
+            >
+              {/* Glossy Vinyl Light Specular Sheen */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'conic-gradient(from 35deg, transparent 0deg, rgba(255,255,255,0.16) 24deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.12) 206deg, transparent 240deg)',
+                }}
+                className="pointer-events-none absolute inset-0 rounded-full"
+              />
+
+              {/* Custom Lilac-Gold Center Record Label */}
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #B9AEE4 0%, #7C6BB5 55%, #4D3F82 100%)',
+                }}
+                className="relative flex h-[38%] w-[38%] flex-col items-center justify-center rounded-full border-2 border-white/45 text-center text-white shadow-inner"
+              >
+                <span className="font-mono text-[6.5px] font-bold uppercase tracking-[0.2em] opacity-90">
+                  33 RPM
+                </span>
+                <span style={CORMORANT} className="text-sm font-bold italic leading-none">
+                  {sealText}
+                </span>
+                <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[#151320] ring-1 ring-white/40" />
+              </div>
+            </motion.div>
+
+            {/* FRONT SQUARE MATTE GALLERY ALBUM JACKET */}
+            <motion.div
+              animate={{
+                x: jacketX,
+                rotate: isStarted ? -2 : -(p * 1.2),
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }
+              }
+              style={{
+                background: 'linear-gradient(160deg, #FFFFFF 0%, #F3F0FA 100%)',
+                border: '1px solid #C9C0E3',
+                boxShadow: '0 22px 44px -16px rgba(30, 27, 46, 0.38)',
+                willChange: 'transform',
+              }}
+              className="relative z-20 flex h-full w-full flex-col justify-between overflow-hidden rounded-[10px] p-3 text-left"
+            >
+              {/* Album Cover Photo */}
+              <div className="relative h-[68%] w-full overflow-hidden rounded-[6px] bg-[#E8E4F3]">
+                {coverPhoto ? (
+                  <img
+                    src={coverPhoto}
+                    alt={fullCoupleLine}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[#6B5CA5]">
+                    <Disc3 className="h-8 w-8" />
+                  </div>
+                )}
+                <span className="absolute left-2 top-2 rounded-full bg-[#1E1B2E]/78 px-2 py-0.5 font-mono text-[7.5px] font-bold uppercase tracking-[0.2em] text-[#EAE4FB] backdrop-blur-xs">
+                  TRACK 01 · FOREVER
+                </span>
+              </div>
+
+              {/* Sleeve Bottom Liner Notes */}
+              <div className="pt-2">
+                <p
+                  style={CORMORANT}
+                  className={`truncate font-bold leading-tight text-[#1E1B2E] ${
+                    contained ? 'text-lg' : 'text-xl'
+                  }`}
+                >
+                  {coupleLine}
+                </p>
+                <div className="mt-0.5 flex items-center justify-between font-mono text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#6B5CA5]">
+                  <span className="truncate pr-2">
+                    {cleanGuest ? `FOR ${cleanGuest}` : 'WEDDING EDITION'}
+                  </span>
+                  <span className="shrink-0 text-[#1E1B2E]">{shortDate}</span>
+                </div>
+              </div>
+
+              {/* Peelable Right Hype Sticker */}
+              <motion.div
+                animate={{
+                  opacity: stickerAlpha,
+                  y: isStarted ? -14 : -(p * 8),
+                  rotate: isStarted ? 12 : 4,
+                }}
+                transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+                style={{
+                  background: 'linear-gradient(135deg, #6B5CA5 0%, #8E7EC7 100%)',
+                }}
+                className="pointer-events-none absolute right-2 top-2 z-30 rounded-full px-2.5 py-1 font-mono text-[7.5px] font-bold uppercase tracking-[0.18em] text-white shadow-md"
+              >
+                PLAY ▶
+              </motion.div>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: '#1E1B2E',
+                color: '#F6F5FA',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -10px rgba(30, 27, 46, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:bg-[#6B5CA5] active:scale-[0.98]"
+            >
+              Rút đĩa than phát nhạc
             </button>
           </div>
         </motion.div>

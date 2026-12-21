@@ -32,7 +32,10 @@ export type VnTraditionalLayout =
   | 'vn-hoang-gia-do-ruou'
   | 'vn-luc-bao-vang-dong'
   | 'vn-hong-dao-anh-nhu'
-  | 'vn-phong-cach-don-gian';
+  | 'vn-phong-cach-don-gian'
+  | 'vn-hien-dai-ky-uc-film'
+  | 'vn-hien-dai-bo-bien-xanh'
+  | 'vn-hien-dai-dia-than-tinh-yeu';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -63,6 +66,9 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-luc-bao-vang-dong',
   'vn-hong-dao-anh-nhu',
   'vn-phong-cach-don-gian',
+  'vn-hien-dai-ky-uc-film',
+  'vn-hien-dai-bo-bien-xanh',
+  'vn-hien-dai-dia-than-tinh-yeu',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -108,6 +114,252 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const heroYear = heroDateObj.getFullYear();
   const heroWeekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const heroWeekday = heroWeekdays[heroDateObj.getDay()];
+
+  // Y1–Y3. MODERN YOUTH EDITORIAL SUITE — 3 templates sharing 1 crisp modern editorial system
+  //        with 3 distinct background motifs (35mm Film Sprockets, Coastal Contours, Vinyl Grooves)
+  if (
+    layout === 'vn-hien-dai-ky-uc-film' ||
+    layout === 'vn-hien-dai-bo-bien-xanh' ||
+    layout === 'vn-hien-dai-dia-than-tinh-yeu'
+  ) {
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+    const timeShort =
+      (card.weddingTimeDisplay || '18:00').match(/\d{1,2}:\d{2}/)?.[0] ||
+      card.weddingTimeDisplay ||
+      '18:00';
+    const isFilm = layout === 'vn-hien-dai-ky-uc-film';
+    const isCoastal = layout === 'vn-hien-dai-bo-bien-xanh';
+
+    const palette = isFilm
+      ? {
+          bg: 'bg-[#F7F4EE]/92',
+          ink: '#1C1B19',
+          accent: '#C85A3A',
+          muted: '#73685E',
+          border: 'rgba(28, 27, 25, 0.16)',
+          pillBg: 'rgba(200, 90, 58, 0.1)',
+          issueLeft: 'ISSUE 01 · 35MM FILM',
+          issueRight: `EXP 24A · ${heroYear}`,
+          kicker: 'THE WEDDING FILM EDITION',
+          frameBadge: 'KODAK · LOVE 400',
+          ampBg: '#C85A3A',
+        }
+      : isCoastal
+        ? {
+            bg: 'bg-[#FAFCFF]/92',
+            ink: '#0F234A',
+            accent: '#1E4DB7',
+            muted: '#5C739C',
+            border: 'rgba(30, 77, 183, 0.2)',
+            pillBg: 'rgba(30, 77, 183, 0.09)',
+            issueLeft: 'ISSUE 02 · COASTAL',
+            issueRight: `GATE 01A · ${heroYear}`,
+            kicker: 'THE MODERN COASTAL EDITION',
+            frameBadge: 'SEA BREEZE · BOARDING',
+            ampBg: '#1E4DB7',
+          }
+        : {
+            bg: 'bg-[#F8F7FC]/92',
+            ink: '#1E1B2E',
+            accent: '#6B5CA5',
+            muted: '#6D6785',
+            border: 'rgba(107, 92, 165, 0.22)',
+            pillBg: 'rgba(107, 92, 165, 0.1)',
+            issueLeft: 'ISSUE 03 · VINYL LP',
+            issueRight: `SIDE A · ${heroYear}`,
+            kicker: 'THE INDIE VINYL EDITION',
+            frameBadge: '33 RPM · FOREVER TRACK',
+            ampBg: '#6B5CA5',
+          };
+
+    return (
+      <section
+        style={{ color: palette.ink }}
+        className={`relative overflow-hidden ${palette.bg} ${topOffset} px-5 py-10 sm:px-9 sm:py-14`}
+      >
+        {/* Top Contemporary Editorial Masthead Bar */}
+        <div
+          style={{ borderColor: palette.border, color: palette.muted }}
+          className="relative z-10 mx-auto flex max-w-[540px] items-center justify-between border-y py-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.22em]"
+        >
+          <span>{palette.issueLeft}</span>
+          <span style={{ color: palette.accent }}>●</span>
+          <span>{palette.issueRight}</span>
+        </div>
+
+        {/* Clean Modern Typography Header (Shared Youth Editorial Hierarchy) */}
+        <div className="relative z-10 mx-auto mt-7 max-w-[520px] text-center">
+          <EditableSlot slotId="heroSubtitle" label="Tiêu đề mở đầu" controls={subElementControls}>
+            <span
+              style={{
+                backgroundColor: palette.pillBg,
+                color: palette.accent,
+              }}
+              className="inline-block rounded-full px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em]"
+            >
+              {palette.kicker}
+            </span>
+          </EditableSlot>
+
+          <EditableSlot slotId="heroNames" label="Tên cô dâu chú rể" controls={subElementControls}>
+            <h1
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', color: palette.ink }}
+              className={`mt-4 font-semibold leading-[1.04] tracking-tight ${
+                isMobileFrame ? 'text-[2.45rem]' : 'text-[2.65rem] sm:text-[3.55rem]'
+              }`}
+            >
+              <SmartCoupleNames
+                left={groom}
+                sep={
+                  <span
+                    style={{ backgroundColor: palette.ampBg }}
+                    className="mx-2.5 inline-flex h-7 w-7 -translate-y-1.5 items-center justify-center rounded-full font-sans text-xs font-bold italic text-white sm:h-8 sm:w-8 sm:text-sm"
+                  >
+                    &amp;
+                  </span>
+                }
+                sepText="&"
+                right={bride}
+              />
+            </h1>
+          </EditableSlot>
+        </div>
+
+        {/* Modern Editorial Framed Portrait (Customised per Motif: 35mm Film / Coastal Frame / Vinyl Sleeve) */}
+        <div className="relative z-10 mx-auto mt-7 max-w-[440px]">
+          {isFilm ? (
+            /* Y1: 35mm Analog Contact-Sheet Film Frame */
+            <div className="mx-auto max-w-[360px] rounded-[10px] bg-[#1C1B19] p-2.5 shadow-[0_24px_52px_-20px_rgba(28,27,25,0.45)]">
+              <div className="mb-1.5 flex items-center justify-between px-1 font-mono text-[8.5px] tracking-[0.2em] text-[#E6B89C]/80">
+                <span>◀ 24A</span>
+                <span>{palette.frameBadge}</span>
+                <span>25 ▶</span>
+              </div>
+              <div className="hero-image-frame relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-[#2D2A27]">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  style={photoStyle}
+                  className="wedding-photo-vivid h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded bg-black/55 px-2 py-0.5 font-mono text-[9px] tracking-[0.18em] text-[#F5C5A3] backdrop-blur-xs">
+                  {heroDay}.{heroMonth}.{heroYear}
+                </div>
+              </div>
+              <div className="mt-2 flex items-center justify-between px-1 font-mono text-[8px] uppercase tracking-[0.22em] text-white/55">
+                <span>FILM ARCHIVE</span>
+                <span>{groom} + {bride}</span>
+              </div>
+            </div>
+          ) : isCoastal ? (
+            /* Y2: Crisp Modern Coastal Art-Gallery Poster Card */
+            <div className="relative mx-auto max-w-[360px] rounded-[20px] border border-[#BFDBFE] bg-white p-2.5 shadow-[0_26px_54px_-22px_rgba(30,77,183,0.28)]">
+              <div className="hero-image-frame relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-[#E8F1FC]">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  style={photoStyle}
+                  className="wedding-photo-vivid h-full w-full object-cover"
+                />
+                <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 font-mono text-[8.5px] font-bold uppercase tracking-[0.2em] text-[#1E4DB7] shadow-xs backdrop-blur-sm">
+                  {palette.frameBadge}
+                </div>
+              </div>
+              <div className="mt-2.5 flex items-center justify-between px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E4DB7]">
+                <span>{heroWeekday}</span>
+                <span className="font-mono text-[#0F234A]">
+                  {heroDay} · {heroMonth} · {heroYear}
+                </span>
+              </div>
+            </div>
+          ) : (
+            /* Y3: Indie Vinyl Album Cover with Peeking Grooved Vinyl Disc */
+            <div className="relative mx-auto flex max-w-[370px] items-center justify-center pr-7 sm:pr-10">
+              {/* Peeking Glossy Grooved Vinyl Disc */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'repeating-radial-gradient(circle at 50% 50%, #161422 0px, #161422 2px, #242038 3px, #14121F 5px)',
+                  boxShadow: '0 16px 34px rgba(30,27,46,0.34)',
+                }}
+                className="pointer-events-none absolute right-0 top-1/2 flex aspect-square w-[68%] -translate-y-1/2 items-center justify-center rounded-full border border-white/10"
+              >
+                <div className="flex h-[34%] w-[34%] flex-col items-center justify-center rounded-full border border-white/35 bg-gradient-to-br from-[#9D8FD1] to-[#5B4C94] text-center text-white">
+                  <span className="font-mono text-[7px] font-bold tracking-widest">LP</span>
+                  <span className="mt-0.5 h-2 w-2 rounded-full bg-[#161422]" />
+                </div>
+              </div>
+
+              {/* Front Square Album Jacket */}
+              <div className="relative z-10 w-[84%] rounded-[14px] border border-[#D4CEE8] bg-white p-2 shadow-[0_24px_48px_-18px_rgba(30,27,46,0.32)]">
+                <div className="hero-image-frame relative aspect-square w-full overflow-hidden rounded-[9px] bg-[#ECEAF5]">
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${groom} & ${bride}`}
+                    style={photoStyle}
+                    className="wedding-photo-vivid h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#1E1B2E]/80 px-2.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.2em] text-[#E6E0FA] backdrop-blur-xs">
+                    {palette.frameBadge}
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between px-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[#6B5CA5]">
+                  <span>TRACK 01</span>
+                  <span className="text-[#1E1B2E]">
+                    {heroDay}.{heroMonth}.{heroYear}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Shared Clean Modern Editorial Date & Venue Strip */}
+        <EditableSlot slotId="heroDate" label="Ngày giờ cưới" controls={subElementControls}>
+          <div
+            style={{ borderColor: palette.border }}
+            className="relative z-10 mx-auto mt-8 grid max-w-[460px] grid-cols-3 items-center divide-x border-y py-3.5 text-center"
+          >
+            <div className="px-2">
+              <p style={{ color: palette.muted }} className="font-mono text-[9px] uppercase tracking-[0.22em]">
+                NGÀY CƯỚI
+              </p>
+              <p className="mt-1 text-xs font-bold sm:text-sm">{heroWeekday}</p>
+            </div>
+            <div className="px-2">
+              <p
+                style={{ color: palette.accent, fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="text-2xl font-bold leading-none sm:text-3xl"
+              >
+                {heroDay}.{heroMonth}
+              </p>
+              <p style={{ color: palette.muted }} className="mt-0.5 font-mono text-[10px] tracking-[0.2em]">
+                {heroYear}
+              </p>
+            </div>
+            <div className="px-2">
+              <p style={{ color: palette.muted }} className="font-mono text-[9px] uppercase tracking-[0.22em]">
+                GIỜ ĐÓN KHÁCH
+              </p>
+              <p className="mt-1 text-xs font-bold sm:text-sm">{timeShort}</p>
+            </div>
+          </div>
+        </EditableSlot>
+
+        {primaryEvent && (
+          <div className="relative z-10 mx-auto mt-4 max-w-[420px] text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.16em]">{primaryEvent.venueName}</p>
+            <p style={{ color: palette.muted }} className="mt-1 text-xs leading-relaxed">
+              {primaryEvent.address}
+            </p>
+          </div>
+        )}
+
+        {freeWatermark}
+      </section>
+    );
+  }
 
   // M4. PHONG CÁCH ĐƠN GIẢN — Thiệp Giấy Kem Viền Vàng Kép & Hoa Mẫu Đơn Màu Nước
   if (layout === 'vn-phong-cach-don-gian') {

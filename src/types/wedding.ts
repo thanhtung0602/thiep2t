@@ -235,7 +235,10 @@ export type Envelope3DStyleOption =
   | 'cinema-paper-envelope'
   | 'cinema-film-cassette'
   | 'cinema-boarding-sleeve'
-  | 'cinema-vinyl-sleeve';
+  | 'cinema-vinyl-sleeve'
+  | 'cinema-acrylic-locket'
+  | 'cinema-atelier-window'
+  | 'cinema-fan-unfold';
 
 export type GalleryStyleOption =
   | 'auto'

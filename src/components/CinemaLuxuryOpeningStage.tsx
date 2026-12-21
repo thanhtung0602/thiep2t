@@ -12,7 +12,10 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-paper-envelope'
   | 'cinema-film-cassette'
   | 'cinema-boarding-sleeve'
-  | 'cinema-vinyl-sleeve';
+  | 'cinema-vinyl-sleeve'
+  | 'cinema-acrylic-locket'
+  | 'cinema-atelier-window'
+  | 'cinema-fan-unfold';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -24,6 +27,9 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-film-cassette',
   'cinema-boarding-sleeve',
   'cinema-vinyl-sleeve',
+  'cinema-acrylic-locket',
+  'cinema-atelier-window',
+  'cinema-fan-unfold',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -2298,6 +2304,746 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               className="cursor-pointer rounded-full transition hover:bg-[#6B5CA5] active:scale-[0.98]"
             >
               Rút đĩa than phát nhạc
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 10. T2T-011 (KÍNH MỜ SƯƠNG HỒNG) — HỘP PHA LÊ KÍNH MỜ & KHÓA TRÁI TIM TRƯỢT LÊN
+  //     Crystal-Frosted Acrylic Keepsake Case + Rotating Rose-Gold Heart Turn-Clasp
+  // =========================================================================
+  if (architecture === 'cinema-acrylic-locket') {
+    const claspRotate = isStarted ? 90 : p * 90;
+    const claspAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.4);
+    const glassSlideY = isStarted ? -96 : -(p * 62);
+    const glassTiltX = isStarted ? 16 : p * 10;
+    const caseW = contained ? 256 : 298;
+    const caseH = contained ? 314 : 362;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 46% 32%, #F9ECF0 0%, #EEDCE2 56%, #E2C9D2 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#45242D',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Dreamy Soft-Focus Couple Photo Atmosphere Behind Tabletop */}
+        {coverPhoto && (
+          <img
+            src={coverPhoto}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-22 blur-[6px]"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(255,250,252,0.58) 0%, rgba(235,212,220,0.82) 80%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#F7CBD6')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -14 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8E4B5D]">
+            {isBirthday ? 'Hộp pha lê kỷ niệm' : 'Hộp kính pha lê sương hồng'}
+          </p>
+
+          {/* CRYSTAL ACRYLIC SLIDING DISPLAY CASE */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${caseW}px`,
+              height: `${caseH}px`,
+              perspective: '1300px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Outer Rose-Gold Brushed Metal Frame Tray */}
+            <div
+              style={{
+                background: 'linear-gradient(155deg, #FFF9FA 0%, #F7E8EC 100%)',
+                border: '2px solid rgba(255, 255, 255, 0.85)',
+                boxShadow:
+                  '0 26px 56px -18px rgba(102, 46, 62, 0.36), inset 0 0 0 1px rgba(196, 132, 148, 0.38)',
+              }}
+              className="absolute inset-0 z-0 rounded-[20px]"
+            />
+
+            {/* RECESSED BLUSH-PEARL INVITATION REVEALED AS CRYSTAL PANE SLIDES UP */}
+            <motion.div
+              animate={{
+                scale: isStarted ? 1.04 : 0.96 + p * 0.04,
+                y: isStarted ? -6 : 0,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.75 : 0, ease: SILK_EASE }
+              }
+              className="absolute inset-3 z-10 flex flex-col items-center justify-between overflow-hidden rounded-[14px] border border-[#E7BAC6]/65 bg-white/92 px-5 py-5 text-center shadow-inner"
+            >
+              <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#A85568]">
+                {isBirthday ? 'Crystal Edition' : 'Save The Date'}
+              </span>
+
+              <div className="flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-3 h-24 w-20 overflow-hidden rounded-t-full border-2 border-[#E7BAC6] bg-[#FFF7F8] p-0.5 shadow-sm sm:h-28 sm:w-24">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-t-full object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={{
+                    ...PLAYFAIR,
+                    color: '#45242D',
+                  }}
+                  className={`italic leading-tight ${contained ? 'text-2xl' : 'text-[27px]'}`}
+                >
+                  {coupleLine}
+                </h2>
+                <div className="my-2 flex items-center gap-2">
+                  <span className="h-px w-8 bg-[#DDAAB6]" />
+                  <span className="text-[10px] text-[#B56576]">✦</span>
+                  <span className="h-px w-8 bg-[#DDAAB6]" />
+                </div>
+                <p
+                  style={CORMORANT}
+                  className="text-sm font-semibold tracking-[0.16em] text-[#6B3B48] sm:text-base"
+                >
+                  {dottedDate}
+                </p>
+              </div>
+
+              <p style={LORA} className="text-[11px] italic text-[#8A5C68]">
+                {cleanGuest ? `Trân trọng kính mời ${cleanGuest}` : 'Trân trọng kính mời quý khách'}
+              </p>
+            </motion.div>
+
+            {/* SLIDING FROSTED CRYSTAL ACRYLIC FRONT PANE (GLIDES UPWARD LIKE A MUSEUM CASE) */}
+            <motion.div
+              animate={{
+                y: `${glassSlideY}%`,
+                rotateX: glassTiltX,
+                opacity: isStarted ? 0.08 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: 'top center',
+                background:
+                  'linear-gradient(145deg, rgba(255,255,255,0.72) 0%, rgba(252,238,243,0.62) 52%, rgba(246,225,232,0.74) 100%)',
+                border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                boxShadow:
+                  '0 14px 32px rgba(102, 46, 62, 0.16), inset 0 2px 6px rgba(255,255,255,0.85)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between overflow-hidden rounded-[20px] px-5 py-7 text-center backdrop-blur-[9px]"
+            >
+              {/* Specular Diagonal Glass Reflection */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(125deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.12) 28%, transparent 52%, rgba(255,255,255,0.22) 100%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              <div className="relative z-10">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#9A5164]">
+                  {isBirthday ? 'Acrylic Keepsake' : 'Trân Trọng Kính Mời'}
+                </p>
+                <div className="mx-auto mt-2.5 flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[#C78596] bg-white/55">
+                  <span style={CORMORANT} className="text-base font-semibold italic text-[#7B3B4C]">
+                    {sealText}
+                  </span>
+                </div>
+              </div>
+
+              <div className="relative z-10">
+                <p
+                  style={GREAT_VIBES}
+                  className={`text-[#5E2B39] ${contained ? 'text-3xl' : 'text-[34px]'}`}
+                >
+                  {coupleLine}
+                </p>
+                <p style={LORA} className="mt-1 text-xs font-medium text-[#8B5261]">
+                  {cleanGuest ? `Kính gửi ${cleanGuest}` : dottedDate}
+                </p>
+              </div>
+
+              {/* Rotating Rose-Gold Heart Turn-Clasp at Bottom of Acrylic Lid */}
+              <motion.div
+                animate={{
+                  rotate: claspRotate,
+                  opacity: claspAlpha,
+                  scale: isStarted ? 0.65 : 1 - p * 0.2,
+                }}
+                transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
+                style={{
+                  background:
+                    'linear-gradient(135deg, #F5CFD7 0%, #C87B8C 52%, #924557 100%)',
+                  boxShadow:
+                    '0 8px 20px rgba(128, 56, 74, 0.36), inset 0 1px 3px rgba(255,255,255,0.75)',
+                }}
+                className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/85 text-white"
+              >
+                <Heart className="h-5 w-5 fill-current" />
+              </motion.div>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #A85568 0%, #C77486 100%)',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(168, 85, 104, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Mở hộp pha lê
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 11. T2T-012 (KÍNH MỜ RỪNG THÔNG) — CỬA SỔ VÒM BIỆT THỰ ĐÀ LẠT MỞ ĐÔI CHỚP KÍNH
+  //     French-Villa Arched Conservatory Window + Twin Lattice Glass Shutters + Brass Lever
+  // =========================================================================
+  if (architecture === 'cinema-atelier-window') {
+    const shutterSwing = isStarted ? 130 : Math.min(92, p * 92);
+    const leverRotate = isStarted ? -48 : -(p * 42);
+    const leverAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.4);
+    const winW = contained ? 256 : 298;
+    const winH = contained ? 326 : 378;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 50% 28%, #DCE8E0 0%, #C5D7CB 56%, #B1C8B9 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#1A3026',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Subtle Pine-Forest Soft Atmosphere Behind Window Frame */}
+        {coverPhoto && (
+          <img
+            src={coverPhoto}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-20 blur-[6px]"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(240,248,243,0.52) 0%, rgba(188,210,196,0.82) 82%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#E8DFB8')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.07, y: -10 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#2F5240]">
+            {isBirthday ? 'Cửa sổ vườn thông' : 'Cửa sổ nắng rừng thông'}
+          </p>
+
+          {/* ARCHED FRENCH-VILLA CONSERVATORY WINDOW */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${winW}px`,
+              height: `${winH}px`,
+              perspective: '1350px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Outer Arched Timber Frame Shell */}
+            <div
+              style={{
+                background: 'linear-gradient(160deg, #2E5241 0%, #1C372A 100%)',
+                boxShadow:
+                  '0 28px 54px -18px rgba(20, 42, 32, 0.52), inset 0 1px 0 rgba(255,255,255,0.22)',
+              }}
+              className="absolute inset-0 z-0 rounded-t-full rounded-b-[14px] p-[9px]"
+            >
+              {/* SUNLIT INTERIOR ARCH REVEALED AS BOTH GLASS SHUTTERS SWING OUT */}
+              <div className="relative flex h-full w-full flex-col items-center justify-end overflow-hidden rounded-t-full rounded-b-[8px] bg-[#F5FAF6] text-center">
+                {coverPhoto && (
+                  <img
+                    src={coverPhoto}
+                    alt={fullCoupleLine}
+                    className="wedding-photo-vivid absolute inset-0 h-full w-full object-cover object-top"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(24,48,36,0.12) 0%, rgba(24,48,36,0.18) 52%, rgba(16,34,25,0.78) 100%)',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+                <motion.div
+                  animate={{
+                    opacity: isStarted ? 1 : 0.25 + p * 0.75,
+                    y: isStarted ? 0 : 12,
+                  }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 1.5, delay: isStarted ? 0.65 : 0, ease: SILK_EASE }
+                  }
+                  className="relative z-10 px-4 pb-5 text-white"
+                >
+                  <p className="text-[8.5px] font-semibold uppercase tracking-[0.3em] text-[#E6DAB2]">
+                    {cleanGuest ? `Kính mời ${cleanGuest}` : 'Dalat Pine Garden'}
+                  </p>
+                  <h2
+                    style={PLAYFAIR}
+                    className={`mt-1 italic leading-tight text-white drop-shadow ${
+                      contained ? 'text-2xl' : 'text-[27px]'
+                    }`}
+                  >
+                    {coupleLine}
+                  </h2>
+                  <p
+                    style={CORMORANT}
+                    className="mt-1 text-sm font-semibold tracking-[0.18em] text-[#F1E7C8]"
+                  >
+                    {dottedDate}
+                  </p>
+                </motion.div>
+              </div>
+            </div>
+
+            {/* LEFT ARCHED LATTICE GLASS SHUTTER (SWINGS OUTWARD LEFT) */}
+            <motion.div
+              animate={{
+                rotateY: -shutterSwing,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.3 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: 'left center',
+                backfaceVisibility: 'hidden',
+                left: '9px',
+                top: '9px',
+                bottom: '9px',
+                width: 'calc(50% - 9px)',
+                borderTopLeftRadius: '999px',
+                borderBottomLeftRadius: '8px',
+                background:
+                  'linear-gradient(135deg, rgba(243,250,245,0.88) 0%, rgba(224,238,229,0.84) 100%)',
+                border: '2px solid #2E5241',
+                borderRightWidth: '1.5px',
+                boxShadow: 'inset 0 0 18px rgba(255,255,255,0.65)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute z-20 overflow-hidden backdrop-blur-[8px]"
+            >
+              {/* French Window Mullion Grid Bars */}
+              <div className="absolute inset-x-0 top-[36%] h-[2px] bg-[#2E5241]/65" />
+              <div className="absolute inset-x-0 top-[66%] h-[2px] bg-[#2E5241]/65" />
+              <div className="absolute inset-y-0 left-1/2 w-[1.5px] bg-[#2E5241]/35" />
+            </motion.div>
+
+            {/* RIGHT ARCHED LATTICE GLASS SHUTTER (SWINGS OUTWARD RIGHT) */}
+            <motion.div
+              animate={{
+                rotateY: shutterSwing,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.3 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: 'right center',
+                backfaceVisibility: 'hidden',
+                right: '9px',
+                top: '9px',
+                bottom: '9px',
+                width: 'calc(50% - 9px)',
+                borderTopRightRadius: '999px',
+                borderBottomRightRadius: '8px',
+                background:
+                  'linear-gradient(225deg, rgba(243,250,245,0.88) 0%, rgba(224,238,229,0.84) 100%)',
+                border: '2px solid #2E5241',
+                borderLeftWidth: '1.5px',
+                boxShadow: 'inset 0 0 18px rgba(255,255,255,0.65)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute z-20 overflow-hidden backdrop-blur-[8px]"
+            >
+              {/* French Window Mullion Grid Bars */}
+              <div className="absolute inset-x-0 top-[36%] h-[2px] bg-[#2E5241]/65" />
+              <div className="absolute inset-x-0 top-[66%] h-[2px] bg-[#2E5241]/65" />
+              <div className="absolute inset-y-0 left-1/2 w-[1.5px] bg-[#2E5241]/35" />
+            </motion.div>
+
+            {/* CENTER ANTIQUE-BRASS WINDOW LATCH & MONOGRAM PLAQUE */}
+            <motion.div
+              animate={{ opacity: leverAlpha, scale: isStarted ? 0.72 : 1 - p * 0.22 }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-x-6 top-[47%] z-30 flex -translate-y-1/2 flex-col items-center text-center"
+            >
+              <div
+                style={{
+                  background: 'rgba(252, 255, 253, 0.92)',
+                  border: '1px solid #9CB8A6',
+                  boxShadow: '0 10px 24px rgba(20, 42, 32, 0.22)',
+                }}
+                className="rounded-2xl px-4 py-3 backdrop-blur-sm"
+              >
+                <p className="text-[8.5px] font-semibold uppercase tracking-[0.26em] text-[#4C6E5B]">
+                  {cleanGuest ? `Kính gửi ${cleanGuest}` : 'Trân trọng kính mời'}
+                </p>
+                <p style={PLAYFAIR} className="mt-0.5 text-lg italic font-semibold text-[#1A3026]">
+                  {coupleLine}
+                </p>
+                <div className="mt-2 flex items-center justify-center">
+                  <motion.span
+                    animate={{ rotate: leverRotate }}
+                    transition={isDragging ? dragTrans : { duration: 0.75, ease: SILK_EASE }}
+                    style={{
+                      background:
+                        'linear-gradient(135deg, #E8CA82 0%, #B4893D 55%, #7E5B1E 100%)',
+                    }}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/70 text-[11px] font-bold text-[#FFF9EC] shadow-md"
+                  >
+                    {sealText.slice(0, 1)}
+                  </motion.span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: '#2B4E3D',
+                color: '#F5FAF6',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(32, 62, 48, 0.52)',
+              }}
+              className="cursor-pointer rounded-full transition hover:bg-[#1E3B2D] active:scale-[0.98]"
+            >
+              Mở cửa sổ nắng
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 12. T2T-013 (KÍNH MỜ HOÀNG HÔN) — QUẠT XẾP LỤA HOÀNG HÔN BUNG XÒE ÁNH KIM
+  //     5-Pleat Champagne-Silk Couture Folding Fan + Golden Pivot Rivet & Silk Tassel
+  // =========================================================================
+  if (architecture === 'cinema-fan-unfold') {
+    const fanAngles = [-46, -23, 0, 23, 46];
+    const fanSpread = isStarted ? 1 : p * 0.78;
+    const tasselAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const fanW = contained ? 148 : 172;
+    const fanH = contained ? 234 : 272;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 50% 34%, #F5ECDC 0%, #E7D8BE 58%, #D8C4A3 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#382B1D',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Warm Sunset Ao Dai Soft Backdrop */}
+        {coverPhoto && (
+          <img
+            src={coverPhoto}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-20 blur-[6px]"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(254,249,239,0.56) 0%, rgba(226,208,176,0.82) 82%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#F6DFA4')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.06, y: -14 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[380px] flex-col items-center gap-6"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#835F28]">
+            {isBirthday ? 'Quạt lụa ánh kim' : 'Quạt lụa hoàng hôn Champagne'}
+          </p>
+
+          {/* 5-PLEAT CHAMPAGNE-SILK FOLDING FAN STAGE */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: contained ? '290px' : '346px',
+              height: contained ? '266px' : '308px',
+              cursor: 'pointer',
+            }}
+            className="relative flex items-end justify-center pb-4"
+          >
+            {fanAngles.map((targetDeg, idx) => {
+              const isCenterLeaf = idx === 2;
+              const currentDeg = targetDeg * fanSpread;
+              return (
+                <motion.div
+                  key={idx}
+                  animate={{
+                    rotate: currentDeg,
+                    y: isStarted && isCenterLeaf ? -10 : 0,
+                  }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : {
+                          duration: 2.05,
+                          delay: isStarted ? 0.22 + Math.abs(idx - 2) * 0.08 : 0,
+                          ease: SILK_EASE,
+                        }
+                  }
+                  style={{
+                    width: `${fanW}px`,
+                    height: `${fanH}px`,
+                    transformOrigin: '50% 92%',
+                    zIndex: isCenterLeaf ? 30 : 20 - Math.abs(idx - 2) * 4,
+                    background: isCenterLeaf
+                      ? 'linear-gradient(180deg, rgba(255,253,248,0.96) 0%, rgba(248,238,218,0.94) 100%)'
+                      : 'linear-gradient(180deg, rgba(252,246,234,0.88) 0%, rgba(235,216,181,0.86) 100%)',
+                    border: '1.5px solid rgba(196, 156, 86, 0.72)',
+                    boxShadow: isCenterLeaf
+                      ? '0 22px 44px -14px rgba(84, 58, 22, 0.4)'
+                      : '0 14px 28px -14px rgba(84, 58, 22, 0.25)',
+                    willChange: 'transform',
+                  }}
+                  className="pointer-events-none absolute bottom-4 flex flex-col items-center justify-between overflow-hidden rounded-t-[86px] rounded-b-[26px] px-3 pb-7 pt-5 text-center backdrop-blur-sm"
+                >
+                  {/* Delicate Gold Filigree Arch Border */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-2 rounded-t-[80px] rounded-b-[22px] border border-[#C6A056]/45"
+                  />
+
+                  {isCenterLeaf ? (
+                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-between">
+                      <span className="text-[7.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7232]">
+                        {isBirthday ? 'Golden Hour' : 'Save The Date'}
+                      </span>
+
+                      {coverPhoto && (
+                        <div className="my-1.5 h-20 w-16 overflow-hidden rounded-t-full border border-[#CFA960] bg-[#FAF3E6] p-0.5 shadow-xs sm:h-24 sm:w-20">
+                          <img
+                            src={coverPhoto}
+                            alt={fullCoupleLine}
+                            className="h-full w-full rounded-t-full object-cover object-top"
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <h2
+                          style={{
+                            ...PLAYFAIR,
+                            color: '#382B1D',
+                          }}
+                          className={`italic font-semibold leading-tight ${
+                            contained ? 'text-[17px]' : 'text-[20px]'
+                          }`}
+                        >
+                          {coupleLine}
+                        </h2>
+                        <p
+                          style={CORMORANT}
+                          className="mt-1 text-xs font-semibold tracking-[0.14em] text-[#8E6526]"
+                        >
+                          {dottedDate}
+                        </p>
+                        {cleanGuest && (
+                          <p
+                            style={LORA}
+                            className="mt-0.5 max-w-[130px] truncate text-[9.5px] italic text-[#6D5639]"
+                          >
+                            {cleanGuest}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-start pt-4 opacity-55">
+                      <span className="text-xs text-[#A87D36]">✦</span>
+                      <div className="mt-3 h-24 w-px bg-gradient-to-b from-[#C6A056]/70 to-transparent" />
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
+
+            {/* GOLDEN PIVOT RIVET PIN & SILK TASSEL AT FAN BASE */}
+            <div className="pointer-events-none relative z-40 flex flex-col items-center">
+              <div
+                style={{
+                  background:
+                    'radial-gradient(circle at 32% 28%, #FFF3C4 0%, #D4A94E 54%, #8B631E 100%)',
+                  boxShadow: '0 4px 12px rgba(72, 48, 16, 0.45)',
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/80"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#5E4112]" />
+              </div>
+              <motion.div
+                animate={{ opacity: tasselAlpha, y: isStarted ? 16 : p * 8 }}
+                transition={isDragging ? dragTrans : { duration: 0.8, ease: SILK_EASE }}
+                className="mt-0.5 flex flex-col items-center"
+              >
+                <span className="h-3 w-[2px] bg-[#B68C3B]" />
+                <span
+                  style={{
+                    background: 'linear-gradient(180deg, #D9B15F 0%, #9E7227 100%)',
+                  }}
+                  className="h-6 w-2.5 rounded-b-full opacity-90"
+                />
+              </motion.div>
+            </div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #8F6726 0%, #B88B3E 100%)',
+                color: '#FFFDF8',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(132, 92, 32, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Xòe quạt mở thiệp
             </button>
           </div>
         </motion.div>

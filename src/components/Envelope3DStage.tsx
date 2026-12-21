@@ -115,6 +115,24 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Bóc tem niêm phong trên vỏ album cưới vuông tối giản, đĩa than LP khắc rãnh xoay mượt trượt ra khỏi bìa hòa cùng nhạc cưới',
   },
   {
+    id: 'cinema-acrylic-locket',
+    emoji: '🪞',
+    label: 'Kính Mờ • Hộp Pha Lê Trượt Nắp & Khóa Trái Tim',
+    desc: 'Xoay mở chốt trái tim vàng hồng trên hộp kính pha lê mờ, tấm kính trượt nhẹ lên trên hé lộ thiệp cưới sương hồng tinh khôi',
+  },
+  {
+    id: 'cinema-atelier-window',
+    emoji: '🪟',
+    label: 'Kính Mờ • Cửa Sổ Vòm Đà Lạt Mở Đôi Chớp Kính',
+    desc: 'Gạt tay nắm đồng cổ mở tung hai cánh cửa sổ vòm chia ô kính mờ kiểu biệt thự Đà Lạt, đón ánh nắng rừng thông lộ thiệp',
+  },
+  {
+    id: 'cinema-fan-unfold',
+    emoji: '🪭',
+    label: 'Kính Mờ • Quạt Xếp Lụa Hoàng Hôn Bung Xòe Ánh Kim',
+    desc: 'Tháo dải tua lụa vàng, 5 nan quạt lụa Champagne mờ bung xòe hình cánh cung rực rỡ nâng khung thiệp hoàng hôn lên giữa',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1574,6 +1592,21 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Rút đĩa than phát nhạc',
     hint: 'Chạm vỏ album hoặc kéo đĩa than sang phải để mở nhạc & thiệp cưới',
   },
+  'cinema-acrylic-locket': {
+    badge: 'Hộp Pha Lê Kính Mờ & Khóa Trái Tim',
+    defaultBtn: 'Mở hộp pha lê',
+    hint: 'Chạm chốt trái tim hoặc vuốt lên để trượt tấm kính pha lê mở thiệp',
+  },
+  'cinema-atelier-window': {
+    badge: 'Cửa Sổ Vòm Biệt Thự Đà Lạt',
+    defaultBtn: 'Mở cửa sổ nắng',
+    hint: 'Chạm tay nắm đồng hoặc vuốt ngang mở hai cánh cửa sổ vòm kính',
+  },
+  'cinema-fan-unfold': {
+    badge: 'Quạt Xếp Lụa Hoàng Hôn Ánh Kim',
+    defaultBtn: 'Xòe quạt mở thiệp',
+    hint: 'Chạm nút hoặc vuốt ngang để 5 nan quạt lụa Champagne bung xòe',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1625,7 +1658,8 @@ function computeInteractivePullProgress(
     case 'cinema-wax-folio-letter':
     case 'cinema-editorial-magazine':
     case 'cinema-paper-envelope':
-      // Lift ribbon lid / top flap / bell jar / full-screen silk veil / editorial cover card upward
+    case 'cinema-acrylic-locket':
+      // Lift ribbon lid / top flap / bell jar / acrylic glass pane upward
       raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':
@@ -1653,7 +1687,9 @@ function computeInteractivePullProgress(
     case 'cinema-film-cassette':
     case 'cinema-boarding-sleeve':
     case 'cinema-vinyl-sleeve':
-      // Part doors / tear right / slide vinyl / open passport horizontally
+    case 'cinema-atelier-window':
+    case 'cinema-fan-unfold':
+      // Part doors / tear right / slide vinyl / open window / unfold fan horizontally
       raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.55) / 105;
       break;
     case 'cinema-silk-ribbon-unveil':

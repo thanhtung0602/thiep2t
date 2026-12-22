@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, ChevronLeft, ChevronRight, Expand, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { GalleryStyleOption, TemplateCoverLayout } from '../types/wedding';
 import {
   Gallery3DStageMode,
@@ -617,7 +617,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
 
     // Monotonic step counter guarantees continuous 120fps 3D physics with ZERO wrap-around jumps!
     const [activeStep, setActiveStep] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(true);
     const [stageWidth, setStageWidth] = useState(isMobileFrame ? 360 : 760);
 
     // Measure live container width so 3D wing spacing scales identically on 360px phones & 1000px desktops
@@ -679,7 +678,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       2200,
       Math.min(3000, Math.round(signature.intervalMs * 0.62))
     );
-    const shouldAutoAdvance = total > 1 && isPlaying && !pauseAutoPlay;
+    const shouldAutoAdvance = total > 1 && !pauseAutoPlay;
 
     // Reset full 2–3s timer after every manual swipe/click or automatic step for exact bar sync
     useEffect(() => {
@@ -810,46 +809,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   aria-hidden="true"
                   className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/22 to-transparent"
                 />
-
-                {/* Top Floating Editorial Controls */}
-                <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-white/30 bg-black/45 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-white backdrop-blur-md">
-                    {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                  </span>
-                  <div className="pointer-events-auto flex items-center gap-1.5">
-                    {total > 1 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsPlaying((p) => !p);
-                        }}
-                        aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/70"
-                      >
-                        {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="ml-0.5 h-3 w-3 fill-current" />}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectPhoto(safeIndex);
-                      }}
-                      aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
-                      className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/30 bg-black/45 px-2.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/70"
-                    >
-                      {isPreview ? (
-                        <>
-                          <Camera className="h-3 w-3 text-[#F5DFA9]" />
-                          <span className="text-[#F5DFA9]">Đổi ảnh</span>
-                        </>
-                      ) : (
-                        <Expand className="h-3 w-3" />
-                      )}
-                    </button>
-                  </div>
-                </div>
 
                 {/* Bottom Golden Progress Rail */}
                 {shouldAutoAdvance && (
@@ -991,45 +950,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   aria-hidden="true"
                   className="thiep-glass-sheen pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/22 to-transparent"
                 />
-
-                <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex items-center justify-between gap-1">
-                  <span className="rounded-full bg-black/48 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-widest text-white backdrop-blur-md">
-                    {String(safeIndex + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
-                  </span>
-                  <div className="pointer-events-auto flex items-center gap-1">
-                    {total > 1 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsPlaying((p) => !p);
-                        }}
-                        aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/48 text-white backdrop-blur-md transition hover:bg-black/70"
-                      >
-                        {isPlaying ? <Pause className="h-2.5 w-2.5" /> : <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectPhoto(safeIndex);
-                      }}
-                      aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
-                      className="flex h-6 cursor-pointer items-center gap-1 rounded-full bg-black/48 px-2 text-[9.5px] font-semibold text-white backdrop-blur-md transition hover:bg-black/70"
-                    >
-                      {isPreview ? (
-                        <>
-                          <Camera className="h-2.5 w-2.5 text-[#F5DFA9]" />
-                          <span className="text-[#F5DFA9]">Đổi ảnh</span>
-                        </>
-                      ) : (
-                        <Expand className="h-2.5 w-2.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
 
                 {shouldAutoAdvance && (
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/25">
@@ -1195,50 +1115,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/68 via-black/20 to-transparent"
               />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/48 to-transparent"
-              />
-
-              {/* Top Cinema Header */}
-              <div className="pointer-events-none absolute inset-x-3 top-2.5 z-20 flex items-center justify-between gap-2">
-                <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.26em] text-[#F5DFA9]">
-                  SCENE {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                </span>
-                <div className="pointer-events-auto flex items-center gap-1.5">
-                  {total > 1 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsPlaying((p) => !p);
-                      }}
-                      aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục'}
-                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75"
-                    >
-                      {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="ml-0.5 h-3 w-3 fill-current" />}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectPhoto(safeIndex);
-                    }}
-                    aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
-                    className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/25 bg-black/50 px-2.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75"
-                  >
-                    {isPreview ? (
-                      <>
-                        <Camera className="h-3 w-3 text-[#F5DFA9]" />
-                        <span className="text-[#F5DFA9]">Đổi ảnh</span>
-                      </>
-                    ) : (
-                      <Expand className="h-3 w-3" />
-                    )}
-                  </button>
-                </div>
-              </div>
 
               {/* Bottom Poetic Subtitle & Progress Bar */}
               <div className="pointer-events-none absolute inset-x-3.5 bottom-3 z-20 flex items-end justify-between gap-2">
@@ -1460,7 +1336,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 boxShadow: '0 18px 40px rgba(0,0,0,0.45)',
               }}
               className={`pointer-events-none absolute z-[54] flex items-center justify-center rounded-full border border-white/15 ${
-                isPlaying && !pauseAutoPlay ? 'animate-spin-slow' : ''
+                !pauseAutoPlay ? 'animate-spin-slow' : ''
               }`}
             >
               {/* Glossy vinyl light reflection */}
@@ -1660,55 +1536,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                               ))}
                             </div>
                           )}
-
-                          {/* Top Floating Counter + Play/Pause + Zoom/Change Photo */}
-                          <div
-                            className={`pointer-events-none absolute inset-x-2.5 z-20 flex items-center justify-between gap-1.5 ${
-                              signature.indicator === 'story-bars' ? 'top-4.5' : 'top-2.5'
-                            }`}
-                          >
-                            <span className="rounded-full bg-black/48 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-widest text-white backdrop-blur-md">
-                              {String(photoIdx + 1).padStart(2, '0')}/{String(total).padStart(2, '0')}
-                            </span>
-
-                            <div className="pointer-events-auto flex items-center gap-1">
-                              {total > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setIsPlaying((p) => !p);
-                                  }}
-                                  aria-label={isPlaying ? 'Tạm dừng tự lướt ảnh' : 'Tiếp tục tự lướt ảnh'}
-                                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:bg-black/75 active:scale-90"
-                                >
-                                  {isPlaying ? (
-                                    <Pause className="h-2.5 w-2.5" />
-                                  ) : (
-                                    <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />
-                                  )}
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onSelectPhoto(photoIdx);
-                                }}
-                                aria-label={isPreview ? 'Đổi ảnh này' : 'Phóng to ảnh'}
-                                className="flex h-6 cursor-pointer items-center gap-1 rounded-full bg-black/50 px-2 text-[9.5px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75 active:scale-95"
-                              >
-                                {isPreview ? (
-                                  <>
-                                    <Camera className="h-2.5 w-2.5 text-[#F5DFA9]" />
-                                    <span className="text-[#F5DFA9]">Đổi ảnh</span>
-                                  </>
-                                ) : (
-                                  <Expand className="h-2.5 w-2.5" />
-                                )}
-                              </button>
-                            </div>
-                          </div>
 
                           {/* Thin Auto-Play Progress Line at Bottom of Active Card */}
                           {shouldAutoAdvance && signature.indicator !== 'story-bars' && (

@@ -98,47 +98,96 @@ export const GoldSilkTassel: React.FC<{ className?: string }> = ({ className = '
 };
 
 /**
- * Delicate 5-petal white jasmine / freesia blossom sprig resting on cotton paper & ribbons.
+ * Luxury multi-layered 5-petal ivory jasmine / freesia blossom sprig with luminous silk-petal
+ * gradients, champagne-gold stamen anthers, velvet olive buds & realistic flat-lay cast shadow.
  */
 export const WhiteJasmineSprig: React.FC<{ className?: string; flip?: boolean }> = ({
   className = 'w-14',
   flip = false,
-}) => (
-  <svg
-    viewBox="0 0 92 64"
-    fill="none"
-    aria-hidden="true"
-    className={`drop-shadow-[0_4px_7px_rgba(38,34,28,0.16)] ${flip ? '-scale-x-100' : ''} ${className}`}
-  >
-    {/* Fine olive-sage stems & leaves */}
-    <path d="M14 48 C28 40, 44 34, 68 20" stroke="#8DA079" strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M26 42 C20 34, 15 30, 8 28" stroke="#96A883" strokeWidth="1.2" strokeLinecap="round" />
-    <ellipse cx="22" cy="48" rx="9" ry="3.4" transform="rotate(-18 22 48)" fill="#9EB08B" />
-    <ellipse cx="64" cy="18" rx="8.5" ry="3.2" transform="rotate(-24 64 18)" fill="#A8BA97" />
-    {/* Soft pearl buds */}
-    <ellipse cx="75" cy="15" rx="6.5" ry="3.8" transform="rotate(-15 75 15)" fill="#FAF8F3" stroke="#E2DCD0" strokeWidth="0.8" />
-    <ellipse cx="14" cy="30" rx="5.2" ry="3" transform="rotate(20 14 30)" fill="#FAF8F3" stroke="#E2DCD0" strokeWidth="0.8" />
-    {/* Secondary smaller blossom */}
-    <g transform="translate(27 36) scale(0.74)">
-      <ellipse cx="0" cy="-9" rx="6.5" ry="9" fill="#FFFFFF" stroke="#E8E3D9" strokeWidth="0.8" />
-      <ellipse cx="8.5" cy="-2.5" rx="6.5" ry="9" transform="rotate(72 8.5 -2.5)" fill="#FCFBF8" stroke="#E8E3D9" strokeWidth="0.8" />
-      <ellipse cx="5.2" cy="7.5" rx="6.5" ry="9" transform="rotate(144 5.2 7.5)" fill="#F9F6F0" stroke="#E8E3D9" strokeWidth="0.8" />
-      <ellipse cx="-5.2" cy="7.5" rx="6.5" ry="9" transform="rotate(216 -5.2 7.5)" fill="#FFFFFF" stroke="#E8E3D9" strokeWidth="0.8" />
-      <ellipse cx="-8.5" cy="-2.5" rx="6.5" ry="9" transform="rotate(288 -8.5 -2.5)" fill="#FAF8F3" stroke="#E8E3D9" strokeWidth="0.8" />
-      <circle cx="0" cy="0" r="3.4" fill="#E3C97F" />
-    </g>
-    {/* Primary 5-petal white blossom */}
-    <g transform="translate(50 32)">
-      <ellipse cx="0" cy="-10" rx="7.2" ry="10.2" fill="#FFFFFF" stroke="#E7E1D6" strokeWidth="0.8" />
-      <ellipse cx="9.5" cy="-3" rx="7.2" ry="10.2" transform="rotate(72 9.5 -3)" fill="#FDFCF9" stroke="#E7E1D6" strokeWidth="0.8" />
-      <ellipse cx="5.8" cy="8.2" rx="7.2" ry="10.2" transform="rotate(144 5.8 8.2)" fill="#F7F4ED" stroke="#E7E1D6" strokeWidth="0.8" />
-      <ellipse cx="-5.8" cy="8.2" rx="7.2" ry="10.2" transform="rotate(216 -5.8 8.2)" fill="#FFFFFF" stroke="#E7E1D6" strokeWidth="0.8" />
-      <ellipse cx="-9.5" cy="-3" rx="7.2" ry="10.2" transform="rotate(288 -9.5 -3)" fill="#FAF7F1" stroke="#E7E1D6" strokeWidth="0.8" />
-      <circle cx="0" cy="0" r="3.6" fill="#E1C474" />
-      <circle cx="-1.4" cy="-1.2" r="1.2" fill="#FFFDF7" />
-    </g>
-  </svg>
-);
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const petalGrad = `jasPetal-${uid}`;
+  const leafGrad = `jasLeaf-${uid}`;
+  const centerGrad = `jasCenter-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 100 72"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_6px_10px_rgba(36,30,22,0.18)] ${flip ? '-scale-x-100' : ''} ${className}`}
+    >
+      <defs>
+        <radialGradient id={petalGrad} cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="58%" stopColor="#FAF7F0" />
+          <stop offset="88%" stopColor="#EEE8DC" />
+          <stop offset="100%" stopColor="#E1D8C8" />
+        </radialGradient>
+        <linearGradient id={leafGrad} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#9CAE8A" />
+          <stop offset="55%" stopColor="#7A8D69" />
+          <stop offset="100%" stopColor="#5D6F4E" />
+        </linearGradient>
+        <radialGradient id={centerGrad} cx="42%" cy="38%" r="65%">
+          <stop offset="0%" stopColor="#FFF5CE" />
+          <stop offset="55%" stopColor="#E3C476" />
+          <stop offset="100%" stopColor="#B89342" />
+        </radialGradient>
+      </defs>
+
+      {/* Arching olive-sage botanical stems & veined leaves */}
+      <path d="M12 54 C30 44, 48 36, 76 20" stroke="#7E916D" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M29 45 C22 36, 16 32, 8 30" stroke="#8A9C78" strokeWidth="1.25" strokeLinecap="round" />
+      <path d="M60 28 C66 20, 72 14, 80 12" stroke="#8A9C78" strokeWidth="1.15" strokeLinecap="round" />
+
+      <ellipse cx="22" cy="53" rx="10.5" ry="3.8" transform="rotate(-18 22 53)" fill={`url(#${leafGrad})`} />
+      <ellipse cx="68" cy="20" rx="9.5" ry="3.4" transform="rotate(-24 68 20)" fill={`url(#${leafGrad})`} />
+      <ellipse cx="44" cy="48" rx="8.5" ry="3" transform="rotate(24 44 48)" fill={`url(#${leafGrad})`} opacity="0.88" />
+
+      {/* Creamy ivory closed buds */}
+      <path d="M77 18 C82 12, 89 10, 92 14 C88 20, 81 22, 77 18 Z" fill={`url(#${petalGrad})`} stroke="#DDD5C6" strokeWidth="0.7" />
+      <path d="M10 31 C6 26, 9 21, 14 23 C18 26, 16 31, 10 31 Z" fill={`url(#${petalGrad})`} stroke="#DDD5C6" strokeWidth="0.7" />
+
+      {/* Secondary smaller 5-petal blossom */}
+      <g transform="translate(29 38) scale(0.76)">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path
+            key={`s-${deg}`}
+            d="M0 -1 C-5 -6, -7 -14, 0 -17 C7 -14, 5 -6, 0 -1 Z"
+            transform={`rotate(${deg})`}
+            fill={`url(#${petalGrad})`}
+            stroke="#E3DCCE"
+            strokeWidth="0.65"
+          />
+        ))}
+        <circle cx="0" cy="0" r="3.8" fill={`url(#${centerGrad})`} />
+        <circle cx="-1.8" cy="-1.6" r="0.9" fill="#FFFDF4" />
+        <circle cx="1.9" cy="-1.1" r="0.85" fill="#FFFDF4" />
+        <circle cx="0.2" cy="1.8" r="0.85" fill="#FFFDF4" />
+      </g>
+
+      {/* Primary sculptural 5-petal ivory blossom */}
+      <g transform="translate(55 34)">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path
+            key={`p-${deg}`}
+            d="M0 -1 C-6 -7, -8.5 -16, 0 -19.5 C8.5 -16, 6 -7, 0 -1 Z"
+            transform={`rotate(${deg})`}
+            fill={`url(#${petalGrad})`}
+            stroke="#E0D8C8"
+            strokeWidth="0.7"
+          />
+        ))}
+        {/* Golden stamen crown */}
+        <circle cx="0" cy="0" r="4.3" fill={`url(#${centerGrad})`} />
+        <circle cx="-2.2" cy="-2" r="1.05" fill="#FFFDF5" />
+        <circle cx="2.3" cy="-1.5" r="0.95" fill="#FFFDF5" />
+        <circle cx="1.4" cy="2.1" r="0.95" fill="#FFFDF5" />
+        <circle cx="-1.8" cy="1.8" r="0.9" fill="#FFFDF5" />
+      </g>
+    </svg>
+  );
+};
 
 /**
  * Watercolor white-blossom & olive-leaf envelope liner pattern (matches Frames 4, 5 & 7).

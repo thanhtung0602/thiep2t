@@ -3762,14 +3762,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             }}
             className="pointer-events-none absolute top-2 h-11 w-[74%] bg-[#EFECE5]"
           />
-          {/* White Rose & Sage Botanical Cluster */}
+          {/* Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Cluster */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/covers/floral-nordic-sage.webp"
+            src="/images/covers/couture-white-rose-bouquet.webp"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -left-3 top-4 z-20 w-[44%] rotate-[-10deg] opacity-95"
+            className="pointer-events-none absolute -left-4 top-2 z-20 w-[48%] -scale-x-100 rotate-[-6deg] drop-shadow-[0_8px_12px_rgba(32,26,20,0.18)]"
           />
           {/* Main Arched White Embossed Paper Card */}
           <div className="relative z-10 mt-3 flex w-[72%] -translate-x-2 flex-col items-center rounded-t-[999px] rounded-b-[6px] border border-[#E7E2D9] bg-white px-2.5 pb-4 pt-6 text-center shadow-[0_12px_26px_-10px_rgba(36,32,26,0.22)]">

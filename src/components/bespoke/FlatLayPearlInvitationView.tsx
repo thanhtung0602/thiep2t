@@ -668,12 +668,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   </motion.div>
                 </div>
 
-                {/* Lush White Rose & Trailing Sage Greenery Bouquet on Top-Right Corner */}
+                {/* Lush Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Bouquet (Top-Right Corner) */}
                 <img
-                  src="/images/covers/floral-nordic-sage.webp"
+                  src="/images/covers/couture-white-rose-bouquet.webp"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-6 -top-9 z-30 w-28 -scale-x-100 rotate-[18deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)] sm:w-32"
+                  className="pointer-events-none absolute -right-7 -top-11 z-30 w-32 rotate-[6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)] sm:w-36"
                 />
               </motion.button>
 
@@ -868,10 +868,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[142px] border border-[#EAE5DC]" />
 
                     <img
-                      src="/images/covers/floral-nordic-sage.webp"
+                      src="/images/covers/couture-white-rose-bouquet.webp"
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute -left-8 -top-7 z-20 w-28 rotate-[10deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
+                      className="pointer-events-none absolute -left-9 -top-9 z-20 w-32 -scale-x-100 rotate-[-6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
                     />
 
                     <InlineFlatLayText
@@ -1021,10 +1021,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[348px]">
                   <img
-                    src="/images/covers/floral-nordic-sage.webp"
+                    src="/images/covers/couture-white-rose-bouquet.webp"
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -left-8 -top-9 z-20 w-28 rotate-[8deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
+                    className="pointer-events-none absolute -left-9 -top-10 z-20 w-32 -scale-x-100 rotate-[-10deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
                   />
 
                   <div className="relative -rotate-[7deg] bg-[#FFFFFF] px-7 pb-10 pt-14 text-center shadow-[0_20px_42px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
@@ -1158,10 +1158,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       }}
                     />
                     <img
-                      src="/images/covers/floral-nordic-sage.webp"
+                      src="/images/covers/couture-white-rose-bouquet.webp"
                       alt=""
                       aria-hidden="true"
-                      className="absolute -left-5 -top-7 z-20 w-28 rotate-[12deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)]"
+                      className="absolute -left-6 -top-8 z-20 w-32 -scale-x-100 rotate-[-6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)]"
                     />
                     <div className="absolute left-[56%] top-[50%] z-30 -translate-x-1/2 -translate-y-1/2">
                       <PearlWaxSeal className="h-[52px] w-[52px]" />
@@ -1250,10 +1250,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[157px] border border-white/95" />
 
                     <img
-                      src="/images/covers/floral-nordic-sage.webp"
+                      src="/images/covers/couture-white-rose-bouquet.webp"
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-9 top-2 z-20 w-32 -scale-x-100 rotate-[14deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.15)]"
+                      className="pointer-events-none absolute -right-10 -top-2 z-20 w-36 rotate-[6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.19)]"
                     />
 
                     <InlineFlatLayText

@@ -3323,7 +3323,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
 
             {/* White Rose & Sage Botanical Cluster Perched on Top-Right Corner (Like Frame 2!) */}
             <motion.img
-              src="/images/covers/floral-nordic-sage.webp"
+              src="/images/covers/couture-white-rose-bouquet.webp"
               alt=""
               aria-hidden="true"
               animate={{ opacity: isStarted ? 0.25 : 1, x: isStarted ? 18 : 0 }}

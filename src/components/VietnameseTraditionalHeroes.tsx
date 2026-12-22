@@ -1179,7 +1179,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               src="/images/covers/floral-blush-peony.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -right-7 z-20 w-24 rotate-[168deg] select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-right-9 sm:w-28"
+              className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -right-5 z-20 w-24 rotate-[178deg] select-none object-contain drop-shadow-[0_10px_18px_rgba(32,4,9,0.5)] sm:-bottom-5 sm:-right-6 sm:w-28"
             />
           </div>
 
@@ -1293,7 +1293,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -bottom-5 -right-7 z-20 w-24 rotate-[176deg] select-none object-contain drop-shadow-[0_10px_20px_rgba(4,24,18,0.55)] sm:-right-9 sm:w-28"
+              className="floral-wind-sway pointer-events-none absolute -bottom-4 -right-5 z-20 w-24 -rotate-90 select-none object-contain drop-shadow-[0_10px_20px_rgba(4,24,18,0.55)] sm:-bottom-5 sm:-right-6 sm:w-28"
             />
 
             {/* Floating Metallic-Framed Circular Secondary Portrait Breaking Lower-Left Edge */}
@@ -1390,13 +1390,13 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               src="/images/covers/floral-blush-peony.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway-alt pointer-events-none absolute -bottom-3 -left-7 z-20 w-24 select-none object-contain drop-shadow-[0_10px_22px_rgba(181,56,82,0.28)] sm:-left-9 sm:w-28"
+              className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -left-5 z-20 w-24 -rotate-90 select-none object-contain drop-shadow-[0_10px_22px_rgba(181,56,82,0.28)] sm:-bottom-5 sm:-left-6 sm:w-28"
             />
             <img
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -right-6 top-6 z-20 w-24 rotate-[92deg] select-none object-contain drop-shadow-[0_8px_18px_rgba(181,56,82,0.22)] sm:-right-8 sm:w-28"
+              className="floral-wind-sway pointer-events-none absolute -right-5 top-5 z-20 w-24 rotate-[90deg] select-none object-contain drop-shadow-[0_8px_18px_rgba(181,56,82,0.22)] sm:-right-6 sm:top-6 sm:w-28"
             />
           </div>
 
@@ -1665,7 +1665,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
               aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -bottom-4 -left-7 z-20 w-24 select-none object-contain drop-shadow-md sm:-left-9 sm:w-28"
+              className="floral-wind-sway pointer-events-none absolute -bottom-4 -left-5 z-20 w-24 select-none object-contain drop-shadow-md sm:-bottom-5 sm:-left-6 sm:w-28"
             />
 
             {/* Floating Circular Cameo Inset with Metallic Gold Rim */}
@@ -1750,7 +1750,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 src="/images/covers/floral-champagne-rose.webp"
                 alt=""
                 aria-hidden="true"
-                className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -left-6 z-20 w-20 select-none object-contain drop-shadow-md sm:-left-7 sm:w-26"
+                className="floral-wind-sway-alt pointer-events-none absolute -bottom-4 -left-5 z-20 w-20 -rotate-90 select-none object-contain drop-shadow-md sm:-bottom-5 sm:-left-6 sm:w-26"
               />
             </div>
 

@@ -1042,13 +1042,13 @@
 }
 
 .floral-wind-sway {
-  transform-origin: top right;
+  transform-origin: center center;
   animation: floralWindSway 7.8s ease-in-out infinite;
   will-change: transform;
 }
 
 .floral-wind-sway-alt {
-  transform-origin: bottom left;
+  transform-origin: center center;
   animation: floralWindSwayAlt 8.8s ease-in-out -2.2s infinite;
   will-change: transform;
 }

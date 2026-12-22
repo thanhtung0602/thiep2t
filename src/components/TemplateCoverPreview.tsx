@@ -3006,7 +3006,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-blush-peony.webp"
               alt=""
-              className="pointer-events-none absolute -bottom-2 -right-4 z-20 w-12 rotate-[168deg] select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -right-2.5 z-20 w-12 rotate-[178deg] select-none object-contain"
             />
           </div>
 
@@ -3052,7 +3052,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-nordic-sage.webp"
               alt=""
-              className="pointer-events-none absolute -bottom-2 -right-4 z-20 w-12 rotate-[176deg] select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -right-2.5 z-20 w-12 -rotate-90 select-none object-contain"
             />
             <div className="metallic-bronze-frame absolute -bottom-2 -left-2 z-20 h-9 w-9 rounded-full p-[1.5px] shadow">
               <img
@@ -3097,14 +3097,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/covers/floral-blush-peony.webp"
               alt=""
-              className="pointer-events-none absolute -bottom-2 -left-4 z-20 w-12 select-none object-contain"
+              className="pointer-events-none absolute -bottom-2 -left-2.5 z-20 w-12 -rotate-90 select-none object-contain"
             />
             <img
               loading="lazy"
               decoding="async"
               src="/images/covers/floral-champagne-rose.webp"
               alt=""
-              className="pointer-events-none absolute -right-3 top-3 z-20 w-11 rotate-[92deg] select-none object-contain"
+              className="pointer-events-none absolute -right-2.5 top-2.5 z-20 w-11 rotate-[90deg] select-none object-contain"
             />
           </div>
 

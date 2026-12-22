@@ -168,7 +168,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               { person: card.groom, label: 'Nhà Trai', asset: 'groom-avatar' as const, side: 'left' as const },
               { person: card.bride, label: 'Nhà Gái', asset: 'bride-avatar' as const, side: 'right' as const },
             ].map(({ person, label, asset, side }, idx) => (
-              <GentlePortraitCard key={label} side={side} delay={idx * 0.12} bidirectional={bidirectionalMotion} className="flex flex-col items-center px-4 py-6 text-center sm:px-7">
+              <GentlePortraitCard key={label} side={side} delay={idx * 0.12} bidirectional={bidirectionalMotion} className="flex min-w-0 flex-col items-center break-words px-4 py-6 text-center sm:px-7">
                 <span className={`text-[10px] font-semibold uppercase tracking-[0.28em] ${tokens.accentText}`}>
                   {label}
                 </span>
@@ -254,7 +254,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
             sectionIndex="01"
           />
           <div className={`mt-8 grid items-center gap-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-[1fr_auto_1fr]'}`}>
-            <GentlePortraitCard side="left" bidirectional={bidirectionalMotion} className="flex flex-col items-center">
+            <GentlePortraitCard side="left" bidirectional={bidirectionalMotion} className="flex min-w-0 flex-col items-center break-words">
               <div className={`h-36 w-36 rounded-full border ${tokens.accentBorder} bg-white/75 p-1.5 shadow-[0_14px_32px_-14px_rgba(32,24,18,0.22)] sm:h-40 sm:w-40`}>
                 <GentlePortraitPhoto src={card.groom.avatarUrl} data-image-asset="groom-avatar" alt={card.groom.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
@@ -270,7 +270,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               <Heart className={`h-4 w-4 ${tokens.accentText}`} />
             </div>
 
-            <GentlePortraitCard side="right" delay={0.14} bidirectional={bidirectionalMotion} className="flex flex-col items-center">
+            <GentlePortraitCard side="right" delay={0.14} bidirectional={bidirectionalMotion} className="flex min-w-0 flex-col items-center break-words">
               <div className={`h-36 w-36 rounded-full border ${tokens.accentBorder} bg-white/75 p-1.5 shadow-[0_14px_32px_-14px_rgba(32,24,18,0.22)] sm:h-40 sm:w-40`}>
                 <GentlePortraitPhoto src={card.bride.avatarUrl} data-image-asset="bride-avatar" alt={card.bride.fullName} bidirectional={bidirectionalMotion} className="h-full w-full rounded-full object-cover" />
               </div>
@@ -306,23 +306,23 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               { person: card.groom, label: 'GROOM • NHÀ TRAI', asset: 'groom-avatar' as const, side: 'left' as const },
               { person: card.bride, label: 'BRIDE • NHÀ GÁI', asset: 'bride-avatar' as const, side: 'right' as const },
             ].map(({ person, label, asset, side }, idx) => (
-              <GentlePortraitCard key={label} side={side} delay={idx * 0.14} bidirectional={bidirectionalMotion} className={`relative overflow-hidden border ${tokens.cardBorder} ${tokens.cardBg} p-6 text-left shadow-sm`}>
+              <GentlePortraitCard key={label} side={side} delay={idx * 0.14} bidirectional={bidirectionalMotion} className={`relative min-w-0 overflow-hidden border ${tokens.cardBorder} ${tokens.cardBg} p-4 text-left shadow-sm sm:p-6`}>
                 <span aria-hidden="true" className={`pointer-events-none absolute -right-2 -top-4 font-serif text-8xl font-light opacity-10 ${tokens.headingColor}`}>
                   {(person.shortName || 'W').charAt(0)}
                 </span>
                 <p className={`text-[9.5px] font-bold uppercase tracking-[0.28em] ${tokens.accentText}`}>{label}</p>
-                <div className="mt-4 flex items-center gap-4">
+                <div className="mt-4 flex items-center gap-3.5 sm:gap-4">
                   <div className="h-24 w-20 shrink-0 overflow-hidden border border-current/15 shadow-xs">
                     <GentlePortraitPhoto src={person.avatarUrl} data-image-asset={asset} alt={person.fullName} bidirectional={bidirectionalMotion} className="h-full w-full object-cover" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 break-words">
                     <KineticTextBlock role={idx === 0 ? 'groom-name' : 'bride-name'} delay={0.1 + idx * 0.1}>
-                      <h3 className={`font-serif text-xl font-bold leading-snug ${tokens.headingColor}`}>{person.fullName}</h3>
+                      <h3 className={`font-serif text-lg font-bold leading-snug sm:text-xl ${tokens.headingColor}`}>{person.fullName}</h3>
                     </KineticTextBlock>
                     <p className={`mt-1 text-[11px] italic ${tokens.mutedColor}`}>{person.roleTitle}</p>
                   </div>
                 </div>
-                <div className={`mt-4 border-t ${tokens.cardBorder} pt-3 text-xs ${tokens.bodyColor}`}>
+                <div className={`mt-4 break-words border-t ${tokens.cardBorder} pt-3 text-xs ${tokens.bodyColor}`}>
                   <p>{person.fatherName} &amp; {person.motherName}</p>
                   <p className={`mt-0.5 text-[11px] ${tokens.mutedColor}`}>{person.familyAddress}</p>
                 </div>
@@ -982,7 +982,7 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
       <section className={isMobileFrame ? 'px-3 pb-8 pt-2' : 'px-4 pb-12 pt-2'}>
         <BidirectionalRevealBox yOffset={24} scaleFrom={0.97} duration={0.95} bidirectional={bidirectionalMotion} className="mx-auto max-w-3xl">
           <div className={`relative overflow-hidden ${cardPadClass}`}>
-            <div className="flex items-center justify-between border-b border-current/15 pb-3 text-[10px] font-semibold uppercase tracking-[0.26em]">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-current/15 pb-3 text-[9.5px] font-semibold uppercase tracking-[0.18em] sm:text-[10px] sm:tracking-[0.24em]">
               <span className={tokens.accentText}>THƯ TAY GỬI BẠN</span>
               <span className={tokens.mutedColor}>{card.weddingDateDisplay}</span>
             </div>
@@ -1212,11 +1212,14 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   isBirthday,
   isMobileFrame,
   cardPadClass,
-  threeColClass,
   bidirectionalMotion = true,
   blueprint,
 }) => {
   const eventsLayout = blueprint?.eventsLayout;
+  const eventGridClass =
+    isMobileFrame || card.events.length <= 1
+      ? 'mx-auto max-w-xl grid-cols-1'
+      : 'grid-cols-1 md:grid-cols-2';
 
   const renderCalendarBar = (ev: WeddingEvent, compact = false) => {
     const coupleLabel = isBirthday
@@ -1495,8 +1498,8 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
   if (visualStyle === 'editorial-newspaper') {
     return (
       <div
-        className={`mt-8 grid ${threeColClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/58 text-[#111111] ${
-          isMobileFrame ? '' : 'md:divide-x-2 md:divide-y-0'
+        className={`mt-8 grid ${eventGridClass} divide-y-2 border-y-2 border-[#111111]/70 bg-[#FAF8F4]/58 text-[#111111] ${
+          isMobileFrame || card.events.length <= 1 ? '' : 'md:divide-x-2 md:divide-y-0'
         } divide-[#111111]`}
       >
         {card.events.map((ev, idx) => (
@@ -1536,7 +1539,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
 
   // DEFAULT / IMPERIAL ROYAL / GALA CINEMA / ARCHITECTURAL ARCH
   return (
-    <div className={`mt-8 grid ${threeColClass} gap-4 sm:mt-10 sm:gap-5`}>
+    <div className={`mt-8 grid ${eventGridClass} gap-4 sm:mt-10 sm:gap-5`}>
       {card.events.map((ev, idx) => (
         <BidirectionalRevealBox
           key={ev.id}

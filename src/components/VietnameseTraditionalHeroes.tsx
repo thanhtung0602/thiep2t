@@ -573,11 +573,11 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
         {/* Top Contemporary Editorial Masthead Bar */}
         <div
           style={{ borderColor: palette.border, color: palette.muted }}
-          className="relative z-10 mx-auto flex max-w-[540px] items-center justify-between border-y py-2 font-mono text-[9.5px] font-semibold uppercase tracking-[0.22em]"
+          className="relative z-10 mx-auto flex max-w-[540px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-y py-2 font-mono text-[8.5px] font-semibold uppercase tracking-[0.16em] sm:text-[9.5px] sm:tracking-[0.22em]"
         >
           <span>{palette.issueLeft}</span>
           <span style={{ color: palette.accent }}>●</span>
-          <span>{palette.issueRight}</span>
+          <span className="shrink-0 whitespace-nowrap">{palette.issueRight}</span>
         </div>
 
         {/* Clean Modern Typography Header (Shared Youth Editorial Hierarchy) */}
@@ -588,7 +588,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 backgroundColor: palette.pillBg,
                 color: palette.accent,
               }}
-              className="inline-block rounded-full px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em]"
+              className="inline-block rounded-full px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] sm:tracking-[0.26em]"
             >
               {palette.kicker}
             </span>
@@ -597,8 +597,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           <EditableSlot slotId="heroNames" label="Tên cô dâu chú rể" controls={subElementControls}>
             <h1
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif', color: palette.ink }}
-              className={`mt-4 font-semibold leading-[1.04] tracking-tight ${
-                isMobileFrame ? 'text-[2.45rem]' : 'text-[2.65rem] sm:text-[3.55rem]'
+              className={`mt-4 break-words font-semibold leading-[1.08] tracking-tight ${
+                isMobileFrame ? 'text-[2.15rem]' : 'text-[2.2rem] sm:text-[3.4rem]'
               }`}
             >
               <SmartCoupleNames
@@ -714,26 +714,26 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             style={{ borderColor: palette.border }}
             className="relative z-10 mx-auto mt-8 grid max-w-[460px] grid-cols-3 items-center divide-x border-y py-3.5 text-center"
           >
-            <div className="px-2">
-              <p style={{ color: palette.muted }} className="font-mono text-[9px] uppercase tracking-[0.22em]">
+            <div className="min-w-0 px-1.5 sm:px-2">
+              <p style={{ color: palette.muted }} className="font-mono text-[8.5px] uppercase tracking-[0.14em] sm:text-[9px] sm:tracking-[0.22em]">
                 NGÀY CƯỚI
               </p>
               <p className="mt-1 text-xs font-bold sm:text-sm">{heroWeekday}</p>
             </div>
-            <div className="px-2">
+            <div className="min-w-0 px-1.5 sm:px-2">
               <p
                 style={{ color: palette.accent, fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="text-2xl font-bold leading-none sm:text-3xl"
+                className="text-xl font-bold leading-none sm:text-3xl"
               >
                 {heroDay}.{heroMonth}
               </p>
-              <p style={{ color: palette.muted }} className="mt-0.5 font-mono text-[10px] tracking-[0.2em]">
+              <p style={{ color: palette.muted }} className="mt-0.5 font-mono text-[9.5px] tracking-[0.16em] sm:text-[10px] sm:tracking-[0.2em]">
                 {heroYear}
               </p>
             </div>
-            <div className="px-2">
-              <p style={{ color: palette.muted }} className="font-mono text-[9px] uppercase tracking-[0.22em]">
-                GIỜ ĐÓN KHÁCH
+            <div className="min-w-0 px-1.5 sm:px-2">
+              <p style={{ color: palette.muted }} className="font-mono text-[8.5px] uppercase tracking-[0.14em] sm:text-[9px] sm:tracking-[0.22em]">
+                GIỜ TIỆC
               </p>
               <p className="mt-1 text-xs font-bold sm:text-sm">{timeShort}</p>
             </div>
@@ -933,8 +933,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     ...(slot.color ? { color: slot.color } : foilStyle),
                     fontFamily: "'Great Vibes', cursive",
                   }}
-                  className={`inline-block px-2 leading-[1.15] ${
-                    isMobileFrame ? 'text-[52px]' : 'text-[56px] sm:text-[74px]'
+                  className={`inline-block max-w-full break-words px-3 py-1 leading-[1.18] ${
+                    isMobileFrame ? 'text-[44px]' : 'text-[44px] sm:text-[68px]'
                   }`}
                 >
                   {slot.text}
@@ -962,8 +962,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     ...(slot.color ? { color: slot.color } : foilStyle),
                     fontFamily: "'Great Vibes', cursive",
                   }}
-                  className={`inline-block px-2 leading-[1.15] ${
-                    isMobileFrame ? 'text-[52px]' : 'text-[56px] sm:text-[74px]'
+                  className={`inline-block max-w-full break-words px-3 py-1 leading-[1.18] ${
+                    isMobileFrame ? 'text-[44px]' : 'text-[44px] sm:text-[68px]'
                   }`}
                 >
                   {slot.text}
@@ -1629,7 +1629,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
         <div className="relative z-10 mx-auto max-w-[540px]">
           {/* Editorial Top Hairline Masthead */}
-          <div className="relative z-30 mb-5 flex items-center justify-between border-b border-[#C8A04F]/45 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7430]">
+          <div className="relative z-30 mb-5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-[#C8A04F]/45 pb-2 text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#9C7430] sm:text-[9.5px] sm:tracking-[0.26em]">
             <EditableSlot
               slotId="hero-eyebrow"
               label="Lời mở đầu"
@@ -1640,15 +1640,15 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 <span style={slot.color ? { color: slot.color } : undefined}>{slot.text}</span>
               )}
             </EditableSlot>
-            <span>
+            <span className="shrink-0 whitespace-nowrap">
               {heroDay} · {heroMonth} · {heroYear}
             </span>
           </div>
 
           {/* Asymmetric 2-Column Editorial Split with Metallic Gold Frames & Layered Florals */}
-          <div className="grid grid-cols-12 items-stretch gap-3.5 sm:gap-5">
+          <div className="grid grid-cols-12 items-stretch gap-3 sm:gap-5">
             {/* Left Tall Portrait Pill (7 cols) with Overlapping Corner Rose */}
-            <div className="relative z-10 col-span-7 overflow-visible">
+            <div className="relative z-10 col-span-7 min-w-0 overflow-visible">
               <div className="metallic-gold-frame colored-shadow-gold luxury-shimmer-surface rounded-[24px] p-[2.5px]">
                 <div
                   data-image-asset="hero"
@@ -1671,9 +1671,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
 
             {/* Right Stacked Metallic Gold Typography + Secondary Square Portrait (5 cols) */}
-            <div className="relative z-30 col-span-5 flex flex-col justify-between py-1">
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#A27B37]">
+            <div className="relative z-30 col-span-5 flex min-w-0 flex-col justify-between py-1">
+              <div className="min-w-0">
+                <p className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#A27B37] sm:text-[9px] sm:tracking-[0.24em]">
                   THE WEDDING OF
                 </p>
                 <EditableSlot
@@ -1688,9 +1688,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         ...(slot.color ? { color: slot.color } : {}),
                       }}
-                      className={`mt-2 font-semibold leading-[1.12] ${
+                      className={`mt-2 break-words font-semibold leading-[1.15] ${
                         slot.color ? '' : 'metallic-gold-text'
-                      } ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-[1.95rem]'}`}
+                      } ${isMobileFrame ? 'text-lg' : 'text-lg sm:text-[1.85rem]'}`}
                     >
                       {slot.text}
                     </h1>
@@ -1712,9 +1712,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         ...(slot.color ? { color: slot.color } : {}),
                       }}
-                      className={`font-semibold leading-[1.12] ${
+                      className={`break-words font-semibold leading-[1.15] ${
                         slot.color ? '' : 'metallic-gold-text'
-                      } ${isMobileFrame ? 'text-xl' : 'text-2xl sm:text-[1.95rem]'}`}
+                      } ${isMobileFrame ? 'text-lg' : 'text-lg sm:text-[1.85rem]'}`}
                     >
                       {slot.text}
                     </h1>
@@ -2974,7 +2974,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Great Vibes", "Playfair Display", cursive',
                     color: color || '#45242D',
                   }}
-                  className="self-start pl-2 text-[2.95rem] leading-[1.02] sm:pl-6 sm:text-[3.85rem]"
+                  className="max-w-full self-start break-words px-2 py-1 text-[2.4rem] leading-[1.08] sm:pl-6 sm:text-[3.65rem]"
                 >
                   {text}
                 </h1>
@@ -3000,7 +3000,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Great Vibes", "Playfair Display", cursive',
                     color: color || '#45242D',
                   }}
-                  className="self-end pr-2 text-[2.95rem] leading-[1.02] sm:pr-6 sm:text-[3.85rem]"
+                  className="max-w-full self-end break-words px-2 py-1 text-[2.4rem] leading-[1.08] sm:pr-6 sm:text-[3.65rem]"
                 >
                   {text}
                 </h2>
@@ -3010,7 +3010,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
           {/* Frameless Organic-Petal Silhouette Portrait + Whisper Vertical Date Ribbon */}
           <div className="relative mx-auto flex items-center justify-center">
-            <div className="hero-image-frame relative aspect-[4/4.85] w-[82%] max-w-[330px] overflow-hidden rounded-[48%_52%_44%_56%/34%_36%_64%_66%] shadow-[0_26px_54px_-22px_rgba(128,48,72,0.42)]">
+            <div className="hero-image-frame relative aspect-[4/4.85] w-[78%] max-w-[330px] overflow-hidden rounded-[48%_52%_44%_56%/34%_36%_64%_66%] shadow-[0_26px_54px_-22px_rgba(128,48,72,0.42)] sm:w-[82%]">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}
@@ -3033,7 +3033,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     writingMode: 'vertical-rl',
                     color: color || '#9E4B5E',
                   }}
-                  className="ml-2.5 shrink-0 font-serif text-[11px] font-semibold tracking-[0.28em] opacity-90 sm:ml-4 sm:text-xs"
+                  className="ml-2 shrink-0 whitespace-nowrap font-serif text-[10.5px] font-semibold tracking-[0.24em] opacity-90 sm:ml-4 sm:text-xs sm:tracking-[0.28em]"
                 >
                   {text}
                 </p>
@@ -3104,7 +3104,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           {/* Minimalist Architectural Split Bar: Giant Date Numeral Left + Crisp Couple Names Right */}
-          <div className="mt-6 flex items-end justify-between gap-4 border-b border-[#DFC48C]/25 pb-5 text-left">
+          <div className="mt-6 flex items-end justify-between gap-3 border-b border-[#DFC48C]/25 pb-5 text-left sm:gap-4">
             <EditableSlot
               slotId="hero-date"
               label="Ngày cưới"
@@ -3119,18 +3119,18 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                       fontFamily: '"Cormorant Garamond", Georgia, serif',
                       color: color || '#E6CE97',
                     }}
-                    className="text-[2.6rem] font-light leading-none tracking-tight sm:text-[3.6rem]"
+                    className="text-[2.15rem] font-light leading-none tracking-tight sm:text-[3.5rem]"
                   >
                     {text}
                   </p>
-                  <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#C8DFCE]/80">
+                  <p className="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.2em] text-[#C8DFCE]/80 sm:text-[9.5px] sm:tracking-[0.26em]">
                     {timeShort} · {heroWeekday}
                   </p>
                 </div>
               )}
             </EditableSlot>
 
-            <div className="min-w-0 text-right">
+            <div className="min-w-0 flex-1 text-right">
               <div className="flex flex-col items-end">
                 <EditableSlot
                   slotId="hero-groom"
@@ -3145,7 +3145,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         color: color || '#F7FBF8',
                       }}
-                      className="text-2xl font-medium leading-tight tracking-wide sm:text-[2.1rem]"
+                      className="break-words text-xl font-medium leading-tight tracking-wide sm:text-[2.1rem]"
                     >
                       {text}
                     </h1>
@@ -3164,9 +3164,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                         fontFamily: '"Playfair Display", Georgia, serif',
                         color: color || '#F7FBF8',
                       }}
-                      className="text-2xl font-medium leading-tight tracking-wide sm:text-[2.1rem]"
+                      className="break-words text-xl font-medium leading-tight tracking-wide sm:text-[2.1rem]"
                     >
-                      <span className="mr-1.5 font-serif text-lg italic text-[#E6CE97]">&amp;</span>
+                      <span className="mr-1.5 font-serif text-base italic text-[#E6CE97] sm:text-lg">&amp;</span>
                       {text}
                     </h2>
                   )}
@@ -3183,7 +3183,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                   {({ text, color }) => (
                     <p
                       style={color ? { color } : undefined}
-                      className="mt-1.5 truncate text-[10px] uppercase tracking-[0.2em] text-[#C8DFCE]/80"
+                      className="mt-1.5 break-words text-[9.5px] uppercase leading-snug tracking-[0.16em] text-[#C8DFCE]/80 sm:text-[10px] sm:tracking-[0.2em]"
                     >
                       {text}
                     </p>

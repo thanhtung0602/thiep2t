@@ -255,11 +255,17 @@
       (function () {
         var KEY = 'thiep2t_asset_reload_ts';
         var healAttempted = false;
+        var lastBootError = '';
 
         function showBootFallback() {
           if (window.__THIEP2T_BOOTED__) return;
           var root = document.getElementById('root');
           if (!root || root.childElementCount > 0) return;
+          var diag = lastBootError
+            ? '<p style="margin:14px 0 0;font-size:11px;color:#9b8e84;word-break:break-word;">' +
+              String(lastBootError).replace(/[<>&]/g, '') +
+              '</p>'
+            : '';
           root.innerHTML =
             '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#faf7f2;font-family:\'Be Vietnam Pro\',sans-serif;color:#2c2420;text-align:center;">' +
             '<div style="max-width:420px;background:rgba(255,255,255,0.92);border:1px solid rgba(197,160,89,0.35);border-radius:24px;padding:28px 24px;box-shadow:0 16px 40px rgba(44,36,32,0.08);">' +
@@ -267,6 +273,7 @@
             '<h1 style="margin:0 0 10px;font-size:20px;font-weight:700;">Đang tải phiên bản mới nhất</h1>' +
             '<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#5e544d;">Trang vừa được cập nhật hoặc mạng đang chập chờn. Nhấn nút bên dưới để tải lại trang ngay nhé.</p>' +
             '<button id="thiep2t-retry-btn" type="button" style="cursor:pointer;border:none;border-radius:999px;padding:12px 24px;background:#2c2420;color:#fff;font-size:14px;font-weight:600;">Tải lại trang</button>' +
+            diag +
             '</div></div>';
           var btn = document.getElementById('thiep2t-retry-btn');
           if (btn) {
@@ -292,7 +299,7 @@
           }
         }
 
-        // Self-heal in-place when cached index.html points to an expired /assets/app-*.js hash
+        // Self-heal in-place when cached index.html or corrupted browser disk cache blocks /assets/app-*.js
         function selfHealFromFreshHtml() {
           if (window.__THIEP2T_BOOTED__ || healAttempted) return Promise.resolve(false);
           healAttempted = true;
@@ -309,8 +316,8 @@
                 var cssMatch = html.match(/href="(\/assets\/app-[^"]+\.css)"/);
                 if (!jsMatch || !jsMatch[1]) return false;
                 var freshJs = jsMatch[1];
-                var existing = document.querySelector('script[src="' + freshJs + '"]');
-                if (existing) return false;
+                var alreadyInDom = Boolean(document.querySelector('script[src="' + freshJs + '"]'));
+                var targetJs = alreadyInDom ? freshJs + '?_r=' + Date.now() : freshJs;
                 if (cssMatch && cssMatch[1] && !document.querySelector('link[href="' + cssMatch[1] + '"]')) {
                   var link = document.createElement('link');
                   link.rel = 'stylesheet';
@@ -321,7 +328,7 @@
                 var script = document.createElement('script');
                 script.type = 'module';
                 script.crossOrigin = 'anonymous';
-                script.src = freshJs;
+                script.src = targetJs;
                 document.head.appendChild(script);
                 return true;
               });
@@ -356,10 +363,16 @@
           'error',
           function (ev) {
             var t = ev && ev.target;
-            if (!t) return;
-            var src = t.src || t.href || '';
-            if (src && src.indexOf('/assets/') !== -1) {
-              recoverStaleAssets();
+            if (t && (t.src || t.href)) {
+              var src = t.src || t.href || '';
+              if (src.indexOf('/assets/') !== -1) {
+                lastBootError = 'Asset failed: ' + src;
+                recoverStaleAssets();
+              }
+              return;
+            }
+            if (!window.__THIEP2T_BOOTED__ && ev && ev.message) {
+              lastBootError = String(ev.message);
             }
           },
           true
@@ -372,6 +385,7 @@
             (msg.indexOf('Failed to fetch dynamically imported module') !== -1 ||
               msg.indexOf('Importing a module script failed') !== -1)
           ) {
+            lastBootError = msg;
             recoverStaleAssets();
           }
         });

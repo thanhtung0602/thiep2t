@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUp,
@@ -21,22 +21,24 @@ import {
   Sparkles,
   Wand2,
   X,
-} from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Atelier3DEditorialGallery } from '../components/Atelier3DEditorialGallery';
-import { BrandLogo } from '../components/BrandLogo';
-import { useAuth } from '../context/AuthContext';
-import { useWedding } from '../context/WeddingContext';
-import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
-import { apiClient } from '../services/apiClient';
-import { TemplateItem } from '../types/wedding';
-import { usePageSeo } from '../utils/seo';
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Atelier3DEditorialGallery } from "../components/Atelier3DEditorialGallery";
+import { BrandLogo } from "../components/BrandLogo";
+import { useAuth } from "../context/AuthContext";
+import { useWedding } from "../context/WeddingContext";
+import { FULL_TEMPLATE_CATALOG } from "../data/templateCatalog";
+import { apiClient } from "../services/apiClient";
+import { TemplateItem } from "../types/wedding";
+import { usePageSeo } from "../utils/seo";
 
 const AuthModal = lazy(() =>
-  import('../components/AuthModal').then((m) => ({ default: m.AuthModal }))
+  import("../components/AuthModal").then((m) => ({ default: m.AuthModal })),
 );
 const VipUpgradeModal = lazy(() =>
-  import('../components/VipUpgradeModal').then((m) => ({ default: m.VipUpgradeModal }))
+  import("../components/VipUpgradeModal").then((m) => ({
+    default: m.VipUpgradeModal,
+  })),
 );
 
 const LandingBackToTopButton: React.FC = React.memo(() => {
@@ -47,9 +49,9 @@ const LandingBackToTopButton: React.FC = React.memo(() => {
       const next = window.scrollY > 640;
       setVisible((prev) => (prev === next ? prev : next));
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   if (!visible) return null;
@@ -57,7 +59,7 @@ const LandingBackToTopButton: React.FC = React.memo(() => {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Lên đầu trang"
       title="Lên đầu trang"
       className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/92 text-[#8D7650] shadow-[0_10px_28px_rgba(73,60,48,0.16)] backdrop-blur-md transition hover:-translate-y-0.5 hover:border-[#C6A35B] hover:bg-white active:scale-95 sm:bottom-6 sm:right-6"
@@ -71,7 +73,7 @@ let studioPrefetched = false;
 function prefetchStudioRoute() {
   if (studioPrefetched) return;
   studioPrefetched = true;
-  void import('./CreateEditorPage');
+  void import("./CreateEditorPage");
 }
 
 const EDITORIAL_SERIF_STYLE = {
@@ -87,14 +89,15 @@ export const LandingPage: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [authModalMode, setAuthModalMode] = useState<"login" | "register">(
+    "login",
+  );
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   usePageSeo({
     title: `Thiệp 2T — Luxury Wedding Gallery & Tạo Thiệp Cưới Online Đẹp, Miễn Phí (${FULL_TEMPLATE_CATALOG.length} Mẫu)`,
-    description:
-      `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online và thiệp sinh nhật điện tử độc bản tại Thiệp 2T (thiep2t.id.vn). 50 kiểu mở thiệp 3D & Hoa Tỏa Ra toàn màn hình, 22 kiểu Album ảnh 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & lì xì VietQR.`,
-    canonicalPath: '/',
+    description: `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online và thiệp sinh nhật điện tử độc bản tại Thiệp 2T (thiep2t.id.vn). 50 kiểu mở thiệp 3D & Hoa Tỏa Ra toàn màn hình, 22 kiểu Album ảnh 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & lì xì VietQR.`,
+    canonicalPath: "/",
   });
 
   // Quietly wake Render backend on idle so Login/Publish responds fast when clicked
@@ -110,82 +113,87 @@ export const LandingPage: React.FC = () => {
     };
   }, []);
 
-  const scrollToGallery = (e?: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+  const scrollToGallery = (
+    e?: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+  ) => {
     if (e) e.preventDefault();
-    const el = document.getElementById('mau-thiep');
+    const el = document.getElementById("mau-thiep");
     if (el) {
-      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      el.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
     }
   };
 
   const handleUseTemplate = (tpl: TemplateItem) => {
     applyTemplateToDraft(tpl);
-    navigate('/create');
+    navigate("/create");
   };
 
   const featureCards = [
     {
       icon: Layers,
-      accent: 'text-[#A67C2E]',
+      accent: "text-[#A67C2E]",
       title: `${FULL_TEMPLATE_CATALOG.length} Bố Cục Thiệp Độc Bản`,
-      desc: 'Từ Truyền thống Đỏ Son, Tối giản Châu Âu, Sân vườn đến Gen Z, Chibi & Sinh nhật — chạm trực tiếp để sửa trên điện thoại.',
+      desc: "Từ Truyền thống Đỏ Son, Tối giản Châu Âu, Sân vườn đến Gen Z, Chibi & Sinh nhật — chạm trực tiếp để sửa trên điện thoại.",
     },
     {
       icon: MailOpen,
-      accent: 'text-[#B84A62]',
-      title: '24 Kiểu Mở Phong Bì 3D',
-      desc: 'Tháo ruy-băng lụa, sen 8 cánh nở rộ, mở mề đay vàng, trượt cửa kính cẩm thạch, nhấc lồng pha lê, kéo khóa túi lụa… cực cuốn hút.',
+      accent: "text-[#B84A62]",
+      title: "24 Kiểu Mở Phong Bì 3D",
+      desc: "Tháo ruy-băng lụa, sen 8 cánh nở rộ, mở mề đay vàng, trượt cửa kính cẩm thạch, nhấc lồng pha lê, kéo khóa túi lụa… cực cuốn hút.",
     },
     {
       icon: Images,
-      accent: 'text-[#8A6522]',
-      title: '16 Kiểu Album Ảnh Cưới 3D',
-      desc: 'Dây đèn kẹp gỗ, đĩa than Vinyl xoay nhạc, xấp ảnh lật tung, tạp chí mở đôi, vòng quay ký ức… chuyển ảnh mượt tự động.',
+      accent: "text-[#8A6522]",
+      title: "16 Kiểu Album Ảnh Cưới 3D",
+      desc: "Dây đèn kẹp gỗ, đĩa than Vinyl xoay nhạc, xấp ảnh lật tung, tạp chí mở đôi, vòng quay ký ức… chuyển ảnh mượt tự động.",
     },
     {
       icon: Moon,
-      accent: 'text-[#9A7432]',
-      title: 'Tự Đổi Âm Lịch & Lưu Lịch .ics',
-      desc: 'Chọn ngày Dương lịch tự tính chuẩn Can Chi Âm lịch, kèm nút 1 chạm lưu thẳng ngày cưới vào iPhone Calendar & Google Calendar.',
+      accent: "text-[#9A7432]",
+      title: "Tự Đổi Âm Lịch & Lưu Lịch .ics",
+      desc: "Chọn ngày Dương lịch tự tính chuẩn Can Chi Âm lịch, kèm nút 1 chạm lưu thẳng ngày cưới vào iPhone Calendar & Google Calendar.",
     },
     {
       icon: MapPin,
-      accent: 'text-[#B84A62]',
-      title: 'Google Maps 1 Chạm & Nhạc iOS',
-      desc: 'Dán trực tiếp link rút gọn maps.app.goo.gl từ điện thoại và phát nhạc nền hôn lễ có lời mượt mà, vượt chặn iOS Safari.',
+      accent: "text-[#B84A62]",
+      title: "Google Maps 1 Chạm & Nhạc iOS",
+      desc: "Dán trực tiếp link rút gọn maps.app.goo.gl từ điện thoại và phát nhạc nền hôn lễ có lời mượt mà, vượt chặn iOS Safari.",
     },
     {
       icon: QrCode,
-      accent: 'text-[#8A6522]',
-      title: 'RSVP Xuất Excel & Lì Xì VietQR',
-      desc: 'Thu thập xác nhận tham dự, sổ lời chúc phúc tức thì xuất Excel (.xlsx), lì xì VietQR 3D hai họ và link cá nhân hóa gửi Zalo.',
+      accent: "text-[#8A6522]",
+      title: "RSVP Xuất Excel & Lì Xì VietQR",
+      desc: "Thu thập xác nhận tham dự, sổ lời chúc phúc tức thì xuất Excel (.xlsx), lì xì VietQR 3D hai họ và link cá nhân hóa gửi Zalo.",
     },
   ];
 
   const faqItems = [
     {
-      q: 'Tạo thiệp cưới online tại Thiệp 2T có miễn phí không?',
+      q: "Tạo thiệp cưới online tại Thiệp 2T có miễn phí không?",
       a: `Có. Bạn có thể thiết kế và xuất bản thiệp cưới online hoặc thiệp sinh nhật hoàn toàn miễn phí với Gói Cơ Bản (${freeTemplateCount} mẫu miễn phí, tự đổi ngày Âm lịch, dán link Google Maps rút gọn, lưu lịch .ics, nhạc nền, RSVP và lì xì mừng cưới VietQR). Nếu muốn mở khóa toàn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu độc bản, cá nhân hóa tên từng khách mời, xóa logo và xuất Excel không giới hạn, bạn có thể nâng cấp Gói VIP trọn đời chỉ 99.000đ.`,
     },
     {
-      q: 'Thiệp cưới điện tử có gắn mã QR mừng cưới (VietQR) và bản đồ Google Maps không?',
-      a: 'Có. Thiệp 2T tích hợp lì xì mừng cưới 3D VietQR tách riêng Nhà Trai và Nhà Gái (hỗ trợ tạo mã QR ngân hàng tự động hoặc tải trực tiếp ảnh QR từ máy lên). Về bản đồ, bạn chỉ cần sao chép và dán thẳng link chia sẻ rút gọn từ ứng dụng Google Maps (maps.app.goo.gl/...) mà không cần nhập tọa độ.',
+      q: "Thiệp cưới điện tử có gắn mã QR mừng cưới (VietQR) và bản đồ Google Maps không?",
+      a: "Có. Thiệp 2T tích hợp lì xì mừng cưới 3D VietQR tách riêng Nhà Trai và Nhà Gái (hỗ trợ tạo mã QR ngân hàng tự động hoặc tải trực tiếp ảnh QR từ máy lên). Về bản đồ, bạn chỉ cần sao chép và dán thẳng link chia sẻ rút gọn từ ứng dụng Google Maps (maps.app.goo.gl/...) mà không cần nhập tọa độ.",
     },
     {
-      q: 'Khách mời mở thiệp trên iPhone có nghe được nhạc nền và lưu ngày cưới vào lịch không?',
-      a: 'Hoàn toàn được. Nhạc nền hôn lễ có lời được kích hoạt ngay khoảnh khắc khách chạm mở phong bì để vượt chặn Autoplay trên iOS Safari, kèm nút tắt/mở nhạc gọn gàng ở góc màn hình. Ngay dưới thời gian tiệc có sẵn nút Lưu vào lịch tương thích cả Google Calendar lẫn Apple Calendar (.ics).',
+      q: "Khách mời mở thiệp trên iPhone có nghe được nhạc nền và lưu ngày cưới vào lịch không?",
+      a: "Hoàn toàn được. Nhạc nền hôn lễ có lời được kích hoạt ngay khoảnh khắc khách chạm mở phong bì để vượt chặn Autoplay trên iOS Safari, kèm nút tắt/mở nhạc gọn gàng ở góc màn hình. Ngay dưới thời gian tiệc có sẵn nút Lưu vào lịch tương thích cả Google Calendar lẫn Apple Calendar (.ics).",
     },
     {
-      q: 'Làm sao gửi link thiệp cưới cá nhân hóa theo tên từng khách mời qua Zalo & Messenger?',
+      q: "Làm sao gửi link thiệp cưới cá nhân hóa theo tên từng khách mời qua Zalo & Messenger?",
       a: 'Trong mục Đặc Quyền VIP tại Studio, bạn chỉ cần dán danh sách tên khách mời (mỗi dòng 1 khách). Hệ thống tự động tạo link riêng kèm lời mời sẵn và hiển thị trang trọng "Trân trọng kính mời [Tên khách]" ngay trên khung xem trước Zalo/Messenger, phong bì 3D và đầu thiệp.',
     },
     {
-      q: 'Khách mời xác nhận tham dự (RSVP) và lời chúc phúc có xuất được ra file Excel không?',
-      a: 'Có. Mọi lượt xác nhận tham dự (họ tên, số điện thoại, số người đi cùng, khách Nhà Trai/Nhà Gái, ghi chú) và sổ lời chúc phúc đều cập nhật theo thời gian thực không cần tải lại trang và xuất ra file Excel (.xlsx) chuẩn chỉ với 1 chạm.',
+      q: "Khách mời xác nhận tham dự (RSVP) và lời chúc phúc có xuất được ra file Excel không?",
+      a: "Có. Mọi lượt xác nhận tham dự (họ tên, số điện thoại, số người đi cùng, khách Nhà Trai/Nhà Gái, ghi chú) và sổ lời chúc phúc đều cập nhật theo thời gian thực không cần tải lại trang và xuất ra file Excel (.xlsx) chuẩn chỉ với 1 chạm.",
     },
     {
-      q: 'Tôi có thể tự chỉnh sửa ảnh, chữ, kiểu Album 3D và ngày Âm lịch trên điện thoại không?',
-      a: 'Hoàn toàn được. Studio Thiệp 2T tối ưu trực tiếp cho điện thoại: chạm vào bất kỳ ảnh hay dòng chữ nào để sửa ngay, chọn 1 trong 16 kiểu mở phong bì 3D & 16 kiểu Album ảnh 3D, tự động tính ngày Âm lịch và tải nhiều ảnh cưới cùng lúc.',
+      q: "Tôi có thể tự chỉnh sửa ảnh, chữ, kiểu Album 3D và ngày Âm lịch trên điện thoại không?",
+      a: "Hoàn toàn được. Studio Thiệp 2T tối ưu trực tiếp cho điện thoại: chạm vào bất kỳ ảnh hay dòng chữ nào để sửa ngay, chọn 1 trong 16 kiểu mở phong bì 3D & 16 kiểu Album ảnh 3D, tự động tính ngày Âm lịch và tải nhiều ảnh cưới cùng lúc.",
     },
   ];
 
@@ -196,7 +204,10 @@ export const LandingPage: React.FC = () => {
         aria-hidden="true"
         initial={prefersReducedMotion ? { scale: 1.04 } : { scale: 1.1 }}
         animate={{ scale: 1.04 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 2.1, ease: [0.22, 1, 0.36, 1] }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 2.1,
+          ease: [0.22, 1, 0.36, 1],
+        }}
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden will-change-transform"
       >
         <img
@@ -262,7 +273,9 @@ export const LandingPage: React.FC = () => {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F7F4ED] text-[10px] font-bold text-[#8D7650] ring-1 ring-[#C6A35B]/50">
                     {user.fullName.charAt(0).toUpperCase()}
                   </span>
-                  <span className="max-w-[100px] truncate">{user.fullName}</span>
+                  <span className="max-w-[100px] truncate">
+                    {user.fullName}
+                  </span>
                   {isVip && (
                     <span className="rounded-full bg-[#C6A35B] px-1.5 py-0.5 text-[9px] font-bold text-white">
                       VIP
@@ -281,7 +294,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setAuthModalMode('login');
+                  setAuthModalMode("login");
                   setAuthModalOpen(true);
                 }}
                 className="cursor-pointer rounded-full border border-[#EDE5D8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#493C30] transition hover:border-[#C6A35B] hover:text-[#8D7650]"
@@ -314,7 +327,11 @@ export const LandingPage: React.FC = () => {
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#EDE5D8] bg-[#FFFFFF] text-[#493C30]"
               aria-label="Mở menu điều hướng"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
@@ -441,8 +458,20 @@ export const LandingPage: React.FC = () => {
               fill="currentColor"
               fillOpacity="0.06"
             />
-            <circle cx="192" cy="40" r="3" fill="currentColor" fillOpacity="0.4" />
-            <circle cx="152" cy="72" r="2" fill="currentColor" fillOpacity="0.35" />
+            <circle
+              cx="192"
+              cy="40"
+              r="3"
+              fill="currentColor"
+              fillOpacity="0.4"
+            />
+            <circle
+              cx="152"
+              cy="72"
+              r="2"
+              fill="currentColor"
+              fillOpacity="0.35"
+            />
           </svg>
 
           <svg
@@ -478,15 +507,27 @@ export const LandingPage: React.FC = () => {
               fill="currentColor"
               fillOpacity="0.06"
             />
-            <circle cx="192" cy="40" r="3" fill="currentColor" fillOpacity="0.4" />
+            <circle
+              cx="192"
+              cy="40"
+              r="3"
+              fill="currentColor"
+              fillOpacity="0.4"
+            />
           </svg>
 
           {/* Hero Editorial Content */}
           <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
             <motion.p
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.55,
+                delay: 0.12,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8D7650] sm:text-xs"
             >
               A COLLECTION OF LOVE STORIES
@@ -494,9 +535,15 @@ export const LandingPage: React.FC = () => {
 
             <motion.h1
               style={EDITORIAL_SERIF_STYLE}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.72, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.72,
+                delay: 0.32,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mt-4 text-[2.65rem] font-medium italic leading-[1.06] tracking-tight text-[#493C30] sm:text-6xl lg:text-[4.5rem]"
             >
               Discover Your Invitation
@@ -504,9 +551,15 @@ export const LandingPage: React.FC = () => {
 
             <motion.p
               style={EDITORIAL_SERIF_STYLE}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.65, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.65,
+                delay: 0.62,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mt-3 text-xl font-semibold tracking-tight text-[#493C30] sm:text-3xl"
             >
               Khám phá thiết kế dành riêng cho ngày hạnh phúc.
@@ -517,39 +570,66 @@ export const LandingPage: React.FC = () => {
               <motion.span
                 initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.78, delay: 0.88, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: 'left center' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.78,
+                  delay: 0.88,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: "left center" }}
                 className="block h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A35B] to-[#C6A35B]"
               />
               <motion.span
-                initial={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+                initial={
+                  prefersReducedMotion
+                    ? { scale: 1, opacity: 1 }
+                    : { scale: 0, opacity: 0 }
+                }
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.35, delay: 1.18 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.35,
+                  delay: 1.18,
+                }}
                 className="h-1.5 w-1.5 rotate-45 bg-[#C6A35B]"
               />
               <motion.span
                 initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.78, delay: 0.88, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: 'left center' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.78,
+                  delay: 0.88,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: "left center" }}
                 className="block h-px flex-1 bg-gradient-to-r from-[#C6A35B] via-[#C6A35B] to-transparent"
               />
             </div>
 
             <motion.p
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.62, delay: 1.06, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.62,
+                delay: 1.06,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mx-auto max-w-xl text-sm leading-relaxed text-[#6B5B4A] sm:text-base"
             >
-              Mỗi thiết kế là một dấu ấn riêng, được tạo nên để lưu giữ những khoảnh khắc đáng nhớ.
+              Mỗi thiết kế là một dấu ấn riêng, được tạo nên để lưu giữ những
+              khoảnh khắc đáng nhớ.
             </motion.p>
 
             {/* Real Dynamic Catalog Count Ribbon */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.5, delay: 1.24 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.5,
+                delay: 1.24,
+              }}
               className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-[#EDE5D8] bg-[#FFFFFF]/82 px-4 py-1.5 text-[11.5px] font-medium text-[#6B5B4A] shadow-2xs backdrop-blur-md"
             >
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#493C30]">
@@ -564,9 +644,17 @@ export const LandingPage: React.FC = () => {
 
             {/* CTA Buttons (Fade + Scale at ~1.4s -> finishes ~2.0s) */}
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.94, y: 10 }}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1, scale: 1 }
+                  : { opacity: 0, scale: 0.94, y: 10 }
+              }
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.6,
+                delay: 1.4,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mt-8 flex flex-wrap items-center justify-center gap-3"
             >
               <a
@@ -598,13 +686,21 @@ export const LandingPage: React.FC = () => {
         />
 
         {/* 4. CLEAN 6-CARD FEATURE BENTO + 3-STEP JOURNEY */}
-        <section id="tinh-nang" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
+        <section
+          id="tinh-nang"
+          className="border-t border-white/45 bg-transparent py-14 sm:py-20"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }
+              }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.6,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mx-auto max-w-2xl text-center"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
@@ -618,7 +714,8 @@ export const LandingPage: React.FC = () => {
                 Đầy Đủ Tiện Ích Cho Ngày Trọng Đại
               </h2>
               <p className="mt-2 text-sm text-[#5A4C3E]">
-                Mọi tính năng được thiết kế tinh gọn — dễ tùy chỉnh cho dâu rể và mở thiệp mượt mà cho khách mời.
+                Mọi tính năng được thiết kế tinh gọn — dễ tùy chỉnh cho dâu rể
+                và mở thiệp mượt mà cho khách mời.
               </p>
             </motion.div>
 
@@ -666,19 +763,19 @@ export const LandingPage: React.FC = () => {
                 <ol className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                   {[
                     {
-                      step: '01',
-                      title: 'Chọn Mẫu & Đổi Ảnh',
+                      step: "01",
+                      title: "Chọn Mẫu & Đổi Ảnh",
                       desc: `Chọn 1 trong ${FULL_TEMPLATE_CATALOG.length} mẫu độc bản, tải ảnh cưới & album nhiều ảnh cùng lúc.`,
                     },
                     {
-                      step: '02',
-                      title: 'Điền Thông Tin Nhanh',
-                      desc: 'Tự đổi ngày Âm lịch, dán link Google Maps rút gọn, chọn nhạc nền & bật VietQR.',
+                      step: "02",
+                      title: "Điền Thông Tin Nhanh",
+                      desc: "Tự đổi ngày Âm lịch, dán link Google Maps rút gọn, chọn nhạc nền & bật VietQR.",
                     },
                     {
-                      step: '03',
-                      title: 'Xuất Bản & Gửi Zalo',
-                      desc: 'Gửi link hiển thị đẹp trên Zalo/Messenger, theo dõi RSVP & xuất Excel 1 chạm.',
+                      step: "03",
+                      title: "Xuất Bản & Gửi Zalo",
+                      desc: "Gửi link hiển thị đẹp trên Zalo/Messenger, theo dõi RSVP & xuất Excel 1 chạm.",
                     },
                   ].map((s) => (
                     <li
@@ -691,7 +788,9 @@ export const LandingPage: React.FC = () => {
                       <p className="mt-2 font-serif text-sm font-semibold text-[#493C30]">
                         {s.title}
                       </p>
-                      <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B5B4A]">{s.desc}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B5B4A]">
+                        {s.desc}
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -700,7 +799,8 @@ export const LandingPage: React.FC = () => {
               <div className="flex flex-col justify-between rounded-[22px] border border-[#C6A35B]/55 bg-gradient-to-br from-white/64 to-[#FAF1E0]/66 p-5 shadow-[0_14px_34px_-18px_rgba(73,60,48,0.14)] backdrop-blur-xl sm:p-6 lg:col-span-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-3 py-1 text-[10.5px] font-semibold text-[#8D7650]">
-                    <Share2 className="h-3 w-3 text-[#C6A35B]" /> Công cụ miễn phí
+                    <Share2 className="h-3 w-3 text-[#C6A35B]" /> Công cụ miễn
+                    phí
                   </span>
                   <h3
                     style={EDITORIAL_SERIF_STYLE}
@@ -709,8 +809,8 @@ export const LandingPage: React.FC = () => {
                     Soạn Thư Mời Cưới Đăng Facebook &amp; Zalo
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[#6B5B4A]">
-                    Tự động tạo đoạn lời mời trang trọng, ấm áp hoặc Gen Z kèm ngày Âm lịch, địa điểm &amp;
-                    gắn sẵn link thiệp online.
+                    Tự động tạo đoạn lời mời trang trọng, ấm áp hoặc Gen Z kèm
+                    ngày Âm lịch, địa điểm &amp; gắn sẵn link thiệp online.
                   </p>
                 </div>
                 <Link
@@ -726,13 +826,21 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* 6. CLEAN TRANSPARENT PRICING SECTION */}
-        <section id="bang-gia" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
+        <section
+          id="bang-gia"
+          className="border-t border-white/45 bg-transparent py-14 sm:py-20"
+        >
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }
+              }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.6,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mx-auto max-w-2xl text-center"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
@@ -746,7 +854,8 @@ export const LandingPage: React.FC = () => {
                 Thanh Toán Một Lần — Dùng Trọn Đời
               </h2>
               <p className="mt-2 text-sm text-[#5A4C3E]">
-                Thiết kế thử thoải mái hoàn toàn miễn phí. Chỉ nâng cấp VIP khi bạn muốn mở khóa toàn bộ đặc quyền.
+                Thiết kế thử thoải mái hoàn toàn miễn phí. Chỉ nâng cấp VIP khi
+                bạn muốn mở khóa toàn bộ đặc quyền.
               </p>
             </motion.div>
 
@@ -766,19 +875,22 @@ export const LandingPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="mt-3 flex items-baseline gap-1.5">
-                    <span className="font-serif text-4xl font-semibold text-[#493C30]">0đ</span>
+                    <span className="font-serif text-4xl font-semibold text-[#493C30]">
+                      0đ
+                    </span>
                     <span className="text-xs text-[#8D7650]">/ trọn đời</span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#6B5B4A]">
-                    Đầy đủ tính năng cốt lõi để tạo và gửi thiệp cưới online đẹp mắt ngay hôm nay.
+                    Đầy đủ tính năng cốt lõi để tạo và gửi thiệp cưới online đẹp
+                    mắt ngay hôm nay.
                   </p>
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#493C30]">
                     {[
                       `Sử dụng miễn phí ${freeTemplateCount} mẫu thiệp cưới & sinh nhật tinh tế`,
-                      'Tự đổi Âm lịch, dán link Google Maps rút gọn & nút Lưu lịch .ics',
-                      'Kho nhạc hôn lễ có lời vượt chặn iOS Safari & tối đa 6 ảnh album',
-                      'Lì xì mừng cưới VietQR hai họ & xác nhận RSVP cơ bản (50 lượt)',
+                      "Tự đổi Âm lịch, dán link Google Maps rút gọn & nút Lưu lịch .ics",
+                      "Kho nhạc hôn lễ có lời vượt chặn iOS Safari & tối đa 6 ảnh album",
+                      "Lì xì mừng cưới VietQR hai họ & xác nhận RSVP cơ bản (50 lượt)",
                       'Hiển thị dòng chữ ký nhỏ "Bản Miễn Phí — Thiệp 2T"',
                     ].map((line) => (
                       <li key={line} className="flex items-start gap-2.5">
@@ -825,20 +937,25 @@ export const LandingPage: React.FC = () => {
                     <span className="bridal-foil-text font-serif text-4xl font-semibold">
                       99.000đ
                     </span>
-                    <span className="text-xs text-[#8D7650] line-through">169.000đ</span>
-                    <span className="text-xs font-medium text-[#8D7650]">/ trọn đời</span>
+                    <span className="text-xs text-[#8D7650] line-through">
+                      169.000đ
+                    </span>
+                    <span className="text-xs font-medium text-[#8D7650]">
+                      / trọn đời
+                    </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#6B5B4A]">
-                    Mở khóa toàn bộ bộ sưu tập VIP, cá nhân hóa tên từng vị khách &amp; quyền lợi không giới hạn.
+                    Mở khóa toàn bộ bộ sưu tập VIP, cá nhân hóa tên từng vị
+                    khách &amp; quyền lợi không giới hạn.
                   </p>
 
                   <ul className="mt-5 space-y-2.5 text-sm text-[#493C30]">
                     {[
                       `Mở khóa trọn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu VIP, 50 kiểu mở thiệp & 22 kiểu Album 3D`,
-                      'Cá nhân hóa tên từng khách mời trên link Zalo/Messenger, phong bì & đầu thiệp',
-                      'Nhúng Video Pre-Wedding HD, Bảng màu Dress Code & hiệu ứng rơi độc quyền',
-                      'Khóa thiệp bằng Mã PIN + Xóa hoàn toàn logo Thiệp 2T + Tải MP3 riêng',
-                      'Không giới hạn ảnh HD, RSVP, lời chúc phúc & xuất file Excel (.xlsx) 1 chạm',
+                      "Cá nhân hóa tên từng khách mời trên link Zalo/Messenger, phong bì & đầu thiệp",
+                      "Nhúng Video Pre-Wedding HD, Bảng màu Dress Code & hiệu ứng rơi độc quyền",
+                      "Khóa thiệp bằng Mã PIN + Xóa hoàn toàn logo Thiệp 2T + Tải MP3 riêng",
+                      "Không giới hạn ảnh HD, RSVP, lời chúc phúc & xuất file Excel (.xlsx) 1 chạm",
                     ].map((line) => (
                       <li key={line} className="flex items-start gap-2.5">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
@@ -853,7 +970,7 @@ export const LandingPage: React.FC = () => {
                     type="button"
                     onClick={() => {
                       if (isVip) {
-                        navigate('/create');
+                        navigate("/create");
                       } else {
                         setVipModalOpen(true);
                       }
@@ -861,7 +978,11 @@ export const LandingPage: React.FC = () => {
                     className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A35B] to-[#9E7D3F] py-3 text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(198,163,91,0.65)] transition hover:brightness-105"
                   >
                     <Sparkles className="h-4 w-4" />
-                    <span>{isVip ? 'Tạo thiệp VIP ngay (Đã mở khóa)' : 'Nâng cấp VIP — 99.000đ'}</span>
+                    <span>
+                      {isVip
+                        ? "Tạo thiệp VIP ngay (Đã mở khóa)"
+                        : "Nâng cấp VIP — 99.000đ"}
+                    </span>
                   </button>
                   <Link
                     to="/cuoi/hoang-nam-minh-anh?tier=vip&khach=Anh+Tu%E1%BA%A5n+%26+Gia+%C4%90%C3%ACnh"
@@ -877,13 +998,21 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* 7. SEO-CRAWLABLE FAQ ACCORDION */}
-        <section id="cau-hoi-thuong-gap" className="border-t border-white/45 bg-transparent py-14 sm:py-20">
+        <section
+          id="cau-hoi-thuong-gap"
+          className="border-t border-white/45 bg-transparent py-14 sm:py-20"
+        >
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <motion.div
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              initial={
+                prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }
+              }
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.6,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="mx-auto max-w-2xl text-center"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8D7650] backdrop-blur-md">
@@ -916,14 +1045,16 @@ export const LandingPage: React.FC = () => {
                       </h3>
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 text-[#8D7650] transition-transform duration-200 ${
-                          isOpen ? 'rotate-180' : ''
+                          isOpen ? "rotate-180" : ""
                         }`}
                       />
                     </button>
                     {/* Keep all FAQ answers mounted in DOM so Google indexes 100% of Q&A content */}
                     <div
                       className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        isOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
                       }`}
                     >
                       <div className="overflow-hidden">
@@ -942,65 +1073,78 @@ export const LandingPage: React.FC = () => {
         {/* 8. FOOTER COLLECTION SECTION — THE ART OF LOVE (FROSTED GLASS OVER TRANSPARENT BACKDROP) */}
         <section className="relative overflow-hidden border-t border-white/45 bg-transparent py-14 sm:py-20">
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+            initial={
+              prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }
+            }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.72,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8"
           >
             <div className="rounded-[28px] border border-white/75 bg-white/52 px-6 py-10 shadow-[0_22px_56px_-22px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:px-12 sm:py-14">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8D7650]">
-              THE ART OF LOVE
-            </p>
-            <h2
-              style={EDITORIAL_SERIF_STYLE}
-              className="mt-3 text-4xl font-medium italic tracking-tight text-[#493C30] sm:text-5xl lg:text-6xl"
-            >
-              Your Love, Your Story.
-            </h2>
-
-            {/* Decorative Champagne Gold Line Draw */}
-            <div className="mx-auto my-6 flex max-w-[180px] items-center justify-center gap-2.5">
-              <motion.span
-                initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: 'left center' }}
-                className="block h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A35B] to-[#C6A35B]"
-              />
-              <span className="h-1.5 w-1.5 rotate-45 bg-[#C6A35B]" />
-              <motion.span
-                initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: 'left center' }}
-                className="block h-px flex-1 bg-gradient-to-r from-[#C6A35B] via-[#C6A35B] to-transparent"
-              />
-            </div>
-
-            <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#6B5B4A] sm:text-base">
-              Mỗi tấm thiệp là một dấu ấn riêng trong hành trình hạnh phúc.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/create"
-                onMouseEnter={prefetchStudioRoute}
-                className="inline-flex items-center gap-2 rounded-full bg-[#493C30] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] shadow-[0_14px_32px_-12px_rgba(73,60,48,0.45)] transition hover:-translate-y-0.5 hover:bg-[#3A2F25] active:scale-[0.98] sm:text-[13px]"
+              <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8D7650]">
+                THE ART OF LOVE
+              </p>
+              <h2
+                style={EDITORIAL_SERIF_STYLE}
+                className="mt-3 text-4xl font-medium italic tracking-tight text-[#493C30] sm:text-5xl lg:text-6xl"
               >
-                <Wand2 className="h-4 w-4 text-[#C6A35B]" />
-                <span>Bắt đầu tạo thiệp</span>
-              </Link>
-              <Link
-                to="/thu-moi-facebook"
-                className="inline-flex items-center gap-2 rounded-full border border-[#C6A35B]/70 bg-[#FFFFFF]/88 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#493C30] transition hover:border-[#C6A35B] hover:bg-[#FFFFFF] active:scale-[0.98] sm:text-[13px]"
-              >
-                <Share2 className="h-3.5 w-3.5 text-[#8D7650]" />
-                <span>Soạn thư mời Facebook</span>
-              </Link>
-            </div>
+                Your Love, Your Story.
+              </h2>
+
+              {/* Decorative Champagne Gold Line Draw */}
+              <div className="mx-auto my-6 flex max-w-[180px] items-center justify-center gap-2.5">
+                <motion.span
+                  initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.75,
+                    delay: 0.2,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ transformOrigin: "left center" }}
+                  className="block h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A35B] to-[#C6A35B]"
+                />
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#C6A35B]" />
+                <motion.span
+                  initial={prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.5 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.75,
+                    delay: 0.2,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ transformOrigin: "left center" }}
+                  className="block h-px flex-1 bg-gradient-to-r from-[#C6A35B] via-[#C6A35B] to-transparent"
+                />
+              </div>
+
+              <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#6B5B4A] sm:text-base">
+                Mỗi tấm thiệp là một dấu ấn riêng trong hành trình hạnh phúc.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/create"
+                  onMouseEnter={prefetchStudioRoute}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#493C30] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] shadow-[0_14px_32px_-12px_rgba(73,60,48,0.45)] transition hover:-translate-y-0.5 hover:bg-[#3A2F25] active:scale-[0.98] sm:text-[13px]"
+                >
+                  <Wand2 className="h-4 w-4 text-[#C6A35B]" />
+                  <span>Bắt đầu tạo thiệp</span>
+                </Link>
+                <Link
+                  to="/thu-moi-facebook"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C6A35B]/70 bg-[#FFFFFF]/88 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#493C30] transition hover:border-[#C6A35B] hover:bg-[#FFFFFF] active:scale-[0.98] sm:text-[13px]"
+                >
+                  <Share2 className="h-3.5 w-3.5 text-[#8D7650]" />
+                  <span>Soạn thư mời Facebook</span>
+                </Link>
+              </div>
             </div>
           </motion.div>
         </section>
@@ -1011,7 +1155,7 @@ export const LandingPage: React.FC = () => {
           <VipUpgradeModal
             isOpen={vipModalOpen}
             onClose={() => setVipModalOpen(false)}
-            onActivated={() => navigate('/create')}
+            onActivated={() => navigate("/create")}
           />
         )}
         {authModalOpen && (
@@ -1032,15 +1176,18 @@ export const LandingPage: React.FC = () => {
                 <BrandLogo />
               </div>
               <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#6B5B4A] sm:mx-0">
-                Nền tảng thiết kế thiệp cưới online &amp; thiệp sinh nhật điện tử độc bản tại Việt Nam —{' '}
-                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp không trùng lặp, 50 kiểu mở thiệp 3D &amp; Hoa Tỏa Ra toàn màn hình, 22 kiểu Album 3D.
+                Nền tảng thiết kế thiệp cưới online &amp; thiệp sinh nhật điện
+                tử độc bản tại Việt Nam — {FULL_TEMPLATE_CATALOG.length} mẫu
+                thiệp không trùng lặp, 50 kiểu mở thiệp 3D &amp; Hoa Tỏa Ra toàn
+                màn hình, 22 kiểu Album 3D.
               </p>
               <div className="mt-3.5 flex items-center justify-center gap-2 sm:justify-start">
                 <Link
                   to="/lien-he"
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-3.5 py-1.5 text-[11px] font-semibold text-[#8D7650] transition hover:border-[#C6A35B] hover:bg-white"
                 >
-                  <MessageCircleHeart className="h-3.5 w-3.5 text-[#C6A35B]" /> Hỗ trợ dâu rể 24/7
+                  <MessageCircleHeart className="h-3.5 w-3.5 text-[#C6A35B]" />{" "}
+                  Hỗ trợ dâu rể 24/7
                 </Link>
               </div>
             </div>
@@ -1056,26 +1203,39 @@ export const LandingPage: React.FC = () => {
                     onClick={scrollToGallery}
                     className="transition hover:text-[#8D7650]"
                   >
-                    Kho {FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới &amp; sinh nhật
+                    Kho {FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới &amp; sinh
+                    nhật
                   </a>
                 </li>
                 <li>
-                  <Link to="/create" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/create"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Tạo thiệp cưới online miễn phí
                   </Link>
                 </li>
                 <li>
-                  <Link to="/thu-moi-facebook" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/thu-moi-facebook"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Soạn thư mời cưới đăng Facebook
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cuoi/hoang-nam-minh-anh?mau=1" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/cuoi/hoang-nam-minh-anh?mau=1"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Xem thiệp cưới mẫu trực tiếp
                   </Link>
                 </li>
                 <li>
-                  <a href="#cau-hoi-thuong-gap" className="transition hover:text-[#8D7650]">
+                  <a
+                    href="#cau-hoi-thuong-gap"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Câu hỏi thường gặp
                   </a>
                 </li>
@@ -1088,32 +1248,50 @@ export const LandingPage: React.FC = () => {
               </p>
               <ul className="mt-3 space-y-2 text-xs font-medium text-[#493C30]">
                 <li>
-                  <Link to="/gioi-thieu" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/gioi-thieu"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Giới thiệu
                   </Link>
                 </li>
                 <li>
-                  <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/chinh-sach-bao-mat"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Bảo mật thông tin
                   </Link>
                 </li>
                 <li>
-                  <Link to="/quy-dinh-thanh-toan" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/quy-dinh-thanh-toan"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Quy định thanh toán
                   </Link>
                 </li>
                 <li>
-                  <Link to="/chinh-sach-hoan-tien" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/chinh-sach-hoan-tien"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Hoàn tiền &amp; Hủy dịch vụ
                   </Link>
                 </li>
                 <li>
-                  <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/dieu-khoan-su-dung"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Điều khoản sử dụng
                   </Link>
                 </li>
                 <li>
-                  <Link to="/lien-he" className="transition hover:text-[#8D7650]">
+                  <Link
+                    to="/lien-he"
+                    className="transition hover:text-[#8D7650]"
+                  >
                     Liên hệ
                   </Link>
                 </li>
@@ -1122,18 +1300,33 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="mt-7 flex flex-col items-center justify-between gap-3 border-t border-[#EDE5D8] pt-5 text-[11px] text-[#7A6855] sm:flex-row">
-            <span>© {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung đôi.</span>
+            <span>
+              © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn
+              yêu thương ngày chung đôi.
+            </span>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-              <Link to="/chinh-sach-bao-mat" className="transition hover:text-[#8D7650]">
+              <Link
+                to="/chinh-sach-bao-mat"
+                className="transition hover:text-[#8D7650]"
+              >
                 Bảo mật thông tin
               </Link>
-              <Link to="/quy-dinh-thanh-toan" className="transition hover:text-[#8D7650]">
+              <Link
+                to="/quy-dinh-thanh-toan"
+                className="transition hover:text-[#8D7650]"
+              >
                 Quy định thanh toán
               </Link>
-              <Link to="/chinh-sach-hoan-tien" className="transition hover:text-[#8D7650]">
+              <Link
+                to="/chinh-sach-hoan-tien"
+                className="transition hover:text-[#8D7650]"
+              >
                 Hoàn tiền &amp; Hủy dịch vụ
               </Link>
-              <Link to="/dieu-khoan-su-dung" className="transition hover:text-[#8D7650]">
+              <Link
+                to="/dieu-khoan-su-dung"
+                className="transition hover:text-[#8D7650]"
+              >
                 Điều khoản sử dụng
               </Link>
               <Link to="/lien-he" className="transition hover:text-[#8D7650]">

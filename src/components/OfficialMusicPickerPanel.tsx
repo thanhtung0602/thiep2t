@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Disc3, ExternalLink, Link2, Music, Pause, Play, ShieldCheck, Trash2 } from 'lucide-react';
+import { Check, Disc3, Link2, Pause, Play, Trash2 } from 'lucide-react';
 import { MUSIC_TRACKS } from '../data/sampleData';
 import { MusicConfig } from '../types/wedding';
 import { musicPlayer } from '../utils/musicPlayer';
@@ -49,9 +49,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
   const handleApplyOfficialLink = () => {
     const parsed = parseOfficialMusicInput(linkInput);
     if (!parsed) {
-      setLinkError(
-        'Vui lòng dán link YouTube (youtube.com / youtu.be) hoặc Spotify Track (open.spotify.com/track/...) hợp lệ.'
-      );
+      setLinkError('Gắn link thất bại');
       setLinkSuccess(null);
       return;
     }
@@ -76,7 +74,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
       });
       musicPlayer.start(customId, undefined, parsed.youtubeVideoId);
       onPreviewStateChange?.(customId);
-      setLinkSuccess('Đã gắn trình phát YouTube chính thức! Lượt nghe tính trực tiếp về kênh nghệ sĩ.');
+      setLinkSuccess('Đã gắn link thành công');
       return;
     }
 
@@ -95,7 +93,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         customAudioUrl: undefined,
         customFileName: undefined,
       });
-      setLinkSuccess('Đã gắn trình phát Spotify chính thức! Khách mời có thể nghe ngay trên thiệp.');
+      setLinkSuccess('Đã gắn link thành công');
     }
   };
 
@@ -137,7 +135,6 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
   const accentBtn = isOlive
     ? 'bg-[#3D502E] text-[#FAF6EE] hover:brightness-110'
     : 'bg-[#24211E] text-[#F4D993] hover:bg-[#3A3530]';
-  const accentText = isOlive ? 'text-[#3B4E2D]' : 'text-[#8E6A28]';
 
   return (
     <div
@@ -171,22 +168,6 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
           />
           <span>Bật nhạc</span>
         </label>
-      </div>
-
-      {/* Copyright-Safe Notice */}
-      <div
-        className={`mt-2.5 flex items-start gap-2 rounded-xl border px-3 py-2 text-[10.5px] leading-relaxed ${
-          isOlive
-            ? 'border-[#D4DFC9] bg-[#F5F8F1] text-[#435635]'
-            : 'border-[#E8DFC8] bg-[#FAF7F0] text-[#6B5B45]'
-        }`}
-      >
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-        <span>
-          Phát trực tiếp qua trình phát chính thức của <strong>YouTube / Spotify</strong> (lượt nghe
-          tính về kênh nghệ sĩ, không lưu MP3 trái phép) và tự kích hoạt mượt ngay khi khách chạm{' '}
-          <strong>Mở thiệp</strong> trên iOS &amp; Android.
-        </span>
       </div>
 
       {music.enabled && (
@@ -244,13 +225,9 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
               </p>
             )}
 
-            {/* Active Embed Badge + Live Spotify Preview if Spotify is attached */}
             {activeSpec.source === 'spotify' && activeSpec.spotifyTrackId && (
               <div className="mt-2.5 space-y-2">
-                <div className="flex items-center justify-between text-[10.5px]">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/12 px-2.5 py-0.5 font-bold text-emerald-700">
-                    Spotify Official Embed
-                  </span>
+                <div className="flex justify-end text-[10.5px]">
                   <button
                     type="button"
                     onClick={() => {
@@ -273,24 +250,6 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
                   loading="lazy"
                   className="block rounded-xl"
                 />
-              </div>
-            )}
-
-            {activeSpec.source === 'youtube' && activeSpec.youtubeVideoId && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-600/10 px-2.5 py-0.5 font-bold text-rose-700">
-                  <Music className="h-3 w-3" />
-                  YouTube Official • ID: {activeSpec.youtubeVideoId}
-                </span>
-                <a
-                  href={`https://www.youtube.com/watch?v=${activeSpec.youtubeVideoId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1 font-semibold hover:underline ${accentText}`}
-                >
-                  <span>Mở kênh gốc</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
               </div>
             )}
           </div>

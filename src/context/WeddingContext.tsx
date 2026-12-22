@@ -153,7 +153,14 @@ interface WeddingContextValue {
   getWishesBySlug: (slug: string) => GuestbookWish[];
 }
 
-const WeddingContext = createContext<WeddingContextValue | undefined>(undefined);
+const globalWeddingCtxHolder = globalThis as {
+  __THIEP2T_WEDDING_CTX__?: React.Context<WeddingContextValue | undefined>;
+};
+const WeddingContext =
+  globalWeddingCtxHolder.__THIEP2T_WEDDING_CTX__ ||
+  (globalWeddingCtxHolder.__THIEP2T_WEDDING_CTX__ = createContext<WeddingContextValue | undefined>(
+    undefined
+  ));
 
 export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, setUserPlanTier } = useAuth();

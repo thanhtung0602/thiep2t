@@ -299,7 +299,8 @@
           }
         }
 
-        // Self-heal in-place when cached index.html or corrupted browser disk cache blocks /assets/app-*.js
+        // Self-heal in-place ONLY when cached index.html points to an expired /assets/app-*.js hash
+        // (never append query strings to an already-present ES module entry URL, which would split React Context instances!)
         function selfHealFromFreshHtml() {
           if (window.__THIEP2T_BOOTED__ || healAttempted) return Promise.resolve(false);
           healAttempted = true;
@@ -316,8 +317,7 @@
                 var cssMatch = html.match(/href="(\/assets\/app-[^"]+\.css)"/);
                 if (!jsMatch || !jsMatch[1]) return false;
                 var freshJs = jsMatch[1];
-                var alreadyInDom = Boolean(document.querySelector('script[src="' + freshJs + '"]'));
-                var targetJs = alreadyInDom ? freshJs + '?_r=' + Date.now() : freshJs;
+                if (document.querySelector('script[src="' + freshJs + '"]')) return false;
                 if (cssMatch && cssMatch[1] && !document.querySelector('link[href="' + cssMatch[1] + '"]')) {
                   var link = document.createElement('link');
                   link.rel = 'stylesheet';
@@ -328,7 +328,7 @@
                 var script = document.createElement('script');
                 script.type = 'module';
                 script.crossOrigin = 'anonymous';
-                script.src = targetJs;
+                script.src = freshJs;
                 document.head.appendChild(script);
                 return true;
               });

@@ -48,14 +48,27 @@ export class ErrorBoundary extends React.Component<
                 } catch {
                   // Ignore storage restrictions
                 }
-                const url = new URL(window.location.href);
-                url.searchParams.set('_v', String(Date.now()));
-                window.location.replace(url.toString());
+                if (typeof window !== 'undefined' && window.caches && typeof window.caches.keys === 'function') {
+                  window.caches
+                    .keys()
+                    .then((names) => Promise.all(names.map((n) => window.caches.delete(n))))
+                    .catch(() => undefined)
+                    .finally(() => {
+                      window.location.reload();
+                    });
+                  return;
+                }
+                window.location.reload();
               }}
               className="mt-6 inline-flex items-center justify-center rounded-full bg-[#2C2824] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1a1815]"
             >
               Tải lại trang
             </button>
+            {this.state.errorMessage && (
+              <p className="mt-4 break-words text-[11px] text-[#9A8F85]">
+                {this.state.errorMessage}
+              </p>
+            )}
           </div>
         </div>
       );

@@ -49,7 +49,12 @@ interface AuthContextValue {
   refreshUser: () => Promise<AuthApiUser | null>;
 }
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const globalAuthCtxHolder = globalThis as {
+  __THIEP2T_AUTH_CTX__?: React.Context<AuthContextValue | undefined>;
+};
+const AuthContext =
+  globalAuthCtxHolder.__THIEP2T_AUTH_CTX__ ||
+  (globalAuthCtxHolder.__THIEP2T_AUTH_CTX__ = createContext<AuthContextValue | undefined>(undefined));
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthApiUser | null>(() => loadSessionUser());

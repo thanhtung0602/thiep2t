@@ -280,9 +280,11 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
         <RetailTemplatePurchaseModal
           isOpen={Boolean(buyingTemplate)}
           onClose={() => setBuyingTemplate(null)}
+          templateId={buyingBespokeId || 'flatlay-pearl-couture'}
           templateName={buyingTemplate.name}
           templateCode={buyingMeta?.code || buyingTemplate.id.toUpperCase()}
           priceVnd={buyingTemplate.retailPriceVnd ?? buyingMeta?.retailPriceVnd ?? 349000}
+          cardSlug={buyingTemplate.slug}
           highlights={buyingMeta?.highlights}
         />
       )}

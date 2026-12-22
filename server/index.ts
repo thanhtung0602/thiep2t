@@ -26,7 +26,11 @@ import type { CardRecordPayload } from './db.ts';
 import { isCloudinaryConfigured, uploadBufferToCloudinary } from './cloudinaryStorage.ts';
 import { sendContactNotificationEmail } from './contactMailer.ts';
 import { isR2Configured, uploadBufferToR2 } from './r2Storage.ts';
-import { getPayloadVipRestriction } from './vipRules.ts';
+import {
+  getPayloadVipRestriction,
+  RETAIL_TEMPLATE_CATALOG,
+  resolvePayloadRetailTemplate,
+} from './vipRules.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
@@ -598,6 +602,85 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       out.vipGuestPreviewName = rawCustom.vipGuestPreviewName.trim().slice(0, 64);
     }
 
+    // Standalone Bespoke Retail Template Config (e.g. T2T-019 flatlay-pearl-couture)
+    if (
+      typeof rawCustom.bespokeTemplateId === 'string' &&
+      rawCustom.bespokeTemplateId in RETAIL_TEMPLATE_CATALOG
+    ) {
+      out.bespokeTemplateId = rawCustom.bespokeTemplateId;
+    }
+    if (rawCustom.bespokeData && typeof rawCustom.bespokeData === 'object') {
+      const bd = rawCustom.bespokeData as Record<string, unknown>;
+      const cleanBd: Record<string, unknown> = {};
+      const strFields = [
+        'envelopeIntroText',
+        'envelopeOpenLabel',
+        'envelopeCreditText',
+        'connectorWord',
+        'heroEyebrow',
+        'heroDateLine',
+        'heroTimeLine',
+        'heroVenueLines',
+        'topOvalLine1',
+        'topOvalScript',
+        'topOvalLine2',
+        'bottomOvalLine1',
+        'bottomOvalScript',
+        'bottomOvalLine2',
+        'storyPrefix',
+        'storyScript',
+        'storySuffix',
+        'rsvpScriptHeading',
+        'rsvpButtonLabel',
+        'rsvpSubLine1',
+        'rsvpSubScript',
+        'rsvpSubLine2',
+        'countdownEyebrow',
+        'countdownScript',
+        'timelineEyebrow',
+        'timelineScript',
+        'venueTagTitle',
+        'venueTagAddress',
+        'venueDirectionsLabel',
+        'giftsScriptHeading',
+        'giftsNoteText',
+        'backToEnvelopeLabel',
+      ];
+      for (const k of strFields) {
+        if (typeof bd[k] === 'string') {
+          cleanBd[k] = bd[k].slice(0, 400);
+        }
+      }
+      if (typeof bd.showVintageCarTransition === 'boolean') {
+        cleanBd.showVintageCarTransition = bd.showVintageCarTransition;
+      }
+      const urlFields = [
+        'envelopePolaroidUrl',
+        'polaroidTopUrl',
+        'polaroidBottomUrl',
+        'venueMapUrl',
+      ];
+      for (const k of urlFields) {
+        if (typeof bd[k] === 'string' && bd[k].trim()) {
+          const safeUrl = sanitizeCardUrl(bd[k]);
+          if (safeUrl) cleanBd[k] = safeUrl;
+        }
+      }
+      if (Array.isArray(bd.circleInfoBlocks)) {
+        cleanBd.circleInfoBlocks = bd.circleInfoBlocks
+          .slice(0, 6)
+          .filter((b): b is Record<string, unknown> => Boolean(b && typeof b === 'object'))
+          .map((b, idx) => ({
+            id: typeof b.id === 'string' && b.id.trim() ? b.id.trim().slice(0, 40) : `info-${idx + 1}`,
+            heading: typeof b.heading === 'string' ? b.heading.slice(0, 120) : '',
+            body: typeof b.body === 'string' ? b.body.slice(0, 400) : '',
+          }));
+      }
+      if (Object.keys(cleanBd).length > 0) {
+        out.bespokeData = cleanBd;
+      }
+    }
+
     cleanCustomDesign = out;
   }
 
@@ -701,6 +784,8 @@ interface DbVipOrderRow {
   id: string;
   user_id: string;
   card_id: string | null;
+  order_kind?: 'vip' | 'retail-template' | string | null;
+  template_id?: string | null;
   amount_vnd: number;
   transfer_content: string;
   status: 'pending' | 'paid' | 'expired' | 'refunded';
@@ -714,10 +799,13 @@ function serializeVipOrder(row: DbVipOrderRow) {
     (Number.isFinite(createdMs) ? createdMs : Date.now()) + VIP_ORDER_TTL_MS
   ).toISOString();
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
+  const orderKind = row.order_kind === 'retail-template' ? ('retail-template' as const) : ('vip' as const);
   return {
     id: row.id,
     userId: row.user_id,
     cardId: row.card_id || undefined,
+    orderKind,
+    templateId: row.template_id || undefined,
     amountVnd: row.amount_vnd,
     transferContent: row.transfer_content,
     status: row.status,
@@ -733,7 +821,24 @@ function serializeVipOrder(row: DbVipOrderRow) {
   };
 }
 
-function toPublicUser(row: DbUserRow) {
+async function getUserPurchasedTemplates(userId: string): Promise<string[]> {
+  const rows = await dbAll<{ template_id: string }>(
+    'SELECT template_id FROM user_template_purchases WHERE user_id = ? ORDER BY purchased_at DESC',
+    userId
+  );
+  return rows.map((r) => r.template_id);
+}
+
+async function userOwnsRetailTemplate(userId: string, templateId: string): Promise<boolean> {
+  const row = await dbGet<{ id: string }>(
+    'SELECT id FROM user_template_purchases WHERE user_id = ? AND template_id = ? LIMIT 1',
+    userId,
+    templateId
+  );
+  return Boolean(row);
+}
+
+function toPublicUser(row: DbUserRow, purchasedTemplates: string[] = []) {
   return {
     id: row.id,
     fullName: row.full_name,
@@ -743,8 +848,62 @@ function toPublicUser(row: DbUserRow) {
     avatarUrl: row.avatar_url || null,
     planTier: row.plan_tier,
     vipActivatedAt: row.vip_activated_at || null,
+    purchasedTemplates,
     createdAt: row.created_at,
   };
+}
+
+async function toPublicUserWithPurchases(row: DbUserRow) {
+  const purchasedTemplates = await getUserPurchasedTemplates(row.id);
+  return toPublicUser(row, purchasedTemplates);
+}
+
+async function unlockRetailTemplateForUser(
+  userId: string,
+  templateId: string,
+  orderId: string | null,
+  amountVnd: number
+) {
+  const now = new Date().toISOString();
+  if (orderId) {
+    await dbRun(
+      "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
+      now,
+      orderId,
+      userId
+    );
+  }
+  const existing = await dbGet<{ id: string }>(
+    'SELECT id FROM user_template_purchases WHERE user_id = ? AND template_id = ? LIMIT 1',
+    userId,
+    templateId
+  );
+  if (!existing) {
+    await dbRun(
+      `INSERT INTO user_template_purchases (id, user_id, template_id, order_id, amount_vnd, purchased_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      crypto.randomUUID(),
+      userId,
+      templateId,
+      orderId,
+      amountVnd,
+      now
+    );
+  }
+  publicCardCache.clear();
+  return now;
+}
+
+async function unlockOrderForUser(order: DbVipOrderRow, cardSlug?: string) {
+  if (order.order_kind === 'retail-template' && order.template_id) {
+    return unlockRetailTemplateForUser(
+      order.user_id,
+      order.template_id,
+      order.id,
+      order.amount_vnd
+    );
+  }
+  return unlockVipForUser(order.user_id, order.id, cardSlug);
 }
 
 async function unlockVipForUser(userId: string, orderId: string, cardSlug?: string) {
@@ -822,7 +981,7 @@ async function tryAutoVerifyOrderFromBankFeed(
           return amountIn >= order.amount_vnd && codeRegex.test(content);
         });
         if (matched) {
-          await unlockVipForUser(order.user_id, order.id, cardSlug);
+          await unlockOrderForUser(order, cardSlug);
           return true;
         }
       } else if (resp.status === 401 || resp.status === 403) {
@@ -860,7 +1019,7 @@ async function tryAutoVerifyOrderFromBankFeed(
           return amount >= order.amount_vnd && codeRegex.test(desc);
         });
         if (matched) {
-          await unlockVipForUser(order.user_id, order.id, cardSlug);
+          await unlockOrderForUser(order, cardSlug);
           return true;
         }
       } else if (resp.status === 401 || resp.status === 403) {
@@ -962,7 +1121,7 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
 
   const created = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', id))!;
   const token = signJwt(created.id, created.email);
-  res.status(201).json({ user: toPublicUser(created), token });
+  res.status(201).json({ user: await toPublicUserWithPurchases(created), token });
 });
 
 app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
@@ -991,7 +1150,7 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
   }
 
   const token = signJwt(row.id, row.email);
-  res.json({ user: toPublicUser(row), token });
+  res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
 app.get('/api/v1/auth/providers', (_req, res) => {
@@ -1067,7 +1226,7 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
   }
 
   const token = signJwt(row.id, row.email);
-  res.json({ user: toPublicUser(row), token });
+  res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
 app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
@@ -1110,7 +1269,7 @@ app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
   }
 
   const token = signJwt(row.id, row.email);
-  res.json({ user: toPublicUser(row), token });
+  res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
 app.get('/api/v1/auth/me', async (req, res) => {
@@ -1119,7 +1278,7 @@ app.get('/api/v1/auth/me', async (req, res) => {
     res.status(401).json({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' });
     return;
   }
-  res.json({ user: toPublicUser(user) });
+  res.json({ user: await toPublicUserWithPurchases(user) });
 });
 
 app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
@@ -1155,7 +1314,7 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
     user.id
   );
   const updated = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', user.id))!;
-  res.json({ user: toPublicUser(updated) });
+  res.json({ user: await toPublicUserWithPurchases(updated) });
 });
 
 // ----------------------------------------------------------------------------
@@ -1306,20 +1465,42 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     }
   }
 
-  // Only authenticated VIP users can publish VIP cards/templates/features; Free cards do not require login.
-  const isVipUser = Boolean(user && user.plan_tier === 'vip');
-  const vipRestriction = getPayloadVipRestriction(rawPayload);
-  if (vipRestriction && !isVipUser) {
+  // 1) STRICT RETAIL-EXCLUSIVE TEMPLATE CHECK (sold separately, e.g. 349k — NOT included in 99k VIP!)
+  const retailTpl = resolvePayloadRetailTemplate(rawPayload);
+  let hasRetailEntitlement = false;
+  if (retailTpl) {
     if (!user) {
       res.status(401).json({
-        error: `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
+        error: `Mẫu "${retailTpl.name}" là thiệp bán lẻ độc bản (${retailTpl.amountVnd.toLocaleString('vi-VN')}đ). Vui lòng đăng nhập và thanh toán mua mẫu để xuất bản.`,
       });
       return;
     }
-    res.status(403).json({
-      error: `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
-    });
-    return;
+    hasRetailEntitlement = await userOwnsRetailTemplate(user.id, retailTpl.id);
+    if (!hasRetailEntitlement) {
+      res.status(403).json({
+        error: `Tài khoản chưa thanh toán mua lẻ mẫu "${retailTpl.name}" (${retailTpl.amountVnd.toLocaleString('vi-VN')}đ). Mẫu này bán riêng (không thuộc gói VIP 99k), vui lòng thanh toán để mở khóa vĩnh viễn cho tài khoản của bạn.`,
+      });
+      return;
+    }
+  }
+
+  // 2) Standard VIP check (skipped if user owns this standalone retail template, since 349k includes full privileges!)
+  const isVipUser = Boolean(user && user.plan_tier === 'vip');
+  const hasFullCardPrivilege = isVipUser || hasRetailEntitlement;
+  if (!hasRetailEntitlement) {
+    const vipRestriction = getPayloadVipRestriction(rawPayload);
+    if (vipRestriction && !isVipUser) {
+      if (!user) {
+        res.status(401).json({
+          error: `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
+        });
+        return;
+      }
+      res.status(403).json({
+        error: `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`,
+      });
+      return;
+    }
   }
 
   const sanitized = sanitizeCardPayloadUrls(rawPayload);
@@ -1336,14 +1517,14 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     events: Array.isArray(sanitized.events) ? sanitized.events.slice(0, 10) : [],
     timeline: Array.isArray(sanitized.timeline) ? sanitized.timeline.slice(0, 30) : [],
     gallery: Array.isArray(sanitized.gallery)
-      ? sanitized.gallery.slice(0, isVipUser ? 30 : 6)
+      ? sanitized.gallery.slice(0, hasFullCardPrivilege ? 30 : 6)
       : [],
   };
 
   const saved = await upsertFullCard(
     { ...cleanPayload, slug, isPublished: true },
     user?.id || null,
-    isVipUser
+    hasFullCardPrivilege
   );
 
   const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
@@ -1587,16 +1768,120 @@ app.get('/api/v1/billing/status', async (req, res) => {
   }
 
   const rows = await dbAll<DbVipOrderRow>(
-    'SELECT * FROM vip_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 10',
+    'SELECT * FROM vip_orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 20',
     user.id
   );
+  const purchasedTemplates = await getUserPurchasedTemplates(user.id);
 
   res.json({
     planTier: user.plan_tier,
     vipActivatedAt: user.vip_activated_at || null,
+    purchasedTemplates,
     merchantBank: VIP_MERCHANT_BANK,
     orders: rows.map(serializeVipOrder),
-    user: toPublicUser(user),
+    user: toPublicUser(user, purchasedTemplates),
+  });
+});
+
+// Create a real VietQR payment order for an individual retail bespoke template (e.g. 349.000đ via MB Bank 0969856119)
+app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Vui lòng đăng nhập tài khoản trước khi mua mẫu thiệp bán lẻ.' });
+    return;
+  }
+
+  const { templateId, cardSlug } = (req.body || {}) as { templateId?: string; cardSlug?: string };
+  const cleanTemplateId = typeof templateId === 'string' ? templateId.trim() : '';
+  const spec = RETAIL_TEMPLATE_CATALOG[cleanTemplateId];
+  if (!spec) {
+    res.status(400).json({ error: 'Mẫu thiệp bán lẻ không hợp lệ hoặc không tồn tại.' });
+    return;
+  }
+
+  const alreadyOwned = await userOwnsRetailTemplate(user.id, spec.id);
+  if (alreadyOwned) {
+    res.status(409).json({
+      error: `Tài khoản của bạn đã sở hữu mẫu "${spec.name}" rồi, bạn có thể xuất bản ngay!`,
+    });
+    return;
+  }
+
+  const cardRow = cardSlug
+    ? await dbGet<{ id: string }>('SELECT id FROM wedding_cards WHERE slug = ? LIMIT 1', cardSlug)
+    : undefined;
+
+  const existingPending = await dbGet<DbVipOrderRow>(
+    "SELECT * FROM vip_orders WHERE user_id = ? AND order_kind = 'retail-template' AND template_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
+    user.id,
+    spec.id
+  );
+
+  if (existingPending) {
+    const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
+    if (
+      Number.isFinite(ageMs) &&
+      ageMs < VIP_ORDER_TTL_MS &&
+      existingPending.amount_vnd === spec.amountVnd
+    ) {
+      res.status(200).json(serializeVipOrder(existingPending));
+      return;
+    }
+    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", existingPending.id);
+  }
+
+  const id = crypto.randomUUID();
+  const code = `RTL${id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+  const createdAt = new Date().toISOString();
+
+  await dbRun(
+    `INSERT INTO vip_orders (id, user_id, card_id, order_kind, template_id, amount_vnd, transfer_content, status, created_at)
+     VALUES (?, ?, ?, 'retail-template', ?, ?, ?, 'pending', ?)`,
+    id,
+    user.id,
+    cardRow?.id || null,
+    spec.id,
+    spec.amountVnd,
+    code,
+    createdAt
+  );
+
+  const created = (await dbGet<DbVipOrderRow>('SELECT * FROM vip_orders WHERE id = ? LIMIT 1', id))!;
+  res.status(201).json(serializeVipOrder(created));
+});
+
+// Admin manual retail template unlock endpoint (protected by VIETQR_WEBHOOK_SECRET)
+app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (req, res) => {
+  const secret = (process.env.VIETQR_WEBHOOK_SECRET || '').trim();
+  const provided = String(req.headers['x-webhook-secret'] || '').trim();
+  if (!secret || !provided || !tokensEqualConstantTime(provided, secret)) {
+    res.status(401).json({ error: 'Không có quyền quản trị.' });
+    return;
+  }
+  const { identifier, templateId } = (req.body || {}) as {
+    identifier?: string;
+    templateId?: string;
+  };
+  const cleanId = (identifier || '').trim().toLowerCase();
+  const spec = templateId ? RETAIL_TEMPLATE_CATALOG[templateId.trim()] : undefined;
+  if (!cleanId || !spec) {
+    res.status(400).json({ error: 'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ.' });
+    return;
+  }
+  const targetUser = await dbGet<DbUserRow>(
+    "SELECT * FROM users WHERE lower(email) = ? OR replace(coalesce(phone, ''), ' ', '') = ? LIMIT 1",
+    cleanId,
+    cleanId.replace(/\s+/g, '')
+  );
+  if (!targetUser) {
+    res.status(404).json({ error: 'Không tìm thấy tài khoản người dùng này.' });
+    return;
+  }
+  await unlockRetailTemplateForUser(targetUser.id, spec.id, null, spec.amountVnd);
+  res.json({
+    success: true,
+    user: await toPublicUserWithPurchases(targetUser),
+    templateId: spec.id,
   });
 });
 
@@ -1620,7 +1905,7 @@ app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
     : undefined;
 
   const existingPending = await dbGet<DbVipOrderRow>(
-    "SELECT * FROM vip_orders WHERE user_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
+    "SELECT * FROM vip_orders WHERE user_id = ? AND coalesce(order_kind, 'vip') = 'vip' AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
     user.id
   );
 
@@ -1691,12 +1976,14 @@ app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, asyn
     order.id
   ))!;
   const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
+  const purchasedTemplates = await getUserPurchasedTemplates(freshUser.id);
 
   res.json({
     ...serializeVipOrder(freshOrder),
     planTier: freshUser.plan_tier,
     vipActivatedAt: freshUser.vip_activated_at || null,
-    user: toPublicUser(freshUser),
+    purchasedTemplates,
+    user: toPublicUser(freshUser, purchasedTemplates),
   });
 });
 
@@ -1761,9 +2048,11 @@ app.post(
           ? rawAmountVal
           : Number(String(rawAmountVal).replace(/[^\d.]/g, '')) || 0;
 
-      const directCodeMatch = /^VIP[A-Z0-9]{6}$/.test(rawCodeField) ? rawCodeField : null;
-      const contentCodeMatch = content.match(/(?<![A-Z0-9])VIP[\s-]?([A-Z0-9]{6})(?![A-Z0-9])/);
-      const transferCode = directCodeMatch || (contentCodeMatch ? `VIP${contentCodeMatch[1]}` : null);
+      const directCodeMatch = /^(VIP|RTL)[A-Z0-9]{6}$/.test(rawCodeField) ? rawCodeField : null;
+      const contentCodeMatch = content.match(/(?<![A-Z0-9])(VIP|RTL)[\s-]?([A-Z0-9]{6})(?![A-Z0-9])/);
+      const transferCode =
+        directCodeMatch ||
+        (contentCodeMatch ? `${contentCodeMatch[1]}${contentCodeMatch[2]}` : null);
       if (!transferCode) continue;
 
       const order = await dbGet<DbVipOrderRow>(
@@ -1777,7 +2066,7 @@ app.post(
         continue;
       }
       if (amount >= order.amount_vnd) {
-        await unlockVipForUser(order.user_id, order.id);
+        await unlockOrderForUser(order);
         matchedOrders.push(order.id);
       }
     }
@@ -1839,7 +2128,7 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
         return;
       }
     } else if (allowDemoConfirm) {
-      await unlockVipForUser(user.id, order.id, cardSlug);
+      await unlockOrderForUser(order, cardSlug);
     } else {
       res.status(202).json({
         id: order.id,
@@ -1857,12 +2146,14 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
     order.id
   ))!;
   const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
+  const purchasedTemplates = await getUserPurchasedTemplates(freshUser.id);
 
   res.json({
     ...serializeVipOrder(updatedOrder),
     planTier: freshUser.plan_tier,
     vipActivatedAt: freshUser.vip_activated_at || null,
-    user: toPublicUser(freshUser),
+    purchasedTemplates,
+    user: toPublicUser(freshUser, purchasedTemplates),
   });
 });
 
@@ -1896,7 +2187,7 @@ app.post('/api/v1/billing/downgrade', billingLimiter, async (req, res) => {
   publicCardCache.clear();
 
   const freshUser = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', user.id))!;
-  res.json({ planTier: 'free', user: toPublicUser(freshUser) });
+  res.json({ planTier: 'free', user: await toPublicUserWithPurchases(freshUser) });
 });
 
 // ----------------------------------------------------------------------------
@@ -1997,11 +2288,14 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
-  if (mimeType.startsWith('audio/') && user.plan_tier !== 'vip') {
-    res.status(403).json({
-      error: 'Tính năng tải nhạc nền MP3 riêng chỉ dành cho Tài khoản VIP.',
-    });
-    return;
+  if (mimeType.startsWith('audio/')) {
+    const ownedRetail = await getUserPurchasedTemplates(user.id);
+    if (user.plan_tier !== 'vip' && ownedRetail.length === 0) {
+      res.status(403).json({
+        error: 'Tính năng tải nhạc nền MP3 riêng dành cho Tài khoản VIP hoặc tài khoản đã mua mẫu thiệp bán lẻ.',
+      });
+      return;
+    }
   }
 
   const buffer = Buffer.from(match[2], 'base64');

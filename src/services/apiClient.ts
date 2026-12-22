@@ -5,6 +5,8 @@ export interface VipOrderRecord {
   id: string;
   userId: string;
   cardId?: string;
+  orderKind?: 'vip' | 'retail-template';
+  templateId?: string;
   amountVnd: number;
   transferContent: string;
   status: 'pending' | 'paid' | 'expired' | 'refunded';
@@ -22,6 +24,7 @@ export interface VipOrderRecord {
 export interface BillingStatusResponse {
   planTier: PlanTier;
   vipActivatedAt: string | null;
+  purchasedTemplates?: string[];
   merchantBank: {
     bankId: string;
     bankName: string;
@@ -280,12 +283,20 @@ export class RestWeddingApiClient {
     });
   }
 
+  createRetailOrder(templateId: string, cardSlug?: string) {
+    return this.request<VipOrderRecord>('/billing/retail-orders', {
+      method: 'POST',
+      body: JSON.stringify({ templateId, cardSlug }),
+    });
+  }
+
   getVipOrderStatus(orderId: string, cardSlug?: string) {
     const query = cardSlug ? `?cardSlug=${encodeURIComponent(cardSlug)}` : '';
     return this.request<
       VipOrderRecord & {
         planTier: PlanTier;
         vipActivatedAt?: string | null;
+        purchasedTemplates?: string[];
         user?: AuthApiUser;
       }
     >(`/billing/vip-orders/${encodeURIComponent(orderId)}/status${query}`);
@@ -298,6 +309,7 @@ export class RestWeddingApiClient {
       planTier: PlanTier;
       paidAt?: string;
       vipActivatedAt?: string | null;
+      purchasedTemplates?: string[];
       user?: AuthApiUser;
       message?: string;
     }>(

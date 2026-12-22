@@ -1,5 +1,59 @@
 import type { CardRecordPayload } from './db.ts';
 
+export interface ServerRetailTemplateSpec {
+  id: string;
+  code: string;
+  name: string;
+  amountVnd: number;
+  aliases: string[];
+}
+
+/**
+ * Authoritative server-side catalog of standalone retail templates sold individually
+ * (separate from the 99k VIP plan). Add future retail bespoke templates here.
+ */
+export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> = {
+  'flatlay-pearl-couture': {
+    id: 'flatlay-pearl-couture',
+    code: 'T2T019',
+    name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
+    amountVnd: 349000,
+    aliases: [
+      'giấy lụa ngọc trai — flat-lay hoa trắng',
+      'giấy lụa ngọc trai - flat-lay hoa trắng',
+      'giấy lụa ngọc trai',
+      'vn-thiep-giay-lua-ngoc-trai',
+      'minh-khoi-thao-nhi-giay-lua-ngoc-trai',
+    ],
+  },
+};
+
+export function resolvePayloadRetailTemplate(
+  payload: Partial<CardRecordPayload>
+): ServerRetailTemplateSpec | null {
+  const cd = payload.customDesign as Record<string, unknown> | undefined;
+  const rawBespokeId =
+    cd && typeof cd.bespokeTemplateId === 'string' ? cd.bespokeTemplateId.trim() : '';
+  if (rawBespokeId && RETAIL_TEMPLATE_CATALOG[rawBespokeId]) {
+    return RETAIL_TEMPLATE_CATALOG[rawBespokeId];
+  }
+
+  const normalizedName =
+    typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
+  if (normalizedName) {
+    for (const spec of Object.values(RETAIL_TEMPLATE_CATALOG)) {
+      if (
+        spec.name.toLowerCase() === normalizedName ||
+        spec.aliases.some((alias) => normalizedName === alias || normalizedName.includes(alias))
+      ) {
+        return spec;
+      }
+    }
+  }
+
+  return null;
+}
+
 export const VIP_ONLY_THEME_IDS = new Set<string>([
   'royal-crimson',
   'midnight-velvet',

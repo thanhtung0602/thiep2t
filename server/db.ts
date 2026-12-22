@@ -291,11 +291,22 @@ const CORE_SCHEMA_STATEMENTS = [
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     card_id TEXT REFERENCES wedding_cards(id) ON DELETE SET NULL,
+    order_kind TEXT NOT NULL DEFAULT 'vip',
+    template_id TEXT,
     amount_vnd INTEGER NOT NULL DEFAULT 99000,
     transfer_content TEXT UNIQUE NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
     paid_at TEXT,
     created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_template_purchases (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    template_id TEXT NOT NULL,
+    order_id TEXT REFERENCES vip_orders(id) ON DELETE SET NULL,
+    amount_vnd INTEGER NOT NULL DEFAULT 349000,
+    purchased_at TEXT NOT NULL,
+    UNIQUE(user_id, template_id)
   )`,
   `CREATE TABLE IF NOT EXISTS media_uploads (
     id TEXT PRIMARY KEY,
@@ -321,6 +332,7 @@ const CORE_SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_user_template_purchases_user ON user_template_purchases(user_id)`,
 ];
 
 const MIGRATION_ALTERS = [
@@ -329,6 +341,8 @@ const MIGRATION_ALTERS = [
   'ALTER TABLE users ADD COLUMN google_sub TEXT',
   'ALTER TABLE users ADD COLUMN avatar_url TEXT',
   'ALTER TABLE wedding_bank_accounts ADD COLUMN custom_qr_image_url TEXT',
+  "ALTER TABLE vip_orders ADD COLUMN order_kind TEXT NOT NULL DEFAULT 'vip'",
+  'ALTER TABLE vip_orders ADD COLUMN template_id TEXT',
 ];
 
 export interface CardRecordPayload {

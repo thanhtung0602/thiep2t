@@ -94,6 +94,8 @@ interface BespokeStudioEditorProps {
 export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespokeId }) => {
   const {
     isVip,
+    hasPurchasedRetailTemplate,
+    refreshPurchasedTemplates,
     draft,
     updateDraft,
     applyTemplateToDraft,
@@ -103,9 +105,10 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
     getRsvpsBySlug,
     getWishesBySlug,
   } = useWedding();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, refreshUser } = useAuth();
 
   const meta = BESPOKE_TEMPLATE_REGISTRY[bespokeId];
+  const ownsRetailTemplate = hasPurchasedRetailTemplate(bespokeId);
   const bespoke = useMemo(() => resolveFlatLayPearlData(draft), [draft]);
   const timelineItems = useMemo(
     () => (draft.timeline && draft.timeline.length > 0 ? draft.timeline : DEFAULT_FLATLAY_TIMELINE),
@@ -325,24 +328,29 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   const handlePublish = async (overrideSlug?: string) => {
     if (isPublishing) return;
 
-    if (!isVip && meta.retailPriceVnd > 0) {
+    // STRICT CHECK: Retail template MUST be individually purchased (even VIP 99k accounts must buy 349k!)
+    if (meta.retailPriceVnd > 0 && !ownsRetailTemplate) {
       setPublishError(
-        `Mẫu "${meta.name}" là thiết kế độc bản bán lẻ (${formatVndPrice(meta.retailPriceVnd)}). Vui lòng đặt mua mẫu để mở khóa xuất bản link chia sẻ nhé!`
+        isAuthenticated
+          ? `Tài khoản chưa thanh toán mua lẻ mẫu "${meta.name}" (${formatVndPrice(meta.retailPriceVnd)}). Vui lòng thanh toán để mở khóa xuất bản vĩnh viễn cho tài khoản của bạn!`
+          : `Mẫu "${meta.name}" là thiệp bán lẻ độc bản (${formatVndPrice(meta.retailPriceVnd)}). Vui lòng đăng nhập và thanh toán để xuất bản!`
       );
       setRetailBuyModalOpen(true);
       return;
     }
 
-    const vipRestriction = !isVip ? getCardVipRestriction(draft) : null;
-    if (vipRestriction) {
-      setPublishError(
-        isAuthenticated
-          ? `Tài khoản Thường chưa thể xuất bản ${vipRestriction}.`
-          : `Vui lòng đăng nhập để xuất bản mẫu thiệp này.`
-      );
-      setVipHighlight(`Xuất bản ${vipRestriction}`);
-      setVipModalOpen(true);
-      return;
+    if (!ownsRetailTemplate) {
+      const vipRestriction = !isVip ? getCardVipRestriction(draft) : null;
+      if (vipRestriction) {
+        setPublishError(
+          isAuthenticated
+            ? `Tài khoản Thường chưa thể xuất bản ${vipRestriction}.`
+            : `Vui lòng đăng nhập để xuất bản mẫu thiệp này.`
+        );
+        setVipHighlight(`Xuất bản ${vipRestriction}`);
+        setVipModalOpen(true);
+        return;
+      }
     }
 
     setPublishError(null);
@@ -1300,9 +1308,15 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
           <div className="hidden h-5 w-px bg-[#E5DDD1] sm:block" />
           <div className="hidden min-w-0 sm:block">
             <div className="flex items-center gap-1.5">
-              <span className="rounded-full bg-[#24211E] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#F2D68A]">
-                Bán lẻ {formatVndShort(meta.retailPriceVnd)}
-              </span>
+              {ownsRetailTemplate ? (
+                <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white">
+                  Đã sở hữu
+                </span>
+              ) : (
+                <span className="rounded-full bg-[#24211E] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#F2D68A]">
+                  Chưa mua • {formatVndShort(meta.retailPriceVnd)}
+                </span>
+              )}
               <span className="truncate text-xs font-semibold text-[#2C2420]">
                 {draft.templateName}
               </span>
@@ -1356,15 +1370,17 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
             <span>Chỉnh sửa</span>
           </button>
 
-          {/* Buy Retail 349k Quick Button */}
-          <button
-            type="button"
-            onClick={() => setRetailBuyModalOpen(true)}
-            className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#D8BE84] bg-[#FBF6EA] px-3 text-[11px] font-bold text-[#8E6A28] transition hover:bg-[#F5EBD2] sm:inline-flex"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
-            <span>Mua mẫu {formatVndShort(meta.retailPriceVnd)}</span>
-          </button>
+          {/* Buy Retail 349k Quick Button (hidden once user owns this template) */}
+          {!ownsRetailTemplate && (
+            <button
+              type="button"
+              onClick={() => setRetailBuyModalOpen(true)}
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#D8BE84] bg-[#FBF6EA] px-3 text-[11px] font-bold text-[#8E6A28] transition hover:bg-[#F5EBD2]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
+              <span>Mua mẫu {formatVndShort(meta.retailPriceVnd)}</span>
+            </button>
+          )}
 
           {/* Publish Button */}
           <button
@@ -1687,10 +1703,17 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
       <RetailTemplatePurchaseModal
         isOpen={retailBuyModalOpen}
         onClose={() => setRetailBuyModalOpen(false)}
+        templateId={bespokeId}
         templateName={meta.name}
         templateCode={meta.code}
         priceVnd={meta.retailPriceVnd}
+        cardSlug={draft.slug}
         highlights={meta.highlights}
+        onPurchased={() => {
+          setPublishError(null);
+          void refreshUser();
+          void refreshPurchasedTemplates();
+        }}
       />
 
       <VipUpgradeModal

@@ -1,73 +1,212 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   Download,
   Loader2,
-  MessageCircle,
+  LogIn,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useWedding } from '../../context/WeddingContext';
+import { apiClient, ApiError, VipOrderRecord } from '../../services/apiClient';
 import { formatVndPrice } from '../../utils/bespokeTemplates';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../../utils/qrImageDownload';
-import { buildVietQrUrl } from '../../utils/slugify';
+import { AuthFormPanel } from '../AuthFormPanel';
 
 const RETAIL_MERCHANT_BANK = {
   bankId: 'MB',
-  bankName: 'MB Bank (Quân Đội)',
+  bankName: 'MB Bank (Ngân hàng Quân Đội)',
   accountNumber: '0969856119',
   accountHolder: 'LE THANH TUNG',
-  zaloPhone: '0969856119',
 };
+
+function formatCountdown(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mm = String(Math.floor(safe / 60)).padStart(2, '0');
+  const ss = String(safe % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
 
 export interface RetailTemplatePurchaseModalProps {
   isOpen: boolean;
   onClose: () => void;
+  templateId: string;
   templateName: string;
   templateCode: string;
   priceVnd: number;
+  cardSlug?: string;
   highlights?: string[];
+  onPurchased?: () => void;
 }
 
 export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalProps> = ({
   isOpen,
   onClose,
+  templateId,
   templateName,
   templateCode,
   priceVnd,
+  cardSlug,
   highlights = [],
+  onPurchased,
 }) => {
-  const { user } = useAuth();
-  const [contactInput, setContactInput] = useState(user?.phone || user?.email || '');
+  const { user, isAuthenticated, refreshUser } = useAuth();
+  const { hasPurchasedRetailTemplate, refreshPurchasedTemplates } = useWedding();
+
+  const [order, setOrder] = useState<VipOrderRecord | null>(null);
+  const [creatingOrder, setCreatingOrder] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const [errorNote, setErrorNote] = useState<string | null>(null);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingQr, setDownloadingQr] = useState(false);
-  const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
 
-  const cleanCode = templateCode.replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'T2T019';
-  const cleanContact = (contactInput || user?.phone || user?.email || 'KHACH')
-    .replace(/[^a-zA-Z0-9@.]/g, '')
-    .slice(0, 26);
+  const alreadyOwned = hasPurchasedRetailTemplate(templateId) || justUnlocked;
 
-  const transferMemo = useMemo(
-    () => `THIEP2T LE ${cleanCode} ${cleanContact}`.trim(),
-    [cleanCode, cleanContact]
-  );
+  const initRetailOrder = useCallback(async () => {
+    if (!isAuthenticated || !user || !templateId) return;
+    setCreatingOrder(true);
+    setErrorNote(null);
+    setStatusNote(null);
+    try {
+      const created = await apiClient.createRetailOrder(templateId, cardSlug);
+      setOrder(created);
+      if (created.expiresAt) {
+        const diffSec = Math.max(
+          0,
+          Math.floor((new Date(created.expiresAt).getTime() - Date.now()) / 1000)
+        );
+        setSecondsLeft(diffSec);
+      } else {
+        setSecondsLeft(15 * 60);
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        // User already owns this template on the server!
+        await refreshUser();
+        await refreshPurchasedTemplates();
+        setJustUnlocked(true);
+        onPurchased?.();
+      } else {
+        setOrder(null);
+        setErrorNote(
+          err instanceof Error
+            ? err.message
+            : 'Không thể kết nối máy chủ thanh toán để tạo mã VietQR MB Bank. Vui lòng thử lại.'
+        );
+      }
+    } finally {
+      setCreatingOrder(false);
+    }
+  }, [isAuthenticated, user, templateId, cardSlug, refreshUser, refreshPurchasedTemplates, onPurchased]);
 
-  const vietQrUrl = useMemo(
-    () =>
-      buildVietQrUrl(
-        RETAIL_MERCHANT_BANK.bankId,
-        RETAIL_MERCHANT_BANK.accountNumber,
-        RETAIL_MERCHANT_BANK.accountHolder,
-        priceVnd,
-        transferMemo
-      ),
-    [priceVnd, transferMemo]
-  );
+  // Reset modal state & auto-create real pending MB Bank order when opened for logged-in user
+  useEffect(() => {
+    if (!isOpen) {
+      setJustUnlocked(false);
+      setErrorNote(null);
+      setStatusNote(null);
+      return;
+    }
+    if (isAuthenticated && !alreadyOwned) {
+      void initRetailOrder();
+    }
+  }, [isOpen, isAuthenticated, alreadyOwned, initRetailOrder]);
+
+  // Countdown timer for active pending order
+  useEffect(() => {
+    if (!isOpen || !order || order.status !== 'pending' || alreadyOwned) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isOpen, order, alreadyOwned]);
+
+  // Automatic 4-second live polling against MB Bank / SePay / Casso webhook status
+  useEffect(() => {
+    if (!isOpen || !isAuthenticated || !order || order.status !== 'pending' || alreadyOwned) {
+      return;
+    }
+    let active = true;
+    const poll = async () => {
+      try {
+        const res = await apiClient.getVipOrderStatus(order.id, cardSlug);
+        if (!active) return;
+        setOrder(res);
+        const nowOwns =
+          res.status === 'paid' ||
+          (Array.isArray(res.purchasedTemplates) && res.purchasedTemplates.includes(templateId));
+        if (nowOwns) {
+          await refreshUser();
+          await refreshPurchasedTemplates();
+          if (active) {
+            setJustUnlocked(true);
+            setStatusNote('Đã xác nhận thanh toán MB Bank thành công! Mẫu thiệp đã mở khóa vĩnh viễn.');
+            onPurchased?.();
+          }
+        }
+      } catch {
+        // Transient network hiccup; keep polling quietly
+      }
+    };
+
+    const intervalId = window.setInterval(() => void poll(), 4000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [
+    isOpen,
+    isAuthenticated,
+    order,
+    alreadyOwned,
+    cardSlug,
+    templateId,
+    refreshUser,
+    refreshPurchasedTemplates,
+    onPurchased,
+  ]);
+
+  const handleCheckPaymentNow = async () => {
+    if (!order || checkingPayment) return;
+    setCheckingPayment(true);
+    setErrorNote(null);
+    setStatusNote(null);
+    try {
+      const res = await apiClient.confirmVipOrder(order.id, cardSlug);
+      const nowOwns =
+        res.status === 'paid' ||
+        (Array.isArray(res.purchasedTemplates) && res.purchasedTemplates.includes(templateId));
+      if (nowOwns) {
+        await refreshUser();
+        await refreshPurchasedTemplates();
+        setJustUnlocked(true);
+        setStatusNote('Đã xác nhận chuyển khoản thành công! Bạn có thể xuất bản thiệp ngay bây giờ.');
+        onPurchased?.();
+      } else {
+        setStatusNote(
+          res.message ||
+            'Hệ thống đang kiểm tra giao dịch vào MB Bank 0969856119. Vui lòng đợi vài giây sau khi chuyển khoản đúng mã nội dung.'
+        );
+      }
+    } catch (err) {
+      setErrorNote(
+        err instanceof Error ? err.message : 'Chưa thể kiểm tra giao dịch lúc này. Vui lòng thử lại.'
+      );
+    } finally {
+      setCheckingPayment(false);
+    }
+  };
 
   const copyText = (key: string, value: string) => {
     void navigator.clipboard.writeText(value);
@@ -76,14 +215,17 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   };
 
   const handleDownloadQr = async () => {
-    if (downloadingQr) return;
+    if (downloadingQr || !order?.qrImageUrl) return;
     setDownloadingQr(true);
     setStatusNote(null);
     try {
-      const blob = await fetchImageUrlToPngBlob(vietQrUrl);
+      const blob = await fetchImageUrlToPngBlob(order.qrImageUrl);
       if (blob) {
-        await saveQrPngBlob(blob, `vietqr-${cleanCode.toLowerCase()}-${priceVnd}.png`);
-        setStatusNote('Đã tải ảnh mã VietQR thanh toán về máy!');
+        await saveQrPngBlob(
+          blob,
+          `vietqr-${order.transferContent.toLowerCase()}-${order.amountVnd}.png`
+        );
+        setStatusNote('Đã tải ảnh mã VietQR MB Bank về máy!');
       } else {
         setStatusNote('Bạn có thể nhấn giữ trực tiếp vào mã QR để lưu ảnh.');
       }
@@ -92,9 +234,11 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     }
   };
 
-  const zaloMessage = encodeURIComponent(
-    `Chào Thiệp 2T, mình muốn mua lẻ mẫu ${templateName} (${templateCode}) giá ${formatVndPrice(priceVnd)}. Nội dung chuyển khoản: ${transferMemo}`
-  );
+  const bankAccount = order?.accountNumber || RETAIL_MERCHANT_BANK.accountNumber;
+  const bankHolder = order?.accountHolder || RETAIL_MERCHANT_BANK.accountHolder;
+  const bankName = order?.bankName || RETAIL_MERCHANT_BANK.bankName;
+  const finalAmount = order?.amountVnd || priceVnd;
+  const isExpired = order?.status === 'expired' || (order?.status === 'pending' && secondsLeft <= 0);
 
   return (
     <AnimatePresence>
@@ -127,146 +271,275 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
             <div className="pr-8">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#24211E] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F4D993]">
                 <Sparkles className="h-3 w-3 text-[#E5C26F]" />
-                <span>Thiết Kế Độc Bản • Bán Lẻ Theo Mẫu</span>
+                <span>
+                  {templateCode} • Thiệp Bán Lẻ Độc Bản
+                </span>
               </span>
               <h2 className="mt-2.5 font-serif text-xl font-bold text-[#24211E] sm:text-2xl">
                 {templateName}
               </h2>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-[#9A7432]">
-                  {formatVndPrice(priceVnd)}
+                  {formatVndPrice(finalAmount)}
                 </span>
                 <span className="text-xs text-[#7A7065]">
-                  / mua lẻ 1 lần • dùng trọn đời (đã gồm toàn bộ quyền lợi cao cấp)
+                  / mua lẻ 1 lần • mở khóa vĩnh viễn cho tài khoản của bạn
                 </span>
               </div>
             </div>
 
-            {highlights.length > 0 && (
-              <ul className="mt-4 space-y-1.5 rounded-2xl border border-[#EAE2D6] bg-white p-3.5 text-xs text-[#4A4035]">
-                {highlights.map((h) => (
-                  <li key={h} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B89042]" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {/* Contact input to embed into transfer memo */}
-            <div className="mt-4">
-              <label className="mb-1 block text-[11px] font-semibold text-[#5C5349]">
-                Số Zalo hoặc Email nhận kích hoạt nhanh
-              </label>
-              <input
-                type="text"
-                value={contactInput}
-                onChange={(e) => setContactInput(e.target.value)}
-                placeholder="VD: 0912345678 hoặc email@gmail.com"
-                className="w-full rounded-xl border border-[#DFD6C9] bg-white px-3.5 py-2 text-xs text-[#24211E] outline-none focus:border-[#C5A059]"
-              />
-            </div>
-
-            {/* VietQR + Bank Info Grid */}
-            <div className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-[#E6DDD1] bg-white p-4 sm:grid-cols-[170px_1fr]">
-              <div className="flex flex-col items-center">
-                <div className="overflow-hidden rounded-xl border border-[#EFE7DC] bg-white p-1.5 shadow-xs">
-                  <img
-                    src={vietQrUrl}
-                    alt={`Mã VietQR thanh toán ${formatVndPrice(priceVnd)}`}
-                    className="h-40 w-40 object-contain"
-                  />
-                </div>
+            {/* STATE A: ALREADY OWNED / JUST PAID SUCCESSFULLY */}
+            {alreadyOwned ? (
+              <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-6 text-center">
+                <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+                <h3 className="mt-3 font-serif text-xl font-bold text-emerald-950">
+                  Đã Mở Khóa Mẫu Thiệp Thành Công!
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">
+                  Tài khoản <strong>{user?.email || user?.fullName}</strong> đã sở hữu vĩnh viễn mẫu{' '}
+                  <strong>{templateName}</strong> (kèm nhạc MP3 riêng, xóa logo &amp; xuất bản không
+                  giới hạn).
+                </p>
                 <button
                   type="button"
-                  onClick={() => void handleDownloadQr()}
-                  disabled={downloadingQr}
-                  className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-1 text-[10.5px] font-semibold text-[#3C332B] hover:border-[#C5A059]"
+                  onClick={onClose}
+                  className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-800"
                 >
-                  {downloadingQr ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Download className="h-3 w-3" />
-                  )}
-                  <span>Tải ảnh QR</span>
+                  <Check className="h-4 w-4" />
+                  <span>Quay lại xuất bản thiệp ngay</span>
                 </button>
               </div>
-
-              <div className="space-y-2 text-xs">
-                <div className="rounded-xl bg-[#FAF8F4] px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-[#857A6E]">Ngân hàng</p>
-                  <p className="font-semibold text-[#24211E]">{RETAIL_MERCHANT_BANK.bankName}</p>
+            ) : !isAuthenticated ? (
+              /* STATE B: NOT LOGGED IN — REQUIRE LOGIN SO PURCHASE BINDS TO REAL ACCOUNT */
+              <div className="mt-4">
+                <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950">
+                  <LogIn className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <span>
+                    Vui lòng <strong>đăng nhập hoặc tạo tài khoản</strong> trước khi thanh toán{' '}
+                    <strong>{formatVndPrice(priceVnd)}</strong> để hệ thống tự động gắn quyền sở hữu
+                    mẫu thiệp vào đúng tài khoản của bạn.
+                  </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider text-[#857A6E]">Số tài khoản</p>
-                    <p className="font-mono font-bold text-[#24211E]">
-                      {RETAIL_MERCHANT_BANK.accountNumber}
-                    </p>
-                    <p className="text-[10px] text-[#6B6156]">{RETAIL_MERCHANT_BANK.accountHolder}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText('acc', RETAIL_MERCHANT_BANK.accountNumber)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
-                  >
-                    {copiedKey === 'acc' ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                    <span>{copiedKey === 'acc' ? 'Đã chép' : 'Chép'}</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FBF6EA] px-3 py-2 ring-1 ring-[#E8D5AE]">
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider text-[#8D7650]">
-                      Nội dung chuyển khoản
-                    </p>
-                    <p className="truncate font-mono text-[11px] font-bold text-[#24211E]">
-                      {transferMemo}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => copyText('memo', transferMemo)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
-                  >
-                    {copiedKey === 'memo' ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                    <span>{copiedKey === 'memo' ? 'Đã chép' : 'Chép'}</span>
-                  </button>
+                <div className="rounded-2xl border border-[#EAE2D6] bg-white p-4">
+                  <AuthFormPanel
+                    onSuccess={() => {
+                      void refreshUser();
+                      void refreshPurchasedTemplates();
+                    }}
+                  />
                 </div>
               </div>
-            </div>
+            ) : (
+              /* STATE C: LOGGED IN — REAL MB BANK VIETQR ORDER WITH AUTO-VERIFICATION */
+              <>
+                {highlights.length > 0 && (
+                  <ul className="mt-4 space-y-1.5 rounded-2xl border border-[#EAE2D6] bg-white p-3.5 text-xs text-[#4A4035]">
+                    {highlights.map((h) => (
+                      <li key={h} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B89042]" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-            {statusNote && (
-              <p className="mt-2.5 text-center text-[11px] font-medium text-emerald-700">
-                {statusNote}
-              </p>
+                {errorNote && (
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                    <div className="flex-1">
+                      <p>{errorNote}</p>
+                      <button
+                        type="button"
+                        onClick={() => void initRetailOrder()}
+                        className="mt-1.5 inline-flex cursor-pointer items-center gap-1 font-bold underline"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        <span>Tạo lại mã thanh toán VietQR</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {creatingOrder ? (
+                  <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-[#E6DDD1] bg-white py-12 text-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#C5A059]" />
+                    <p className="mt-3 text-xs font-semibold text-[#4A4035]">
+                      Đang tạo mã VietQR MB Bank ({formatVndPrice(priceVnd)})...
+                    </p>
+                  </div>
+                ) : order ? (
+                  <div className="mt-4 rounded-2xl border border-[#E6DDD1] bg-white p-4">
+                    {/* Live Status & Timer Strip */}
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#5C5349]">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                        <span>Tài khoản mua: {user?.email}</span>
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 font-mono font-bold ${
+                          isExpired ? 'text-rose-600' : 'text-[#9A7432]'
+                        }`}
+                      >
+                        <Clock className="h-3.5 w-3.5" />
+                        <span>{isExpired ? 'Đã hết hạn' : formatCountdown(secondsLeft)}</span>
+                      </span>
+                    </div>
+
+                    {isExpired ? (
+                      <div className="py-6 text-center">
+                        <p className="text-xs text-[#6B6257]">
+                          Mã thanh toán đã hết hạn sau 15 phút. Nhấn bên dưới để tạo mã mới nhé.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => void initRetailOrder()}
+                          className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#24211E] px-5 py-2 text-xs font-bold text-white"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          <span>Tạo mã VietQR mới</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[175px_1fr]">
+                        <div className="flex flex-col items-center">
+                          <div className="overflow-hidden rounded-xl border border-[#EFE7DC] bg-white p-1.5 shadow-xs">
+                            <img
+                              src={order.qrImageUrl}
+                              alt={`Mã VietQR thanh toán ${formatVndPrice(finalAmount)}`}
+                              className="h-42 w-42 object-contain"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void handleDownloadQr()}
+                            disabled={downloadingQr}
+                            className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-1 text-[10.5px] font-semibold text-[#3C332B] hover:border-[#C5A059]"
+                          >
+                            {downloadingQr ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Download className="h-3 w-3" />
+                            )}
+                            <span>Tải ảnh QR</span>
+                          </button>
+                        </div>
+
+                        <div className="space-y-2 text-xs">
+                          <div className="rounded-xl bg-[#FAF8F4] px-3 py-2">
+                            <p className="text-[10px] uppercase tracking-wider text-[#857A6E]">
+                              Ngân hàng nhận
+                            </p>
+                            <p className="font-semibold text-[#24211E]">{bankName}</p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2">
+                            <div>
+                              <p className="text-[10px] uppercase tracking-wider text-[#857A6E]">
+                                Số tài khoản
+                              </p>
+                              <p className="font-mono font-bold text-[#24211E]">{bankAccount}</p>
+                              <p className="text-[10px] text-[#6B6156]">{bankHolder}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyText('acc', bankAccount)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
+                            >
+                              {copiedKey === 'acc' ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              <span>{copiedKey === 'acc' ? 'Đã chép' : 'Chép'}</span>
+                            </button>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2">
+                            <div>
+                              <p className="text-[10px] uppercase tracking-wider text-[#857A6E]">
+                                Số tiền chính xác
+                              </p>
+                              <p className="font-mono text-sm font-extrabold text-[#9A7432]">
+                                {formatVndPrice(finalAmount)}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyText('amt', String(finalAmount))}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
+                            >
+                              {copiedKey === 'amt' ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              <span>{copiedKey === 'amt' ? 'Đã chép' : 'Chép'}</span>
+                            </button>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FBF6EA] px-3 py-2 ring-1 ring-[#E8D5AE]">
+                            <div className="min-w-0">
+                              <p className="text-[10px] uppercase tracking-wider text-[#8D7650]">
+                                Nội dung bắt buộc (tự động kích hoạt)
+                              </p>
+                              <p className="truncate font-mono text-sm font-extrabold text-[#24211E]">
+                                {order.transferContent}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyText('memo', order.transferContent)}
+                              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
+                            >
+                              {copiedKey === 'memo' ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              <span>{copiedKey === 'memo' ? 'Đã chép' : 'Chép'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {statusNote && (
+                      <p className="mt-3 rounded-xl bg-[#FBF6EA] px-3 py-2 text-center text-[11px] font-medium text-[#7C602D]">
+                        {statusNote}
+                      </p>
+                    )}
+
+                    {!isExpired && (
+                      <button
+                        type="button"
+                        onClick={() => void handleCheckPaymentNow()}
+                        disabled={checkingPayment}
+                        className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24211E] px-5 py-3 text-xs font-bold text-[#F4D993] shadow-md transition hover:bg-[#3A3530] disabled:opacity-60"
+                      >
+                        {checkingPayment ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                        <span>
+                          {checkingPayment
+                            ? 'Đang đối soát giao dịch MB Bank...'
+                            : 'Tôi đã chuyển khoản — Kích hoạt ngay'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                ) : null}
+
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[10.5px] text-[#7A7065]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#B89042]" />
+                  <span>
+                    Hệ thống tự động nhận diện giao dịch MB Bank 0969856119 trong 5–15 giây và mở khóa
+                    vĩnh viễn cho tài khoản của bạn.
+                  </span>
+                </p>
+              </>
             )}
-
-            {/* Instant 24/7 Zalo Activation Support */}
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <a
-                href={`https://zalo.me/${RETAIL_MERCHANT_BANK.zaloPhone}?text=${zaloMessage}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#24211E] px-5 py-3 text-xs font-bold text-white shadow-md transition hover:bg-[#3A3530]"
-              >
-                <MessageCircle className="h-4 w-4 text-[#F4D993]" />
-                <span>Gửi bill Zalo kích hoạt ngay (24/7)</span>
-              </a>
-            </div>
-
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[10.5px] text-[#7A7065]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#B89042]" />
-              <span>Hỗ trợ kích hoạt tài khoản &amp; hỗ trợ thiết kế 24/7 sau khi chuyển khoản.</span>
-            </p>
           </motion.div>
         </motion.div>
       )}

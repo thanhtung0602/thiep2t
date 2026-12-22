@@ -19,6 +19,11 @@ import {
 } from '../types/wedding';
 import { slugifyVietnamese } from '../utils/slugify';
 import { getCardVipRestriction } from '../utils/vipRules';
+import {
+  BESPOKE_TEMPLATE_REGISTRY,
+  formatVndPrice,
+  resolveBespokeTemplateId,
+} from '../utils/bespokeTemplates';
 import { useAuth } from './AuthContext';
 
 const STORAGE_KEYS = {
@@ -128,6 +133,9 @@ export interface PublishDraftResult extends WeddingCardData {
 interface WeddingContextValue {
   planTier: PlanTier;
   isVip: boolean;
+  purchasedTemplates: string[];
+  hasPurchasedRetailTemplate: (templateId: string) => boolean;
+  refreshPurchasedTemplates: () => Promise<string[]>;
   activateVipPlan: (verifiedPaidAt?: string | null) => Promise<void>;
   switchPlanTier: (tier: PlanTier) => Promise<void>;
   cards: Record<string, WeddingCardData>;
@@ -169,6 +177,8 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     loadFromStorage<PlanTier>(STORAGE_KEYS.PLAN, 'free')
   );
 
+  const [purchasedTemplates, setPurchasedTemplates] = useState<string[]>([]);
+
   const [cards, setCards] = useState<Record<string, WeddingCardData>>(() => {
     const stored = loadFromStorage<Record<string, WeddingCardData>>(STORAGE_KEYS.CARDS, {});
     return { ...SEED_CARDS, ...stored };
@@ -189,15 +199,50 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     loadFromStorage<GuestbookWish[]>(STORAGE_KEYS.WISHES, []).filter((w) => !isLegacyMockWish(w))
   );
 
-  // Sync planTier strictly with authenticated user:
-  // Guest / unauthenticated users are ALWAYS on 'free' tier.
+  // Sync planTier & purchasedTemplates strictly with authenticated user:
+  // Guest / unauthenticated users are ALWAYS on 'free' tier with zero retail entitlements.
   useEffect(() => {
     if (!isAuthenticated || !user) {
       setPlanTier('free');
+      setPurchasedTemplates([]);
       return;
     }
     setPlanTier(user.planTier === 'vip' ? 'vip' : 'free');
+    if (Array.isArray(user.purchasedTemplates)) {
+      setPurchasedTemplates(user.purchasedTemplates);
+    }
   }, [isAuthenticated, user]);
+
+  const refreshPurchasedTemplates = useCallback(async (): Promise<string[]> => {
+    if (!isAuthenticated || !user?.id) {
+      setPurchasedTemplates([]);
+      return [];
+    }
+    try {
+      const status = await apiClient.getBillingStatus();
+      const list = Array.isArray(status.purchasedTemplates)
+        ? status.purchasedTemplates
+        : Array.isArray(status.user?.purchasedTemplates)
+          ? status.user.purchasedTemplates
+          : [];
+      setPurchasedTemplates(list);
+      return list;
+    } catch {
+      return Array.isArray(user.purchasedTemplates) ? user.purchasedTemplates : [];
+    }
+  }, [isAuthenticated, user]);
+
+  useEffect(() => {
+    void refreshPurchasedTemplates();
+  }, [refreshPurchasedTemplates]);
+
+  const hasPurchasedRetailTemplate = useCallback(
+    (templateId: string): boolean => {
+      if (!isAuthenticated || !templateId) return false;
+      return purchasedTemplates.includes(templateId);
+    },
+    [isAuthenticated, purchasedTemplates]
+  );
 
   const refreshUserCards = useCallback(async () => {
     if (!isAuthenticated || !user?.id) {
@@ -413,22 +458,41 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const baseSlug = slugifyVietnamese(preferredInput) || `thiep-cuoi-${Date.now()}`;
       const isVipUser = Boolean(isAuthenticated && planTier === 'vip');
-      const vipRestriction = getCardVipRestriction(normalizedDraft);
 
-      if (vipRestriction && !isVipUser) {
+      // STRICT RETAIL-EXCLUSIVE CHECK (sold individually e.g. 349k — NOT unlocked by VIP 99k!)
+      const bespokeId = resolveBespokeTemplateId(normalizedDraft);
+      const bespokeMeta = bespokeId ? BESPOKE_TEMPLATE_REGISTRY[bespokeId] : null;
+      const requiresRetailPurchase = Boolean(bespokeMeta && bespokeMeta.retailPriceVnd > 0);
+      const ownsRetailTemplate = Boolean(bespokeId && hasPurchasedRetailTemplate(bespokeId));
+
+      if (requiresRetailPurchase && !ownsRetailTemplate) {
+        const priceLabel = formatVndPrice(bespokeMeta!.retailPriceVnd);
         throw new Error(
           isAuthenticated
-            ? `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản hoặc chọn mẫu thiệp Miễn phí.`
-            : `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`
+            ? `Mẫu "${bespokeMeta!.name}" là thiệp bán lẻ độc bản (${priceLabel}). Tài khoản của bạn chưa mua mẫu này (không nằm trong gói VIP 99k), vui lòng thanh toán ${priceLabel} để xuất bản.`
+            : `Mẫu "${bespokeMeta!.name}" là thiệp bán lẻ độc bản (${priceLabel}). Vui lòng đăng nhập và mua mẫu để xuất bản.`
         );
       }
+
+      if (!ownsRetailTemplate) {
+        const vipRestriction = getCardVipRestriction(normalizedDraft);
+        if (vipRestriction && !isVipUser) {
+          throw new Error(
+            isAuthenticated
+              ? `Tài khoản Thường không thể xuất bản ${vipRestriction}. Vui lòng nâng cấp Gói VIP (99.000đ) để xuất bản hoặc chọn mẫu thiệp Miễn phí.`
+              : `Bạn đang chọn ${vipRestriction} thuộc Gói VIP. Vui lòng đăng nhập và nâng cấp Gói VIP (99.000đ) để xuất bản, hoặc đổi sang mẫu thiệp Miễn phí.`
+          );
+        }
+      }
+
+      const hasFullPrivilege = isVipUser || ownsRetailTemplate;
 
       const buildPayload = (slugValue: string): WeddingCardData => ({
         ...normalizedDraft,
         slug: slugValue,
-        isVip: isVipUser,
-        hideBranding: isVipUser ? Boolean(normalizedDraft.hideBranding) : false,
-        gallery: isVipUser ? normalizedDraft.gallery : normalizedDraft.gallery.slice(0, 6),
+        isVip: hasFullPrivilege,
+        hideBranding: hasFullPrivilege ? Boolean(normalizedDraft.hideBranding ?? true) : false,
+        gallery: hasFullPrivilege ? normalizedDraft.gallery : normalizedDraft.gallery.slice(0, 6),
         isPublished: true,
         updatedAt: new Date().toISOString(),
       });
@@ -453,7 +517,14 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
           throw new Error(err.message);
         }
-        // Keep local copy if backend server is offline (5xx / network error)
+        // Retail-exclusive templates MUST be verified & saved by the server — never fake-publish locally!
+        if (requiresRetailPurchase && !savedToServer) {
+          throw new Error(
+            err instanceof Error
+              ? err.message
+              : 'Không thể xác thực quyền sở hữu mẫu thiệp bán lẻ với máy chủ. Vui lòng thử lại sau ít giây.'
+          );
+        }
       }
 
       setDraft(publishedCard);
@@ -464,7 +535,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       return { ...publishedCard, savedToServer };
     },
-    [draft, isAuthenticated, planTier]
+    [draft, isAuthenticated, planTier, hasPurchasedRetailTemplate]
   );
 
   const getCardBySlug = useCallback(
@@ -726,6 +797,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       value={{
         planTier,
         isVip: Boolean(isAuthenticated && planTier === 'vip'),
+        purchasedTemplates,
+        hasPurchasedRetailTemplate,
+        refreshPurchasedTemplates,
         activateVipPlan,
         switchPlanTier,
         cards,

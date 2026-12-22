@@ -8,6 +8,7 @@ export interface UserAccount {
   provider: AuthProviderType;
   avatarUrl?: string | null;
   vipActivatedAt?: string | null;
+  purchasedTemplates?: string[];
   createdAt: string;
 }
 

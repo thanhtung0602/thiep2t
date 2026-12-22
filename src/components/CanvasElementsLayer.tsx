@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowDownToLine,
+  ArrowUpToLine,
   Copy,
   FlipHorizontal2,
   GripHorizontal,
@@ -578,6 +580,9 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             ? Math.max(0.2, Math.min(1, el.opacity))
             : 1;
 
+        const resolvedZ =
+          typeof el.zIndex === "number" ? el.zIndex : 10 + layerIdx;
+
         return (
           <div
             key={el.id}
@@ -609,7 +614,7 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
             style={{
               left: `${el.x}%`,
               top: `${el.y}%`,
-              zIndex: isSelected ? 40 : 10 + layerIdx,
+              zIndex: isDraggingThis ? 65 : resolvedZ,
               transform: `translate(-50%, -50%) scale(${el.scale}) rotate(${el.rotation}deg)`,
               touchAction: "pan-y",
             }}
@@ -765,6 +770,39 @@ export const CanvasElementsLayer: React.FC<CanvasElementsLayerProps> = ({
                       >
                         <Plus className="h-3 w-3" />
                       </button>
+
+                      {onUpdateElement && (
+                        <>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onUpdateElement(el.id, {
+                                zIndex: Math.min(90, resolvedZ + 6),
+                              });
+                            }}
+                            className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-emerald-500/25 px-1.5 text-[9px] font-semibold text-emerald-200 hover:bg-emerald-500/45 sm:h-5"
+                            title={`Nổi lên trên (lớp ${resolvedZ})`}
+                          >
+                            <ArrowUpToLine className="h-2.5 w-2.5" /> Nổi
+                          </button>
+                          <button
+                            type="button"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onUpdateElement(el.id, {
+                                zIndex: Math.max(-20, resolvedZ - 6),
+                              });
+                            }}
+                            className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-sky-500/25 px-1.5 text-[9px] font-semibold text-sky-200 hover:bg-sky-500/45 sm:h-5"
+                            title={`Chìm xuống dưới (lớp ${resolvedZ})`}
+                          >
+                            <ArrowDownToLine className="h-2.5 w-2.5" /> Chìm
+                          </button>
+                        </>
+                      )}
 
                       {onDuplicateElement && (
                         <button

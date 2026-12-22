@@ -11,6 +11,7 @@ import {
   FlatLayPearlInvitationView,
   FlatLaySectionFocusId,
 } from './FlatLayPearlInvitationView';
+import { BespokeLayerControls } from './BespokeDraggableItem';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
 
 export interface BespokeCardRendererProps {
@@ -25,6 +26,7 @@ export interface BespokeCardRendererProps {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   activeEditSection?: FlatLaySectionFocusId | null;
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  layerControls?: BespokeLayerControls;
   // Direct tap-to-edit callbacks (enabled in BespokeStudioEditor)
   onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
   onInlinePatchOlive?: (patch: Partial<OliveVinylBespokeData>) => void;

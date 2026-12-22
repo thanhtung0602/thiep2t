@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Camera,
   CheckCircle2,
+  ChevronsDown,
   Heart,
   Loader2,
   MapPin,
@@ -19,11 +20,15 @@ import {
 } from 'lucide-react';
 import { useWedding } from '../../context/WeddingContext';
 import { MUSIC_TRACKS } from '../../data/sampleData';
-import { OliveVinylBespokeData, WeddingCardData } from '../../types/wedding';
+import { useCardAutoScroll } from '../../hooks/useCardAutoScroll';
+import { OliveVinylBespokeData, SubElementOverride, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
+import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
+import { SmartFittedImage } from '../../utils/smartImageFraming';
 import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
+import { BespokeDraggableItem, BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 
 const DigitalGiftModal = lazy(() =>
@@ -41,6 +46,7 @@ export interface OliveVinylBotanicalViewProps {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   activeEditSection?: FlatLaySectionFocusId | null;
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  layerControls?: BespokeLayerControls;
   // Direct tap-to-edit callbacks (active in BespokeStudioEditor)
   onInlinePatchOlive?: (patch: Partial<OliveVinylBespokeData>) => void;
   onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
@@ -57,9 +63,9 @@ export interface OliveVinylBotanicalViewProps {
   uploadingPhotoSlot?: string | null;
 }
 
-const SCRIPT_FONT = '"Great Vibes", "Alex Brush", "Dancing Script", cursive';
-const SERIF_FONT = '"Cormorant Garamond", "Playfair Display", Georgia, serif';
-const SANS_FONT = '"Be Vietnam Pro", "Montserrat", system-ui, sans-serif';
+const SCRIPT_FONT = 'var(--ov-script-font, "Great Vibes", "Alex Brush", "Dancing Script", cursive)';
+const SERIF_FONT = 'var(--ov-serif-font, "Cormorant Garamond", "Playfair Display", Georgia, serif)';
+const SANS_FONT = 'var(--ov-body-font, "Be Vietnam Pro", "Montserrat", system-ui, sans-serif)';
 
 interface CountdownParts {
   days: string;
@@ -375,6 +381,8 @@ interface InlinePhotoProps {
     slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
     file: File
   ) => void;
+  disableUpload?: boolean;
+  photoOverride?: SubElementOverride;
   uploading?: boolean;
   onZoom?: (url: string) => void;
   className?: string;
@@ -386,26 +394,29 @@ const InlinePhotoFrame: React.FC<InlinePhotoProps> = ({
   alt,
   slotKey,
   onUpload,
+  disableUpload = false,
+  photoOverride,
   uploading = false,
   onZoom,
   className = '',
-  imgClassName = 'h-full w-full object-cover',
+  imgClassName = 'h-full w-full',
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const canUpload = Boolean(onUpload) && !disableUpload;
   return (
     <div
       onClick={(e) => {
-        if (onUpload) {
+        if (canUpload) {
           e.stopPropagation();
           inputRef.current?.click();
-        } else if (onZoom) {
+        } else if (onZoom && !disableUpload) {
           onZoom(src);
         }
       }}
-      className={`group relative overflow-hidden ${onUpload || onZoom ? 'cursor-pointer' : ''} ${className}`}
+      className={`group relative overflow-hidden ${canUpload || (onZoom && !disableUpload) ? 'cursor-pointer' : ''} ${className}`}
     >
-      <img src={src} alt={alt} className={imgClassName} />
-      {onUpload && (
+      <SmartFittedImage src={src} alt={alt} override={photoOverride} className={imgClassName} />
+      {canUpload && (
         <>
           <input
             ref={inputRef}
@@ -414,7 +425,7 @@ const InlinePhotoFrame: React.FC<InlinePhotoProps> = ({
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) onUpload(slotKey, file);
+              if (file) onUpload?.(slotKey, file);
               e.target.value = '';
             }}
           />
@@ -452,6 +463,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   animationReplayNonce = 0,
   scrollContainerRef,
   onSelectEditSection,
+  layerControls,
   onInlinePatchOlive,
   onInlinePatchCouple,
   onInlinePatchFamily,
@@ -509,6 +521,37 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   const [rsvpError, setRsvpError] = useState<string | null>(null);
 
   const wishes = getWishesBySlug(card.slug);
+
+  const resolvedOverrides = layerControls?.overrides || card.customDesign?.subElementOverrides || {};
+  const effectiveLayerControls: BespokeLayerControls = layerControls || {
+    enabled: false,
+    selectedSlotId: null,
+    overrides: resolvedOverrides,
+    onSelect: () => {},
+    onUpdate: () => {},
+    onReset: () => {},
+  };
+
+  // Load any selected custom Google Fonts immediately
+  const customScriptFontId = card.customDesign?.scriptFontFamily || card.customDesign?.fontFamily;
+  const customBodyFontId = card.customDesign?.bodyFontFamily;
+  useEffect(() => {
+    ensureCardFontLoaded(customScriptFontId);
+    ensureCardFontLoaded(customBodyFontId);
+  }, [customScriptFontId, customBodyFontId]);
+
+  const resolvedScriptFontCss = resolveCardFontCss(customScriptFontId);
+  const resolvedBodyFontCss = resolveCardFontCss(customBodyFontId);
+  const fontSizeScale = card.customDesign?.fontSizeScale ?? 1;
+
+  const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
+    enabled: isOpen,
+    isPreview,
+    isPaused: Boolean(giftModalOpen || lightboxUrl),
+    speed: card.customDesign?.autoScrollSpeed || 'gentle',
+    scrollContainerRef,
+    startDelayMs: 1400,
+  });
 
   const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
 
@@ -799,11 +842,18 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
 
   return (
     <div
-      style={{
-        fontFamily: SANS_FONT,
-        backgroundColor: '#F3EEE4',
-        color: '#343D2C',
-      }}
+      style={
+        {
+          fontFamily: SANS_FONT,
+          backgroundColor: '#F3EEE4',
+          color: '#343D2C',
+          ...(resolvedScriptFontCss ? { '--ov-script-font': resolvedScriptFontCss } : {}),
+          ...(resolvedBodyFontCss
+            ? { '--ov-body-font': resolvedBodyFontCss, '--ov-serif-font': resolvedBodyFontCss }
+            : {}),
+          ...(fontSizeScale !== 1 ? { fontSize: `${Math.round(fontSizeScale * 100)}%` } : {}),
+        } as React.CSSProperties
+      }
       className={`relative w-full ${
         !isOpen
           ? isMobileFrame
@@ -1276,57 +1326,95 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   />
 
                   {/* Peeking Glossy Black Vinyl Record on Right */}
-                  <div className="absolute -right-3 top-[50px] z-[5]">
+                  <BespokeDraggableItem
+                    slotId="ov-vinyl-peek"
+                    label="Đĩa than sau phong bì"
+                    baseZIndex={5}
+                    controls={effectiveLayerControls}
+                    className="absolute -right-3 top-[50px]"
+                  >
                     <VinylRecordDisc
                       photoUrl={photoHero}
                       size={112}
                       spinning={isMusicPlaying}
-                      onClick={toggleMusic}
+                      onClick={layerControls?.enabled ? undefined : toggleMusic}
                     />
-                  </div>
+                  </BespokeDraggableItem>
 
                   {/* Left Botanical Olive Fern Sprig */}
-                  <div className="pointer-events-none absolute -left-5 top-[82px] z-20 -rotate-[14deg]">
+                  <BespokeDraggableItem
+                    slotId="ov-fern-sprig"
+                    label="Nhành lá Ô-liu"
+                    baseZIndex={20}
+                    baseRotateDeg={-14}
+                    controls={effectiveLayerControls}
+                    className="pointer-events-none absolute -left-5 top-[82px]"
+                  >
                     <OliveFernSprig className="w-16 drop-shadow-sm" />
-                  </div>
+                  </BespokeDraggableItem>
 
                   {/* Two Angled Polaroid Portraits Emerging from Inside the Envelope */}
                   <div className="relative z-10 -mt-[86px] flex items-end justify-center px-4">
-                    <div className="w-[49%] -rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_26px_-8px_rgba(32,38,24,0.34)]">
+                    <BespokeDraggableItem
+                      slotId="ov-polaroid-groom"
+                      label="Ảnh Polaroid Chú rể"
+                      baseZIndex={10}
+                      baseRotateDeg={-7}
+                      isPhoto
+                      controls={effectiveLayerControls}
+                      className="w-[49%] bg-white p-1.5 pb-4 shadow-[0_12px_26px_-8px_rgba(32,38,24,0.34)]"
+                    >
                       <InlinePhotoFrame
                         src={photoGroom}
                         alt={card.groom.shortName}
                         slotKey="groomAvatar"
                         onUpload={onDirectUploadOlivePhoto}
+                        disableUpload={Boolean(layerControls?.enabled)}
+                        photoOverride={resolvedOverrides['ov-polaroid-groom']}
                         uploading={uploadingPhotoSlot === 'groomAvatar'}
                         onZoom={setLightboxUrl}
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
-                        imgClassName="h-full w-full object-cover object-top"
+                        imgClassName="h-full w-full"
                       />
-                    </div>
-                    <div className="-ml-3 w-[49%] rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-8px_rgba(32,38,24,0.36)]">
+                    </BespokeDraggableItem>
+                    <BespokeDraggableItem
+                      slotId="ov-polaroid-bride"
+                      label="Ảnh Polaroid Cô dâu"
+                      baseZIndex={12}
+                      baseRotateDeg={7}
+                      isPhoto
+                      controls={effectiveLayerControls}
+                      className="-ml-3 w-[49%] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-8px_rgba(32,38,24,0.36)]"
+                    >
                       <InlinePhotoFrame
                         src={photoBride}
                         alt={card.bride.shortName}
                         slotKey="brideAvatar"
                         onUpload={onDirectUploadOlivePhoto}
+                        disableUpload={Boolean(layerControls?.enabled)}
+                        photoOverride={resolvedOverrides['ov-polaroid-bride']}
                         uploading={uploadingPhotoSlot === 'brideAvatar'}
                         onZoom={setLightboxUrl}
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
-                        imgClassName="h-full w-full object-cover object-top"
+                        imgClassName="h-full w-full"
                       />
-                    </div>
+                    </BespokeDraggableItem>
                   </div>
 
                   {/* Torn-Edge Cream Paper "SAVE THE DATE" Note Rising Out */}
-                  <div
+                  <BespokeDraggableItem
+                    slotId="ov-save-date-note"
+                    label="Thẻ Save The Date"
+                    baseZIndex={22}
+                    baseRotateDeg={-8}
+                    controls={effectiveLayerControls}
                     style={{
                       background: 'linear-gradient(175deg, #FFFDF8 0%, #F4ECE0 100%)',
                       clipPath:
                         'polygon(0% 4%, 4% 0%, 10% 3%, 17% 0%, 24% 3%, 33% 1%, 41% 4%, 52% 0%, 62% 3%, 72% 0%, 82% 3%, 91% 0%, 97% 4%, 100% 10%, 99% 96%, 94% 100%, 84% 97%, 72% 100%, 58% 97%, 44% 100%, 28% 97%, 14% 100%, 3% 97%, 0% 92%)',
                       boxShadow: '0 10px 22px -6px rgba(38, 32, 20, 0.28)',
                     }}
-                    className="relative z-20 mx-auto -mt-8 w-[84%] -rotate-[8deg] px-4 py-4 text-center"
+                    className="relative mx-auto -mt-8 w-[84%] px-4 py-4 text-center"
                   >
                     <p
                       style={{ fontFamily: SERIF_FONT }}
@@ -1335,7 +1423,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       <InlineEditableText
                         value={data.saveTheDateLabel}
                         onCommit={
-                          onInlinePatchOlive
+                          onInlinePatchOlive && !layerControls?.enabled
                             ? (v) => onInlinePatchOlive({ saveTheDateLabel: v })
                             : undefined
                         }
@@ -1348,7 +1436,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     >
                       {calendar.dotted}
                     </p>
-                  </div>
+                  </BespokeDraggableItem>
 
                   {/* Front Moss-Olive Pocket Overlay */}
                   <div
@@ -1357,12 +1445,12 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         'linear-gradient(155deg, #4E653C 0%, #435733 56%, #344726 100%)',
                       boxShadow: '0 22px 40px -14px rgba(32, 44, 22, 0.45)',
                     }}
-                    className="relative z-30 -mt-10 h-[142px] w-full overflow-hidden rounded-b-[4px]"
+                    className="relative z-30 -mt-10 h-[142px] w-full overflow-visible rounded-b-[4px]"
                   >
                     <svg
                       viewBox="0 0 332 142"
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden rounded-b-[4px]"
                     >
                       <polygon points="0,0 166,86 0,142" fill="#526940" />
                       <polygon points="332,0 166,86 332,142" fill="#465C36" />
@@ -1375,12 +1463,25 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       />
                     </svg>
                     {/* Tucked White Blossom + Bronze Wax Seal on Pocket Front */}
-                    <div className="pointer-events-none absolute left-[24%] top-[24%] z-10 -rotate-[16deg]">
+                    <BespokeDraggableItem
+                      slotId="ov-gardenia-flower"
+                      label="Bông hoa trắng"
+                      baseZIndex={15}
+                      baseRotateDeg={-16}
+                      controls={effectiveLayerControls}
+                      className="pointer-events-none absolute left-[24%] top-[24%]"
+                    >
                       <WhiteGardeniaSprig className="w-14" />
-                    </div>
-                    <div className="absolute left-1/2 top-[48%] z-20 -translate-x-1/2 -translate-y-1/2">
+                    </BespokeDraggableItem>
+                    <BespokeDraggableItem
+                      slotId="ov-wax-seal"
+                      label="Con dấu sáp"
+                      baseZIndex={22}
+                      controls={effectiveLayerControls}
+                      className="absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2"
+                    >
                       <BotanicalBronzeWaxSeal initials={initials} size={56} />
-                    </div>
+                    </BespokeDraggableItem>
                   </div>
                 </div>
 
@@ -1589,28 +1690,48 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   />
                   {/* Two Ceremony Polaroids */}
                   <div className="relative z-10 -mt-10 flex items-center justify-center px-3">
-                    <div className="w-[50%] -rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]">
+                    <BespokeDraggableItem
+                      slotId="ov-ceremony-photo-1"
+                      label="Ảnh lễ cưới 1"
+                      baseZIndex={10}
+                      baseRotateDeg={-7}
+                      isPhoto
+                      controls={effectiveLayerControls}
+                      className="w-[50%] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]"
+                    >
                       <InlinePhotoFrame
                         src={galleryPhotos[0]}
                         alt="Ảnh cưới 1"
                         slotKey="gallery:0"
                         onUpload={onDirectUploadOlivePhoto}
+                        disableUpload={Boolean(layerControls?.enabled)}
+                        photoOverride={resolvedOverrides['ov-ceremony-photo-1']}
                         uploading={uploadingPhotoSlot === 'gallery:0'}
                         onZoom={setLightboxUrl}
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
                       />
-                    </div>
-                    <div className="-ml-2 w-[50%] rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]">
+                    </BespokeDraggableItem>
+                    <BespokeDraggableItem
+                      slotId="ov-ceremony-photo-2"
+                      label="Ảnh lễ cưới 2"
+                      baseZIndex={12}
+                      baseRotateDeg={7}
+                      isPhoto
+                      controls={effectiveLayerControls}
+                      className="-ml-2 w-[50%] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]"
+                    >
                       <InlinePhotoFrame
                         src={galleryPhotos[1]}
                         alt="Ảnh cưới 2"
                         slotKey="gallery:1"
                         onUpload={onDirectUploadOlivePhoto}
+                        disableUpload={Boolean(layerControls?.enabled)}
+                        photoOverride={resolvedOverrides['ov-ceremony-photo-2']}
                         uploading={uploadingPhotoSlot === 'gallery:1'}
                         onZoom={setLightboxUrl}
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
                       />
-                    </div>
+                    </BespokeDraggableItem>
                   </div>
                   {/* Front Olive Envelope Pocket */}
                   <div
@@ -2417,14 +2538,42 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           </button>
 
           {isOpen && (
-            <button
-              type="button"
-              onClick={handleScrollTop}
-              aria-label="Cuộn lên đầu thiệp"
-              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#3E5030] bg-white/92 text-[#2E3826] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
-            >
-              <ArrowUp className="h-4 w-4" />
-            </button>
+            <div className="pointer-events-auto flex items-center gap-2">
+              {!isPreview && (card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
+                <button
+                  type="button"
+                  onClick={toggleAutoScroll}
+                  aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
+                  title={isAutoScrolling ? 'Đang tự cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}
+                  className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[10.5px] font-semibold shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95 ${
+                    isAutoScrolling
+                      ? 'border-[#3E5030] bg-[#3E5030]/95 text-[#FAF6EE]'
+                      : 'border-[#D8CEBC] bg-white/92 text-[#3E5030]'
+                  }`}
+                >
+                  {isAutoScrolling ? (
+                    <>
+                      <Pause className="h-3.5 w-3.5" />
+                      <span>Đang cuộn</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
+                      <span>Tự cuộn</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleScrollTop}
+                aria-label="Cuộn lên đầu thiệp"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#3E5030] bg-white/92 text-[#2E3826] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
       </div>

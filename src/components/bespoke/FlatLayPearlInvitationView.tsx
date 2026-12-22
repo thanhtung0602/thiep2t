@@ -5,17 +5,20 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ChevronsDown,
   Gift,
   Heart,
   Loader2,
   MapPin,
   MessageCircleHeart,
   Music,
+  Pause,
   Send,
   VolumeX,
   X,
 } from 'lucide-react';
 import { useWedding } from '../../context/WeddingContext';
+import { useCardAutoScroll } from '../../hooks/useCardAutoScroll';
 import {
   FlatLayInfoBlock,
   FlatLayPearlBespokeData,
@@ -26,9 +29,12 @@ import {
   DEFAULT_FLATLAY_TIMELINE,
   resolveFlatLayPearlData,
 } from '../../utils/bespokeTemplates';
+import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
+import { SmartFittedImage } from '../../utils/smartImageFraming';
 import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
+import { BespokeDraggableItem, BespokeLayerControls } from './BespokeDraggableItem';
 import {
   FloralEnvelopeLinerPattern,
   GoldSilkTassel,
@@ -65,6 +71,7 @@ export interface FlatLayPearlInvitationViewProps {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   activeEditSection?: FlatLaySectionFocusId | null;
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  layerControls?: BespokeLayerControls;
   // Direct tap-to-edit callbacks (active in BespokeStudioEditor)
   onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
   onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
@@ -78,8 +85,8 @@ export interface FlatLayPearlInvitationViewProps {
   uploadingPhotoSlot?: string | null;
 }
 
-const SCRIPT_FONT = '"Alex Brush", "Great Vibes", "Dancing Script", cursive';
-const SANS_FONT = '"Montserrat", "Be Vietnam Pro", system-ui, sans-serif';
+const SCRIPT_FONT = 'var(--fl-script-font, "Alex Brush", "Great Vibes", "Dancing Script", cursive)';
+const SANS_FONT = 'var(--fl-body-font, "Montserrat", "Be Vietnam Pro", system-ui, sans-serif)';
 
 interface CountdownParts {
   days: string;
@@ -249,6 +256,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   scrollContainerRef,
   activeEditSection = null,
   onSelectEditSection,
+  layerControls,
   onInlinePatchBespoke,
   onInlinePatchCouple,
   onInlinePatchStory,
@@ -265,7 +273,28 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     [card.timeline]
   );
 
-  const canDirectEdit = Boolean(onInlinePatchBespoke);
+  const canDirectEdit = Boolean(onInlinePatchBespoke) && !layerControls?.enabled;
+  const resolvedOverrides = layerControls?.overrides || card.customDesign?.subElementOverrides || {};
+  const effectiveLayerControls: BespokeLayerControls = layerControls || {
+    enabled: false,
+    selectedSlotId: null,
+    overrides: resolvedOverrides,
+    onSelect: () => {},
+    onUpdate: () => {},
+    onReset: () => {},
+  };
+
+  // Load any selected custom Google Fonts immediately
+  const customScriptFontId = card.customDesign?.scriptFontFamily || card.customDesign?.fontFamily;
+  const customBodyFontId = card.customDesign?.bodyFontFamily;
+  useEffect(() => {
+    ensureCardFontLoaded(customScriptFontId);
+    ensureCardFontLoaded(customBodyFontId);
+  }, [customScriptFontId, customBodyFontId]);
+
+  const resolvedScriptFontCss = resolveCardFontCss(customScriptFontId);
+  const resolvedBodyFontCss = resolveCardFontCss(customBodyFontId);
+  const fontSizeScale = card.customDesign?.fontSizeScale ?? 1;
 
   // Envelope open state (controlled when Studio passes envelopeOpenExternal)
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview));
@@ -477,10 +506,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const renderPolaroidPhoto = (
     slot: 'envelopePolaroidUrl' | 'polaroidTopUrl' | 'polaroidBottomUrl',
     src: string,
-    alt: string
+    alt: string,
+    layerId?: string
   ) => {
     const isUploading = uploadingPhotoSlot === slot;
-    if (onDirectUploadPhoto) {
+    const photoOverride = layerId ? resolvedOverrides[layerId] : undefined;
+    if (onDirectUploadPhoto && !layerControls?.enabled) {
       return (
         <label
           onClick={(e) => {
@@ -490,7 +521,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           title="Chạm trực tiếp để tải ảnh mới lên"
           className="group/photo relative block aspect-[4/3.75] w-full cursor-pointer overflow-hidden bg-[#EAE5DD]"
         >
-          <img src={src} alt={alt} className="h-full w-full object-cover" />
+          <SmartFittedImage src={src} alt={alt} override={photoOverride} className="h-full w-full" />
           <span className="absolute inset-0 flex items-center justify-center bg-black/28 opacity-0 transition group-hover/photo:opacity-100">
             <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[9.5px] font-bold text-[#24211E] shadow">
               {isUploading ? (
@@ -522,12 +553,21 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
     return (
       <div className="aspect-[4/3.75] w-full overflow-hidden bg-[#EAE5DD]">
-        <img src={src} alt={alt} className="h-full w-full object-cover" />
+        <SmartFittedImage src={src} alt={alt} override={photoOverride} className="h-full w-full" />
       </div>
     );
   };
 
-  const cottonPaperStyle: React.CSSProperties = {
+  const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
+    enabled: isOpen,
+    isPreview,
+    isPaused: Boolean(giftModalOpen || rsvpModalOpen || lightboxIndex !== null || carDriving),
+    speed: card.customDesign?.autoScrollSpeed || 'gentle',
+    scrollContainerRef,
+    startDelayMs: bespoke.showVintageCarTransition ? 2500 : 1200,
+  });
+
+  const cottonPaperStyle: React.CSSProperties & Record<string, string | number | undefined> = {
     backgroundColor: '#F7F5F2',
     backgroundImage:
       'radial-gradient(rgba(165,152,135,0.09) 0.75px, transparent 0.75px), radial-gradient(rgba(255,255,255,0.7) 0.75px, #F7F5F2 0.75px)',
@@ -535,6 +575,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     backgroundPosition: '0 0, 9px 9px',
     fontFamily: SANS_FONT,
     color: '#24211E',
+    ...(resolvedScriptFontCss ? { '--fl-script-font': resolvedScriptFontCss } : {}),
+    ...(resolvedBodyFontCss ? { '--fl-body-font': resolvedBodyFontCss } : {}),
+    ...(fontSizeScale !== 1 ? { fontSize: `${Math.round(fontSizeScale * 100)}%` } : {}),
   };
 
   const groomName = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Minh Khôi';
@@ -681,12 +724,21 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 </div>
 
                 {/* Lush Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Bouquet (Top-Right Corner) */}
-                <img
-                  src="/images/covers/couture-white-rose-bouquet.webp"
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-7 -top-11 z-30 w-32 rotate-[6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)] sm:w-36"
-                />
+                <BespokeDraggableItem
+                  slotId="fl-envelope-bouquet"
+                  label="Bó hoa phong bì"
+                  baseZIndex={30}
+                  baseRotateDeg={6}
+                  controls={effectiveLayerControls}
+                  className="pointer-events-none absolute -right-7 -top-11 w-32 sm:w-36"
+                >
+                  <img
+                    src="/images/covers/couture-white-rose-bouquet.webp"
+                    alt=""
+                    aria-hidden="true"
+                    className="w-full object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)]"
+                  />
+                </BespokeDraggableItem>
               </motion.button>
 
               {/* Clickable "OPEN THE ENVELOPE" Text */}
@@ -784,24 +836,35 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
                   <div className="relative -mt-px h-[136px] w-full rounded-b-[3px] bg-gradient-to-b from-[#FAF8F5] to-[#F2EEE7] shadow-[0_14px_28px_-12px_rgba(36,30,24,0.16)]">
                     {/* Left Peeking Tilted Polaroid tucked inside envelope pocket */}
-                    <motion.div
-                      onClick={(e) => {
-                        if (!onDirectUploadPhoto) {
-                          e.stopPropagation();
-                          openPhotoInLightbox(bespoke.envelopePolaroidUrl);
-                        }
-                      }}
-                      initial={{ y: 20, opacity: 0.7 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute -top-[54px] left-[6%] z-10 w-[44%] -rotate-[7deg] cursor-pointer bg-white p-1.5 pb-4 shadow-[0_10px_22px_rgba(34,28,22,0.18)] transition hover:scale-[1.03]"
+                    <BespokeDraggableItem
+                      slotId="fl-envelope-polaroid"
+                      label="Ảnh Polaroid 1"
+                      baseZIndex={10}
+                      baseRotateDeg={-7}
+                      isPhoto
+                      controls={effectiveLayerControls}
+                      className="absolute -top-[54px] left-[6%] w-[44%]"
                     >
-                      {renderPolaroidPhoto(
-                        'envelopePolaroidUrl',
-                        bespoke.envelopePolaroidUrl,
-                        `${groomName} & ${brideName}`
-                      )}
-                    </motion.div>
+                      <motion.div
+                        onClick={(e) => {
+                          if (!onDirectUploadPhoto && !layerControls?.enabled) {
+                            e.stopPropagation();
+                            openPhotoInLightbox(bespoke.envelopePolaroidUrl);
+                          }
+                        }}
+                        initial={{ y: 20, opacity: 0.7 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                        className="w-full cursor-pointer bg-white p-1.5 pb-4 shadow-[0_10px_22px_rgba(34,28,22,0.18)] transition hover:scale-[1.03]"
+                      >
+                        {renderPolaroidPhoto(
+                          'envelopePolaroidUrl',
+                          bespoke.envelopePolaroidUrl,
+                          `${groomName} & ${brideName}`,
+                          'fl-envelope-polaroid'
+                        )}
+                      </motion.div>
+                    </BespokeDraggableItem>
 
                     {/* White Front Diagonal Pocket Fold */}
                     <div
@@ -817,10 +880,17 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 {/* 1B. Main Arched Card + Right-Side Oval Tag & Polaroids + Bottom-Left Oval Tag */}
                 <div className="relative mx-auto -mt-[86px] w-full max-w-[404px] pb-32">
                   {/* Top-Right Oval Ivory Tag + Gold Silk Tassel */}
+                  <BespokeDraggableItem
+                    slotId="fl-top-oval"
+                    label="Thẻ oval trên"
+                    baseZIndex={30}
+                    baseRotateDeg={10}
+                    controls={effectiveLayerControls}
+                    className="absolute -right-1 -top-[124px] w-[41%]"
+                  >
                   <FocusBlurReveal
                     delay={0.16}
                     scrollRoot={scrollContainerRef}
-                    className="absolute -right-1 -top-[124px] z-30 w-[41%] rotate-[10deg]"
                   >
                     <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_14px_26px_-8px_rgba(36,30,24,0.22)]">
                       <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
@@ -851,40 +921,67 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </div>
                     </div>
                   </FocusBlurReveal>
+                  </BespokeDraggableItem>
 
-                  {/* Upper-Right Tilted Polaroid (z-10, behind right edge of Main Arched Card) */}
+                  {/* Upper-Right Tilted Polaroid (z-10, behind right edge of Main Arched Card — user can bring forward!) */}
+                  <BespokeDraggableItem
+                    slotId="fl-polaroid-top"
+                    label="Ảnh Polaroid 2"
+                    baseZIndex={10}
+                    baseRotateDeg={18}
+                    isPhoto
+                    controls={effectiveLayerControls}
+                    className="absolute -right-1 top-[72px] w-[44%]"
+                  >
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
-                    className="absolute -right-1 top-[72px] z-10 w-[44%] rotate-[18deg]"
                   >
                     <div
                       onClick={(e) => {
-                        if (!onDirectUploadPhoto) {
+                        if (!onDirectUploadPhoto && !layerControls?.enabled) {
                           e.stopPropagation();
                           openPhotoInLightbox(bespoke.polaroidTopUrl);
                         }
                       }}
                       className="block w-full cursor-pointer bg-white p-1.5 pb-5 shadow-[0_14px_28px_-8px_rgba(34,28,22,0.2)] transition hover:scale-[1.03]"
                     >
-                      {renderPolaroidPhoto('polaroidTopUrl', bespoke.polaroidTopUrl, 'Khoảnh khắc cưới 1')}
+                      {renderPolaroidPhoto('polaroidTopUrl', bespoke.polaroidTopUrl, 'Khoảnh khắc cưới 1', 'fl-polaroid-top')}
                     </div>
                   </FocusBlurReveal>
+                  </BespokeDraggableItem>
 
                   {/* Main Left-Aligned Arched White Debossed Paper Card (z-20) */}
+                  <BespokeDraggableItem
+                    slotId="fl-main-arch"
+                    label="Thiệp vòm chính"
+                    baseZIndex={20}
+                    controls={effectiveLayerControls}
+                    className="relative ml-1 w-[67%]"
+                  >
                   <FocusBlurReveal
                     delay={0.06}
                     scrollRoot={scrollContainerRef}
-                    className="relative z-20 ml-1 w-[67%] rounded-t-[150px] bg-[#FFFFFF] px-4 pb-24 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.18),0_4px_12px_rgba(36,30,24,0.06)]"
+                    className="relative rounded-t-[150px] bg-[#FFFFFF] px-4 pb-24 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.18),0_4px_12px_rgba(36,30,24,0.06)]"
                   >
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[142px] border border-[#EAE5DC]" />
 
-                    <img
-                      src="/images/covers/couture-white-rose-bouquet.webp"
-                      alt=""
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -left-9 -top-9 z-20 w-32 -scale-x-100 rotate-[-6deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
-                    />
+                    <BespokeDraggableItem
+                      slotId="fl-arch-bouquet"
+                      label="Bó hoa góc thiệp"
+                      baseZIndex={24}
+                      baseRotateDeg={-6}
+                      baseFlipX
+                      controls={effectiveLayerControls}
+                      className="pointer-events-none absolute -left-9 -top-9 w-32"
+                    >
+                      <img
+                        src="/images/covers/couture-white-rose-bouquet.webp"
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
+                      />
+                    </BespokeDraggableItem>
 
                     <InlineFlatLayText
                       value={bespoke.heroEyebrow}
@@ -950,21 +1047,36 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       className="relative z-10 mx-auto mt-4 max-w-[175px] whitespace-pre-line text-[8px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3A3530]"
                     />
                   </FocusBlurReveal>
+                  </BespokeDraggableItem>
 
                   {/* Tiny White Blossom Sprig tucked between Upper & Lower Polaroids */}
-                  <div className="pointer-events-none absolute right-1 top-[202px] z-30">
+                  <BespokeDraggableItem
+                    slotId="fl-jasmine-sprig"
+                    label="Nhành hoa nhài"
+                    baseZIndex={32}
+                    controls={effectiveLayerControls}
+                    className="pointer-events-none absolute right-1 top-[202px]"
+                  >
                     <WhiteJasmineSprig className="w-11" />
-                  </div>
+                  </BespokeDraggableItem>
 
                   {/* Lower-Right Tilted Polaroid */}
+                  <BespokeDraggableItem
+                    slotId="fl-polaroid-bottom"
+                    label="Ảnh Polaroid 3"
+                    baseZIndex={30}
+                    baseRotateDeg={-14}
+                    isPhoto
+                    controls={effectiveLayerControls}
+                    className="absolute bottom-[104px] -right-2 w-[40%]"
+                  >
                   <FocusBlurReveal
                     delay={0.26}
                     scrollRoot={scrollContainerRef}
-                    className="absolute bottom-[104px] -right-2 z-30 w-[40%] -rotate-[14deg]"
                   >
                     <div
                       onClick={(e) => {
-                        if (!onDirectUploadPhoto) {
+                        if (!onDirectUploadPhoto && !layerControls?.enabled) {
                           e.stopPropagation();
                           openPhotoInLightbox(bespoke.polaroidBottomUrl);
                         }
@@ -974,21 +1086,37 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       {renderPolaroidPhoto(
                         'polaroidBottomUrl',
                         bespoke.polaroidBottomUrl,
-                        'Khoảnh khắc cưới 2'
+                        'Khoảnh khắc cưới 2',
+                        'fl-polaroid-bottom'
                       )}
                     </div>
                   </FocusBlurReveal>
+                  </BespokeDraggableItem>
 
                   {/* Flowing Ivory Silk Ribbon */}
-                  <div className="pointer-events-none absolute bottom-[52px] right-[12px] z-20">
-                    <IvorySilkRibbonDivider className="w-[215px] -rotate-[16deg]" withBlossom />
-                  </div>
+                  <BespokeDraggableItem
+                    slotId="fl-silk-ribbon"
+                    label="Dải lụa trắng"
+                    baseZIndex={20}
+                    baseRotateDeg={-16}
+                    controls={effectiveLayerControls}
+                    className="pointer-events-none absolute bottom-[52px] right-[12px]"
+                  >
+                    <IvorySilkRibbonDivider className="w-[215px]" withBlossom />
+                  </BespokeDraggableItem>
 
                   {/* Bottom-Left Oval Ivory Tag + Gold Silk Tassel */}
+                  <BespokeDraggableItem
+                    slotId="fl-bottom-oval"
+                    label="Thẻ oval dưới"
+                    baseZIndex={30}
+                    baseRotateDeg={-4}
+                    controls={effectiveLayerControls}
+                    className="absolute bottom-[10px] left-[9%] w-[39%]"
+                  >
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
-                    className="absolute bottom-[10px] left-[9%] z-30 w-[39%] -rotate-[4deg]"
                   >
                     <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_16px_28px_-10px_rgba(36,30,24,0.22)]">
                       <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
@@ -1019,6 +1147,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </div>
                     </div>
                   </FocusBlurReveal>
+                  </BespokeDraggableItem>
                 </div>
               </section>
 
@@ -1032,12 +1161,22 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 {renderStudioBadge('story', 'Chạm để sửa chữ')}
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[348px]">
-                  <img
-                    src="/images/covers/couture-white-rose-bouquet.webp"
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -left-9 -top-10 z-20 w-32 -scale-x-100 rotate-[-10deg] object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
-                  />
+                  <BespokeDraggableItem
+                    slotId="fl-story-bouquet"
+                    label="Bó hoa chuyện tình"
+                    baseZIndex={22}
+                    baseRotateDeg={-10}
+                    baseFlipX
+                    controls={effectiveLayerControls}
+                    className="pointer-events-none absolute -left-9 -top-10 w-32"
+                  >
+                    <img
+                      src="/images/covers/couture-white-rose-bouquet.webp"
+                      alt=""
+                      aria-hidden="true"
+                      className="w-full object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.18)]"
+                    />
+                  </BespokeDraggableItem>
 
                   <div className="relative -rotate-[7deg] bg-[#FFFFFF] px-7 pb-10 pt-14 text-center shadow-[0_20px_42px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
                     <div className="pointer-events-none absolute inset-[8px] border border-[#ECE7DE]" />
@@ -1534,20 +1673,50 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           )}
         </AnimatePresence>
 
-        {/* Minimalist Floating Pearl Music Toggle */}
-        {card.music.enabled && isOpen && !isPreview && (
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label={musicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-            className="fixed bottom-5 right-4 z-40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2DBD0] bg-white/92 text-[#3B352E] shadow-[0_8px_22px_rgba(36,30,24,0.16)] backdrop-blur-md transition hover:scale-105 active:scale-95"
-          >
-            {musicPlaying ? (
-              <Music className="h-4 w-4 animate-pulse text-[#8D7650]" />
-            ) : (
-              <VolumeX className="h-4 w-4 text-[#8E867B]" />
+        {/* Minimalist Floating Pearl Controls: Auto-Scroll + Music Toggle */}
+        {isOpen && !isPreview && (
+          <div className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2">
+            {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
+              <button
+                type="button"
+                onClick={toggleAutoScroll}
+                aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
+                title={isAutoScrolling ? 'Đang tự động cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}
+                className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[10.5px] font-semibold shadow-[0_8px_22px_rgba(36,30,24,0.16)] backdrop-blur-md transition hover:scale-105 active:scale-95 ${
+                  isAutoScrolling
+                    ? 'border-[#C5A059] bg-[#24211E]/92 text-[#F5DFA9]'
+                    : 'border-[#E2DBD0] bg-white/92 text-[#5D544A]'
+                }`}
+              >
+                {isAutoScrolling ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5" />
+                    <span>Đang cuộn</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
+                    <span>Tự cuộn</span>
+                  </>
+                )}
+              </button>
             )}
-          </button>
+
+            {card.music.enabled && (
+              <button
+                type="button"
+                onClick={toggleMusic}
+                aria-label={musicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2DBD0] bg-white/92 text-[#3B352E] shadow-[0_8px_22px_rgba(36,30,24,0.16)] backdrop-blur-md transition hover:scale-105 active:scale-95"
+              >
+                {musicPlaying ? (
+                  <Music className="h-4 w-4 animate-pulse text-[#8D7650]" />
+                ) : (
+                  <VolumeX className="h-4 w-4 text-[#8E867B]" />
+                )}
+              </button>
+            )}
+          </div>
         )}
       </div>
 

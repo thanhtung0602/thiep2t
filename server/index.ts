@@ -312,12 +312,40 @@ function sanitizeCssHexColor(val: unknown): string | undefined {
 const ALLOWED_FONT_IDS = new Set([
   'playfair',
   'cormorant',
+  'prata',
+  'bodoni-moda',
+  'fraunces',
   'lora',
+  'cinzel',
+  'libre-baskerville',
+  'dm-serif',
   'dancing-script',
   'great-vibes',
+  'alex-brush',
+  'allura',
+  'windsong',
   'pacifico',
+  'sacramento',
+  'parisienne',
+  'pinyon-script',
+  'italianno',
+  'corinthia',
+  'ms-madi',
   'be-vietnam',
+  'plus-jakarta',
   'montserrat',
+  'lexend',
+  'space-grotesk',
+  'quicksand',
+  'josefin-sans',
+  'manrope',
+  'viaoda-libre',
+  'yeseva-one',
+  'philosopher',
+  'eb-garamond',
+  'patrick-hand',
+  'comfortaa',
+  'amatic-sc',
 ]);
 const ALLOWED_SECTION_KEYS = new Set([
   'countdown',
@@ -397,6 +425,26 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
     if (typeof rawCustom.fontFamily === 'string' && ALLOWED_FONT_IDS.has(rawCustom.fontFamily)) {
       out.fontFamily = rawCustom.fontFamily;
     }
+    if (
+      typeof rawCustom.scriptFontFamily === 'string' &&
+      ALLOWED_FONT_IDS.has(rawCustom.scriptFontFamily)
+    ) {
+      out.scriptFontFamily = rawCustom.scriptFontFamily;
+    }
+    if (
+      typeof rawCustom.bodyFontFamily === 'string' &&
+      ALLOWED_FONT_IDS.has(rawCustom.bodyFontFamily)
+    ) {
+      out.bodyFontFamily = rawCustom.bodyFontFamily;
+    }
+    if (
+      rawCustom.autoScrollSpeed === 'slow' ||
+      rawCustom.autoScrollSpeed === 'gentle' ||
+      rawCustom.autoScrollSpeed === 'fast' ||
+      rawCustom.autoScrollSpeed === 'off'
+    ) {
+      out.autoScrollSpeed = rawCustom.autoScrollSpeed;
+    }
     if (rawCustom.fontScope === 'headings' || rawCustom.fontScope === 'all') {
       out.fontScope = rawCustom.fontScope;
     }
@@ -467,6 +515,8 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
             y: clampFinite(el.y, 0, 100, 30),
             scale: clampFinite(el.scale, 0.4, 3, 1),
             rotation: clampFinite(el.rotation, -180, 180, 0),
+            zIndex:
+              el.zIndex !== undefined ? Math.round(clampFinite(el.zIndex, -30, 95, 10)) : undefined,
             color: sanitizeCssHexColor(el.color),
             bgColor: sanitizeCssHexColor(el.bgColor),
             transparentBg: Boolean(el.transparentBg),
@@ -530,6 +580,21 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         }
         if (ov.rotation !== undefined) {
           cleanOv.rotation = Math.round(clampFinite(ov.rotation, -180, 180, 0));
+        }
+        if (ov.zIndex !== undefined) {
+          cleanOv.zIndex = Math.round(clampFinite(ov.zIndex, -30, 95, 20));
+        }
+        if (ov.imageFit === 'cover' || ov.imageFit === 'contain') {
+          cleanOv.imageFit = ov.imageFit;
+        }
+        if (ov.imagePosX !== undefined) {
+          cleanOv.imagePosX = Math.round(clampFinite(ov.imagePosX, 0, 100, 50));
+        }
+        if (ov.imagePosY !== undefined) {
+          cleanOv.imagePosY = Math.round(clampFinite(ov.imagePosY, 0, 100, 24));
+        }
+        if (ov.imageZoom !== undefined) {
+          cleanOv.imageZoom = Math.round(clampFinite(ov.imageZoom, 1, 2.4, 1) * 100) / 100;
         }
         const safeColor = sanitizeCssHexColor(ov.color);
         if (safeColor) cleanOv.color = safeColor;

@@ -101,17 +101,29 @@ export type CardFontId =
   | 'bodoni-moda'
   | 'fraunces'
   | 'lora'
+  | 'cinzel'
+  | 'libre-baskerville'
+  | 'dm-serif'
   | 'dancing-script'
   | 'great-vibes'
   | 'alex-brush'
   | 'allura'
   | 'windsong'
   | 'pacifico'
+  | 'sacramento'
+  | 'parisienne'
+  | 'pinyon-script'
+  | 'italianno'
+  | 'corinthia'
+  | 'ms-madi'
   | 'be-vietnam'
   | 'plus-jakarta'
   | 'montserrat'
   | 'lexend'
   | 'space-grotesk'
+  | 'quicksand'
+  | 'josefin-sans'
+  | 'manrope'
   | 'viaoda-libre'
   | 'yeseva-one'
   | 'philosopher'
@@ -129,6 +141,7 @@ export interface CanvasElement {
   y: number; // 0..100 percentage of canvas height
   scale: number; // 0.45..2.6
   rotation: number; // -180..180 deg
+  zIndex?: number; // Layer depth: lower sinks behind, higher floats above (-20..90)
   color?: string;
   bgColor?: string;
   transparentBg?: boolean;
@@ -153,6 +166,7 @@ export interface SubElementOverride {
   offsetY?: number;
   scale?: number;
   rotation?: number;
+  zIndex?: number; // Layer depth (-30..90) so flowers/photos/tags can sink behind or float above
   color?: string;
   bgColor?: string;
   fontFamily?: CardFontId;
@@ -162,6 +176,11 @@ export interface SubElementOverride {
   textAlign?: 'left' | 'center' | 'right';
   opacity?: number;
   hidden?: boolean;
+  // Smart uploaded photo framing controls
+  imageFit?: 'cover' | 'contain';
+  imagePosX?: number; // 0..100%
+  imagePosY?: number; // 0..100%
+  imageZoom?: number; // 1..2.4
 }
 
 export type VipAmbientEffect =
@@ -411,6 +430,8 @@ export interface CustomDesignConfig {
   autoScrollSpeed?: CardAutoScrollSpeed;
   fontStyle?: 'serif' | 'sans' | 'handwriting';
   fontFamily?: CardFontId;
+  scriptFontFamily?: CardFontId;
+  bodyFontFamily?: CardFontId;
   fontScope?: 'headings' | 'all';
   fontSizeScale?: number;
   cardRadius?: 'default' | 'sharp' | 'soft' | 'playful';

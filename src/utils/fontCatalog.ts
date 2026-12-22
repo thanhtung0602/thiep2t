@@ -67,8 +67,32 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
     cssFamily: '"Lora", Georgia, serif',
     sample: 'Hôn Lễ Trang Trọng',
   },
+  {
+    id: 'cinzel',
+    label: 'Cinzel Hoàng Gia',
+    category: 'Cổ điển',
+    cssFamily: '"Cinzel", "Playfair Display", Georgia, serif',
+    sample: 'THE ROYAL WEDDING',
+    googleSpec: 'Cinzel:wght@500;700',
+  },
+  {
+    id: 'libre-baskerville',
+    label: 'Libre Baskerville',
+    category: 'Cổ điển',
+    cssFamily: '"Libre Baskerville", Georgia, serif',
+    sample: 'Trân Trọng Báo Tin',
+    googleSpec: 'Libre+Baskerville:ital,wght@0,400;0,700;1,400',
+  },
+  {
+    id: 'dm-serif',
+    label: 'DM Serif Tạp Chí',
+    category: 'Cổ điển',
+    cssFamily: '"DM Serif Display", "Playfair Display", Georgia, serif',
+    sample: 'Hạnh Phúc Trăm Năm',
+    googleSpec: 'DM+Serif+Display:ital@0;1',
+  },
 
-  // === 2. THƯ PHÁP & LÃNG MẠN (6 Calligraphy & Scripts) ===
+  // === 2. THƯ PHÁP & LÃNG MẠN (12 Calligraphy & Scripts) ===
   {
     id: 'dancing-script',
     label: 'Dancing Script',
@@ -114,8 +138,56 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
     cssFamily: '"Pacifico", "Dancing Script", cursive',
     sample: 'Happy Wedding',
   },
+  {
+    id: 'ms-madi',
+    label: 'Ms Madi Lãng Mạn',
+    category: 'Thư pháp',
+    cssFamily: '"Ms Madi", "Dancing Script", cursive',
+    sample: 'Minh Khôi & Thảo Nhi',
+    googleSpec: 'Ms+Madi',
+  },
+  {
+    id: 'corinthia',
+    label: 'Corinthia Quý Phái',
+    category: 'Thư pháp',
+    cssFamily: '"Corinthia", "Great Vibes", cursive',
+    sample: 'Yêu Thương Trọn Đời',
+    googleSpec: 'Corinthia:wght@400;700',
+  },
+  {
+    id: 'sacramento',
+    label: 'Sacramento Nét Mảnh',
+    category: 'Thư pháp',
+    cssFamily: '"Sacramento", "Dancing Script", cursive',
+    sample: 'Save The Date',
+    googleSpec: 'Sacramento',
+  },
+  {
+    id: 'parisienne',
+    label: 'Parisienne Kiểu Pháp',
+    category: 'Thư pháp',
+    cssFamily: '"Parisienne", "Great Vibes", cursive',
+    sample: 'Chuyện Tình Paris',
+    googleSpec: 'Parisienne',
+  },
+  {
+    id: 'pinyon-script',
+    label: 'Pinyon Script Cổ Điển',
+    category: 'Thư pháp',
+    cssFamily: '"Pinyon Script", "Great Vibes", cursive',
+    sample: 'Forever Begins Here',
+    googleSpec: 'Pinyon+Script',
+  },
+  {
+    id: 'italianno',
+    label: 'Italianno Nghiêng Mềm',
+    category: 'Thư pháp',
+    cssFamily: '"Italianno", "Great Vibes", cursive',
+    sample: 'Trăm Năm Viên Mãn',
+    googleSpec: 'Italianno',
+  },
 
-  // === 3. HIỆN ĐẠI & TỐI GIẢN (5 Modern Minimal Sans) ===
+  // === 3. HIỆN ĐẠI & TỐI GIẢN (8 Modern Minimal Sans) ===
   {
     id: 'be-vietnam',
     label: 'Be Vietnam Pro',
@@ -153,6 +225,30 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
     cssFamily: '"Space Grotesk", "Be Vietnam Pro", sans-serif',
     sample: 'NORDIC LOVE 2026',
     googleSpec: 'Space+Grotesk:wght@400;600;700',
+  },
+  {
+    id: 'quicksand',
+    label: 'Quicksand Thanh Thoát',
+    category: 'Hiện đại',
+    cssFamily: '"Quicksand", "Be Vietnam Pro", sans-serif',
+    sample: 'Mời Bạn Đến Chung Vui',
+    googleSpec: 'Quicksand:wght@400;600;700',
+  },
+  {
+    id: 'josefin-sans',
+    label: 'Josefin Sans Thời Trang',
+    category: 'Hiện đại',
+    cssFamily: '"Josefin Sans", "Be Vietnam Pro", sans-serif',
+    sample: 'THE WEDDING INVITATION',
+    googleSpec: 'Josefin+Sans:wght@400;600;700',
+  },
+  {
+    id: 'manrope',
+    label: 'Manrope Tinh Tế',
+    category: 'Hiện đại',
+    cssFamily: '"Manrope", "Be Vietnam Pro", sans-serif',
+    sample: 'Ngày Chung Đôi Hạnh Phúc',
+    googleSpec: 'Manrope:wght@400;600;700',
   },
 
   // === 4. NGHỆ THUẬT & Á ĐÔNG (4 Artistic & Heritage Display) ===

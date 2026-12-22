@@ -86,7 +86,7 @@ export const CardHeroSection: React.FC<CardHeroSectionProps> = React.memo(({
   const topOffset = '';
   const secondaryPhoto = card.gallery[1] || card.bride.avatarUrl || card.heroPhotoUrl;
   const monogram = `${card.groom.shortName.charAt(0)} & ${card.bride.shortName.charAt(0)}`;
-  const heroFocalPoint = card.customDesign?.heroImageFocalPoint || { x: 50, y: 50 };
+  const heroFocalPoint = card.customDesign?.heroImageFocalPoint || { x: 50, y: 24 };
 
   const FreeWatermark = !isVipCard ? (
     <div className="mb-3 flex justify-center">

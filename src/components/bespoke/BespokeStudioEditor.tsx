@@ -11,9 +11,11 @@ import {
   Gift,
   Heart,
   LayoutTemplate,
+  Layers,
   Loader2,
   MapPin,
   Monitor,
+  Move,
   Play,
   Plus,
   QrCode,
@@ -33,9 +35,11 @@ import { VIETNAM_BANKS } from '../../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../../data/templateCatalog';
 import {
   BespokeTemplateId,
+  CustomDesignConfig,
   FlatLayInfoBlock,
   FlatLayPearlBespokeData,
   OliveVinylBespokeData,
+  SubElementOverride,
   WeddingTimelineItem,
 } from '../../types/wedding';
 import {
@@ -60,13 +64,29 @@ import { slugifyVietnamese } from '../../utils/slugify';
 import { getCardVipRestriction } from '../../utils/vipRules';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
+import { BespokeLayerSlotMeta, StudioFontAndScrollPanel } from '../StudioFontAndScrollPanel';
 import { TemplateCoverPreview } from '../TemplateCoverPreview';
 import { VipUpgradeModal } from '../VipUpgradeModal';
 import { BespokeCardRenderer } from './BespokeCardRenderer';
+import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
-type BespokeEditorTab = 'cover' | 'photos' | 'story' | 'info' | 'rsvp' | 'templates';
+type BespokeEditorTab = 'cover' | 'photos' | 'style' | 'story' | 'info' | 'rsvp' | 'templates';
+
+const FLATLAY_LAYER_SLOTS: BespokeLayerSlotMeta[] = [
+  { slotId: 'fl-envelope-polaroid', label: 'Ảnh Polaroid 1', isPhoto: true },
+  { slotId: 'fl-polaroid-top', label: 'Ảnh Polaroid 2', isPhoto: true },
+  { slotId: 'fl-polaroid-bottom', label: 'Ảnh Polaroid 3', isPhoto: true },
+  { slotId: 'fl-arch-bouquet', label: 'Bó hoa góc thiệp' },
+  { slotId: 'fl-envelope-bouquet', label: 'Bó hoa phong bì' },
+  { slotId: 'fl-jasmine-sprig', label: 'Nhành hoa nhài' },
+  { slotId: 'fl-story-bouquet', label: 'Bó hoa chuyện tình' },
+  { slotId: 'fl-main-arch', label: 'Thiệp vòm chính' },
+  { slotId: 'fl-top-oval', label: 'Thẻ oval trên' },
+  { slotId: 'fl-bottom-oval', label: 'Thẻ oval dưới' },
+  { slotId: 'fl-silk-ribbon', label: 'Dải lụa trắng' },
+];
 
 const QUICK_VN_PHOTOS = [
   '/images/vn-wedding/couple-studio-ivory.webp',
@@ -134,6 +154,71 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
+  const [layerEditMode, setLayerEditMode] = useState<boolean>(false);
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+
+  const patchCustomDesign = (patch: Partial<CustomDesignConfig>) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        ...patch,
+      },
+    }));
+  };
+
+  const handleUpdateLayerOverride = (slotId: string, patch: Partial<SubElementOverride>) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        subElementOverrides: {
+          ...(prev.customDesign?.subElementOverrides || {}),
+          [slotId]: {
+            ...(prev.customDesign?.subElementOverrides?.[slotId] || {}),
+            ...patch,
+          },
+        },
+      },
+    }));
+  };
+
+  const handleResetLayerOverride = (slotId: string) => {
+    updateDraft((prev) => {
+      const next = { ...(prev.customDesign?.subElementOverrides || {}) };
+      delete next[slotId];
+      return {
+        ...prev,
+        customDesign: {
+          ...prev.customDesign,
+          subElementOverrides: next,
+        },
+      };
+    });
+  };
+
+  const handleResetAllLayers = () => {
+    setSelectedLayerId(null);
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        subElementOverrides: {},
+      },
+    }));
+  };
+
+  const layerControls: BespokeLayerControls = {
+    enabled: layerEditMode,
+    selectedSlotId: selectedLayerId,
+    overrides: draft.customDesign?.subElementOverrides || {},
+    onSelect: (slotId) => {
+      setSelectedLayerId(slotId);
+      if (slotId) setActiveTab('style');
+    },
+    onUpdate: handleUpdateLayerOverride,
+    onReset: handleResetLayerOverride,
+  };
 
   // Publish / Retail 349k / VIP Modals
   const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
@@ -469,6 +554,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   const TABS: Array<{ id: BespokeEditorTab; label: string; icon: React.ReactNode }> = [
     { id: 'cover', label: 'Bìa & Phong bì', icon: <Sparkles className="h-3.5 w-3.5" /> },
     { id: 'photos', label: '3 Ảnh & Thẻ', icon: <Camera className="h-3.5 w-3.5" /> },
+    { id: 'style', label: 'Phông & Lớp', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'story', label: 'Chuyện & Lịch', icon: <Calendar className="h-3.5 w-3.5" /> },
     { id: 'info', label: 'Tròn & Bản đồ', icon: <MapPin className="h-3.5 w-3.5" /> },
     { id: 'rsvp', label: 'RSVP & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
@@ -477,6 +563,26 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
 
   const renderEditorFields = () => (
     <div className="space-y-4 pb-10">
+      {/* TAB STYLE: PHÔNG CHỮ, KÉO VỊ TRÍ CHÌM/NỔI LỚP, CĂN ẢNH & TỰ ĐỘNG CUỘN */}
+      {activeTab === 'style' && (
+        <StudioFontAndScrollPanel
+          customDesign={draft.customDesign}
+          accentVariant="gold"
+          layerEditMode={layerEditMode}
+          onToggleLayerEditMode={(next) => {
+            setLayerEditMode(next);
+            if (!next) setSelectedLayerId(null);
+          }}
+          selectedLayerId={selectedLayerId}
+          onSelectLayerId={setSelectedLayerId}
+          layerSlots={FLATLAY_LAYER_SLOTS}
+          onPatchDesign={patchCustomDesign}
+          onUpdateLayerOverride={handleUpdateLayerOverride}
+          onResetLayerOverride={handleResetLayerOverride}
+          onResetAllLayers={handleResetAllLayers}
+        />
+      )}
+
       {/* TAB 1: COVER & ENVELOPE */}
       {activeTab === 'cover' && (
         <>
@@ -1431,8 +1537,8 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
 
         {/* RIGHT LIVE INTERACTIVE FLAT-LAY STAGE */}
         <section className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#EAE6DF] p-3 sm:p-6">
-          {/* Quick Floating Toggle: Phong bì đóng / Nội dung thiệp */}
-          <div className="mb-3 flex items-center gap-2 rounded-full border border-white/80 bg-white/88 px-2 py-1 text-[11px] font-semibold shadow-sm backdrop-blur">
+          {/* Quick Floating Toggle: Phong bì đóng / Nội dung thiệp + Chế độ kéo vị trí & Chìm/Nổi */}
+          <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/92 px-2 py-1 text-[11px] font-semibold shadow-sm backdrop-blur">
             <button
               type="button"
               onClick={() => setEnvelopeOpen(false)}
@@ -1451,9 +1557,24 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
             >
               {isOliveVinyl ? '2. Nội Dung Thiệp Ô-Liu' : '2. Nội Dung Flat-Lay'}
             </button>
-            <span className="hidden pl-1 pr-2 text-[10px] font-normal text-[#857B70] sm:inline">
-              • Chạm trực tiếp chữ hoặc ảnh để sửa ngay
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !layerEditMode;
+                setLayerEditMode(next);
+                if (next) setActiveTab('style');
+                else setSelectedLayerId(null);
+              }}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 transition ${
+                layerEditMode
+                  ? 'bg-[#C5A059] text-[#181512] shadow-xs'
+                  : 'bg-[#F5EFE3] text-[#785E32] hover:bg-[#EDE2CC]'
+              }`}
+              title="Bật để kéo vị trí ảnh, bó hoa, thẻ oval và bấm Nổi/Chìm đè lên nhau"
+            >
+              <Move className="h-3 w-3" />
+              <span>{layerEditMode ? 'Đang kéo ảnh/hoa' : 'Kéo ảnh/hoa & Chìm/Nổi'}</span>
+            </button>
           </div>
 
           {/* Realistic Phone Frame or Full Responsive Frame */}
@@ -1476,6 +1597,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 scrollContainerRef={previewScrollRef}
                 activeEditSection={activeFocusSection}
                 onSelectEditSection={handleSelectEditSection}
+                layerControls={layerControls}
                 onInlinePatchBespoke={patchBespoke}
                 onInlinePatchOlive={patchOlive}
                 onInlinePatchCouple={({ groomName, brideName }) =>

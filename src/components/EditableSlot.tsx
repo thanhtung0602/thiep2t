@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { createDragAutoScroller } from '../utils/longPressDrag';
@@ -572,6 +572,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           transform: buildTransform(offsetX, offsetY, scale, rotation),
         }
       : {}),
+    ...(typeof override?.zIndex === 'number' ? { zIndex: override.zIndex } : {}),
     ...(isEnabled && !isInlineEditing
       ? { touchAction: isSelected && !effectiveEditableText ? 'none' : 'pan-y' }
       : {}),
@@ -717,6 +718,32 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
                 <span>Sửa chữ</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
+                controls?.onUpdate(slotId, { zIndex: Math.min(90, curZ + 6) });
+              }}
+              className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-emerald-500/25 px-2 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-500/45"
+              title="Nổi lên trên các phần tử khác"
+            >
+              <ArrowUpToLine className="h-2.5 w-2.5" />
+              <span>Nổi</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
+                controls?.onUpdate(slotId, { zIndex: Math.max(-20, curZ - 6) });
+              }}
+              className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-sky-500/25 px-2 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/45"
+              title="Chìm xuống dưới các phần tử khác"
+            >
+              <ArrowDownToLine className="h-2.5 w-2.5" />
+              <span>Chìm</span>
+            </button>
             <button
               type="button"
               onClick={(e) => {

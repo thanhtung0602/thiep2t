@@ -10,9 +10,11 @@ import {
   Gift,
   Heart,
   LayoutTemplate,
+  Layers,
   Loader2,
   MapPin,
   Monitor,
+  Move,
   Play,
   QrCode,
   Share2,
@@ -28,7 +30,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useWedding } from '../../context/WeddingContext';
 import { VIETNAM_BANKS } from '../../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../../data/templateCatalog';
-import { OliveVinylBespokeData } from '../../types/wedding';
+import { CustomDesignConfig, OliveVinylBespokeData, SubElementOverride } from '../../types/wedding';
 import {
   BESPOKE_TEMPLATE_REGISTRY,
   formatVndPrice,
@@ -49,12 +51,26 @@ import { slugifyVietnamese } from '../../utils/slugify';
 import { formatLunarFromYmd } from '../../utils/vietnameseLunar';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
+import { BespokeLayerSlotMeta, StudioFontAndScrollPanel } from '../StudioFontAndScrollPanel';
 import { TemplateCoverPreview } from '../TemplateCoverPreview';
+import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
-type OliveEditorTab = 'cover' | 'photos' | 'family' | 'venue' | 'rsvp' | 'templates';
+type OliveEditorTab = 'cover' | 'photos' | 'style' | 'family' | 'venue' | 'rsvp' | 'templates';
+
+const OLIVE_LAYER_SLOTS: BespokeLayerSlotMeta[] = [
+  { slotId: 'ov-polaroid-groom', label: 'Ảnh Polaroid Chú rể', isPhoto: true },
+  { slotId: 'ov-polaroid-bride', label: 'Ảnh Polaroid Cô dâu', isPhoto: true },
+  { slotId: 'ov-ceremony-photo-1', label: 'Ảnh lễ cưới 1', isPhoto: true },
+  { slotId: 'ov-ceremony-photo-2', label: 'Ảnh lễ cưới 2', isPhoto: true },
+  { slotId: 'ov-vinyl-peek', label: 'Đĩa than sau phong bì' },
+  { slotId: 'ov-fern-sprig', label: 'Nhành lá Ô-liu' },
+  { slotId: 'ov-save-date-note', label: 'Thẻ Save The Date' },
+  { slotId: 'ov-gardenia-flower', label: 'Bông hoa trắng' },
+  { slotId: 'ov-wax-seal', label: 'Con dấu sáp' },
+];
 
 const QUICK_VN_PHOTOS = [
   '/images/vn-wedding/couple-studio-ivory.webp',
@@ -126,6 +142,71 @@ export const OliveVinylStudioEditor: React.FC = () => {
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
+  const [layerEditMode, setLayerEditMode] = useState<boolean>(false);
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+
+  const patchCustomDesign = (patch: Partial<CustomDesignConfig>) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        ...patch,
+      },
+    }));
+  };
+
+  const handleUpdateLayerOverride = (slotId: string, patch: Partial<SubElementOverride>) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        subElementOverrides: {
+          ...(prev.customDesign?.subElementOverrides || {}),
+          [slotId]: {
+            ...(prev.customDesign?.subElementOverrides?.[slotId] || {}),
+            ...patch,
+          },
+        },
+      },
+    }));
+  };
+
+  const handleResetLayerOverride = (slotId: string) => {
+    updateDraft((prev) => {
+      const next = { ...(prev.customDesign?.subElementOverrides || {}) };
+      delete next[slotId];
+      return {
+        ...prev,
+        customDesign: {
+          ...prev.customDesign,
+          subElementOverrides: next,
+        },
+      };
+    });
+  };
+
+  const handleResetAllLayers = () => {
+    setSelectedLayerId(null);
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        subElementOverrides: {},
+      },
+    }));
+  };
+
+  const layerControls: BespokeLayerControls = {
+    enabled: layerEditMode,
+    selectedSlotId: selectedLayerId,
+    overrides: draft.customDesign?.subElementOverrides || {},
+    onSelect: (slotId) => {
+      setSelectedLayerId(slotId);
+      if (slotId) setActiveTab('style');
+    },
+    onUpdate: handleUpdateLayerOverride,
+    onReset: handleResetLayerOverride,
+  };
 
   // Retail 139K & Publish Modals
   const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
@@ -408,6 +489,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
   const TABS: { id: OliveEditorTab; label: string; icon: React.ReactNode }[] = [
     { id: 'cover', label: 'Bìa & Đĩa Than', icon: <Disc3 className="h-3.5 w-3.5" /> },
     { id: 'photos', label: 'Ảnh & Album', icon: <Camera className="h-3.5 w-3.5" /> },
+    { id: 'style', label: 'Phông & Lớp', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'family', label: 'Hai Họ & Lễ', icon: <Heart className="h-3.5 w-3.5" /> },
     { id: 'venue', label: 'Tiệc & Bản Đồ', icon: <MapPin className="h-3.5 w-3.5" /> },
     { id: 'rsvp', label: 'Lưu Bút & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
@@ -416,6 +498,28 @@ export const OliveVinylStudioEditor: React.FC = () => {
 
   const renderEditorFields = () => (
     <div className="space-y-4 pb-8">
+      {/* ====================================================================
+          TAB STYLE: PHÔNG CHỮ, KÉO VỊ TRÍ CHÌM/NỔI LỚP, CĂN ẢNH & TỰ ĐỘNG CUỘN
+         ==================================================================== */}
+      {activeTab === 'style' && (
+        <StudioFontAndScrollPanel
+          customDesign={draft.customDesign}
+          accentVariant="olive"
+          layerEditMode={layerEditMode}
+          onToggleLayerEditMode={(next) => {
+            setLayerEditMode(next);
+            if (!next) setSelectedLayerId(null);
+          }}
+          selectedLayerId={selectedLayerId}
+          onSelectLayerId={setSelectedLayerId}
+          layerSlots={OLIVE_LAYER_SLOTS}
+          onPatchDesign={patchCustomDesign}
+          onUpdateLayerOverride={handleUpdateLayerOverride}
+          onResetLayerOverride={handleResetLayerOverride}
+          onResetAllLayers={handleResetAllLayers}
+        />
+      )}
+
       {/* ====================================================================
           TAB 1: BÌA PHONG BÌ Ô-LIU, NGÀY CƯỚI & ĐĨA THAN PHÁT NHẠC
          ==================================================================== */}
@@ -1351,7 +1455,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
 
         {/* RIGHT LIVE INTERACTIVE OLIVE VINYL PREVIEW STAGE */}
         <section className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#E7ECE1] p-3 sm:p-6">
-          <div className="mb-3 flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-2 py-1 text-[11px] font-semibold shadow-xs backdrop-blur">
+          <div className="mb-3 flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/80 bg-white/92 px-2 py-1 text-[11px] font-semibold shadow-xs backdrop-blur">
             <button
               type="button"
               onClick={() => setEnvelopeOpen(false)}
@@ -1370,9 +1474,24 @@ export const OliveVinylStudioEditor: React.FC = () => {
             >
               2. Nội Dung Thiệp &amp; Đĩa Than
             </button>
-            <span className="hidden pl-1 pr-2 text-[10px] font-normal text-[#727F66] sm:inline">
-              • Chạm trực tiếp chữ hoặc ảnh để sửa ngay
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !layerEditMode;
+                setLayerEditMode(next);
+                if (next) setActiveTab('style');
+                else setSelectedLayerId(null);
+              }}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 transition ${
+                layerEditMode
+                  ? 'bg-[#3D502E] text-[#F5DFA9] shadow-xs'
+                  : 'bg-[#EEF3E8] text-[#3B4E2D] hover:bg-[#E1EBD6]'
+              }`}
+              title="Bật để kéo vị trí ảnh Polaroid, hoa, đĩa than và bấm Nổi/Chìm"
+            >
+              <Move className="h-3 w-3" />
+              <span>{layerEditMode ? 'Đang kéo ảnh/hoa' : 'Kéo ảnh/hoa & Chìm/Nổi'}</span>
+            </button>
           </div>
 
           <div
@@ -1396,6 +1515,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
                 scrollContainerRef={previewScrollRef}
                 activeEditSection={activeFocusSection}
                 onSelectEditSection={handleSelectEditSection}
+                layerControls={layerControls}
                 onInlinePatchOlive={patchOlive}
                 onInlinePatchCouple={({ groomName, brideName }) =>
                   updateDraft((p) => ({

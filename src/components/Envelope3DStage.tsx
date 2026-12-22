@@ -140,9 +140,9 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   },
   {
     id: 'cinema-cottage-door',
-    emoji: '🏡',
-    label: 'Cổ Tích • Gõ Cửa Ngôi Nhà Hoa & Tháo Nơ Lụa Hồng',
-    desc: 'Tháo chiếc nơ ruy-băng lụa hồng trên khung ren kem, cánh cửa gỗ ngôi nhà cổ tích mở bản lề 3D tỏa ánh nắng ấm áp',
+    emoji: '🎶',
+    label: 'Cổ Tích • Hộp Nhạc Ren Kem Pop-Up Bung Cánh & Nơ Hồng',
+    desc: 'Tháo chiếc nơ lụa hồng pastel, nắp mái hoa mở gập 3D kèm đôi cánh ren xòe rộng nâng khung ảnh cổ tích cùng nốt nhạc bay lên',
   },
   {
     id: 'cinema-swan-mirror',
@@ -153,14 +153,14 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   {
     id: 'cinema-rose-velvet-clasp',
     emoji: '🌹',
-    label: 'Nghệ Thuật • Cánh Thiệp Hồng Nhung & Khuy Hoa Cổ Điển',
-    desc: 'Khuy hoa hồng đỏ rượu vang xoay mở hai cánh bìa kem nhung in hoa hồng Anh Quốc, hé lộ khung chân dung bầu dục hoàng gia',
+    label: 'Nghệ Thuật • Đóa Hồng Nhung 8 Cánh Bung Nở 360°',
+    desc: '8 cánh hoa hồng nhung đỏ rượu & hồng phấn xếp vòng bung nở tròn 360° đầy mê hoặc, hé lộ khung chân dung bầu dục ở nhụy hoa',
   },
   {
     id: 'cinema-bamboo-butterfly-scroll',
     emoji: '🦋',
-    label: 'Nghệ Thuật • Cuộn Tranh Trúc Vàng & Đôi Bướm Bay Lên',
-    desc: 'Đôi bướm vàng vỗ cánh bay bổng kéo hai thanh trúc hoa đào trượt lên - xuống, mở tung bức tranh màu nước Art Nouveau',
+    label: 'Nghệ Thuật • Phong Thư Origami 4 Cánh Trúc & 3 Bướm Bay',
+    desc: '3 cánh bướm vàng & hồng đào vỗ cánh bay bổng kéo 4 vạt thư Origami gập mở 3D bốn hướng, lộ tranh hoa đào Art Nouveau',
   },
   {
     id: 'cinema-watercolor-stitched-pocket',
@@ -1668,9 +1668,9 @@ const STYLE_LABELS: Record<
     hint: 'Chạm ngôi sao vàng hoặc vuốt dọc để tháo dây mở hai vạt thư',
   },
   'cinema-cottage-door': {
-    badge: 'Cửa Gỗ Ngôi Nhà Cổ Tích & Nơ Hồng',
-    defaultBtn: 'Mở cửa cổ tích',
-    hint: 'Chạm nơ hồng hoặc vuốt ngang để mở cánh cửa gỗ ngôi nhà hoa',
+    badge: 'Hộp Nhạc Cổ Tích Ren Kem Pop-Up',
+    defaultBtn: 'Mở hộp nhạc cổ tích',
+    hint: 'Chạm nơ hồng hoặc vuốt nhẹ để hộp nhạc pop-up bung cánh ren mở thiệp',
   },
   'cinema-swan-mirror': {
     badge: 'Gương Hoàng Gia Đôi Thiên Nga',
@@ -1678,14 +1678,14 @@ const STYLE_LABELS: Record<
     hint: 'Chạm mặt gương hoặc vuốt nhẹ để tan sương lộ thiệp vườn hồng',
   },
   'cinema-rose-velvet-clasp': {
-    badge: 'Cánh Thiệp Hồng Nhung Cổ Điển',
-    defaultBtn: 'Mở cánh hoa hồng',
-    hint: 'Chạm khuy hoa hồng hoặc vuốt ngang mở hai cánh bìa vườn hồng',
+    badge: 'Đóa Hồng Nhung 8 Cánh Bung Nở 360°',
+    defaultBtn: 'Chạm nở đóa hồng nhung',
+    hint: 'Chạm tâm hoa hoặc vuốt nhẹ để 8 cánh hồng nhung bung nở 360°',
   },
   'cinema-bamboo-butterfly-scroll': {
-    badge: 'Cuộn Tranh Trúc Vàng & Đôi Bướm',
-    defaultBtn: 'Mở cuộn tranh trúc',
-    hint: 'Chạm đôi bướm vàng hoặc vuốt dọc để kéo mở hai thanh trúc hoa đào',
+    badge: 'Origami 4 Cánh Trúc & 3 Bướm Vàng',
+    defaultBtn: 'Mở cánh Origami & thả bướm',
+    hint: 'Chạm đàn bướm hoặc vuốt để 3 cánh bướm bay lên mở 4 vạt Origami',
   },
   'cinema-watercolor-stitched-pocket': {
     badge: 'Túi Giấy Mỹ Thuật Khâu Chỉ',

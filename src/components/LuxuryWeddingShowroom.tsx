@@ -234,147 +234,156 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
           </p>
         </motion.div>
 
-        {/* STICKY LUXURY SEARCH, CATEGORIES & ADVANCED FILTER BAR (FROSTED GLASS) */}
-        <div className="sticky top-[54px] z-30 -mx-4 mt-8 border-y border-white/75 bg-[#FAF7F1]/74 px-4 py-3.5 shadow-[0_12px_32px_-20px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-[22px] lg:border lg:px-5">
-          {/* Row 1: Search Input + Advanced Filter Toggle + Favorites + Sort + Mobile Column Toggle */}
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1 lg:max-w-md">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8D7650]" />
+        {/* COMPACT LUXURY SEARCH, CATEGORIES & FILTER BAR (Non-blocking on mobile/narrow viewports, ultra-slim sticky on wide desktop) */}
+        <div className="relative z-30 mt-6 rounded-[18px] border border-white/80 bg-[#FAF7F1]/82 px-3 py-2.5 shadow-[0_10px_28px_-18px_rgba(73,60,48,0.18)] backdrop-blur-xl sm:px-4 lg:sticky lg:top-[64px] lg:mt-8 lg:rounded-[20px] lg:px-5 lg:py-3">
+          {/* Row 1: Single Compact Inline Control Row */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Search Input */}
+            <div className="relative min-w-0 flex-1 lg:max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8D7650]" />
               <input
                 type="search"
                 aria-label="Tìm kiếm mẫu thiệp theo tên hoặc mã mẫu"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm mẫu thiệp yêu thích... (tên hoặc mã T2T-001)"
-                className="w-full rounded-full border border-[#E5DAC7] bg-white py-2.5 pl-11 pr-10 text-xs text-[#493C30] placeholder:text-[#9E8B73] shadow-2xs transition focus:border-[#C6A35B] focus:outline-none focus:ring-2 focus:ring-[#C6A35B]/20 sm:text-[13px]"
+                placeholder="Tìm tên mẫu hoặc mã T2T-001..."
+                className="h-9 w-full rounded-full border border-[#E5DAC7] bg-white pl-9 pr-8 text-xs text-[#493C30] placeholder:text-[#9E8B73] shadow-2xs transition focus:border-[#C6A35B] focus:outline-none focus:ring-2 focus:ring-[#C6A35B]/20 sm:text-[13px]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Xóa từ khóa tìm kiếm"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-[#8D7650] transition hover:bg-[#F7F4ED] hover:text-[#493C30]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-[#8D7650] transition hover:bg-[#F7F4ED] hover:text-[#493C30]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Advanced Filters Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setShowAdvancedFilters((v) => !v)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
-                    showAdvancedFilters || activeAdvancedCount > 0
-                      ? 'border-[#C6A35B] bg-white text-[#493C30] shadow-2xs'
-                      : 'border-[#E5DAC7] bg-white/80 text-[#6E5F51] hover:border-[#C6A35B] hover:bg-white'
-                  }`}
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#C6A35B]" />
-                  <span>Bộ lọc nâng cao</span>
-                  {activeAdvancedCount > 0 && (
-                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C6A35B] px-1 text-[10px] font-bold text-white">
-                      {activeAdvancedCount}
-                    </span>
-                  )}
-                </button>
+            {/* Compact Right Actions (All stay cleanly on ONE row!) */}
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {/* Advanced Filters Toggle */}
+              <button
+                type="button"
+                onClick={() => setShowAdvancedFilters((v) => !v)}
+                aria-label="Mở bộ lọc nâng cao"
+                title="Bộ lọc nâng cao"
+                className={`relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition sm:px-3.5 ${
+                  showAdvancedFilters || activeAdvancedCount > 0
+                    ? 'border-[#C6A35B] bg-white text-[#493C30] shadow-2xs'
+                    : 'border-[#E5DAC7] bg-white/85 text-[#6E5F51] hover:border-[#C6A35B] hover:bg-white'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-[#C6A35B]" />
+                <span className="hidden md:inline">Bộ lọc</span>
+                {activeAdvancedCount > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C6A35B] px-1 text-[10px] font-bold text-white">
+                    {activeAdvancedCount}
+                  </span>
+                )}
+              </button>
 
-                {/* Favorites Filter Chip */}
-                <button
-                  type="button"
-                  onClick={() => setOnlyFavorites((v) => !v)}
-                  title="Chỉ hiển thị các mẫu đã yêu thích"
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition ${
-                    onlyFavorites
-                      ? 'border-rose-300 bg-rose-50 text-rose-600'
-                      : 'border-[#E5DAC7] bg-white/80 text-[#6E5F51] hover:border-[#C6A35B] hover:bg-white'
+              {/* Favorites Filter Chip */}
+              <button
+                type="button"
+                onClick={() => setOnlyFavorites((v) => !v)}
+                aria-label="Lọc mẫu đã yêu thích"
+                title="Chỉ hiển thị các mẫu đã yêu thích"
+                className={`inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition sm:px-3 ${
+                  onlyFavorites
+                    ? 'border-rose-300 bg-rose-50 text-rose-600'
+                    : 'border-[#E5DAC7] bg-white/85 text-[#6E5F51] hover:border-[#C6A35B] hover:bg-white'
+                }`}
+              >
+                <Heart
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    onlyFavorites ? 'fill-rose-500 text-rose-500' : 'text-[#8D7650]'
                   }`}
-                >
-                  <Heart
-                    className={`h-3.5 w-3.5 ${
-                      onlyFavorites ? 'fill-rose-500 text-rose-500' : 'text-[#8D7650]'
-                    }`}
-                  />
-                  <span className="hidden sm:inline">Yêu thích</span>
-                  <span className="font-mono text-[10.5px]">({favoriteIds.length})</span>
-                </button>
+                />
+                <span className="hidden xl:inline">Yêu thích</span>
+                {favoriteIds.length > 0 && (
+                  <span className="font-mono text-[10.5px]">{favoriteIds.length}</span>
+                )}
+              </button>
 
-                {/* Sort Select */}
-                <div className="relative inline-flex items-center rounded-full border border-[#E5DAC7] bg-white px-3 py-1.5 shadow-2xs">
-                  <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 shrink-0 text-[#8D7650]" />
-                  <select
-                    aria-label="Sắp xếp danh sách mẫu thiệp"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as LuxurySortOption)}
-                    className="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-[#493C30] outline-none"
-                  >
-                    {LUXURY_SORT_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Sort Select (Inline on sm+, also inside Filter drawer on narrow mobile) */}
+              <div className="relative hidden h-9 items-center rounded-full border border-[#E5DAC7] bg-white px-2.5 shadow-2xs sm:inline-flex">
+                <ArrowUpDown className="mr-1 h-3.5 w-3.5 shrink-0 text-[#8D7650]" />
+                <select
+                  aria-label="Sắp xếp danh sách mẫu thiệp"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as LuxurySortOption)}
+                  className="cursor-pointer bg-transparent pr-1 text-xs font-semibold text-[#493C30] outline-none"
+                >
+                  {LUXURY_SORT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {/* Live Match Count + Mobile 1/2-Col Switch */}
-              <div className="flex items-center gap-2">
-                <span className="whitespace-nowrap rounded-full bg-[#EDE5D8]/80 px-3 py-1.5 text-[11px] font-medium text-[#6E5F51]">
-                  <strong className="font-bold text-[#493C30]">
-                    {filteredAndSortedTemplates.length}
-                  </strong>{' '}
-                  / {FULL_TEMPLATE_CATALOG.length} mẫu
-                </span>
+              {/* Desktop Match Count Pill */}
+              <span className="hidden whitespace-nowrap rounded-full bg-[#EDE5D8]/80 px-3 py-1.5 text-[11px] font-medium text-[#6E5F51] md:inline-block">
+                <strong className="font-bold text-[#493C30]">
+                  {filteredAndSortedTemplates.length}
+                </strong>
+                /{FULL_TEMPLATE_CATALOG.length} mẫu
+              </span>
 
-                <button
-                  type="button"
-                  onClick={() => setMobileSingleCol((v) => !v)}
-                  aria-label={mobileSingleCol ? 'Chuyển lưới 2 cột' : 'Chuyển xem lớn 1 cột'}
-                  title={mobileSingleCol ? 'Lưới 2 cột' : 'Xem ảnh lớn 1 cột'}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E5DAC7] bg-white text-[#8D7650] sm:hidden"
-                >
-                  {mobileSingleCol ? (
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                  ) : (
-                    <Square className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              </div>
+              {/* Mobile 1/2-Col Switch */}
+              <button
+                type="button"
+                onClick={() => setMobileSingleCol((v) => !v)}
+                aria-label={mobileSingleCol ? 'Chuyển lưới 2 cột' : 'Chuyển xem lớn 1 cột'}
+                title={mobileSingleCol ? 'Lưới 2 cột' : 'Xem ảnh lớn 1 cột'}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E5DAC7] bg-white text-[#8D7650] sm:hidden"
+              >
+                {mobileSingleCol ? (
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                ) : (
+                  <Square className="h-3.5 w-3.5" />
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Row 2: 9 Editorial Categories with Animated Champagne Underline */}
-          <div className="no-scrollbar mt-3 flex items-center gap-1 overflow-x-auto border-t border-[#EDE5D8] pt-2.5 lg:justify-center">
-            {LUXURY_CATEGORY_TABS.map((tab) => {
-              const isActive = activeCategory === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveCategory(tab.id)}
-                  className={`relative shrink-0 cursor-pointer whitespace-nowrap px-3.5 py-2 text-xs font-semibold transition-colors ${
-                    isActive ? 'text-[#493C30]' : 'text-[#8D7650] hover:text-[#493C30]'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    {tab.id === 'vip' && <Crown className="h-3 w-3 text-[#C6A35B]" />}
-                    <span>{tab.label}</span>
-                  </span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="luxuryCategoryUnderline"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-x-2.5 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#C6A35B] via-[#DFC285] to-[#C6A35B]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          {/* Row 2: Ultra-Slim Editorial Categories Strip + Compact Mobile Count */}
+          <div className="mt-2 flex items-center gap-2 border-t border-[#EDE5D8]/90 pt-1.5">
+            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto lg:justify-center">
+              {LUXURY_CATEGORY_TABS.map((tab) => {
+                const isActive = activeCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveCategory(tab.id)}
+                    className={`relative shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors sm:px-3.5 sm:text-xs ${
+                      isActive ? 'text-[#493C30]' : 'text-[#8D7650] hover:text-[#493C30]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {tab.id === 'vip' && <Crown className="h-3 w-3 text-[#C6A35B]" />}
+                      <span>{tab.label}</span>
+                    </span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="luxuryCategoryUnderline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#C6A35B] via-[#DFC285] to-[#C6A35B]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EDE5D8]/75 px-2 py-0.5 text-[10px] font-semibold text-[#6E5F51] md:hidden">
+              {filteredAndSortedTemplates.length} mẫu
+            </span>
           </div>
 
-          {/* Collapsible Advanced Filter Drawer (Màu sắc, Bố cục, Phong cách, Loại thiệp, Gói sử dụng) */}
+          {/* Collapsible Advanced Filter Drawer (Sắp xếp mobile + Màu sắc, Bố cục, Phong cách, Loại thiệp, Gói sử dụng) */}
           <AnimatePresence initial={false}>
             {showAdvancedFilters && (
               <motion.div
@@ -384,7 +393,25 @@ export const LuxuryWeddingShowroom: React.FC<LuxuryWeddingShowroomProps> = ({
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#EDE5D8] pt-3.5 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="mt-2.5 grid grid-cols-1 gap-3 border-t border-[#EDE5D8] pt-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {/* Mobile Sort Selector inside Drawer */}
+                  <div className="sm:hidden">
+                    <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#8D7650]">
+                      Sắp xếp
+                    </label>
+                    <select
+                      aria-label="Sắp xếp danh sách mẫu thiệp"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as LuxurySortOption)}
+                      className="w-full cursor-pointer rounded-xl border border-[#E5DAC7] bg-white px-3 py-2 text-xs font-medium text-[#493C30] outline-none focus:border-[#C6A35B]"
+                    >
+                      {LUXURY_SORT_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   {/* 1. Màu sắc */}
                   <div>
                     <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#8D7650]">

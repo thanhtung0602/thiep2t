@@ -298,12 +298,12 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   };
 
   // Gentle cinematic auto-scroll (live guest card only, auto-pauses on any user scroll/touch/typing)
-  const configuredAutoScrollSpeed = card.customDesign?.autoScrollSpeed || 'slow';
+  const configuredAutoScrollSpeed = card.customDesign?.autoScrollSpeed || 'gentle';
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const autoScrollSubPxRef = useRef(0);
   const autoScrollUserToggledRef = useRef(false);
 
-  // Start gentle slow auto-scroll right after OpeningTransitionStage (2.3s) finishes so Hero settles cleanly
+  // Start smooth auto-scroll shortly after OpeningTransitionStage finishes so Hero settles cleanly
   useEffect(() => {
     if (isPreview || !isEnvelopeOpen || configuredAutoScrollSpeed === 'off') {
       setIsAutoScrolling(false);
@@ -320,11 +320,11 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       if (!autoScrollUserToggledRef.current) {
         setIsAutoScrolling(true);
       }
-    }, 1550);
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [isPreview, isEnvelopeOpen, configuredAutoScrollSpeed, card.slug]);
 
-  // Smooth 60-120fps delta-time cinema dolly scroll with velvet ease-in (1.4s) & graceful ease-out near footer
+  // Smooth 60-120fps delta-time cinema dolly scroll with snappy ease-in (0.55s) & graceful ease-out near footer
   useEffect(() => {
     if (
       !isAutoScrolling ||
@@ -338,10 +338,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
     const basePxPerSec =
       configuredAutoScrollSpeed === 'fast'
-        ? 168
+        ? 260
         : configuredAutoScrollSpeed === 'gentle'
-          ? 128
-          : 88;
+          ? 185
+          : 125;
     let rafId: number | null = null;
     const startTs = performance.now();
     let lastTs = startTs;
@@ -406,11 +406,11 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         return;
       }
 
-      // Velvet smoothstep ease-in over first 0.9s + graceful ease-out over final 160px
+      // Snappy smoothstep ease-in over first 0.55s + graceful ease-out over final 160px
       const elapsedSec = (now - startTs) / 1000;
-      const rampT = Math.min(1, elapsedSec / 0.9);
-      const easeInFactor = 0.3 + 0.7 * (rampT * rampT * (3 - 2 * rampT));
-      const easeOutFactor = remaining < 160 ? Math.max(0.32, remaining / 160) : 1;
+      const rampT = Math.min(1, elapsedSec / 0.55);
+      const easeInFactor = 0.45 + 0.55 * (rampT * rampT * (3 - 2 * rampT));
+      const easeOutFactor = remaining < 160 ? Math.max(0.35, remaining / 160) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
       virtualY = Math.min(maxScrollY, virtualY + dt * currentSpeed);

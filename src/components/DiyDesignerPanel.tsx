@@ -1485,7 +1485,7 @@ export const DiyDesignerPanel: React.FC<DiyDesignerPanelProps> = ({
                   { id: 'off', label: 'Tắt' },
                 ] as const
               ).map((opt) => {
-                const active = (customDesign?.autoScrollSpeed || 'slow') === opt.id;
+                const active = (customDesign?.autoScrollSpeed || 'gentle') === opt.id;
                 return (
                   <button
                     key={opt.id}

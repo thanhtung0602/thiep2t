@@ -660,9 +660,9 @@ export const CardMotionReveal: React.FC<CardMotionRevealProps> = ({
   const spec = getRevealMotionSpec(preset, role);
   const needs3D = "rotateX" in spec.hidden || "rotateY" in spec.hidden;
 
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.2) : delay;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.4, 0.14) : delay;
   const syncedDuration = isAutoScrolling
-    ? Math.min(1.45, spec.duration * 1.1)
+    ? Math.min(0.85, spec.duration * 0.8)
     : spec.duration;
 
   const enterTransition = spec.spring
@@ -776,8 +776,8 @@ export const BidirectionalRevealBox: React.FC<BidirectionalRevealBoxProps> = ({
     y: enterFrom === "top" ? -yOffset : yOffset,
     scale: scaleFrom,
   };
-  const syncedDuration = isAutoScrolling ? Math.min(1.35, duration * 1.15) : duration;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
+  const syncedDuration = isAutoScrolling ? Math.min(0.8, duration * 0.8) : duration;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.4, 0.12) : delay;
 
   return (
     <div ref={outerRef} className={className}>
@@ -842,8 +842,8 @@ export const GentlePortraitCard: React.FC<GentlePortraitCardProps> = ({
     y: enterFrom === "top" ? -26 : 26,
     scale: 0.94,
   };
-  const syncedDuration = isAutoScrolling ? 1.35 : 1.2;
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.18) : delay;
+  const syncedDuration = isAutoScrolling ? 0.85 : 1.2;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.4, 0.12) : delay;
 
   return (
     <div ref={outerRef} className="min-w-0">
@@ -918,8 +918,8 @@ export const GentlePortraitPhoto: React.FC<GentlePortraitPhotoProps> = ({
         transition={
           isVisible
             ? {
-                duration: isAutoScrolling ? 1.55 : 1.25,
-                delay: isAutoScrolling ? Math.min(delay * 0.55, 0.2) : delay,
+                duration: isAutoScrolling ? 0.95 : 1.25,
+                delay: isAutoScrolling ? Math.min(delay * 0.4, 0.14) : delay,
                 ease: [0.16, 1, 0.3, 1],
               }
             : { duration: 0.22, ease: "easeOut" }
@@ -1022,8 +1022,8 @@ export const ScrollRevealItem: React.FC<ScrollRevealItemProps> = ({
       ? { opacity: 1, scaleX: 1 }
       : { opacity: 1, x: 0, y: 0, scale: 1 };
 
-  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.55, 0.16) : delay;
-  const syncedDuration = isAutoScrolling ? Math.min(1.05, duration * 1.05) : duration;
+  const syncedDelay = isAutoScrolling ? Math.min(delay * 0.4, 0.12) : delay;
+  const syncedDuration = isAutoScrolling ? Math.min(0.72, duration * 0.82) : duration;
 
   return (
     <div ref={outerRef} className={className} style={style}>

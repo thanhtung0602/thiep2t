@@ -11,9 +11,9 @@ interface UseCardAutoScrollOptions {
 }
 
 const SPEED_PX_PER_SEC: Record<Exclude<CardAutoScrollSpeed, 'off'>, number> = {
-  slow: 22,
-  gentle: 38,
-  fast: 64,
+  slow: 180,
+  gentle: 260,
+  fast: 360,
 };
 
 /**
@@ -27,7 +27,7 @@ export function useCardAutoScroll({
   isPaused,
   speed = 'gentle',
   scrollContainerRef,
-  startDelayMs = 1350,
+  startDelayMs = 600,
 }: UseCardAutoScrollOptions) {
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const userToggledRef = useRef(false);
@@ -36,6 +36,9 @@ export function useCardAutoScroll({
   useEffect(() => {
     if (isPreview || !enabled || speed === 'off') {
       setIsAutoScrolling(false);
+      if (!enabled) {
+        userToggledRef.current = false;
+      }
       return;
     }
     if (userToggledRef.current) return;
@@ -52,12 +55,14 @@ export function useCardAutoScroll({
 
     const effectiveSpeed: Exclude<CardAutoScrollSpeed, 'off'> =
       speed && speed !== 'off' ? speed : 'gentle';
-    const pxPerSec = SPEED_PX_PER_SEC[effectiveSpeed];
+    const basePxPerSec = SPEED_PX_PER_SEC[effectiveSpeed];
 
     const container = scrollContainerRef?.current ?? null;
     let rafId: number | null = null;
-    let lastTs = performance.now();
-    let carry = 0;
+    const startTs = performance.now();
+    let lastTs = startTs;
+    let virtualY = container ? container.scrollTop : window.scrollY;
+    let lastWrittenY = Math.round(virtualY);
 
     const prevScrollBehavior = container
       ? container.style.scrollBehavior
@@ -69,7 +74,9 @@ export function useCardAutoScroll({
       document.documentElement.style.scrollBehavior = 'auto';
     }
 
-    const pauseOnUserInteract = () => {
+    const pauseOnUserInteract = (ev?: Event) => {
+      const target = (ev?.target as HTMLElement | null) ?? null;
+      if (target?.closest('[data-autoscroll-control="true"]')) return;
       userToggledRef.current = true;
       setIsAutoScrolling(false);
     };
@@ -94,7 +101,7 @@ export function useCardAutoScroll({
     document.addEventListener('focusin', pauseOnFocus);
 
     const tick = (now: number) => {
-      const dt = Math.min(0.08, Math.max(0, (now - lastTs) / 1000));
+      const dt = Math.min(0.06, Math.max(0, (now - lastTs) / 1000));
       lastTs = now;
 
       const currentY = container ? container.scrollTop : window.scrollY;
@@ -102,19 +109,34 @@ export function useCardAutoScroll({
         ? Math.max(0, container.scrollHeight - container.clientHeight)
         : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-      if (maxScrollY <= 4 || currentY >= maxScrollY - 2) {
+      const remaining = maxScrollY - currentY;
+      if (maxScrollY <= 4 || remaining <= 2) {
         setIsAutoScrolling(false);
         return;
       }
 
-      carry += pxPerSec * dt;
-      const step = Math.floor(carry);
-      if (step >= 1) {
-        carry -= step;
+      // Pause cleanly if guest manually dragged scrollbar (wide enough margin for high-DPI/zoom frames)
+      if (Math.abs(currentY - lastWrittenY) > 36) {
+        userToggledRef.current = true;
+        setIsAutoScrolling(false);
+        return;
+      }
+
+      // Snappy smoothstep ease-in over first 0.35s + gentle ease-out over final 120px
+      const elapsedSec = (now - startTs) / 1000;
+      const rampT = Math.min(1, elapsedSec / 0.35);
+      const easeInFactor = 0.6 + 0.4 * (rampT * rampT * (3 - 2 * rampT));
+      const easeOutFactor = remaining < 120 ? Math.max(0.4, remaining / 120) : 1;
+      const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
+
+      virtualY = Math.min(maxScrollY, virtualY + currentSpeed * dt);
+      const targetIntY = Math.round(virtualY);
+      if (targetIntY !== lastWrittenY) {
+        lastWrittenY = targetIntY;
         if (container) {
-          container.scrollTop = Math.min(maxScrollY, currentY + step);
+          container.scrollTop = targetIntY;
         } else {
-          window.scrollTo(0, Math.min(maxScrollY, currentY + step));
+          window.scrollTo({ top: targetIntY, behavior: 'instant' as ScrollBehavior });
         }
       }
 

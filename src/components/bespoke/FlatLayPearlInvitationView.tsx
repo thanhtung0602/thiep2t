@@ -581,7 +581,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     isPaused: Boolean(giftModalOpen || rsvpModalOpen || lightboxIndex !== null || carDriving),
     speed: card.customDesign?.autoScrollSpeed || 'gentle',
     scrollContainerRef,
-    startDelayMs: bespoke.showVintageCarTransition ? 2500 : 1200,
+    startDelayMs: bespoke.showVintageCarTransition ? 1400 : 600,
   });
 
   const cottonPaperStyle: React.CSSProperties & Record<string, string | number | undefined> = {
@@ -1696,6 +1696,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
               <button
                 type="button"
+                data-autoscroll-control="true"
                 onClick={toggleAutoScroll}
                 aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
                 title={isAutoScrolling ? 'Đang tự động cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}

@@ -550,7 +550,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     isPaused: Boolean(giftModalOpen || lightboxUrl),
     speed: card.customDesign?.autoScrollSpeed || 'gentle',
     scrollContainerRef,
-    startDelayMs: 1400,
+    startDelayMs: 600,
   });
 
   const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
@@ -2561,6 +2561,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               {!isPreview && (card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
                 <button
                   type="button"
+                  data-autoscroll-control="true"
                   onClick={toggleAutoScroll}
                   aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
                   title={isAutoScrolling ? 'Đang tự cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}

@@ -34,7 +34,7 @@ export const OfficialSpotifyDock: React.FC<OfficialSpotifyDockProps> = ({
           <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
               <Disc3 className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{trackTitle || 'Spotify Official'}</span>
+              <span className="truncate">{trackTitle || 'Nguồn: Spotify'}</span>
             </span>
             <button
               type="button"
@@ -46,7 +46,7 @@ export const OfficialSpotifyDock: React.FC<OfficialSpotifyDockProps> = ({
             </button>
           </div>
           <iframe
-            title={trackTitle || 'Spotify Official Wedding Music'}
+            title={trackTitle || 'Trình phát nhúng nguồn Spotify'}
             src={`https://open.spotify.com/embed/track/${spotifyTrackId}?utm_source=generator&theme=0`}
             width="100%"
             height="80"

@@ -96,7 +96,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
       const nextTitle =
         music.trackTitle?.trim() && music.trackId === customId
           ? music.trackTitle.trim()
-          : 'Nhạc cưới YouTube chính thức';
+          : 'Nhạc cưới (Nguồn: YouTube)';
       const parsedStart = parsed.startSeconds ?? 0;
       onChangeMusic({
         enabled: true,
@@ -116,7 +116,9 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         startSeconds: parsedStart,
       });
       onPreviewStateChange?.(customId);
-      setLinkSuccess('Đã gắn link thành công');
+      setLinkSuccess(
+        'Đã gắn link thành công — Phát trực tiếp từ YouTube (không lưu trữ MP3 trên hệ thống)'
+      );
       return;
     }
 
@@ -128,14 +130,16 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         enabled: true,
         source: 'spotify',
         trackId: customId,
-        trackTitle: 'Nhạc cưới Spotify chính thức',
+        trackTitle: 'Nhạc cưới (Nguồn: Spotify)',
         youtubeVideoId: undefined,
         spotifyTrackId: parsed.spotifyTrackId,
         embedUrl: parsed.canonicalUrl,
         customAudioUrl: undefined,
         customFileName: undefined,
       });
-      setLinkSuccess('Đã gắn link thành công');
+      setLinkSuccess(
+        'Đã gắn link thành công — Phát trực tiếp từ Spotify (không lưu trữ MP3 trên hệ thống)'
+      );
     }
   };
 
@@ -217,7 +221,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
           }`}
         >
           <Disc3 className={`h-4 w-4 ${isOlive ? 'text-[#4A5E39]' : 'text-[#C5A059]'}`} />
-          <span>Nhạc Nền Chính Thức (YouTube / Spotify)</span>
+          <span>NHẠC NỀN (NGUỒN YOUTUBE / SPOTIFY)</span>
         </h3>
         <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-[#4A4035]">
           <input
@@ -236,6 +240,19 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
           <span>Bật nhạc</span>
         </label>
       </div>
+
+      {/* Concise Embed Info Notice */}
+      <p
+        className={`mt-2 rounded-xl border px-3 py-2 text-[10.5px] leading-relaxed ${
+          isOlive
+            ? 'border-[#D4DFC9] bg-[#F5F8F1] text-[#435635]'
+            : 'border-[#E8DFC8] bg-[#FAF7F0] text-[#6B5B45]'
+        }`}
+      >
+        Phát trực tiếp qua trình phát nhúng YouTube / Spotify (không lưu MP3 trên hệ thống). Khả
+        năng tự phát và thời lượng nghe có thể phụ thuộc vào cài đặt bản quyền của từng bài hát và
+        trình duyệt thiết bị.
+      </p>
 
       {music.enabled && (
         <>
@@ -308,7 +325,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
                   </button>
                 </div>
                 <iframe
-                  title="Xem trước Spotify Official"
+                  title="Xem trước nguồn Spotify"
                   src={`https://open.spotify.com/embed/track/${activeSpec.spotifyTrackId}?utm_source=generator&theme=0`}
                   width="100%"
                   height="80"
@@ -516,8 +533,8 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-semibold text-[#24211E]">{track.title}</span>
                         {isYt && (
-                          <span className="shrink-0 rounded bg-rose-600/12 px-1.5 py-0.5 text-[8.5px] font-bold uppercase text-rose-700">
-                            YT
+                          <span className="shrink-0 rounded bg-rose-600/12 px-1.5 py-0.5 text-[8.5px] font-bold text-rose-700">
+                            Nguồn: YouTube
                           </span>
                         )}
                       </div>

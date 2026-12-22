@@ -254,7 +254,7 @@ export const PrivacyPolicyPage: React.FC = () => {
       eyebrow="Privacy Policy • Bảo Mật Thông Tin"
       title="Chính Sách Bảo Mật Thông Tin"
       subtitle="Thiệp 2T tôn trọng và cam kết bảo vệ quyền riêng tư, hình ảnh cưới, thông tin giao dịch và dữ liệu khách mời theo quy định pháp luật Việt Nam."
-      updatedAt="20/12/2026"
+      updatedAt="23/12/2026"
       icon={<ShieldCheck className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -331,7 +331,25 @@ export const PrivacyPolicyPage: React.FC = () => {
 
       <section className="space-y-2.5">
         <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
-          5. Quyền của người dùng đối với dữ liệu cá nhân
+          5. Nội dung nhúng từ bên thứ ba (YouTube / Spotify)
+        </h2>
+        <p>
+          Khi người dùng lựa chọn nhúng nhạc nền qua trình phát của <strong>YouTube</strong> hoặc{' '}
+          <strong>Spotify</strong> trên thiệp mời, trình phát nhúng (iframe) sẽ kết nối trực tiếp tới máy
+          chủ của YouTube (Google) hoặc Spotify. Quá trình tải và phát nhạc này có thể tự động gửi các dữ
+          liệu kỹ thuật (như địa chỉ IP, loại trình duyệt, thiết bị, trạng thái phát) cũng như đặt hoặc đọc
+          cookie từ phía YouTube/Spotify theo chính sách quyền riêng tư riêng của từng nền tảng.
+        </p>
+        <p>
+          Thiệp 2T không thu thập, không kiểm soát và không truy cập vào dữ liệu hay cookie do YouTube hoặc
+          Spotify xử lý. Bạn và khách mời có thể tham khảo trực tiếp chính sách bảo mật của Google/YouTube
+          và Spotify để quản lý quyền riêng tư trình duyệt của mình.
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          6. Quyền của người dùng đối với dữ liệu cá nhân
         </h2>
         <p>
           Phù hợp với Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, bạn có toàn quyền xem, chỉnh sửa nội
@@ -500,7 +518,7 @@ export const RefundPolicyPage: React.FC = () => {
       eyebrow="Refund & Cancellation • Sản Phẩm Số"
       title="Chính Sách Hoàn Tiền & Hủy Dịch Vụ"
       subtitle="Quy định minh bạch về hoàn tiền, đổi gói và hủy dịch vụ đối với sản phẩm số (thiệp điện tử & Gói VIP) nhằm bảo vệ quyền lợi chính đáng của khách hàng."
-      updatedAt="20/12/2026"
+      updatedAt="23/12/2026"
       icon={<RotateCcw className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -551,6 +569,14 @@ export const RefundPolicyPage: React.FC = () => {
           <li>
             Khách hàng thay đổi nhu cầu cá nhân, đổi ý hoặc chọn nhầm nền tảng sau khi gói dịch vụ số đã được kích
             hoạt đầy đủ và hoạt động bình thường.
+          </li>
+          <li>
+            <strong>Giới hạn phát nhạc từ nền tảng bên thứ ba:</strong> Các tình huống phát sinh từ nguồn
+            nhúng ngoài như video YouTube bị chủ kênh xóa/ẩn, bị chặn nhúng theo tên miền hoặc khu vực, hiển
+            thị quảng cáo của YouTube, trình duyệt thiết bị chặn tự động phát âm thanh, hoặc trình phát
+            Spotify chỉ phát đoạn nghe thử (preview) khi người xem chưa đăng nhập tài khoản Spotify{' '}
+            <strong>không phải là lỗi kỹ thuật của hệ thống Thiệp 2T</strong> và không thuộc phạm vi hoàn
+            tiền.
           </li>
           <li>
             Tài khoản bị tạm ngừng hoặc chấm dứt do vi phạm nghiêm trọng{' '}
@@ -627,7 +653,7 @@ export const TermsOfServicePage: React.FC = () => {
       eyebrow="Terms of Service • Quy Định Sử Dụng"
       title="Điều Khoản Sử Dụng"
       subtitle="Các quy định cơ bản nhằm đảm bảo trải nghiệm an toàn, minh bạch và tôn trọng bản quyền cho mọi người dùng Thiệp 2T."
-      updatedAt="20/12/2026"
+      updatedAt="23/12/2026"
       icon={<FileText className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -678,7 +704,41 @@ export const TermsOfServicePage: React.FC = () => {
 
       <section className="space-y-2.5">
         <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
-          4. Gói Miễn Phí &amp; Gói VIP
+          4. Nhạc nền &amp; Nội dung nhúng từ bên thứ ba (YouTube / Spotify)
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
+          <li>
+            <strong>Không lưu trữ MP3 trái phép:</strong> Thiệp 2T không sao chép, lưu trữ hay phân phối các
+            tệp MP3 có bản quyền trái phép trên máy chủ. Đối với nhạc nền từ YouTube hoặc Spotify, hệ thống
+            chỉ cung cấp công cụ nhúng trực tiếp trình phát (embed) từ chính nền tảng nguồn.
+          </li>
+          <li>
+            <strong>Độc lập với bên thứ ba:</strong> Thiệp 2T hoạt động độc lập, <strong>không liên kết đối
+            tác, không được tài trợ hay đại diện chính thức</strong> cho YouTube (Google) hoặc Spotify.
+          </li>
+          <li>
+            <strong>Trách nhiệm khi gắn liên kết ngoài:</strong> Khách hàng tự chịu hoàn toàn trách nhiệm
+            khi chủ động dán liên kết YouTube/Spotify bên ngoài vào thiệp và cam kết tuân thủ điều khoản sử
+            dụng của các nền tảng đó.
+          </li>
+          <li>
+            <strong>Không đảm bảo khả dụng vĩnh viễn:</strong> Do nội dung thuộc quản lý của bên thứ ba,
+            Thiệp 2T không đảm bảo liên kết YouTube/Spotify luôn phát được vĩnh viễn (có thể gián đoạn nếu
+            video bị xóa, bị chủ sở hữu tắt tính năng nhúng, chèn quảng cáo, thay đổi cài đặt bản quyền hoặc
+            chính sách trình duyệt).
+          </li>
+          <li>
+            <strong>Tệp âm thanh riêng (tách biệt với nhúng link):</strong> Đối với các thiệp có sử dụng tệp
+            âm thanh/MP3 riêng (nếu tính năng này được cung cấp hoặc còn lưu trên thiệp cũ), mục này tách
+            biệt hoàn toàn với tính năng nhúng YouTube/Spotify; người dùng tự chịu trách nhiệm pháp lý và
+            quyền sở hữu hợp pháp đối với tệp âm thanh mình tải lên.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
+          5. Gói Miễn Phí &amp; Gói VIP
         </h2>
         <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
           <li>
@@ -705,7 +765,7 @@ export const TermsOfServicePage: React.FC = () => {
 
       <section className="space-y-2.5">
         <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
-          5. Hành vi bị nghiêm cấm
+          6. Hành vi bị nghiêm cấm
         </h2>
         <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
           <li>Sử dụng nền tảng để đăng tải nội dung trái pháp luật, phản cảm, xuyên tạc hoặc vi phạm thuần phong mỹ tục.</li>
@@ -716,7 +776,7 @@ export const TermsOfServicePage: React.FC = () => {
 
       <section className="space-y-2.5">
         <h2 className="font-serif text-lg font-semibold text-[#1E1713]">
-          6. Thay đổi điều khoản &amp; liên hệ
+          7. Thay đổi điều khoản &amp; liên hệ
         </h2>
         <p>
           Thiệp 2T có thể cập nhật Điều khoản sử dụng theo từng giai đoạn phát triển dịch vụ và sẽ ghi rõ

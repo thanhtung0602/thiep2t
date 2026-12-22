@@ -62,13 +62,13 @@ export interface RoyaltyFreeTrack {
 }
 
 export const MUSIC_TRACKS: RoyaltyFreeTrack[] = [
-  // === 0. NHẠC CƯỚI CHÍNH THỨC YOUTUBE EMBED (LƯỢT NGHE TÍNH VỀ KÊNH NGHỆ SĨ) ===
+  // === 0. NHẠC NỀN NGUỒN YOUTUBE EMBED (KHÔNG LƯU TRỮ MP3 TRÊN HỆ THỐNG) ===
   ...OFFICIAL_YOUTUBE_WEDDING_TRACKS.map((yt): RoyaltyFreeTrack => ({
     id: yt.id,
     title: yt.title,
     artist: yt.artist,
     mood: yt.mood,
-    license: 'YouTube Official Embed',
+    license: 'Nguồn: YouTube',
     category: yt.region === 'vn' ? 'youtube-vn' : 'youtube-intl',
     hasVocals: true,
     vocalLabel: yt.region === 'vn' ? 'YouTube Việt' : 'YouTube Quốc tế',

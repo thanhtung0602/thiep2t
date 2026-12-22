@@ -1,5 +1,11 @@
 import React from 'react';
-import { BespokeTemplateId, WeddingCardData } from '../../types/wedding';
+import {
+  BespokeTemplateId,
+  FlatLayInfoBlock,
+  FlatLayPearlBespokeData,
+  WeddingCardData,
+  WeddingTimelineItem,
+} from '../../types/wedding';
 import {
   FlatLayPearlInvitationView,
   FlatLaySectionFocusId,
@@ -17,6 +23,17 @@ export interface BespokeCardRendererProps {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   activeEditSection?: FlatLaySectionFocusId | null;
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  // Direct tap-to-edit callbacks (enabled in BespokeStudioEditor)
+  onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
+  onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
+  onInlinePatchStory?: (text: string) => void;
+  onInlinePatchTimeline?: (idx: number, patch: Partial<WeddingTimelineItem>) => void;
+  onInlinePatchCircleBlock?: (idx: number, patch: Partial<FlatLayInfoBlock>) => void;
+  onDirectUploadPhoto?: (
+    slot: 'envelopePolaroidUrl' | 'polaroidTopUrl' | 'polaroidBottomUrl',
+    file: File
+  ) => void;
+  uploadingPhotoSlot?: string | null;
 }
 
 /**

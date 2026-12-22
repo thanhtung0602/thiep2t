@@ -18,6 +18,8 @@ interface VnTraditionalSeed {
   themeId: ThemeId;
   isVip: boolean;
   badge?: string;
+  retailPriceVnd?: number;
+  isRetailExclusive?: boolean;
   envelopeStyle: Envelope3DStyleOption;
   groomFull: string;
   groomShort: string;
@@ -1592,7 +1594,9 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     coverLayout: 'vn-thiep-giay-lua-ngoc-trai',
     themeId: 'modern-ivory',
     isVip: true,
-    badge: 'VIP Hot',
+    badge: 'Bán lẻ 349K',
+    retailPriceVnd: 349000,
+    isRetailExclusive: true,
     envelopeStyle: 'cinema-flatlay-pearl-envelope',
     groomFull: 'Nguyễn Minh Khôi',
     groomShort: 'Minh Khôi',
@@ -2461,6 +2465,8 @@ export const VN_TRADITIONAL_TEMPLATE_ITEMS: TemplateItem[] = VN_TRADITIONAL_SEED
     previewImage: seed.heroPhoto,
     badge: seed.badge,
     isVip: seed.isVip,
+    retailPriceVnd: seed.retailPriceVnd,
+    isRetailExclusive: seed.isRetailExclusive,
     preset: card,
   };
 });

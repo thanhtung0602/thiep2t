@@ -139,9 +139,14 @@ export const LuxuryTemplateCard: React.FC<LuxuryTemplateCardProps> = React.memo(
               />
             )}
 
-            {/* Top-Left Badges: VIP / FREE + NEW */}
+            {/* Top-Left Badges: RETAIL 349K / VIP / FREE + NEW */}
             <div className="pointer-events-none absolute left-2 top-2 z-20 flex flex-wrap items-center gap-1">
-              {template.isVip ? (
+              {template.retailPriceVnd && template.retailPriceVnd > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#24211E] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#F4D993] shadow-xs ring-1 ring-[#C6A35B]/60">
+                  <Sparkles className="h-2.5 w-2.5 text-[#E5C26F]" />
+                  <span>Bán lẻ {Math.round(template.retailPriceVnd / 1000)}K</span>
+                </span>
+              ) : template.isVip ? (
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white shadow-xs">
                   <Crown className="h-2.5 w-2.5" />
                   <span>VIP</span>

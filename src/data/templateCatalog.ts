@@ -264,6 +264,15 @@ export const FULL_TEMPLATE_CATALOG: TemplateItem[] = CURATED_6_LUXURY_LAYOUT_ORD
   CANDIDATES_BY_LAYOUT.get(layout)
 ).filter((item): item is TemplateItem => Boolean(item));
 
+/**
+ * Dedicated curated list of standalone retail-exclusive bespoke templates (sold individually, e.g. 349k).
+ * Adding `isRetailExclusive: true` and `retailPriceVnd` to any future template automatically displays it
+ * in the Retail Bespoke Showcase section on the homepage.
+ */
+export const RETAIL_EXCLUSIVE_TEMPLATES: TemplateItem[] = FULL_TEMPLATE_CATALOG.filter(
+  (item) => Boolean(item.isRetailExclusive || (item.retailPriceVnd && item.retailPriceVnd > 0))
+);
+
 export const ALL_SEED_CARDS: Record<string, WeddingCardData> = {
   ...VN_TRADITIONAL_CARDS_BY_SLUG,
   ...GENZ_SLANG_CARDS_BY_SLUG,

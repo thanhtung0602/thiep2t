@@ -9,22 +9,44 @@ import {
 
 export interface BespokeTemplateMeta {
   id: BespokeTemplateId;
+  code: string;
   name: string;
   tagline: string;
   coverLayout: TemplateCoverLayout;
+  retailPriceVnd: number;
+  highlights: string[];
+}
+
+export function formatVndPrice(amountVnd: number): string {
+  return `${Math.round(amountVnd).toLocaleString('vi-VN')}đ`;
+}
+
+export function formatVndShort(amountVnd: number): string {
+  if (amountVnd >= 1000 && amountVnd % 1000 === 0) {
+    return `${Math.round(amountVnd / 1000)}K`;
+  }
+  return formatVndPrice(amountVnd);
 }
 
 /**
  * Registry of completely standalone bespoke templates.
- * Each bespoke template bypasses the standard WeddingCardView layout AND opens in its own
- * dedicated BespokeStudioEditor, making it effortless to add future bespoke video-style templates.
+ * Each bespoke template bypasses the standard WeddingCardView layout, opens in its own
+ * dedicated BespokeStudioEditor, and can be sold individually in the Retail Showcase section.
  */
 export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplateMeta> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    name: 'Flat-Lay Pearl Couture Studio',
-    tagline: 'Thiệp giấy cotton dập nổi, thẻ oval tua rua vàng & xe cưới cổ điển',
+    code: 'T2T-019',
+    name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
+    tagline: 'Thiệp giấy cotton dập nổi, thẻ oval tua rua vàng, RSVP trượt ngang & xe cưới cổ điển',
     coverLayout: 'vn-thiep-giay-lua-ngoc-trai',
+    retailPriceVnd: 349000,
+    highlights: [
+      'Bìa phong bì vừa khít 1 màn hình & xe cưới cổ điển lướt mở thiệp',
+      'Bố cục Flat-Lay 8 cảnh độc bản, hiệu ứng lấy nét mờ sang rõ',
+      'Trình chỉnh sửa riêng: chạm sửa chữ & đổi 3 ảnh Polaroid trực tiếp',
+      'Tải nhạc nền MP3 riêng, phong bì RSVP trượt ngang & hộp quà VietQR',
+    ],
   },
 };
 

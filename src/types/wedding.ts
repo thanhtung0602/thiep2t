@@ -563,6 +563,9 @@ export interface TemplateItem {
   previewImage: string;
   badge?: string;
   isVip?: boolean;
+  /** Optional individual retail price in VND (e.g. 349000 for bespoke standalone templates sold separately) */
+  retailPriceVnd?: number;
+  isRetailExclusive?: boolean;
   preset: Partial<WeddingCardData>;
 }
 

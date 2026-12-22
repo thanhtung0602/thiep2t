@@ -1,11 +1,13 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Gift,
   Heart,
+  Loader2,
   MapPin,
   MessageCircleHeart,
   Music,
@@ -14,7 +16,12 @@ import {
   X,
 } from 'lucide-react';
 import { useWedding } from '../../context/WeddingContext';
-import { WeddingCardData } from '../../types/wedding';
+import {
+  FlatLayInfoBlock,
+  FlatLayPearlBespokeData,
+  WeddingCardData,
+  WeddingTimelineItem,
+} from '../../types/wedding';
 import {
   DEFAULT_FLATLAY_TIMELINE,
   resolveFlatLayPearlData,
@@ -56,6 +63,17 @@ export interface FlatLayPearlInvitationViewProps {
   scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
   activeEditSection?: FlatLaySectionFocusId | null;
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  // Direct tap-to-edit callbacks (active in BespokeStudioEditor)
+  onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
+  onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
+  onInlinePatchStory?: (text: string) => void;
+  onInlinePatchTimeline?: (idx: number, patch: Partial<WeddingTimelineItem>) => void;
+  onInlinePatchCircleBlock?: (idx: number, patch: Partial<FlatLayInfoBlock>) => void;
+  onDirectUploadPhoto?: (
+    slot: 'envelopePolaroidUrl' | 'polaroidTopUrl' | 'polaroidBottomUrl',
+    file: File
+  ) => void;
+  uploadingPhotoSlot?: string | null;
 }
 
 const SCRIPT_FONT = '"Alex Brush", "Great Vibes", "Dancing Script", cursive';
@@ -85,6 +103,114 @@ function computeCountdownParts(targetIsoDate: string): CountdownParts {
 }
 
 /**
+ * Direct Tap-to-Edit Inline Text component.
+ * Renders plain semantic text for guests; in Bespoke Studio turns into an instant live inline editor on click.
+ */
+const InlineFlatLayText: React.FC<{
+  value: string;
+  editable: boolean;
+  onCommit?: (next: string) => void;
+  onActivate?: () => void;
+  multiline?: boolean;
+  as?: 'p' | 'span' | 'h3';
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({
+  value,
+  editable,
+  onCommit,
+  onActivate,
+  multiline = false,
+  as = 'p',
+  className = '',
+  style,
+}) => {
+  const [editing, setEditing] = useState(false);
+  const [localVal, setLocalVal] = useState(value);
+
+  useEffect(() => {
+    if (!editing) setLocalVal(value);
+  }, [value, editing]);
+
+  if (!editable || !onCommit) {
+    const Tag = as;
+    return (
+      <Tag className={className} style={style}>
+        {value}
+      </Tag>
+    );
+  }
+
+  if (editing) {
+    const commitAndClose = () => {
+      setEditing(false);
+      if (localVal !== value) {
+        onCommit(localVal);
+      }
+    };
+
+    if (multiline) {
+      return (
+        <textarea
+          autoFocus
+          rows={Math.max(2, Math.min(7, localVal.split('\n').length + 1))}
+          value={localVal}
+          onChange={(e) => {
+            setLocalVal(e.target.value);
+            onCommit(e.target.value);
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onBlur={commitAndClose}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') commitAndClose();
+          }}
+          style={style}
+          className={`w-full resize-none rounded-md border border-[#C5A059] bg-white/95 px-1.5 py-0.5 text-center outline-none shadow-sm ${className}`}
+        />
+      );
+    }
+
+    return (
+      <input
+        type="text"
+        autoFocus
+        value={localVal}
+        onChange={(e) => {
+          setLocalVal(e.target.value);
+          onCommit(e.target.value);
+        }}
+        onClick={(e) => e.stopPropagation()}
+        onBlur={commitAndClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            e.preventDefault();
+            commitAndClose();
+          }
+        }}
+        style={style}
+        className={`w-full min-w-[60px] rounded-md border border-[#C5A059] bg-white/95 px-1.5 py-0 text-center outline-none shadow-sm ${className}`}
+      />
+    );
+  }
+
+  const Tag = as;
+  return (
+    <Tag
+      title="Chạm để sửa chữ trực tiếp"
+      onClick={(e) => {
+        e.stopPropagation();
+        onActivate?.();
+        setEditing(true);
+      }}
+      style={style}
+      className={`cursor-text rounded px-1 -mx-1 transition hover:bg-[#C5A059]/10 hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#C5A059] ${className}`}
+    >
+      {value || 'Chạm để nhập...'}
+    </Tag>
+  );
+};
+
+/**
  * Signature Focus-Pull Blur-to-Sharp scroll reveal matching the video's gentle editorial focus pulls.
  */
 const FocusBlurReveal: React.FC<{
@@ -101,7 +227,7 @@ const FocusBlurReveal: React.FC<{
     <motion.div
       initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 0.22, root: scrollRoot }}
+      viewport={{ once: true, amount: 0.2, root: scrollRoot }}
       transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
@@ -121,6 +247,13 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   scrollContainerRef,
   activeEditSection = null,
   onSelectEditSection,
+  onInlinePatchBespoke,
+  onInlinePatchCouple,
+  onInlinePatchStory,
+  onInlinePatchTimeline,
+  onInlinePatchCircleBlock,
+  onDirectUploadPhoto,
+  uploadingPhotoSlot = null,
 }) => {
   const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
   const reducedMotion = useReducedMotion();
@@ -129,6 +262,8 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     () => (card.timeline && card.timeline.length > 0 ? card.timeline : DEFAULT_FLATLAY_TIMELINE),
     [card.timeline]
   );
+
+  const canDirectEdit = Boolean(onInlinePatchBespoke);
 
   // Envelope open state (controlled when Studio passes envelopeOpenExternal)
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview));
@@ -304,7 +439,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
   const studioClickableClass = (section: FlatLaySectionFocusId) =>
     onSelectEditSection
-      ? `group/edit relative cursor-pointer transition-all ${
+      ? `group/edit relative transition-all ${
           activeEditSection === section
             ? 'ring-2 ring-[#C5A059] ring-offset-4 ring-offset-[#F7F5F2] rounded-2xl'
             : 'hover:ring-1 hover:ring-[#C5A059]/60 hover:ring-offset-2 hover:ring-offset-[#F7F5F2] rounded-2xl'
@@ -327,6 +462,59 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     );
   };
 
+  const renderPolaroidPhoto = (
+    slot: 'envelopePolaroidUrl' | 'polaroidTopUrl' | 'polaroidBottomUrl',
+    src: string,
+    alt: string
+  ) => {
+    const isUploading = uploadingPhotoSlot === slot;
+    if (onDirectUploadPhoto) {
+      return (
+        <label
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectEditSection?.('hero');
+          }}
+          title="Chạm trực tiếp để tải ảnh mới lên"
+          className="group/photo relative block aspect-[4/3.75] w-full cursor-pointer overflow-hidden bg-[#EAE5DD]"
+        >
+          <img src={src} alt={alt} className="h-full w-full object-cover" />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/28 opacity-0 transition group-hover/photo:opacity-100">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[9.5px] font-bold text-[#24211E] shadow">
+              {isUploading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Camera className="h-3 w-3 text-[#A5813E]" />
+              )}
+              <span>{isUploading ? 'Đang tải...' : 'Đổi ảnh'}</span>
+            </span>
+          </span>
+          {isUploading && (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/45">
+              <Loader2 className="h-5 w-5 animate-spin text-white" />
+            </span>
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onDirectUploadPhoto(slot, f);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      );
+    }
+
+    return (
+      <div className="aspect-[4/3.75] w-full overflow-hidden bg-[#EAE5DD]">
+        <img src={src} alt={alt} className="h-full w-full object-cover" />
+      </div>
+    );
+  };
+
   const cottonPaperStyle: React.CSSProperties = {
     backgroundColor: '#F7F5F2',
     backgroundImage:
@@ -343,22 +531,30 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   return (
     <div
       className={`relative w-full overflow-x-clip ${
-        isMobileFrame
-          ? 'min-h-full bg-[#F7F5F2]'
-          : 'min-h-[100dvh] bg-[#EAE6DF] sm:py-6 sm:px-4'
+        !isOpen
+          ? isMobileFrame
+            ? 'h-full overflow-hidden bg-[#F7F5F2]'
+            : 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#EAE6DF] sm:flex sm:items-center sm:justify-center sm:p-4'
+          : isMobileFrame
+            ? 'min-h-full bg-[#F7F5F2]'
+            : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Centered Flat-Lay Cotton Paper Column (Exact 9:16 editorial phone canvas on desktop & full-bleed on mobile) */}
+      {/* Centered Flat-Lay Cotton Paper Column */}
       <div
         style={cottonPaperStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
-          isMobileFrame
-            ? 'min-h-full'
-            : 'max-w-[440px] min-h-[100dvh] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+          !isOpen
+            ? isMobileFrame
+              ? 'h-full overflow-hidden'
+              : 'h-full max-w-[440px] overflow-hidden sm:h-[min(92dvh,780px)] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+            : isMobileFrame
+              ? 'min-h-full'
+              : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
         }`}
       >
         {/* ========================================================================
-            SCENE 0: CLOSED ENVELOPE COVER (Exact Match to Video Frames 1 - 3)
+            SCENE 0: SINGLE-SCREEN FIT-TO-VIEWPORT CLOSED ENVELOPE COVER (ZERO SCROLL!)
            ======================================================================== */}
         <AnimatePresence mode="wait">
           {!isOpen ? (
@@ -367,55 +563,64 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               initial={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(8px)' }}
               animate={{
                 opacity: isOpeningEnvelope ? 0 : 1,
-                filter: isOpeningEnvelope
-                  ? 'blur(5px)'
-                  : 'blur(0px)',
+                filter: isOpeningEnvelope ? 'blur(5px)' : 'blur(0px)',
               }}
               exit={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(6px)' }}
-              transition={{ duration: isOpeningEnvelope ? 0.52 : 0.95, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: isOpeningEnvelope ? 0.52 : 0.9, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => {
                 if (onSelectEditSection) onSelectEditSection('envelope');
               }}
-              className={`relative flex flex-col items-center justify-center px-6 py-14 text-center ${
-                isMobileFrame ? 'min-h-[740px]' : 'min-h-[100dvh] sm:min-h-[820px]'
-              }`}
+              className="relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden px-5 pb-4 pt-12 text-center sm:gap-3.5 sm:pt-8"
             >
-              {renderStudioBadge('envelope', 'Bìa Phong Bì')}
+              {renderStudioBadge('envelope', 'Chạm chữ để sửa')}
 
               {guestName && (
-                <p className="mb-3 rounded-full border border-[#DFD8CC] bg-white/70 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-[#6B6257]">
+                <p className="rounded-full border border-[#DFD8CC] bg-white/75 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6B6257]">
                   Kính gửi: {guestName}
                 </p>
               )}
 
-              {/* Top Minimalist Eyebrow */}
-              <p className="max-w-[320px] text-[10px] font-normal uppercase tracking-[0.26em] text-[#2B2723] sm:text-[11px]">
-                {bespoke.envelopeIntroText}
-              </p>
+              {/* Top Minimalist Eyebrow (Inline Editable in Studio) */}
+              <InlineFlatLayText
+                value={bespoke.envelopeIntroText}
+                editable={canDirectEdit}
+                onActivate={() => onSelectEditSection?.('envelope')}
+                onCommit={(v) => onInlinePatchBespoke?.({ envelopeIntroText: v })}
+                className="max-w-[320px] text-[9.5px] font-normal uppercase tracking-[0.24em] text-[#2B2723] sm:text-[10.5px]"
+              />
 
-              {/* Stacked 3-Line Editorial Calligraphy Couple Names */}
-              <div className="mt-6 flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
-                <span
-                  style={{ fontFamily: SCRIPT_FONT }}
-                  className="text-[48px] font-normal sm:text-[56px]"
-                >
-                  {groomName}
-                </span>
-                <span
-                  style={{ fontFamily: SCRIPT_FONT }}
-                  className="-my-1 text-[28px] font-normal text-[#38332E] sm:text-[32px]"
-                >
-                  {bespoke.connectorWord}
-                </span>
-                <span
-                  style={{ fontFamily: SCRIPT_FONT }}
-                  className="text-[48px] font-normal sm:text-[56px]"
-                >
-                  {brideName}
-                </span>
+              {/* Stacked 3-Line Editorial Calligraphy Couple Names (Fluid vh sizing so zero overflow!) */}
+              <div className="flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
+                <InlineFlatLayText
+                  as="span"
+                  value={groomName}
+                  editable={Boolean(onInlinePatchCouple)}
+                  onActivate={() => onSelectEditSection?.('envelope')}
+                  onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
+                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
+                  className="font-normal"
+                />
+                <InlineFlatLayText
+                  as="span"
+                  value={bespoke.connectorWord}
+                  editable={canDirectEdit}
+                  onActivate={() => onSelectEditSection?.('envelope')}
+                  onCommit={(v) => onInlinePatchBespoke?.({ connectorWord: v })}
+                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(20px, 3.2vh, 28px)' }}
+                  className="-my-0.5 font-normal text-[#38332E]"
+                />
+                <InlineFlatLayText
+                  as="span"
+                  value={brideName}
+                  editable={Boolean(onInlinePatchCouple)}
+                  onActivate={() => onSelectEditSection?.('envelope')}
+                  onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
+                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
+                  className="font-normal"
+                />
               </div>
 
-              {/* Crisp White Cotton Horizontal Envelope + Top-Right Floral Bouquet + Pearl Wax Seal */}
+              {/* Crisp White Cotton Horizontal Envelope sized responsively to BOTH width & viewport height */}
               <motion.button
                 type="button"
                 onClick={(e) => {
@@ -425,23 +630,19 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 whileHover={reducedMotion ? undefined : { scale: 1.018 }}
                 whileTap={{ scale: 0.985 }}
                 aria-label="Mở phong bì thiệp cưới"
-                className="group relative mt-8 w-[88%] max-w-[332px] cursor-pointer text-left focus:outline-none"
+                className="group relative my-1 w-[min(86%,312px)] cursor-pointer text-left focus:outline-none"
               >
-                {/* Envelope Outer Body */}
                 <div
-                  className="relative aspect-[1.46/1] w-full rounded-[3px] bg-gradient-to-br from-[#FFFFFF] via-[#FBF9F6] to-[#F2EEE7] shadow-[0_18px_36px_-10px_rgba(36,30,24,0.22),0_4px_10px_rgba(36,30,24,0.08)]"
+                  className="relative aspect-[1.46/1] max-h-[33dvh] w-full rounded-[3px] bg-gradient-to-br from-[#FFFFFF] via-[#FBF9F6] to-[#F2EEE7] shadow-[0_18px_36px_-10px_rgba(36,30,24,0.22),0_4px_10px_rgba(36,30,24,0.08)]"
                   style={{ border: '1px solid rgba(226, 220, 210, 0.85)' }}
                 >
-                  {/* Subtle Diagonal Envelope Flap & Side Creases */}
                   <svg
                     viewBox="0 0 340 232"
                     fill="none"
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 h-full w-full"
                   >
-                    {/* Bottom pocket seams */}
                     <path d="M0 232 L132 132 M340 232 L208 132" stroke="#E4DED4" strokeWidth="1" />
-                    {/* Top V-flap subtle shading */}
                     <path
                       d="M0 0 L170 144 L340 0 Z"
                       fill="#FDFCF9"
@@ -449,16 +650,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       stroke="#E2DBD0"
                       strokeWidth="1.2"
                     />
-                    <path
-                      d="M1 1 L170 145 L339 1"
-                      stroke="rgba(38,32,26,0.06)"
-                      strokeWidth="3"
-                    />
+                    <path d="M1 1 L170 145 L339 1" stroke="rgba(38,32,26,0.06)" strokeWidth="3" />
                   </svg>
 
                   {/* Tiny White Jasmine Sprig tucked right behind Wax Seal */}
                   <div className="pointer-events-none absolute left-1/2 top-[43%] z-10 -translate-x-1/2 -translate-y-1/2 -rotate-12">
-                    <WhiteJasmineSprig className="w-12 sm:w-14" />
+                    <WhiteJasmineSprig className="w-11 sm:w-13" />
                   </div>
 
                   {/* Matte Embossed Pearl-Ivory Botanical Wax Seal */}
@@ -467,7 +664,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                     className="pointer-events-none absolute left-1/2 top-[63%] z-20 -translate-x-1/2 -translate-y-1/2"
                   >
-                    <PearlWaxSeal className="h-[58px] w-[58px] sm:h-[64px] sm:w-[64px]" />
+                    <PearlWaxSeal className="h-[52px] w-[52px] sm:h-[58px] sm:w-[58px]" />
                   </motion.div>
                 </div>
 
@@ -476,24 +673,49 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   src="/images/covers/floral-nordic-sage.webp"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-7 -top-11 z-30 w-36 -scale-x-100 rotate-[18deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)] sm:w-40"
+                  className="pointer-events-none absolute -right-6 -top-9 z-30 w-28 -scale-x-100 rotate-[18deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)] sm:w-32"
                 />
               </motion.button>
 
               {/* Clickable "OPEN THE ENVELOPE" Text */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenEnvelope();
-                }}
-                className="mt-9 cursor-pointer border-b border-transparent pb-0.5 text-[11px] font-normal uppercase tracking-[0.3em] text-[#24211E] transition hover:border-[#8F8577] hover:text-[#6B5F4F]"
-              >
-                {bespoke.envelopeOpenLabel}
-              </button>
+              <div className="mt-1">
+                {canDirectEdit ? (
+                  <div className="flex flex-col items-center gap-1.5">
+                    <InlineFlatLayText
+                      as="span"
+                      value={bespoke.envelopeOpenLabel}
+                      editable
+                      onActivate={() => onSelectEditSection?.('envelope')}
+                      onCommit={(v) => onInlinePatchBespoke?.({ envelopeOpenLabel: v })}
+                      className="text-[10.5px] font-normal uppercase tracking-[0.28em] text-[#24211E]"
+                    />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenEnvelope();
+                      }}
+                      className="cursor-pointer rounded-full bg-[#24211E] px-4 py-1 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white shadow-xs hover:bg-[#3A3530]"
+                    >
+                      Chạm để xem mở thiệp
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenEnvelope();
+                    }}
+                    className="cursor-pointer border-b border-transparent pb-0.5 text-[11px] font-normal uppercase tracking-[0.3em] text-[#24211E] transition hover:border-[#8F8577] hover:text-[#6B5F4F]"
+                  >
+                    {bespoke.envelopeOpenLabel}
+                  </button>
+                )}
+              </div>
 
               {/* Subtle Couture Footer Credit */}
-              <p className="mt-5 text-[8.5px] font-light uppercase tracking-[0.24em] text-[#8E867B]">
+              <p className="text-[8px] font-light uppercase tracking-[0.22em] text-[#8E867B]">
                 {bespoke.envelopeCreditText}
               </p>
             </motion.section>
@@ -526,21 +748,15 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
               {/* =====================================================================
                   SCENE 1: OPENED FLORAL ENVELOPE + ARCHED CARD + 2 POLAROIDS + OVAL TAG
-                  Exact z-order matching Video Frame 6:
-                  - z-10: Open floral-lined envelope & peeking polaroid (BEHIND main arch!)
-                  - z-15: Upper-right tilted polaroid (tucked BEHIND right edge of main arch!)
-                  - z-20: Main arched white invitation card (100% unobstructed text!)
-                  - z-30: Top-right oval tag + tassel, lower-right polaroid, bottom-left oval tag + tassel
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('hero')}
                 className={`px-3.5 pt-2 ${studioClickableClass('hero')}`}
               >
-                {renderStudioBadge('hero', 'Bìa & 3 Ảnh Polaroid')}
+                {renderStudioBadge('hero', 'Chạm chữ/ảnh để sửa')}
 
-                {/* 1A. Top Open White Envelope (z-10, sits BEHIND the Arched Card just like Frame 6!) */}
+                {/* 1A. Top Open White Envelope (z-10, sits BEHIND the Arched Card) */}
                 <div className="relative z-10 mx-auto w-[92%] max-w-[366px]">
-                  {/* Open Pointed Envelope Flap with Watercolor Botanical Liner */}
                   <div className="relative mx-auto h-[136px] w-full overflow-visible">
                     <div
                       className="absolute inset-0 bg-[#FFFFFF] shadow-[0_-6px_18px_rgba(36,30,24,0.06)]"
@@ -554,16 +770,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     </div>
                   </div>
 
-                  {/* Envelope Body Pocket */}
                   <div className="relative -mt-px h-[136px] w-full rounded-b-[3px] bg-gradient-to-b from-[#FAF8F5] to-[#F2EEE7] shadow-[0_14px_28px_-12px_rgba(36,30,24,0.16)]">
                     {/* Left Peeking Tilted Polaroid tucked inside envelope pocket */}
-                    <motion.button
-                      type="button"
+                    <motion.div
                       onClick={(e) => {
-                        e.stopPropagation();
-                        if (onSelectEditSection) {
-                          onSelectEditSection('hero');
-                        } else {
+                        if (!onDirectUploadPhoto) {
+                          e.stopPropagation();
                           openPhotoInLightbox(bespoke.envelopePolaroidUrl);
                         }
                       }}
@@ -572,16 +784,14 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute -top-[54px] left-[6%] z-10 w-[44%] -rotate-[7deg] cursor-pointer bg-white p-1.5 pb-4 shadow-[0_10px_22px_rgba(34,28,22,0.18)] transition hover:scale-[1.03]"
                     >
-                      <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#EAE5DD]">
-                        <img
-                          src={bespoke.envelopePolaroidUrl}
-                          alt={`${groomName} & ${brideName}`}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    </motion.button>
+                      {renderPolaroidPhoto(
+                        'envelopePolaroidUrl',
+                        bespoke.envelopePolaroidUrl,
+                        `${groomName} & ${brideName}`
+                      )}
+                    </motion.div>
 
-                    {/* White Front Diagonal Pocket Fold covering lower half of peeking Polaroid */}
+                    {/* White Front Diagonal Pocket Fold */}
                     <div
                       className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F1EDE6]"
                       style={{
@@ -594,7 +804,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
                 {/* 1B. Main Arched Card + Right-Side Oval Tag & Polaroids + Bottom-Left Oval Tag */}
                 <div className="relative mx-auto -mt-[86px] w-full max-w-[404px] pb-32">
-                  {/* Top-Right Oval Ivory Tag + Gold Silk Tassel (z-30, sits high on envelope right so tassel hangs cleanly over upper Polaroid) */}
+                  {/* Top-Right Oval Ivory Tag + Gold Silk Tassel */}
                   <FocusBlurReveal
                     delay={0.16}
                     scrollRoot={scrollContainerRef}
@@ -602,63 +812,61 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   >
                     <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_14px_26px_-8px_rgba(36,30,24,0.22)]">
                       <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
-                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
-                        {bespoke.topOvalLine1}
-                      </p>
-                      <p
+                      <InlineFlatLayText
+                        value={bespoke.topOvalLine1}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ topOvalLine1: v })}
+                        className="relative z-10 text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]"
+                      />
+                      <InlineFlatLayText
+                        value={bespoke.topOvalScript}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ topOvalScript: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="my-0.5 text-[21px] leading-none text-[#1F1C1A]"
-                      >
-                        {bespoke.topOvalScript}
-                      </p>
-                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
-                        {bespoke.topOvalLine2}
-                      </p>
-                      {/* Hanging Gold Silk Tassel dangling neatly over the upper Polaroid edge */}
+                        className="relative z-10 my-0.5 text-[21px] leading-none text-[#1F1C1A]"
+                      />
+                      <InlineFlatLayText
+                        value={bespoke.topOvalLine2}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ topOvalLine2: v })}
+                        className="relative z-10 text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]"
+                      />
                       <div className="pointer-events-none absolute -bottom-[52px] left-1/2 -translate-x-1/2 rotate-[-10deg]">
                         <GoldSilkTassel className="h-[64px] w-5" />
                       </div>
                     </div>
                   </FocusBlurReveal>
 
-                  {/* Upper-Right Tilted Polaroid (z-10: tucked cleanly BEHIND the right edge of the Main Arched Card!) */}
+                  {/* Upper-Right Tilted Polaroid (z-10, behind right edge of Main Arched Card) */}
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
                     className="absolute -right-1 top-[72px] z-10 w-[44%] rotate-[18deg]"
                   >
-                    <button
-                      type="button"
+                    <div
                       onClick={(e) => {
-                        e.stopPropagation();
-                        if (onSelectEditSection) {
-                          onSelectEditSection('hero');
-                        } else {
+                        if (!onDirectUploadPhoto) {
+                          e.stopPropagation();
                           openPhotoInLightbox(bespoke.polaroidTopUrl);
                         }
                       }}
                       className="block w-full cursor-pointer bg-white p-1.5 pb-5 shadow-[0_14px_28px_-8px_rgba(34,28,22,0.2)] transition hover:scale-[1.03]"
                     >
-                      <div className="aspect-[4/3.8] w-full overflow-hidden bg-[#EAE5DD]">
-                        <img
-                          src={bespoke.polaroidTopUrl}
-                          alt="Khoảnh khắc cưới 1"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    </button>
+                      {renderPolaroidPhoto('polaroidTopUrl', bespoke.polaroidTopUrl, 'Khoảnh khắc cưới 1')}
+                    </div>
                   </FocusBlurReveal>
 
-                  {/* Main Left-Aligned Arched White Debossed Paper Card (z-20: IN FRONT of both envelope & upper Polaroid!) */}
+                  {/* Main Left-Aligned Arched White Debossed Paper Card (z-20) */}
                   <FocusBlurReveal
                     delay={0.06}
                     scrollRoot={scrollContainerRef}
                     className="relative z-20 ml-1 w-[67%] rounded-t-[150px] bg-[#FFFFFF] px-4 pb-24 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.18),0_4px_12px_rgba(36,30,24,0.06)]"
                   >
-                    {/* Embossed Recessed Inner Arch Frame */}
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[142px] border border-[#EAE5DC]" />
 
-                    {/* Top-Left White Rose & Trailing Sage Greenery Bouquet */}
                     <img
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
@@ -666,43 +874,69 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       className="pointer-events-none absolute -left-8 -top-7 z-20 w-28 rotate-[10deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
                     />
 
-                    <p className="relative z-10 text-[8.5px] font-normal uppercase tracking-[0.22em] text-[#35302B]">
-                      {bespoke.heroEyebrow}
-                    </p>
+                    <InlineFlatLayText
+                      value={bespoke.heroEyebrow}
+                      editable={canDirectEdit}
+                      onActivate={() => onSelectEditSection?.('envelope')}
+                      onCommit={(v) => onInlinePatchBespoke?.({ heroEyebrow: v })}
+                      className="relative z-10 text-[8.5px] font-normal uppercase tracking-[0.22em] text-[#35302B]"
+                    />
 
                     <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[0.94] text-[#1D1B19]">
-                      <span
+                      <InlineFlatLayText
+                        as="span"
+                        value={groomName}
+                        editable={Boolean(onInlinePatchCouple)}
+                        onActivate={() => onSelectEditSection?.('envelope')}
+                        onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
                         className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
-                      >
-                        {groomName}
-                      </span>
-                      <span
+                      />
+                      <InlineFlatLayText
+                        as="span"
+                        value={bespoke.connectorWord}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('envelope')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ connectorWord: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
                         className="my-0.5 text-[22px] font-normal text-[#38332E]"
-                      >
-                        {bespoke.connectorWord}
-                      </span>
-                      <span
+                      />
+                      <InlineFlatLayText
+                        as="span"
+                        value={brideName}
+                        editable={Boolean(onInlinePatchCouple)}
+                        onActivate={() => onSelectEditSection?.('envelope')}
+                        onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
                         className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
-                      >
-                        {brideName}
-                      </span>
+                      />
                     </div>
 
                     <div className="relative z-10 mt-5 space-y-1">
-                      <p className="text-[10.5px] font-normal uppercase tracking-[0.19em] text-[#262320]">
-                        {bespoke.heroDateLine}
-                      </p>
-                      <p className="text-[9px] font-light uppercase tracking-[0.2em] text-[#4E4740]">
-                        {bespoke.heroTimeLine}
-                      </p>
+                      <InlineFlatLayText
+                        value={bespoke.heroDateLine}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('envelope')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ heroDateLine: v })}
+                        className="text-[10.5px] font-normal uppercase tracking-[0.19em] text-[#262320]"
+                      />
+                      <InlineFlatLayText
+                        value={bespoke.heroTimeLine}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('envelope')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ heroTimeLine: v })}
+                        className="text-[9px] font-light uppercase tracking-[0.2em] text-[#4E4740]"
+                      />
                     </div>
 
-                    <p className="relative z-10 mx-auto mt-4 max-w-[175px] whitespace-pre-line text-[8px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3A3530]">
-                      {bespoke.heroVenueLines}
-                    </p>
+                    <InlineFlatLayText
+                      value={bespoke.heroVenueLines}
+                      editable={canDirectEdit}
+                      multiline
+                      onActivate={() => onSelectEditSection?.('envelope')}
+                      onCommit={(v) => onInlinePatchBespoke?.({ heroVenueLines: v })}
+                      className="relative z-10 mx-auto mt-4 max-w-[175px] whitespace-pre-line text-[8px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3A3530]"
+                    />
                   </FocusBlurReveal>
 
                   {/* Tiny White Blossom Sprig tucked between Upper & Lower Polaroids */}
@@ -710,40 +944,35 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <WhiteJasmineSprig className="w-11" />
                   </div>
 
-                  {/* Lower-Right Tilted Polaroid (starts cleanly below the date line, NEVER covering date/venue!) */}
+                  {/* Lower-Right Tilted Polaroid */}
                   <FocusBlurReveal
                     delay={0.26}
                     scrollRoot={scrollContainerRef}
                     className="absolute bottom-[104px] -right-2 z-30 w-[40%] -rotate-[14deg]"
                   >
-                    <button
-                      type="button"
+                    <div
                       onClick={(e) => {
-                        e.stopPropagation();
-                        if (onSelectEditSection) {
-                          onSelectEditSection('hero');
-                        } else {
+                        if (!onDirectUploadPhoto) {
+                          e.stopPropagation();
                           openPhotoInLightbox(bespoke.polaroidBottomUrl);
                         }
                       }}
                       className="block w-full cursor-pointer bg-white p-1.5 pb-5 shadow-[0_18px_34px_-10px_rgba(34,28,22,0.24)] transition hover:scale-[1.03]"
                     >
-                      <div className="aspect-[4/3.8] w-full overflow-hidden bg-[#EAE5DD]">
-                        <img
-                          src={bespoke.polaroidBottomUrl}
-                          alt="Khoảnh khắc cưới 2"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    </button>
+                      {renderPolaroidPhoto(
+                        'polaroidBottomUrl',
+                        bespoke.polaroidBottomUrl,
+                        'Khoảnh khắc cưới 2'
+                      )}
+                    </div>
                   </FocusBlurReveal>
 
-                  {/* Flowing Ivory Silk Ribbon curving from Lower Polaroid toward Bottom Oval Tag */}
+                  {/* Flowing Ivory Silk Ribbon */}
                   <div className="pointer-events-none absolute bottom-[52px] right-[12px] z-20">
                     <IvorySilkRibbonDivider className="w-[215px] -rotate-[16deg]" withBlossom />
                   </div>
 
-                  {/* Bottom-Left Oval Ivory Tag + Gold Silk Tassel (sits cleanly BELOW venue text in the empty lower arch margin!) */}
+                  {/* Bottom-Left Oval Ivory Tag + Gold Silk Tassel */}
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
@@ -751,19 +980,28 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   >
                     <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_16px_28px_-10px_rgba(36,30,24,0.22)]">
                       <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
-                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
-                        {bespoke.bottomOvalLine1}
-                      </p>
-                      <p
+                      <InlineFlatLayText
+                        value={bespoke.bottomOvalLine1}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ bottomOvalLine1: v })}
+                        className="relative z-10 text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]"
+                      />
+                      <InlineFlatLayText
+                        value={bespoke.bottomOvalScript}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ bottomOvalScript: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="my-0.5 text-[22px] leading-none text-[#1F1C1A]"
-                      >
-                        {bespoke.bottomOvalScript}
-                      </p>
-                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
-                        {bespoke.bottomOvalLine2}
-                      </p>
-                      {/* Hanging Gold Silk Tassel extending cleanly into top white margin of Love Story card */}
+                        className="relative z-10 my-0.5 text-[22px] leading-none text-[#1F1C1A]"
+                      />
+                      <InlineFlatLayText
+                        value={bespoke.bottomOvalLine2}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('hero')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ bottomOvalLine2: v })}
+                        className="relative z-10 text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]"
+                      />
                       <div className="pointer-events-none absolute -bottom-[54px] left-1/2 -translate-x-1/2 rotate-[4deg]">
                         <GoldSilkTassel className="h-[68px] w-5" />
                       </div>
@@ -773,16 +1011,15 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 2: TILTED "OUR LOVE STORY" WHITE CARD (Frames 6 - 7 & 15)
+                  SCENE 2: TILTED "OUR LOVE STORY" WHITE CARD
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('story')}
                 className={`mt-4 px-6 ${studioClickableClass('story')}`}
               >
-                {renderStudioBadge('story', 'Chuyện Tình Yêu')}
+                {renderStudioBadge('story', 'Chạm để sửa chữ')}
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[348px]">
-                  {/* Top-Left White Rose & Sage Bouquet overlapping outer corner only */}
                   <img
                     src="/images/covers/floral-nordic-sage.webp"
                     alt=""
@@ -791,27 +1028,46 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   />
 
                   <div className="relative -rotate-[7deg] bg-[#FFFFFF] px-7 pb-10 pt-14 text-center shadow-[0_20px_42px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
-                    {/* Embossed inner rectangular hairline */}
                     <div className="pointer-events-none absolute inset-[8px] border border-[#ECE7DE]" />
 
-                    <h2 className="relative z-10 flex flex-wrap items-baseline justify-center gap-x-2 text-[#221F1C]">
-                      <span className="text-[11px] font-normal uppercase tracking-[0.24em]">
-                        {bespoke.storyPrefix}
-                      </span>
-                      <span style={{ fontFamily: SCRIPT_FONT }} className="text-[31px] leading-none">
-                        {bespoke.storyScript}
-                      </span>
-                      <span className="text-[11px] font-normal uppercase tracking-[0.24em]">
-                        {bespoke.storySuffix}
-                      </span>
-                    </h2>
+                    <div className="relative z-10 flex flex-wrap items-baseline justify-center gap-x-2 text-[#221F1C]">
+                      <InlineFlatLayText
+                        as="span"
+                        value={bespoke.storyPrefix}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('story')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ storyPrefix: v })}
+                        className="text-[11px] font-normal uppercase tracking-[0.24em]"
+                      />
+                      <InlineFlatLayText
+                        as="span"
+                        value={bespoke.storyScript}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('story')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ storyScript: v })}
+                        style={{ fontFamily: SCRIPT_FONT }}
+                        className="text-[31px] leading-none"
+                      />
+                      <InlineFlatLayText
+                        as="span"
+                        value={bespoke.storySuffix}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('story')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ storySuffix: v })}
+                        className="text-[11px] font-normal uppercase tracking-[0.24em]"
+                      />
+                    </div>
 
-                    <p className="relative z-10 mt-5 whitespace-pre-line text-[9.5px] font-normal uppercase leading-[2] tracking-[0.17em] text-[#35302B]">
-                      {card.loveStoryText}
-                    </p>
+                    <InlineFlatLayText
+                      value={card.loveStoryText}
+                      editable={Boolean(onInlinePatchStory)}
+                      multiline
+                      onActivate={() => onSelectEditSection?.('story')}
+                      onCommit={(v) => onInlinePatchStory?.(v)}
+                      className="relative z-10 mt-5 whitespace-pre-line text-[9.5px] font-normal uppercase leading-[2] tracking-[0.17em] text-[#35302B]"
+                    />
                   </div>
 
-                  {/* Flowing Ivory Silk Ribbon sweeping beneath the tilted Love Story card */}
                   <div className="pointer-events-none relative z-20 -mt-4 flex justify-end pr-2">
                     <IvorySilkRibbonDivider className="w-[235px] -rotate-[4deg]" withBlossom={false} />
                   </div>
@@ -819,7 +1075,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 3: SIDE-OPENING INTERACTIVE RSVP ENVELOPE (Frames 7 - 8 & 15)
+                  SCENE 3: SIDE-OPENING INTERACTIVE RSVP ENVELOPE
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('rsvp')}
@@ -828,7 +1084,6 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 {renderStudioBadge('rsvp', 'Phong Bì RSVP')}
 
                 <div className="relative mx-auto max-w-[376px] pt-4">
-                  {/* Peeking Botanical Floral Liner Wing on Far Right */}
                   <div
                     className="pointer-events-none absolute right-[-2px] top-[56px] z-0 h-[150px] w-[90px] overflow-hidden opacity-90"
                     style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
@@ -836,7 +1091,6 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <FloralEnvelopeLinerPattern />
                   </div>
 
-                  {/* Sliding Cream Debossed RSVP Card (slides out cleanly to the right with safe left inset!) */}
                   <motion.div
                     initial={reducedMotion ? { x: 0, opacity: 1 } : { x: -42, opacity: 0.45 }}
                     whileInView={{ x: 0, opacity: 1 }}
@@ -846,12 +1100,14 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   >
                     <div className="pointer-events-none absolute inset-[7px] border border-white/95" />
                     <div className="relative z-10">
-                      <p
+                      <InlineFlatLayText
+                        value={bespoke.rsvpScriptHeading}
+                        editable={canDirectEdit}
+                        onActivate={() => onSelectEditSection?.('rsvp')}
+                        onCommit={(v) => onInlinePatchBespoke?.({ rsvpScriptHeading: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
                         className="text-[44px] leading-none text-[#1E1C1A]"
-                      >
-                        {bespoke.rsvpScriptHeading}
-                      </p>
+                      />
 
                       <button
                         type="button"
@@ -867,23 +1123,32 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </button>
 
                       <div className="mt-4 space-y-0.5 text-[#302C28]">
-                        <p className="text-[8px] font-normal uppercase tracking-[0.16em]">
-                          {bespoke.rsvpSubLine1}
-                        </p>
-                        <p
+                        <InlineFlatLayText
+                          value={bespoke.rsvpSubLine1}
+                          editable={canDirectEdit}
+                          onActivate={() => onSelectEditSection?.('rsvp')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ rsvpSubLine1: v })}
+                          className="text-[8px] font-normal uppercase tracking-[0.16em]"
+                        />
+                        <InlineFlatLayText
+                          value={bespoke.rsvpSubScript}
+                          editable={canDirectEdit}
+                          onActivate={() => onSelectEditSection?.('rsvp')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ rsvpSubScript: v })}
                           style={{ fontFamily: SCRIPT_FONT }}
                           className="text-[24px] leading-[1.08] text-[#1F1C1A]"
-                        >
-                          {bespoke.rsvpSubScript}
-                        </p>
-                        <p className="text-[8px] font-normal uppercase tracking-[0.16em]">
-                          {bespoke.rsvpSubLine2}
-                        </p>
+                        />
+                        <InlineFlatLayText
+                          value={bespoke.rsvpSubLine2}
+                          editable={canDirectEdit}
+                          onActivate={() => onSelectEditSection?.('rsvp')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ rsvpSubLine2: v })}
+                          className="text-[8px] font-normal uppercase tracking-[0.16em]"
+                        />
                       </div>
                     </div>
                   </motion.div>
 
-                  {/* Left Side-Opening White Cotton Envelope Sleeve (sized strictly so it NEVER overlaps RSVP text!) */}
                   <div className="pointer-events-none absolute left-0 top-[8px] z-20 h-[244px] w-[46%]">
                     <div
                       className="h-full w-full bg-gradient-to-br from-[#FFFFFF] via-[#FBF9F6] to-[#F1EDE6] shadow-[8px_12px_26px_-10px_rgba(36,30,24,0.22)]"
@@ -892,20 +1157,17 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         borderLeft: '1px solid rgba(226,220,210,0.8)',
                       }}
                     />
-                    {/* Top-Left White Rose & Trailing Greenery Bouquet */}
                     <img
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
                       aria-hidden="true"
                       className="absolute -left-5 -top-7 z-20 w-28 rotate-[12deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)]"
                     />
-                    {/* Matte Pearl-Ivory Embossed Wax Seal at Envelope Notch */}
                     <div className="absolute left-[56%] top-[50%] z-30 -translate-x-1/2 -translate-y-1/2">
                       <PearlWaxSeal className="h-[52px] w-[52px]" />
                     </div>
                   </div>
 
-                  {/* Flowing Ivory Silk Ribbon & White Blossom below RSVP Envelope */}
                   <div className="pointer-events-none relative z-30 -mt-4 flex justify-center">
                     <IvorySilkRibbonDivider className="w-[230px] rotate-[6deg]" withBlossom />
                   </div>
@@ -913,7 +1175,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 4: MINIMALIST COUNTDOWN ON COTTON PAPER (Frames 8, 9, 14)
+                  SCENE 4: MINIMALIST COUNTDOWN ON COTTON PAPER
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('countdown')}
@@ -922,22 +1184,26 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 {renderStudioBadge('countdown', 'Đếm Ngược')}
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[330px] py-2">
-                  {/* Delicate White Blossom Sprig floating to the right */}
                   <div className="pointer-events-none absolute -right-2 top-3">
                     <WhiteJasmineSprig className="w-14" />
                   </div>
 
-                  <p className="text-[11px] font-normal uppercase tracking-[0.28em] text-[#2B2723]">
-                    {bespoke.countdownEyebrow}
-                  </p>
-                  <p
+                  <InlineFlatLayText
+                    value={bespoke.countdownEyebrow}
+                    editable={canDirectEdit}
+                    onActivate={() => onSelectEditSection?.('countdown')}
+                    onCommit={(v) => onInlinePatchBespoke?.({ countdownEyebrow: v })}
+                    className="text-[11px] font-normal uppercase tracking-[0.28em] text-[#2B2723]"
+                  />
+                  <InlineFlatLayText
+                    value={bespoke.countdownScript}
+                    editable={canDirectEdit}
+                    onActivate={() => onSelectEditSection?.('countdown')}
+                    onCommit={(v) => onInlinePatchBespoke?.({ countdownScript: v })}
                     style={{ fontFamily: SCRIPT_FONT }}
                     className="-mt-1 text-[34px] leading-none text-[#1E1C1A]"
-                  >
-                    {bespoke.countdownScript}
-                  </p>
+                  />
 
-                  {/* Thin Editorial Tabular Countdown Digits */}
                   <div className="mt-5 flex items-baseline justify-center gap-2 font-light tabular-nums text-[#221F1C]">
                     {[
                       { val: countdown.days, label: 'NGÀY' },
@@ -947,9 +1213,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     ].map((unit, idx) => (
                       <React.Fragment key={unit.label}>
                         {idx > 0 && (
-                          <span className="-translate-y-3 text-[24px] font-light text-[#6B6257]">
-                            :
-                          </span>
+                          <span className="-translate-y-3 text-[24px] font-light text-[#6B6257]">:</span>
                         )}
                         <div className="flex min-w-[52px] flex-col items-center">
                           <span className="text-[28px] font-light tracking-[0.06em] sm:text-[31px]">
@@ -966,29 +1230,25 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 5: TALL ARCHED CREAM "WEDDING TIMELINE" CARD (Frames 9, 13, 14)
+                  SCENE 5: TALL ARCHED CREAM "WEDDING TIMELINE" CARD
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('timeline')}
                 className={`mt-8 px-6 ${studioClickableClass('timeline')}`}
               >
-                {renderStudioBadge('timeline', 'Lịch Trình Ngày Cưới')}
+                {renderStudioBadge('timeline', 'Chạm mốc giờ để sửa')}
 
                 <div className="relative mx-auto max-w-[330px]">
-                  {/* Flowing Ivory Silk Ribbon arching gracefully above top-left */}
                   <div className="pointer-events-none relative z-20 -mb-10 flex justify-start">
                     <IvorySilkRibbonDivider className="w-[245px] -rotate-[14deg]" flip withBlossom={false} />
                   </div>
 
-                  {/* Tall Arched Soft-Cream Debossed Card */}
                   <FocusBlurReveal
                     scrollRoot={scrollContainerRef}
                     className="relative z-10 rounded-t-[165px] bg-[#F3EFE9] px-7 pb-20 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.16)]"
                   >
-                    {/* Crisp White Embossed Inner Arch Line */}
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[157px] border border-white/95" />
 
-                    {/* Top-Right White Rose & Trailing Sage Bouquet */}
                     <img
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
@@ -996,29 +1256,42 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       className="pointer-events-none absolute -right-9 top-2 z-20 w-32 -scale-x-100 rotate-[14deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.15)]"
                     />
 
-                    <p className="relative z-10 text-[11px] font-normal uppercase tracking-[0.26em] text-[#282420]">
-                      {bespoke.timelineEyebrow}
-                    </p>
-                    <p
+                    <InlineFlatLayText
+                      value={bespoke.timelineEyebrow}
+                      editable={canDirectEdit}
+                      onActivate={() => onSelectEditSection?.('timeline')}
+                      onCommit={(v) => onInlinePatchBespoke?.({ timelineEyebrow: v })}
+                      className="relative z-10 text-[11px] font-normal uppercase tracking-[0.26em] text-[#282420]"
+                    />
+                    <InlineFlatLayText
+                      value={bespoke.timelineScript}
+                      editable={canDirectEdit}
+                      onActivate={() => onSelectEditSection?.('timeline')}
+                      onCommit={(v) => onInlinePatchBespoke?.({ timelineScript: v })}
                       style={{ fontFamily: SCRIPT_FONT }}
                       className="relative z-10 -mt-1 text-[34px] leading-none text-[#1E1C1A]"
-                    >
-                      {bespoke.timelineScript}
-                    </p>
+                    />
 
-                    {/* Centered Vertical Editorial Schedule */}
                     <div className="relative z-10 mt-8 space-y-6">
-                      {timelineItems.map((item) => (
+                      {timelineItems.map((item, idx) => (
                         <div key={item.id} className="flex flex-col items-center">
-                          <span className="text-[11px] font-normal uppercase tracking-[0.22em] text-[#2A2622]">
-                            {item.time}
-                          </span>
-                          <span
+                          <InlineFlatLayText
+                            as="span"
+                            value={item.time}
+                            editable={Boolean(onInlinePatchTimeline)}
+                            onActivate={() => onSelectEditSection?.('timeline')}
+                            onCommit={(v) => onInlinePatchTimeline?.(idx, { time: v })}
+                            className="text-[11px] font-normal uppercase tracking-[0.22em] text-[#2A2622]"
+                          />
+                          <InlineFlatLayText
+                            as="span"
+                            value={item.title}
+                            editable={Boolean(onInlinePatchTimeline)}
+                            onActivate={() => onSelectEditSection?.('timeline')}
+                            onCommit={(v) => onInlinePatchTimeline?.(idx, { title: v })}
                             style={{ fontFamily: SCRIPT_FONT }}
                             className="-mt-0.5 text-[26px] leading-snug text-[#221F1C]"
-                          >
-                            {item.title}
-                          </span>
+                          />
                         </div>
                       ))}
                     </div>
@@ -1027,39 +1300,45 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 6: LARGE CIRCULAR WHITE INFO CARD (Frames 10, 11, 13)
+                  SCENE 6: LARGE CIRCULAR WHITE INFO CARD
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('info')}
                 className={`relative z-20 -mt-6 px-5 ${studioClickableClass('info')}`}
               >
-                {renderStudioBadge('info', 'Lưu Trú • Dress Code')}
+                {renderStudioBadge('info', 'Chạm để sửa')}
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[356px]">
-                  {/* Tiny White Blossom Sprig tucked behind top-right wax seal */}
-                  <div className="pointer-events-none absolute right-2 -top-3 z-10 rotate-12">
+                  <div className="pointer-events-none absolute -top-3 right-2 z-10 rotate-12">
                     <WhiteJasmineSprig className="w-12" />
                   </div>
 
-                  {/* Matte Pearl Wax Seal resting on Top-Right Rim of Circular Card */}
                   <div className="pointer-events-none absolute right-2 top-3 z-30">
                     <PearlWaxSeal className="h-[54px] w-[54px]" />
                   </div>
 
-                  {/* Pure White Embossed Circular Card */}
                   <div className="relative flex aspect-square w-full flex-col items-center justify-center rounded-full bg-[#FFFFFF] px-10 py-11 text-center shadow-[0_22px_48px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
-                    {/* Recessed inner circle hairline */}
                     <div className="pointer-events-none absolute inset-[9px] rounded-full border border-[#ECE7DE]" />
 
                     <div className="relative z-10 space-y-5">
-                      {bespoke.circleInfoBlocks.map((block) => (
+                      {bespoke.circleInfoBlocks.map((block, idx) => (
                         <div key={block.id} className="space-y-1.5">
-                          <h3 className="text-[11px] font-normal uppercase tracking-[0.26em] text-[#221F1C]">
-                            {block.heading}
-                          </h3>
-                          <p className="mx-auto max-w-[235px] text-[8.5px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3F3A35]">
-                            {block.body}
-                          </p>
+                          <InlineFlatLayText
+                            as="h3"
+                            value={block.heading}
+                            editable={Boolean(onInlinePatchCircleBlock)}
+                            onActivate={() => onSelectEditSection?.('info')}
+                            onCommit={(v) => onInlinePatchCircleBlock?.(idx, { heading: v })}
+                            className="text-[11px] font-normal uppercase tracking-[0.26em] text-[#221F1C]"
+                          />
+                          <InlineFlatLayText
+                            value={block.body}
+                            editable={Boolean(onInlinePatchCircleBlock)}
+                            multiline
+                            onActivate={() => onSelectEditSection?.('info')}
+                            onCommit={(v) => onInlinePatchCircleBlock?.(idx, { body: v })}
+                            className="mx-auto max-w-[235px] text-[8.5px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3F3A35]"
+                          />
                         </div>
                       ))}
                     </div>
@@ -1069,11 +1348,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
               {/* =====================================================================
                   SCENE 7: VERTICAL RIBBON + RIGHT OVAL VENUE TAG + LEFT TILTED GIFTS CARD
-                  (Exact Match to Video Frames 10 - 13)
                  ===================================================================== */}
               <section className="relative mx-auto mt-2 max-w-[396px] px-4 pt-4">
                 <div className="relative min-h-[372px]">
-                  {/* Left Vertical Curling Ivory Satin Ribbon + White Blossom */}
                   <div className="pointer-events-none absolute -left-1 -top-6 z-10">
                     <IvorySilkRibbonVertical className="w-[116px]" />
                     <div className="absolute left-5 top-[72px]">
@@ -1088,7 +1365,6 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   >
                     {renderStudioBadge('venue', 'Thẻ Chỉ Đường')}
                     <FocusBlurReveal scrollRoot={scrollContainerRef}>
-                      {/* Tiny White Blossom Sprig tucked at Top-Right Rim */}
                       <div className="pointer-events-none absolute -right-2 -top-2 z-20 rotate-12">
                         <WhiteJasmineSprig className="w-11" />
                       </div>
@@ -1096,13 +1372,23 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       <div className="relative flex aspect-[0.74/1] flex-col items-center justify-center rounded-full bg-[#FFFFFF] px-5 text-center shadow-[0_20px_38px_-12px_rgba(36,30,24,0.2)]">
                         <div className="pointer-events-none absolute inset-[7px] rounded-full border border-[#ECE7DE]" />
 
-                        <p className="relative z-10 whitespace-pre-line text-[10.5px] font-normal uppercase leading-[1.55] tracking-[0.2em] text-[#221F1C]">
-                          {bespoke.venueTagTitle}
-                        </p>
+                        <InlineFlatLayText
+                          value={bespoke.venueTagTitle}
+                          editable={canDirectEdit}
+                          multiline
+                          onActivate={() => onSelectEditSection?.('venue')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ venueTagTitle: v })}
+                          className="relative z-10 whitespace-pre-line text-[10.5px] font-normal uppercase leading-[1.55] tracking-[0.2em] text-[#221F1C]"
+                        />
 
-                        <p className="relative z-10 mt-2.5 whitespace-pre-line text-[8px] font-light uppercase leading-[1.65] tracking-[0.16em] text-[#4C4640]">
-                          {bespoke.venueTagAddress}
-                        </p>
+                        <InlineFlatLayText
+                          value={bespoke.venueTagAddress}
+                          editable={canDirectEdit}
+                          multiline
+                          onActivate={() => onSelectEditSection?.('venue')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ venueTagAddress: v })}
+                          className="relative z-10 mt-2.5 whitespace-pre-line text-[8px] font-light uppercase leading-[1.65] tracking-[0.16em] text-[#4C4640]"
+                        />
 
                         <a
                           href={bespoke.venueMapUrl}
@@ -1120,7 +1406,6 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           <span>{bespoke.venueDirectionsLabel}</span>
                         </a>
 
-                        {/* Hanging Gold Silk Tassel draping cleanly alongside the Gifts Card */}
                         <div className="pointer-events-none absolute -bottom-[62px] left-1/2 -translate-x-1/2 -rotate-[9deg]">
                           <GoldSilkTassel className="h-[78px] w-6" />
                         </div>
@@ -1128,7 +1413,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     </FocusBlurReveal>
                   </div>
 
-                  {/* Bottom-Left Tilted Rectangular Cream "Gifts" Card + Top Pearl Wax Seal */}
+                  {/* Bottom-Left Tilted Rectangular Cream "Gifts" Card */}
                   <div
                     onClick={() => {
                       if (onSelectEditSection) {
@@ -1141,32 +1426,44 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   >
                     {renderStudioBadge('gifts', 'Thẻ Quà Mừng')}
                     <FocusBlurReveal scrollRoot={scrollContainerRef}>
-                      {/* Pearl Wax Seal perched on upper-left edge of Gifts Card */}
-                      <div className="pointer-events-none absolute left-[24%] -top-7 z-30">
+                      <div className="pointer-events-none absolute -top-7 left-[24%] z-30">
                         <PearlWaxSeal className="h-[54px] w-[54px]" />
                       </div>
 
                       <div className="relative bg-[#F3EFE8] px-5 pb-7 pt-10 text-center shadow-[0_18px_36px_-12px_rgba(36,30,24,0.2)] transition hover:shadow-[0_22px_40px_-10px_rgba(36,30,24,0.25)]">
                         <div className="pointer-events-none absolute inset-[6px] border border-white/95" />
 
-                        <p
+                        <InlineFlatLayText
+                          value={bespoke.giftsScriptHeading}
+                          editable={canDirectEdit}
+                          onActivate={() => onSelectEditSection?.('gifts')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ giftsScriptHeading: v })}
                           style={{ fontFamily: SCRIPT_FONT }}
                           className="relative z-10 text-[34px] leading-none text-[#1E1C1A]"
+                        />
+
+                        <InlineFlatLayText
+                          value={bespoke.giftsNoteText}
+                          editable={canDirectEdit}
+                          multiline
+                          onActivate={() => onSelectEditSection?.('gifts')}
+                          onCommit={(v) => onInlinePatchBespoke?.({ giftsNoteText: v })}
+                          className="relative z-10 mt-2.5 whitespace-pre-line text-[8px] font-normal uppercase leading-[1.75] tracking-[0.16em] text-[#3B3631]"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setGiftModalOpen(true);
+                          }}
+                          className="relative z-10 mt-3 inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[8px] font-medium uppercase tracking-[0.18em] text-[#5B5247] hover:bg-white"
                         >
-                          {bespoke.giftsScriptHeading}
-                        </p>
-
-                        <p className="relative z-10 mt-2.5 whitespace-pre-line text-[8px] font-normal uppercase leading-[1.75] tracking-[0.16em] text-[#3B3631]">
-                          {bespoke.giftsNoteText}
-                        </p>
-
-                        <span className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[8px] font-medium uppercase tracking-[0.18em] text-[#5B5247]">
                           <Gift className="h-2.5 w-2.5" />
                           <span>Mở hộp mừng cưới</span>
-                        </span>
+                        </button>
                       </div>
 
-                      {/* Tiny White Blossom Sprig at bottom-left corner */}
                       <div className="pointer-events-none absolute -bottom-3 -left-3 z-20">
                         <WhiteJasmineSprig className="w-11" />
                       </div>
@@ -1176,7 +1473,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               </section>
 
               {/* =====================================================================
-                  SCENE 8: FOOTER COUPLE SIGNATURE & "< BACK TO THE ENVELOPE" (Frame 12)
+                  SCENE 8: FOOTER COUPLE SIGNATURE & "< BACK TO THE ENVELOPE"
                  ===================================================================== */}
               <footer className="mt-14 px-6 pb-8 text-center">
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="flex flex-col items-center">
@@ -1225,7 +1522,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           )}
         </AnimatePresence>
 
-        {/* Minimalist Floating Pearl Music Toggle (unobtrusive, matches cotton-pearl palette) */}
+        {/* Minimalist Floating Pearl Music Toggle */}
         {card.music.enabled && isOpen && !isPreview && (
           <button
             type="button"
@@ -1242,9 +1539,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         )}
       </div>
 
-      {/* ========================================================================
-          HAUTE COUTURE COTTON-PAPER RSVP & GUESTBOOK MODAL
-         ======================================================================== */}
+      {/* HAUTE COUTURE COTTON-PAPER RSVP & GUESTBOOK MODAL */}
       <AnimatePresence>
         {rsvpModalOpen && (
           <motion.div
@@ -1284,7 +1579,6 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 </p>
               </div>
 
-              {/* Clean Pill Tab Switcher: RSVP / Sổ Lưu Bút */}
               <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-full border border-[#E5DDD2] bg-[#F1ECE4] p-1">
                 <button
                   type="button"
@@ -1356,7 +1650,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           value={rsvpPhone}
                           onChange={(e) => setRsvpPhone(e.target.value)}
                           placeholder="09xx xxx xxx"
-                          className="w-full rounded-xl border border-[#E2DAD0] bg-white px-3 py-2.5 text-xs text-[#24211E] outline-none focus:border-[#A89373]"
+                          className="w-full rounded-xl border border-[#E2DAD0] bg-white px-3.5 py-2.5 text-xs text-[#24211E] outline-none focus:border-[#A89373]"
                         />
                       </div>
                       <div>
@@ -1501,9 +1795,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         )}
       </AnimatePresence>
 
-      {/* ========================================================================
-          REAL VIETQR DIGITAL GIFT MODAL
-         ======================================================================== */}
+      {/* REAL VIETQR DIGITAL GIFT MODAL */}
       {giftModalOpen && (
         <Suspense fallback={null}>
           <DigitalGiftModal
@@ -1518,9 +1810,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         </Suspense>
       )}
 
-      {/* ========================================================================
-          POLAROID PHOTO LIGHTBOX
-         ======================================================================== */}
+      {/* POLAROID PHOTO LIGHTBOX */}
       <AnimatePresence>
         {lightboxIndex !== null && lightboxPhotos[lightboxIndex] && (
           <motion.div

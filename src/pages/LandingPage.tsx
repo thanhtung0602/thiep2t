@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Atelier3DEditorialGallery } from "../components/Atelier3DEditorialGallery";
+import { RetailBespokeShowcase } from "../components/bespoke/RetailBespokeShowcase";
 import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useWedding } from "../context/WeddingContext";
@@ -236,6 +237,12 @@ export const LandingPage: React.FC = () => {
               className="rounded-full px-3.5 py-1.5 transition hover:bg-[#F7F4ED] hover:text-[#493C30]"
             >
               {FULL_TEMPLATE_CATALOG.length} Mẫu thiệp
+            </a>
+            <a
+              href="#thiep-ban-le"
+              className="rounded-full px-3.5 py-1.5 font-semibold text-[#8D7650] transition hover:bg-[#F7F4ED]"
+            >
+              Thiệp bán lẻ
             </a>
             <a
               href="#tinh-nang"
@@ -679,7 +686,13 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. THE WEDDING ATELIER — ORIGINAL 3D EDITORIAL GALLERY + ALL TEMPLATES GRID */}
+        {/* 3. DEDICATED RETAIL COUTURE SHOWCASE (349K INDIVIDUAL BESPOKE TEMPLATES) */}
+        <RetailBespokeShowcase
+          onUseTemplate={handleUseTemplate}
+          onPrefetchStudio={prefetchStudioRoute}
+        />
+
+        {/* 4. THE WEDDING ATELIER — ORIGINAL 3D EDITORIAL GALLERY + ALL TEMPLATES GRID */}
         <Atelier3DEditorialGallery
           onUseTemplate={handleUseTemplate}
           onPrefetchStudio={prefetchStudioRoute}

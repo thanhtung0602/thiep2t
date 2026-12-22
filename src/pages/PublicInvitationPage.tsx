@@ -180,7 +180,11 @@ export const PublicInvitationPage: React.FC = () => {
                 <span className="truncate text-xs font-semibold text-[#2C2420]">
                   {matchedTemplate.name}
                 </span>
-                {matchedTemplate.isVip ? (
+                {matchedTemplate.retailPriceVnd && matchedTemplate.retailPriceVnd > 0 ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#24211E] px-2.5 py-0.5 text-[9.5px] font-bold text-[#F4D993]">
+                    Bán lẻ {Math.round(matchedTemplate.retailPriceVnd / 1000)}K
+                  </span>
+                ) : matchedTemplate.isVip ? (
                   <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2 py-0.5 text-[9.5px] font-bold text-white">
                     <Crown className="h-2.5 w-2.5" />
                     VIP

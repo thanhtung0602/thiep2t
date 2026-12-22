@@ -248,6 +248,9 @@ const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-kinh-mo-suong-hong',
   'vn-kinh-mo-rung-thong',
   'vn-kinh-mo-hoang-hon',
+  'vn-thu-tinh-hoa-sao',
+  'vn-ngoi-nha-ren-hong',
+  'vn-doi-thien-nga-rococo',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(

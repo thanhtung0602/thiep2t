@@ -166,6 +166,9 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-kinh-mo-suong-hong': 'architectural-arch',
   'vn-kinh-mo-rung-thong': 'architectural-arch',
   'vn-kinh-mo-hoang-hon': 'architectural-arch',
+  'vn-thu-tinh-hoa-sao': 'botanical-garden',
+  'vn-ngoi-nha-ren-hong': 'botanical-garden',
+  'vn-doi-thien-nga-rococo': 'architectural-arch',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

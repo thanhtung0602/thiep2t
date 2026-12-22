@@ -714,11 +714,79 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   };
 
   // Layout helpers that strictly respect BOTH actual mobile viewports AND Mobile Preview Frame (390px)
-  const twoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
-  const threeColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3';
-  const formTwoColClass = isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
-  const cardPadClass = isMobileFrame ? 'p-3.5' : 'p-4 sm:p-6';
-  const sectionPadClass = isMobileFrame ? 'px-3 py-6' : 'px-4 py-7 sm:py-9';
+  const illustratedFrameSpec =
+    resolvedCoverLayout === 'vn-thu-tinh-hoa-sao'
+      ? {
+          imageUrl: '/images/backgrounds/bg-fairy-letter.jpg',
+          outerBgHex: '#DCE2CE',
+          innerPadClass:
+            'px-[9.5%] pt-[122px] pb-[152px] sm:px-[10.5%] sm:pt-[144px] sm:pb-[172px]',
+          topMaskGradient:
+            'linear-gradient(to bottom, #000 0%, #000 10%, transparent 15.5%)',
+          bottomMaskGradient:
+            'linear-gradient(to top, #000 0%, #000 11%, transparent 16.5%)',
+          compactSingleCol: false,
+        }
+      : resolvedCoverLayout === 'vn-ngoi-nha-ren-hong'
+        ? {
+            imageUrl: '/images/backgrounds/bg-cottage-lace.jpg',
+            outerBgHex: '#E8E3D2',
+            innerPadClass:
+              'pl-[18%] pr-[16%] pt-[152px] pb-[158px] sm:pl-[18.5%] sm:pr-[16.5%] sm:pt-[182px] sm:pb-[178px]',
+            topMaskGradient:
+              'linear-gradient(to bottom, #000 0%, #000 14.5%, transparent 20.5%)',
+            bottomMaskGradient:
+              'linear-gradient(to top, #000 0%, #000 14.5%, transparent 20.5%)',
+            compactSingleCol: true,
+          }
+        : resolvedCoverLayout === 'vn-doi-thien-nga-rococo'
+          ? {
+              imageUrl: '/images/backgrounds/bg-swan-rococo.jpg',
+              outerBgHex: '#EAE0D2',
+              innerPadClass:
+                'px-[9%] pt-[130px] pb-[128px] sm:px-[10%] sm:pt-[152px] sm:pb-[142px]',
+              topMaskGradient:
+                'linear-gradient(to bottom, #000 0%, #000 12%, transparent 17%)',
+              bottomMaskGradient:
+                'linear-gradient(to top, #000 0%, #000 8.5%, transparent 13%)',
+              compactSingleCol: false,
+            }
+          : null;
+  const isIllustratedFrame = Boolean(illustratedFrameSpec);
+  const [previewFrameHeight, setPreviewFrameHeight] = useState<number>(isMobileFrame ? 680 : 760);
+
+  useEffect(() => {
+    if (!isPreview || !isIllustratedFrame) return;
+    const scroller = scrollContainerRef?.current;
+    if (!scroller) return;
+    const measure = () => {
+      const h = Math.round(scroller.clientHeight);
+      if (h > 240) setPreviewFrameHeight(h);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(scroller);
+    window.addEventListener('resize', measure, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [isPreview, isIllustratedFrame, scrollContainerRef]);
+
+  const useCompactGrid = isMobileFrame || Boolean(illustratedFrameSpec?.compactSingleCol);
+  const twoColClass = useCompactGrid ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
+  const threeColClass = useCompactGrid || isIllustratedFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3';
+  const formTwoColClass = useCompactGrid ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
+  const cardPadClass = isIllustratedFrame
+    ? 'p-2.5 sm:p-3.5'
+    : isMobileFrame
+      ? 'p-3.5'
+      : 'p-4 sm:p-6';
+  const sectionPadClass = isIllustratedFrame
+    ? 'px-1 py-4 sm:px-2 sm:py-5'
+    : isMobileFrame
+      ? 'px-3 py-6'
+      : 'px-4 py-7 sm:py-9';
   const isCrystalGlassSheet =
     resolvedCoverLayout === 'vn-canh-luon-tinh-khoi' ||
     resolvedCoverLayout === 'vn-kinh-mo-suong-hong' ||
@@ -929,6 +997,61 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
     >
+      {/* ILLUSTRATED FULL-FRAME ARTWORK CANVAS (Live Public Page: pinned 9:16 portrait frame so EVERY section from Hero to Gift Box sits cleanly inside the artwork!) */}
+      {illustratedFrameSpec && !isPreview && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-opacity duration-200 ${
+            isCardBodyVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
+          }`}
+          style={{ backgroundColor: illustratedFrameSpec.outerBgHex }}
+        >
+          {/* Soft ambient blurred fill on wide desktop monitors */}
+          <img
+            src={illustratedFrameSpec.imageUrl}
+            alt=""
+            className="hidden h-full w-full scale-110 object-cover opacity-40 blur-[20px] sm:block"
+          />
+          {/* Crisp 9:16 centered illustrated stationery frame (matches both mobile full-screen & desktop 540px column) */}
+          <div className="absolute inset-y-0 left-1/2 w-full max-w-[540px] -translate-x-1/2 overflow-hidden sm:shadow-[0_0_70px_rgba(44,34,24,0.28)]">
+            <img
+              src={illustratedFrameSpec.imageUrl}
+              alt=""
+              className="h-full w-full object-fill"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* FEATHERED TOP & BOTTOM FOREGROUND FRAME STRIPS (keeps flowers, fairy cottage, pink bow & twin swans crisply framing content while scrolling!) */}
+      {illustratedFrameSpec && !isPreview && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-y-0 left-1/2 z-20 w-full max-w-[540px] -translate-x-1/2 overflow-hidden transition-opacity duration-200 ${
+            isCardBodyVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
+          }`}
+        >
+          <img
+            src={illustratedFrameSpec.imageUrl}
+            alt=""
+            style={{
+              WebkitMaskImage: illustratedFrameSpec.topMaskGradient,
+              maskImage: illustratedFrameSpec.topMaskGradient,
+            }}
+            className="absolute inset-0 h-full w-full object-fill"
+          />
+          <img
+            src={illustratedFrameSpec.imageUrl}
+            alt=""
+            style={{
+              WebkitMaskImage: illustratedFrameSpec.bottomMaskGradient,
+              maskImage: illustratedFrameSpec.bottomMaskGradient,
+            }}
+            className="absolute inset-0 h-full w-full object-fill"
+          />
+        </div>
+      )}
+
       {/* CONTINUOUS FULL-CARD COVER PHOTO BACKGROUND CANVAS (Preserved on translucent templates; omitted on pure matte cotton-paper sheets so the paper itself shines cleanly!)
           - Live public page (!isPreview): fixed inset-0 (rock-solid 60fps on iOS Safari & Android Chrome!)
           - Studio preview (isPreview): sticky top-0 inside the preview scroll container */}
@@ -1277,12 +1400,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             : 'pointer-events-none select-none opacity-0 invisible'
         } ${
           seamlessSheet
-            ? isPurePaperSheet
+            ? isIllustratedFrame
               ? `${
                   isMobileFrame
-                    ? 'mx-0 my-0 rounded-none border-0'
-                    : 'mx-0 my-0 max-w-[680px] sm:mx-auto sm:my-8 sm:rounded-[4px] sm:border'
-                } overflow-hidden shadow-[0_18px_56px_-18px_rgba(25,43,35,0.2)]`
+                    ? 'mx-0 my-0 w-full'
+                    : 'mx-auto my-0 w-full max-w-[540px]'
+                } overflow-x-clip`
+              : isPurePaperSheet
+                ? `${
+                    isMobileFrame
+                      ? 'mx-0 my-0 rounded-none border-0'
+                      : 'mx-0 my-0 max-w-[680px] sm:mx-auto sm:my-8 sm:rounded-[4px] sm:border'
+                  } overflow-hidden shadow-[0_18px_56px_-18px_rgba(25,43,35,0.2)]`
               : isCrystalGlassSheet
                 ? `${
                     isMobileFrame
@@ -1309,9 +1438,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         style={
           seamlessSheet
             ? {
-                backgroundImage: isPurePaperSheet
-                  ? `${seamlessSheet.ambientAuraCss}, ${seamlessSheet.sheetGradient}`
-                  : seamlessSheet.ambientAuraCss,
+                backgroundImage: isIllustratedFrame
+                  ? 'none'
+                  : isPurePaperSheet
+                    ? `${seamlessSheet.ambientAuraCss}, ${seamlessSheet.sheetGradient}`
+                    : seamlessSheet.ambientAuraCss,
                 borderColor: seamlessSheet.softBorderHex,
                 '--seamless-accent': seamlessSheet.accentHex,
                 '--seamless-border': seamlessSheet.softBorderHex,
@@ -1326,8 +1457,27 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               : undefined
         }
       >
+      {/* Studio Preview sticky artwork layer so illustrated framed templates also display their full artwork inside the Studio phone/desktop preview */}
+      {illustratedFrameSpec && isPreview && (
+        <div
+          aria-hidden="true"
+          style={{
+            height: `${previewFrameHeight}px`,
+            marginBottom: `-${previewFrameHeight}px`,
+          }}
+          className="pointer-events-none sticky top-0 z-0 w-full overflow-hidden"
+        >
+          <img
+            src={illustratedFrameSpec.imageUrl}
+            alt=""
+            className="h-full w-full object-fill"
+          />
+        </div>
+      )}
+      {/* Safe inner padding wrapper keeps EVERY section from Hero to Gift Box cleanly inside the illustrated border */}
+      <div className={illustratedFrameSpec ? `relative z-10 ${illustratedFrameSpec.innerPadClass}` : 'contents'}>
       {/* Continuous full-sheet custom stationery texture & architectural margin frame for the 40 monolithic templates */}
-      {seamlessSheet && <SeamlessSheetBackdropArt config={seamlessSheet} />}
+      {seamlessSheet && !isIllustratedFrame && <SeamlessSheetBackdropArt config={seamlessSheet} />}
       {/* 1. HERO COVER — Distinct layout per template visual style + DIY Canvas Elements */}
       <CardMotionReveal
         preset={resolvedAnimPreset}
@@ -2325,6 +2475,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         )}
       </footer>
       </CardMotionReveal>
+      </div>
       </div>
 
       {/* UNIVERSAL DIRECT CLICK-TO-EDIT LAYER (Click ANY text across the entire card to edit, drag, resize, rotate & format!) */}

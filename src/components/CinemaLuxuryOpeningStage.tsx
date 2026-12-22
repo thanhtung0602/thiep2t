@@ -15,7 +15,10 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-vinyl-sleeve'
   | 'cinema-acrylic-locket'
   | 'cinema-atelier-window'
-  | 'cinema-fan-unfold';
+  | 'cinema-fan-unfold'
+  | 'cinema-starlight-seal'
+  | 'cinema-cottage-door'
+  | 'cinema-swan-mirror';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -30,6 +33,9 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-acrylic-locket',
   'cinema-atelier-window',
   'cinema-fan-unfold',
+  'cinema-starlight-seal',
+  'cinema-cottage-door',
+  'cinema-swan-mirror',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -3044,6 +3050,789 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
             >
               Xòe quạt mở thiệp
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 13. T2T-014 (THƯ TÌNH HOA XANH & SAO VÀNG) — BỨC THƯ BUỘC DÂY CÓI & DẤU SAO VÀNG
+  //     Vintage Handwritten Tri-Fold Parchment + Olive Twine + 8-Point Golden Star Burst
+  // =========================================================================
+  if (architecture === 'cinema-starlight-seal') {
+    const flapDeg = isStarted ? 168 : Math.min(108, p * 108);
+    const twineAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const cardW = contained ? 268 : 316;
+    const cardH = contained ? 316 : 368;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#DCE2CE',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#36402B',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Soft Watercolor Botanical Background Matching Artwork #1 */}
+        <img
+          src="/images/backgrounds/bg-fairy-letter.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(244,239,227,0.52) 0%, rgba(206,216,188,0.82) 82%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#EED26D')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#53683E]">
+            ★ Thư tình hoa xanh &amp; sao vàng ★
+          </p>
+
+          {/* VERTICAL BI-FOLD BOTANICAL PARCHMENT LETTER */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1350px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Recessed Handwritten Parchment Card Inside */}
+            <motion.div
+              animate={{
+                scale: isStarted ? 1.04 : 0.96 + p * 0.04,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.65 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '1.5px solid #A7B88E',
+                boxShadow: '0 22px 48px -18px rgba(54, 64, 43, 0.42)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-[12px] bg-[#F7F3E9] px-6 py-7 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-fairy-letter.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-90"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2.5 h-20 w-16 overflow-hidden rounded-t-full border border-[#96AA7C] bg-white/80 p-0.5 shadow-sm sm:h-24 sm:w-20">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-t-full object-cover object-top"
+                    />
+                  </div>
+                )}
+                <p className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#5D7447]">
+                  {isBirthday ? 'Lời mời sinh nhật' : 'Lễ thành hôn'}
+                </p>
+                <h2
+                  style={GREAT_VIBES}
+                  className={`mt-1 leading-tight text-[#36402B] ${
+                    contained ? 'text-[28px]' : 'text-[34px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p
+                  style={CORMORANT}
+                  className="mt-1 text-sm font-semibold tracking-[0.14em] text-[#5D7447]"
+                >
+                  {dottedDate}
+                </p>
+                <p style={LORA} className="mt-1 text-[10.5px] italic text-[#687458]">
+                  {cleanGuest ? `Kính gửi ${cleanGuest}` : 'Trân trọng kính mời'}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* TOP BOTANICAL PARCHMENT FLAP (FOLDS UPWARD) */}
+            <motion.div
+              animate={{
+                rotateX: flapDeg,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '50% 0%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(180deg, #F5EFE1 0%, #EAE1CE 100%)',
+                border: '1px solid #9FB185',
+                borderBottom: '1.5px dashed #8FA472',
+                boxShadow: '0 10px 22px rgba(54, 64, 43, 0.18)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-1/2 flex-col items-center justify-end overflow-hidden rounded-t-[12px] pb-7 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-fairy-letter.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[200%] w-full object-cover object-top opacity-55"
+              />
+              <p className="relative z-10 text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#4C6139]">
+                TRÂN TRỌNG KÍNH MỜI
+              </p>
+              <p
+                style={GREAT_VIBES}
+                className="relative z-10 mt-1 text-2xl text-[#36402B] sm:text-3xl"
+              >
+                {coupleLine}
+              </p>
+            </motion.div>
+
+            {/* BOTTOM BOTANICAL PARCHMENT FLAP (FOLDS DOWNWARD) */}
+            <motion.div
+              animate={{
+                rotateX: -flapDeg,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.45 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '50% 100%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(0deg, #F5EFE1 0%, #EAE1CE 100%)',
+                border: '1px solid #9FB185',
+                borderTop: '1.5px dashed #8FA472',
+                boxShadow: '0 -10px 22px rgba(54, 64, 43, 0.16)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex h-1/2 flex-col items-center justify-start overflow-hidden rounded-b-[12px] pt-8 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-fairy-letter.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[200%] w-full object-cover object-bottom opacity-55"
+              />
+              <p style={LORA} className="relative z-10 text-xs italic text-[#526341]">
+                {cleanGuest ? `Gửi tới ${cleanGuest}` : 'Gửi người thương quý'}
+              </p>
+              <p
+                style={CORMORANT}
+                className="relative z-10 mt-1 text-sm font-semibold tracking-[0.18em] text-[#36402B]"
+              >
+                {dottedDate}
+              </p>
+            </motion.div>
+
+            {/* VERTICAL OLIVE TWINE RIBBON */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ opacity: twineAlpha, scaleY: isStarted ? 0.3 : 1 }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-y-0 left-1/2 z-30 flex -translate-x-1/2 gap-1"
+            >
+              <span className="h-full w-[2px] bg-[#6E8652]/80" />
+              <span className="h-full w-[1.5px] bg-[#8CA36F]/75" />
+            </motion.div>
+
+            {/* CENTER 8-POINT GOLDEN STAR SEAL (TWINKLES & BLOOMS OUTWARD) */}
+            <motion.div
+              animate={{
+                opacity: twineAlpha,
+                rotate: isStarted ? 140 : p * 75,
+                scale: isStarted ? 1.45 : 1 + p * 0.15,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+            >
+              <svg viewBox="0 0 80 80" className="h-full w-full drop-shadow-[0_6px_14px_rgba(148,116,32,0.45)]">
+                <path
+                  d="M40 4 L47 26 L70 18 L54 37 L76 48 L52 51 L58 75 L40 57 L22 75 L28 51 L4 48 L26 37 L10 18 L33 26 Z"
+                  fill="#F2D15B"
+                  stroke="#A88228"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <circle cx="40" cy="40" r="14" fill="#FAF0C4" stroke="#B68E30" strokeWidth="1.2" />
+              </svg>
+              <span
+                style={CORMORANT}
+                className="absolute text-xs font-bold italic text-[#5B4412]"
+              >
+                {sealText}
+              </span>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #5D7447 0%, #75905B 100%)',
+                color: '#FAF6EC',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(72, 92, 52, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Mở thư sao vàng
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 14. T2T-015 (NGÔI NHÀ CỔ TÍCH — REN KEM & NƠ HỒNG) — GÕ CỬA NGÔI NHÀ HOA & THÁO NƠ
+  //     Storybook Lace Archway + Arched Fairy Wooden Cottage Door + Untying Pink Satin Bow
+  // =========================================================================
+  if (architecture === 'cinema-cottage-door') {
+    const doorSwing = isStarted ? -132 : -(Math.min(90, p * 90));
+    const bowSplit = isStarted ? 96 : p * 54;
+    const bowAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const doorW = contained ? 248 : 286;
+    const doorH = contained ? 316 : 366;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#E8E3D2',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#523E38',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Soft Polka-Dot & Lace Background Matching Artwork #2 */}
+        <img
+          src="/images/backgrounds/bg-cottage-lace.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(251,246,236,0.56) 0%, rgba(226,216,196,0.82) 82%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#F4B4C6')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.07, y: -10 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#B35D74]">
+            ✿ Gõ cửa ngôi nhà cổ tích ✿
+          </p>
+
+          {/* SCALLOPED LACE ARCHWAY & FAIRY WOODEN DOOR */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${doorW}px`,
+              height: `${doorH}px`,
+              perspective: '1350px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Outer Scalloped Cream-Lace & Pastel-Rose Doorway Frame */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #FBF4E7 0%, #EFE4CF 100%)',
+                border: '3px dashed #DFB2BF',
+                boxShadow: '0 24px 50px -18px rgba(132, 74, 88, 0.36)',
+              }}
+              className="absolute inset-0 z-0 rounded-t-full rounded-b-[18px] p-3"
+            >
+              {/* SUNLIT FAIRYTALE INTERIOR REVEALED AS WOODEN DOOR SWINGS OPEN */}
+              <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-t-full rounded-b-[12px] bg-[#FFFDF8] px-4 text-center shadow-inner">
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 34%, rgba(255,244,218,0.88) 0%, rgba(252,232,238,0.5) 68%, rgba(246,239,224,0.92) 100%)',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+                <motion.div
+                  animate={{
+                    scale: isStarted ? 1.03 : 0.94 + p * 0.06,
+                    opacity: isStarted ? 1 : 0.35 + p * 0.65,
+                  }}
+                  transition={
+                    isDragging
+                      ? dragTrans
+                      : { duration: 1.5, delay: isStarted ? 0.55 : 0, ease: SILK_EASE }
+                  }
+                  className="relative z-10 flex flex-col items-center"
+                >
+                  {coverPhoto && (
+                    <div className="mb-3 h-20 w-20 overflow-hidden rounded-full border-2 border-[#E4B3C1] bg-white p-0.5 shadow-sm sm:h-24 sm:w-24">
+                      <img
+                        src={coverPhoto}
+                        alt={fullCoupleLine}
+                        className="h-full w-full rounded-full object-cover object-top"
+                      />
+                    </div>
+                  )}
+                  <span className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#C46C84]">
+                    Chào đón bạn tới tiệc
+                  </span>
+                  <h2
+                    style={PLAYFAIR}
+                    className={`mt-1 italic font-semibold leading-tight text-[#523E38] ${
+                      contained ? 'text-xl' : 'text-2xl'
+                    }`}
+                  >
+                    {coupleLine}
+                  </h2>
+                  <p
+                    style={CORMORANT}
+                    className="mt-1 text-sm font-semibold tracking-[0.14em] text-[#B35D74]"
+                  >
+                    {dottedDate}
+                  </p>
+                </motion.div>
+              </div>
+            </div>
+
+            {/* ARCHED FAIRY-TALE WOODEN COTTAGE DOOR (SWINGS OPEN LEFTWARD IN 3D) */}
+            <motion.div
+              animate={{
+                rotateY: doorSwing,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: 'left center',
+                backfaceVisibility: 'hidden',
+                left: '12px',
+                right: '12px',
+                top: '12px',
+                bottom: '12px',
+                background:
+                  'linear-gradient(180deg, #E2CEBE 0%, #D3B8A5 54%, #C2A28E 100%)',
+                border: '2px solid #A88773',
+                boxShadow:
+                  'inset 0 0 18px rgba(84, 58, 44, 0.24), 0 10px 24px rgba(84, 58, 44, 0.22)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute z-20 flex flex-col items-center justify-between overflow-hidden rounded-t-full rounded-b-[12px] px-5 py-7 text-center"
+            >
+              {/* Subtle Vertical Wood Plank Lines */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(90deg, rgba(114,82,66,0.14) 0px, rgba(114,82,66,0.14) 1px, transparent 1px, transparent 36px)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              {/* Charming Round Mullioned Cottage Window */}
+              <div className="relative z-10 mt-2 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-[#967360] bg-[#FFF7EC] shadow-inner">
+                <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#967360]" />
+                <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#967360]" />
+                <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#F7DCE4] text-[10px] text-[#B85A73]">
+                  ♥
+                </span>
+              </div>
+
+              {/* Door Nameplate */}
+              <div className="relative z-10 rounded-xl border border-[#F5E8DC]/80 bg-[#FFF9F2]/88 px-3.5 py-2 shadow-sm">
+                <p className="text-[8px] font-bold uppercase tracking-[0.22em] text-[#C46C84]">
+                  {cleanGuest ? `Kính mời ${cleanGuest}` : 'Trân trọng kính mời'}
+                </p>
+                <p style={PLAYFAIR} className="mt-0.5 text-base italic font-semibold text-[#523E38]">
+                  {coupleLine}
+                </p>
+              </div>
+
+              <div className="relative z-10 text-[9.5px] font-semibold tracking-[0.18em] text-[#5E4439]">
+                {dottedDate}
+              </div>
+
+              {/* Brass Cottage Doorknob on Right Side */}
+              <div
+                style={{
+                  background:
+                    'radial-gradient(circle at 30% 30%, #FFF3C8 0%, #D3A854 55%, #8D6622 100%)',
+                }}
+                className="absolute right-3.5 top-[56%] z-20 h-4 w-4 rounded-full border border-white/60 shadow-md"
+              />
+            </motion.div>
+
+            {/* PINK SATIN RIBBON & BOW TIED ACROSS DOORWAY (UNTIES & GLIDES OUT) */}
+            <motion.div
+              aria-hidden="true"
+              animate={{ x: `-${bowSplit}%`, opacity: bowAlpha }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              style={{
+                background:
+                  'linear-gradient(180deg, #F8C9D7 0%, #E392AA 52%, #C9738D 100%)',
+              }}
+              className="pointer-events-none absolute left-2 top-[56%] z-30 h-4 w-[48%] -translate-y-1/2 rounded-l-full shadow-sm"
+            />
+            <motion.div
+              aria-hidden="true"
+              animate={{ x: `${bowSplit}%`, opacity: bowAlpha }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              style={{
+                background:
+                  'linear-gradient(180deg, #F8C9D7 0%, #E392AA 52%, #C9738D 100%)',
+              }}
+              className="pointer-events-none absolute right-2 top-[56%] z-30 h-4 w-[48%] -translate-y-1/2 rounded-r-full shadow-sm"
+            />
+            <motion.div
+              aria-hidden="true"
+              animate={{ opacity: bowAlpha, scale: isStarted ? 0.6 : 1 - p * 0.25 }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              style={{
+                background:
+                  'radial-gradient(circle at 34% 30%, #FFE4EC 0%, #E392AA 55%, #B95E79 100%)',
+                boxShadow: '0 6px 14px rgba(168, 82, 106, 0.42)',
+              }}
+              className="pointer-events-none absolute left-1/2 top-[56%] z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white/80 text-white"
+            >
+              <Heart className="h-4 w-4 fill-current" />
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #C46C84 0%, #DC889F 100%)',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(182, 92, 118, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Mở cửa cổ tích
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 15. T2T-016 (ĐÔI THIÊN NGA ROCOCO) — GƯƠNG HOÀNG GIA ĐÔI THIÊN NGA TAN SƯƠNG HỒ
+  //     Ornate Gilded Rococo Mirror + Twin Swan Crest + Expanding Lake-Ripple Mist Dissolve
+  // =========================================================================
+  if (architecture === 'cinema-swan-mirror') {
+    const mistOpacity = isStarted ? 0 : Math.max(0, 1 - p * 1.15);
+    const mistScale = isStarted ? 1.38 : 1 + p * 0.22;
+    const mirrorW = contained ? 256 : 298;
+    const mirrorH = contained ? 332 : 386;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#EAE0D2',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#42342A',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Soft Rose-Garden & Twin Swan Atmosphere Matching Artwork #3 */}
+        <img
+          src="/images/backgrounds/bg-swan-rococo.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-40 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(250,242,228,0.48) 0%, rgba(224,210,192,0.82) 82%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {renderAmbientSparks('#F2DCA8')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.07, y: -10 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#8E6C36]">
+            ✦ Gương hoàng gia đôi thiên nga ✦
+          </p>
+
+          {/* ORNATE GILDED ROCOCO ROYAL MIRROR */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${mirrorW}px`,
+              height: `${mirrorH}px`,
+              cursor: 'pointer',
+            }}
+            className="relative flex items-center justify-center"
+          >
+            {/* Outer Sculpted Antique-Gold Rococo Oval/Arch Frame */}
+            <div
+              style={{
+                background:
+                  'linear-gradient(145deg, #F3DFB1 0%, #C6A15B 36%, #9A7435 66%, #E5CA8B 100%)',
+                boxShadow:
+                  '0 28px 58px -18px rgba(66, 52, 42, 0.48), inset 0 2px 4px rgba(255,255,255,0.75)',
+              }}
+              className="relative flex h-full w-full items-center justify-center rounded-[145px] p-[9px]"
+            >
+              {/* Inner Pearl Bevel Molding */}
+              <div
+                style={{
+                  border: '2px solid rgba(255, 250, 240, 0.85)',
+                }}
+                className="relative h-full w-full overflow-hidden rounded-[136px] bg-[#FAF2E4] shadow-inner"
+              >
+                {/* CRYSTAL CLEAR INVITATION REFLECTION REVEALED AS MIST CLEARS */}
+                <div className="relative flex h-full w-full flex-col items-center justify-center px-5 text-center">
+                  <img
+                    src="/images/backgrounds/bg-swan-rococo.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
+                  />
+                  <motion.div
+                    animate={{
+                      scale: isStarted ? 1.04 : 0.94 + p * 0.06,
+                      opacity: isStarted ? 1 : 0.35 + p * 0.65,
+                    }}
+                    transition={
+                      isDragging
+                        ? dragTrans
+                        : { duration: 1.85, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+                    }
+                    className="relative z-10 flex flex-col items-center pt-5"
+                  >
+                    {coverPhoto && (
+                      <div className="mb-3 h-24 w-20 overflow-hidden rounded-[999px] border border-[#C6A15B] bg-white/85 p-1 shadow-md sm:h-28 sm:w-22">
+                        <img
+                          src={coverPhoto}
+                          alt={fullCoupleLine}
+                          className="h-full w-full rounded-[999px] object-cover object-top"
+                        />
+                      </div>
+                    )}
+                    <h2
+                      style={PLAYFAIR}
+                      className={`italic font-semibold leading-tight text-[#42342A] ${
+                        contained ? 'text-2xl' : 'text-[27px]'
+                      }`}
+                    >
+                      {coupleLine}
+                    </h2>
+                    <div className="my-2 h-px w-12 bg-[#C6A15B]/75" />
+                    <p
+                      style={CORMORANT}
+                      className="text-sm font-semibold tracking-[0.16em] text-[#8E6C36]"
+                    >
+                      {dottedDate}
+                    </p>
+                    <p style={LORA} className="mt-1 text-[10.5px] italic text-[#6D5B4E]">
+                      {cleanGuest ? `Trân trọng kính mời ${cleanGuest}` : 'Hồ Thiên Nga Vườn Hồng'}
+                    </p>
+                  </motion.div>
+                </div>
+
+                {/* MISTY PEARL-LAKE MIRROR VEIL (CLEARS RADIALLY LIKE RIPPLES ON WATER) */}
+                <motion.div
+                  animate={{
+                    opacity: mistOpacity,
+                    scale: mistScale,
+                  }}
+                  transition={isDragging ? dragTrans : { duration: 2.15, ease: SILK_EASE }}
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 45%, rgba(255,253,248,0.92) 0%, rgba(235,232,226,0.94) 55%, rgba(215,212,216,0.96) 100%)',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center backdrop-blur-[10px]"
+                >
+                  {/* Specular Diagonal Mirror Glint */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'linear-gradient(130deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.12) 28%, transparent 50%, rgba(255,255,255,0.28) 100%)',
+                    }}
+                    className="pointer-events-none absolute inset-0"
+                  />
+
+                  {/* Delicate Twin Swan Heart-Silhouette Vector Crest */}
+                  <svg
+                    viewBox="0 0 120 68"
+                    aria-hidden="true"
+                    className="relative z-10 h-12 w-22 text-[#9E7940]"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  >
+                    <path d="M22 52 C26 30, 44 12, 57 22 C60 25, 60 32, 60 36" />
+                    <path d="M98 52 C94 30, 76 12, 63 22 C60 25, 60 32, 60 36" />
+                    <path d="M16 52 Q38 42 56 54" />
+                    <path d="M104 52 Q82 42 64 54" />
+                    <path d="M26 58 Q60 63 94 58" strokeOpacity="0.45" strokeDasharray="3 4" />
+                  </svg>
+
+                  <p className="relative z-10 mt-2 text-[9px] font-bold uppercase tracking-[0.28em] text-[#9E7940]">
+                    TRÂN TRỌNG KÍNH MỜI
+                  </p>
+                  <p
+                    style={PLAYFAIR}
+                    className="relative z-10 mt-1 text-2xl italic font-medium text-[#42342A]"
+                  >
+                    {coupleLine}
+                  </p>
+                  <p style={LORA} className="relative z-10 mt-1.5 text-xs italic text-[#7B695B]">
+                    {cleanGuest ? `Gửi tới ${cleanGuest}` : dottedDate}
+                  </p>
+                  <span className="relative z-10 mt-4 rounded-full border border-[#C6A15B]/70 bg-white/75 px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6C36]">
+                    Chạm mặt gương
+                  </span>
+                </motion.div>
+
+                {/* 3 CONCENTRIC GOLDEN SWAN-LAKE RIPPLE RINGS ON OPEN */}
+                {isStarted &&
+                  [0, 0.25, 0.5].map((delay, rIdx) => (
+                    <motion.div
+                      key={rIdx}
+                      aria-hidden="true"
+                      initial={{ scale: 0.25, opacity: 0.85 }}
+                      animate={{ scale: 2.6, opacity: 0 }}
+                      transition={{ duration: 1.9, delay, ease: SILK_EASE }}
+                      style={{
+                        border: '1.5px solid #D9B66C',
+                        boxShadow: '0 0 22px rgba(217, 182, 108, 0.45)',
+                      }}
+                      className="pointer-events-none absolute left-1/2 top-1/2 z-30 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    />
+                  ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '48px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #9E7940 0%, #C29C5E 100%)',
+                color: '#FFFDF8',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 10px 24px -8px rgba(138, 102, 46, 0.5)',
+              }}
+              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Chạm gương mở thiệp
             </button>
           </div>
         </motion.div>

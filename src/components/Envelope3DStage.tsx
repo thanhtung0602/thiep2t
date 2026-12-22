@@ -133,6 +133,24 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Tháo dải tua lụa vàng, 5 nan quạt lụa Champagne mờ bung xòe hình cánh cung rực rỡ nâng khung thiệp hoàng hôn lên giữa',
   },
   {
+    id: 'cinema-starlight-seal',
+    emoji: '⭐',
+    label: 'Cổ Tích • Thư Buộc Dây Cói & Dấu Sao Vàng Rẽ Đôi',
+    desc: 'Tháo dây cói xanh lục & chạm dấu sao vàng lấp lánh, hai vạt thư viết tay hoa màu nước mở gập trên - dưới êm ái',
+  },
+  {
+    id: 'cinema-cottage-door',
+    emoji: '🏡',
+    label: 'Cổ Tích • Gõ Cửa Ngôi Nhà Hoa & Tháo Nơ Lụa Hồng',
+    desc: 'Tháo chiếc nơ ruy-băng lụa hồng trên khung ren kem, cánh cửa gỗ ngôi nhà cổ tích mở bản lề 3D tỏa ánh nắng ấm áp',
+  },
+  {
+    id: 'cinema-swan-mirror',
+    emoji: '🦢',
+    label: 'Cổ Tích • Gương Hoàng Gia Đôi Thiên Nga Tan Sương',
+    desc: 'Chạm mặt gương Rococo dát vàng có đôi thiên nga chụm đầu, gợn sóng hồ lan tỏa làm tan lớp sương ngọc trai lộ thiệp cưới',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1607,6 +1625,21 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Xòe quạt mở thiệp',
     hint: 'Chạm nút hoặc vuốt ngang để 5 nan quạt lụa Champagne bung xòe',
   },
+  'cinema-starlight-seal': {
+    badge: 'Thư Buộc Dây Cói & Dấu Sao Vàng',
+    defaultBtn: 'Mở thư sao vàng',
+    hint: 'Chạm ngôi sao vàng hoặc vuốt dọc để tháo dây mở hai vạt thư',
+  },
+  'cinema-cottage-door': {
+    badge: 'Cửa Gỗ Ngôi Nhà Cổ Tích & Nơ Hồng',
+    defaultBtn: 'Mở cửa cổ tích',
+    hint: 'Chạm nơ hồng hoặc vuốt ngang để mở cánh cửa gỗ ngôi nhà hoa',
+  },
+  'cinema-swan-mirror': {
+    badge: 'Gương Hoàng Gia Đôi Thiên Nga',
+    defaultBtn: 'Chạm gương mở thiệp',
+    hint: 'Chạm mặt gương hoặc vuốt nhẹ để tan sương lộ thiệp vườn hồng',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1659,8 +1692,9 @@ function computeInteractivePullProgress(
     case 'cinema-editorial-magazine':
     case 'cinema-paper-envelope':
     case 'cinema-acrylic-locket':
-      // Lift ribbon lid / top flap / bell jar / acrylic glass pane upward
-      raw = Math.max(-dy, Math.abs(dx) * 0.55) / 92;
+    case 'cinema-starlight-seal':
+      // Lift ribbon lid / top flap / bell jar / acrylic glass pane / vertical letter flaps
+      raw = Math.max(-dy, Math.abs(dy) * 0.85, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':
     case 'vintage-locket':
@@ -1689,8 +1723,10 @@ function computeInteractivePullProgress(
     case 'cinema-vinyl-sleeve':
     case 'cinema-atelier-window':
     case 'cinema-fan-unfold':
-      // Part doors / tear right / slide vinyl / open window / unfold fan horizontally
-      raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.55) / 105;
+    case 'cinema-cottage-door':
+    case 'cinema-swan-mirror':
+      // Part doors / tear right / slide vinyl / open window / unfold fan / cottage door / swan mirror
+      raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.6) / 102;
       break;
     case 'cinema-silk-ribbon-unveil':
       // Part top & bottom silk sheets vertically or untie sideways

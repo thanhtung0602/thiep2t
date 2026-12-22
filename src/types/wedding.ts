@@ -238,7 +238,10 @@ export type Envelope3DStyleOption =
   | 'cinema-vinyl-sleeve'
   | 'cinema-acrylic-locket'
   | 'cinema-atelier-window'
-  | 'cinema-fan-unfold';
+  | 'cinema-fan-unfold'
+  | 'cinema-starlight-seal'
+  | 'cinema-cottage-door'
+  | 'cinema-swan-mirror';
 
 export type GalleryStyleOption =
   | 'auto'
@@ -452,7 +455,10 @@ export type TemplateCoverLayout =
   | 'vn-hien-dai-dia-than-tinh-yeu'
   | 'vn-kinh-mo-suong-hong'
   | 'vn-kinh-mo-rung-thong'
-  | 'vn-kinh-mo-hoang-hon';
+  | 'vn-kinh-mo-hoang-hon'
+  | 'vn-thu-tinh-hoa-sao'
+  | 'vn-ngoi-nha-ren-hong'
+  | 'vn-doi-thien-nga-rococo';
 
 export interface TemplateItem {
   id: string;

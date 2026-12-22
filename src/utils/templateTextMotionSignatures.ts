@@ -450,6 +450,18 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'gold-shimmer-rise', 'gold-shimmer', 'wave-float', 'breath-bloom',
     'silk-sway', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
   ]),
+  'vn-thu-tinh-hoa-sao': sig([
+    'calligraphy-ink-reveal', 'silk-sway', 'wave-float', 'gold-shimmer',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'breath-bloom', 4.9,
+  ]),
+  'vn-ngoi-nha-ren-hong': sig([
+    'romantic-bloom-float', 'wave-float', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.7,
+  ]),
+  'vn-doi-thien-nga-rococo': sig([
+    'arch-feather-settle', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
+  ]),
 };
 
 /**

@@ -188,6 +188,30 @@ function getPaletteForStyle(
       bokehColor: 'rgba(218, 176, 108, 0.32)',
     };
   }
+  if (coverLayout === 'vn-thu-tinh-hoa-sao') {
+    return {
+      primary: 'star',
+      secondary: 'leaf',
+      colors: ['#EED26D', '#B6C99B', '#F4A6B8', '#FFF8E2', '#97B078'],
+      bokehColor: 'rgba(215, 176, 76, 0.32)',
+    };
+  }
+  if (coverLayout === 'vn-ngoi-nha-ren-hong') {
+    return {
+      primary: 'petal',
+      secondary: 'heart',
+      colors: ['#F4B4C6', '#F8D4DF', '#B8CF98', '#FFF8EE', '#E490A8'],
+      bokehColor: 'rgba(228, 144, 168, 0.3)',
+    };
+  }
+  if (coverLayout === 'vn-doi-thien-nga-rococo') {
+    return {
+      primary: 'petal',
+      secondary: 'gold',
+      colors: ['#FFF9F0', '#F0C8CC', '#DFC085', '#F7E7CE', '#FFFFFF'],
+      bokehColor: 'rgba(212, 176, 114, 0.3)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',

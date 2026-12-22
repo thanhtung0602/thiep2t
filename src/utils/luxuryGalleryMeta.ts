@@ -232,6 +232,7 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.categoryLabel === 'Phong cách đơn giản' ||
     tpl.categoryLabel === 'Phong cách hiện đại' ||
     tpl.categoryLabel === 'Kính mờ tinh khôi' ||
+    tpl.categoryLabel === 'Tranh minh họa cổ tích' ||
     tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
     tpl.coverLayout === 'vn-luc-bao-vang-dong' ||
     tpl.coverLayout === 'vn-hong-dao-anh-nhu' ||
@@ -242,7 +243,10 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-canh-luon-tinh-khoi' ||
     tpl.coverLayout === 'vn-kinh-mo-suong-hong' ||
     tpl.coverLayout === 'vn-kinh-mo-rung-thong' ||
-    tpl.coverLayout === 'vn-kinh-mo-hoang-hon'
+    tpl.coverLayout === 'vn-kinh-mo-hoang-hon' ||
+    tpl.coverLayout === 'vn-thu-tinh-hoa-sao' ||
+    tpl.coverLayout === 'vn-ngoi-nha-ren-hong' ||
+    tpl.coverLayout === 'vn-doi-thien-nga-rococo'
       ? tpl.categoryLabel
       : isBirthday
         ? 'Sinh nhật'

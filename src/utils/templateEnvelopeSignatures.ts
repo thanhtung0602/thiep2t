@@ -555,6 +555,27 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'diamond-gem',
     revealTransition: 'spin-bloom',
   },
+  'vn-thu-tinh-hoa-sao': {
+    architecture: 'cinema-starlight-seal',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
+  'vn-ngoi-nha-ren-hong': {
+    architecture: 'cinema-cottage-door',
+    cameraEntry: 'orbital-sweep-left',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'zoom-portal',
+  },
+  'vn-doi-thien-nga-rococo': {
+    architecture: 'cinema-swan-mirror',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'spin-bloom',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',

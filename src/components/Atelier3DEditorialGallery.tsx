@@ -256,7 +256,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
       return diff;
     };
 
-    if (total <= 16) {
+    if (total <= 20) {
       return curatedTemplates.map((template, idx) => {
         const offset = getCircularOffset(idx);
         const hiddenBack = Math.abs(offset) > maxVisibleOffset;

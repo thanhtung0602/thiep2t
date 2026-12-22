@@ -493,12 +493,12 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'minimal-hairline',
   },
   'vn-khuynh-diep-suong-mai': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'twin-arch',
-    storyLayout: 'pullquote-card',
-    eventsLayout: 'editorial-rows',
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'ceremonial-plaques',
     galleryLayout: 'museum-frames',
-    countdownLayout: 'minimal-hairline',
+    countdownLayout: 'luxury-boxes',
   },
   'vn-nang-som-champagne': {
     sectionOrder: ORDER_EDITORIAL,

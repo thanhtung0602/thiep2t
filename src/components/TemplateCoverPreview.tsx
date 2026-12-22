@@ -2785,58 +2785,71 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* B2: Khuynh Diệp Sương Mai — Cổng Vòm Thảo Mộc */}
+      {/* B2 (T2T-002 Redesigned): French Château Emerald & Antique Gold Architectural Editorial */}
       {layout === 'vn-khuynh-diep-suong-mai' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#F8FBF7] via-[#F1F6F0] to-[#E7EFE6] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#1D382C]`}
+          style={{
+            background: 'linear-gradient(180deg, #FCFBF7 0%, #F7F3E9 58%, #EFE9DA 100%)',
+          }}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 pt-3.5 ${
+            bottomSafe || 'pb-3'
+          } text-center text-[#1B3B2E]`}
         >
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/covers/floral-nordic-sage.webp"
-            alt=""
-            className="pointer-events-none absolute -right-5 -top-4 z-0 w-24 rotate-[90deg] select-none object-contain opacity-80"
-          />
-          <div className="relative z-10">
-            <p className="text-[5.5px] font-semibold uppercase tracking-[0.26em] text-[#557B67]">
-              GARDEN ARCH
-            </p>
-            <p className={`mt-0.5 font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
-              {groomName} <span className="italic text-[#678E78]">&amp;</span> {brideName}
+          {/* Architectural Outer Emerald & Inner Gold Hairline Frame */}
+          <div className="pointer-events-none absolute inset-2 rounded-[4px] border border-[#1B3B2E]/25" />
+          <div className="pointer-events-none absolute inset-[11px] rounded-[2px] border border-[#C49D52]/50" />
+
+          {/* Top Monogram Heritage Crest */}
+          <div className="relative z-10 flex flex-col items-center pt-0.5">
+            <div className="flex items-center gap-1.5">
+              <span className="h-px w-4 bg-[#C49D52]" />
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#C49D52] bg-[#1B3B2E] text-[8px] font-semibold italic text-[#F8E7BA] shadow-xs"
+              >
+                {groomName.charAt(0)}&amp;{brideName.charAt(0)}
+              </span>
+              <span className="h-px w-4 bg-[#C49D52]" />
+            </div>
+            <p className="mt-1 text-[5px] font-bold uppercase tracking-[0.28em] text-[#8E6D2F]">
+              CHÂTEAU BOTANICAL
             </p>
           </div>
 
-          <div className="relative z-10 my-1.5 w-[76%] flex-1">
-            <div className="h-full w-full overflow-hidden rounded-t-[80px] rounded-b-lg border-2 border-[#82A38F]/70 bg-white p-0.5 shadow-md">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={photo}
-                alt={template.name}
-                className="h-full w-full rounded-t-[76px] rounded-b object-cover"
-              />
-            </div>
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/covers/floral-nordic-sage.webp"
-              alt=""
-              className="pointer-events-none absolute -left-4 -top-3 z-20 w-16 select-none object-contain"
-            />
-            <div className="absolute -bottom-2 -right-2 z-20 h-10 w-10 overflow-hidden rounded-full border-2 border-[#F8FBF7] bg-white shadow">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={optimizeThumbUrl(template.preset.gallery?.[1] || template.previewImage)}
-                alt={template.name}
-                className="h-full w-full object-cover"
-              />
+          {/* Recessed Emerald-Matted Cathedral Arch Portrait with Brushed Gold Fillet */}
+          <div className="relative z-10 my-1.5 w-[74%] flex-1">
+            <div className="h-full w-full rounded-t-[90px] rounded-b-[4px] border border-[#C49D52] bg-[#1B3B2E] p-1 shadow-[0_12px_24px_-10px_rgba(20,42,32,0.45)]">
+              <div className="h-full w-full overflow-hidden rounded-t-[84px] rounded-b-[2px] border border-[#E5C985]/60 bg-[#FAF7F0] p-[2px]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo}
+                  alt={template.name}
+                  className="h-full w-full rounded-t-[82px] rounded-b-[1px] object-cover object-top"
+                />
+              </div>
             </div>
           </div>
 
-          <p className="relative z-10 text-[6px] font-semibold uppercase tracking-[0.2em] text-[#355E4B]">
-            09 · 08 · 2026
-          </p>
+          {/* Classical Editorial Names & 3-Column Date Ledger */}
+          <div className="relative z-10 w-[86%] border-t border-[#C49D52]/45 pt-1.5">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold leading-tight tracking-tight text-[#173327] ${
+                compact ? 'text-[11px]' : 'text-[14px]'
+              }`}
+            >
+              {groomName}{' '}
+              <span className="italic font-normal text-[#A8823A]">&amp;</span> {brideName}
+            </p>
+            <div className="mt-1 flex items-center justify-center gap-1.5 text-[5.5px] font-semibold uppercase tracking-[0.18em] text-[#3B5B4B]">
+              <span>CHỦ NHẬT</span>
+              <span className="h-2 w-px bg-[#C49D52]/70" />
+              <span className="text-[7px] font-bold text-[#1B3B2E]">09.08.2026</span>
+              <span className="h-2 w-px bg-[#C49D52]/70" />
+              <span>ĐÀ LẠT</span>
+            </div>
+          </div>
         </div>
       )}
 

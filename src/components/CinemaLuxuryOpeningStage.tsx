@@ -579,16 +579,16 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   }
 
   // =========================================================================
-  // 2. T2T-002 (THIẾT KẾ MỚI) — SỔ THIỆP GẬP ĐÔI BÌA LANH & ĐAI GIẤY CAN
-  //    Linen Gatefold Folio + Translucent Vellum Belly-Band + Olive Wax Seal
+  // 2. T2T-002 (THIẾT KẾ LẠI HOÀN TOÀN) — SỔ THIỆP GẬP ĐÔI LỤC BẢO & ĐAI GIẤY CAN ÁNH KIM
+  //    French Château Emerald Linen Gatefold + Frosted Vellum Belly-Band + Antique Gold Wax Seal
   // =========================================================================
   if (architecture === 'cinema-wax-folio-letter') {
-    const bandSlide = isStarted ? 118 : p * 54;
-    const doorSwing = isStarted ? 132 : Math.min(95, p * 92);
+    const bandSlide = isStarted ? 122 : p * 56;
+    const doorSwing = isStarted ? 138 : Math.min(98, p * 94);
     const sealAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
     const innerScale = isStarted ? 1.04 : 0.96 + p * 0.04;
-    const folioW = contained ? 254 : 300;
-    const folioH = contained ? 316 : 374;
+    const folioW = contained ? 258 : 306;
+    const folioH = contained ? 324 : 386;
 
     return (
       <div
@@ -599,21 +599,19 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         style={{
           touchAction: 'none',
           background:
-            'radial-gradient(circle at 50% 34%, #DCE4DB 0%, #C6D1C6 56%, #B4C1B5 100%)',
+            'radial-gradient(circle at 50% 34%, #EDE8DC 0%, #DDD5C4 54%, #C9BFA9 100%)',
           fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
-          color: '#2B3A31',
+          color: '#1B3B2E',
         }}
-        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-5"
       >
-        {/* Subtle Woven Sage-Linen Tabletop Texture */}
+        {/* Subtle Architectural Cotton-Parchment Tabletop Texture */}
         <div
           aria-hidden="true"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(0deg, rgba(43,58,49,0.03) 0px, rgba(43,58,49,0.03) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(43,58,49,0.03) 0px, rgba(43,58,49,0.03) 1px, transparent 1px, transparent 4px)',
-          }}
-          className="pointer-events-none absolute inset-0"
+          className="physical-paper-grain pointer-events-none absolute inset-0 opacity-85"
         />
+
+        {renderAmbientSparks('#E8C980')}
 
         <motion.div
           animate={
@@ -622,13 +620,17 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
-          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
+          className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-4"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#43594C]">
-            {isBirthday ? 'Thiệp gập cổ điển' : 'Trân trọng kính mời'}
-          </p>
+          <div className="flex items-center gap-2.5">
+            <span className="h-px w-6 bg-[#9E7B3A]/60" />
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.34em] text-[#224637]">
+              {isBirthday ? 'Château Botanical Edition' : 'Trân Trọng Kính Mời'}
+            </p>
+            <span className="h-px w-6 bg-[#9E7B3A]/60" />
+          </div>
 
-          {/* 3D Gatefold Linen Folio Assembly */}
+          {/* 3D French Château Emerald Linen Gatefold Folio */}
           <div
             onClick={(e) => {
               e.stopPropagation();
@@ -637,21 +639,22 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             style={{
               width: `${folioW}px`,
               height: `${folioH}px`,
-              perspective: '1300px',
+              perspective: '1400px',
               cursor: 'pointer',
             }}
             className="relative"
           >
-            {/* Soft Drop Shadow on Linen Table */}
+            {/* Realistic Multi-Layer Tabletop Contact Shadow */}
             <div
               aria-hidden="true"
               style={{
-                boxShadow: '0 26px 48px -18px rgba(34, 52, 41, 0.42)',
+                boxShadow:
+                  '0 6px 14px rgba(18, 36, 28, 0.28), 0 28px 54px -16px rgba(14, 30, 22, 0.5)',
               }}
-              className="pointer-events-none absolute inset-1 rounded-[4px]"
+              className="pointer-events-none absolute inset-0.5 rounded-[5px]"
             />
 
-            {/* RECESSED INNER COTTON INVITATION CARD (UNVEILED AS GATEFOLD OPENS) */}
+            {/* RECESSED INNER 380GSM ALABASTER-IVORY ARCHED INVITATION CARD */}
             <motion.div
               animate={{
                 scale: innerScale,
@@ -660,149 +663,177 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.85, delay: isStarted ? 0.85 : 0, ease: SILK_EASE }
+                  : { duration: 1.85, delay: isStarted ? 0.8 : 0, ease: SILK_EASE }
               }
               style={{
-                background: 'linear-gradient(180deg, #FCFBF7 0%, #F4F1E8 100%)',
-                border: '1px solid #C6CBBF',
+                background: 'linear-gradient(180deg, #FFFDF8 0%, #F7F2E7 100%)',
+                border: '1px solid #C8B282',
+                boxShadow: 'inset 0 0 24px rgba(180, 152, 96, 0.14)',
                 willChange: 'transform',
               }}
-              className="absolute inset-0 z-10 flex flex-col items-center justify-between overflow-hidden rounded-[4px] px-5 py-6 text-center"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-between overflow-hidden rounded-[5px] px-5 py-5 text-center"
             >
-              {/* Fine Double Botanical Inner Frame */}
+              {/* Engraved Double Hairline Architectural Frame */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2.5 border border-[#8DA08E]/45"
+                className="pointer-events-none absolute inset-2.5 border border-[#1B3B2E]/30"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-3.5 border border-[#C6A35B]/35"
+                className="pointer-events-none absolute inset-3.5 border border-[#C49D52]/55"
               />
 
-              {/* Subtle Top Sage Sprig */}
-              <img
-                src="/images/covers/floral-sage-garden.webp"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-5 left-1/2 w-36 -translate-x-1/2 opacity-35"
-              />
-
-              <div className="relative z-10 mt-3">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#6B7F6E]">
-                  {isBirthday ? 'Special Invitation' : 'Save The Date'}
+              <div className="relative z-10 mt-1">
+                <p className="text-[8.5px] font-bold uppercase tracking-[0.3em] text-[#8E6D2F]">
+                  {isBirthday ? 'Château Celebration' : 'Lễ Thành Hôn'}
                 </p>
               </div>
 
               <div className="relative z-10 flex flex-col items-center">
                 {coverPhoto && (
-                  <div className="mb-3 h-16 w-16 overflow-hidden rounded-full border-2 border-[#B9C5B6] p-0.5 shadow-sm sm:h-[72px] sm:w-[72px]">
-                    <img
-                      src={coverPhoto}
-                      alt={fullCoupleLine}
-                      className="h-full w-full rounded-full object-cover object-top"
-                    />
+                  <div className="mb-3 w-[84px] overflow-hidden rounded-t-[44px] rounded-b-[4px] border-[1.5px] border-[#C49D52] bg-[#1B3B2E] p-1 shadow-md sm:w-[96px]">
+                    <div className="aspect-[3/3.6] w-full overflow-hidden rounded-t-[40px] rounded-b-[2px]">
+                      <img
+                        src={coverPhoto}
+                        alt={fullCoupleLine}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
                   </div>
                 )}
                 <h2
                   style={{
-                    ...GREAT_VIBES,
-                    background:
-                      'linear-gradient(125deg, #3A5242 0%, #6F8A73 45%, #8C7444 100%)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    color: 'transparent',
+                    ...CORMORANT,
+                    color: '#173327',
                   }}
-                  className={`px-2 leading-tight ${contained ? 'text-[30px]' : 'text-[36px]'}`}
+                  className={`px-1 font-semibold leading-tight tracking-tight ${
+                    contained ? 'text-[22px]' : 'text-[27px]'
+                  }`}
                 >
                   {coupleLine}
                 </h2>
                 <div className="my-2 flex items-center gap-2">
-                  <span className="h-px w-7 bg-[#A4B3A4]" />
-                  <span className="text-[10px] text-[#8D7650]">✦</span>
-                  <span className="h-px w-7 bg-[#A4B3A4]" />
+                  <span className="h-px w-7 bg-[#C49D52]" />
+                  <span className="text-[9px] text-[#B0883C]">❖</span>
+                  <span className="h-px w-7 bg-[#C49D52]" />
                 </div>
                 <p
                   style={CORMORANT}
-                  className="text-sm font-semibold tracking-[0.14em] text-[#3B4F42] sm:text-base"
+                  className="text-sm font-bold tracking-[0.18em] text-[#254A3A] sm:text-base"
                 >
                   {dottedDate}
                 </p>
               </div>
 
               <div className="relative z-10 mb-1">
-                <p style={LORA} className="text-[11px] italic text-[#5B6F60]">
+                <p style={LORA} className="text-[11px] italic text-[#4D6357]">
                   {cleanGuest ? `Kính mời ${cleanGuest}` : 'Hân hạnh đón tiếp quý khách'}
                 </p>
               </div>
             </motion.div>
 
-            {/* LEFT LINEN GATEFOLD DOOR */}
+            {/* LEFT DEEP FOREST-EMERALD LINEN GATEFOLD DOOR */}
             <motion.div
               animate={{ rotateY: -doorSwing }}
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.95, delay: isStarted ? 0.5 : 0, ease: SILK_EASE }
+                  : { duration: 1.95, delay: isStarted ? 0.45 : 0, ease: SILK_EASE }
               }
               style={{
                 transformOrigin: 'left center',
                 backfaceVisibility: 'hidden',
-                background: 'linear-gradient(135deg, #F4F1E9 0%, #E7E3D7 100%)',
-                borderRight: '1px solid rgba(110, 130, 114, 0.35)',
-                boxShadow: 'inset -8px 0 18px rgba(40, 56, 46, 0.08)',
+                background:
+                  'linear-gradient(142deg, #254E3E 0%, #1B3B2E 54%, #11271E 100%)',
+                borderRight: '1px solid rgba(212, 176, 102, 0.55)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255,244,214,0.28), inset -10px 0 22px rgba(6, 16, 12, 0.36)',
                 willChange: 'transform',
               }}
-              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden rounded-l-[4px]"
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden rounded-l-[5px]"
             >
-              <div className="absolute bottom-3 left-3 right-1.5 top-3 border border-r-0 border-[#93A494]/45" />
-              <img
-                src="/images/covers/floral-sage-garden.webp"
-                alt=""
+              <div className="physical-paper-grain-dark absolute inset-0 opacity-75" />
+              <div className="absolute bottom-3 left-3 right-1.5 top-3 border border-r-0 border-[#D9B76B]/55" />
+              <div className="absolute bottom-4.5 left-4.5 right-2 top-4.5 border border-r-0 border-[#D9B76B]/25" />
+              {/* Fine Engraved Gold Laurel Corner Ornament */}
+              <svg
+                viewBox="0 0 60 60"
                 aria-hidden="true"
-                className="absolute -left-6 -top-6 w-32 opacity-45"
-              />
+                className="absolute left-3.5 top-3.5 h-10 w-10 text-[#E2C27B]/65"
+                fill="none"
+              >
+                <path d="M4 32 V4 H32" stroke="currentColor" strokeWidth="1.2" />
+                <path d="M9 22 C11 13, 15 10, 24 9" stroke="currentColor" strokeWidth="0.9" />
+                <circle cx="9" cy="9" r="2" fill="currentColor" />
+              </svg>
             </motion.div>
 
-            {/* RIGHT LINEN GATEFOLD DOOR */}
+            {/* RIGHT DEEP FOREST-EMERALD LINEN GATEFOLD DOOR */}
             <motion.div
               animate={{ rotateY: doorSwing }}
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.95, delay: isStarted ? 0.5 : 0, ease: SILK_EASE }
+                  : { duration: 1.95, delay: isStarted ? 0.45 : 0, ease: SILK_EASE }
               }
               style={{
                 transformOrigin: 'right center',
                 backfaceVisibility: 'hidden',
-                background: 'linear-gradient(225deg, #F4F1E9 0%, #E7E3D7 100%)',
-                borderLeft: '1px solid rgba(110, 130, 114, 0.35)',
-                boxShadow: 'inset 8px 0 18px rgba(40, 56, 46, 0.08)',
+                background:
+                  'linear-gradient(218deg, #254E3E 0%, #1B3B2E 54%, #11271E 100%)',
+                borderLeft: '1px solid rgba(212, 176, 102, 0.55)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255,244,214,0.28), inset 10px 0 22px rgba(6, 16, 12, 0.36)',
                 willChange: 'transform',
               }}
-              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden rounded-r-[4px]"
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden rounded-r-[5px]"
             >
-              <div className="absolute bottom-3 left-1.5 right-3 top-3 border border-l-0 border-[#93A494]/45" />
-              <img
-                src="/images/covers/floral-sage-garden.webp"
-                alt=""
+              <div className="physical-paper-grain-dark absolute inset-0 opacity-75" />
+              <div className="absolute bottom-3 left-1.5 right-3 top-3 border border-l-0 border-[#D9B76B]/55" />
+              <div className="absolute bottom-4.5 left-2 right-4.5 top-4.5 border border-l-0 border-[#D9B76B]/25" />
+              <svg
+                viewBox="0 0 60 60"
                 aria-hidden="true"
-                className="absolute -bottom-6 -right-6 w-32 rotate-180 opacity-45"
-              />
+                className="absolute bottom-3.5 right-3.5 h-10 w-10 rotate-180 text-[#E2C27B]/65"
+                fill="none"
+              >
+                <path d="M4 32 V4 H32" stroke="currentColor" strokeWidth="1.2" />
+                <path d="M9 22 C11 13, 15 10, 24 9" stroke="currentColor" strokeWidth="0.9" />
+                <circle cx="9" cy="9" r="2" fill="currentColor" />
+              </svg>
             </motion.div>
 
-            {/* TRANSLUCENT VELLUM BELLY-BAND (LEFT & RIGHT HALVES PART GENTLY) */}
+            {/* TOP FOIL MONOGRAM HEADER ON CLOSED EMERALD COVER */}
+            <motion.div
+              animate={{ opacity: isStarted ? 0 : Math.max(0, 1 - p * 1.45) }}
+              transition={isDragging ? dragTrans : { duration: 0.7, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-x-5 top-7 z-30 text-center"
+            >
+              <p className="text-[8.5px] font-semibold uppercase tracking-[0.32em] text-[#E6C77E]/85">
+                {isBirthday ? 'Invitation' : 'The Wedding Of'}
+              </p>
+              <p
+                style={CORMORANT}
+                className="mt-1 truncate text-lg font-semibold tracking-wide text-[#FCF5E3] sm:text-xl"
+              >
+                {coupleLine}
+              </p>
+            </motion.div>
+
+            {/* TRANSLUCENT FROSTED VELLUM BELLY-BAND WITH GOLD HAIRLINES */}
             <motion.div
               aria-hidden="true"
               animate={{ x: `-${bandSlide}%`, opacity: isStarted ? 0 : 1 - p * 0.45 }}
               transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(255,255,255,0.68) 0%, rgba(246,249,245,0.86) 100%)',
-                borderTop: '1px solid rgba(141, 160, 142, 0.48)',
-                borderBottom: '1px solid rgba(141, 160, 142, 0.48)',
+                  'linear-gradient(90deg, rgba(252,248,238,0.82) 0%, rgba(255,253,248,0.92) 100%)',
+                borderTop: '1.5px solid #D4B062',
+                borderBottom: '1.5px solid #D4B062',
+                boxShadow: '0 6px 16px rgba(8, 18, 12, 0.28)',
                 willChange: 'transform, opacity',
               }}
-              className="pointer-events-none absolute left-0 top-1/2 z-30 h-14 w-1/2 -translate-y-1/2 backdrop-blur-[2px]"
+              className="pointer-events-none absolute left-0 top-1/2 z-30 h-14 w-1/2 -translate-y-1/2 backdrop-blur-[3px]"
             />
             <motion.div
               aria-hidden="true"
@@ -810,52 +841,53 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
               style={{
                 background:
-                  'linear-gradient(270deg, rgba(255,255,255,0.68) 0%, rgba(246,249,245,0.86) 100%)',
-                borderTop: '1px solid rgba(141, 160, 142, 0.48)',
-                borderBottom: '1px solid rgba(141, 160, 142, 0.48)',
+                  'linear-gradient(270deg, rgba(252,248,238,0.82) 0%, rgba(255,253,248,0.92) 100%)',
+                borderTop: '1.5px solid #D4B062',
+                borderBottom: '1.5px solid #D4B062',
+                boxShadow: '0 6px 16px rgba(8, 18, 12, 0.28)',
                 willChange: 'transform, opacity',
               }}
-              className="pointer-events-none absolute right-0 top-1/2 z-30 h-14 w-1/2 -translate-y-1/2 backdrop-blur-[2px]"
+              className="pointer-events-none absolute right-0 top-1/2 z-30 h-14 w-1/2 -translate-y-1/2 backdrop-blur-[3px]"
             />
 
-            {/* GUEST NAME PRINTED ON FOLIO LOWER FRONT */}
+            {/* GUEST NAME PRINTED ON LOWER EMERALD FOLIO */}
             <motion.div
               animate={{ opacity: isStarted ? 0 : Math.max(0, 1 - p * 1.4) }}
               transition={isDragging ? dragTrans : { duration: 0.75, ease: SILK_EASE }}
               className="pointer-events-none absolute inset-x-4 bottom-6 z-30 text-center"
             >
-              <p className="text-[9px] uppercase tracking-[0.26em] text-[#6A7F6E]">
-                {cleanGuest ? 'Kính gửi' : 'Thiệp mời'}
+              <p className="text-[8.5px] uppercase tracking-[0.28em] text-[#DFC078]/85">
+                {cleanGuest ? 'Kính gửi' : dottedDate}
               </p>
               <p
                 style={CORMORANT}
-                className="mt-0.5 truncate text-base font-semibold text-[#2E4236] sm:text-lg"
+                className="mt-0.5 truncate text-base font-semibold text-[#FFF8E8] sm:text-lg"
               >
-                {cleanGuest || coupleLine}
+                {cleanGuest || 'Hân hạnh đón tiếp'}
               </p>
             </motion.div>
 
-            {/* CENTER PRESSED OLIVE-SAGE WAX SEAL (8-Stop Hand-Pressed Relief) */}
+            {/* CENTER 8-STOP HAND-PRESSED ANTIQUE CHAMPAGNE-GOLD WAX SEAL */}
             <motion.div
               animate={{
                 opacity: sealAlpha,
-                scale: isStarted ? 0.65 : 1 - p * 0.3,
+                scale: isStarted ? 0.62 : 1 - p * 0.3,
               }}
               transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
               style={{
-                borderRadius: '49% 51% 48% 52% / 51% 49% 51% 49%',
+                borderRadius: '48% 52% 49% 51% / 51% 48% 52% 49%',
                 background:
-                  'radial-gradient(circle at 31% 25%, #8DB598 0%, #63876D 28%, #41624B 58%, #284131 82%, #1B2E22 100%)',
+                  'radial-gradient(circle at 31% 25%, #F7DF9E 0%, #D9B058 28%, #AF822E 58%, #7F5A18 84%, #573A0B 100%)',
                 willChange: 'transform, opacity',
               }}
-              className="physical-wax-seal-3d pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[62px] w-[62px] -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-[68px] sm:w-[68px]"
+              className="physical-wax-seal-3d pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[64px] w-[64px] -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-[70px] sm:w-[70px]"
             >
               <span
                 style={{
                   ...CORMORANT,
-                  textShadow: '0 1px 2px rgba(18, 32, 23, 0.7), 0 -1px 0 rgba(235, 248, 238, 0.25)',
+                  textShadow: '0 1px 2px rgba(68, 42, 8, 0.75), 0 -1px 0 rgba(255, 246, 214, 0.4)',
                 }}
-                className="text-lg font-semibold italic tracking-wider text-[#F0F7F0] sm:text-xl"
+                className="text-lg font-bold italic tracking-wider text-[#FFF8E6] sm:text-xl"
               >
                 {sealText}
               </span>
@@ -873,15 +905,15 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }}
               style={{
                 minHeight: '48px',
-                padding: '0 30px',
-                border: '1px solid #355040',
-                background: '#355040',
-                color: '#F7FAF7',
-                fontSize: '12.5px',
+                padding: '0 32px',
+                border: '1px solid #C8A252',
+                background: 'linear-gradient(135deg, #1E4435 0%, #142F24 100%)',
+                color: '#FAF3E1',
+                fontSize: '12px',
                 fontWeight: 600,
-                letterSpacing: '0.2em',
+                letterSpacing: '0.22em',
                 textTransform: 'uppercase',
-                boxShadow: '0 10px 22px -10px rgba(32, 52, 40, 0.5)',
+                boxShadow: '0 12px 26px -10px rgba(18, 40, 30, 0.58)',
               }}
               className="cursor-pointer transition hover:brightness-110 active:scale-[0.98]"
             >

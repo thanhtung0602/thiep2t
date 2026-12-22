@@ -2478,98 +2478,201 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
     );
   }
 
-  // B2. PHONG CÁCH CỔ ĐIỂN 01 — KHUYNH DIỆP SƯƠNG MAI (Layered Swaying Florals + Metallic Gold Foil & Colored Shadow)
+  // B2 (T2T-002 Redesigned): FRENCH CHÂTEAU EMERALD & ANTIQUE GOLD ARCHITECTURAL EDITION
   if (layout === 'vn-khuynh-diep-suong-mai') {
+    const monogramInitials = `${groom.trim().charAt(0).toUpperCase() || 'H'} & ${
+      bride.trim().charAt(0).toUpperCase() || 'C'
+    }`;
+    const primaryVenue = card.events?.[0]?.venueName || card.groom.familyAddress;
+
     return (
       <section
-        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 text-center text-[#244134] sm:px-8 sm:pb-12`}
+        className={`relative overflow-hidden bg-transparent ${topOffset} px-4 pb-10 pt-5 text-center text-[#1B3B2E] sm:px-8 sm:pb-12 sm:pt-7`}
       >
-        <img
-          src="/images/covers/floral-nordic-sage.webp"
-          alt=""
+        {/* Subtle Symmetrical Architectural Double-Hairline Pillars */}
+        <div
           aria-hidden="true"
-          className="floral-wind-sway pointer-events-none absolute -right-14 -top-10 z-0 w-40 rotate-[92deg] select-none object-contain opacity-45 sm:-right-16 sm:w-52"
+          className="pointer-events-none absolute inset-x-3 bottom-4 top-3 rounded-[6px] border border-[#1B3B2E]/16 sm:inset-x-6"
         />
-        <img
-          src="/images/covers/floral-nordic-sage.webp"
-          alt=""
+        <div
           aria-hidden="true"
-          className="floral-wind-sway-alt pointer-events-none absolute -bottom-12 -left-14 z-0 w-40 -rotate-[12deg] select-none object-contain opacity-45 sm:-left-16 sm:w-52"
+          className="pointer-events-none absolute inset-x-4 bottom-5 top-4 rounded-[3px] border border-[#C49D52]/38 sm:inset-x-7"
         />
 
-        <div className="relative z-10 mx-auto max-w-[500px]">
-          <div className="relative z-30">
+        <div className="relative z-10 mx-auto max-w-[500px] px-2 pt-3">
+          {/* 1. HERITAGE MONOGRAM CREST & ENGRAVED LAUREL FLOURISH */}
+          <div className="flex flex-col items-center">
+            <div className="flex items-center justify-center gap-3">
+              <svg
+                viewBox="0 0 64 20"
+                aria-hidden="true"
+                className="h-4 w-14 text-[#B69044]"
+                fill="none"
+              >
+                <path d="M4 10 H58" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+                <path
+                  d="M28 10 C22 4, 15 4, 12 10 C15 16, 22 16, 28 10 Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  fill="currentColor"
+                  fillOpacity="0.14"
+                />
+                <path
+                  d="M46 10 C41 6, 36 6, 34 10 C36 14, 41 14, 46 10 Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  fill="currentColor"
+                  fillOpacity="0.14"
+                />
+              </svg>
+
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #244C3B 0%, #163226 100%)',
+                  boxShadow:
+                    '0 8px 18px -6px rgba(18, 40, 30, 0.45), inset 0 1px 0 rgba(255, 244, 210, 0.35)',
+                }}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#D4B062] ring-4 ring-[#C49D52]/18"
+              >
+                <span
+                  style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                  className="text-sm font-semibold italic tracking-wider text-[#FAF0D4]"
+                >
+                  {monogramInitials}
+                </span>
+              </div>
+
+              <svg
+                viewBox="0 0 64 20"
+                aria-hidden="true"
+                className="h-4 w-14 -scale-x-100 text-[#B69044]"
+                fill="none"
+              >
+                <path d="M4 10 H58" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+                <path
+                  d="M28 10 C22 4, 15 4, 12 10 C15 16, 22 16, 28 10 Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  fill="currentColor"
+                  fillOpacity="0.14"
+                />
+                <path
+                  d="M46 10 C41 6, 36 6, 34 10 C36 14, 41 14, 46 10 Z"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  fill="currentColor"
+                  fillOpacity="0.14"
+                />
+              </svg>
+            </div>
+
             <EditableSlot
               slotId="hero-eyebrow"
               label="Lời mở đầu"
-              defaultText="CLASSIC BOTANICAL • PHONG CÁCH CỔ ĐIỂN"
+              defaultText="LỄ THÀNH HÔN • CHÂTEAU BOTANICAL EDITION"
               controls={subElementControls}
             >
               {(slot) => (
                 <p
                   style={slot.color ? { color: slot.color } : undefined}
-                  className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#557B67]"
+                  className="mt-3 text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#8E6C2D]"
                 >
                   {slot.text}
                 </p>
               )}
             </EditableSlot>
+          </div>
+
+          {/* 2. RECESSED EMERALD-MATTED CATHEDRAL ARCH PORTRAIT WITH BRUSHED GOLD DOUBLE FILLET */}
+          <div className="relative z-10 mx-auto mt-5 w-[84%] max-w-[330px] sm:max-w-[356px]">
+            <div
+              style={{
+                background: 'linear-gradient(160deg, #244B3B 0%, #163327 62%, #0F241B 100%)',
+                boxShadow:
+                  '0 24px 48px -18px rgba(16, 36, 26, 0.44), 0 6px 14px -4px rgba(16, 36, 26, 0.2), inset 0 1px 0 rgba(255, 242, 206, 0.35)',
+              }}
+              className="rounded-t-[188px] rounded-b-[10px] border border-[#C8A252] p-2.5 sm:p-3"
+            >
+              <div className="rounded-t-[178px] rounded-b-[6px] border border-[#E6CA86]/65 bg-[#FCF9F2] p-1.5">
+                <div
+                  data-image-asset="hero"
+                  className="hero-image-frame aspect-[3/3.9] w-full overflow-hidden rounded-t-[172px] rounded-b-[4px] bg-[#E8E2D6]"
+                >
+                  <img
+                    src={card.heroPhotoUrl}
+                    alt={`${groom} & ${bride}`}
+                    style={photoStyle}
+                    className="wedding-photo-vivid h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. ARCHITECTURAL EDITORIAL PLAQUE — COUPLE NAMES & 3-COLUMN CLASSICAL DATE LEDGER */}
+          <div className="relative z-20 mx-auto -mt-5 max-w-[420px] rounded-[8px] border border-[#D4B678]/75 bg-[#FFFDF8]/96 px-5 py-5 shadow-[0_18px_38px_-14px_rgba(22,46,36,0.22)]">
+            {/* Fine Inner Corner Gold Hairline */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1.5 rounded-[5px] border border-[#1B3B2E]/14"
+            />
+
+            <p className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#537061]">
+              Trân Trọng Báo Tin Hỷ Sự
+            </p>
 
             <div
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-              className={`metallic-gold-text mt-2.5 font-semibold leading-[1.1] ${
-                isMobileFrame ? 'text-[1.95rem]' : 'text-[2.2rem] sm:text-[2.75rem]'
+              className={`mt-1.5 font-semibold leading-[1.08] tracking-tight text-[#143024] ${
+                isMobileFrame ? 'text-[1.95rem]' : 'text-[2.25rem] sm:text-[2.7rem]'
               }`}
             >
               <SmartCoupleNames
                 left={groom}
-                sep={<span className="mx-2 italic font-normal">&amp;</span>}
+                sep={
+                  <span className="mx-2 italic font-normal text-[#B0883C]">&amp;</span>
+                }
                 sepText="&"
                 right={bride}
               />
             </div>
-          </div>
 
-          {/* Grand Botanical Arch Portal with Metallic Gold Rim & Layered Overflowing Florals */}
-          <div className="relative z-10 mx-auto mt-6 w-[84%] max-w-[330px] overflow-visible sm:max-w-[360px]">
-            <div className="metallic-gold-frame colored-shadow-gold luxury-shimmer-surface rounded-t-[182px] rounded-b-xl p-[2.5px]">
-              <div
-                data-image-asset="hero"
-                className="hero-image-frame aspect-[3/4] w-full overflow-hidden rounded-t-[180px] rounded-b-[10px] bg-white p-1.5"
-              >
-                <img
-                  src={card.heroPhotoUrl}
-                  alt={`${groom} & ${bride}`}
-                  style={photoStyle}
-                  className="wedding-photo-vivid h-full w-full rounded-t-[172px] rounded-b-lg object-cover"
-                />
+            {/* Symmetrical 3-Column Classical Date Ledger */}
+            <div className="mx-auto mt-4 grid max-w-[320px] grid-cols-[1fr_auto_1fr] items-center gap-3 border-y border-[#C8A45A]/50 py-2.5">
+              <div className="text-right">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#355948]">
+                  {heroWeekday}
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium text-[#7A6A4B]">
+                  Lúc {card.weddingTimeDisplay}
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center border-x border-[#C8A45A]/55 px-4">
+                <span
+                  style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                  className="text-3xl font-bold leading-none text-[#163427] sm:text-4xl"
+                >
+                  {heroDay}
+                </span>
+              </div>
+
+              <div className="text-left">
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#355948]">
+                  THÁNG {heroMonth}
+                </p>
+                <p className="mt-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#7A6A4B]">
+                  {heroYear}
+                </p>
               </div>
             </div>
 
-            {/* Floral Sprig tucked cleanly at Bottom-Left of Arch — well clear of top names */}
-            <img
-              src="/images/covers/floral-nordic-sage.webp"
-              alt=""
-              aria-hidden="true"
-              className="floral-wind-sway pointer-events-none absolute -bottom-4 -left-5 z-20 w-24 select-none object-contain drop-shadow-md sm:-bottom-5 sm:-left-6 sm:w-28"
-            />
-
-            {/* Floating Circular Cameo Inset with Metallic Gold Rim */}
-            <div className="metallic-gold-frame colored-shadow-gold absolute -bottom-5 -right-3 z-20 h-24 w-24 rounded-full p-[2.5px] sm:-right-5 sm:h-28 sm:w-28">
-              <div
-                data-image-asset="gallery:1"
-                className="h-full w-full overflow-hidden rounded-full bg-white"
-              >
-                <img src={secondPhoto} alt={bride} className="wedding-photo-vivid h-full w-full object-cover" />
-              </div>
-            </div>
-          </div>
-
-          <div className="colored-shadow-gold relative z-30 mx-auto mt-10 flex max-w-[400px] flex-col items-center rounded-2xl border border-[#DFC79A]/55 bg-white/80 px-5 py-3.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#355E4B]">
-              {card.weddingTimeDisplay} · {heroWeekday}, {heroDay}.{heroMonth}.{heroYear}
-            </p>
-            <p className="mt-1 text-[11px] italic text-[#567665]">({card.lunarDateDisplay})</p>
+            <p className="mt-2.5 text-[11px] italic text-[#526B5D]">({card.lunarDateDisplay})</p>
+            {primaryVenue && (
+              <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#8E6C2D]">
+                {primaryVenue}
+              </p>
+            )}
           </div>
 
           {freeWatermark}

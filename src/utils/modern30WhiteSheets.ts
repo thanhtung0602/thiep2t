@@ -86,24 +86,20 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     },
   }),
 
-  // 03. Khuynh Diệp Sương Mai — Crisp Sage-White & Eucalyptus Camellia Watercolor
+  // 02 (T2T-002 Redesigned): French Château Alabaster Cotton & Deep Emerald Architectural Linen
   'vn-khuynh-diep-suong-mai': pureWhiteSheet({
-    label: 'Khuynh Diệp Sương Mai — Trắng Thảo Mộc',
-    texture: 'botanical-parchment',
-    marginFrame: 'botanical-rails',
-    divider: 'botanical-sprig',
-    outerBackdropHex: '#E2EAE3',
-    sheetGradient: 'linear-gradient(180deg, #FFFFFF 0%, #F9FCF8 56%, #F2F7F1 100%)',
+    label: 'Phong Cách Cổ Điển 01 — Vườn Lục Bảo & Vàng Cổ Điển',
+    texture: 'architectural-linen',
+    marginFrame: 'double-hairline',
+    divider: 'diamond-hairline',
+    outerBackdropHex: '#E2DDD0',
+    sheetGradient: 'linear-gradient(180deg, #FFFDF8 0%, #FAF7EE 54%, #F4EFE2 100%)',
     ambientAuraCss:
-      'radial-gradient(ellipse 85% 320px at 84% 10%, rgba(146,184,158,0.14) 0%, transparent 64%)',
-    patternStrokeHex: '#BED0C2',
-    accentHex: '#2E5544',
-    softBorderHex: 'rgba(92, 134, 112, 0.34)',
-    footerTextHex: '#244537',
-    floralWatermarks: {
-      primaryUrl: '/images/covers/floral-nordic-sage.webp',
-      opacity: 0.26,
-    },
+      'radial-gradient(ellipse 80% 340px at 50% 6%, rgba(196,157,82,0.12) 0%, transparent 65%), radial-gradient(ellipse 75% 360px at 50% 92%, rgba(27,59,46,0.06) 0%, transparent 65%)',
+    patternStrokeHex: '#D8C7A0',
+    accentHex: '#1B3B2E',
+    softBorderHex: 'rgba(184, 152, 86, 0.42)',
+    footerTextHex: '#19362A',
   }),
 
   // 04. Nắng Sớm Champagne — Alabaster White & Champagne Rose Watercolor

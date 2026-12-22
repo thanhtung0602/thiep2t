@@ -111,10 +111,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'hoang-bach-khanh-chi-khuynh-diep',
     templateName: 'Phong Cách Cổ Điển 01',
     subtitle:
-      'Giấy mỹ thuật xanh sương liền khối kết hợp khung vòm ảnh cưới ôm hoa trà trắng - khuynh diệp, mở bằng sổ thiệp gập đôi bìa lanh & đai giấy can dấu sáp xanh',
+      'Phong cách cổ điển Château Pháp sang trọng với giấy mỹ thuật kem ngà dập chỉ vàng, cổng vòm lục bảo, bảng ngày 3 cột & sổ thiệp gập đôi bìa lanh lục bảo ép dấu sáp vàng đồng',
     category: 'floral',
     categoryLabel: 'Phong cách cổ điển',
-    tags: ['Phong cách cổ điển', 'Khuynh Diệp', 'Cổng Vòm', 'Phong Thư Dấu Sáp'],
+    tags: ['Phong cách cổ điển', 'Lục bảo vàng kim', 'Cổng vòm Château', 'Sổ gập đôi'],
     coverLayout: 'vn-khuynh-diep-suong-mai',
     themeId: 'garden-floral',
     isVip: true,
@@ -152,10 +152,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     storyTitle: 'Lời Hẹn Dưới Rừng Thông Sương Sớm',
     storyText:
       'Trong làn sương sớm dịu mát của cao nguyên Đà Lạt, chúng mình chọn sắc xanh khuynh diệp và đóa trà trắng tinh khôi để chào đón những người thương yêu nhất.',
-    trackId: 'until-i-found-you-vocal',
-    trackTitle: 'Until I Found You (Acoustic Có Lời)',
-    accentColor: '#355E4B',
-    bgColor: '#F8FBF7',
+    trackId: 'your-sweet-love',
+    trackTitle: 'Your Sweet Love',
+    accentColor: '#1B3B2E',
+    bgColor: '#FCFBF7',
   },
   // B3. Nắng Sớm Champagne — Tạp Chí Bìa Đôi (VIP + Hoa Tỏa Ra Hào Quang Tia Nắng)
   {

@@ -650,11 +650,11 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
   },
   'vn-khuynh-diep-suong-mai': {
     vessel: 'double-gate-keepsake',
-    palette: 'sage-botanical',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Hộp Quà Mừng Khuynh Diệp',
-    ctaLabel: 'Mở Hộp Quà Khuynh Diệp',
+    palette: 'emerald-velvet',
+    motif: 'geometric-frame',
+    emblem: 'crown',
+    titleLabel: 'Hộp Quà Lục Bảo & Vàng Cổ Điển',
+    ctaLabel: 'Mở Hộp Quà Lục Bảo',
   },
   'vn-nang-som-champagne': {
     vessel: 'sliding-drawer-box',

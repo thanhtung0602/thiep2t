@@ -1685,8 +1685,8 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     storyTitle: 'Hành Trình Yêu Thương',
     storyText:
       'Hôn nhân không phải là điểm đến, mà là hành trình tuyệt đẹp mà chúng ta cùng nhau bước đi qua từng mùa nắng dịu dàng.',
-    trackId: 'until-i-found-you-vocal',
-    trackTitle: 'I Do — Acoustic Love Ballad',
+    trackId: 'madly-deeply',
+    trackTitle: 'Madly, Deeply (Acoustic)',
     accentColor: '#4A5E39',
     bgColor: '#FAF6EE',
   },

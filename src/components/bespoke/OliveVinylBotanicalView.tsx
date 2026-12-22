@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useWedding } from '../../context/WeddingContext';
+import { MUSIC_TRACKS } from '../../data/sampleData';
 import { OliveVinylBespokeData, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
 import { musicPlayer } from '../../utils/musicPlayer';
@@ -480,8 +481,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   }, [isOpen]);
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [selectedPlaylistTrackId, setSelectedPlaylistTrackId] = useState<string | null>(null);
   const [likedTrack, setLikedTrack] = useState(true);
-  const [progressPct, setProgressPct] = useState(18);
+  const [realTimeSec, setRealTimeSec] = useState(0);
+  const [realDurationSec, setRealDurationSec] = useState(0);
   const [countdown, setCountdown] = useState<CountdownParts>(() =>
     computeCountdown(card.targetIsoDate)
   );
@@ -499,11 +503,17 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   const wishes = getWishesBySlug(card.slug);
 
   useEffect(() => {
-    const unsub = musicPlayer.subscribe((playing) => {
+    const unsub = musicPlayer.subscribe((playing, trackId) => {
       setIsMusicPlaying(playing);
+      setPlayingTrackId(playing ? trackId : null);
     });
     return () => unsub();
   }, []);
+
+  // Reset local playlist override whenever the card's configured music track changes in Studio
+  useEffect(() => {
+    setSelectedPlaylistTrackId(null);
+  }, [card.music?.trackId, card.music?.customAudioUrl]);
 
   useEffect(() => {
     setCountdown(computeCountdown(card.targetIsoDate));
@@ -514,12 +524,88 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   }, [card.targetIsoDate]);
 
   useEffect(() => {
+    const syncProgress = () => {
+      const { currentTime, duration } = musicPlayer.getPlaybackProgress();
+      setRealTimeSec(currentTime);
+      setRealDurationSec(duration);
+    };
+    syncProgress();
     if (!isMusicPlaying) return;
-    const t = window.setInterval(() => {
-      setProgressPct((p) => (p >= 98 ? 4 : p + 0.65));
-    }, 600);
+    const t = window.setInterval(syncProgress, 450);
     return () => window.clearInterval(t);
-  }, [isMusicPlaying]);
+  }, [isMusicPlaying, playingTrackId]);
+
+  const effectiveTrackId =
+    (isMusicPlaying && playingTrackId) ||
+    selectedPlaylistTrackId ||
+    card.music?.trackId ||
+    'madly-deeply';
+
+  const matchedBuiltInTrack = useMemo(
+    () => MUSIC_TRACKS.find((t) => t.id === effectiveTrackId) || null,
+    [effectiveTrackId]
+  );
+
+  const displayedTrackTitle = useMemo(() => {
+    if (effectiveTrackId === 'custom') {
+      return card.music?.trackTitle?.trim() || 'Nhạc nền cưới riêng';
+    }
+    if (matchedBuiltInTrack) {
+      // If user explicitly customized a non-default title for the configured track in Studio, honor it when not browsing other tracks
+      const configuredTitle = card.music?.trackTitle?.trim();
+      const isBrowsingAnotherTrack =
+        Boolean(selectedPlaylistTrackId && selectedPlaylistTrackId !== card.music?.trackId) ||
+        Boolean(isMusicPlaying && playingTrackId && playingTrackId !== card.music?.trackId);
+      if (
+        !isBrowsingAnotherTrack &&
+        configuredTitle &&
+        configuredTitle !== 'I Do — Acoustic Love Ballad' &&
+        configuredTitle !== matchedBuiltInTrack.title
+      ) {
+        return configuredTitle;
+      }
+      return matchedBuiltInTrack.title;
+    }
+    return card.music?.trackTitle?.trim() || MUSIC_TRACKS[0].title;
+  }, [
+    effectiveTrackId,
+    matchedBuiltInTrack,
+    card.music?.trackTitle,
+    card.music?.trackId,
+    selectedPlaylistTrackId,
+    isMusicPlaying,
+    playingTrackId,
+  ]);
+
+  const fallbackDurationSec = useMemo(() => {
+    if (!matchedBuiltInTrack?.duration) return 240;
+    const parts = matchedBuiltInTrack.duration.split(':').map(Number);
+    if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+      return parts[0] * 60 + parts[1];
+    }
+    return 240;
+  }, [matchedBuiltInTrack]);
+
+  const totalDurationSec = realDurationSec > 0 ? realDurationSec : fallbackDurationSec;
+  const progressPct =
+    totalDurationSec > 0 ? Math.min(100, Math.max(0, (realTimeSec / totalDurationSec) * 100)) : 0;
+
+  const formatTrackSeconds = (sec: number) => {
+    const safe = Math.max(0, Math.floor(sec));
+    return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+  };
+
+  const cyclePlaylistTrack = (delta: -1 | 1) => {
+    const list = MUSIC_TRACKS;
+    if (list.length === 0) return;
+    const curIdx = list.findIndex((t) => t.id === effectiveTrackId);
+    const nextIdx = curIdx >= 0 ? (curIdx + delta + list.length) % list.length : 0;
+    const nextTrack = list[nextIdx];
+    setSelectedPlaylistTrackId(nextTrack.id);
+    setRealTimeSec(0);
+    setRealDurationSec(0);
+    musicPlayer.start(nextTrack.id);
+  };
 
   useEffect(() => {
     if (animationReplayNonce > 0) {
@@ -536,9 +622,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else {
-      musicPlayer.startAuto(
-        card.music.trackId || 'until-i-found-you-vocal',
-        card.music.customAudioUrl
+      const targetId = selectedPlaylistTrackId || card.music.trackId || 'madly-deeply';
+      musicPlayer.start(
+        targetId,
+        targetId === 'custom' ? card.music.customAudioUrl : undefined
       );
     }
   };
@@ -554,9 +641,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       // Ignore unsupported browsers
     }
     if (card.music?.enabled && !isPreview) {
+      const targetId = selectedPlaylistTrackId || card.music.trackId || 'madly-deeply';
       musicPlayer.startAuto(
-        card.music.trackId || 'until-i-found-you-vocal',
-        card.music.customAudioUrl
+        targetId,
+        targetId === 'custom' ? card.music.customAudioUrl : undefined
       );
     }
 
@@ -650,8 +738,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     card.gallery[5] || '/images/vn-wedding/couple-aodai-red.webp',
   ];
 
-  const elapsedSec = Math.round((progressPct / 100) * 218);
-  const elapsedDisplay = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
+  const elapsedDisplay = formatTrackSeconds(realTimeSec);
+  const totalDurationDisplay =
+    realDurationSec > 0
+      ? formatTrackSeconds(realDurationSec)
+      : matchedBuiltInTrack?.duration || formatTrackSeconds(totalDurationSec);
 
   const isFlapOpen = openPhase === 'flap-open' || openPhase === 'rising';
   const isRising = openPhase === 'rising';
@@ -1259,24 +1350,48 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   onClick={toggleMusic}
                 />
 
-                <p className="mt-4 text-sm font-medium tracking-wide text-[#3D4634]">
-                  {card.music?.trackTitle || 'I Do — Acoustic Love Ballad'}
+                <p className="mt-4 max-w-[300px] truncate text-sm font-semibold tracking-wide text-[#3D4634]">
+                  {displayedTrackTitle}
                 </p>
+                {matchedBuiltInTrack?.artist && effectiveTrackId !== 'custom' && (
+                  <p className="mt-0.5 text-[11px] text-[#7D776A]">{matchedBuiltInTrack.artist}</p>
+                )}
 
-                {/* Live Scrub Bar */}
+                {/* Live Interactive Scrub Bar */}
                 <div className="mt-3 w-full max-w-[270px]">
-                  <div className="relative h-1 w-full rounded-full bg-[#DDD5C7]">
-                    <div
-                      style={{ width: `${progressPct}%` }}
-                      className="h-full rounded-full bg-[#4A5E39] transition-all duration-500"
-                    />
-                    <span
-                      style={{ left: `${progressPct}%` }}
-                      className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#4A5E39] shadow"
-                    />
+                  <div
+                    role="slider"
+                    aria-label="Tiến độ bài hát"
+                    aria-valuemin={0}
+                    aria-valuemax={Math.round(totalDurationSec)}
+                    aria-valuenow={Math.round(realTimeSec)}
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      if (rect.width <= 0) return;
+                      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                      const targetSec = ratio * totalDurationSec;
+                      musicPlayer.seekTo(targetSec);
+                      setRealTimeSec(targetSec);
+                    }}
+                    className="relative h-2 w-full cursor-pointer py-0.5"
+                  >
+                    <div className="relative h-1 w-full rounded-full bg-[#DDD5C7]">
+                      <div
+                        style={{ width: `${progressPct}%` }}
+                        className="h-full rounded-full bg-[#4A5E39] transition-all duration-300"
+                      />
+                      <span
+                        style={{ left: `${progressPct}%` }}
+                        className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#4A5E39] shadow"
+                      />
+                    </div>
                   </div>
-                  <div className="mt-2 flex items-center justify-center gap-2 text-[11px] tabular-nums text-[#7C7568]">
-                    <span>{elapsedDisplay} / 3:38</span>
+                  <div className="mt-1.5 flex items-center justify-center gap-2 text-[11px] tabular-nums text-[#7C7568]">
+                    <span>
+                      {elapsedDisplay} / {totalDurationDisplay}
+                    </span>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -1297,8 +1412,18 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
 
                 {/* Audio Player Controls */}
                 <div className="mt-3 flex items-center justify-center gap-5 text-[#2E3626]">
-                  <Shuffle className="h-4 w-4 opacity-60" />
-                  <SkipBack className="h-4 w-4 opacity-75" />
+                  <Shuffle className="h-4 w-4 opacity-50" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      cyclePlaylistTrack(-1);
+                    }}
+                    aria-label="Bài trước"
+                    className="cursor-pointer rounded-full p-1.5 transition hover:bg-[#4A5E39]/10 active:scale-95"
+                  >
+                    <SkipBack className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1314,8 +1439,18 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       <Play className="ml-0.5 h-4 w-4 fill-current" />
                     )}
                   </button>
-                  <SkipForward className="h-4 w-4 opacity-75" />
-                  <Repeat className="h-4 w-4 opacity-60" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      cyclePlaylistTrack(1);
+                    }}
+                    aria-label="Bài tiếp theo"
+                    className="cursor-pointer rounded-full p-1.5 transition hover:bg-[#4A5E39]/10 active:scale-95"
+                  >
+                    <SkipForward className="h-4 w-4" />
+                  </button>
+                  <Repeat className="h-4 w-4 opacity-50" />
                 </div>
               </section>
 

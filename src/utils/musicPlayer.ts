@@ -960,6 +960,26 @@ class RomanticMusicPlayer {
   public getCurrentTrackId(): string {
     return this.currentTrackId;
   }
+
+  public getPlaybackProgress(): { currentTime: number; duration: number } {
+    if (!this.audioEl) return { currentTime: 0, duration: 0 };
+    const currentTime = Number.isFinite(this.audioEl.currentTime) ? this.audioEl.currentTime : 0;
+    const duration =
+      Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0
+        ? this.audioEl.duration
+        : 0;
+    return { currentTime, duration };
+  }
+
+  public seekTo(seconds: number) {
+    if (!this.audioEl || !Number.isFinite(seconds)) return;
+    try {
+      const dur = Number.isFinite(this.audioEl.duration) ? this.audioEl.duration : 0;
+      this.audioEl.currentTime = Math.max(0, dur > 0 ? Math.min(dur, seconds) : seconds);
+    } catch {
+      // Ignore seek errors on unbuffered streams
+    }
+  }
 }
 
 export const musicPlayer = new RomanticMusicPlayer();

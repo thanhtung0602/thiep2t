@@ -1093,7 +1093,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           <div
             className={`absolute inset-0 bg-gradient-to-b ${
               isCrystalGlassSheet
-                ? 'from-white/10 via-transparent to-white/16'
+                ? seamlessSheet?.isDark
+                  ? 'from-[#081610]/38 via-[#0A1C14]/20 to-[#081610]/46'
+                  : 'from-white/10 via-transparent to-white/16'
                 : canvasMode === 'photo-magazine-overlay'
                   ? baseTokens.isDark
                     ? 'from-[#070A12]/44 via-[#070A12]/28 to-[#070A12]/54'
@@ -1417,7 +1419,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     isMobileFrame
                       ? 'mx-2 my-2 rounded-[22px]'
                       : 'mx-2.5 my-3 max-w-[760px] rounded-[24px] sm:mx-auto sm:my-7 sm:rounded-[30px]'
-                  } overflow-hidden border border-white/65 bg-white/36 shadow-[0_24px_70px_-22px_rgba(24,18,14,0.28)] ring-1 ring-inset ring-white/50 backdrop-blur-[5px]`
+                  } overflow-hidden border ${
+                    seamlessSheet.isDark
+                      ? 'border-[#E6CE97]/22 bg-[#0C1F17]/56 ring-1 ring-inset ring-white/10'
+                      : 'border-white/65 bg-white/36 ring-1 ring-inset ring-white/50'
+                  } shadow-[0_24px_70px_-22px_rgba(24,18,14,0.28)] backdrop-blur-[5px]`
                 : `${
                     isMobileFrame
                       ? 'mx-2 my-2 rounded-[22px]'

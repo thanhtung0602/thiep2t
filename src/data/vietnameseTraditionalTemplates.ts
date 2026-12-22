@@ -894,12 +894,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-canh-luon-tinh-khoi',
     slug: 'gia-huy-khanh-linh-canh-luon',
-    templateName: 'Cánh Lượn Tinh Khôi — Kính Mờ Sân Vườn',
+    templateName: 'Cánh Lượn Tinh Khôi — Poster Kính Mờ',
     subtitle:
-      'Thiết kế nâng cấp kính mờ trong suốt nổi bật trên nền ảnh cưới sân vườn mờ ảo, bố cục 3 cánh lượn tinh khôi, monogram tròn & mở sổ bìa cứng 2 lớp',
+      'Phong cách Poster tạp chí Vogue tối giản trên nền kính mờ trong suốt, ảnh cưới tràn viền không khung phủ sương đáy, chữ nghiêng tinh tế & mở sổ bìa cứng',
     category: 'modern',
     categoryLabel: 'Kính mờ tinh khôi',
-    tags: ['Kính mờ tinh khôi', 'Gập ba cánh lượn', 'Sân vườn', 'Mở sổ bìa cứng'],
+    tags: ['Kính mờ tinh khôi', 'Poster tối giản', 'Không khung', 'Mở sổ bìa cứng'],
     coverLayout: 'vn-canh-luon-tinh-khoi',
     themeId: 'modern-ivory',
     isVip: false,
@@ -947,12 +947,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-kinh-mo-suong-hong',
     slug: 'nhat-minh-thao-nhi-suong-hong',
-    templateName: 'Sương Hồng Anh Đào — Kính Mờ Khung Vòm',
+    templateName: 'Sương Hồng Anh Đào — Thư Pháp & Cánh Hoa',
     subtitle:
-      'Chung nền kính mờ trong suốt nổi trên ảnh cưới lãng mạn, bố cục khung vòm pha lê đứng kèm dải ngày nổi, chữ ký mềm mại & mở hộp pha lê trượt nắp',
+      'Kính mờ sắc hồng anh đào dịu nhẹ, chữ ký thư pháp lệch nhịp không khung, ảnh cưới cắt bo hữu cơ tự do cùng dải ngày chạy dọc & mở hộp pha lê',
     category: 'floral',
     categoryLabel: 'Kính mờ tinh khôi',
-    tags: ['Kính mờ tinh khôi', 'Hồng anh đào', 'Hộp pha lê', 'Lãng mạn'],
+    tags: ['Kính mờ tinh khôi', 'Thư pháp mềm mại', 'Bo hữu cơ', 'Hộp pha lê'],
     coverLayout: 'vn-kinh-mo-suong-hong',
     themeId: 'lotus-pastel',
     isVip: false,
@@ -1000,12 +1000,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-kinh-mo-rung-thong',
     slug: 'tuan-kiet-bao-tram-rung-thong',
-    templateName: 'Rừng Thông Đà Lạt — Kính Mờ Bất Đối Xứng',
+    templateName: 'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
     subtitle:
-      'Chung nền kính mờ trong suốt nổi trên ảnh rừng thông Đà Lạt, bố cục bất đối xứng hai ảnh kép nghiêng Polaroid hiện đại & mở cửa sổ vòm biệt thự',
+      'Kính khói xanh thông đậm đầy chiều sâu nổi trên nền rừng thông Đà Lạt, ảnh ngang điện ảnh 16:10 không khung, số ngày kiến trúc & mở cửa sổ vòm biệt thự',
     category: 'floral',
     categoryLabel: 'Kính mờ tinh khôi',
-    tags: ['Kính mờ tinh khôi', 'Rừng thông Đà Lạt', 'Cửa sổ vòm', 'Xanh sương'],
+    tags: ['Kính khói đậm', 'Điện ảnh 16:10', 'Rừng thông Đà Lạt', 'Cửa sổ vòm'],
     coverLayout: 'vn-kinh-mo-rung-thong',
     themeId: 'garden-floral',
     isVip: true,
@@ -1053,12 +1053,12 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
   {
     id: 'tpl-vn-kinh-mo-hoang-hon',
     slug: 'hoang-long-minh-chau-hoang-hon',
-    templateName: 'Hoàng Hôn Áo Dài — Kính Mờ Nguyệt Viên',
+    templateName: 'Hoàng Hôn Áo Dài — Cửa Sổ Kép Vàng Nắng',
     subtitle:
-      'Chung nền kính mờ trong suốt nổi trên ảnh áo dài cưới Việt Nam, bố cục khung tròn nguyệt viên viền vàng kép, bảng ngày 3 ô & mở quạt lụa bung xòe',
+      'Kính mờ ánh vàng Champagne ấm áp, bố cục 2 cửa sổ ảnh dọc so le không khung kèm monogram tối giản, tên in hoa sang trọng & mở quạt lụa bung xòe',
     category: 'modern',
     categoryLabel: 'Kính mờ tinh khôi',
-    tags: ['Kính mờ tinh khôi', 'Champagne Gold', 'Áo dài cưới', 'Quạt xếp lụa'],
+    tags: ['Kính mờ tinh khôi', 'Cửa sổ kép so le', 'Champagne Gold', 'Quạt xếp lụa'],
     coverLayout: 'vn-kinh-mo-hoang-hon',
     themeId: 'modern-ivory',
     isVip: true,

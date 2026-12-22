@@ -214,14 +214,14 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     modernAccent: 'geometric-medallion-dot',
   }),
 
-  // 10. Cánh Lượn Tinh Khôi — Crystal-Clear Frosted Ivory Glass over Blurred Garden Photo
+  // 10. Cánh Lượn Tinh Khôi — Vogue Editorial Minimalist Crystal Glass
   'vn-canh-luon-tinh-khoi': {
-    label: 'Cánh Lượn Tinh Khôi — Kính Mờ Sân Vườn',
+    label: 'Cánh Lượn Tinh Khôi — Poster Kính Mờ',
     isDark: false,
     purePaperSheet: false,
     texture: 'porcelain-minimal',
-    marginFrame: 'organic-deckle',
-    divider: 'wave-crest',
+    marginFrame: 'double-hairline',
+    divider: 'editorial-rule',
     outerBackdropHex: '#ECEAE6',
     sheetGradient: 'linear-gradient(180deg, rgba(255,253,250,0.44) 0%, rgba(252,250,246,0.34) 60%, rgba(248,245,240,0.44) 100%)',
     ambientAuraCss:
@@ -232,7 +232,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     softBorderHex: 'rgba(255, 255, 255, 0.68)',
     footerTextHex: '#241F1C',
     footerAccentHex: '#8B7344',
-    modernAccent: 'scallop-perforation',
   },
 
   // 11. Mẫu Đơn Hồng Phấn — Pure Rose-White & Subtle Peony Wash Arc
@@ -730,56 +729,54 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerAccentHex: '#6B5CA5',
   },
 
-  // FG-1. Cánh Lượn Sương Hồng — Crystal-Clear Blush Glass over Blurred Wedding Photo
+  // FG-1. Sương Hồng Anh Đào — Romantic Rose-Quartz Calligraphy Glass
   'vn-kinh-mo-suong-hong': {
-    label: 'Cánh Lượn Sương Hồng — Kính Mờ Anh Đào',
+    label: 'Sương Hồng Anh Đào — Thư Pháp & Cánh Hoa',
     isDark: false,
     purePaperSheet: false,
     texture: 'pastel-watercolor',
-    marginFrame: 'organic-deckle',
+    marginFrame: 'botanical-rails',
     divider: 'heart-filigree',
     outerBackdropHex: '#F3E5E8',
-    sheetGradient: 'linear-gradient(180deg, rgba(255,248,250,0.44) 0%, rgba(253,242,245,0.34) 60%, rgba(250,238,242,0.44) 100%)',
+    sheetGradient: 'linear-gradient(180deg, rgba(255,246,249,0.42) 0%, rgba(253,240,244,0.34) 60%, rgba(250,236,241,0.42) 100%)',
     ambientAuraCss:
-      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(255,244,247,0.22) 0%, transparent 64%)',
+      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(255,240,245,0.22) 0%, transparent 64%)',
     patternStrokeHex: '#E0B2BE',
     accentHex: '#A85568',
     softSurfaceBg: 'rgba(255, 249, 250, 0.48)',
     softBorderHex: 'rgba(255, 255, 255, 0.68)',
     footerTextHex: '#45242D',
     footerAccentHex: '#A85568',
-    modernAccent: 'scallop-perforation',
   },
 
-  // FG-2. Cánh Lượn Rừng Thông — Crystal-Clear Sage Glass over Blurred Da Lat Pine Photo
+  // FG-2. Rừng Thông Đà Lạt — Dark Smoked Pine-Emerald Cinema Glass
   'vn-kinh-mo-rung-thong': {
-    label: 'Cánh Lượn Rừng Thông — Kính Mờ Xanh Lá',
-    isDark: false,
+    label: 'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
+    isDark: true,
     purePaperSheet: false,
     texture: 'botanical-parchment',
-    marginFrame: 'organic-deckle',
-    divider: 'botanical-sprig',
-    outerBackdropHex: '#E4EDE7',
-    sheetGradient: 'linear-gradient(180deg, rgba(246,251,248,0.44) 0%, rgba(240,248,243,0.34) 60%, rgba(245,250,247,0.44) 100%)',
+    marginFrame: 'corner-brackets',
+    divider: 'bamboo-joint',
+    outerBackdropHex: '#0D2118',
+    sheetGradient: 'linear-gradient(180deg, rgba(12,30,22,0.58) 0%, rgba(10,26,19,0.48) 60%, rgba(12,30,22,0.62) 100%)',
     ambientAuraCss:
-      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(244,252,247,0.22) 0%, transparent 64%)',
-    patternStrokeHex: '#A7C4B3',
-    accentHex: '#385E4B',
-    softSurfaceBg: 'rgba(247, 252, 248, 0.48)',
-    softBorderHex: 'rgba(255, 255, 255, 0.68)',
-    footerTextHex: '#1F352B',
-    footerAccentHex: '#385E4B',
-    modernAccent: 'scallop-perforation',
+      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(230,206,151,0.12) 0%, transparent 64%)',
+    patternStrokeHex: '#5B8772',
+    accentHex: '#E6CE97',
+    softSurfaceBg: 'rgba(15, 36, 26, 0.56)',
+    softBorderHex: 'rgba(230, 206, 151, 0.24)',
+    footerTextHex: '#EDF5F0',
+    footerAccentHex: '#E6CE97',
   },
 
-  // FG-3. Cánh Lượn Hoàng Hôn — Crystal-Clear Champagne Glass over Blurred Ao Dai Photo
+  // FG-3. Hoàng Hôn Áo Dài — Warm Sunlit Champagne Twin-Window Glass
   'vn-kinh-mo-hoang-hon': {
-    label: 'Cánh Lượn Hoàng Hôn — Kính Mờ Champagne',
+    label: 'Hoàng Hôn Áo Dài — Cửa Sổ Kép Vàng Nắng',
     isDark: false,
     purePaperSheet: false,
     texture: 'marble-veins',
-    marginFrame: 'organic-deckle',
-    divider: 'wave-crest',
+    marginFrame: 'arch-columns',
+    divider: 'crescent-star',
     outerBackdropHex: '#F0E6D6',
     sheetGradient: 'linear-gradient(180deg, rgba(254,250,242,0.46) 0%, rgba(250,244,232,0.36) 60%, rgba(253,249,240,0.46) 100%)',
     ambientAuraCss:
@@ -790,7 +787,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     softBorderHex: 'rgba(255, 255, 255, 0.68)',
     footerTextHex: '#382B1D',
     footerAccentHex: '#9C7232',
-    modernAccent: 'scallop-perforation',
   },
 
   // ART-1. Thư Tình Cổ Tích — Hoa Xanh & Sao Vàng (Full Illustrated Frame Canvas)

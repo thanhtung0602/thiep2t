@@ -525,10 +525,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'minh-khanh-tuong-vy-hong-dao',
     templateName: 'Hồng Đào Đậm — Kem Ánh Nhũ',
     subtitle:
-      'Gam Hồng Đào Đậm rực rỡ hòa cùng nền Kem Ánh Nhũ ngọc trai, mở thiệp bằng phong thư xếp 4 cánh hoa phấn & khuy ngọc trai bung nở 4 hướng',
+      'Gam Hồng Đào Đậm rực rỡ hòa cùng nền Kem Ánh Nhũ ngọc trai, mở thiệp bằng hộp trâm tròn vàng hồng xoay khóa tháo dải lụa để 8 cánh hoa trà bung xoắn ốc',
     category: 'floral',
     categoryLabel: 'Hồng Đào Đậm & Kem Ánh Nhũ',
-    tags: ['Hồng Đào Đậm', 'Kem Ánh Nhũ', 'Dải Lụa Tháo Nơ', 'Vàng Hồng Metallic'],
+    tags: ['Hồng Đào Đậm', 'Kem Ánh Nhũ', 'Hoa Trà 8 Cánh Xoay', 'Vàng Hồng Metallic'],
     coverLayout: 'vn-hong-dao-anh-nhu',
     themeId: 'lotus-pastel',
     isVip: false,

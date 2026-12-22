@@ -3841,12 +3841,16 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   }
 
   // =========================================================================
-  // 6. T2T-006 (THIẾT KẾ MỚI) — THIỆP XẾP 4 CÁNH HOA PHẤN & KHUY NGỌC TRAI
-  //    Couture 4-Petal Diamond-Fold Blush Pocket + Pearl Rose-Gold Clasp
+  // 5. T2T-005 (THIẾT KẾ ĐỘC BẢN MỚI) — HỘP TRÂM HOA TRÀ LỤA ĐÀO 8 CÁNH XOAY MỞ
+  //    Couture Circular Rose-Gold Jewelry Medallion + Rotating Clasp +
+  //    Untying Satin Ribbons + 8-Petal Spiraling Silk Camellia Iris Aperture
   // =========================================================================
-  const petalFlip = isStarted ? 162 : Math.min(105, p * 105);
-  const pearlAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
-  const pocketSize = contained ? 256 : 300;
+  const claspSpin = isStarted ? 135 : p * 110;
+  const claspAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.5);
+  const ribbonPull = isStarted ? 118 : p * 84;
+  const irisSpin = isStarted ? 72 : p * 46;
+  const irisSpread = isStarted ? 116 : p * 64;
+  const medallionSize = contained ? 268 : 308;
 
   return (
     <div
@@ -3857,259 +3861,311 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
       style={{
         touchAction: 'none',
         background:
-          'radial-gradient(circle at 50% 32%, #F3DFD9 0%, #E3C7C0 58%, #D3B3AB 100%)',
+          'radial-gradient(circle at 50% 34%, #6C2336 0%, #4A1524 52%, #2B0B14 100%)',
         fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
-        color: '#5C3438',
+        color: '#FFF6F2',
       }}
       className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
     >
-      {/* Subtle Pearlescent Silk Sheen */}
+      {/* Warm Rose-Gold Atelier Spotlight Glow */}
       <div
         aria-hidden="true"
         style={{
           background:
-            'linear-gradient(135deg, rgba(255,250,248,0.48) 0%, transparent 52%, rgba(182,110,114,0.12) 100%)',
+            'radial-gradient(circle at 50% 46%, rgba(246, 198, 186, 0.24) 0%, rgba(196, 108, 124, 0.08) 44%, transparent 72%)',
         }}
         className="pointer-events-none absolute inset-0"
       />
 
-      {renderAmbientSparks('#FCE5E0')}
+      {renderAmbientSparks('#FAD4CA')}
 
       <motion.div
         animate={
           isFinishing
-            ? { opacity: 0, scale: 1.05, y: -12 }
+            ? { opacity: 0, scale: 1.06, y: -12 }
             : { opacity: 1, scale: 1, y: 0 }
         }
         transition={{ duration: 1.25, ease: SILK_EASE }}
-        className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-6"
+        className="relative z-10 flex w-full max-w-[360px] flex-col items-center gap-5"
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8E5358]">
-          {isBirthday ? 'Thiệp xếp hoa phấn' : 'Trân trọng kính mời'}
-        </p>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#F4C7BC]">
+            {isBirthday ? 'Couture Cameo Keepsake' : 'Trân trọng kính mời'}
+          </p>
+          {cleanGuest && (
+            <p style={GREAT_VIBES} className="text-2xl text-[#FFF5F0] sm:text-[26px]">
+              Kính gửi {cleanGuest}
+            </p>
+          )}
+        </div>
 
-        {/* 4-PETAL DIAMOND-FOLD COUTURE POCKET */}
+        {/* CIRCULAR ROSE-GOLD COUTURE MEDALLION + 8-PETAL SPIRALING SILK IRIS */}
         <div
           onClick={(e) => {
             e.stopPropagation();
             onDirectOpen();
           }}
           style={{
-            width: `${pocketSize}px`,
-            height: `${pocketSize}px`,
-            perspective: '1300px',
+            width: `${medallionSize}px`,
+            height: `${medallionSize}px`,
             cursor: 'pointer',
           }}
-          className="relative"
+          className="relative flex items-center justify-center"
         >
-          {/* Soft Rose Tabletop Shadow */}
-          <div
+          {/* Ambient Luminous Rose-Gold Halo Behind Medallion */}
+          <motion.div
             aria-hidden="true"
-            style={{
-              boxShadow: '0 24px 48px -16px rgba(112, 54, 62, 0.38)',
-            }}
-            className="pointer-events-none absolute inset-1 rounded-[10px]"
-          />
-
-          {/* INNER PEARLESCENT BLUSH-GOLD CARD REVEALED AS ALL 4 PETALS BLOOM OPEN */}
-          <motion.div
             animate={{
-              scale: isStarted ? 1.05 : 0.94 + p * 0.06,
+              scale: isStarted ? 1.18 : 1 + p * 0.1,
+              opacity: isStarted ? 0.92 : 0.55 + p * 0.25,
             }}
-            transition={
-              isDragging
-                ? dragTrans
-                : { duration: 1.9, delay: isStarted ? 0.85 : 0, ease: SILK_EASE }
-            }
-            style={{
-              background: 'linear-gradient(160deg, #FFFDFB 0%, #FDF2EE 60%, #F8E5DF 100%)',
-              border: '1px solid #DFACA4',
-              willChange: 'transform',
-            }}
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-[10px] px-5 text-center"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 rounded-[7px] border border-[#D7968E]/45"
-            />
-            <img
-              src="/images/covers/floral-blush-peony.webp"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-8 -top-8 w-28 opacity-40"
-            />
-            <img
-              src="/images/covers/floral-blush-peony.webp"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-8 -left-8 w-28 rotate-180 opacity-40"
-            />
-
-            <p className="relative z-10 text-[9px] font-semibold uppercase tracking-[0.28em] text-[#B36A67]">
-              {isBirthday ? 'Sweet Celebration' : 'Save The Date'}
-            </p>
-            <h2
-              style={{
-                ...GREAT_VIBES,
-                background:
-                  'linear-gradient(125deg, #9E4950 0%, #D47E7A 52%, #8F3E46 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-              }}
-              className={`relative z-10 mt-1.5 px-2 leading-tight ${
-                contained ? 'text-[30px]' : 'text-[36px]'
-              }`}
-            >
-              {coupleLine}
-            </h2>
-            <div className="relative z-10 my-2 flex items-center gap-2">
-              <span className="h-px w-7 bg-[#D7958C]" />
-              <span className="text-[11px] text-[#C77D76]">❦</span>
-              <span className="h-px w-7 bg-[#D7958C]" />
-            </div>
-            <p
-              style={CORMORANT}
-              className="relative z-10 text-sm font-semibold tracking-[0.14em] text-[#6B3A3E] sm:text-base"
-            >
-              {dottedDate}
-            </p>
-            <p style={LORA} className="relative z-10 mt-1.5 text-[11px] italic text-[#945D61]">
-              {cleanGuest ? `Kính mời ${cleanGuest}` : 'Hân hạnh đón tiếp quý khách'}
-            </p>
-          </motion.div>
-
-          {/* BOTTOM TRIANGULAR PETAL (FOLDS DOWNWARD) */}
-          <motion.div
-            animate={{
-              rotateX: -petalFlip,
-              opacity: isStarted ? 0.16 : 1,
-            }}
-            transition={
-              isDragging
-                ? dragTrans
-                : { duration: 1.85, delay: isStarted ? 0.65 : 0, ease: SILK_EASE }
-            }
-            style={{
-              transformOrigin: '50% 100%',
-              backfaceVisibility: 'hidden',
-              clipPath: 'polygon(0 100%, 100% 100%, 50% 42%)',
-              background: 'linear-gradient(0deg, #F6E2DC 0%, #EFCAC1 100%)',
-              filter: 'drop-shadow(0 -2px 5px rgba(128,62,68,0.16))',
-              willChange: 'transform, opacity',
-            }}
-            className="pointer-events-none absolute inset-0 z-20 rounded-b-[10px]"
-          />
-
-          {/* LEFT TRIANGULAR PETAL (FOLDS LEFTWARD) */}
-          <motion.div
-            animate={{
-              rotateY: -petalFlip,
-              opacity: isStarted ? 0.16 : 1,
-            }}
-            transition={
-              isDragging
-                ? dragTrans
-                : { duration: 1.85, delay: isStarted ? 0.5 : 0, ease: SILK_EASE }
-            }
-            style={{
-              transformOrigin: '0% 50%',
-              backfaceVisibility: 'hidden',
-              clipPath: 'polygon(0 0, 0 100%, 58% 50%)',
-              background: 'linear-gradient(90deg, #F7E5DF 0%, #F1CFC6 100%)',
-              filter: 'drop-shadow(2px 0 5px rgba(128,62,68,0.16))',
-              willChange: 'transform, opacity',
-            }}
-            className="pointer-events-none absolute inset-0 z-25 rounded-l-[10px]"
-          />
-
-          {/* RIGHT TRIANGULAR PETAL (FOLDS RIGHTWARD) */}
-          <motion.div
-            animate={{
-              rotateY: petalFlip,
-              opacity: isStarted ? 0.16 : 1,
-            }}
-            transition={
-              isDragging
-                ? dragTrans
-                : { duration: 1.85, delay: isStarted ? 0.5 : 0, ease: SILK_EASE }
-            }
-            style={{
-              transformOrigin: '100% 50%',
-              backfaceVisibility: 'hidden',
-              clipPath: 'polygon(100% 0, 100% 100%, 42% 50%)',
-              background: 'linear-gradient(270deg, #F7E5DF 0%, #F1CFC6 100%)',
-              filter: 'drop-shadow(-2px 0 5px rgba(128,62,68,0.16))',
-              willChange: 'transform, opacity',
-            }}
-            className="pointer-events-none absolute inset-0 z-25 rounded-r-[10px]"
-          />
-
-          {/* TOP TRIANGULAR PETAL (FOLDS UPWARD FIRST) */}
-          <motion.div
-            animate={{
-              rotateX: petalFlip,
-              opacity: isStarted ? 0.16 : 1,
-            }}
-            transition={
-              isDragging
-                ? dragTrans
-                : { duration: 1.85, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
-            }
-            style={{
-              transformOrigin: '50% 0%',
-              backfaceVisibility: 'hidden',
-              clipPath: 'polygon(0 0, 100% 0, 50% 58%)',
-              background: 'linear-gradient(180deg, #FFF7F4 0%, #F4D5CC 100%)',
-              filter: 'drop-shadow(0 4px 8px rgba(128,62,68,0.22))',
-              willChange: 'transform, opacity',
-            }}
-            className="pointer-events-none absolute inset-0 z-30 rounded-t-[10px]"
-          />
-
-          {/* GUEST NAME SCRIPT ON LOWER FRONT FLAP */}
-          <motion.p
-            animate={{ opacity: pearlAlpha }}
-            transition={isDragging ? dragTrans : { duration: 0.7, ease: SILK_EASE }}
-            style={GREAT_VIBES}
-            className="pointer-events-none absolute inset-x-4 bottom-4 z-35 truncate text-center text-xl text-[#7D4248] sm:text-2xl"
-          >
-            {cleanGuest ? `Kính gửi ${cleanGuest}` : coupleLine}
-          </motion.p>
-
-          {/* CENTER PEARL & ROSE-GOLD RIBBON BROOCH */}
-          <motion.div
-            animate={{
-              opacity: pearlAlpha,
-              scale: isStarted ? 0.6 : 1 - p * 0.28,
-            }}
-            transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
+            transition={isDragging ? dragTrans : { duration: 1.8, ease: SILK_EASE }}
             style={{
               background:
-                'radial-gradient(circle at 32% 28%, #FFFDFB 0%, #F5DCD6 46%, #C98280 100%)',
+                'radial-gradient(circle, rgba(252,213,200,0.45) 0%, rgba(212,126,134,0.16) 58%, transparent 74%)',
+            }}
+            className="pointer-events-none absolute -inset-6 rounded-full"
+          />
+
+          {/* Outer Brushed Rose-Gold Fluted Jewelry Bezel */}
+          <div
+            style={{
+              background:
+                'conic-gradient(from 35deg, #F8DDD5, #D5888A, #9C4953, #EBB4AA, #FFF0EA, #C7747B, #9A4650, #F8DDD5)',
               boxShadow:
-                '0 8px 20px rgba(138, 63, 74, 0.38), inset 0 0 0 3px rgba(255,255,255,0.55)',
+                '0 28px 60px -16px rgba(18, 4, 9, 0.72), inset 0 1px 3px rgba(255,255,255,0.65)',
+            }}
+            className="relative h-full w-full rounded-full p-[9px]"
+          >
+            {/* Engraved Watchmaker Compass Ring Ticks */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 200"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+            >
+              <circle
+                cx="100"
+                cy="100"
+                r="96"
+                fill="none"
+                stroke="#FFF5F0"
+                strokeWidth="0.7"
+                strokeDasharray="1.5 7.5"
+              />
+            </svg>
+
+            {/* INNER APERTURE CHAMBER */}
+            <div
+              style={{
+                background: 'radial-gradient(circle at 50% 42%, #FFFDFB 0%, #FCECE7 65%, #F2D2C9 100%)',
+                boxShadow: 'inset 0 4px 18px rgba(112, 42, 54, 0.26)',
+              }}
+              className="relative h-full w-full overflow-hidden rounded-full border border-white/70"
+            >
+              {/* 1. REVEALED PEARLESCENT COUPLE CAMEO (SHINES THROUGH AS 8 PETALS SPIRAL OPEN) */}
+              <motion.div
+                animate={{
+                  scale: isStarted ? 1.04 : 0.88 + p * 0.12,
+                  opacity: isStarted ? 1 : 0.72 + p * 0.28,
+                }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : { duration: 2.0, delay: isStarted ? 0.55 : 0, ease: SILK_EASE }
+                }
+                style={{ willChange: 'transform, opacity' }}
+                className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+              >
+                {coverPhoto && (
+                  <img
+                    src={coverPhoto}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-top opacity-28"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 48%, rgba(255,252,250,0.88) 0%, rgba(252,235,230,0.84) 62%, rgba(242,206,198,0.92) 100%)',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-full border border-[#D48D88]/55"
+                />
+
+                <p className="relative z-10 text-[8.5px] font-bold uppercase tracking-[0.28em] text-[#B25461]">
+                  {isBirthday ? 'Sweet Milestone' : 'Save The Date'}
+                </p>
+                <h2
+                  style={{
+                    ...GREAT_VIBES,
+                    background:
+                      'linear-gradient(125deg, #8F3344 0%, #D2737A 50%, #862B3C 100%)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    color: 'transparent',
+                  }}
+                  className={`relative z-10 mt-1.5 px-2 leading-[1.08] ${
+                    contained ? 'text-[27px]' : 'text-[32px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <div className="relative z-10 my-2 flex items-center gap-2">
+                  <span className="h-px w-6 bg-[#D7928C]" />
+                  <span className="text-[10px] text-[#C46974]">✦</span>
+                  <span className="h-px w-6 bg-[#D7928C]" />
+                </div>
+                <p
+                  style={CORMORANT}
+                  className="relative z-10 text-sm font-bold tracking-[0.16em] text-[#6B2635] sm:text-base"
+                >
+                  {dottedDate}
+                </p>
+              </motion.div>
+
+              {/* 2. 8-PETAL SPIRALING SILK CAMELLIA IRIS SHUTTER */}
+              <div className="pointer-events-none absolute inset-0 z-20">
+                {Array.from({ length: 8 }).map((_, idx) => {
+                  const baseAngle = idx * 45;
+                  const isEven = idx % 2 === 0;
+                  return (
+                    <motion.div
+                      key={idx}
+                      animate={{
+                        rotate: baseAngle + irisSpin,
+                        opacity: isStarted ? 0.04 : 1,
+                      }}
+                      transition={
+                        isDragging
+                          ? dragTrans
+                          : {
+                              duration: 2.05,
+                              delay: isStarted ? 0.36 + idx * 0.04 : 0,
+                              ease: SILK_EASE,
+                            }
+                      }
+                      style={{
+                        transformOrigin: '50% 50%',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="absolute inset-0"
+                    >
+                      <motion.div
+                        animate={{
+                          y: -irisSpread,
+                          x: isStarted ? 24 : p * 14,
+                          scale: isStarted ? 0.88 : 1,
+                        }}
+                        transition={
+                          isDragging
+                            ? dragTrans
+                            : {
+                                duration: 2.05,
+                                delay: isStarted ? 0.36 + idx * 0.04 : 0,
+                                ease: SILK_EASE,
+                              }
+                        }
+                        style={{
+                          width: '66%',
+                          height: '66%',
+                          left: '17%',
+                          top: '-4%',
+                          borderRadius: '64% 36% 72% 28% / 58% 42% 58% 42%',
+                          background: isEven
+                            ? 'linear-gradient(160deg, #FFF7F4 0%, #F7D9D2 54%, #E6B1AB 100%)'
+                            : 'linear-gradient(160deg, #FDF0EC 0%, #F1C8C1 52%, #DC9B97 100%)',
+                          border: '1px solid rgba(255, 248, 245, 0.72)',
+                          boxShadow:
+                            '0 6px 16px rgba(108, 35, 52, 0.24), inset 0 2px 6px rgba(255,255,255,0.65)',
+                          willChange: 'transform',
+                        }}
+                        className="absolute"
+                      />
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* 3. TWIN FLOWING CORAL-PEACH SATIN RIBBONS (UNTIE & GLIDE LEFT/RIGHT) */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  x: -ribbonPull,
+                  rotate: isStarted ? -16 : -p * 10,
+                  opacity: claspAlpha,
+                }}
+                transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
+                style={{
+                  background:
+                    'linear-gradient(90deg, #A33F52 0%, #D97782 55%, #F2B5B8 100%)',
+                  boxShadow: '0 4px 12px rgba(92, 24, 38, 0.35)',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute left-0 top-1/2 z-30 h-[16px] w-1/2 -translate-y-1/2"
+              />
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  x: ribbonPull,
+                  rotate: isStarted ? 16 : p * 10,
+                  opacity: claspAlpha,
+                }}
+                transition={isDragging ? dragTrans : { duration: 1.15, ease: SILK_EASE }}
+                style={{
+                  background:
+                    'linear-gradient(270deg, #A33F52 0%, #D97782 55%, #F2B5B8 100%)',
+                  boxShadow: '0 4px 12px rgba(92, 24, 38, 0.35)',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute right-0 top-1/2 z-30 h-[16px] w-1/2 -translate-y-1/2"
+              />
+            </div>
+          </div>
+
+          {/* 4. CENTER ROTATING ROSE-GOLD PEARL MONOGRAM CLASP */}
+          <motion.div
+            animate={{
+              rotate: claspSpin,
+              scale: isStarted ? 0.55 : 1 - p * 0.22,
+              opacity: claspAlpha,
+            }}
+            transition={isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }}
+            style={{
+              background:
+                'radial-gradient(circle at 30% 28%, #FFFDFB 0%, #F7DCD4 44%, #C7747B 100%)',
+              boxShadow:
+                '0 12px 26px rgba(48, 12, 22, 0.58), inset 0 0 0 3px rgba(255,255,255,0.68)',
               willChange: 'transform, opacity',
             }}
-            className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full sm:h-[66px] sm:w-[66px]"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full sm:h-[82px] sm:w-[82px]"
           >
-            <span
+            <div
               style={{
-                background: 'linear-gradient(135deg, #B55B60 0%, #D98B83 100%)',
+                background: 'linear-gradient(135deg, #9C3A4C 0%, #CE6D77 52%, #8A2E3F 100%)',
               }}
-              className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-white shadow-inner sm:h-[46px] sm:w-[46px]"
+              className="flex h-[54px] w-[54px] flex-col items-center justify-center rounded-full border border-[#FAD6CC]/75 text-[#FFF8F5] shadow-inner sm:h-[60px] sm:w-[60px]"
             >
               {isBirthday ? (
-                <Cake className="h-4 w-4" />
+                <Cake className="h-5 w-5" />
               ) : (
-                <Heart className="h-4 w-4 fill-current" />
+                <>
+                  <span style={CORMORANT} className="text-[13px] font-bold tracking-[0.14em]">
+                    {sealText}
+                  </span>
+                  <Heart className="mt-0.5 h-2.5 w-2.5 fill-[#FAD4CA] text-[#FAD4CA]" />
+                </>
               )}
-            </span>
+            </div>
           </motion.div>
         </div>
 
         <div className="flex w-full flex-col items-center">
-          {renderPinField(false)}
+          {renderPinField(true)}
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -4118,19 +4174,19 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               onDirectOpen();
             }}
             style={{
-              minHeight: '48px',
+              minHeight: '46px',
               padding: '0 30px',
-              background: 'linear-gradient(135deg, #A95057 0%, #CE7B76 100%)',
-              color: '#FFFBF9',
-              fontSize: '12.5px',
-              fontWeight: 600,
+              background: 'linear-gradient(135deg, #F6CFC5 0%, #D98588 52%, #B54F5E 100%)',
+              color: '#FFFDFC',
+              fontSize: '12px',
+              fontWeight: 700,
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              boxShadow: '0 10px 24px -8px rgba(154, 72, 80, 0.5)',
+              boxShadow: '0 12px 28px -8px rgba(217, 133, 136, 0.52)',
             }}
-            className="cursor-pointer transition hover:brightness-105 active:scale-[0.98]"
+            className="cursor-pointer rounded-full border border-white/40 transition hover:brightness-105 active:scale-[0.98]"
           >
-            Mở cánh thiệp
+            Xoay khóa mở cánh hoa
           </button>
         </div>
       </motion.div>

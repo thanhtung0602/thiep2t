@@ -75,8 +75,8 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   {
     id: 'cinema-silk-ribbon-unveil',
     emoji: '🌸',
-    label: 'Thiệp Xếp 4 Cánh Hoa Phấn • Khuy Ngọc Trai',
-    desc: 'Khuy ngọc trai ánh hồng tháo mở để 4 cánh tam giác giấy phấn bung nở 3D bốn hướng như đóa mẫu đơn',
+    label: 'Hộp Trâm Hoa Trà Lụa Đào • 8 Cánh Xoay Mở',
+    desc: 'Khóa trâm vàng hồng xoay mở và tháo dải lụa đào để 8 cánh hoa trà lụa xoắn ốc bung tròn, hé lộ khung chân dung ngọc trai',
   },
   {
     id: 'cinema-wax-folio-letter',

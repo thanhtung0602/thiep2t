@@ -490,6 +490,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'arch-feather-settle', 'silk-sway', 'wave-float', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.9,
   ]),
+  'vn-thiep-olive-dia-than': sig([
+    'arch-feather-settle', 'silk-sway', 'wave-float', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.9,
+  ]),
 };
 
 /**

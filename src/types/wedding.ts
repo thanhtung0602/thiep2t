@@ -304,7 +304,32 @@ export type CardCanvasMode =
 
 export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'fast' | 'off';
 
-export type BespokeTemplateId = 'flatlay-pearl-couture';
+export type BespokeTemplateId = 'flatlay-pearl-couture' | 'olive-vinyl-botanical';
+
+export interface OliveVinylBespokeData {
+  envelopeHintText?: string;
+  saveTheDateLabel?: string;
+  pillTitleText?: string;
+  announcementEyebrow?: string;
+  ceremonySectionLabel?: string;
+  ceremonyTimeLine?: string;
+  receptionSectionLabel?: string;
+  receptionDateLine?: string;
+  receptionLunarLine?: string;
+  receptionTimeLine?: string;
+  receptionVenueName?: string;
+  receptionAddress?: string;
+  receptionMapUrl?: string;
+  mapButtonLabel?: string;
+  storyQuoteText?: string;
+  guestbookTitle?: string;
+  guestbookSubtitle?: string;
+  giftSectionTitle?: string;
+  giftSectionSubtitle?: string;
+  countdownLabel?: string;
+  closingNoteText?: string;
+  thankYouScript?: string;
+}
 
 export interface FlatLayInfoBlock {
   id: string;
@@ -373,6 +398,7 @@ export interface FlatLayPearlBespokeData {
 export interface CustomDesignConfig {
   bespokeTemplateId?: BespokeTemplateId;
   bespokeData?: FlatLayPearlBespokeData;
+  oliveVinylData?: OliveVinylBespokeData;
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
   canvasMode?: CardCanvasMode;
@@ -548,7 +574,8 @@ export type TemplateCoverLayout =
   | 'vn-vom-da-dia-trung-hai'
   | 'vn-cong-hoa-trang-bau-troi'
   | 'vn-lua-trang-hoa-bi'
-  | 'vn-thiep-giay-lua-ngoc-trai';
+  | 'vn-thiep-giay-lua-ngoc-trai'
+  | 'vn-thiep-olive-dia-than';
 
 export interface TemplateItem {
   id: string;

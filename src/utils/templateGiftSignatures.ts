@@ -880,6 +880,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Thư Mừng Cưới Sáp Ngọc Trai',
     ctaLabel: 'Mở Phong Thư Sáp Ngọc Trai',
   },
+  'vn-thiep-olive-dia-than': {
+    vessel: 'cylindrical-hatbox',
+    palette: 'sage-botanical',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Gửi Mừng Cưới Ô-Liu',
+    ctaLabel: 'Mở Hộp Mừng Cưới',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

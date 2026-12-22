@@ -1,0 +1,2049 @@
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ArrowUp,
+  Camera,
+  CheckCircle2,
+  Heart,
+  Loader2,
+  MapPin,
+  Music,
+  Pause,
+  Play,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { useWedding } from '../../context/WeddingContext';
+import { OliveVinylBespokeData, WeddingCardData } from '../../types/wedding';
+import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
+import { musicPlayer } from '../../utils/musicPlayer';
+import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
+
+const DigitalGiftModal = lazy(() =>
+  import('../DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
+);
+
+export interface OliveVinylBotanicalViewProps {
+  card: WeddingCardData;
+  isPreview?: boolean;
+  isMobileFrame?: boolean;
+  envelopeOpenExternal?: boolean;
+  onEnvelopeOpenChange?: (open: boolean) => void;
+  guestName?: string;
+  animationReplayNonce?: number;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+  activeEditSection?: FlatLaySectionFocusId | null;
+  onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
+  // Direct tap-to-edit callbacks (active in BespokeStudioEditor)
+  onInlinePatchOlive?: (patch: Partial<OliveVinylBespokeData>) => void;
+  onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
+  onInlinePatchFamily?: (patch: {
+    side: 'groom' | 'bride';
+    fatherName?: string;
+    motherName?: string;
+    familyAddress?: string;
+  }) => void;
+  onDirectUploadOlivePhoto?: (
+    slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
+    file: File
+  ) => void;
+  uploadingPhotoSlot?: string | null;
+}
+
+const SCRIPT_FONT = '"Great Vibes", "Alex Brush", "Dancing Script", cursive';
+const SERIF_FONT = '"Cormorant Garamond", "Playfair Display", Georgia, serif';
+const SANS_FONT = '"Be Vietnam Pro", "Montserrat", system-ui, sans-serif';
+
+interface CountdownParts {
+  days: string;
+  hours: string;
+  minutes: string;
+  seconds: string;
+}
+
+function computeCountdown(iso: string): CountdownParts {
+  const target = Date.parse(iso);
+  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
+  const sec = Math.floor(diff / 1000);
+  return {
+    days: String(Math.floor(sec / 86400)).padStart(2, '0'),
+    hours: String(Math.floor((sec % 86400) / 3600)).padStart(2, '0'),
+    minutes: String(Math.floor((sec % 3600) / 60)).padStart(2, '0'),
+    seconds: String(sec % 60).padStart(2, '0'),
+  };
+}
+
+function parseWeddingCalendar(iso: string): {
+  year: number;
+  month: number; // 1..12
+  day: number;
+  dotted: string;
+  cells: Array<number | null>;
+} {
+  const d = new Date(iso);
+  const valid = !Number.isNaN(d.getTime()) ? d : new Date('2026-07-19T11:00:00+07:00');
+  const year = valid.getFullYear();
+  const month = valid.getMonth() + 1;
+  const day = valid.getDate();
+  const dotted = `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`;
+
+  const firstDayJs = new Date(year, month - 1, 1).getDay(); // 0=Sun..6=Sat
+  const mondayOffset = (firstDayJs + 6) % 7; // 0=Mon..6=Sun
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  const cells: Array<number | null> = [];
+  for (let i = 0; i < mondayOffset; i++) cells.push(null);
+  for (let n = 1; n <= daysInMonth; n++) cells.push(n);
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  return { year, month, day, dotted, cells };
+}
+
+/** Original hand-pressed Antique Champagne-Bronze Botanical Wax Seal SVG */
+const BotanicalBronzeWaxSeal: React.FC<{ initials: string; size?: number; className?: string }> = ({
+  initials,
+  size = 64,
+  className = '',
+}) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: '48% 52% 49% 51% / 51% 48% 52% 49%',
+      background:
+        'radial-gradient(circle at 31% 26%, #E5C282 0%, #C29651 28%, #9B6F32 58%, #734E1D 84%, #523410 100%)',
+      boxShadow:
+        '0 8px 18px -4px rgba(34, 24, 12, 0.52), 0 2px 5px rgba(34, 24, 12, 0.34), inset 0 2px 3px rgba(255, 246, 222, 0.45), inset 0 -3px 6px rgba(48, 28, 8, 0.52)',
+    }}
+    className={`relative flex shrink-0 items-center justify-center select-none ${className}`}
+  >
+    <svg
+      viewBox="0 0 80 80"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <circle
+        cx="40"
+        cy="40"
+        r="31"
+        fill="none"
+        stroke="rgba(255, 242, 208, 0.48)"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx="40"
+        cy="40"
+        r="27"
+        fill="none"
+        stroke="rgba(68, 42, 12, 0.34)"
+        strokeWidth="1"
+        strokeDasharray="2 3"
+      />
+      {/* Subtle botanical olive leaf arc */}
+      <path
+        d="M22 50 C18 39, 21 27, 30 20 M58 50 C62 39, 59 27, 50 20"
+        fill="none"
+        stroke="rgba(255, 240, 200, 0.58)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <ellipse cx="22" cy="36" rx="4" ry="2" transform="rotate(-38 22 36)" fill="rgba(255,240,200,0.45)" />
+      <ellipse cx="58" cy="36" rx="4" ry="2" transform="rotate(38 58 36)" fill="rgba(255,240,200,0.45)" />
+    </svg>
+    <span
+      style={{
+        fontFamily: SERIF_FONT,
+        fontSize: Math.max(12, Math.round(size * 0.25)),
+        textShadow: '0 1px 1px rgba(62,38,12,0.7), 0 -1px 0 rgba(255,242,208,0.38)',
+      }}
+      className="relative z-10 font-semibold italic tracking-wider text-[#FFF4DA]"
+    >
+      {initials}
+    </span>
+  </div>
+);
+
+/** Original White Gardenia / Camellia Botanical Sprig SVG (copyright-safe bespoke vector art) */
+const WhiteGardeniaSprig: React.FC<{ className?: string }> = ({ className = 'w-14' }) => (
+  <svg viewBox="0 0 110 72" fill="none" aria-hidden="true" className={className}>
+    {/* Soft olive leaves */}
+    <path d="M18 46 C4 42, 2 28, 16 24 C26 28, 28 40, 18 46 Z" fill="#6F8658" opacity="0.88" />
+    <path d="M88 46 C104 40, 106 26, 92 22 C82 28, 80 40, 88 46 Z" fill="#5D7447" opacity="0.85" />
+    <path d="M36 52 C22 60, 10 56, 8 46 C18 42, 30 44, 36 52 Z" fill="#829969" opacity="0.78" />
+    <path d="M74 52 C88 60, 100 56, 102 46 C92 42, 80 44, 74 52 Z" fill="#789060" opacity="0.78" />
+    {/* Outer creamy gardenia petals */}
+    <g filter="drop-shadow(0 3px 5px rgba(34,42,24,0.22))">
+      <ellipse cx="55" cy="22" rx="14" ry="16" fill="#FFFFFF" />
+      <ellipse cx="38" cy="34" rx="15" ry="12" transform="rotate(-18 38 34)" fill="#FBF8F1" />
+      <ellipse cx="72" cy="34" rx="15" ry="12" transform="rotate(18 72 34)" fill="#FBF8F1" />
+      <ellipse cx="44" cy="46" rx="14" ry="11" transform="rotate(20 44 46)" fill="#F6F1E6" />
+      <ellipse cx="66" cy="46" rx="14" ry="11" transform="rotate(-20 66 46)" fill="#F6F1E6" />
+      {/* Inner rosette */}
+      <circle cx="55" cy="35" r="11" fill="#FFFDF9" stroke="#EAE2D2" strokeWidth="0.9" />
+      <circle cx="55" cy="35" r="5" fill="#F0D898" />
+      <circle cx="53.5" cy="33.5" r="1.5" fill="#C79948" />
+      <circle cx="57" cy="35.5" r="1.4" fill="#C79948" />
+    </g>
+  </svg>
+);
+
+/** Original Delicate Botanical Olive Fern Branch SVG */
+const OliveFernSprig: React.FC<{ className?: string }> = ({ className = 'w-14' }) => (
+  <svg viewBox="0 0 80 120" fill="none" aria-hidden="true" className={className}>
+    <path d="M40 114 C36 82, 42 46, 52 10" stroke="#5E7549" strokeWidth="1.8" strokeLinecap="round" />
+    {[
+      { cx: 31, cy: 90, r: -34 },
+      { cx: 48, cy: 84, r: 30 },
+      { cx: 28, cy: 66, r: -38 },
+      { cx: 51, cy: 58, r: 32 },
+      { cx: 34, cy: 42, r: -32 },
+      { cx: 55, cy: 34, r: 28 },
+      { cx: 45, cy: 19, r: -14 },
+    ].map((leaf, i) => (
+      <ellipse
+        key={i}
+        cx={leaf.cx}
+        cy={leaf.cy}
+        rx="11"
+        ry="4.2"
+        transform={`rotate(${leaf.r} ${leaf.cx} ${leaf.cy})`}
+        fill={i % 2 === 0 ? '#748B5B' : '#566C41'}
+        opacity="0.9"
+      />
+    ))}
+  </svg>
+);
+
+/** Realistic Glossy Black 33⅓ RPM Vinyl Record SVG + Couple Photo Center Label */
+const VinylRecordDisc: React.FC<{
+  photoUrl: string;
+  size: number;
+  spinning: boolean;
+  onClick?: () => void;
+  className?: string;
+}> = ({ photoUrl, size, spinning, onClick, className = '' }) => {
+  const prefersReduced = useReducedMotion();
+  return (
+    <div
+      onClick={onClick}
+      style={{
+        width: size,
+        height: size,
+        animation: spinning && !prefersReduced ? 'spin 11s linear infinite' : 'none',
+        boxShadow:
+          '0 18px 34px -10px rgba(24, 22, 18, 0.55), 0 4px 10px rgba(24, 22, 18, 0.28)',
+      }}
+      className={`relative shrink-0 rounded-full ${onClick ? 'cursor-pointer' : ''} ${className}`}
+    >
+      {/* Glossy grooved vinyl body */}
+      <div
+        style={{
+          background:
+            'repeating-radial-gradient(circle at 50% 50%, #141414 0px, #141414 2px, #252525 2.5px, #121212 4px)',
+        }}
+        className="absolute inset-0 rounded-full border border-[#3B3B3B]"
+      />
+      {/* Conical Studio Specular Light Reflection */}
+      <div
+        aria-hidden="true"
+        style={{
+          background:
+            'conic-gradient(from 25deg, rgba(255,255,255,0.22) 0deg, transparent 36deg, transparent 150deg, rgba(255,255,255,0.18) 185deg, transparent 225deg, transparent 360deg)',
+        }}
+        className="pointer-events-none absolute inset-0 rounded-full"
+      />
+      {/* Center Couple Photo Record Label */}
+      <div
+        style={{
+          width: '39%',
+          height: '39%',
+        }}
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[2.5px] border-[#DFC79A]/85 bg-[#2A2A2A] shadow-inner"
+      >
+        <img src={photoUrl} alt="" className="h-full w-full object-cover object-top" />
+        {/* Center Spindle Pin */}
+        <span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#E6D7BA] bg-[#1A1A1A] shadow" />
+      </div>
+    </div>
+  );
+};
+
+interface InlineTextProps {
+  value: string;
+  onCommit?: (next: string) => void;
+  multiline?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  ariaLabel?: string;
+}
+
+const InlineEditableText: React.FC<InlineTextProps> = ({
+  value,
+  onCommit,
+  multiline = false,
+  className = '',
+  style,
+  ariaLabel,
+}) => {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+
+  if (!onCommit) {
+    return (
+      <span style={style} className={className}>
+        {value}
+      </span>
+    );
+  }
+
+  if (editing) {
+    const finish = () => {
+      setEditing(false);
+      if (draft !== value) onCommit(draft);
+    };
+    return multiline ? (
+      <textarea
+        autoFocus
+        rows={3}
+        aria-label={ariaLabel}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={finish}
+        onClick={(e) => e.stopPropagation()}
+        style={style}
+        className={`w-full rounded-lg border border-[#C6A35B] bg-white/95 px-2 py-1 text-center text-[#24211E] shadow-md outline-none ${className}`}
+      />
+    ) : (
+      <input
+        autoFocus
+        type="text"
+        aria-label={ariaLabel}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={finish}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') finish();
+          if (e.key === 'Escape') {
+            setDraft(value);
+            setEditing(false);
+          }
+        }}
+        onClick={(e) => e.stopPropagation()}
+        style={style}
+        className={`w-full max-w-full rounded-lg border border-[#C6A35B] bg-white/95 px-2 py-0.5 text-center text-[#24211E] shadow-md outline-none ${className}`}
+      />
+    );
+  }
+
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      title="Nhấn trực tiếp để sửa chữ"
+      aria-label={ariaLabel}
+      onClick={(e) => {
+        e.stopPropagation();
+        setEditing(true);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setEditing(true);
+        }
+      }}
+      style={style}
+      className={`cursor-text rounded px-0.5 transition hover:outline hover:outline-1 hover:outline-dashed hover:outline-[#C6A35B]/80 ${className}`}
+    >
+      {value}
+    </span>
+  );
+};
+
+interface InlinePhotoProps {
+  src: string;
+  alt: string;
+  slotKey: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`;
+  onUpload?: (
+    slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
+    file: File
+  ) => void;
+  uploading?: boolean;
+  onZoom?: (url: string) => void;
+  className?: string;
+  imgClassName?: string;
+}
+
+const InlinePhotoFrame: React.FC<InlinePhotoProps> = ({
+  src,
+  alt,
+  slotKey,
+  onUpload,
+  uploading = false,
+  onZoom,
+  className = '',
+  imgClassName = 'h-full w-full object-cover',
+}) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  return (
+    <div
+      onClick={(e) => {
+        if (onUpload) {
+          e.stopPropagation();
+          inputRef.current?.click();
+        } else if (onZoom) {
+          onZoom(src);
+        }
+      }}
+      className={`group relative overflow-hidden ${onUpload || onZoom ? 'cursor-pointer' : ''} ${className}`}
+    >
+      <img src={src} alt={alt} className={imgClassName} />
+      {onUpload && (
+        <>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onUpload(slotKey, file);
+              e.target.value = '';
+            }}
+          />
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#2C3A23] shadow">
+              {uploading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Camera className="h-3 w-3" />
+              )}
+              <span>Đổi ảnh</span>
+            </span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+const FLOATING_PETALS = [
+  { left: '12%', delay: '0s', dur: '13s', color: '#E8C56E', size: 8 },
+  { left: '34%', delay: '-4s', dur: '16s', color: '#F3D2D8', size: 9 },
+  { left: '62%', delay: '-2s', dur: '14s', color: '#E5BE64', size: 7 },
+  { left: '84%', delay: '-7s', dur: '15s', color: '#C6D4B2', size: 8 },
+  { left: '48%', delay: '-9s', dur: '17s', color: '#F4DFB0', size: 6 },
+];
+
+export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = ({
+  card,
+  isPreview = false,
+  isMobileFrame = false,
+  envelopeOpenExternal,
+  onEnvelopeOpenChange,
+  guestName,
+  animationReplayNonce = 0,
+  scrollContainerRef,
+  onSelectEditSection,
+  onInlinePatchOlive,
+  onInlinePatchCouple,
+  onInlinePatchFamily,
+  onDirectUploadOlivePhoto,
+  uploadingPhotoSlot,
+}) => {
+  const prefersReduced = useReducedMotion();
+  const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
+  const data = useMemo(() => resolveOliveVinylData(card), [card]);
+  const calendar = useMemo(() => parseWeddingCalendar(card.targetIsoDate), [card.targetIsoDate]);
+
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [unsealing, setUnsealing] = useState(false);
+  const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
+
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [likedTrack, setLikedTrack] = useState(true);
+  const [progressPct, setProgressPct] = useState(18);
+  const [countdown, setCountdown] = useState<CountdownParts>(() =>
+    computeCountdown(card.targetIsoDate)
+  );
+  const [giftModalOpen, setGiftModalOpen] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+
+  // Live Guestbook & RSVP state
+  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpMessage, setRsvpMessage] = useState('');
+  const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
+  const [rsvpDone, setRsvpDone] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+
+  const wishes = getWishesBySlug(card.slug);
+
+  useEffect(() => {
+    const unsub = musicPlayer.subscribe((playing) => {
+      setIsMusicPlaying(playing);
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    setCountdown(computeCountdown(card.targetIsoDate));
+    const timer = window.setInterval(() => {
+      setCountdown(computeCountdown(card.targetIsoDate));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [card.targetIsoDate]);
+
+  useEffect(() => {
+    if (!isMusicPlaying) return;
+    const t = window.setInterval(() => {
+      setProgressPct((p) => (p >= 98 ? 4 : p + 0.65));
+    }, 600);
+    return () => window.clearInterval(t);
+  }, [isMusicPlaying]);
+
+  useEffect(() => {
+    if (animationReplayNonce > 0 && envelopeOpenExternal === undefined) {
+      setInternalOpen(false);
+      setUnsealing(false);
+    }
+  }, [animationReplayNonce, envelopeOpenExternal]);
+
+  const toggleMusic = () => {
+    if (!card.music?.enabled) return;
+    if (isMusicPlaying) {
+      musicPlayer.stop();
+    } else {
+      musicPlayer.startAuto(
+        card.music.trackId || 'until-i-found-you-vocal',
+        card.music.customAudioUrl
+      );
+    }
+  };
+
+  const handleOpenEnvelope = () => {
+    if (unsealing || isOpen) return;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(14);
+      }
+    } catch {
+      // Ignore unsupported browsers
+    }
+    if (card.music?.enabled && !isPreview) {
+      musicPlayer.startAuto(
+        card.music.trackId || 'until-i-found-you-vocal',
+        card.music.customAudioUrl
+      );
+    }
+    setUnsealing(true);
+    window.setTimeout(() => {
+      setUnsealing(false);
+      if (onEnvelopeOpenChange) {
+        onEnvelopeOpenChange(true);
+      } else {
+        setInternalOpen(true);
+      }
+    }, 950);
+  };
+
+  const handleScrollTop = () => {
+    if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleSubmitGuestbook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = rsvpName.trim();
+    if (!cleanName) {
+      setRsvpError('Vui lòng nhập tên của bạn nhé!');
+      return;
+    }
+    setRsvpSubmitting(true);
+    setRsvpError(null);
+    try {
+      submitRsvp({
+        slug: card.slug,
+        guestName: cleanName,
+        phone: '',
+        status: rsvpStatus,
+        guestCount: rsvpStatus === 'attending' ? 1 : 0,
+        side: 'groom',
+        note: rsvpMessage.trim(),
+      });
+      if (rsvpMessage.trim()) {
+        submitWish({
+          slug: card.slug,
+          authorName: cleanName,
+          relationship: 'Khách mời',
+          message: rsvpMessage.trim(),
+        });
+      }
+      setRsvpDone(true);
+      setRsvpMessage('');
+    } catch {
+      setRsvpError('Không thể gửi ngay lúc này. Bạn vui lòng thử lại sau ít giây.');
+    } finally {
+      setRsvpSubmitting(false);
+    }
+  };
+
+  const initials = `${card.groom.shortName.trim().charAt(0).toUpperCase() || 'M'}&${
+    card.bride.shortName.trim().charAt(0).toUpperCase() || 'T'
+  }`;
+
+  const photoGroom = card.groom.avatarUrl || '/images/vn-wedding/groom-vest-ivory.webp';
+  const photoBride = card.bride.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp';
+  const photoHero = card.heroPhotoUrl || '/images/vn-wedding/couple-garden-sunlight.webp';
+  const galleryPhotos = [
+    card.gallery[0] || '/images/vn-wedding/couple-studio-ivory.webp',
+    card.gallery[1] || '/images/vn-wedding/couple-garden-sunlight.webp',
+    card.gallery[2] || '/images/vn-wedding/couple-dalat-pine.webp',
+    card.gallery[3] || '/images/vn-wedding/couple-editorial-bw.webp',
+    card.gallery[4] || '/images/vn-wedding/couple-aodai-ivory.webp',
+    card.gallery[5] || '/images/vn-wedding/couple-aodai-red.webp',
+  ];
+
+  const elapsedSec = Math.round((progressPct / 100) * 218);
+  const elapsedDisplay = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
+
+  return (
+    <div
+      style={{
+        fontFamily: SANS_FONT,
+        backgroundColor: '#F3EEE4',
+        color: '#343D2C',
+      }}
+      className={`relative w-full ${
+        isMobileFrame ? 'min-h-full' : 'min-h-[100dvh] sm:py-6'
+      } flex flex-col items-center justify-start`}
+    >
+      {/* MAIN PORTRAIT EDITORIAL SHEET (max-w-[460px] on desktop, edge-to-edge on phone) */}
+      <div
+        style={{
+          background: 'linear-gradient(180deg, #FCF9F3 0%, #FAF5EB 50%, #F7F1E5 100%)',
+        }}
+        className={`relative w-full overflow-x-clip ${
+          isMobileFrame
+            ? 'min-h-full'
+            : 'max-w-[460px] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+        }`}
+      >
+        {/* Ultra-fine 350gsm Cotton Paper Fiber Micro-Grain */}
+        <div
+          aria-hidden="true"
+          className="physical-paper-grain pointer-events-none absolute inset-0 z-[1] opacity-85"
+        />
+
+        {/* Delicate Falling Botanical Petals */}
+        {!prefersReduced && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"
+          >
+            {FLOATING_PETALS.map((petal, idx) => (
+              <span
+                key={idx}
+                style={{
+                  left: petal.left,
+                  top: '-16px',
+                  width: petal.size,
+                  height: petal.size * 0.65,
+                  backgroundColor: petal.color,
+                  borderRadius: '70% 10% 70% 10%',
+                  opacity: 0.65,
+                  animation: `t2tCoverFall ${petal.dur} linear ${petal.delay} infinite`,
+                }}
+                className="absolute"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* ====================================================================
+            SCENE 0: CLOSED 1-SCREEN SEALED OLIVE ENVELOPE COVER
+           ==================================================================== */}
+        <AnimatePresence mode="wait">
+          {!isOpen ? (
+            <motion.section
+              key="olive-closed-cover"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => onSelectEditSection?.('envelope')}
+              className={`relative z-10 flex w-full flex-col items-center justify-center px-6 text-center ${
+                isMobileFrame ? 'min-h-[620px] py-10' : 'min-h-[100dvh] sm:min-h-[760px] py-12'
+              }`}
+            >
+              {guestName && (
+                <p
+                  style={{ fontFamily: SERIF_FONT }}
+                  className="mb-6 text-base italic tracking-wide text-[#5B694C]"
+                >
+                  Trân trọng kính mời <strong className="font-semibold text-[#334426]">{guestName}</strong>
+                </p>
+              )}
+
+              {/* Tactile 3D Moss-Olive Envelope */}
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Chạm mở phong bì thiệp cưới"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenEnvelope();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenEnvelope();
+                  }
+                }}
+                style={{ perspective: '1200px' }}
+                className="group relative w-full max-w-[330px] cursor-pointer select-none"
+              >
+                {/* Ground Tabletop Contact Shadow */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(36, 46, 26, 0.42) 0%, rgba(36, 46, 26, 0.14) 55%, transparent 76%)',
+                    filter: 'blur(8px)',
+                  }}
+                  className="pointer-events-none absolute -bottom-4 inset-x-4 h-7 rounded-full"
+                />
+
+                {/* Envelope Base Rectangle */}
+                <div
+                  style={{
+                    aspectRatio: '1.52 / 1',
+                    background:
+                      'linear-gradient(150deg, #536940 0%, #445834 52%, #354727 100%)',
+                    boxShadow:
+                      '0 20px 42px -12px rgba(34, 46, 24, 0.48), inset 0 1px 0 rgba(255,255,255,0.22)',
+                  }}
+                  className="relative w-full overflow-visible rounded-[4px]"
+                >
+                  {/* Folded Side & Bottom Flap Creases */}
+                  <svg
+                    viewBox="0 0 330 218"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                  >
+                    <defs>
+                      <linearGradient id="ov-left" x1="0" y1="0" x2="1" y2="0.6">
+                        <stop offset="0%" stopColor="#586F44" />
+                        <stop offset="100%" stopColor="#415531" />
+                      </linearGradient>
+                      <linearGradient id="ov-right" x1="1" y1="0" x2="0" y2="0.6">
+                        <stop offset="0%" stopColor="#4E643B" />
+                        <stop offset="100%" stopColor="#3B4E2C" />
+                      </linearGradient>
+                      <linearGradient id="ov-bottom" x1="0.5" y1="0" x2="0.5" y2="1">
+                        <stop offset="0%" stopColor="#566D42" />
+                        <stop offset="100%" stopColor="#3F5230" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="0,0 165,120 0,218" fill="url(#ov-left)" />
+                    <polygon points="330,0 165,120 330,218" fill="url(#ov-right)" />
+                    <polygon points="0,218 165,96 330,218" fill="rgba(22,30,14,0.18)" />
+                    <polygon points="0,218 165,100 330,218" fill="url(#ov-bottom)" />
+                    <polyline
+                      points="0,218 165,100 330,218"
+                      fill="none"
+                      stroke="rgba(220,234,202,0.16)"
+                      strokeWidth="1"
+                    />
+                  </svg>
+
+                  {/* Top Triangular Flap (Hinges open smoothly in 3D!) */}
+                  <motion.div
+                    animate={{ rotateX: unsealing ? 168 : 0 }}
+                    transition={{ duration: 0.9, ease: [0.32, 0.04, 0.22, 1] }}
+                    style={{
+                      transformOrigin: '50% 0%',
+                      filter: 'drop-shadow(0 8px 10px rgba(18, 26, 12, 0.34))',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[62%]"
+                  >
+                    <svg viewBox="0 0 330 136" className="h-full w-full" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="ov-top" x1="0.5" y1="0" x2="0.5" y2="1">
+                          <stop offset="0%" stopColor="#5E7549" />
+                          <stop offset="68%" stopColor="#4A5F38" />
+                          <stop offset="100%" stopColor="#3D502D" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="0,0 330,0 165,132" fill="url(#ov-top)" />
+                      <line
+                        x1="2"
+                        y1="1"
+                        x2="328"
+                        y2="1"
+                        stroke="rgba(255,255,255,0.24)"
+                        strokeWidth="1.5"
+                      />
+                    </svg>
+                  </motion.div>
+
+                  {/* Tucked White Gardenia Blossom Sprig on Left of Seal */}
+                  <motion.div
+                    animate={unsealing ? { opacity: 0, x: -16, rotate: -14 } : { opacity: 1 }}
+                    transition={{ duration: 0.6 }}
+                    className="pointer-events-none absolute left-[24%] top-[43%] z-30 -rotate-[18deg]"
+                  >
+                    <WhiteGardeniaSprig className="w-16" />
+                  </motion.div>
+
+                  {/* Center Embossed Antique Bronze Botanical Wax Seal */}
+                  <motion.div
+                    animate={
+                      unsealing
+                        ? { scale: 0.55, opacity: 0, rotate: -18 }
+                        : { scale: [1, 1.045, 1] }
+                    }
+                    transition={
+                      unsealing
+                        ? { duration: 0.5 }
+                        : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    className="absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2"
+                  >
+                    <BotanicalBronzeWaxSeal initials={initials} size={66} />
+                  </motion.div>
+                </div>
+              </div>
+
+              {/* Subtle Open Instruction */}
+              <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.26em] text-[#66725B]">
+                —{' '}
+                <InlineEditableText
+                  value={data.envelopeHintText}
+                  onCommit={
+                    onInlinePatchOlive
+                      ? (v) => onInlinePatchOlive({ envelopeHintText: v })
+                      : undefined
+                  }
+                  ariaLabel="Dòng hướng dẫn mở phong bì"
+                />{' '}
+                —
+              </p>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenEnvelope();
+                }}
+                className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#475C37]/35 bg-[#475C37] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF6EE] shadow-[0_12px_26px_-10px_rgba(52,71,39,0.55)] transition hover:brightness-110 active:scale-[0.97]"
+              >
+                <span>Mở thiệp mời</span>
+              </button>
+            </motion.section>
+          ) : (
+            /* ====================================================================
+               OPENED FULL SCROLLABLE WEDDING INVITATION (8 SEAMLESS SCENES)
+               ==================================================================== */
+            <motion.div
+              key="olive-opened-body"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex w-full flex-col items-center pb-10"
+            >
+              {/* --------------------------------------------------------------
+                  SCENE 1: OPENED OLIVE ENVELOPE + 2 POLAROIDS + VINYL + TORN NOTE
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('hero')}
+                className="relative flex w-full flex-col items-center px-5 pb-6 pt-8 text-center"
+              >
+                <div className="relative mx-auto mt-2 w-full max-w-[332px] pt-[126px]">
+                  {/* Opened Olive Triangular Top Flap Behind Polaroids */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+                      background:
+                        'linear-gradient(180deg, #3D502E 0%, #4E653C 78%, #344526 100%)',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[132px] shadow-md"
+                  />
+
+                  {/* Peeking Glossy Black Vinyl Record on Right */}
+                  <motion.div
+                    initial={{ x: -24, opacity: 0, rotate: -20 }}
+                    animate={{ x: 0, opacity: 1, rotate: 0 }}
+                    transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute -right-3 top-[50px] z-[5]"
+                  >
+                    <VinylRecordDisc
+                      photoUrl={photoHero}
+                      size={112}
+                      spinning={isMusicPlaying}
+                      onClick={toggleMusic}
+                    />
+                  </motion.div>
+
+                  {/* Left Botanical Olive Fern Sprig */}
+                  <div className="pointer-events-none absolute -left-5 top-[82px] z-20 -rotate-[14deg]">
+                    <OliveFernSprig className="w-16 drop-shadow-sm" />
+                  </div>
+
+                  {/* Two Angled Polaroid Portraits Emerging from Inside the Envelope */}
+                  <div className="relative z-10 -mt-[86px] flex items-end justify-center px-4">
+                    <motion.div
+                      initial={{ y: 26, opacity: 0, rotate: -4 }}
+                      animate={{ y: 0, opacity: 1, rotate: -7 }}
+                      transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      className="w-[49%] bg-white p-1.5 pb-4 shadow-[0_12px_26px_-8px_rgba(32,38,24,0.34)]"
+                    >
+                      <InlinePhotoFrame
+                        src={photoGroom}
+                        alt={card.groom.shortName}
+                        slotKey="groomAvatar"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'groomAvatar'}
+                        onZoom={setLightboxUrl}
+                        className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
+                        imgClassName="h-full w-full object-cover object-top"
+                      />
+                    </motion.div>
+                    <motion.div
+                      initial={{ y: 32, opacity: 0, rotate: 4 }}
+                      animate={{ y: 0, opacity: 1, rotate: 7 }}
+                      transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="-ml-3 w-[49%] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-8px_rgba(32,38,24,0.36)]"
+                    >
+                      <InlinePhotoFrame
+                        src={photoBride}
+                        alt={card.bride.shortName}
+                        slotKey="brideAvatar"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'brideAvatar'}
+                        onZoom={setLightboxUrl}
+                        className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
+                        imgClassName="h-full w-full object-cover object-top"
+                      />
+                    </motion.div>
+                  </div>
+
+                  {/* Torn-Edge Cream Paper "SAVE THE DATE" Note Rising Out */}
+                  <motion.div
+                    initial={{ y: 24, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      background: 'linear-gradient(175deg, #FFFDF8 0%, #F4ECE0 100%)',
+                      clipPath:
+                        'polygon(0% 4%, 4% 0%, 10% 3%, 17% 0%, 24% 3%, 33% 1%, 41% 4%, 52% 0%, 62% 3%, 72% 0%, 82% 3%, 91% 0%, 97% 4%, 100% 10%, 99% 96%, 94% 100%, 84% 97%, 72% 100%, 58% 97%, 44% 100%, 28% 97%, 14% 100%, 3% 97%, 0% 92%)',
+                      boxShadow: '0 10px 22px -6px rgba(38, 32, 20, 0.28)',
+                    }}
+                    className="relative z-20 mx-auto -mt-8 w-[84%] -rotate-[8deg] px-4 py-4 text-center"
+                  >
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-lg font-medium uppercase tracking-[0.2em] text-[#5B4F3B] sm:text-xl"
+                    >
+                      <InlineEditableText
+                        value={data.saveTheDateLabel}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ saveTheDateLabel: v })
+                            : undefined
+                        }
+                        ariaLabel="Nhãn Save The Date"
+                      />
+                    </p>
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="mt-0.5 text-xl font-semibold tracking-[0.14em] text-[#3F4F31]"
+                    >
+                      {calendar.dotted}
+                    </p>
+                  </motion.div>
+
+                  {/* Front Moss-Olive Pocket Overlay */}
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(155deg, #4E653C 0%, #435733 56%, #344726 100%)',
+                      boxShadow: '0 22px 40px -14px rgba(32, 44, 22, 0.45)',
+                    }}
+                    className="relative z-30 -mt-10 h-[142px] w-full overflow-hidden rounded-b-[4px]"
+                  >
+                    <svg
+                      viewBox="0 0 332 142"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    >
+                      <polygon points="0,0 166,86 0,142" fill="#526940" />
+                      <polygon points="332,0 166,86 332,142" fill="#465C36" />
+                      <polygon points="0,142 166,64 332,142" fill="#587045" />
+                      <polyline
+                        points="0,142 166,64 332,142"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.16)"
+                        strokeWidth="1"
+                      />
+                    </svg>
+                    {/* Tucked White Blossom + Bronze Wax Seal on Pocket Front */}
+                    <div className="pointer-events-none absolute left-[24%] top-[24%] z-10 -rotate-[16deg]">
+                      <WhiteGardeniaSprig className="w-14" />
+                    </div>
+                    <div className="absolute left-1/2 top-[48%] z-20 -translate-x-1/2 -translate-y-1/2">
+                      <BotanicalBronzeWaxSeal initials={initials} size={56} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Couple Script Names + Dotted Date + Botanical Stem Divider */}
+                <div className="mt-7 flex flex-col items-center">
+                  <h1
+                    style={{ fontFamily: SCRIPT_FONT }}
+                    className="text-[36px] leading-tight text-[#2E3826] sm:text-[42px]"
+                  >
+                    <InlineEditableText
+                      value={card.groom.shortName}
+                      onCommit={
+                        onInlinePatchCouple
+                          ? (v) => onInlinePatchCouple({ groomName: v })
+                          : undefined
+                      }
+                      ariaLabel="Tên chú rể"
+                    />{' '}
+                    <span className="mx-1 text-[#8D713E]">–</span>{' '}
+                    <InlineEditableText
+                      value={card.bride.shortName}
+                      onCommit={
+                        onInlinePatchCouple
+                          ? (v) => onInlinePatchCouple({ brideName: v })
+                          : undefined
+                      }
+                      ariaLabel="Tên cô dâu"
+                    />
+                  </h1>
+                  <p
+                    style={{ fontFamily: SERIF_FONT }}
+                    className="mt-1 text-2xl font-medium tracking-[0.14em] text-[#435235]"
+                  >
+                    {calendar.dotted}
+                  </p>
+                  <div className="mt-3 flex items-center justify-center">
+                    <WhiteGardeniaSprig className="w-16" />
+                  </div>
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 2: INTERACTIVE SPINNING VINYL MUSIC PLAYER
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('envelope')}
+                className="flex w-full flex-col items-center px-6 py-7 text-center"
+              >
+                <VinylRecordDisc
+                  photoUrl={photoHero}
+                  size={168}
+                  spinning={isMusicPlaying}
+                  onClick={toggleMusic}
+                />
+
+                <p className="mt-4 text-sm font-medium tracking-wide text-[#3D4634]">
+                  {card.music?.trackTitle || 'I Do — Acoustic Love Ballad'}
+                </p>
+
+                {/* Live Scrub Bar */}
+                <div className="mt-3 w-full max-w-[270px]">
+                  <div className="relative h-1 w-full rounded-full bg-[#DDD5C7]">
+                    <div
+                      style={{ width: `${progressPct}%` }}
+                      className="h-full rounded-full bg-[#4A5E39] transition-all duration-500"
+                    />
+                    <span
+                      style={{ left: `${progressPct}%` }}
+                      className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#4A5E39] shadow"
+                    />
+                  </div>
+                  <div className="mt-2 flex items-center justify-center gap-2 text-[11px] tabular-nums text-[#7C7568]">
+                    <span>{elapsedDisplay} / 3:38</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLikedTrack((l) => !l);
+                      }}
+                      aria-label="Yêu thích bài hát"
+                      className="cursor-pointer transition hover:scale-110"
+                    >
+                      <Heart
+                        className={`h-3.5 w-3.5 ${
+                          likedTrack ? 'fill-[#4A5E39] text-[#4A5E39]' : 'text-[#8C8477]'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Audio Player Controls */}
+                <div className="mt-3 flex items-center justify-center gap-5 text-[#2E3626]">
+                  <Shuffle className="h-4 w-4 opacity-60" />
+                  <SkipBack className="h-4 w-4 opacity-75" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleMusic();
+                    }}
+                    aria-label={isMusicPlaying ? 'Tạm dừng nhạc' : 'Phát nhạc cưới'}
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#2E3826] text-[#FAF6EE] shadow-md transition hover:scale-105 active:scale-95"
+                  >
+                    {isMusicPlaying ? (
+                      <Pause className="h-4 w-4 fill-current" />
+                    ) : (
+                      <Play className="ml-0.5 h-4 w-4 fill-current" />
+                    )}
+                  </button>
+                  <SkipForward className="h-4 w-4 opacity-75" />
+                  <Repeat className="h-4 w-4 opacity-60" />
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 3: "THIỆP MỜI CƯỚI" OLIVE PILL + SECOND ENVELOPE COLLAGE
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('hero')}
+                className="flex w-full flex-col items-center px-6 py-4 text-center"
+              >
+                <div className="relative flex w-full max-w-[300px] flex-col items-center pt-5">
+                  <div className="pointer-events-none absolute top-0 z-10">
+                    <WhiteGardeniaSprig className="w-16" />
+                  </div>
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(135deg, #526A40 0%, #415631 60%, #354727 100%)',
+                      boxShadow: '0 14px 28px -12px rgba(45, 62, 32, 0.55)',
+                    }}
+                    className="w-full rounded-full px-6 py-3.5 text-center"
+                  >
+                    <p
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="text-[28px] leading-none text-[#FAF6EE]"
+                    >
+                      <InlineEditableText
+                        value={data.pillTitleText}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ pillTitleText: v })
+                            : undefined
+                        }
+                        ariaLabel="Tiêu đề Thiệp Mời Cưới"
+                      />
+                    </p>
+                  </div>
+                </div>
+
+                {/* Second Opened Olive Envelope Pocket with 2 Tilted Ceremony Polaroids */}
+                <div className="relative mx-auto mt-10 w-full max-w-[310px] pt-16">
+                  {/* Open Back Triangle */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+                      background: '#3F532F',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-20"
+                  />
+                  {/* Two Ceremony Polaroids */}
+                  <div className="relative z-10 -mt-10 flex items-center justify-center px-3">
+                    <div className="w-[50%] -rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]">
+                      <InlinePhotoFrame
+                        src={galleryPhotos[0]}
+                        alt="Ảnh cưới 1"
+                        slotKey="gallery:0"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'gallery:0'}
+                        onZoom={setLightboxUrl}
+                        className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
+                      />
+                    </div>
+                    <div className="-ml-2 w-[50%] rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_24px_-8px_rgba(32,38,24,0.3)]">
+                      <InlinePhotoFrame
+                        src={galleryPhotos[1]}
+                        alt="Ảnh cưới 2"
+                        slotKey="gallery:1"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'gallery:1'}
+                        onZoom={setLightboxUrl}
+                        className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
+                      />
+                    </div>
+                  </div>
+                  {/* Front Olive Envelope Pocket */}
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(155deg, #4B623A 0%, #3C502E 62%, #314224 100%)',
+                    }}
+                    className="relative z-20 -mt-9 h-[118px] w-full overflow-hidden rounded-b-[12px] shadow-[0_18px_36px_-14px_rgba(30,42,20,0.45)]"
+                  >
+                    <svg viewBox="0 0 310 118" className="h-full w-full" aria-hidden="true">
+                      <polygon points="0,0 155,74 0,118" fill="#51683F" />
+                      <polygon points="310,0 155,74 310,118" fill="#435833" />
+                      <polygon points="0,118 155,54 310,118" fill="#566E43" />
+                    </svg>
+                  </div>
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 4: WAX-SEALED FORMAL WEDDING ANNOUNCEMENT CARD
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('story')}
+                className="relative mt-10 w-full px-5"
+              >
+                <div className="relative mx-auto rounded-[16px] border border-[#E6DEC8] bg-[#FFFDF9] px-5 pb-8 pt-12 text-center shadow-[0_16px_42px_-16px_rgba(44,54,34,0.2)]">
+                  {/* Top Overlapping Wax Seal Crest */}
+                  <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+                    <BotanicalBronzeWaxSeal initials={initials} size={60} />
+                  </div>
+
+                  <p className="whitespace-pre-line text-[11px] font-semibold uppercase leading-relaxed tracking-[0.22em] text-[#5B684E]">
+                    <InlineEditableText
+                      value={data.announcementEyebrow}
+                      multiline
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ announcementEyebrow: v })
+                          : undefined
+                      }
+                      ariaLabel="Lời báo tin lễ thành hôn"
+                    />
+                  </p>
+
+                  {/* Flowing Vertical Calligraphy Couple Names */}
+                  <div className="my-5 flex flex-col items-center">
+                    <h2
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="text-[40px] leading-tight text-[#2B3523]"
+                    >
+                      <InlineEditableText
+                        value={card.groom.shortName}
+                        onCommit={
+                          onInlinePatchCouple
+                            ? (v) => onInlinePatchCouple({ groomName: v })
+                            : undefined
+                        }
+                        ariaLabel="Tên chú rể trong thiệp báo tin"
+                      />
+                    </h2>
+                    <span
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="my-0.5 text-2xl text-[#9A7438]"
+                    >
+                      &amp;
+                    </span>
+                    <h2
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="text-[40px] leading-tight text-[#2B3523]"
+                    >
+                      <InlineEditableText
+                        value={card.bride.shortName}
+                        onCommit={
+                          onInlinePatchCouple
+                            ? (v) => onInlinePatchCouple({ brideName: v })
+                            : undefined
+                        }
+                        ariaLabel="Tên cô dâu trong thiệp báo tin"
+                      />
+                    </h2>
+                  </div>
+
+                  {/* Two-Column Family Parents Block (NHÀ TRAI & NHÀ GÁI) */}
+                  <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[#ECE4D4] pt-5 text-center">
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6A785B]">
+                        NHÀ TRAI
+                      </p>
+                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                        <InlineEditableText
+                          value={card.groom.fatherName}
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'groom', fatherName: v })
+                              : undefined
+                          }
+                          ariaLabel="Bố chú rể"
+                        />
+                      </p>
+                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                        <InlineEditableText
+                          value={card.groom.motherName}
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'groom', motherName: v })
+                              : undefined
+                          }
+                          ariaLabel="Mẹ chú rể"
+                        />
+                      </p>
+                      <p className="pt-0.5 text-[10.5px] leading-snug text-[#706A5E]">
+                        <InlineEditableText
+                          value={card.groom.familyAddress}
+                          multiline
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'groom', familyAddress: v })
+                              : undefined
+                          }
+                          ariaLabel="Địa chỉ nhà trai"
+                        />
+                      </p>
+                    </div>
+
+                    <div className="space-y-1 border-l border-[#ECE4D4] pl-3">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6A785B]">
+                        NHÀ GÁI
+                      </p>
+                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                        <InlineEditableText
+                          value={card.bride.fatherName}
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'bride', fatherName: v })
+                              : undefined
+                          }
+                          ariaLabel="Bố cô dâu"
+                        />
+                      </p>
+                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                        <InlineEditableText
+                          value={card.bride.motherName}
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'bride', motherName: v })
+                              : undefined
+                          }
+                          ariaLabel="Mẹ cô dâu"
+                        />
+                      </p>
+                      <p className="pt-0.5 text-[10.5px] leading-snug text-[#706A5E]">
+                        <InlineEditableText
+                          value={card.bride.familyAddress}
+                          multiline
+                          onCommit={
+                            onInlinePatchFamily
+                              ? (v) => onInlinePatchFamily({ side: 'bride', familyAddress: v })
+                              : undefined
+                          }
+                          ariaLabel="Địa chỉ nhà gái"
+                        />
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Ornamental Divider + Ceremony Date */}
+                  <div className="my-5 flex items-center justify-center gap-3 opacity-70">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B8A88A]" />
+                    <span className="text-xs text-[#8E7342]">❦</span>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B8A88A]" />
+                  </div>
+
+                  <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#5B684E]">
+                    <InlineEditableText
+                      value={data.ceremonySectionLabel}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ ceremonySectionLabel: v })
+                          : undefined
+                      }
+                      ariaLabel="Tiêu đề Lễ Thành Hôn"
+                    />
+                  </p>
+                  <p className="mt-1.5 text-2xl font-extrabold tracking-[0.12em] text-[#283320]">
+                    {calendar.dotted}
+                  </p>
+                  <p className="mt-1 text-[11px] italic text-[#736D60]">
+                    ({card.lunarDateDisplay})
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#4A593C]">
+                    <InlineEditableText
+                      value={data.ceremonyTimeLine}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ ceremonyTimeLine: v })
+                          : undefined
+                      }
+                      ariaLabel="Giờ lễ thành hôn"
+                    />
+                  </p>
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 5: RECEPTION EVENT CARD ("TIỆC MỪNG LỄ THÀNH HÔN")
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('venue')}
+                className="mt-6 w-full px-5"
+              >
+                <div className="rounded-[18px] border border-[#DDD4C1] bg-[#FFFDF8] p-6 text-center shadow-[0_14px_34px_-16px_rgba(44,54,34,0.16)]">
+                  <p
+                    style={{ fontFamily: SERIF_FONT }}
+                    className="text-lg font-semibold uppercase tracking-[0.18em] text-[#415333]"
+                  >
+                    <InlineEditableText
+                      value={data.receptionSectionLabel}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ receptionSectionLabel: v })
+                          : undefined
+                      }
+                      ariaLabel="Tiêu đề Tiệc Mừng"
+                    />
+                  </p>
+                  <p className="mt-2 text-xs font-medium text-[#5F6954]">
+                    <InlineEditableText
+                      value={data.receptionTimeLine}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ receptionTimeLine: v })
+                          : undefined
+                      }
+                      ariaLabel="Giờ tiệc mừng"
+                    />
+                  </p>
+                  <p className="mt-2 text-[26px] font-extrabold tracking-[0.12em] text-[#283320]">
+                    <InlineEditableText
+                      value={data.receptionDateLine}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ receptionDateLine: v })
+                          : undefined
+                      }
+                      ariaLabel="Ngày tiệc mừng"
+                    />
+                  </p>
+                  <p className="mt-1 text-[11px] italic text-[#736D60]">
+                    <InlineEditableText
+                      value={data.receptionLunarLine}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ receptionLunarLine: v })
+                          : undefined
+                      }
+                      ariaLabel="Ngày âm lịch tiệc mừng"
+                    />
+                  </p>
+
+                  <div className="my-4 flex flex-col items-center">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#475C37]/10 text-[#475C37]">
+                      <MapPin className="h-5 w-5" />
+                    </div>
+                    <p className="mt-2.5 text-sm font-bold text-[#2C3724]">
+                      <InlineEditableText
+                        value={data.receptionVenueName}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ receptionVenueName: v })
+                            : undefined
+                        }
+                        ariaLabel="Tên địa điểm tiệc"
+                      />
+                    </p>
+                    <p className="mt-1 max-w-[280px] text-xs leading-relaxed text-[#6E675A]">
+                      <InlineEditableText
+                        value={data.receptionAddress}
+                        multiline
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ receptionAddress: v })
+                            : undefined
+                        }
+                        ariaLabel="Địa chỉ tiệc cưới"
+                      />
+                    </p>
+                  </div>
+
+                  <a
+                    href={data.receptionMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-2 inline-flex w-full max-w-[250px] items-center justify-center gap-2 rounded-full border border-[#475C37] bg-transparent px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#3B4E2D] transition hover:bg-[#475C37] hover:text-[#FAF6EE]"
+                  >
+                    <span>{data.mapButtonLabel}</span>
+                  </a>
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 6: EDITORIAL STORY PHOTO COLLAGE + CALLIGRAPHY QUOTE
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('hero')}
+                className="mt-8 w-full px-3"
+              >
+                {/* Wide Landscape Photo 1 */}
+                <InlinePhotoFrame
+                  src={photoHero}
+                  alt="Ảnh cưới nổi bật"
+                  slotKey="heroPhotoUrl"
+                  onUpload={onDirectUploadOlivePhoto}
+                  uploading={uploadingPhotoSlot === 'heroPhotoUrl'}
+                  onZoom={setLightboxUrl}
+                  className="aspect-[16/10] w-full rounded-[6px] bg-[#E8E2D5] shadow-sm"
+                />
+
+                {/* 3-Column Vertical Portrait Triptych */}
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {[2, 3, 4].map((idx) => (
+                    <InlinePhotoFrame
+                      key={idx}
+                      src={galleryPhotos[idx]}
+                      alt={`Khoảnh khắc ${idx + 1}`}
+                      slotKey={`gallery:${idx}`}
+                      onUpload={onDirectUploadOlivePhoto}
+                      uploading={uploadingPhotoSlot === `gallery:${idx}`}
+                      onZoom={setLightboxUrl}
+                      className="aspect-[3/4.2] w-full rounded-[4px] bg-[#E8E2D5] shadow-sm"
+                    />
+                  ))}
+                </div>
+
+                {/* Romantic Calligraphy Quote */}
+                <div className="px-4 py-7 text-center">
+                  <p
+                    style={{ fontFamily: SCRIPT_FONT }}
+                    className="whitespace-pre-line text-[25px] leading-snug text-[#465638]"
+                  >
+                    <InlineEditableText
+                      value={data.storyQuoteText}
+                      multiline
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ storyQuoteText: v })
+                          : undefined
+                      }
+                      ariaLabel="Câu trích dẫn tình yêu"
+                    />
+                  </p>
+                </div>
+
+                {/* Wide Celebration Photo 2 */}
+                <InlinePhotoFrame
+                  src={galleryPhotos[5]}
+                  alt="Khoảnh khắc hạnh phúc"
+                  slotKey="gallery:5"
+                  onUpload={onDirectUploadOlivePhoto}
+                  uploading={uploadingPhotoSlot === 'gallery:5'}
+                  onZoom={setLightboxUrl}
+                  className="aspect-[16/10] w-full rounded-[6px] bg-[#E8E2D5] shadow-sm"
+                />
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 7: ARCHED MOSS-OLIVE GUESTBOOK & RSVP PAVILION ("Sổ lưu bút")
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('rsvp')}
+                className="mt-8 w-full px-5"
+              >
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(175deg, #526940 0%, #455935 55%, #374929 100%)',
+                    boxShadow: '0 22px 46px -16px rgba(42, 56, 30, 0.45)',
+                  }}
+                  className="rounded-t-[175px] rounded-b-[24px] px-6 pb-8 pt-14 text-center text-[#FAF6EE]"
+                >
+                  <h2
+                    style={{ fontFamily: SCRIPT_FONT }}
+                    className="text-[40px] leading-none text-[#FFFDF8]"
+                  >
+                    <InlineEditableText
+                      value={data.guestbookTitle}
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ guestbookTitle: v })
+                          : undefined
+                      }
+                      ariaLabel="Tiêu đề Sổ lưu bút"
+                    />
+                  </h2>
+                  <p className="mx-auto mt-3 max-w-[290px] whitespace-pre-line text-[11.5px] leading-relaxed text-[#EBF1E4]/90">
+                    <InlineEditableText
+                      value={data.guestbookSubtitle}
+                      multiline
+                      onCommit={
+                        onInlinePatchOlive
+                          ? (v) => onInlinePatchOlive({ guestbookSubtitle: v })
+                          : undefined
+                      }
+                      ariaLabel="Lời nhắn sổ lưu bút"
+                    />
+                  </p>
+
+                  {rsvpDone ? (
+                    <div className="mt-6 rounded-2xl border border-white/25 bg-white/12 p-5 text-center backdrop-blur-sm">
+                      <CheckCircle2 className="mx-auto h-9 w-9 text-[#E8D08B]" />
+                      <p className="mt-2 text-sm font-semibold text-white">
+                        Cảm ơn bạn đã gửi lời chúc &amp; xác nhận!
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRsvpDone(false);
+                        }}
+                        className="mt-3 cursor-pointer rounded-full border border-white/40 px-4 py-1.5 text-[11px] font-semibold text-white/90 hover:bg-white/10"
+                      >
+                        Gửi thêm lời chúc khác
+                      </button>
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={handleSubmitGuestbook}
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-6 space-y-3 text-left"
+                    >
+                      <input
+                        type="text"
+                        value={rsvpName}
+                        onChange={(e) => setRsvpName(e.target.value)}
+                        placeholder="Tên của bạn là?"
+                        className="w-full rounded-xl bg-white px-4 py-3 text-xs text-[#2B3323] placeholder:text-[#8E9388] outline-none ring-2 ring-transparent transition focus:ring-[#D7BC7B]"
+                      />
+                      <textarea
+                        rows={4}
+                        value={rsvpMessage}
+                        onChange={(e) => setRsvpMessage(e.target.value)}
+                        placeholder="Gửi lời chúc thân thương!"
+                        className="w-full resize-none rounded-xl bg-white px-4 py-3 text-xs text-[#2B3323] placeholder:text-[#8E9388] outline-none ring-2 ring-transparent transition focus:ring-[#D7BC7B]"
+                      />
+
+                      <div className="pt-1">
+                        <p className="mb-2 text-[11.5px] font-medium text-[#EFF4E8]">
+                          Bạn có đến tham dự không?
+                        </p>
+                        <div className="space-y-2">
+                          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium text-[#2E3826]">
+                            <input
+                              type="radio"
+                              name="olive-rsvp-status"
+                              checked={rsvpStatus === 'attending'}
+                              onChange={() => setRsvpStatus('attending')}
+                              className="h-4 w-4 accent-[#475C37]"
+                            />
+                            <span>Mình có thể đến tham dự</span>
+                          </label>
+                          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-medium text-[#2E3826]">
+                            <input
+                              type="radio"
+                              name="olive-rsvp-status"
+                              checked={rsvpStatus === 'declined'}
+                              onChange={() => setRsvpStatus('declined')}
+                              className="h-4 w-4 accent-[#475C37]"
+                            />
+                            <span>Mình không thể đến tham dự</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      {rsvpError && (
+                        <p className="text-center text-[11px] font-semibold text-[#FDE68A]">
+                          {rsvpError}
+                        </p>
+                      )}
+
+                      <div className="pt-2 text-center">
+                        <button
+                          type="submit"
+                          disabled={rsvpSubmitting}
+                          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-8 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#364828] shadow-lg transition hover:brightness-95 active:scale-95 disabled:opacity-60"
+                        >
+                          {rsvpSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                          <span>GỬI XÁC NHẬN</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+
+                {/* Live Guest Wishes Scrollable Feed Below Pavilion */}
+                {wishes.length > 0 && (
+                  <div className="mt-4 max-h-56 space-y-2.5 overflow-y-auto rounded-2xl border border-[#E6DEC8] bg-[#FFFDF9] p-3.5 shadow-xs">
+                    {wishes.slice(0, 8).map((w) => (
+                      <div
+                        key={w.id}
+                        className="rounded-xl border border-[#EFE8DA] bg-[#FAF7F0] px-3.5 py-2.5 text-left"
+                      >
+                        <p className="text-xs font-bold text-[#3D4E2E]">{w.authorName}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#57544C]">{w.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 8: DYNAMIC "SAVE the DATE" MONTHLY CALENDAR WITH HEART
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('countdown')}
+                className="mt-10 w-full px-6 text-center"
+              >
+                <div className="flex items-baseline justify-center gap-2">
+                  <span
+                    style={{ fontFamily: SERIF_FONT }}
+                    className="text-2xl font-medium uppercase tracking-[0.18em] text-[#2F3927]"
+                  >
+                    SAVE
+                  </span>
+                  <span
+                    style={{ fontFamily: SCRIPT_FONT }}
+                    className="text-3xl text-[#526940]"
+                  >
+                    the
+                  </span>
+                  <span
+                    style={{ fontFamily: SERIF_FONT }}
+                    className="text-2xl font-medium uppercase tracking-[0.18em] text-[#2F3927]"
+                  >
+                    DATE
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#5B684E]">
+                  THÁNG {calendar.month} - {calendar.year}
+                </p>
+
+                <div className="mt-5 grid grid-cols-7 gap-y-2.5 text-center">
+                  {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((dow) => (
+                    <span
+                      key={dow}
+                      className="text-[11px] font-bold uppercase tracking-wider text-[#3F4E31]"
+                    >
+                      {dow}
+                    </span>
+                  ))}
+                  {calendar.cells.map((dayNum, idx) => {
+                    const isWeddingDay = dayNum === calendar.day;
+                    return (
+                      <div
+                        key={idx}
+                        className="relative flex h-9 items-center justify-center text-xs font-medium text-[#3D4635]"
+                      >
+                        {dayNum !== null && (
+                          <>
+                            {isWeddingDay && (
+                              <svg
+                                viewBox="0 0 40 38"
+                                aria-hidden="true"
+                                className="pointer-events-none absolute h-9 w-9 text-[#8E3538]"
+                                fill="none"
+                              >
+                                <path
+                                  d="M20 33 C11 26, 4 20, 4 12.5 C4 7.5, 8 4, 12.8 4 C16.2 4, 18.7 5.9, 20 8.2 C21.3 5.9, 23.8 4, 27.2 4 C32 4, 36 7.5, 36 12.5 C36 20, 29 26, 20 33 Z"
+                                  stroke="currentColor"
+                                  strokeWidth="1.9"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            )}
+                            <span
+                              className={
+                                isWeddingDay ? 'relative z-10 font-extrabold text-[#7B282B]' : ''
+                              }
+                            >
+                              {dayNum}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 9A: "GỬI MỪNG CƯỚI" DUAL CIRCULAR PORTRAITS (VIETQR)
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('gifts')}
+                className="mt-10 w-full px-6 text-center"
+              >
+                <h2
+                  style={{ fontFamily: SCRIPT_FONT }}
+                  className="text-[36px] leading-tight text-[#435535]"
+                >
+                  <InlineEditableText
+                    value={data.giftSectionTitle}
+                    onCommit={
+                      onInlinePatchOlive
+                        ? (v) => onInlinePatchOlive({ giftSectionTitle: v })
+                        : undefined
+                    }
+                    ariaLabel="Tiêu đề Gửi mừng cưới"
+                  />
+                </h2>
+                <p className="mx-auto mt-1.5 max-w-[270px] text-xs leading-relaxed text-[#6E685C]">
+                  <InlineEditableText
+                    value={data.giftSectionSubtitle}
+                    multiline
+                    onCommit={
+                      onInlinePatchOlive
+                        ? (v) => onInlinePatchOlive({ giftSectionSubtitle: v })
+                        : undefined
+                    }
+                    ariaLabel="Lời cảm ơn mừng cưới"
+                  />
+                </p>
+
+                <div className="mt-6 grid grid-cols-2 gap-4">
+                  {/* Groom Gift Column */}
+                  <div className="flex flex-col items-center">
+                    <div className="h-28 w-28 rounded-full border-2 border-[#C8BDA7] p-1 shadow-md sm:h-32 sm:w-32">
+                      <InlinePhotoFrame
+                        src={photoGroom}
+                        alt={card.groom.shortName}
+                        slotKey="groomAvatar"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'groomAvatar'}
+                        onZoom={setLightboxUrl}
+                        className="h-full w-full rounded-full"
+                        imgClassName="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                    <p className="mt-2.5 text-[11px] font-medium text-[#756E61]">Chú Rể</p>
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-lg font-bold text-[#2C3724]"
+                    >
+                      {card.groom.shortName}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGiftModalOpen(true);
+                      }}
+                      className="mt-2.5 cursor-pointer rounded-md border border-[#475C37]/70 bg-white px-5 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
+                    >
+                      Mừng cưới
+                    </button>
+                  </div>
+
+                  {/* Bride Gift Column */}
+                  <div className="flex flex-col items-center">
+                    <div className="h-28 w-28 rounded-full border-2 border-[#C8BDA7] p-1 shadow-md sm:h-32 sm:w-32">
+                      <InlinePhotoFrame
+                        src={photoBride}
+                        alt={card.bride.shortName}
+                        slotKey="brideAvatar"
+                        onUpload={onDirectUploadOlivePhoto}
+                        uploading={uploadingPhotoSlot === 'brideAvatar'}
+                        onZoom={setLightboxUrl}
+                        className="h-full w-full rounded-full"
+                        imgClassName="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                    <p className="mt-2.5 text-[11px] font-medium text-[#756E61]">Cô Dâu</p>
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-lg font-bold text-[#2C3724]"
+                    >
+                      {card.bride.shortName}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGiftModalOpen(true);
+                      }}
+                      className="mt-2.5 cursor-pointer rounded-md border border-[#475C37]/70 bg-white px-5 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
+                    >
+                      Mừng cưới
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* --------------------------------------------------------------
+                  SCENE 9B: FULL-BLEED PHOTO FINALE + LIVE COUNTDOWN + "THANK YOU!"
+                 -------------------------------------------------------------- */}
+              <section
+                onClick={() => onSelectEditSection?.('countdown')}
+                className="relative mt-10 w-full overflow-hidden"
+              >
+                <div className="relative flex min-h-[380px] w-full flex-col items-center justify-end px-5 pb-12 pt-20 text-center">
+                  <img
+                    src={galleryPhotos[3] || photoHero}
+                    alt="Khoảnh khắc kết thiệp"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                  />
+                  {/* Soft Atmospheric Cream-to-Smoked Gradient Scrim for 4.5:1 Readability */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(250,245,235,0.92) 0%, rgba(44,54,34,0.34) 36%, rgba(36,44,28,0.72) 100%)',
+                    }}
+                    className="pointer-events-none absolute inset-0"
+                  />
+
+                  <div className="relative z-10 w-full">
+                    <p
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="text-[34px] leading-none text-white drop-shadow"
+                    >
+                      <InlineEditableText
+                        value={data.countdownLabel}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ countdownLabel: v })
+                            : undefined
+                        }
+                        ariaLabel="Tiêu đề đếm ngược"
+                      />
+                    </p>
+
+                    {/* 4 Olive-Glass Live Ticking Countdown Boxes */}
+                    <div className="mx-auto mt-4 grid max-w-[320px] grid-cols-4 gap-2">
+                      {[
+                        { val: countdown.days, lbl: 'Ngày' },
+                        { val: countdown.hours, lbl: 'Giờ' },
+                        { val: countdown.minutes, lbl: 'Phút' },
+                        { val: countdown.seconds, lbl: 'Giây' },
+                      ].map((box) => (
+                        <div
+                          key={box.lbl}
+                          className="rounded-md border border-white/25 bg-[#465B36]/88 px-2 py-3 text-white shadow-lg backdrop-blur-sm"
+                        >
+                          <p className="text-lg font-bold tabular-nums leading-none">{box.val}</p>
+                          <p className="mt-1 text-[10px] font-medium text-white/85">{box.lbl}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="mx-auto mt-5 max-w-[300px] text-xs leading-relaxed text-[#FAF6EE]/95 drop-shadow-xs">
+                      <InlineEditableText
+                        value={data.closingNoteText}
+                        multiline
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ closingNoteText: v })
+                            : undefined
+                        }
+                        ariaLabel="Lời cảm ơn cuối thiệp"
+                      />
+                    </p>
+
+                    <p
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="mt-4 text-[38px] leading-none text-[#F7E9C8] drop-shadow"
+                    >
+                      <InlineEditableText
+                        value={data.thankYouScript}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ thankYouScript: v })
+                            : undefined
+                        }
+                        ariaLabel="Chữ Thank You"
+                      />
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* FLOATING BOTTOM CONTROLS (Music Disc Toggle + Scroll To Top — matching reference UX) */}
+        <div
+          className={`${
+            isMobileFrame ? 'sticky bottom-3' : 'fixed bottom-5'
+          } pointer-events-none z-40 flex w-full max-w-[460px] items-center justify-between px-4`}
+        >
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+            className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D8CEBC] bg-white/92 text-[#435535] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+          >
+            {isMusicPlaying ? (
+              <Music className="h-4 w-4 animate-spin" style={{ animationDuration: '5s' }} />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
+          </button>
+
+          {isOpen && (
+            <button
+              type="button"
+              onClick={handleScrollTop}
+              aria-label="Cuộn lên đầu thiệp"
+              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#3E5030] bg-white/92 text-[#2E3826] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* LIVE VIETQR DIGITAL GIFT MODAL */}
+      <Suspense fallback={null}>
+        {giftModalOpen && (
+          <DigitalGiftModal
+            isOpen={giftModalOpen}
+            onClose={() => setGiftModalOpen(false)}
+            groomShortName={card.groom.shortName}
+            brideShortName={card.bride.shortName}
+            bankGroom={card.bankGroom}
+            bankBride={card.bankBride}
+            themeId={card.themeId}
+          />
+        )}
+      </Suspense>
+
+      {/* SIMPLE PHOTO LIGHTBOX */}
+      <AnimatePresence>
+        {lightboxUrl && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxUrl(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Đóng ảnh"
+              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Ảnh phóng to"
+              className="max-h-[86dvh] max-w-full rounded-xl object-contain shadow-2xl"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

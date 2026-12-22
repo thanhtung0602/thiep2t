@@ -36,6 +36,7 @@ import {
   BespokeTemplateId,
   FlatLayInfoBlock,
   FlatLayPearlBespokeData,
+  OliveVinylBespokeData,
   WeddingTimelineItem,
 } from '../../types/wedding';
 import {
@@ -45,6 +46,7 @@ import {
   formatVndShort,
   isBespokeTemplateLayout,
   resolveFlatLayPearlData,
+  resolveOliveVinylData,
 } from '../../utils/bespokeTemplates';
 import { exportGuestListToExcel } from '../../utils/excelExport';
 import {
@@ -108,8 +110,10 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   const { isAuthenticated, refreshUser } = useAuth();
 
   const meta = BESPOKE_TEMPLATE_REGISTRY[bespokeId];
+  const isOliveVinyl = bespokeId === 'olive-vinyl-botanical';
   const ownsRetailTemplate = hasPurchasedRetailTemplate(bespokeId);
   const bespoke = useMemo(() => resolveFlatLayPearlData(draft), [draft]);
+  const oliveData = useMemo(() => resolveOliveVinylData(draft), [draft]);
   const timelineItems = useMemo(
     () => (draft.timeline && draft.timeline.length > 0 ? draft.timeline : DEFAULT_FLATLAY_TIMELINE),
     [draft.timeline]
@@ -178,6 +182,83 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
         },
       },
     }));
+  };
+
+  const patchOlive = (patch: Partial<OliveVinylBespokeData>) => {
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: {
+        ...prev.customDesign,
+        bespokeTemplateId: bespokeId,
+        oliveVinylData: {
+          ...prev.customDesign?.oliveVinylData,
+          ...patch,
+        },
+      },
+    }));
+  };
+
+  const handleInlinePatchFamily = ({
+    side,
+    fatherName,
+    motherName,
+    familyAddress,
+  }: {
+    side: 'groom' | 'bride';
+    fatherName?: string;
+    motherName?: string;
+    familyAddress?: string;
+  }) => {
+    updateDraft((prev) => ({
+      ...prev,
+      [side]: {
+        ...prev[side],
+        ...(fatherName !== undefined ? { fatherName } : {}),
+        ...(motherName !== undefined ? { motherName } : {}),
+        ...(familyAddress !== undefined ? { familyAddress } : {}),
+      },
+    }));
+  };
+
+  const handleOliveImageUpload = async (
+    slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
+    file?: File | null
+  ) => {
+    if (!file) return;
+    setUploadError(null);
+    setUploadingSlot(slot);
+    try {
+      const uploadedUrl = await uploadMediaFile(file);
+      if (slot === 'heroPhotoUrl') {
+        updateDraft((prev) => ({ ...prev, heroPhotoUrl: uploadedUrl }));
+      } else if (slot === 'groomAvatar') {
+        updateDraft((prev) => ({
+          ...prev,
+          groom: { ...prev.groom, avatarUrl: uploadedUrl },
+        }));
+      } else if (slot === 'brideAvatar') {
+        updateDraft((prev) => ({
+          ...prev,
+          bride: { ...prev.bride, avatarUrl: uploadedUrl },
+        }));
+      } else if (slot.startsWith('gallery:')) {
+        const idx = Number(slot.split(':')[1]);
+        updateDraft((prev) => {
+          const next = [...prev.gallery];
+          while (next.length <= idx) {
+            next.push('/images/vn-wedding/couple-studio-ivory.webp');
+          }
+          next[idx] = uploadedUrl;
+          return { ...prev, gallery: next };
+        });
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Không thể tải ảnh lên. Vui lòng thử ảnh nhỏ hơn.'
+      );
+    } finally {
+      setUploadingSlot(null);
+    }
   };
 
   const handleSelectEditSection = (section: FlatLaySectionFocusId) => {
@@ -259,6 +340,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
     const cleanTime = timeHm || '15:30';
     const [y, m, d] = cleanDate.split('-');
     const displayLine = d && m && y ? `${d} THÁNG ${m}, ${y}` : bespoke.heroDateLine;
+    const dottedLine = d && m && y ? `${d}.${m}.${y}` : oliveData.receptionDateLine;
     const iso = `${cleanDate}T${cleanTime}:00+07:00`;
     updateDraft((prev) => ({
       ...prev,
@@ -273,6 +355,15 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
           heroDateLine: displayLine,
           heroTimeLine: `VÀO LÚC ${cleanTime}`,
         },
+        ...(isOliveVinyl
+          ? {
+              oliveVinylData: {
+                ...prev.customDesign?.oliveVinylData,
+                receptionDateLine: dottedLine,
+                ceremonyTimeLine: `Lúc ${cleanTime}`,
+              },
+            }
+          : {}),
       },
     }));
   };
@@ -478,6 +569,76 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 />
               </div>
             </div>
+
+            {/* DEDICATED FAMILY & VENUE QUICK EDIT FOR OLIVE VINYL (T2T-020) */}
+            {isOliveVinyl && (
+              <div className="mt-4 space-y-3 border-t border-[#ECE4D6] pt-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#445A38]">
+                  Thông Tin Hai Họ &amp; Tiệc Mừng (T2T-020)
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={draft.groom.fatherName}
+                    onChange={(e) =>
+                      handleInlinePatchFamily({ side: 'groom', fatherName: e.target.value })
+                    }
+                    placeholder="Bố chú rể"
+                    className="rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-2.5 py-2 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={draft.groom.motherName}
+                    onChange={(e) =>
+                      handleInlinePatchFamily({ side: 'groom', motherName: e.target.value })
+                    }
+                    placeholder="Mẹ chú rể"
+                    className="rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-2.5 py-2 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={draft.bride.fatherName}
+                    onChange={(e) =>
+                      handleInlinePatchFamily({ side: 'bride', fatherName: e.target.value })
+                    }
+                    placeholder="Bố cô dâu"
+                    className="rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-2.5 py-2 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={draft.bride.motherName}
+                    onChange={(e) =>
+                      handleInlinePatchFamily({ side: 'bride', motherName: e.target.value })
+                    }
+                    placeholder="Mẹ cô dâu"
+                    className="rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-2.5 py-2 text-xs"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={oliveData.receptionVenueName}
+                  onChange={(e) => patchOlive({ receptionVenueName: e.target.value })}
+                  placeholder="Tên địa điểm tiệc (VD: Tư Gia Nhà Gái)"
+                  className="w-full rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  value={oliveData.receptionAddress}
+                  onChange={(e) => {
+                    const addr = e.target.value;
+                    patchOlive({
+                      receptionAddress: addr,
+                      receptionMapUrl: buildGoogleMapsLinkFromAddress(
+                        oliveData.receptionVenueName,
+                        addr
+                      ),
+                    });
+                  }}
+                  placeholder="Địa chỉ tiệc (tự tạo link Google Maps)"
+                  className="w-full rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-2 text-xs"
+                />
+              </div>
+            )}
 
             <div className="mt-3">
               <label className="mb-1 block text-[11px] font-medium text-[#6C6257]">
@@ -1452,7 +1613,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 envelopeOpen ? 'bg-[#24211E] text-white' : 'text-[#6A6056] hover:text-[#24211E]'
               }`}
             >
-              2. Nội Dung Flat-Lay
+              {isOliveVinyl ? '2. Nội Dung Thiệp Ô-Liu' : '2. Nội Dung Flat-Lay'}
             </button>
             <span className="hidden pl-1 pr-2 text-[10px] font-normal text-[#857B70] sm:inline">
               • Chạm trực tiếp chữ hoặc ảnh để sửa ngay
@@ -1480,6 +1641,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 activeEditSection={activeFocusSection}
                 onSelectEditSection={handleSelectEditSection}
                 onInlinePatchBespoke={patchBespoke}
+                onInlinePatchOlive={patchOlive}
                 onInlinePatchCouple={({ groomName, brideName }) =>
                   updateDraft((p) => ({
                     ...p,
@@ -1493,12 +1655,14 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                         : p.bride,
                   }))
                 }
+                onInlinePatchFamily={handleInlinePatchFamily}
                 onInlinePatchStory={(text) =>
                   updateDraft((p) => ({ ...p, loveStoryText: text }))
                 }
                 onInlinePatchTimeline={updateTimelineItem}
                 onInlinePatchCircleBlock={updateCircleBlock}
                 onDirectUploadPhoto={(slot, file) => void handleImageUpload(slot, file)}
+                onDirectUploadOlivePhoto={(slot, file) => void handleOliveImageUpload(slot, file)}
                 uploadingPhotoSlot={uploadingSlot}
               />
             </div>

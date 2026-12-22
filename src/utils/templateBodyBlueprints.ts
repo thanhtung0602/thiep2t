@@ -724,6 +724,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-thiep-olive-dia-than': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'polaroid-scatter',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

@@ -2,6 +2,7 @@ import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import {
   BespokeTemplateId,
   FlatLayPearlBespokeData,
+  OliveVinylBespokeData,
   TemplateCoverLayout,
   WeddingCardData,
   WeddingTimelineItem,
@@ -48,10 +49,25 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
       'Tải nhạc nền MP3 riêng, phong bì RSVP trượt ngang & hộp quà VietQR',
     ],
   },
+  'olive-vinyl-botanical': {
+    id: 'olive-vinyl-botanical',
+    code: 'T2T-020',
+    name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
+    tagline: 'Phong bì xanh ô-liu dấu sáp đồng, đĩa than xoay phát nhạc thật, sổ lưu bút vòm cong & lịch trái tim',
+    coverLayout: 'vn-thiep-olive-dia-than',
+    retailPriceVnd: 139000,
+    highlights: [
+      'Phong bì giấy xanh ô-liu ép dấu sáp đồng mở tung ảnh Polaroid & đĩa than',
+      'Trình phát nhạc đĩa than xoay thật theo nhạc nền cưới hoặc MP3 tải lên',
+      'Thẻ báo tin nhà trai – nhà gái, vòm sổ lưu bút RSVP & lịch tháng vẽ tim',
+      'Mừng cưới VietQR riêng Chú Rể / Cô Dâu & đếm ngược trực tiếp trên ảnh cuối',
+    ],
+  },
 };
 
 const LAYOUT_TO_BESPOKE_ID: Partial<Record<TemplateCoverLayout, BespokeTemplateId>> = {
   'vn-thiep-giay-lua-ngoc-trai': 'flatlay-pearl-couture',
+  'vn-thiep-olive-dia-than': 'olive-vinyl-botanical',
 };
 
 export function resolveBespokeTemplateId(
@@ -191,5 +207,64 @@ export function resolveFlatLayPearlData(card: WeddingCardData): Required<FlatLay
       saved.giftsNoteText ?? 'VỚI TẤT CẢ SỰ TRÂN QUÝ,\nCHÚNG MÌNH XIN GỬI HỘP MỪNG CƯỚI TẠI ĐÂY.',
 
     backToEnvelopeLabel: saved.backToEnvelopeLabel ?? 'QUAY LẠI PHONG BÌ',
+  };
+}
+
+export function resolveOliveVinylData(card: WeddingCardData): Required<OliveVinylBespokeData> {
+  const saved = card.customDesign?.oliveVinylData ?? {};
+  const ceremonyEvent = card.events[0];
+  const receptionEvent = card.events[1] || card.events[0];
+
+  const parsedDate = card.targetIsoDate ? new Date(card.targetIsoDate) : null;
+  const validDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null;
+  const dottedDate = validDate
+    ? `${String(validDate.getDate()).padStart(2, '0')}.${String(validDate.getMonth() + 1).padStart(2, '0')}.${validDate.getFullYear()}`
+    : '19.07.2026';
+
+  const fallbackVenue = receptionEvent?.venueName || 'Tư Gia Nhà Gái';
+  const fallbackAddr = receptionEvent?.address || card.bride.familyAddress || 'TP. Hà Nội';
+  const fallbackMap =
+    receptionEvent?.mapUrl ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${fallbackVenue} ${fallbackAddr}`
+    )}`;
+
+  return {
+    envelopeHintText: saved.envelopeHintText ?? 'CHẠM VÀO DẤU SÁP ĐỂ MỞ THIỆP',
+    saveTheDateLabel: saved.saveTheDateLabel ?? 'SAVE THE DATE',
+    pillTitleText: saved.pillTitleText ?? 'Thiệp Mời Cưới',
+    announcementEyebrow: saved.announcementEyebrow ?? 'TRÂN TRỌNG BÁO TIN\nLỄ THÀNH HÔN CỦA CHÚNG TÔI',
+    ceremonySectionLabel: saved.ceremonySectionLabel ?? 'LỄ THÀNH HÔN',
+    ceremonyTimeLine:
+      saved.ceremonyTimeLine ??
+      `Lúc ${ceremonyEvent?.time || card.weddingTimeDisplay || '11:00'}`,
+    receptionSectionLabel: saved.receptionSectionLabel ?? 'TIỆC MỪNG LỄ THÀNH HÔN',
+    receptionDateLine: saved.receptionDateLine ?? dottedDate,
+    receptionLunarLine: saved.receptionLunarLine ?? `(${card.lunarDateDisplay || 'Tức ngày 06 tháng 06 năm Bính Ngọ'})`,
+    receptionTimeLine:
+      saved.receptionTimeLine ??
+      `Vào lúc ${receptionEvent?.time || card.weddingTimeDisplay || '11 giờ 00'} • ${
+        card.weddingDateDisplay?.split(',')[0] || 'Chủ Nhật'
+      }`,
+    receptionVenueName: saved.receptionVenueName ?? fallbackVenue,
+    receptionAddress: saved.receptionAddress ?? fallbackAddr,
+    receptionMapUrl: saved.receptionMapUrl ?? fallbackMap,
+    mapButtonLabel: saved.mapButtonLabel ?? 'XEM HƯỚNG DẪN',
+    storyQuoteText:
+      saved.storyQuoteText ??
+      'Hôn nhân không phải là điểm đến,\nmà là hành trình tuyệt đẹp chúng ta cùng nhau bước đi...',
+    guestbookTitle: saved.guestbookTitle ?? 'Sổ lưu bút',
+    guestbookSubtitle:
+      saved.guestbookSubtitle ??
+      'Đám cưới sẽ trọn vẹn và ý nghĩa hơn khi có sự hiện diện và lời chúc phúc của bạn.\nHãy xác nhận tham dự để chúng mình chuẩn bị đón tiếp thật chu đáo nhé!',
+    giftSectionTitle: saved.giftSectionTitle ?? 'Gửi mừng cưới',
+    giftSectionSubtitle:
+      saved.giftSectionSubtitle ??
+      'Cảm ơn tất cả tình cảm quý báu của cô dì chú bác, bạn bè và anh chị em',
+    countdownLabel: saved.countdownLabel ?? 'Chỉ còn',
+    closingNoteText:
+      saved.closingNoteText ??
+      'Ngày vui của chúng mình trở nên trọn vẹn hơn bao giờ hết nhờ sự hiện diện và những lời chúc ấm áp của mọi người. Yêu thương thật nhiều!',
+    thankYouScript: saved.thankYouScript ?? 'Thank You!',
   };
 }

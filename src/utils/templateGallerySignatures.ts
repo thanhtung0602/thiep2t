@@ -1007,6 +1007,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Ký Ức Flat-Lay Lụa Ngọc Trai',
     intervalMs: 4200,
   },
+  'vn-thiep-olive-dia-than': {
+    transition: 'polaroid-toss',
+    frame: 'polaroid-handwritten',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Ký Ức Ô-Liu & Đĩa Than',
+    intervalMs: 4200,
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     transition: 'curtain-split',
     frame: 'oval-cameo',
@@ -1163,6 +1171,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-cong-hoa-trang-bau-troi': 'panoramic-ribbon-scroll',
   'vn-lua-trang-hoa-bi': 'split-showcase-grid',
   'vn-thiep-giay-lua-ngoc-trai': 'polaroid-scrapbook-wall',
+  'vn-thiep-olive-dia-than': 'polaroid-scrapbook-wall',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

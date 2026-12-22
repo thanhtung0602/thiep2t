@@ -3,6 +3,7 @@ import {
   BespokeTemplateId,
   FlatLayInfoBlock,
   FlatLayPearlBespokeData,
+  OliveVinylBespokeData,
   WeddingCardData,
   WeddingTimelineItem,
 } from '../../types/wedding';
@@ -10,6 +11,7 @@ import {
   FlatLayPearlInvitationView,
   FlatLaySectionFocusId,
 } from './FlatLayPearlInvitationView';
+import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
 
 export interface BespokeCardRendererProps {
   bespokeId: BespokeTemplateId;
@@ -25,12 +27,23 @@ export interface BespokeCardRendererProps {
   onSelectEditSection?: (section: FlatLaySectionFocusId) => void;
   // Direct tap-to-edit callbacks (enabled in BespokeStudioEditor)
   onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
+  onInlinePatchOlive?: (patch: Partial<OliveVinylBespokeData>) => void;
   onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
+  onInlinePatchFamily?: (patch: {
+    side: 'groom' | 'bride';
+    fatherName?: string;
+    motherName?: string;
+    familyAddress?: string;
+  }) => void;
   onInlinePatchStory?: (text: string) => void;
   onInlinePatchTimeline?: (idx: number, patch: Partial<WeddingTimelineItem>) => void;
   onInlinePatchCircleBlock?: (idx: number, patch: Partial<FlatLayInfoBlock>) => void;
   onDirectUploadPhoto?: (
     slot: 'envelopePolaroidUrl' | 'polaroidTopUrl' | 'polaroidBottomUrl',
+    file: File
+  ) => void;
+  onDirectUploadOlivePhoto?: (
+    slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
     file: File
   ) => void;
   uploadingPhotoSlot?: string | null;
@@ -45,6 +58,8 @@ export const BespokeCardRenderer: React.FC<BespokeCardRendererProps> = ({
   ...rest
 }) => {
   switch (bespokeId) {
+    case 'olive-vinyl-botanical':
+      return <OliveVinylBotanicalView {...rest} />;
     case 'flatlay-pearl-couture':
     default:
       return <FlatLayPearlInvitationView {...rest} />;

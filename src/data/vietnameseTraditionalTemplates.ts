@@ -1636,6 +1636,61 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#F7F5F2',
   },
 
+  // OLIVE VINYL BESPOKE. Thiệp Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl (Bán lẻ 139K)
+  {
+    id: 'tpl-vn-thiep-olive-dia-than',
+    slug: 'nhat-minh-anh-thu-olive-dia-than',
+    templateName: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
+    subtitle:
+      'Phong bì xanh rêu ô-liu ép dấu sáp đồng, mở bung 2 ảnh Polaroid & đĩa than xoay phát nhạc thật, thẻ báo tin hai họ, vòm sổ lưu bút RSVP, lịch vẽ tim & mừng cưới VietQR',
+    category: 'modern',
+    categoryLabel: 'Botanical Vinyl',
+    tags: ['Phong bì ô-liu', 'Đĩa than phát nhạc', 'Sổ lưu bút vòm', 'Bán lẻ 139K'],
+    coverLayout: 'vn-thiep-olive-dia-than',
+    themeId: 'modern-ivory',
+    isVip: true,
+    badge: 'Bán lẻ 139K',
+    retailPriceVnd: 139000,
+    isRetailExclusive: true,
+    envelopeStyle: 'cinema-wax-folio-letter',
+    groomFull: 'Nguyễn Nhật Minh',
+    groomShort: 'Nhật Minh',
+    groomFather: 'Ông Nguyễn Văn Hảo',
+    groomMother: 'Bà Lê Chúc Anh',
+    groomAddress: 'Phường Văn Lang, TP. Việt Trì, Phú Thọ',
+    brideFull: 'Lê Anh Thư',
+    brideShort: 'Anh Thư',
+    brideFather: 'Ông Lê Văn Sỹ',
+    brideMother: 'Bà Đào Thị Hà',
+    brideAddress: 'Huyện Mỹ Hào, Tỉnh Hưng Yên',
+    heroPhoto: '/images/vn-wedding/couple-garden-sunlight.webp',
+    groomAvatar: '/images/vn-wedding/groom-vest-ivory.webp',
+    brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
+    gallery: [
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-editorial-bw.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
+      '/images/vn-wedding/couple-aodai-red.webp',
+    ],
+    dateDisplay: 'Chủ Nhật, 19 Tháng 07, 2026',
+    timeDisplay: '11:00',
+    lunarDate: 'Tức ngày 06 tháng 06 năm Bính Ngọ',
+    targetIsoDate: '2026-07-19T11:00:00+07:00',
+    ceremonyTitle: 'Lễ Thành Hôn',
+    ceremonyTime: '11:00',
+    venueName: 'Tư Gia Nhà Gái',
+    address: 'Phường Nhân Hòa, Thị xã Mỹ Hào, Hưng Yên',
+    storyTitle: 'Hành Trình Yêu Thương',
+    storyText:
+      'Hôn nhân không phải là điểm đến, mà là hành trình tuyệt đẹp mà chúng ta cùng nhau bước đi qua từng mùa nắng dịu dàng.',
+    trackId: 'until-i-found-you-vocal',
+    trackTitle: 'I Do — Acoustic Love Ballad',
+    accentColor: '#4A5E39',
+    bgColor: '#FAF6EE',
+  },
+
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)
   {
     id: 'tpl-vn-hoa-mau-don-vuon-xuan',
@@ -2335,6 +2390,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
 
 function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
   const isFlatLayPearl = seed.coverLayout === 'vn-thiep-giay-lua-ngoc-trai';
+  const isOliveVinyl = seed.coverLayout === 'vn-thiep-olive-dia-than';
   return {
     slug: seed.slug,
     themeId: seed.themeId,
@@ -2436,6 +2492,7 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
     },
     customDesign: {
       ...(isFlatLayPearl ? { bespokeTemplateId: 'flatlay-pearl-couture' as const } : {}),
+      ...(isOliveVinyl ? { bespokeTemplateId: 'olive-vinyl-botanical' as const } : {}),
       envelopeStyle: seed.envelopeStyle,
       customAccentColor: seed.accentColor,
     },

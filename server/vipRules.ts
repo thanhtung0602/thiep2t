@@ -26,6 +26,19 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
       'minh-khoi-thao-nhi-giay-lua-ngoc-trai',
     ],
   },
+  'olive-vinyl-botanical': {
+    id: 'olive-vinyl-botanical',
+    code: 'T2T020',
+    name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
+    amountVnd: 139000,
+    aliases: [
+      'phong bì ô-liu & đĩa than — botanical vinyl',
+      'phong bì ô-liu & đĩa than - botanical vinyl',
+      'phong bì ô-liu & đĩa than',
+      'vn-thiep-olive-dia-than',
+      'nhat-minh-anh-thu-olive-dia-than',
+    ],
+  },
 };
 
 export function resolvePayloadRetailTemplate(

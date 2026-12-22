@@ -211,48 +211,83 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
             );
           })()
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`mx-auto mt-10 grid grid-cols-1 gap-7 ${
+              RETAIL_EXCLUSIVE_TEMPLATES.length === 2
+                ? 'max-w-5xl md:grid-cols-2'
+                : 'md:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {RETAIL_EXCLUSIVE_TEMPLATES.map((tpl) => {
-              const priceVnd = tpl.retailPriceVnd ?? 349000;
+              const bespokeId = resolveBespokeTemplateId({
+                templateName: tpl.name,
+                slug: tpl.slug,
+                customDesign: tpl.preset.customDesign,
+              });
+              const meta = bespokeId ? BESPOKE_TEMPLATE_REGISTRY[bespokeId] : null;
+              const priceVnd = tpl.retailPriceVnd ?? meta?.retailPriceVnd ?? 349000;
+              const highlights = meta?.highlights?.slice(0, 3) || [];
+
               return (
                 <article
                   key={tpl.id}
-                  className="flex flex-col overflow-hidden rounded-[24px] border border-white/85 bg-white/82 p-4 shadow-[0_18px_46px_-18px_rgba(73,60,48,0.2)] backdrop-blur-xl transition hover:-translate-y-1 hover:border-[#C6A35B]"
+                  className="flex flex-col overflow-hidden rounded-[26px] border border-white/85 bg-white/84 p-5 shadow-[0_22px_54px_-20px_rgba(73,60,48,0.22)] backdrop-blur-xl transition hover:-translate-y-1 hover:border-[#C6A35B]"
                 >
                   <Link
                     to={`/cuoi/${tpl.slug}?mau=1`}
-                    className="relative block overflow-hidden rounded-[18px] border border-[#EAE2D6] bg-[#F7F5F2]"
+                    className="group relative block overflow-hidden rounded-[20px] border border-[#EAE2D6] bg-[#F7F5F2]"
                   >
                     <div className="aspect-[9/13] w-full">
                       <TemplateCoverPreview template={tpl} hideBadge />
                     </div>
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#24211E] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F4D993]">
-                      Bán lẻ {formatVndShort(priceVnd)}
+                    <span className="absolute left-3 top-3 z-40 rounded-full bg-[#24211E] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-[#F4D993] shadow">
+                      {meta?.code || 'COUTURE'} • BÁN LẺ {formatVndShort(priceVnd)}
                     </span>
+                    <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-center bg-gradient-to-t from-[#24211E]/75 via-[#24211E]/25 to-transparent pb-4 pt-10 opacity-0 transition group-hover:opacity-100">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#24211E] shadow">
+                        <Eye className="h-3.5 w-3.5 text-[#9A7432]" />
+                        <span>Mở xem thực tế</span>
+                      </span>
+                    </div>
                   </Link>
                   <div className="mt-4 flex flex-1 flex-col">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full border border-[#E5D5B4] bg-[#FBF6EA] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8E6A28]">
+                        Studio Riêng • Chạm Sửa Trực Tiếp
+                      </span>
+                    </div>
                     <h3
                       style={EDITORIAL_SERIF_STYLE}
-                      className="text-xl font-semibold text-[#2C2420]"
+                      className="mt-2 text-2xl font-semibold text-[#2C2420]"
                     >
                       {tpl.name}
                     </h3>
                     <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6E6052]">
                       {tpl.subtitle}
                     </p>
-                    <div className="mt-3 flex items-baseline justify-between border-t border-[#F0E9DD] pt-3">
-                      <span className="text-lg font-extrabold text-[#9A7432]">
+                    {highlights.length > 0 && (
+                      <ul className="mt-3 space-y-1.5 text-[11.5px] text-[#4A4035]">
+                        {highlights.map((item) => (
+                          <li key={item} className="flex items-start gap-1.5">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-4 flex items-baseline justify-between border-t border-[#F0E9DD] pt-3.5">
+                      <span className="text-2xl font-extrabold tracking-tight text-[#24211E]">
                         {formatVndPrice(priceVnd)}
                       </span>
-                      <span className="text-[10.5px] font-medium text-[#7A7065]">
-                        Trọn đời • Studio riêng
+                      <span className="text-[11px] font-medium text-[#7A7065]">
+                        / 1 lần • Sở hữu trọn đời
                       </span>
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="mt-3.5 grid grid-cols-3 gap-2">
                       <button
                         type="button"
                         onClick={() => setBuyingTemplate(tpl)}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#24211E] py-2.5 text-[11px] font-bold text-[#F4D993] hover:bg-[#3A3530]"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#24211E] py-2.5 text-[11px] font-bold text-[#F4D993] transition hover:bg-[#3A3530]"
                       >
                         <ShoppingBag className="h-3.5 w-3.5" />
                         <span>Mua {formatVndShort(priceVnd)}</span>
@@ -260,12 +295,20 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
                       <button
                         type="button"
                         onMouseEnter={onPrefetchStudio}
+                        onFocus={onPrefetchStudio}
                         onClick={() => onUseTemplate(tpl)}
-                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#C6A35B] bg-white py-2.5 text-[11px] font-bold text-[#493C30] hover:bg-[#FAF7F1]"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#C6A35B] to-[#A6823B] py-2.5 text-[11px] font-bold text-white transition hover:brightness-105"
                       >
-                        <Wand2 className="h-3.5 w-3.5 text-[#C6A35B]" />
+                        <Wand2 className="h-3.5 w-3.5" />
                         <span>Chỉnh sửa</span>
                       </button>
+                      <Link
+                        to={`/cuoi/${tpl.slug}?mau=1`}
+                        className="inline-flex items-center justify-center gap-1 rounded-full border border-[#DFD5C5] bg-white py-2.5 text-[11px] font-semibold text-[#493C30] transition hover:border-[#C6A35B]"
+                      >
+                        <Eye className="h-3.5 w-3.5 text-[#8D7650]" />
+                        <span>Xem mẫu</span>
+                      </Link>
                     </div>
                   </div>
                 </article>

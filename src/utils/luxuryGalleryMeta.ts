@@ -253,7 +253,8 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-vom-da-dia-trung-hai' ||
     tpl.coverLayout === 'vn-cong-hoa-trang-bau-troi' ||
     tpl.coverLayout === 'vn-lua-trang-hoa-bi' ||
-    tpl.coverLayout === 'vn-thiep-giay-lua-ngoc-trai'
+    tpl.coverLayout === 'vn-thiep-giay-lua-ngoc-trai' ||
+    tpl.coverLayout === 'vn-thiep-olive-dia-than'
       ? tpl.categoryLabel
       : isBirthday
         ? 'Sinh nhật'

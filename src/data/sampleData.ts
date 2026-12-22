@@ -42,7 +42,9 @@ export const VIETNAM_BANKS: BankOption[] = [
   { id: 'ICB', name: 'Ngân hàng TMCP Công Thương Việt Nam (VietinBank)', shortName: 'VietinBank' },
 ];
 
-export type MusicTrackCategory = 'vocal' | 'classic' | 'instrumental' | 'birthday';
+import { OFFICIAL_YOUTUBE_WEDDING_TRACKS } from '../utils/officialMusicEmbed';
+
+export type MusicTrackCategory = 'youtube-vn' | 'youtube-intl' | 'vocal' | 'classic' | 'instrumental' | 'birthday';
 
 export interface RoyaltyFreeTrack {
   id: string;
@@ -54,10 +56,27 @@ export interface RoyaltyFreeTrack {
   hasVocals: boolean;
   vocalLabel?: string;
   duration: string;
+  source?: 'youtube' | 'builtin';
+  youtubeVideoId?: string;
   audioUrl?: string;
 }
 
 export const MUSIC_TRACKS: RoyaltyFreeTrack[] = [
+  // === 0. NHẠC CƯỚI CHÍNH THỨC YOUTUBE EMBED (LƯỢT NGHE TÍNH VỀ KÊNH NGHỆ SĨ) ===
+  ...OFFICIAL_YOUTUBE_WEDDING_TRACKS.map((yt): RoyaltyFreeTrack => ({
+    id: yt.id,
+    title: yt.title,
+    artist: yt.artist,
+    mood: yt.mood,
+    license: 'YouTube Official Embed',
+    category: yt.region === 'vn' ? 'youtube-vn' : 'youtube-intl',
+    hasVocals: true,
+    vocalLabel: yt.region === 'vn' ? 'YouTube Việt' : 'YouTube Quốc tế',
+    duration: yt.duration,
+    source: 'youtube',
+    youtubeVideoId: yt.youtubeVideoId,
+  })),
+
   // === 1. NHẠC CƯỚI CÓ LỜI HÁT THẬT (FREE CC-BY / CC-BY-SA STUDIO VOCALS) ===
   {
     id: 'madly-deeply',

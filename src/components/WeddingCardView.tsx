@@ -31,6 +31,8 @@ import { resolveThemeStickerPack } from '../data/themeStickerPacks';
 import { CardSectionKey, GuestbookWish, TimelineIconType, WeddingCardData } from '../types/wedding';
 import { useWedding } from '../context/WeddingContext';
 import { musicPlayer } from '../utils/musicPlayer';
+import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
+import { OfficialSpotifyDock } from './OfficialSpotifyDock';
 import {
   DEFAULT_SECTION_ORDER,
   getSectionLabel,
@@ -529,9 +531,23 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const vipDressCode = isVipCard ? normalizeDressCode(card.customDesign?.vipDressCode) : null;
   const vipPasscode = isVipCard ? card.customDesign?.vipPasscode?.trim() : undefined;
 
+  const musicSpec = resolveMusicPlaybackSpec(card.music);
   const resolvedTrackId =
-    !isVipCard && card.music.trackId === 'custom' ? 'canon-ivory' : card.music.trackId;
-  const resolvedCustomAudioUrl = isVipCard ? card.music.customAudioUrl : undefined;
+    !isVipCard && card.music.trackId === 'custom' && musicSpec.source === 'custom'
+      ? 'canon-ivory'
+      : musicSpec.trackId;
+  const resolvedCustomAudioUrl =
+    musicSpec.source === 'custom' && isVipCard ? musicSpec.customAudioUrl : undefined;
+  const resolvedYoutubeVideoId =
+    musicSpec.source === 'youtube' ? musicSpec.youtubeVideoId : undefined;
+  const resolvedSpotifyTrackId =
+    musicSpec.source === 'spotify' ? musicSpec.spotifyTrackId : undefined;
+
+  // Pre-warm official YouTube IFrame Player (1px x 1px iOS-safe) before guest taps "Mở thiệp"
+  useEffect(() => {
+    if (isPreview || !card.music.enabled || resolvedSpotifyTrackId) return;
+    musicPlayer.prepare(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
+  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, resolvedSpotifyTrackId]);
 
   const scrollCardToTop = () => {
     if (isPreview) {
@@ -565,10 +581,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const handleStartEnvelopeAudio = () => {
     setIsEnvelopeOpening(true);
     setIsEnvelopeZooming(false);
-    if (card.music.enabled && !isPreview && !userMutedRef.current) {
+    if (card.music.enabled && !isPreview && !userMutedRef.current && !resolvedSpotifyTrackId) {
       musicPlayer.unlockAudioContext();
       if (!musicPlayer.getPlayingState()) {
-        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
+        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
       }
       setIsPlayingMusic(true);
     }
@@ -595,6 +611,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     const now = Date.now();
     if (now - lastMusicToggleAtRef.current < 320) return;
     lastMusicToggleAtRef.current = now;
+    if (resolvedSpotifyTrackId) return;
     if (isPlayingMusic) {
       userMutedRef.current = true;
       musicPlayer.stop();
@@ -602,7 +619,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     } else {
       userMutedRef.current = false;
       musicPlayer.unlockAudioContext();
-      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl);
+      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
       setIsPlayingMusic(true);
     }
   };
@@ -613,8 +630,8 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     const unsubscribe = musicPlayer.subscribe((playing) => {
       setIsPlayingMusic(playing);
     });
-    if (!isPreview && card.music.enabled && !userMutedRef.current) {
-      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl);
+    if (!isPreview && card.music.enabled && !userMutedRef.current && !resolvedSpotifyTrackId) {
+      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
     }
     return () => {
       unsubscribe();
@@ -622,7 +639,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         musicPlayer.stop();
       }
     };
-  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl]);
+  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, resolvedSpotifyTrackId]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -2458,6 +2475,14 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         onDuplicateElement={canvasOverlay?.onDuplicateElement}
         onDropNewElement={canvasOverlay?.onDropNewElement}
         onDeleteElement={canvasOverlay?.onDeleteElement}
+      />
+
+      {/* Official Spotify Embed Mini-Player Dock (only when Spotify link is configured) */}
+      <OfficialSpotifyDock
+        spotifyTrackId={resolvedSpotifyTrackId}
+        trackTitle={card.music.trackTitle}
+        visible={Boolean(card.music.enabled && resolvedSpotifyTrackId && isEnvelopeOpen)}
+        contained={isPreview}
       />
 
       {/* Digital Gift Modal (lazy-loaded on click) */}

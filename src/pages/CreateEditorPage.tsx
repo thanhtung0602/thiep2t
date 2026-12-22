@@ -29,7 +29,6 @@ import {
   Move,
   Music,
   Palette,
-  Play,
   Plus,
   QrCode,
   Redo2,
@@ -38,7 +37,6 @@ import {
   Share2,
   Smartphone,
   Sparkles,
-  Square,
   Trash2,
   Type,
   Undo2,
@@ -65,6 +63,7 @@ import {
 } from '../utils/sharePreview';
 import { AuthModal } from '../components/AuthModal';
 import { BrandLogo } from '../components/BrandLogo';
+import { OfficialMusicPickerPanel } from '../components/OfficialMusicPickerPanel';
 import {
   STUDIO_TOUR_STORAGE_KEY,
   StudioOnboardingTour,
@@ -89,7 +88,6 @@ import { useWedding } from '../context/WeddingContext';
 import {
   DEFAULT_WEDDING_TIMELINE,
   EVENING_WEDDING_TIMELINE,
-  MUSIC_TRACKS,
   VIETNAM_BANKS,
 } from '../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
@@ -255,12 +253,7 @@ const StandardCreateEditorPage: React.FC = () => {
   const [editingGalleryImageIndex, setEditingGalleryImageIndex] = useState<number | null>(null);
   const [selectedDirectImage, setSelectedDirectImage] = useState<DirectImageAsset | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
-  const [musicCategoryFilter, setMusicCategoryFilter] = useState<
-    'all' | 'vocal' | 'classic' | 'instrumental' | 'birthday'
-  >('all');
-  const [musicSearchQuery, setMusicSearchQuery] = useState('');
   const studioMusicMutedRef = useRef(false);
-  const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
   const [uploadErrorNote, setUploadErrorNote] = useState<string | null>(null);
   const [galleryUploadProgress, setGalleryUploadProgress] = useState<{
     done: number;
@@ -373,8 +366,9 @@ const StandardCreateEditorPage: React.FC = () => {
 
   // Auto-play the card's selected music when entering Studio (or changing track), unless user explicitly muted
   const studioTrackId =
-    !isVip && draft.music.trackId === 'custom' ? 'canon-ivory' : draft.music.trackId;
+    !isVip && draft.music.trackId === 'custom' ? 'yt-em-dong-y-i-do' : draft.music.trackId;
   const studioCustomAudioUrl = isVip ? draft.music.customAudioUrl : undefined;
+  const studioYoutubeVideoId = draft.music.youtubeVideoId;
 
   useEffect(() => {
     if (!draft.music.enabled) {
@@ -382,8 +376,8 @@ const StandardCreateEditorPage: React.FC = () => {
       return;
     }
     if (studioMusicMutedRef.current) return;
-    musicPlayer.startAuto(studioTrackId, studioCustomAudioUrl);
-  }, [draft.music.enabled, studioTrackId, studioCustomAudioUrl]);
+    musicPlayer.startAuto(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
+  }, [draft.music.enabled, studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId]);
 
   useEffect(() => {
     if (draft.isPublished && draft.slug) {
@@ -870,18 +864,6 @@ const StandardCreateEditorPage: React.FC = () => {
     });
   };
 
-  const handlePlayTrackPreview = (trackId: string, customAudioUrl?: string) => {
-    if (previewingTrackId === trackId) {
-      studioMusicMutedRef.current = true;
-      musicPlayer.stop();
-      setPreviewingTrackId(null);
-      return;
-    }
-    studioMusicMutedRef.current = false;
-    musicPlayer.start(trackId, customAudioUrl);
-    setPreviewingTrackId(trackId);
-  };
-
   const handleToggleStudioMusic = () => {
     if (previewingTrackId) {
       studioMusicMutedRef.current = true;
@@ -889,62 +871,9 @@ const StandardCreateEditorPage: React.FC = () => {
       setPreviewingTrackId(null);
     } else {
       studioMusicMutedRef.current = false;
-      musicPlayer.start(studioTrackId, studioCustomAudioUrl);
+      musicPlayer.start(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
       setPreviewingTrackId(studioTrackId);
     }
-  };
-
-  const handleAudioFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = '';
-
-    if (!isVip) {
-      openVipPrompt('Tải nhạc nền MP3 riêng từ thiết bị');
-      return;
-    }
-
-    const cleanName = file.name.replace(/\.[^/.]+$/, '');
-    try {
-      const audioUrl = await uploadMediaFile(file);
-      updateDraft((prev) => ({
-        ...prev,
-        music: {
-          enabled: true,
-          trackId: 'custom',
-          trackTitle: cleanName,
-          customAudioUrl: audioUrl,
-          customFileName: file.name,
-        },
-      }));
-      setAudioUploadNote(`Đã tải lên "${file.name}" và tự động phát thử.`);
-      musicPlayer.start('custom', audioUrl);
-      setPreviewingTrackId('custom');
-      window.setTimeout(() => setAudioUploadNote(null), 5000);
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Không thể tải tệp nhạc lên máy chủ. Vui lòng thử lại.';
-      setUploadErrorNote(msg);
-      window.setTimeout(() => setUploadErrorNote(null), 6000);
-    }
-  };
-
-  const handleRemoveCustomAudio = () => {
-    if (previewingTrackId === 'custom') {
-      musicPlayer.stop();
-      setPreviewingTrackId(null);
-    }
-    const defaultTrack = MUSIC_TRACKS[0];
-    updateDraft((prev) => ({
-      ...prev,
-      music: {
-        ...prev.music,
-        trackId: defaultTrack.id,
-        trackTitle: defaultTrack.title,
-        customAudioUrl: undefined,
-        customFileName: undefined,
-      },
-    }));
   };
 
   const currentRsvps = getRsvpsBySlug(draft.slug);
@@ -3622,300 +3551,20 @@ const StandardCreateEditorPage: React.FC = () => {
 
                           {/* Music Upload & Royalty-Free Library */}
                           <div className="space-y-3 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <Music className="h-4 w-4 shrink-0 text-[#C5A059]" />
-                                <div>
-                                  <span className="text-xs font-semibold text-[#1F1F1F]">
-                                    Bật nhạc nền khi mở thiệp
-                                  </span>
-                                  {!isVip && (
-                                    <span className="ml-1.5 rounded-full bg-[#C5A059]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#8F6E2C]">
-                                      VIP
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateDraft((prev) => ({
-                                    ...prev,
-                                    music: { ...prev.music, enabled: !prev.music.enabled },
-                                  }))
-                                }
-                                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition ${
-                                  draft.music.enabled ? 'bg-[#C5A059]' : 'bg-[#D1C9C0]'
-                                }`}
-                                aria-label="Bật tắt nhạc nền"
-                              >
-                                <span
-                                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${
-                                    draft.music.enabled ? 'left-5.5' : 'left-0.5'
-                                  }`}
-                                />
-                              </button>
-                            </div>
-
-                            {!isVip && (
-                              <p className="rounded-lg border border-[#C5A059]/35 bg-white px-2.5 py-1.5 text-[10px] text-[#6B645C]">
-                                Gói Miễn phí đã mở sẵn kho nhạc hòa tấu tự phát khi mở thiệp. Nâng cấp{' '}
-                                <button
-                                  type="button"
-                                  onClick={() => openVipPrompt('Đĩa nhạc xoay Equalizer & Tải MP3 riêng')}
-                                  className="cursor-pointer font-semibold text-[#8F6E2C] underline"
-                                >
-                                  Gói VIP
-                                </button>{' '}
-                                để mở khóa Đĩa nhạc xoay Equalizer &amp; tải bài hát MP3 kỷ niệm riêng.
-                              </p>
-                            )}
-
-                            {/* Upload Music from Device */}
-                            <div className="rounded-xl border border-dashed border-[#C5A059]/60 bg-white p-3">
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="min-w-0">
-                                  <p className="text-[11px] font-semibold text-[#1F1F1F]">
-                                    Tải nhạc nền từ máy (MP3, WAV, M4A)
-                                  </p>
-                                  <p className="text-[10px] text-[#6B645C]">
-                                    {isVip
-                                      ? 'Dùng bài hát kỷ niệm riêng của hai bạn'
-                                      : 'Nâng cấp VIP để tải lên file nhạc kỷ niệm riêng'}
-                                  </p>
-                                </div>
-                                {isVip ? (
-                                  <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#1F1F1F] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#333333]">
-                                    <Upload className="h-3 w-3 text-[#C5A059]" />
-                                    <span>Chọn file nhạc</span>
-                                    <input
-                                      type="file"
-                                      accept="audio/*,.mp3,.wav,.m4a,.ogg"
-                                      className="hidden"
-                                      onChange={handleAudioFileUpload}
-                                    />
-                                  </label>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => openVipPrompt('Tải nhạc nền MP3 riêng từ thiết bị')}
-                                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#C5A059] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#A6823D]"
-                                  >
-                                    <Lock className="h-3 w-3" />
-                                    <span>Mở khóa VIP</span>
-                                  </button>
-                                )}
-                              </div>
-
-                              {audioUploadNote && (
-                                <p className="mt-2 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-medium text-emerald-700">
-                                  {audioUploadNote}
-                                </p>
-                              )}
-
-                              {draft.music.customAudioUrl && (
-                                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-[#C5A059]/40 bg-[#FAF8F5] px-2.5 py-2">
-                                  <div className="min-w-0">
-                                    <p className="truncate text-[11px] font-semibold text-[#1F1F1F]">
-                                      {draft.music.customFileName || draft.music.trackTitle}
-                                    </p>
-                                    <p className="text-[10px] text-[#8F6E2C]">
-                                      {draft.music.trackId === 'custom'
-                                        ? 'Đang chọn làm nhạc nền'
-                                        : 'File nhạc từ máy'}
-                                    </p>
-                                  </div>
-                                  <div className="flex shrink-0 items-center gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handlePlayTrackPreview('custom', draft.music.customAudioUrl)
-                                      }
-                                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#8F6E2C]"
-                                    >
-                                      {previewingTrackId === 'custom' ? (
-                                        <>
-                                          <Square className="h-2.5 w-2.5 fill-current" /> Dừng
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Play className="h-2.5 w-2.5 fill-current" /> Nghe
-                                        </>
-                                      )}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={handleRemoveCustomAudio}
-                                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#6B645C] hover:bg-red-50 hover:text-[#8B1E24]"
-                                      title="Xóa file nhạc"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Royalty-Free Real Studio & Vocal Music Library */}
-                            <div>
-                              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
-                                <label className="text-[11px] font-semibold text-[#1F1F1F]">
-                                  {isDraftBirthday
-                                    ? `Kho nhạc miễn phí thu âm thật (${MUSIC_TRACKS.length} bài)`
-                                    : `Kho nhạc miễn phí có lời & hòa tấu thật (${MUSIC_TRACKS.length} bài)`}
-                                </label>
-                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-semibold text-emerald-700">
-                                  Miễn phí • Thu âm thật
-                                </span>
-                              </div>
-
-                              {/* Category Filter Tabs */}
-                              <div className="mb-2 flex flex-wrap gap-1">
-                                {(
-                                  [
-                                    { id: 'all', label: `Tất cả (${MUSIC_TRACKS.length})` },
-                                    {
-                                      id: 'vocal',
-                                      label: `🎤 Có lời (${MUSIC_TRACKS.filter((t) => t.hasVocals).length})`,
-                                    },
-                                    { id: 'classic', label: '🎻 Lễ đường' },
-                                    { id: 'instrumental', label: '🎹 Hòa tấu' },
-                                    { id: 'birthday', label: '🎂 Sinh nhật' },
-                                  ] as const
-                                ).map((tab) => {
-                                  const activeTab = musicCategoryFilter === tab.id;
-                                  return (
-                                    <button
-                                      key={tab.id}
-                                      type="button"
-                                      onClick={() => setMusicCategoryFilter(tab.id)}
-                                      className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
-                                        activeTab
-                                          ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-2xs'
-                                          : 'border border-[#E6DDD3] bg-white text-[#6B645C] hover:border-[#C5A059] hover:text-[#1F1F1F]'
-                                      }`}
-                                    >
-                                      {tab.label}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-
-                              {/* Quick Search Bar */}
-                              <input
-                                type="text"
-                                value={musicSearchQuery}
-                                onChange={(e) => setMusicSearchQuery(e.target.value)}
-                                placeholder="Tìm tên bài hát, ca sĩ, nhạc có lời..."
-                                className="mb-2 w-full rounded-xl border border-[#E6DDD3] bg-white px-3 py-1.5 text-[11px] text-[#1F1F1F] outline-none placeholder:text-[#9A9086] focus:border-[#C5A059]"
-                              />
-
-                              <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
-                                {MUSIC_TRACKS.filter((track) => {
-                                  if (musicCategoryFilter === 'vocal' && !track.hasVocals) {
-                                    return false;
-                                  }
-                                  if (
-                                    musicCategoryFilter !== 'all' &&
-                                    musicCategoryFilter !== 'vocal' &&
-                                    track.category !== musicCategoryFilter
-                                  ) {
-                                    return false;
-                                  }
-                                  const q = musicSearchQuery.trim().toLowerCase();
-                                  if (!q) return true;
-                                  return (
-                                    track.title.toLowerCase().includes(q) ||
-                                    track.artist.toLowerCase().includes(q) ||
-                                    track.mood.toLowerCase().includes(q) ||
-                                    (track.vocalLabel || '').toLowerCase().includes(q)
-                                  );
-                                }).map((track) => {
-                                  const isSelected = draft.music.trackId === track.id;
-                                  const isThisPlaying = previewingTrackId === track.id;
-                                  return (
-                                    <div
-                                      key={track.id}
-                                      className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 transition ${
-                                        isSelected
-                                          ? 'border-[#C5A059] bg-white ring-1 ring-[#C5A059]/30'
-                                          : 'border-[#E6DDD3] bg-white/80 hover:border-[#C5A059]/50'
-                                      }`}
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          studioMusicMutedRef.current = false;
-                                          updateDraft((prev) => ({
-                                            ...prev,
-                                            music: {
-                                              ...prev.music,
-                                              enabled: true,
-                                              trackId: track.id,
-                                              trackTitle: track.title,
-                                            },
-                                          }));
-                                          if (previewingTrackId !== track.id) {
-                                            musicPlayer.start(track.id);
-                                            setPreviewingTrackId(track.id);
-                                          }
-                                        }}
-                                        className="min-w-0 flex-1 cursor-pointer text-left"
-                                      >
-                                        <div className="flex items-center gap-1.5">
-                                          <span className="truncate text-[11px] font-semibold text-[#1F1F1F]">
-                                            {track.title}
-                                          </span>
-                                          {isSelected && (
-                                            <Check className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
-                                          )}
-                                        </div>
-                                        <div className="mt-1 flex flex-wrap items-center gap-1">
-                                          {track.hasVocals ? (
-                                            <span className="rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold text-rose-700">
-                                              {track.vocalLabel || 'Có lời hát'}
-                                            </span>
-                                          ) : (
-                                            <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-[#8F6E2C]">
-                                              Hòa tấu thật
-                                            </span>
-                                          )}
-                                          <span className="font-mono text-[9px] text-[#8A8075]">
-                                            {track.duration}
-                                          </span>
-                                          <span className="truncate text-[9.5px] text-[#6B645C]">
-                                            • {track.artist}
-                                          </span>
-                                        </div>
-                                        <p className="mt-0.5 truncate text-[9.5px] text-[#8A8075]">
-                                          {track.mood} • {track.license}
-                                        </p>
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        onClick={() => handlePlayTrackPreview(track.id)}
-                                        className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
-                                          isThisPlaying
-                                            ? 'bg-[#C5A059] text-white'
-                                            : 'border border-[#E6DDD3] bg-[#FAF8F5] text-[#1F1F1F] hover:border-[#C5A059]'
-                                        }`}
-                                      >
-                                        {isThisPlaying ? (
-                                          <>
-                                            <Square className="h-2.5 w-2.5 fill-current" /> Dừng
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Play className="h-2.5 w-2.5 fill-current" /> Nghe
-                                          </>
-                                        )}
-                                      </button>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
+                            <OfficialMusicPickerPanel
+                              music={draft.music}
+                              onChangeMusic={(nextMusic) => {
+                                studioMusicMutedRef.current = !nextMusic.enabled;
+                                updateDraft((prev) => ({ ...prev, music: nextMusic }));
+                              }}
+                              previewingTrackId={previewingTrackId}
+                              onPreviewStateChange={(id) => {
+                                studioMusicMutedRef.current = !id;
+                                setPreviewingTrackId(id);
+                              }}
+                              accentVariant="gold"
+                              compact
+                            />
                           </div>
                         </div>
                       )}

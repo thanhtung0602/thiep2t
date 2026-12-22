@@ -19,7 +19,6 @@ import {
   SlidersHorizontal,
   Smartphone,
   Sparkles,
-  Trash2,
   Upload,
   Users,
   X,
@@ -27,7 +26,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../context/AuthContext';
 import { useWedding } from '../../context/WeddingContext';
-import { MUSIC_TRACKS, VIETNAM_BANKS } from '../../data/sampleData';
+import { VIETNAM_BANKS } from '../../data/sampleData';
 import { FULL_TEMPLATE_CATALOG } from '../../data/templateCatalog';
 import { OliveVinylBespokeData } from '../../types/wedding';
 import {
@@ -49,6 +48,7 @@ import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
 import { slugifyVietnamese } from '../../utils/slugify';
 import { formatLunarFromYmd } from '../../utils/vietnameseLunar';
 import { BrandLogo } from '../BrandLogo';
+import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
 import { TemplateCoverPreview } from '../TemplateCoverPreview';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
@@ -125,8 +125,6 @@ export const OliveVinylStudioEditor: React.FC = () => {
 
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [uploadingAudio, setUploadingAudio] = useState(false);
-  const [audioUploadNote, setAudioUploadNote] = useState<string | null>(null);
   const [previewingTrackId, setPreviewingTrackId] = useState<string | null>(null);
 
   // Retail 139K & Publish Modals
@@ -250,37 +248,6 @@ export const OliveVinylStudioEditor: React.FC = () => {
         next[idx] = url;
         return { ...prev, gallery: next };
       });
-    }
-  };
-
-  const handleAudioUpload = async (file?: File | null) => {
-    if (!file) return;
-    if (file.size > 15 * 1024 * 1024) {
-      setAudioUploadNote('File nhạc vượt quá 15MB. Vui lòng chọn file MP3/M4A nhẹ hơn.');
-      return;
-    }
-    setUploadingAudio(true);
-    setAudioUploadNote(null);
-    try {
-      const uploadedUrl = await uploadMediaFile(file);
-      const cleanTitle = file.name.replace(/\.[^.]+$/, '').slice(0, 48) || 'Nhạc đĩa than riêng';
-      updateDraft((prev) => ({
-        ...prev,
-        music: {
-          enabled: true,
-          trackId: 'custom',
-          trackTitle: cleanTitle,
-          customAudioUrl: uploadedUrl,
-        },
-      }));
-      musicPlayer.startAuto('custom', uploadedUrl);
-      setAudioUploadNote(`Đã tải lên thành công: "${cleanTitle}"`);
-    } catch (err) {
-      setAudioUploadNote(
-        err instanceof Error ? err.message : 'Không thể tải nhạc nền lên máy chủ. Vui lòng thử lại.'
-      );
-    } finally {
-      setUploadingAudio(false);
     }
   };
 
@@ -575,174 +542,14 @@ export const OliveVinylStudioEditor: React.FC = () => {
             </div>
           </div>
 
-          {/* INTERACTIVE VINYL RECORD MUSIC PLAYER SETTINGS */}
-          <div className="rounded-2xl border border-[#DFE6D8] bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#3B4E2D]">
-                <Disc3 className="h-4 w-4 text-[#4A5E39]" />
-                <span>3. Nhạc Nền Đĩa Than Xoay</span>
-              </h3>
-              <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[#4A5E39]">
-                <input
-                  type="checkbox"
-                  checked={draft.music.enabled}
-                  onChange={(e) =>
-                    updateDraft((p) => ({
-                      ...p,
-                      music: { ...p.music, enabled: e.target.checked },
-                    }))
-                  }
-                  className="accent-[#4A5E39]"
-                />
-                <span>Bật nhạc</span>
-              </label>
-            </div>
-
-            <div className="mt-3">
-              <label className="mb-1 block text-[11px] font-medium text-[#5E6A52]">
-                Tên bài hát hiển thị dưới Đĩa Than
-              </label>
-              <input
-                type="text"
-                value={draft.music.trackTitle}
-                onChange={(e) =>
-                  updateDraft((p) => ({
-                    ...p,
-                    music: { ...p.music, trackTitle: e.target.value },
-                  }))
-                }
-                placeholder="VD: I Do — 911"
-                className="w-full rounded-xl border border-[#DCE3D5] bg-[#FAFBF8] px-3 py-2 text-xs text-[#283320] outline-none focus:border-[#4A5E39]"
-              />
-            </div>
-
-            {/* Upload Custom MP3 */}
-            <div className="mt-3 rounded-xl border border-dashed border-[#B7C7A8] bg-[#F5F8F1] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold text-[#2F3F24]">Tải file nhạc MP3 riêng</p>
-                  <p className="text-[10px] text-[#637256]">
-                    Hỗ trợ MP3, M4A, WAV (tối đa 15MB) • đĩa than quay theo nhạc
-                  </p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#3D502E] px-3 py-1.5 text-[10.5px] font-semibold text-[#FAF6EE] transition hover:brightness-110">
-                  {uploadingAudio ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5 text-[#E8CE8E]" />
-                  )}
-                  <span>{uploadingAudio ? 'Đang tải...' : 'Tải file nhạc'}</span>
-                  <input
-                    type="file"
-                    accept="audio/*,.mp3,.m4a,.wav,.ogg"
-                    className="hidden"
-                    onChange={(e) => {
-                      void handleAudioUpload(e.target.files?.[0]);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              </div>
-
-              {draft.music.trackId === 'custom' && draft.music.customAudioUrl && (
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-[#CFDbc3] bg-white px-2.5 py-2 text-xs">
-                  <span className="min-w-0 flex-1 truncate font-semibold text-[#2E3C24]">
-                    🎵 {draft.music.trackTitle || 'Nhạc nền riêng'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (previewingTrackId === 'custom') {
-                        musicPlayer.stop();
-                      } else {
-                        musicPlayer.startAuto('custom', draft.music.customAudioUrl);
-                      }
-                    }}
-                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EEF3E8] text-[#3D502E]"
-                  >
-                    <Play
-                      className={`h-3 w-3 ${
-                        previewingTrackId === 'custom' ? 'fill-current' : ''
-                      }`}
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      musicPlayer.stop();
-                      updateDraft((p) => ({
-                        ...p,
-                        music: {
-                          enabled: true,
-                          trackId: MUSIC_TRACKS[0].id,
-                          trackTitle: MUSIC_TRACKS[0].title,
-                          customAudioUrl: undefined,
-                        },
-                      }));
-                    }}
-                    aria-label="Xóa nhạc riêng"
-                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#7C8773] hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {audioUploadNote && (
-                <p className="mt-2 text-[10.5px] font-medium text-[#475C37]">{audioUploadNote}</p>
-              )}
-            </div>
-
-            {/* Preset Music Library */}
-            <div className="mt-3 max-h-40 space-y-1.5 overflow-y-auto pr-1">
-              {MUSIC_TRACKS.slice(0, 10).map((track) => {
-                const selected = draft.music.trackId === track.id;
-                const playing = previewingTrackId === track.id;
-                return (
-                  <div
-                    key={track.id}
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
-                      selected
-                        ? 'border-[#4A5E39] bg-[#F2F6EE]'
-                        : 'border-[#E6ECE0] bg-[#FAFBF8]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateDraft((p) => ({
-                          ...p,
-                          music: {
-                            ...p.music,
-                            enabled: true,
-                            trackId: track.id,
-                            trackTitle: track.title,
-                            customAudioUrl: undefined,
-                          },
-                        }))
-                      }
-                      className="min-w-0 flex-1 cursor-pointer truncate text-left font-medium text-[#2C3724]"
-                    >
-                      {track.title}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (playing) {
-                          musicPlayer.stop();
-                        } else {
-                          musicPlayer.startAuto(track.id);
-                        }
-                      }}
-                      className="ml-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#4A5E39] shadow-xs hover:bg-[#EAF0E3]"
-                    >
-                      <Play className={`h-3 w-3 ${playing ? 'fill-current' : ''}`} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* INTERACTIVE VINYL RECORD OFFICIAL YOUTUBE / SPOTIFY MUSIC PLAYER SETTINGS */}
+          <OfficialMusicPickerPanel
+            music={draft.music}
+            onChangeMusic={(nextMusic) => updateDraft((p) => ({ ...p, music: nextMusic }))}
+            previewingTrackId={previewingTrackId}
+            onPreviewStateChange={setPreviewingTrackId}
+            accentVariant="olive"
+          />
         </>
       )}
 

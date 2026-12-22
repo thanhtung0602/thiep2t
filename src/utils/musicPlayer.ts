@@ -1,8 +1,54 @@
 // Romantic Wedding Music Player
 // Supports:
-// 1) Custom audio files uploaded from user's device / Cloudinary / server (MP3, WAV, M4A, OGG)
-// 2) 24 built-in Creative Commons (CC BY / CC BY-SA / CC BY-ND) REAL STUDIO vocal & instrumental MP3 tracks
-// 3) Offline emergency Web Audio fallback if network audio is unavailable
+// 1) Official YouTube IFrame Player API (iOS-safe 1x1px opacity:0.001 host — views credit official artist channels!)
+// 2) Built-in Creative Commons (CC BY / CC BY-SA) studio vocal & instrumental tracks
+// 3) Optional custom audio URLs & offline Web Audio piano fallback
+import { OFFICIAL_YOUTUBE_ID_BY_TRACK_ID } from './officialMusicEmbed';
+
+interface YTPlayerInstance {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  stopVideo: () => void;
+  loadVideoById: (opts: string | { videoId: string; startSeconds?: number }) => void;
+  cueVideoById: (opts: string | { videoId: string; startSeconds?: number }) => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getPlayerState: () => number;
+  unMute: () => void;
+  setVolume: (vol: number) => void;
+}
+
+interface YTNamespace {
+  Player: new (
+    elementId: string | HTMLElement,
+    options: {
+      height?: string | number;
+      width?: string | number;
+      videoId?: string;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (event: { target: YTPlayerInstance }) => void;
+        onStateChange?: (event: { data: number; target: YTPlayerInstance }) => void;
+        onError?: (event: { data: number }) => void;
+      };
+    }
+  ) => YTPlayerInstance;
+  PlayerState?: {
+    ENDED: number;
+    PLAYING: number;
+    PAUSED: number;
+    BUFFERING: number;
+    CUED: number;
+  };
+}
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
 
 const BUILTIN_TRACK_AUDIO_URLS: Record<string, string> = {
   // Real Studio Vocal Love Songs (Có lời hát thật)
@@ -466,12 +512,22 @@ class RomanticMusicPlayer {
   private masterInput: GainNode | null = null;
   private timerId: number | null = null;
   private audioEl: HTMLAudioElement | null = null;
+  private ytPlayer: YTPlayerInstance | null = null;
+  private ytReady = false;
+  private ytApiLoading = false;
+  private ytLoadedVideoId: string | null = null;
+  private ytActive = false;
+  private ytPendingAction: { videoId: string; play: boolean; token: number } | null = null;
   private isPlaying = false;
   private noteIndex = 0;
   private currentTrackId = 'canon-ivory';
   private sessionToken = 0;
   private listeners = new Set<PlaybackListener>();
-  private pendingAutoPlay: { trackId: string; customAudioUrl?: string } | null = null;
+  private pendingAutoPlay: {
+    trackId: string;
+    customAudioUrl?: string;
+    youtubeVideoId?: string;
+  } | null = null;
   private gestureListenersBound = false;
   private visibilityBound = false;
 
@@ -480,7 +536,7 @@ class RomanticMusicPlayer {
     this.clearPendingAutoPlay();
     if (!pending) return;
     this.unlockAudioContext();
-    this.start(pending.trackId, pending.customAudioUrl);
+    this.start(pending.trackId, pending.customAudioUrl, pending.youtubeVideoId);
   };
 
   private readonly handleVisibilityChange = () => {
@@ -491,8 +547,215 @@ class RomanticMusicPlayer {
       if (this.audioEl && this.audioEl.paused) {
         void this.audioEl.play().catch(() => {});
       }
+      if (this.ytActive && this.ytPlayer && this.ytReady) {
+        try {
+          if (this.ytPlayer.getPlayerState() !== 1) {
+            this.ytPlayer.playVideo();
+          }
+        } catch {
+          // Ignore YT resume errors
+        }
+      }
     }
   };
+
+  /**
+   * Ensures a persistent iOS-Safari-safe 1x1px opacity:0.001 pointer-events:none host
+   * (NEVER display:none or 0x0, which iOS Safari blocks from playing audio!).
+   */
+  private ensureYouTubeHost(): HTMLElement | null {
+    if (typeof document === 'undefined') return null;
+    const hostId = 'thiep2t-yt-official-host';
+    let host = document.getElementById(hostId);
+    if (!host) {
+      host = document.createElement('div');
+      host.id = hostId;
+      host.setAttribute('aria-hidden', 'true');
+      host.style.position = 'fixed';
+      host.style.bottom = '0px';
+      host.style.left = '0px';
+      host.style.width = '1px';
+      host.style.height = '1px';
+      host.style.opacity = '0.001';
+      host.style.pointerEvents = 'none';
+      host.style.overflow = 'hidden';
+      host.style.zIndex = '-1';
+      const inner = document.createElement('div');
+      inner.id = 'thiep2t-yt-official-player';
+      host.appendChild(inner);
+      document.body.appendChild(host);
+    }
+    return document.getElementById('thiep2t-yt-official-player');
+  }
+
+  private loadYouTubeIframeApi(onReady: () => void) {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.YT && typeof window.YT.Player === 'function') {
+      onReady();
+      return;
+    }
+
+    const prevCb = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        prevCb?.();
+      } catch {
+        // Ignore chained callback error
+      }
+      onReady();
+    };
+
+    if (!this.ytApiLoading && !document.getElementById('thiep2t-yt-iframe-api')) {
+      this.ytApiLoading = true;
+      const script = document.createElement('script');
+      script.id = 'thiep2t-yt-iframe-api';
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  }
+
+  private createOrUpdateYouTubePlayer(videoId: string, shouldPlay: boolean, token: number) {
+    if (typeof window === 'undefined') return;
+
+    // Fast synchronous path inside user click/tap gesture (critical for iOS Safari!)
+    if (this.ytPlayer && this.ytReady) {
+      try {
+        this.ytPlayer.unMute?.();
+        this.ytPlayer.setVolume?.(86);
+        if (this.ytLoadedVideoId !== videoId) {
+          this.ytLoadedVideoId = videoId;
+          if (shouldPlay) {
+            this.ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
+            this.ytPlayer.playVideo();
+          } else {
+            this.ytPlayer.cueVideoById({ videoId, startSeconds: 0 });
+          }
+        } else if (shouldPlay) {
+          this.ytPlayer.playVideo();
+        }
+        return;
+      } catch {
+        // Fall through to re-init if player frame became detached
+      }
+    }
+
+    this.ytPendingAction = { videoId, play: shouldPlay, token };
+
+    this.loadYouTubeIframeApi(() => {
+      if (!window.YT || typeof window.YT.Player !== 'function') return;
+      if (this.ytPlayer) {
+        if (this.ytReady && this.ytPendingAction) {
+          const pending = this.ytPendingAction;
+          this.ytPendingAction = null;
+          if (pending.token === this.sessionToken || !pending.play) {
+            this.createOrUpdateYouTubePlayer(pending.videoId, pending.play, pending.token);
+          }
+        }
+        return;
+      }
+
+      const mountEl = this.ensureYouTubeHost();
+      if (!mountEl) return;
+
+      const initialVideoId = this.ytPendingAction?.videoId || videoId;
+      this.ytLoadedVideoId = initialVideoId;
+
+      this.ytPlayer = new window.YT.Player(mountEl, {
+        width: '1',
+        height: '1',
+        videoId: initialVideoId,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          loop: 1,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          iv_load_policy: 3,
+          enablejsapi: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (ev) => {
+            this.ytReady = true;
+            const pending = this.ytPendingAction;
+            this.ytPendingAction = null;
+            if (!pending) return;
+            if (pending.play && pending.token !== this.sessionToken) return;
+            try {
+              ev.target.unMute?.();
+              ev.target.setVolume?.(86);
+              if (pending.videoId !== this.ytLoadedVideoId) {
+                this.ytLoadedVideoId = pending.videoId;
+                if (pending.play) {
+                  ev.target.loadVideoById({ videoId: pending.videoId, startSeconds: 0 });
+                  ev.target.playVideo();
+                } else {
+                  ev.target.cueVideoById({ videoId: pending.videoId, startSeconds: 0 });
+                }
+              } else if (pending.play) {
+                ev.target.playVideo();
+              }
+            } catch {
+              // Ignore YT init playback error
+            }
+          },
+          onStateChange: (ev) => {
+            if (!this.ytActive) return;
+            if (ev.data === 1) {
+              // PLAYING
+              this.clearPendingAutoPlay();
+              if (!this.isPlaying) {
+                this.isPlaying = true;
+                this.notifyListeners();
+              }
+            } else if (ev.data === 0) {
+              // ENDED -> seamless loop
+              try {
+                ev.target.seekTo(0, true);
+                ev.target.playVideo();
+              } catch {
+                // Ignore loop error
+              }
+            } else if (ev.data === 2) {
+              // PAUSED
+              if (this.isPlaying) {
+                this.isPlaying = false;
+                this.notifyListeners();
+              }
+            }
+          },
+          onError: () => {
+            // If YouTube owner restricted embedding or video is unavailable, fall back cleanly to built-in romantic audio
+            if (!this.ytActive) return;
+            this.ytActive = false;
+            this.startInternal('madly-deeply', undefined, false);
+          },
+        },
+      });
+    });
+  }
+
+  private resolveYoutubeVideoId(trackId: string, explicitYoutubeId?: string): string | null {
+    if (explicitYoutubeId && /^[A-Za-z0-9_-]{11}$/.test(explicitYoutubeId.trim())) {
+      return explicitYoutubeId.trim();
+    }
+    return OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId] || null;
+  }
+
+  /**
+   * Pre-warms the official YouTube IFrame Player BEFORE the guest clicks "Chạm để mở thiệp",
+   * so playerRef.playVideo() runs synchronously inside the tap gesture on iOS Safari & Chrome!
+   */
+  public prepare(trackId = 'yt-em-dong-y-i-do', _customAudioUrl?: string, youtubeVideoId?: string) {
+    const ytId = this.resolveYoutubeVideoId(trackId, youtubeVideoId);
+    if (ytId) {
+      this.createOrUpdateYouTubePlayer(ytId, false, this.sessionToken);
+    }
+  }
 
   private bindVisibilityListener() {
     if (typeof document === 'undefined' || this.visibilityBound) return;
@@ -500,9 +763,9 @@ class RomanticMusicPlayer {
     this.visibilityBound = true;
   }
 
-  private armPendingAutoPlay(trackId: string, customAudioUrl?: string) {
+  private armPendingAutoPlay(trackId: string, customAudioUrl?: string, youtubeVideoId?: string) {
     if (typeof window === 'undefined') return;
-    this.pendingAutoPlay = { trackId, customAudioUrl };
+    this.pendingAutoPlay = { trackId, customAudioUrl, youtubeVideoId };
     if (this.gestureListenersBound) return;
     window.addEventListener('pointerdown', this.handleFirstGesture, { capture: true, passive: true });
     window.addEventListener('touchstart', this.handleFirstGesture, { capture: true, passive: true });
@@ -833,13 +1096,35 @@ class RomanticMusicPlayer {
     }
   }
 
-  private startInternal(trackId = 'canon-ivory', customAudioUrl?: string, autoMode = false) {
+  private startInternal(
+    trackId = 'canon-ivory',
+    customAudioUrl?: string,
+    autoMode = false,
+    youtubeVideoId?: string
+  ) {
     this.stop();
     const token = ++this.sessionToken;
     this.bindVisibilityListener();
 
     if (!autoMode) {
       this.unlockAudioContext();
+    }
+
+    // 1. Official YouTube IFrame Player API path (copyright-safe, credits official artist channel!)
+    const resolvedYtId = this.resolveYoutubeVideoId(trackId, youtubeVideoId);
+    if (resolvedYtId) {
+      this.currentTrackId = trackId;
+      this.ytActive = true;
+      if (autoMode) {
+        // Pre-warm silently & arm first-gesture unlocker so clicking "Mở thiệp" triggers playVideo() synchronously
+        this.createOrUpdateYouTubePlayer(resolvedYtId, false, token);
+        this.armPendingAutoPlay(trackId, customAudioUrl, resolvedYtId);
+        return;
+      }
+      this.isPlaying = true;
+      this.notifyListeners();
+      this.createOrUpdateYouTubePlayer(resolvedYtId, true, token);
+      return;
     }
 
     const resolvedAudioUrl =
@@ -915,17 +1200,18 @@ class RomanticMusicPlayer {
 
   /**
    * Direct user-initiated playback (e.g. clicking "Mở Thiệp" or "Bật nhạc").
+   * Synchronously invokes YT.Player.playVideo() inside user gesture to bypass iOS/Chrome autoplay blocks.
    */
-  public start(trackId = 'canon-ivory', customAudioUrl?: string) {
-    this.startInternal(trackId, customAudioUrl, false);
+  public start(trackId = 'canon-ivory', customAudioUrl?: string, youtubeVideoId?: string) {
+    this.startInternal(trackId, customAudioUrl, false, youtubeVideoId);
   }
 
   /**
    * Automatic playback on page load: starts immediately when permitted by browser,
-   * otherwise automatically starts on the very first touch/click anywhere on the page.
+   * otherwise pre-warms YouTube player and automatically starts on the very first tap/click.
    */
-  public startAuto(trackId = 'canon-ivory', customAudioUrl?: string) {
-    this.startInternal(trackId, customAudioUrl, true);
+  public startAuto(trackId = 'canon-ivory', customAudioUrl?: string, youtubeVideoId?: string) {
+    this.startInternal(trackId, customAudioUrl, true, youtubeVideoId);
   }
 
   public stop() {
@@ -933,9 +1219,18 @@ class RomanticMusicPlayer {
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;
     this.isPlaying = false;
+    this.ytActive = false;
+    this.ytPendingAction = null;
     if (this.timerId !== null) {
       window.clearTimeout(this.timerId);
       this.timerId = null;
+    }
+    if (this.ytPlayer && this.ytReady) {
+      try {
+        this.ytPlayer.pauseVideo();
+      } catch {
+        // Ignore pause errors
+      }
     }
     if (this.audioEl) {
       try {
@@ -962,6 +1257,18 @@ class RomanticMusicPlayer {
   }
 
   public getPlaybackProgress(): { currentTime: number; duration: number } {
+    if (this.ytActive && this.ytPlayer && this.ytReady) {
+      try {
+        const currentTime = this.ytPlayer.getCurrentTime();
+        const duration = this.ytPlayer.getDuration();
+        return {
+          currentTime: Number.isFinite(currentTime) ? currentTime : 0,
+          duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+        };
+      } catch {
+        return { currentTime: 0, duration: 0 };
+      }
+    }
     if (!this.audioEl) return { currentTime: 0, duration: 0 };
     const currentTime = Number.isFinite(this.audioEl.currentTime) ? this.audioEl.currentTime : 0;
     const duration =
@@ -972,7 +1279,16 @@ class RomanticMusicPlayer {
   }
 
   public seekTo(seconds: number) {
-    if (!this.audioEl || !Number.isFinite(seconds)) return;
+    if (!Number.isFinite(seconds)) return;
+    if (this.ytActive && this.ytPlayer && this.ytReady) {
+      try {
+        this.ytPlayer.seekTo(Math.max(0, seconds), true);
+      } catch {
+        // Ignore YT seek error
+      }
+      return;
+    }
+    if (!this.audioEl) return;
     try {
       const dur = Number.isFinite(this.audioEl.duration) ? this.audioEl.duration : 0;
       this.audioEl.currentTime = Math.max(0, dur > 0 ? Math.min(dur, seconds) : seconds);

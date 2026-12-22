@@ -71,10 +71,16 @@ export interface BankAccountInfo {
   customQrImageUrl?: string;
 }
 
+export type MusicSourceType = 'youtube' | 'spotify' | 'builtin' | 'custom';
+
 export interface MusicConfig {
   enabled: boolean;
   trackId: string;
   trackTitle: string;
+  source?: MusicSourceType;
+  youtubeVideoId?: string;
+  spotifyTrackId?: string;
+  embedUrl?: string;
   customAudioUrl?: string;
   customFileName?: string;
 }

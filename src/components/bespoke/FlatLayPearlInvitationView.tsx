@@ -27,6 +27,8 @@ import {
   resolveFlatLayPearlData,
 } from '../../utils/bespokeTemplates';
 import { musicPlayer } from '../../utils/musicPlayer';
+import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
+import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
 import {
   FloralEnvelopeLinerPattern,
   GoldSilkTassel,
@@ -312,15 +314,20 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     return () => window.clearInterval(timer);
   }, [card.targetIsoDate]);
 
+  const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
+
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setMusicPlaying(playing));
+    if (!isPreview && card.music.enabled && musicSpec.source === 'youtube' && musicSpec.youtubeVideoId) {
+      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId);
+    }
     return () => {
       unsub();
       if (!isPreview) {
         musicPlayer.stop();
       }
     };
-  }, [isPreview]);
+  }, [isPreview, card.music.enabled, musicSpec.source, musicSpec.trackId, musicSpec.youtubeVideoId]);
 
   // Trigger replay of car drive-up animation when Studio clicks "Xem lại hiệu ứng"
   const prevReplayRef = useRef(animationReplayNonce);
@@ -354,8 +361,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     if (isOpeningEnvelope) return;
     setIsOpeningEnvelope(true);
 
-    if (!isPreview && card.music.enabled) {
-      musicPlayer.startAuto(card.music.trackId, card.music.customAudioUrl);
+    if (!isPreview && card.music.enabled && musicSpec.source !== 'spotify') {
+      // Synchronous user-gesture playback (triggers YT.Player.playVideo() immediately on iOS/Android)
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId);
     }
 
     const revealDelay = reducedMotion ? 80 : 540;
@@ -386,8 +394,8 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const toggleMusic = () => {
     if (musicPlaying) {
       musicPlayer.stop();
-    } else {
-      musicPlayer.startAuto(card.music.trackId, card.music.customAudioUrl);
+    } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId);
     }
   };
 
@@ -1794,6 +1802,16 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* OFFICIAL SPOTIFY EMBED MINI-PLAYER DOCK (when Spotify track link is selected) */}
+      {musicSpec.source === 'spotify' && musicSpec.spotifyTrackId && (
+        <OfficialSpotifyDock
+          spotifyTrackId={musicSpec.spotifyTrackId}
+          trackTitle={card.music.trackTitle}
+          visible={card.music.enabled && isOpen}
+          contained={isMobileFrame}
+        />
+      )}
 
       {/* REAL VIETQR DIGITAL GIFT MODAL */}
       {giftModalOpen && (

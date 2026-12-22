@@ -745,10 +745,46 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       : [],
     music: payload.music
       ? {
-          ...payload.music,
+          enabled: Boolean(payload.music.enabled),
+          trackId:
+            typeof payload.music.trackId === 'string' && payload.music.trackId.trim()
+              ? payload.music.trackId.trim().slice(0, 80)
+              : 'yt-em-dong-y-i-do',
+          trackTitle:
+            typeof payload.music.trackTitle === 'string'
+              ? payload.music.trackTitle.slice(0, 140)
+              : '',
+          source:
+            payload.music.source === 'youtube' ||
+            payload.music.source === 'spotify' ||
+            payload.music.source === 'builtin' ||
+            payload.music.source === 'custom'
+              ? payload.music.source
+              : undefined,
+          youtubeVideoId:
+            typeof payload.music.youtubeVideoId === 'string' &&
+            /^[A-Za-z0-9_-]{11}$/.test(payload.music.youtubeVideoId.trim())
+              ? payload.music.youtubeVideoId.trim()
+              : undefined,
+          spotifyTrackId:
+            typeof payload.music.spotifyTrackId === 'string' &&
+            /^[A-Za-z0-9]{22}$/.test(payload.music.spotifyTrackId.trim())
+              ? payload.music.spotifyTrackId.trim()
+              : undefined,
+          embedUrl:
+            typeof payload.music.embedUrl === 'string' &&
+            /^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|open\.spotify\.com)\//i.test(
+              payload.music.embedUrl.trim()
+            )
+              ? payload.music.embedUrl.trim().slice(0, 260)
+              : undefined,
           customAudioUrl: payload.music.customAudioUrl
             ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
             : undefined,
+          customFileName:
+            typeof payload.music.customFileName === 'string'
+              ? payload.music.customFileName.slice(0, 140)
+              : undefined,
         }
       : payload.music,
     bankGroom: payload.bankGroom

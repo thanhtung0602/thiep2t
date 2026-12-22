@@ -22,6 +22,8 @@ import { MUSIC_TRACKS } from '../../data/sampleData';
 import { OliveVinylBespokeData, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
 import { musicPlayer } from '../../utils/musicPlayer';
+import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
+import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 
 const DigitalGiftModal = lazy(() =>
@@ -502,13 +504,23 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
 
   const wishes = getWishesBySlug(card.slug);
 
+  const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
+
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing, trackId) => {
       setIsMusicPlaying(playing);
       setPlayingTrackId(playing ? trackId : null);
     });
-    return () => unsub();
-  }, []);
+    if (!isPreview && card.music?.enabled && musicSpec.source === 'youtube' && musicSpec.youtubeVideoId) {
+      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId);
+    }
+    return () => {
+      unsub();
+      if (!isPreview) {
+        musicPlayer.stop();
+      }
+    };
+  }, [isPreview, card.music?.enabled, musicSpec.source, musicSpec.trackId, musicSpec.youtubeVideoId]);
 
   // Reset local playlist override whenever the card's configured music track changes in Studio
   useEffect(() => {
@@ -604,7 +616,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     setSelectedPlaylistTrackId(nextTrack.id);
     setRealTimeSec(0);
     setRealDurationSec(0);
-    musicPlayer.start(nextTrack.id);
+    musicPlayer.start(nextTrack.id, undefined, nextTrack.youtubeVideoId);
   };
 
   useEffect(() => {
@@ -618,14 +630,19 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   }, [animationReplayNonce, envelopeOpenExternal]);
 
   const toggleMusic = () => {
-    if (!card.music?.enabled) return;
+    if (!card.music?.enabled || musicSpec.source === 'spotify') return;
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else {
-      const targetId = selectedPlaylistTrackId || card.music.trackId || 'madly-deeply';
+      const targetId = selectedPlaylistTrackId || musicSpec.trackId || 'yt-em-dong-y-i-do';
+      const targetTrack = MUSIC_TRACKS.find((t) => t.id === targetId);
+      const ytId =
+        targetTrack?.youtubeVideoId ||
+        (targetId === musicSpec.trackId ? musicSpec.youtubeVideoId : undefined);
       musicPlayer.start(
         targetId,
-        targetId === 'custom' ? card.music.customAudioUrl : undefined
+        targetId === 'custom' ? musicSpec.customAudioUrl : undefined,
+        ytId
       );
     }
   };
@@ -640,11 +657,17 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     } catch {
       // Ignore unsupported browsers
     }
-    if (card.music?.enabled && !isPreview) {
-      const targetId = selectedPlaylistTrackId || card.music.trackId || 'madly-deeply';
-      musicPlayer.startAuto(
+    if (card.music?.enabled && !isPreview && musicSpec.source !== 'spotify') {
+      // Synchronous user-gesture playback (triggers YT.Player.playVideo() right on tap for iOS/Chrome!)
+      const targetId = selectedPlaylistTrackId || musicSpec.trackId || 'yt-em-dong-y-i-do';
+      const targetTrack = MUSIC_TRACKS.find((t) => t.id === targetId);
+      const ytId =
+        targetTrack?.youtubeVideoId ||
+        (targetId === musicSpec.trackId ? musicSpec.youtubeVideoId : undefined);
+      musicPlayer.start(
         targetId,
-        targetId === 'custom' ? card.music.customAudioUrl : undefined
+        targetId === 'custom' ? musicSpec.customAudioUrl : undefined,
+        ytId
       );
     }
 
@@ -2343,6 +2366,16 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           )}
         </div>
       </div>
+
+      {/* OFFICIAL SPOTIFY EMBED MINI-PLAYER DOCK (when Spotify track link is selected) */}
+      {musicSpec.source === 'spotify' && musicSpec.spotifyTrackId && (
+        <OfficialSpotifyDock
+          spotifyTrackId={musicSpec.spotifyTrackId}
+          trackTitle={card.music.trackTitle}
+          visible={card.music.enabled && isOpen}
+          contained={isMobileFrame}
+        />
+      )}
 
       {/* LIVE VIETQR DIGITAL GIFT MODAL */}
       <Suspense fallback={null}>

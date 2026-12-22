@@ -680,6 +680,45 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         out.bespokeData = cleanBd;
       }
     }
+    if (rawCustom.oliveVinylData && typeof rawCustom.oliveVinylData === 'object') {
+      const ov = rawCustom.oliveVinylData as Record<string, unknown>;
+      const cleanOv: Record<string, unknown> = {};
+      const ovStrFields = [
+        'envelopeHintText',
+        'saveTheDateLabel',
+        'pillTitleText',
+        'announcementEyebrow',
+        'ceremonySectionLabel',
+        'ceremonyTimeLine',
+        'receptionSectionLabel',
+        'receptionDateLine',
+        'receptionLunarLine',
+        'receptionTimeLine',
+        'receptionVenueName',
+        'receptionAddress',
+        'mapButtonLabel',
+        'storyQuoteText',
+        'guestbookTitle',
+        'guestbookSubtitle',
+        'giftSectionTitle',
+        'giftSectionSubtitle',
+        'countdownLabel',
+        'closingNoteText',
+        'thankYouScript',
+      ];
+      for (const k of ovStrFields) {
+        if (typeof ov[k] === 'string') {
+          cleanOv[k] = ov[k].slice(0, 500);
+        }
+      }
+      if (typeof ov.receptionMapUrl === 'string' && ov.receptionMapUrl.trim()) {
+        const safeMap = sanitizeCardUrl(ov.receptionMapUrl);
+        if (safeMap) cleanOv.receptionMapUrl = safeMap;
+      }
+      if (Object.keys(cleanOv).length > 0) {
+        out.oliveVinylData = cleanOv;
+      }
+    }
 
     cleanCustomDesign = out;
   }
@@ -1863,9 +1902,18 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
     templateId?: string;
   };
   const cleanId = (identifier || '').trim().toLowerCase();
-  const spec = templateId ? RETAIL_TEMPLATE_CATALOG[templateId.trim()] : undefined;
-  if (!cleanId || !spec) {
-    res.status(400).json({ error: 'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ.' });
+  const cleanTemplateId = (templateId || '').trim();
+  const specsToGrant =
+    cleanTemplateId === 'all'
+      ? Object.values(RETAIL_TEMPLATE_CATALOG)
+      : cleanTemplateId && RETAIL_TEMPLATE_CATALOG[cleanTemplateId]
+        ? [RETAIL_TEMPLATE_CATALOG[cleanTemplateId]]
+        : [];
+  if (!cleanId || specsToGrant.length === 0) {
+    res.status(400).json({
+      error:
+        'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ (flatlay-pearl-couture, olive-vinyl-botanical, hoặc all).',
+    });
     return;
   }
   const targetUser = await dbGet<DbUserRow>(
@@ -1877,11 +1925,13 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
     res.status(404).json({ error: 'Không tìm thấy tài khoản người dùng này.' });
     return;
   }
-  await unlockRetailTemplateForUser(targetUser.id, spec.id, null, spec.amountVnd);
+  for (const spec of specsToGrant) {
+    await unlockRetailTemplateForUser(targetUser.id, spec.id, null, spec.amountVnd);
+  }
   res.json({
     success: true,
     user: await toPublicUserWithPurchases(targetUser),
-    templateId: spec.id,
+    unlockedTemplates: specsToGrant.map((s) => s.id),
   });
 });
 

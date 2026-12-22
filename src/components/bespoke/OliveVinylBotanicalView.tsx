@@ -461,8 +461,23 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   const calendar = useMemo(() => parseWeddingCalendar(card.targetIsoDate), [card.targetIsoDate]);
 
   const [internalOpen, setInternalOpen] = useState(false);
-  const [unsealing, setUnsealing] = useState(false);
+  const [openPhase, setOpenPhase] = useState<'sealed' | 'flap-open' | 'rising'>('sealed');
+  const openTimersRef = useRef<number[]>([]);
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
+
+  const clearOpenTimers = () => {
+    openTimersRef.current.forEach((id) => window.clearTimeout(id));
+    openTimersRef.current = [];
+  };
+
+  useEffect(() => () => clearOpenTimers(), []);
+
+  useEffect(() => {
+    if (!isOpen) {
+      clearOpenTimers();
+      setOpenPhase('sealed');
+    }
+  }, [isOpen]);
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [likedTrack, setLikedTrack] = useState(true);
@@ -507,9 +522,12 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   }, [isMusicPlaying]);
 
   useEffect(() => {
-    if (animationReplayNonce > 0 && envelopeOpenExternal === undefined) {
-      setInternalOpen(false);
-      setUnsealing(false);
+    if (animationReplayNonce > 0) {
+      clearOpenTimers();
+      setOpenPhase('sealed');
+      if (envelopeOpenExternal === undefined) {
+        setInternalOpen(false);
+      }
     }
   }, [animationReplayNonce, envelopeOpenExternal]);
 
@@ -526,7 +544,8 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   };
 
   const handleOpenEnvelope = () => {
-    if (unsealing || isOpen) return;
+    if (openPhase !== 'sealed' || isOpen) return;
+    clearOpenTimers();
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(14);
@@ -540,15 +559,35 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         card.music.customAudioUrl
       );
     }
-    setUnsealing(true);
-    window.setTimeout(() => {
-      setUnsealing(false);
+
+    if (prefersReduced) {
       if (onEnvelopeOpenChange) {
         onEnvelopeOpenChange(true);
       } else {
         setInternalOpen(true);
       }
-    }, 950);
+      return;
+    }
+
+    // Beat 1: Break wax seal & hinge olive V-flap open in 3D
+    setOpenPhase('flap-open');
+
+    // Beat 2: 2 Polaroids + Glossy Vinyl Record + Olive Fern + Torn Save-The-Date rise out of the pocket!
+    const tRise = window.setTimeout(() => {
+      setOpenPhase('rising');
+    }, 460);
+
+    // Beat 3: Seamless handoff into full scrollable wedding invitation
+    const tDone = window.setTimeout(() => {
+      if (onEnvelopeOpenChange) {
+        onEnvelopeOpenChange(true);
+      } else {
+        setInternalOpen(true);
+      }
+      setOpenPhase('sealed');
+    }, 2250);
+
+    openTimersRef.current = [tRise, tDone];
   };
 
   const handleScrollTop = () => {
@@ -614,6 +653,9 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   const elapsedSec = Math.round((progressPct / 100) * 218);
   const elapsedDisplay = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
 
+  const isFlapOpen = openPhase === 'flap-open' || openPhase === 'rising';
+  const isRising = openPhase === 'rising';
+
   return (
     <div
       style={{
@@ -622,18 +664,28 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         color: '#343D2C',
       }}
       className={`relative w-full ${
-        isMobileFrame ? 'min-h-full' : 'min-h-[100dvh] sm:py-6'
-      } flex flex-col items-center justify-start`}
+        !isOpen
+          ? isMobileFrame
+            ? 'h-full overflow-hidden'
+            : 'flex h-[100dvh] max-h-[100dvh] flex-col items-center justify-center overflow-hidden sm:p-4'
+          : isMobileFrame
+            ? 'flex min-h-full flex-col items-center justify-start'
+            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:py-6'
+      }`}
     >
-      {/* MAIN PORTRAIT EDITORIAL SHEET (max-w-[460px] on desktop, edge-to-edge on phone) */}
+      {/* MAIN PORTRAIT EDITORIAL SHEET (Locked to 1 single screen with ZERO scroll when closed!) */}
       <div
         style={{
           background: 'linear-gradient(180deg, #FCF9F3 0%, #FAF5EB 50%, #F7F1E5 100%)',
         }}
-        className={`relative w-full overflow-x-clip ${
-          isMobileFrame
-            ? 'min-h-full'
-            : 'max-w-[460px] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+        className={`relative w-full ${
+          !isOpen
+            ? isMobileFrame
+              ? 'h-full overflow-hidden'
+              : 'h-full max-w-[460px] overflow-hidden sm:h-[min(92dvh,760px)] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+            : isMobileFrame
+              ? 'min-h-full overflow-x-clip'
+              : 'max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
         }`}
       >
         {/* Ultra-fine 350gsm Cotton Paper Fiber Micro-Grain */}
@@ -668,7 +720,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         )}
 
         {/* ====================================================================
-            SCENE 0: CLOSED 1-SCREEN SEALED OLIVE ENVELOPE COVER
+            SCENE 0: CLOSED 1-SCREEN SEALED OLIVE ENVELOPE + 3-BEAT OPENING ANIMATION
            ==================================================================== */}
         <AnimatePresence mode="wait">
           {!isOpen ? (
@@ -676,24 +728,48 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               key="olive-closed-cover"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => onSelectEditSection?.('envelope')}
-              className={`relative z-10 flex w-full flex-col items-center justify-center px-6 text-center ${
-                isMobileFrame ? 'min-h-[620px] py-10' : 'min-h-[100dvh] sm:min-h-[760px] py-12'
-              }`}
+              className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 py-4 text-center"
             >
-              {guestName && (
-                <p
-                  style={{ fontFamily: SERIF_FONT }}
-                  className="mb-6 text-base italic tracking-wide text-[#5B694C]"
-                >
-                  Trân trọng kính mời <strong className="font-semibold text-[#334426]">{guestName}</strong>
-                </p>
+              {/* Soft Studio Sunlight Vignette */}
+              <div
+                aria-hidden="true"
+                className="physical-studio-sunbeam pointer-events-none absolute inset-0 z-0 opacity-75"
+              />
+
+              {/* Warm Golden Interior Light Bloom when Unsealing */}
+              {isFlapOpen && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    left: '50%',
+                    top: '48%',
+                    width: '340px',
+                    height: '340px',
+                    background:
+                      'radial-gradient(circle, rgba(255, 248, 222, 0.72) 0%, rgba(230, 198, 128, 0.25) 42%, transparent 72%)',
+                    mixBlendMode: 'screen',
+                  }}
+                  className="physical-unseal-bloom pointer-events-none absolute z-[3] rounded-full"
+                />
               )}
 
-              {/* Tactile 3D Moss-Olive Envelope */}
-              <div
+              {guestName && (
+                <motion.p
+                  animate={{ opacity: isFlapOpen ? 0 : 1, y: isFlapOpen ? -12 : 0 }}
+                  transition={{ duration: 0.4 }}
+                  style={{ fontFamily: SERIF_FONT }}
+                  className="relative z-10 mb-4 text-sm italic tracking-wide text-[#5B694C] sm:text-base"
+                >
+                  Trân trọng kính mời{' '}
+                  <strong className="font-semibold text-[#334426]">{guestName}</strong>
+                </motion.p>
+              )}
+
+              {/* 3D PHYSICAL OLIVE ENVELOPE STAGE (Shifts down slightly as Polaroids + Vinyl rise out!) */}
+              <motion.div
                 role="button"
                 tabIndex={0}
                 aria-label="Chạm mở phong bì thiệp cưới"
@@ -707,36 +783,173 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     handleOpenEnvelope();
                   }
                 }}
-                style={{ perspective: '1200px' }}
-                className="group relative w-full max-w-[330px] cursor-pointer select-none"
+                animate={{
+                  y: isRising ? 36 : isFlapOpen ? 16 : 0,
+                  scale: isRising ? 0.96 : 1,
+                }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                style={{ perspective: '1250px' }}
+                className="group relative z-10 w-full max-w-[300px] cursor-pointer select-none sm:max-w-[320px]"
               >
                 {/* Ground Tabletop Contact Shadow */}
                 <div
                   aria-hidden="true"
                   style={{
                     background:
-                      'radial-gradient(ellipse at center, rgba(36, 46, 26, 0.42) 0%, rgba(36, 46, 26, 0.14) 55%, transparent 76%)',
+                      'radial-gradient(ellipse at center, rgba(36, 46, 26, 0.44) 0%, rgba(36, 46, 26, 0.14) 55%, transparent 76%)',
                     filter: 'blur(8px)',
                   }}
-                  className="pointer-events-none absolute -bottom-4 inset-x-4 h-7 rounded-full"
+                  className="pointer-events-none absolute -bottom-3.5 inset-x-4 h-6 rounded-full"
                 />
 
-                {/* Envelope Base Rectangle */}
+                {/* Envelope Base Cavity */}
                 <div
                   style={{
                     aspectRatio: '1.52 / 1',
                     background:
-                      'linear-gradient(150deg, #536940 0%, #445834 52%, #354727 100%)',
+                      'linear-gradient(155deg, #3D502E 0%, #324324 60%, #26351A 100%)',
                     boxShadow:
-                      '0 20px 42px -12px rgba(34, 46, 24, 0.48), inset 0 1px 0 rgba(255,255,255,0.22)',
+                      '0 20px 44px -12px rgba(34, 46, 24, 0.5), inset 0 18px 26px -10px rgba(14,22,8,0.45)',
                   }}
                   className="relative w-full overflow-visible rounded-[4px]"
                 >
-                  {/* Folded Side & Bottom Flap Creases */}
+                  {/* 1. TOP TRIANGULAR FLAP — Hinges up 180° in 3D and drops behind rising items */}
+                  <motion.div
+                    animate={{ rotateX: isFlapOpen ? 180 : 0 }}
+                    transition={{ duration: 0.82, ease: [0.32, 0.04, 0.22, 1] }}
+                    style={{
+                      transformOrigin: '50% 0%',
+                      zIndex: isRising ? 2 : 25,
+                      filter: isFlapOpen
+                        ? 'drop-shadow(0 -6px 12px rgba(24, 34, 16, 0.24))'
+                        : 'drop-shadow(0 8px 10px rgba(18, 26, 12, 0.36))',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[62%]"
+                  >
+                    <svg viewBox="0 0 330 136" className="h-full w-full" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="ov-top" x1="0.5" y1="0" x2="0.5" y2="1">
+                          <stop offset="0%" stopColor="#5E7549" />
+                          <stop offset="68%" stopColor="#4A5F38" />
+                          <stop offset="100%" stopColor="#3D502D" />
+                        </linearGradient>
+                      </defs>
+                      <polygon points="0,0 330,0 165,132" fill="url(#ov-top)" />
+                      <line
+                        x1="2"
+                        y1="1"
+                        x2="328"
+                        y2="1"
+                        stroke="rgba(255,255,255,0.26)"
+                        strokeWidth="1.5"
+                      />
+                    </svg>
+                  </motion.div>
+
+                  {/* 2. RISING INTERIOR ITEMS (Hidden inside pocket until Beat 2, then emerge smoothly!) */}
+                  {/* 2A. Glossy Black Vinyl Record peeking out right */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { opacity: 1, x: 20, y: -56, rotate: 24, scale: 1 }
+                        : { opacity: 0, x: -24, y: 18, rotate: -60, scale: 0.72 }
+                    }
+                    transition={{ duration: 1.05, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute right-2 top-0 z-[6]"
+                  >
+                    <VinylRecordDisc photoUrl={photoHero} size={102} spinning={isRising} />
+                  </motion.div>
+
+                  {/* 2B. Left Botanical Olive Fern Sprig */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { opacity: 1, x: -16, y: -30, rotate: -16 }
+                        : { opacity: 0, x: 10, y: 20, rotate: 0 }
+                    }
+                    transition={{ duration: 0.95, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute left-0 top-2 z-[12]"
+                  >
+                    <OliveFernSprig className="w-14" />
+                  </motion.div>
+
+                  {/* 2C. Two Angled Polaroid Couple Portraits Rising From Inside the Envelope */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { opacity: 1, y: -88, rotate: -8, scale: 1 }
+                        : { opacity: 0, y: 12, rotate: -1, scale: 0.82 }
+                    }
+                    transition={{ duration: 1.05, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute left-[11%] top-4 z-[10] w-[42%] bg-white p-1.5 pb-3.5 shadow-[0_14px_26px_-8px_rgba(24,32,18,0.4)]"
+                  >
+                    <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
+                      <img
+                        src={photoGroom}
+                        alt={card.groom.shortName}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { opacity: 1, y: -82, rotate: 7, scale: 1 }
+                        : { opacity: 0, y: 14, rotate: 1, scale: 0.82 }
+                    }
+                    transition={{ duration: 1.05, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute right-[11%] top-4 z-[11] w-[42%] bg-white p-1.5 pb-3.5 shadow-[0_14px_26px_-8px_rgba(24,32,18,0.4)]"
+                  >
+                    <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
+                      <img
+                        src={photoBride}
+                        alt={card.bride.shortName}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
+                  </motion.div>
+
+                  {/* 2D. Torn-Edge Cream "SAVE THE DATE" Paper Slip Rising Out */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { opacity: 1, y: -26, rotate: -7, scale: 1 }
+                        : { opacity: 0, y: 26, rotate: 0, scale: 0.88 }
+                    }
+                    transition={{ duration: 0.95, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      background: 'linear-gradient(175deg, #FFFDF8 0%, #F4ECE0 100%)',
+                      clipPath:
+                        'polygon(0% 5%, 5% 0%, 12% 4%, 20% 0%, 28% 3%, 38% 1%, 48% 4%, 58% 0%, 68% 3%, 78% 0%, 88% 3%, 96% 0%, 100% 8%, 99% 95%, 92% 100%, 80% 96%, 68% 100%, 54% 96%, 40% 100%, 24% 96%, 10% 100%, 2% 96%)',
+                      boxShadow: '0 10px 22px -6px rgba(38, 32, 20, 0.3)',
+                    }}
+                    className="pointer-events-none absolute inset-x-[9%] top-5 z-[14] px-3 py-3 text-center"
+                  >
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-base font-medium uppercase tracking-[0.2em] text-[#5B4F3B]"
+                    >
+                      {data.saveTheDateLabel}
+                    </p>
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-lg font-semibold tracking-[0.14em] text-[#3F4F31]"
+                    >
+                      {calendar.dotted}
+                    </p>
+                  </motion.div>
+
+                  {/* 3. FRONT FOLDED OLIVE POCKET (z-20 so rising Polaroids visibly emerge FROM INSIDE it!) */}
                   <svg
                     viewBox="0 0 330 218"
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    className="pointer-events-none absolute inset-0 z-20 h-full w-full"
                   >
                     <defs>
                       <linearGradient id="ov-left" x1="0" y1="0" x2="1" y2="0.6">
@@ -759,94 +972,101 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     <polyline
                       points="0,218 165,100 330,218"
                       fill="none"
-                      stroke="rgba(220,234,202,0.16)"
-                      strokeWidth="1"
+                      stroke="rgba(220,234,202,0.18)"
+                      strokeWidth="1.2"
                     />
                   </svg>
 
-                  {/* Top Triangular Flap (Hinges open smoothly in 3D!) */}
-                  <motion.div
-                    animate={{ rotateX: unsealing ? 168 : 0 }}
-                    transition={{ duration: 0.9, ease: [0.32, 0.04, 0.22, 1] }}
-                    style={{
-                      transformOrigin: '50% 0%',
-                      filter: 'drop-shadow(0 8px 10px rgba(18, 26, 12, 0.34))',
-                    }}
-                    className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[62%]"
-                  >
-                    <svg viewBox="0 0 330 136" className="h-full w-full" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="ov-top" x1="0.5" y1="0" x2="0.5" y2="1">
-                          <stop offset="0%" stopColor="#5E7549" />
-                          <stop offset="68%" stopColor="#4A5F38" />
-                          <stop offset="100%" stopColor="#3D502D" />
-                        </linearGradient>
-                      </defs>
-                      <polygon points="0,0 330,0 165,132" fill="url(#ov-top)" />
-                      <line
-                        x1="2"
-                        y1="1"
-                        x2="328"
-                        y2="1"
-                        stroke="rgba(255,255,255,0.24)"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                  </motion.div>
-
-                  {/* Tucked White Gardenia Blossom Sprig on Left of Seal */}
-                  <motion.div
-                    animate={unsealing ? { opacity: 0, x: -16, rotate: -14 } : { opacity: 1 }}
-                    transition={{ duration: 0.6 }}
-                    className="pointer-events-none absolute left-[24%] top-[43%] z-30 -rotate-[18deg]"
-                  >
-                    <WhiteGardeniaSprig className="w-16" />
-                  </motion.div>
-
-                  {/* Center Embossed Antique Bronze Botanical Wax Seal */}
+                  {/* 4. TUCKED WHITE GARDENIA BLOSSOM SPRIG */}
                   <motion.div
                     animate={
-                      unsealing
-                        ? { scale: 0.55, opacity: 0, rotate: -18 }
-                        : { scale: [1, 1.045, 1] }
+                      isRising
+                        ? { y: 12, x: -4, rotate: -14, opacity: 0.95 }
+                        : { y: 0, x: 0, rotate: -18, opacity: 1 }
+                    }
+                    transition={{ duration: 0.7 }}
+                    className="pointer-events-none absolute left-[24%] top-[44%] z-30"
+                  >
+                    <WhiteGardeniaSprig className="w-15" />
+                  </motion.div>
+
+                  {/* 5. CENTER EMBOSSED ANTIQUE BRONZE WAX SEAL (Pops gently & settles onto pocket) */}
+                  <motion.div
+                    animate={
+                      isRising
+                        ? { scale: 0.88, y: 16, opacity: 0.96 }
+                        : isFlapOpen
+                          ? { scale: 1.12, rotate: -8 }
+                          : { scale: [1, 1.05, 1], y: 0, rotate: 0 }
                     }
                     transition={
-                      unsealing
-                        ? { duration: 0.5 }
+                      isFlapOpen
+                        ? { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
                         : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
                     }
                     className="absolute left-1/2 top-[56%] z-40 -translate-x-1/2 -translate-y-1/2"
                   >
-                    <BotanicalBronzeWaxSeal initials={initials} size={66} />
+                    <BotanicalBronzeWaxSeal initials={initials} size={62} />
                   </motion.div>
                 </div>
+              </motion.div>
+
+              {/* Couple Names Blooming During Rising Phase / Open CTA While Sealed */}
+              <div className="relative z-10 mt-7 flex min-h-[96px] flex-col items-center justify-start">
+                {isRising ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.75, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-4 flex flex-col items-center"
+                  >
+                    <p
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="text-[32px] leading-tight text-[#2E3826]"
+                    >
+                      {card.groom.shortName} <span className="text-[#8D713E]">–</span>{' '}
+                      {card.bride.shortName}
+                    </p>
+                    <p
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="mt-0.5 text-xl font-medium tracking-[0.14em] text-[#435235]"
+                    >
+                      {calendar.dotted}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    animate={{ opacity: isFlapOpen ? 0 : 1, y: isFlapOpen ? 8 : 0 }}
+                    transition={{ duration: 0.32 }}
+                    className="flex flex-col items-center"
+                  >
+                    <p className="text-[10.5px] font-medium uppercase tracking-[0.24em] text-[#66725B]">
+                      —{' '}
+                      <InlineEditableText
+                        value={data.envelopeHintText}
+                        onCommit={
+                          onInlinePatchOlive
+                            ? (v) => onInlinePatchOlive({ envelopeHintText: v })
+                            : undefined
+                        }
+                        ariaLabel="Dòng hướng dẫn mở phong bì"
+                      />{' '}
+                      —
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenEnvelope();
+                      }}
+                      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#475C37]/35 bg-[#475C37] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF6EE] shadow-[0_12px_26px_-10px_rgba(52,71,39,0.55)] transition hover:brightness-110 active:scale-[0.97]"
+                    >
+                      <span>Mở thiệp mời</span>
+                    </button>
+                  </motion.div>
+                )}
               </div>
-
-              {/* Subtle Open Instruction */}
-              <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.26em] text-[#66725B]">
-                —{' '}
-                <InlineEditableText
-                  value={data.envelopeHintText}
-                  onCommit={
-                    onInlinePatchOlive
-                      ? (v) => onInlinePatchOlive({ envelopeHintText: v })
-                      : undefined
-                  }
-                  ariaLabel="Dòng hướng dẫn mở phong bì"
-                />{' '}
-                —
-              </p>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenEnvelope();
-                }}
-                className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#475C37]/35 bg-[#475C37] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FAF6EE] shadow-[0_12px_26px_-10px_rgba(52,71,39,0.55)] transition hover:brightness-110 active:scale-[0.97]"
-              >
-                <span>Mở thiệp mời</span>
-              </button>
             </motion.section>
           ) : (
             /* ====================================================================
@@ -854,9 +1074,9 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                ==================================================================== */
             <motion.div
               key="olive-opened-body"
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0.4, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 flex w-full flex-col items-center pb-10"
             >
               {/* --------------------------------------------------------------
@@ -879,19 +1099,14 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   />
 
                   {/* Peeking Glossy Black Vinyl Record on Right */}
-                  <motion.div
-                    initial={{ x: -24, opacity: 0, rotate: -20 }}
-                    animate={{ x: 0, opacity: 1, rotate: 0 }}
-                    transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute -right-3 top-[50px] z-[5]"
-                  >
+                  <div className="absolute -right-3 top-[50px] z-[5]">
                     <VinylRecordDisc
                       photoUrl={photoHero}
                       size={112}
                       spinning={isMusicPlaying}
                       onClick={toggleMusic}
                     />
-                  </motion.div>
+                  </div>
 
                   {/* Left Botanical Olive Fern Sprig */}
                   <div className="pointer-events-none absolute -left-5 top-[82px] z-20 -rotate-[14deg]">
@@ -900,12 +1115,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
 
                   {/* Two Angled Polaroid Portraits Emerging from Inside the Envelope */}
                   <div className="relative z-10 -mt-[86px] flex items-end justify-center px-4">
-                    <motion.div
-                      initial={{ y: 26, opacity: 0, rotate: -4 }}
-                      animate={{ y: 0, opacity: 1, rotate: -7 }}
-                      transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-[49%] bg-white p-1.5 pb-4 shadow-[0_12px_26px_-8px_rgba(32,38,24,0.34)]"
-                    >
+                    <div className="w-[49%] -rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_12px_26px_-8px_rgba(32,38,24,0.34)]">
                       <InlinePhotoFrame
                         src={photoGroom}
                         alt={card.groom.shortName}
@@ -916,13 +1126,8 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
                         imgClassName="h-full w-full object-cover object-top"
                       />
-                    </motion.div>
-                    <motion.div
-                      initial={{ y: 32, opacity: 0, rotate: 4 }}
-                      animate={{ y: 0, opacity: 1, rotate: 7 }}
-                      transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="-ml-3 w-[49%] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-8px_rgba(32,38,24,0.36)]"
-                    >
+                    </div>
+                    <div className="-ml-3 w-[49%] rotate-[7deg] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-8px_rgba(32,38,24,0.36)]">
                       <InlinePhotoFrame
                         src={photoBride}
                         alt={card.bride.shortName}
@@ -933,14 +1138,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         className="aspect-[3/3.4] w-full bg-[#EAE5DC]"
                         imgClassName="h-full w-full object-cover object-top"
                       />
-                    </motion.div>
+                    </div>
                   </div>
 
                   {/* Torn-Edge Cream Paper "SAVE THE DATE" Note Rising Out */}
-                  <motion.div
-                    initial={{ y: 24, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  <div
                     style={{
                       background: 'linear-gradient(175deg, #FFFDF8 0%, #F4ECE0 100%)',
                       clipPath:
@@ -969,7 +1171,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     >
                       {calendar.dotted}
                     </p>
-                  </motion.div>
+                  </div>
 
                   {/* Front Moss-Olive Pocket Overlay */}
                   <div
@@ -1971,10 +2173,14 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           )}
         </AnimatePresence>
 
-        {/* FLOATING BOTTOM CONTROLS (Music Disc Toggle + Scroll To Top — matching reference UX) */}
+        {/* FLOATING BOTTOM CONTROLS (Absolute on closed cover so ZERO scroll height is added!) */}
         <div
           className={`${
-            isMobileFrame ? 'sticky bottom-3' : 'fixed bottom-5'
+            !isOpen
+              ? 'absolute inset-x-0 bottom-4'
+              : isMobileFrame
+                ? 'sticky bottom-3'
+                : 'fixed bottom-5'
           } pointer-events-none z-40 flex w-full max-w-[460px] items-center justify-between px-4`}
         >
           <button

@@ -1575,7 +1575,10 @@ export const OliveVinylStudioEditor: React.FC = () => {
                 : 'w-full max-w-[520px] rounded-[24px] border border-white/90'
             }`}
           >
-            <div ref={previewScrollRef} className="h-full w-full overflow-y-auto">
+            <div
+              ref={previewScrollRef}
+              className={`h-full w-full ${envelopeOpen ? 'overflow-y-auto' : 'overflow-hidden'}`}
+            >
               <OliveVinylBotanicalView
                 card={draft}
                 isPreview

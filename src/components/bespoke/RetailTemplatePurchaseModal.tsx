@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -9,6 +9,7 @@ import {
   Download,
   Loader2,
   LogIn,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -19,6 +20,7 @@ import { useWedding } from '../../context/WeddingContext';
 import { apiClient, ApiError, VipOrderRecord } from '../../services/apiClient';
 import { formatVndPrice } from '../../utils/bespokeTemplates';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../../utils/qrImageDownload';
+import { buildVietQrUrl } from '../../utils/slugify';
 import { AuthFormPanel } from '../AuthFormPanel';
 
 const RETAIL_MERCHANT_BANK = {
@@ -26,6 +28,7 @@ const RETAIL_MERCHANT_BANK = {
   bankName: 'MB Bank (Ngân hàng Quân Đội)',
   accountNumber: '0969856119',
   accountHolder: 'LE THANH TUNG',
+  zaloPhone: '0969856119',
 };
 
 function formatCountdown(seconds: number): string {
@@ -65,19 +68,45 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   const [creatingOrder, setCreatingOrder] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [justUnlocked, setJustUnlocked] = useState(false);
+  const [backendRoutePendingDeploy, setBackendRoutePendingDeploy] = useState(false);
   const [errorNote, setErrorNote] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingQr, setDownloadingQr] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(15 * 60);
 
+  const onPurchasedRef = useRef(onPurchased);
+  onPurchasedRef.current = onPurchased;
+
   const alreadyOwned = hasPurchasedRetailTemplate(templateId) || justUnlocked;
 
+  const fallbackMemo = useMemo(() => {
+    const cleanCode = templateCode.replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'T2T019';
+    const userTag = (user?.phone && user.phone !== 'Chưa cập nhật' ? user.phone : user?.email || 'KHACH')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 18)
+      .toUpperCase();
+    return `THIEP2T LE ${cleanCode} ${userTag}`.trim();
+  }, [templateCode, user?.phone, user?.email]);
+
+  const fallbackQrUrl = useMemo(
+    () =>
+      buildVietQrUrl(
+        RETAIL_MERCHANT_BANK.bankId,
+        RETAIL_MERCHANT_BANK.accountNumber,
+        RETAIL_MERCHANT_BANK.accountHolder,
+        priceVnd,
+        fallbackMemo
+      ),
+    [priceVnd, fallbackMemo]
+  );
+
   const initRetailOrder = useCallback(async () => {
-    if (!isAuthenticated || !user || !templateId) return;
+    if (!isAuthenticated || !user?.id || !templateId) return;
     setCreatingOrder(true);
     setErrorNote(null);
     setStatusNote(null);
+    setBackendRoutePendingDeploy(false);
     try {
       const created = await apiClient.createRetailOrder(templateId, cardSlug);
       setOrder(created);
@@ -92,11 +121,15 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        // User already owns this template on the server!
         await refreshUser();
         await refreshPurchasedTemplates();
         setJustUnlocked(true);
-        onPurchased?.();
+        onPurchasedRef.current?.();
+      } else if (err instanceof ApiError && err.status === 404) {
+        // Render API hasn't finished deploying the new /billing/retail-orders route yet:
+        // gracefully fall back to direct MB Bank VietQR so QR ALWAYS loads cleanly!
+        setOrder(null);
+        setBackendRoutePendingDeploy(true);
       } else {
         setOrder(null);
         setErrorNote(
@@ -108,14 +141,15 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     } finally {
       setCreatingOrder(false);
     }
-  }, [isAuthenticated, user, templateId, cardSlug, refreshUser, refreshPurchasedTemplates, onPurchased]);
+  }, [isAuthenticated, user?.id, templateId, cardSlug, refreshUser, refreshPurchasedTemplates]);
 
-  // Reset modal state & auto-create real pending MB Bank order when opened for logged-in user
+  // Reset modal state & auto-create real pending MB Bank order ONCE when opened
   useEffect(() => {
     if (!isOpen) {
       setJustUnlocked(false);
       setErrorNote(null);
       setStatusNote(null);
+      setBackendRoutePendingDeploy(false);
       return;
     }
     if (isAuthenticated && !alreadyOwned) {
@@ -152,7 +186,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
           if (active) {
             setJustUnlocked(true);
             setStatusNote('Đã xác nhận thanh toán MB Bank thành công! Mẫu thiệp đã mở khóa vĩnh viễn.');
-            onPurchased?.();
+            onPurchasedRef.current?.();
           }
         }
       } catch {
@@ -174,7 +208,6 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     templateId,
     refreshUser,
     refreshPurchasedTemplates,
-    onPurchased,
   ]);
 
   const handleCheckPaymentNow = async () => {
@@ -192,7 +225,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
         await refreshPurchasedTemplates();
         setJustUnlocked(true);
         setStatusNote('Đã xác nhận chuyển khoản thành công! Bạn có thể xuất bản thiệp ngay bây giờ.');
-        onPurchased?.();
+        onPurchasedRef.current?.();
       } else {
         setStatusNote(
           res.message ||
@@ -215,16 +248,15 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   };
 
   const handleDownloadQr = async () => {
-    if (downloadingQr || !order?.qrImageUrl) return;
+    const activeQrUrl = order?.qrImageUrl || (backendRoutePendingDeploy ? fallbackQrUrl : '');
+    if (downloadingQr || !activeQrUrl) return;
     setDownloadingQr(true);
     setStatusNote(null);
     try {
-      const blob = await fetchImageUrlToPngBlob(order.qrImageUrl);
+      const blob = await fetchImageUrlToPngBlob(activeQrUrl);
       if (blob) {
-        await saveQrPngBlob(
-          blob,
-          `vietqr-${order.transferContent.toLowerCase()}-${order.amountVnd}.png`
-        );
+        const tag = (order?.transferContent || templateCode).toLowerCase().replace(/[^a-z0-9]/g, '');
+        await saveQrPngBlob(blob, `vietqr-${tag}-${order?.amountVnd || priceVnd}.png`);
         setStatusNote('Đã tải ảnh mã VietQR MB Bank về máy!');
       } else {
         setStatusNote('Bạn có thể nhấn giữ trực tiếp vào mã QR để lưu ảnh.');
@@ -238,7 +270,9 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   const bankHolder = order?.accountHolder || RETAIL_MERCHANT_BANK.accountHolder;
   const bankName = order?.bankName || RETAIL_MERCHANT_BANK.bankName;
   const finalAmount = order?.amountVnd || priceVnd;
-  const isExpired = order?.status === 'expired' || (order?.status === 'pending' && secondsLeft <= 0);
+  const activeQrUrl = order?.qrImageUrl || (backendRoutePendingDeploy ? fallbackQrUrl : '');
+  const activeTransferMemo = order?.transferContent || fallbackMemo;
+  const isExpired = order ? order.status === 'expired' || (order.status === 'pending' && secondsLeft <= 0) : false;
 
   return (
     <AnimatePresence>
@@ -367,22 +401,41 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                       Đang tạo mã VietQR MB Bank ({formatVndPrice(priceVnd)})...
                     </p>
                   </div>
-                ) : order ? (
+                ) : order || backendRoutePendingDeploy ? (
                   <div className="mt-4 rounded-2xl border border-[#E6DDD1] bg-white p-4">
+                    {backendRoutePendingDeploy && !order && (
+                      <div className="mb-3 flex items-start justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                        <span>
+                          Máy chủ thanh toán tự động đang cập nhật bản mới. Bạn có thể quét mã
+                          VietQR MB Bank bên dưới hoặc bấm thử kết nối lại sau 1–2 phút.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void initRetailOrder()}
+                          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-amber-900 shadow-xs"
+                        >
+                          <RefreshCw className="h-3 w-3" />
+                          <span>Thử lại</span>
+                        </button>
+                      </div>
+                    )}
+
                     {/* Live Status & Timer Strip */}
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF8F4] px-3 py-2 text-[11px]">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-[#5C5349]">
                         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                         <span>Tài khoản mua: {user?.email}</span>
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 font-mono font-bold ${
-                          isExpired ? 'text-rose-600' : 'text-[#9A7432]'
-                        }`}
-                      >
-                        <Clock className="h-3.5 w-3.5" />
-                        <span>{isExpired ? 'Đã hết hạn' : formatCountdown(secondsLeft)}</span>
-                      </span>
+                      {order && (
+                        <span
+                          className={`inline-flex items-center gap-1 font-mono font-bold ${
+                            isExpired ? 'text-rose-600' : 'text-[#9A7432]'
+                          }`}
+                        >
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>{isExpired ? 'Đã hết hạn' : formatCountdown(secondsLeft)}</span>
+                        </span>
+                      )}
                     </div>
 
                     {isExpired ? (
@@ -404,7 +457,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                         <div className="flex flex-col items-center">
                           <div className="overflow-hidden rounded-xl border border-[#EFE7DC] bg-white p-1.5 shadow-xs">
                             <img
-                              src={order.qrImageUrl}
+                              src={activeQrUrl}
                               alt={`Mã VietQR thanh toán ${formatVndPrice(finalAmount)}`}
                               className="h-42 w-42 object-contain"
                             />
@@ -480,15 +533,15 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                           <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FBF6EA] px-3 py-2 ring-1 ring-[#E8D5AE]">
                             <div className="min-w-0">
                               <p className="text-[10px] uppercase tracking-wider text-[#8D7650]">
-                                Nội dung bắt buộc (tự động kích hoạt)
+                                Nội dung bắt buộc
                               </p>
                               <p className="truncate font-mono text-sm font-extrabold text-[#24211E]">
-                                {order.transferContent}
+                                {activeTransferMemo}
                               </p>
                             </div>
                             <button
                               type="button"
-                              onClick={() => copyText('memo', order.transferContent)}
+                              onClick={() => copyText('memo', activeTransferMemo)}
                               className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#24211E] shadow-xs"
                             >
                               {copiedKey === 'memo' ? (
@@ -509,7 +562,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                       </p>
                     )}
 
-                    {!isExpired && (
+                    {!isExpired && order && (
                       <button
                         type="button"
                         onClick={() => void handleCheckPaymentNow()}
@@ -527,6 +580,20 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                             : 'Tôi đã chuyển khoản — Kích hoạt ngay'}
                         </span>
                       </button>
+                    )}
+
+                    {backendRoutePendingDeploy && !order && (
+                      <a
+                        href={`https://zalo.me/${RETAIL_MERCHANT_BANK.zaloPhone}?text=${encodeURIComponent(
+                          `Chào Thiệp 2T, mình vừa chuyển khoản ${formatVndPrice(finalAmount)} mua mẫu ${templateName} (${templateCode}) cho tài khoản ${user?.email || ''}. Nội dung: ${activeTransferMemo}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#24211E] px-5 py-3 text-xs font-bold text-[#F4D993] shadow-md transition hover:bg-[#3A3530]"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>Gửi bill Zalo kích hoạt ngay (24/7)</span>
+                      </a>
                     )}
                   </div>
                 ) : null}

@@ -2,6 +2,13 @@ import React from 'react';
 import { Cake, Crown, Heart, Sparkles } from 'lucide-react';
 import { STICKER_IMG } from '../data/themeStickerPacks';
 import { TemplateItem } from '../types/wedding';
+import {
+  FloralEnvelopeLinerPattern,
+  GoldSilkTassel,
+  IvorySilkRibbonDivider,
+  PearlWaxSeal,
+  WhiteJasmineSprig,
+} from './FlatLayStationeryProps';
 
 interface TemplateCoverPreviewProps {
   template: TemplateItem;
@@ -45,8 +52,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
 
   return (
     <div className="relative aspect-[9/14] w-full overflow-hidden select-none">
-      {/* Signature VIP Haute-Couture Gold Hairline Inner Frame */}
-      {template.isVip && !compact && (
+      {/* Signature VIP Haute-Couture Gold Hairline Inner Frame (omitted on bespoke cotton flat-lay to preserve pure editorial stationery edges) */}
+      {template.isVip && !compact && layout !== 'vn-thiep-giay-lua-ngoc-trai' && (
         <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
           <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
           <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
@@ -3749,69 +3756,211 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* FLAT-LAY COUTURE: Thiệp Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng & Xe Cưới Cổ Điển */}
+      {/* FLAT-LAY COUTURE: Thiệp Giấy Lụa Ngọc Trai — Exact Proportional Flat-Lay Miniature of Video Suite */}
       {layout === 'vn-thiep-giay-lua-ngoc-trai' && (
         <div
-          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#F6F4F0] ${bottomSafe || ''}`}
+          style={{
+            backgroundColor: '#F7F5F2',
+            backgroundImage:
+              'radial-gradient(rgba(165,152,135,0.1) 0.7px, transparent 0.7px), radial-gradient(rgba(255,255,255,0.7) 0.7px, #F7F5F2 0.7px)',
+            backgroundSize: '14px 14px',
+            backgroundPosition: '0 0, 7px 7px',
+            fontFamily: '"Montserrat", "Be Vietnam Pro", sans-serif',
+          }}
+          className="relative h-full w-full overflow-hidden text-[#24211E]"
         >
-          {/* Top Open Envelope Botanical Liner Accent */}
-          <div
-            aria-hidden="true"
-            style={{
-              clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
-            }}
-            className="pointer-events-none absolute top-2 h-11 w-[74%] bg-[#EFECE5]"
-          />
-          {/* Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Cluster */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/covers/couture-white-rose-bouquet.webp"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-4 top-2 z-20 w-[48%] -scale-x-100 rotate-[-6deg] drop-shadow-[0_8px_12px_rgba(32,26,20,0.18)]"
-          />
-          {/* Main Arched White Embossed Paper Card */}
-          <div className="relative z-10 mt-3 flex w-[72%] -translate-x-2 flex-col items-center rounded-t-[999px] rounded-b-[6px] border border-[#E7E2D9] bg-white px-2.5 pb-4 pt-6 text-center shadow-[0_12px_26px_-10px_rgba(36,32,26,0.22)]">
-            <span className="text-[4.5px] font-medium uppercase tracking-[0.24em] text-[#7A7268]">
-              THE WEDDING OF
-            </span>
-            <p
-              style={{ fontFamily: '"Great Vibes", cursive' }}
-              className={`mt-1 leading-[1.06] text-[#1E1C1A] ${compact ? 'text-[14px]' : 'text-[17px]'}`}
-            >
-              {groomName}
-              <br />
-              <span className="text-[10px] text-[#7A7268]">&amp;</span>
-              <br />
-              {brideName}
-            </p>
-            <p className="mt-1.5 text-[5.5px] font-medium uppercase tracking-[0.2em] text-[#4E4842]">
-              08 THÁNG 08, 2027
-            </p>
-          </div>
-          {/* Overlapping Tilted Bridal Polaroid on Right Edge */}
-          <div className="pointer-events-none absolute bottom-6 right-2 z-20 w-[38%] rotate-[8deg] rounded-[2px] border border-[#EAE4DC] bg-white p-1 pb-2.5 shadow-md">
-            <div className="aspect-[4/3.6] w-full overflow-hidden">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={photo}
-                alt={template.name}
-                className="wedding-photo-vivid h-full w-full object-cover object-top"
+          {/* 1. Top Open White Envelope with Botanical Watercolor Liner + Peeking Polaroid (z-10, BEHIND Main Arch) */}
+          <div className="pointer-events-none absolute left-[5%] top-[5%] z-10 h-[31%] w-[85%]">
+            {/* Pointed Open V-Flap */}
+            <div className="relative h-[50%] w-full">
+              <div
+                className="absolute inset-0 bg-white shadow-xs"
+                style={{ clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' }}
+              />
+              <div
+                className="absolute inset-x-[3%] bottom-0 top-[7%] overflow-hidden"
+                style={{ clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' }}
+              >
+                <FloralEnvelopeLinerPattern />
+              </div>
+            </div>
+            {/* Envelope Pocket + Peeking Bridal Polaroid 1 */}
+            <div className="relative -mt-px h-[50%] w-full bg-gradient-to-b from-[#FAF8F5] to-[#F1EDE6] shadow-[0_8px_18px_-8px_rgba(36,30,24,0.18)]">
+              <div className="absolute -top-[44%] left-[6%] z-10 w-[44%] -rotate-[7deg] bg-white p-[2.2%] pb-[7%] shadow-[0_6px_14px_rgba(34,28,22,0.18)]">
+                <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#EAE5DD]">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={photo}
+                    alt={template.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+              <div
+                className="absolute inset-0 z-20 bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F1EDE6]"
+                style={{ clipPath: 'polygon(0 0, 56% 52%, 100% 24%, 100% 100%, 0 100%)' }}
               />
             </div>
           </div>
-          {/* Pearl Wax Seal Accent Bottom-Left */}
-          <span
-            aria-hidden="true"
-            style={{
-              background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E7E1D7 70%, #CFC7BA 100%)',
-            }}
-            className="pointer-events-none absolute bottom-4 left-4 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/80 text-[8px] text-[#9A9185] shadow-sm"
-          >
-            ❦
-          </span>
+
+          {/* 2. Top-Right Oval Ivory Tag + Gold Silk Tassel (z-30) */}
+          <div className="pointer-events-none absolute right-[2%] top-[13%] z-30 w-[36%] rotate-[10deg]">
+            <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-1.5 text-center shadow-[0_10px_20px_-6px_rgba(36,30,24,0.22)]">
+              <div className="absolute inset-[4px] rounded-full border border-white/95" />
+              <span className={`${compact ? 'text-[3.5px]' : 'text-[5px]'} uppercase tracking-[0.18em] text-[#322D28]`}>
+                BÊN NHAU LÀ
+              </span>
+              <span
+                style={{ fontFamily: '"Alex Brush", "Great Vibes", cursive' }}
+                className={`${compact ? 'text-[10px]' : 'text-[15px]'} leading-none text-[#1E1C1A]`}
+              >
+                hạnh phúc
+              </span>
+              <span className={`${compact ? 'text-[3.5px]' : 'text-[5px]'} uppercase tracking-[0.18em] text-[#322D28]`}>
+                TRỌN VẸN
+              </span>
+              <div className="absolute -bottom-[36%] left-1/2 -translate-x-1/2 -rotate-[10deg]">
+                <GoldSilkTassel className={compact ? 'h-7 w-2.5' : 'h-11 w-3.5'} />
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Upper-Right Tilted Polaroid (z-10, tucked cleanly BEHIND Main Arched Card!) */}
+          <div className="pointer-events-none absolute -right-[3%] top-[33%] z-10 w-[41%] rotate-[17deg]">
+            <div className="bg-white p-[4%] pb-[14%] shadow-[0_10px_22px_-6px_rgba(34,28,22,0.2)]">
+              <div className="aspect-[4/3.7] w-full overflow-hidden bg-[#EAE5DD]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.preset.gallery?.[1] || '/images/vn-wedding/couple-garden-sunlight.webp'}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Tall Main Arched White Debossed Invitation Card (z-20, IN FRONT of envelope & upper Polaroid!) */}
+          <div className="pointer-events-none absolute left-[4.5%] top-[25%] z-20 flex h-[54%] w-[64%] flex-col items-center rounded-t-[130px] bg-[#FFFFFF] px-2.5 pt-[11%] text-center shadow-[0_16px_34px_-10px_rgba(36,30,24,0.2),0_3px_8px_rgba(36,30,24,0.06)]">
+            {/* Embossed Recessed Inner Arch Frame */}
+            <div className="absolute inset-[5px] rounded-t-[125px] border border-[#EAE5DC]" />
+
+            {/* Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Bouquet */}
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/covers/couture-white-rose-bouquet.webp"
+              alt=""
+              aria-hidden="true"
+              className="absolute -left-[22%] -top-[10%] z-20 w-[64%] -scale-x-100 rotate-[-6deg] object-contain drop-shadow-[0_8px_14px_rgba(32,26,20,0.2)]"
+            />
+
+            <span
+              className={`relative z-10 uppercase tracking-[0.2em] text-[#3C3630] ${
+                compact ? 'text-[4px]' : 'text-[6px]'
+              }`}
+            >
+              LỄ THÀNH HÔN CỦA
+            </span>
+
+            <div className="relative z-10 mt-[5%] flex flex-col items-center leading-[0.92] text-[#1D1B19]">
+              <span
+                style={{ fontFamily: '"Alex Brush", "Great Vibes", cursive' }}
+                className={`whitespace-nowrap ${compact ? 'text-[15px]' : 'text-[24px]'}`}
+              >
+                {groomName}
+              </span>
+              <span
+                style={{ fontFamily: '"Alex Brush", "Great Vibes", cursive' }}
+                className={`text-[#3C3630] ${compact ? 'text-[10px]' : 'text-[15px]'}`}
+              >
+                và
+              </span>
+              <span
+                style={{ fontFamily: '"Alex Brush", "Great Vibes", cursive' }}
+                className={`whitespace-nowrap ${compact ? 'text-[15px]' : 'text-[24px]'}`}
+              >
+                {brideName}
+              </span>
+            </div>
+
+            <div className="relative z-10 mt-[8%] space-y-0.5">
+              <p
+                className={`font-normal uppercase tracking-[0.18em] text-[#262320] ${
+                  compact ? 'text-[4.5px]' : 'text-[7px]'
+                }`}
+              >
+                08 THÁNG 08, 2027
+              </p>
+              <p
+                className={`font-light uppercase tracking-[0.18em] text-[#5B534A] ${
+                  compact ? 'text-[4px]' : 'text-[6px]'
+                }`}
+              >
+                VÀO LÚC 15:30
+              </p>
+            </div>
+
+            <p
+              className={`relative z-10 mt-[6%] max-w-[88%] uppercase leading-[1.45] tracking-[0.14em] text-[#4A443E] ${
+                compact ? 'text-[3.5px]' : 'text-[5.2px]'
+              }`}
+            >
+              ROSEWOOD PAVILION
+              <br />
+              THẢO ĐIỀN, TP. HCM
+            </p>
+          </div>
+
+          {/* 5. Delicate White Jasmine Sprig between Polaroids */}
+          <div className="pointer-events-none absolute right-[2%] top-[50%] z-30">
+            <WhiteJasmineSprig className={compact ? 'w-6' : 'w-9'} />
+          </div>
+
+          {/* 6. Lower-Right Tilted Polaroid (below date line!) */}
+          <div className="pointer-events-none absolute -right-[2%] top-[56%] z-30 w-[40%] -rotate-[13deg]">
+            <div className="bg-white p-[4%] pb-[14%] shadow-[0_14px_26px_-8px_rgba(34,28,22,0.24)]">
+              <div className="aspect-[4/3.7] w-full overflow-hidden bg-[#EAE5DD]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.preset.gallery?.[3] || '/images/vn-wedding/couple-dalat-pine.webp'}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 7. Flowing Ivory Silk Satin Ribbon sweeping across lower flat-lay */}
+          <div className="pointer-events-none absolute bottom-[6%] right-[4%] z-20 w-[64%]">
+            <IvorySilkRibbonDivider className="w-full -rotate-[14deg]" withBlossom />
+          </div>
+
+          {/* 8. Bottom-Left Oval Ivory Tag + Gold Tassel */}
+          <div className="pointer-events-none absolute bottom-[4%] left-[9%] z-30 w-[34%] -rotate-[4deg]">
+            <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-1.5 text-center shadow-[0_12px_22px_-6px_rgba(36,30,24,0.22)]">
+              <div className="absolute inset-[4px] rounded-full border border-white/95" />
+              <span className={`${compact ? 'text-[3.5px]' : 'text-[4.8px]'} uppercase tracking-[0.16em] text-[#322D28]`}>
+                CÙNG ĐÓN CHÀO
+              </span>
+              <span
+                style={{ fontFamily: '"Alex Brush", "Great Vibes", cursive' }}
+                className={`${compact ? 'text-[10px]' : 'text-[15px]'} leading-none text-[#1E1C1A]`}
+              >
+                khởi đầu
+              </span>
+              <span className={`${compact ? 'text-[3.5px]' : 'text-[4.8px]'} uppercase tracking-[0.16em] text-[#322D28]`}>
+                CỦA MÃI MÃI
+              </span>
+            </div>
+          </div>
+
+          {/* 9. Embossed Matte Pearl-Ivory Botanical Wax Seal */}
+          <div className="pointer-events-none absolute bottom-[4%] right-[8%] z-30">
+            <PearlWaxSeal className={compact ? 'h-6 w-6' : 'h-10 w-10'} />
+          </div>
         </div>
       )}
     </div>

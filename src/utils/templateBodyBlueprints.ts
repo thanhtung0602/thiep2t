@@ -716,6 +716,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-thiep-giay-lua-ngoc-trai': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'polaroid-scatter',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

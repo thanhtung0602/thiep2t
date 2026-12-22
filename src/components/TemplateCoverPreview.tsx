@@ -3748,6 +3748,72 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* FLAT-LAY COUTURE: Thiệp Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng & Xe Cưới Cổ Điển */}
+      {layout === 'vn-thiep-giay-lua-ngoc-trai' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#F6F4F0] ${bottomSafe || ''}`}
+        >
+          {/* Top Open Envelope Botanical Liner Accent */}
+          <div
+            aria-hidden="true"
+            style={{
+              clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+            }}
+            className="pointer-events-none absolute top-2 h-11 w-[74%] bg-[#EFECE5]"
+          />
+          {/* White Rose & Sage Botanical Cluster */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-nordic-sage.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-3 top-4 z-20 w-[44%] rotate-[-10deg] opacity-95"
+          />
+          {/* Main Arched White Embossed Paper Card */}
+          <div className="relative z-10 mt-3 flex w-[72%] -translate-x-2 flex-col items-center rounded-t-[999px] rounded-b-[6px] border border-[#E7E2D9] bg-white px-2.5 pb-4 pt-6 text-center shadow-[0_12px_26px_-10px_rgba(36,32,26,0.22)]">
+            <span className="text-[4.5px] font-medium uppercase tracking-[0.24em] text-[#7A7268]">
+              THE WEDDING OF
+            </span>
+            <p
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className={`mt-1 leading-[1.06] text-[#1E1C1A] ${compact ? 'text-[14px]' : 'text-[17px]'}`}
+            >
+              {groomName}
+              <br />
+              <span className="text-[10px] text-[#7A7268]">&amp;</span>
+              <br />
+              {brideName}
+            </p>
+            <p className="mt-1.5 text-[5.5px] font-medium uppercase tracking-[0.2em] text-[#4E4842]">
+              08 THÁNG 08, 2027
+            </p>
+          </div>
+          {/* Overlapping Tilted Bridal Polaroid on Right Edge */}
+          <div className="pointer-events-none absolute bottom-6 right-2 z-20 w-[38%] rotate-[8deg] rounded-[2px] border border-[#EAE4DC] bg-white p-1 pb-2.5 shadow-md">
+            <div className="aspect-[4/3.6] w-full overflow-hidden">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={photo}
+                alt={template.name}
+                className="wedding-photo-vivid h-full w-full object-cover object-top"
+              />
+            </div>
+          </div>
+          {/* Pearl Wax Seal Accent Bottom-Left */}
+          <span
+            aria-hidden="true"
+            style={{
+              background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E7E1D7 70%, #CFC7BA 100%)',
+            }}
+            className="pointer-events-none absolute bottom-4 left-4 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/80 text-[8px] text-[#9A9185] shadow-sm"
+          >
+            ❦
+          </span>
+        </div>
+      )}
     </div>
   );
 });

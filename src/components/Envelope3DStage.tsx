@@ -187,6 +187,12 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Tháo dấu sáp đồng lá cây cùng dải lụa voan hoa bi thướt tha, bìa giấy cotton chỉ vàng lật trang 3D mở ra đầy trang trọng',
   },
   {
+    id: 'cinema-flatlay-pearl-envelope',
+    emoji: '🤍',
+    label: 'Haute Couture • Phong Bì Sáp Ngọc Trai & Xe Cưới Cổ Điển',
+    desc: 'Phong bì giấy cotton trắng gắn hoa hồng trắng & dấu sáp ngọc trai bung mở lớp lót hoa lá, chiếc xe cưới cổ điển lướt qua hé lộ thiệp',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1707,6 +1713,11 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Tháo lụa mở thiệp',
     hint: 'Chạm dấu sáp đồng hoặc vuốt ngang tháo dải lụa mở bìa giấy cotton',
   },
+  'cinema-flatlay-pearl-envelope': {
+    badge: 'Phong Bì Sáp Ngọc Trai & Xe Cưới Cổ Điển',
+    defaultBtn: 'Mở phong bì',
+    hint: 'Chạm dấu sáp ngọc trai hoặc vuốt lên mở phong bì giấy cotton trắng',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1762,7 +1773,8 @@ function computeInteractivePullProgress(
     case 'cinema-starlight-seal':
     case 'cinema-bamboo-butterfly-scroll':
     case 'cinema-watercolor-stitched-pocket':
-      // Lift ribbon lid / top flap / bell jar / acrylic glass pane / vertical letter flaps / scroll / pocket pull-up
+    case 'cinema-flatlay-pearl-envelope':
+      // Lift ribbon lid / top flap / bell jar / acrylic glass pane / vertical letter flaps / scroll / pocket pull-up / flatlay envelope
       raw = Math.max(-dy, Math.abs(dy) * 0.85, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':

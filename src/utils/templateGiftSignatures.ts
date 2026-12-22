@@ -872,6 +872,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Lụa Trắng Sáp Vàng',
     ctaLabel: 'Mở Hộp Quà Sáp Vàng',
   },
+  'vn-thiep-giay-lua-ngoc-trai': {
+    vessel: 'double-gate-keepsake',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Thư Mừng Cưới Sáp Ngọc Trai',
+    ctaLabel: 'Mở Phong Thư Sáp Ngọc Trai',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

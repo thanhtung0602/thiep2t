@@ -2,6 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Cake, Disc3, Heart, Lock, Plane, Scissors } from 'lucide-react';
 import { Envelope3DArchitectureId } from '../utils/templateEnvelopeSignatures';
+import {
+  GoldSilkTassel,
+  PearlWaxSeal,
+  VintageWeddingCarOverhead,
+} from './FlatLayStationeryProps';
 
 export type CinemaLuxuryArchitectureId =
   | 'cinema-velvet-doors'
@@ -24,7 +29,8 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-watercolor-stitched-pocket'
   | 'cinema-tuscan-arch-shutters'
   | 'cinema-sky-garden-arbor'
-  | 'cinema-silk-chiffon-wax';
+  | 'cinema-silk-chiffon-wax'
+  | 'cinema-flatlay-pearl-envelope';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -48,6 +54,7 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-tuscan-arch-shutters',
   'cinema-sky-garden-arbor',
   'cinema-silk-chiffon-wax',
+  'cinema-flatlay-pearl-envelope',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -3089,6 +3096,272 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
             >
               Mở cánh vòm ánh kim
             </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 22. FLAT-LAY COUTURE (THIỆP GIẤY LỤA NGỌC TRAI) — PHONG BÌ SÁP NGỌC TRAI & XE CƯỚI CỔ ĐIỂN
+  //     White Cotton Flat-Lay Envelope + White Rose Bouquet + Pearl Wax Seal + Overhead Vintage Bridal Car Sweep
+  // =========================================================================
+  if (architecture === 'cinema-flatlay-pearl-envelope') {
+    const openAmt = isStarted ? 1 : Math.min(0.88, p);
+    const flapDeg = openAmt * 172;
+    const sealAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const envW = contained ? 286 : 348;
+    const envH = contained ? 196 : 238;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          background:
+            'radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F7F5F2 62%, #EFECE6 100%)',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#242220',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        {/* Subtle Fine Cotton Paper Grain Aura */}
+        <div
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(140,130,118,0.09) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
+          className="pointer-events-none absolute inset-0 opacity-65"
+        />
+
+        {/* Overhead Vintage Ivory Bridal Car Sweeping Smoothly Downward During Open (Signature Video Moment!) */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ y: -420, opacity: 0, scale: 0.92 }}
+          animate={
+            isStarted
+              ? { y: [ -360, 18, 420 ], opacity: [ 0, 1, 1, 0 ], scale: [ 0.92, 1.02, 1.06 ] }
+              : { y: -420, opacity: 0, scale: 0.92 }
+          }
+          transition={{
+            duration: 2.15,
+            delay: isStarted ? 0.45 : 0,
+            times: [0, 0.48, 1],
+            ease: SILK_EASE,
+          }}
+          style={{ willChange: 'transform, opacity' }}
+          className="pointer-events-none absolute left-1/2 top-1/2 z-50 -ml-[104px] -mt-[168px]"
+        >
+          <VintageWeddingCarOverhead className={contained ? 'w-44' : 'w-52'} />
+        </motion.div>
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 1, scale: 1.18, y: -10 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[400px] flex-col items-center text-center"
+        >
+          {/* Minimalist Eyebrow & Flowing Calligraphy Couple Names (Above Envelope, Just Like the Video!) */}
+          <motion.div
+            animate={{ opacity: isStarted ? 0.12 : 1, y: isStarted ? -16 : 0 }}
+            transition={{ duration: 0.85, ease: SILK_EASE }}
+            className="mb-6 flex flex-col items-center sm:mb-7"
+          >
+            <p className="text-[9.5px] font-medium uppercase tracking-[0.28em] text-[#5B554E] sm:text-[10.5px]">
+              {cleanGuest ? `BẠN ${cleanGuest.toUpperCase()} NHẬN ĐƯỢC THIỆP MỜI TỪ` : 'BẠN NHẬN ĐƯỢC THIỆP MỜI TỪ'}
+            </p>
+            <h1
+              style={GREAT_VIBES}
+              className={`mt-3 leading-[1.02] text-[#1E1C1A] ${
+                contained ? 'text-[34px]' : 'text-[42px] sm:text-[48px]'
+              }`}
+            >
+              {shortGroom}
+            </h1>
+            <span style={GREAT_VIBES} className="my-0.5 text-xl text-[#4E4943] sm:text-2xl">
+              &amp;
+            </span>
+            <h2
+              style={GREAT_VIBES}
+              className={`leading-[1.02] text-[#1E1C1A] ${
+                contained ? 'text-[34px]' : 'text-[42px] sm:text-[48px]'
+              }`}
+            >
+              {shortBride}
+            </h2>
+          </motion.div>
+
+          {/* PURE WHITE FLAT-LAY TEXTURED ENVELOPE WITH BOTANICAL LINER & PEARL WAX SEAL */}
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${envW}px`,
+              height: `${envH}px`,
+              perspective: '1300px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Envelope Back & Botanical Floral Liner Revealed Inside */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #FDFCFA 0%, #F4F1EB 100%)',
+                boxShadow: '0 22px 46px -14px rgba(36, 32, 26, 0.22), 0 4px 14px rgba(36,32,26,0.08)',
+              }}
+              className="absolute inset-0 z-10 overflow-hidden rounded-[4px] border border-[#E7E2DA]"
+            >
+              {/* Subtle Sage & White Floral Liner Inside Envelope */}
+              <img
+                src="/images/covers/floral-nordic-sage.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 left-1/2 w-[84%] -translate-x-1/2 rotate-90 opacity-45"
+              />
+            </div>
+
+            {/* Tilted Couple Polaroid Peeking Out When Envelope Unfolds */}
+            <motion.div
+              animate={{
+                y: isStarted ? -56 : -(openAmt * 38),
+                rotate: isStarted ? -6 : -3,
+                opacity: isStarted ? 1 : 0.15 + openAmt * 0.85,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.45, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              className="pointer-events-none absolute left-5 top-3 z-20 w-[44%] rounded-[3px] border border-[#EAE5DD] bg-white p-1.5 pb-5 shadow-[0_12px_24px_rgba(36,32,26,0.18)]"
+            >
+              <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#EFECE7]">
+                {coverPhoto && (
+                  <img
+                    src={coverPhoto}
+                    alt={fullCoupleLine}
+                    className="h-full w-full object-cover object-top"
+                  />
+                )}
+              </div>
+            </motion.div>
+
+            {/* Floating Oval Ivory Tag with Gold Silk Tassel Rising on Right */}
+            <motion.div
+              animate={{
+                y: isStarted ? -42 : -(openAmt * 28),
+                opacity: isStarted ? 1 : openAmt,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.5, delay: isStarted ? 0.45 : 0, ease: SILK_EASE }
+              }
+              className="pointer-events-none absolute -right-2 -top-4 z-20 flex flex-col items-center"
+            >
+              <div className="flex h-28 w-24 flex-col items-center justify-center rounded-[999px] border border-[#E5DFD6] bg-[#FAF8F4] px-2 text-center shadow-[0_10px_22px_rgba(36,32,26,0.14)]">
+                <span className="text-[6.5px] font-medium uppercase tracking-[0.2em] text-[#5C554C]">
+                  CÙNG NHAU LÀ
+                </span>
+                <span style={GREAT_VIBES} className="my-0.5 text-base leading-none text-[#242220]">
+                  hạnh phúc
+                </span>
+                <span className="text-[6.5px] font-medium uppercase tracking-[0.2em] text-[#5C554C]">
+                  TRỌN ĐỜI
+                </span>
+              </div>
+              <GoldSilkTassel className="-mt-3 h-12 w-5" />
+            </motion.div>
+
+            {/* Front Envelope Lower Pocket Triangles */}
+            <div
+              style={{
+                clipPath: 'polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)',
+                background: 'linear-gradient(180deg, #FBF9F6 0%, #F2EFE9 100%)',
+              }}
+              className="pointer-events-none absolute inset-0 z-30 rounded-[4px]"
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                clipPath: 'polygon(0 100%, 50% 45%, 100% 100%)',
+                background: 'linear-gradient(0deg, #EFECE6 0%, #F9F7F3 100%)',
+              }}
+              className="pointer-events-none absolute inset-0 z-30 rounded-b-[4px] opacity-85"
+            />
+
+            {/* Top Triangular Envelope Flap (Folds Upward) */}
+            <motion.div
+              animate={{
+                rotateX: flapDeg,
+                opacity: isStarted ? 0.18 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.55, delay: isStarted ? 0.16 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '50% 0%',
+                backfaceVisibility: 'hidden',
+                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                background: 'linear-gradient(180deg, #FFFFFF 0%, #F3F0EA 100%)',
+                filter: 'drop-shadow(0 5px 10px rgba(36, 32, 26, 0.11))',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-40 h-[62%] rounded-t-[4px]"
+            />
+
+            {/* White Rose & Sage Botanical Cluster Perched on Top-Right Corner (Like Frame 2!) */}
+            <motion.img
+              src="/images/covers/floral-nordic-sage.webp"
+              alt=""
+              aria-hidden="true"
+              animate={{ opacity: isStarted ? 0.25 : 1, x: isStarted ? 18 : 0 }}
+              transition={{ duration: 1.1, ease: SILK_EASE }}
+              className="pointer-events-none absolute -right-7 -top-10 z-40 w-32 -scale-x-100 rotate-[14deg] drop-shadow-[0_10px_14px_rgba(36,32,26,0.14)] sm:w-36"
+            />
+
+            {/* Matte Pearl-Ivory Embossed Botanical Wax Seal at Flap Point */}
+            <motion.div
+              animate={{
+                opacity: sealAlpha,
+                scale: isStarted ? 1.28 : 1,
+                y: isStarted ? -14 : 0,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.75, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-1/2 top-[60%] z-50 -translate-x-1/2 -translate-y-1/2"
+            >
+              <PearlWaxSeal className={contained ? 'h-14 w-14' : 'h-16 w-16'} />
+            </motion.div>
+          </div>
+
+          {/* Minimalist Editorial "MỞ PHONG BÌ" CTA Beneath Envelope */}
+          <div className="mt-7 flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              className="cursor-pointer rounded-full border border-[#DCD5CA] bg-white/90 px-8 py-3 text-[11.5px] font-medium uppercase tracking-[0.28em] text-[#242220] shadow-[0_8px_22px_-10px_rgba(36,32,26,0.2)] transition hover:border-[#ABA194] hover:bg-white active:scale-[0.98]"
+            >
+              Mở phong bì
+            </button>
+            <p className="mt-2.5 text-[9.5px] uppercase tracking-[0.24em] text-[#9A9287]">
+              {dottedDate} · THIỆP 2T ATELIER
+            </p>
           </div>
         </motion.div>
       </div>

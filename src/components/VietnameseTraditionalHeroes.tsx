@@ -2,6 +2,11 @@ import React from 'react';
 import { VN_TRADITIONAL_TEMPLATE_ITEMS } from '../data/vietnameseTraditionalTemplates';
 import { TemplateCoverLayout, WeddingCardData } from '../types/wedding';
 import { EditableSlot, SubElementControls } from './EditableSlot';
+import {
+  GoldSilkTassel,
+  IvorySilkRibbonDivider,
+  PearlWaxSeal,
+} from './FlatLayStationeryProps';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
 export type VnTraditionalLayout =
@@ -47,7 +52,8 @@ export type VnTraditionalLayout =
   | 'vn-giay-mau-nuoc-suong-mai'
   | 'vn-vom-da-dia-trung-hai'
   | 'vn-cong-hoa-trang-bau-troi'
-  | 'vn-lua-trang-hoa-bi';
+  | 'vn-lua-trang-hoa-bi'
+  | 'vn-thiep-giay-lua-ngoc-trai';
 
 const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-trau-cau-xanh',
@@ -93,6 +99,7 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-vom-da-dia-trung-hai',
   'vn-cong-hoa-trang-bau-troi',
   'vn-lua-trang-hoa-bi',
+  'vn-thiep-giay-lua-ngoc-trai',
 ]);
 
 export function resolveVnTraditionalHeroLayout(card: WeddingCardData): VnTraditionalLayout | null {
@@ -138,6 +145,234 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const heroYear = heroDateObj.getFullYear();
   const heroWeekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const heroWeekday = heroWeekdays[heroDateObj.getDay()];
+
+  // FLAT-LAY COUTURE. THIỆP GIẤY LỤA NGỌC TRAI — FLAT-LAY HOA TRẮNG & PHONG BÌ MỞ SÁP NGỌC TRAI
+  if (layout === 'vn-thiep-giay-lua-ngoc-trai') {
+    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
+    const timeShort =
+      (card.weddingTimeDisplay || '15:30').match(/\d{1,2}:\d{2}/)?.[0] ||
+      card.weddingTimeDisplay ||
+      '15:30';
+    const thirdPhoto = card.gallery?.[2] || secondPhoto;
+
+    return (
+      <section className={`relative ${topOffset} overflow-hidden bg-transparent px-3 pb-8 pt-6 text-[#242220] sm:px-6 sm:pb-12 sm:pt-10`}>
+        <div className={`relative mx-auto ${isMobileFrame ? 'max-w-[390px]' : 'max-w-[600px]'}`}>
+          {/* LAYER 1: TOP OPEN FLAT-LAY ENVELOPE WITH BOTANICAL LINER, PEEKING POLAROID & OVAL TASSEL TAG */}
+          <div className="relative mx-auto w-[92%] max-w-[460px] pt-8 sm:pt-12">
+            {/* Open Triangular Botanical Envelope Flap */}
+            <div
+              aria-hidden="true"
+              style={{
+                clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+                background: 'linear-gradient(180deg, #FBF9F5 0%, #EFECE5 100%)',
+              }}
+              className="relative mx-auto h-24 w-full overflow-hidden border-t border-[#E6E0D7] shadow-xs sm:h-32"
+            >
+              <img
+                src="/images/covers/floral-nordic-sage.webp"
+                alt=""
+                className="pointer-events-none absolute left-1/2 top-2 w-[72%] -translate-x-1/2 rotate-90 opacity-75"
+              />
+            </div>
+
+            {/* Peeking Tilted Couple Polaroid Inside Open Envelope */}
+            <div className="hero-image-frame absolute left-[8%] top-12 z-10 w-[40%] -rotate-[6deg] rounded-[3px] border border-[#EAE4DC] bg-white p-1.5 pb-4 shadow-[0_14px_28px_-10px_rgba(36,32,26,0.22)] sm:top-16">
+              <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#F1EEE9]">
+                <img
+                  src={card.heroPhotoUrl}
+                  alt={`${groom} & ${bride}`}
+                  data-image-asset="hero"
+                  style={photoStyle}
+                  className="wedding-photo-vivid h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            {/* Floating Oval Ivory Tag ("CÙNG NHAU LÀ NƠI ĐẸP NHẤT") + Gold Silk Tassel */}
+            <div className="absolute right-[2%] top-10 z-20 flex flex-col items-center sm:top-14">
+              <div className="flex h-32 w-26 flex-col items-center justify-center rounded-[999px] border border-[#E5DFD6] bg-[#FAF8F4] px-3 text-center shadow-[0_14px_28px_-10px_rgba(36,32,26,0.18)] ring-1 ring-inset ring-white sm:h-38 sm:w-30">
+                <span className="text-[7px] font-medium uppercase tracking-[0.22em] text-[#5D564E] sm:text-[8px]">
+                  CÙNG NHAU LÀ
+                </span>
+                <span
+                  style={{ fontFamily: '"Great Vibes", cursive' }}
+                  className="my-0.5 text-lg leading-none text-[#242220] sm:text-xl"
+                >
+                  nơi đẹp nhất
+                </span>
+                <span className="text-[7px] font-medium uppercase tracking-[0.22em] text-[#5D564E] sm:text-[8px]">
+                  TRỌN ĐỜI NÀY
+                </span>
+              </div>
+              <GoldSilkTassel className="-mt-3.5 h-14 w-5 sm:h-16 sm:w-6" />
+            </div>
+
+            {/* Envelope Pocket Body Base */}
+            <div className="relative z-0 h-20 w-full rounded-b-[4px] border border-[#E7E2D9] bg-gradient-to-b from-[#FAF8F4] to-[#F1EDE6] shadow-[0_18px_36px_-16px_rgba(36,32,26,0.2)] sm:h-24" />
+          </div>
+
+          {/* LAYER 2: MAIN ARCHED EMBOSSED WHITE PAPER INVITATION CARD + OVERLAPPING POLAROIDS */}
+          <div className="relative z-10 -mt-10 flex items-start justify-center sm:-mt-12">
+            {/* Main Arched White Card (Left-Weighted on Wide View for Overlapping Polaroids!) */}
+            <div className="relative w-[84%] max-w-[380px] -translate-x-4 rounded-t-[999px] rounded-b-[10px] border border-[#E9E4DC] bg-white p-2.5 shadow-[0_24px_54px_-18px_rgba(36,32,26,0.22)] sm:w-[76%] sm:-translate-x-8 sm:p-3">
+              {/* White Rose & Sage Botanical Cluster Draping Top-Left Edge */}
+              <img
+                src="/images/covers/floral-nordic-sage.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-8 -top-6 z-20 w-32 rotate-[-12deg] drop-shadow-[0_10px_14px_rgba(36,32,26,0.12)] sm:-left-10 sm:w-40"
+              />
+
+              {/* Debossed Double Hairline Inner Frame */}
+              <div className="relative flex flex-col items-center rounded-t-[999px] rounded-b-[6px] border border-[#EBE6DE] bg-[#FFFEFC] px-5 pb-9 pt-16 text-center sm:px-8 sm:pb-11 sm:pt-20">
+                <p className="text-[9.5px] font-medium uppercase tracking-[0.28em] text-[#6B645C] sm:text-[10.5px]">
+                  LỄ THÀNH HÔN CỦA
+                </p>
+
+                <div className="mt-4 flex w-full flex-col items-center">
+                  <EditableSlot
+                    slotId="hero-groom"
+                    label="Tên chú rể"
+                    defaultText={groom}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <h1
+                        style={{
+                          fontFamily: '"Great Vibes", "Cormorant Garamond", cursive',
+                          color: color || '#1F1D1B',
+                        }}
+                        className="max-w-full break-words px-2 text-[2.45rem] leading-[1.06] sm:text-[3.1rem]"
+                      >
+                        {text}
+                      </h1>
+                    )}
+                  </EditableSlot>
+                  <span
+                    style={{ fontFamily: '"Great Vibes", cursive' }}
+                    className="my-0.5 text-xl text-[#6A635B] sm:text-2xl"
+                  >
+                    &amp;
+                  </span>
+                  <EditableSlot
+                    slotId="hero-bride"
+                    label="Tên cô dâu"
+                    defaultText={bride}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <h2
+                        style={{
+                          fontFamily: '"Great Vibes", "Cormorant Garamond", cursive',
+                          color: color || '#1F1D1B',
+                        }}
+                        className="max-w-full break-words px-2 text-[2.45rem] leading-[1.06] sm:text-[3.1rem]"
+                      >
+                        {text}
+                      </h2>
+                    )}
+                  </EditableSlot>
+                </div>
+
+                {/* Crisp Uppercase Geometric Date, Time & Venue */}
+                <EditableSlot
+                  slotId="hero-date"
+                  label="Ngày giờ cưới"
+                  defaultText={`${heroDay} THÁNG ${heroMonth}, ${heroYear}`}
+                  editableText
+                  controls={subElementControls}
+                >
+                  {({ text, color }) => (
+                    <p
+                      style={color ? { color } : undefined}
+                      className="mt-6 text-xs font-medium uppercase tracking-[0.24em] text-[#242220] sm:text-[13px]"
+                    >
+                      {text}
+                    </p>
+                  )}
+                </EditableSlot>
+                <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-[#6E675E]">
+                  LÚC {timeShort} · {heroWeekday}
+                </p>
+
+                {primaryEvent && (
+                  <EditableSlot
+                    slotId="hero-venue"
+                    label="Địa điểm"
+                    defaultText={primaryEvent.venueName}
+                    editableText
+                    controls={subElementControls}
+                  >
+                    {({ text, color }) => (
+                      <p
+                        style={color ? { color } : undefined}
+                        className="mt-4 max-w-full break-words text-[10px] font-medium uppercase leading-relaxed tracking-[0.18em] text-[#4E4842] sm:text-[11px]"
+                      >
+                        {text}
+                      </p>
+                    )}
+                  </EditableSlot>
+                )}
+              </div>
+            </div>
+
+            {/* Right-Side Overlapping Tilted Bridal Polaroids (Signature Video Detail!) */}
+            <div className="pointer-events-none absolute right-0 top-10 z-20 flex w-[34%] max-w-[165px] flex-col gap-3 sm:right-2 sm:top-12">
+              <div className="rotate-[10deg] rounded-[3px] border border-[#EAE4DC] bg-white p-1.5 pb-4 shadow-[0_14px_26px_-10px_rgba(36,32,26,0.22)]">
+                <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#EFECE7]">
+                  <img
+                    src={secondPhoto}
+                    alt={`${groom} & ${bride}`}
+                    className="wedding-photo-vivid h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="-rotate-[7deg] rounded-[3px] border border-[#EAE4DC] bg-white p-1.5 pb-4 shadow-[0_16px_28px_-10px_rgba(36,32,26,0.24)]">
+                <div className="aspect-[4/3.8] w-full overflow-hidden bg-[#EFECE7]">
+                  <img
+                    src={thirdPhoto}
+                    alt={`${groom} & ${bride}`}
+                    className="wedding-photo-vivid h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* LAYER 3: OVAL WELCOME TAG + GOLD TASSEL + PEARL WAX SEAL + CURLING IVORY SILK RIBBON */}
+          <div className="relative z-20 -mt-6 flex items-center justify-between px-4 sm:px-10">
+            <div className="flex flex-col items-center">
+              <div className="flex h-36 w-30 flex-col items-center justify-center rounded-[999px] border border-[#E5DFD6] bg-[#FAF8F4] px-3 text-center shadow-[0_16px_30px_-12px_rgba(36,32,26,0.2)] ring-1 ring-inset ring-white sm:h-42 sm:w-34">
+                <span className="text-[7px] font-medium uppercase tracking-[0.2em] text-[#5D564E] sm:text-[8px]">
+                  CHUNG VUI CÙNG
+                </span>
+                <span
+                  style={{ fontFamily: '"Great Vibes", cursive' }}
+                  className="my-1 text-xl leading-none text-[#242220] sm:text-2xl"
+                >
+                  khởi đầu
+                </span>
+                <span className="text-[7px] font-medium uppercase tracking-[0.2em] text-[#5D564E] sm:text-[8px]">
+                  MÃI MÃI BÊN NHAU
+                </span>
+              </div>
+              <GoldSilkTassel className="-mt-3.5 h-14 w-5 sm:h-16 sm:w-6" />
+            </div>
+
+            <div className="flex flex-col items-end gap-2">
+              <PearlWaxSeal className="h-12 w-12 sm:h-14 sm:w-14" />
+              <IvorySilkRibbonDivider className="w-40 sm:w-56" />
+            </div>
+          </div>
+
+          <div className="mt-2 flex justify-center">{freeWatermark}</div>
+        </div>
+      </section>
+    );
+  }
 
   // ART-4. VƯỜN HỒNG NHUNG — CỔ ĐIỂN ANH QUỐC (Royal Oval Rose Medallion Hero)
   if (layout === 'vn-vuon-hong-nhung-co-dien') {

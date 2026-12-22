@@ -486,6 +486,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
   ]),
+  'vn-thiep-giay-lua-ngoc-trai': sig([
+    'arch-feather-settle', 'silk-sway', 'wave-float', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.9,
+  ]),
 };
 
 /**

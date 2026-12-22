@@ -247,7 +247,8 @@ export type Envelope3DStyleOption =
   | 'cinema-watercolor-stitched-pocket'
   | 'cinema-tuscan-arch-shutters'
   | 'cinema-sky-garden-arbor'
-  | 'cinema-silk-chiffon-wax';
+  | 'cinema-silk-chiffon-wax'
+  | 'cinema-flatlay-pearl-envelope';
 
 export type GalleryStyleOption =
   | 'auto'
@@ -478,7 +479,8 @@ export type TemplateCoverLayout =
   | 'vn-giay-mau-nuoc-suong-mai'
   | 'vn-vom-da-dia-trung-hai'
   | 'vn-cong-hoa-trang-bau-troi'
-  | 'vn-lua-trang-hoa-bi';
+  | 'vn-lua-trang-hoa-bi'
+  | 'vn-thiep-giay-lua-ngoc-trai';
 
 export interface TemplateItem {
   id: string;

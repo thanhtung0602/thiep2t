@@ -1,248 +1,511 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
  * Photorealistic matte pearl-ivory wax seal embossed with a delicate botanical olive leaf sprig.
+ * Uses React.useId() so multiple seals on the same canvas never collide in SVG <defs> IDs.
  */
-export const PearlWaxSeal: React.FC<{ className?: string }> = ({ className = 'h-14 w-14' }) => (
-  <svg
-    viewBox="0 0 96 96"
-    fill="none"
-    aria-hidden="true"
-    className={`drop-shadow-[0_6px_12px_rgba(36,32,28,0.22)] ${className}`}
-  >
-    <defs>
-      <radialGradient id="pearlWaxOuter" cx="34%" cy="28%" r="72%">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="48%" stopColor="#F1ECE4" />
-        <stop offset="85%" stopColor="#DDD5C9" />
-        <stop offset="100%" stopColor="#C8BEB0" />
-      </radialGradient>
-      <radialGradient id="pearlWaxInner" cx="62%" cy="66%" r="65%">
-        <stop offset="0%" stopColor="#F8F5F0" />
-        <stop offset="68%" stopColor="#E6E0D6" />
-        <stop offset="100%" stopColor="#CFC7BA" />
-      </radialGradient>
-    </defs>
-    {/* Organic hand-pressed outer wax edge */}
-    <path
-      d="M48 5 C65 4, 82 14, 88 30 C94 46, 91 66, 79 79 C67 91, 46 93, 29 88 C13 82, 5 65, 6 47 C7 28, 17 12, 33 7 C38 5.5, 43 5, 48 5 Z"
-      fill="url(#pearlWaxOuter)"
-    />
-    {/* Raised inner rim */}
-    <circle cx="48" cy="48" r="33" fill="url(#pearlWaxInner)" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1.5" />
-    <circle cx="48" cy="48" r="29" fill="none" stroke="#B9B0A2" strokeOpacity="0.45" strokeWidth="1" />
-    {/* Embossed botanical olive leaf relief */}
-    <g stroke="#B8AFA1" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M48 67 C47 54, 48 40, 50 28" strokeWidth="1.6" />
-      <path d="M48 58 C41 55, 36 50, 35 44 C41 44, 46 49, 48 55" fill="#F9F6F1" strokeWidth="1.2" />
-      <path d="M48 54 C55 51, 60 46, 62 40 C56 41, 51 45, 48 51" fill="#F9F6F1" strokeWidth="1.2" />
-      <path d="M48 45 C42 42, 38 37, 37 32 C43 32, 46 37, 48 42" fill="#F9F6F1" strokeWidth="1.2" />
-      <path d="M49 42 C55 39, 59 35, 61 30 C55 30, 51 34, 49 39" fill="#F9F6F1" strokeWidth="1.2" />
-      <path d="M50 32 C47 26, 48 22, 51 20 C53 23, 53 28, 50 32" fill="#F9F6F1" strokeWidth="1.1" />
-    </g>
-  </svg>
-);
+export const PearlWaxSeal: React.FC<{ className?: string }> = ({ className = 'h-14 w-14' }) => {
+  const uid = useId().replace(/:/g, '');
+  const outerId = `pearlWaxOuter-${uid}`;
+  const innerId = `pearlWaxInner-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 96 96"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_6px_12px_rgba(36,32,28,0.22)] ${className}`}
+    >
+      <defs>
+        <radialGradient id={outerId} cx="34%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="48%" stopColor="#F1ECE4" />
+          <stop offset="85%" stopColor="#DDD5C9" />
+          <stop offset="100%" stopColor="#C8BEB0" />
+        </radialGradient>
+        <radialGradient id={innerId} cx="62%" cy="66%" r="65%">
+          <stop offset="0%" stopColor="#F8F5F0" />
+          <stop offset="68%" stopColor="#E6E0D6" />
+          <stop offset="100%" stopColor="#CFC7BA" />
+        </radialGradient>
+      </defs>
+      {/* Organic hand-pressed outer wax edge */}
+      <path
+        d="M48 5 C65 4, 82 14, 88 30 C94 46, 91 66, 79 79 C67 91, 46 93, 29 88 C13 82, 5 65, 6 47 C7 28, 17 12, 33 7 C38 5.5, 43 5, 48 5 Z"
+        fill={`url(#${outerId})`}
+      />
+      {/* Raised inner rim */}
+      <circle
+        cx="48"
+        cy="48"
+        r="33"
+        fill={`url(#${innerId})`}
+        stroke="#FFFFFF"
+        strokeOpacity="0.72"
+        strokeWidth="1.6"
+      />
+      <circle cx="48" cy="48" r="28.5" fill="none" stroke="#B9B0A2" strokeOpacity="0.48" strokeWidth="1" />
+      {/* Embossed botanical olive leaf relief */}
+      <g stroke="#B3A99A" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M48 67 C47 54, 48 40, 50 28" strokeWidth="1.6" />
+        <path d="M48 58 C41 55, 36 50, 35 44 C41 44, 46 49, 48 55" fill="#F9F6F1" strokeWidth="1.15" />
+        <path d="M48 54 C55 51, 60 46, 62 40 C56 41, 51 45, 48 51" fill="#F9F6F1" strokeWidth="1.15" />
+        <path d="M48 45 C42 42, 38 37, 37 32 C43 32, 46 37, 48 42" fill="#F9F6F1" strokeWidth="1.15" />
+        <path d="M49 42 C55 39, 59 35, 61 30 C55 30, 51 34, 49 39" fill="#F9F6F1" strokeWidth="1.15" />
+        <path d="M50 32 C47 26, 48 22, 51 20 C53 23, 53 28, 50 32" fill="#F9F6F1" strokeWidth="1.1" />
+      </g>
+    </svg>
+  );
+};
 
 /**
  * Brass grommet eyelet + champagne-gold silk tassel hanging cleanly below oval flat-lay cards.
  */
-export const GoldSilkTassel: React.FC<{ className?: string }> = ({ className = 'h-16 w-6' }) => (
-  <svg
-    viewBox="0 0 36 96"
-    fill="none"
-    aria-hidden="true"
-    className={`drop-shadow-[0_6px_10px_rgba(48,40,26,0.22)] ${className}`}
-  >
-    <defs>
-      <linearGradient id="goldTasselBody" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#D7BE82" />
-        <stop offset="48%" stopColor="#AE9255" />
-        <stop offset="100%" stopColor="#7C6432" />
-      </linearGradient>
-    </defs>
-    {/* Brass grommet ring */}
-    <circle cx="18" cy="8" r="5.2" stroke="#8C7340" strokeWidth="2.2" fill="#FAF8F4" />
-    {/* Twisted hanging cord */}
-    <path d="M16 12 L18 32 M20 12 L18 32" stroke="#9A8048" strokeWidth="1.4" strokeLinecap="round" />
-    {/* Silk knot collar */}
-    <rect x="13.5" y="30" width="9" height="5" rx="2.2" fill="#8C7340" />
-    {/* Flowing multi-strand silk skirt */}
-    <path d="M14 35 L9.5 89 C14 92, 22 92, 26.5 89 L22 35 Z" fill="url(#goldTasselBody)" />
-    <path d="M16 36 L13.5 89 M18 36 L18 90 M20 36 L22.5 89" stroke="#E7D39F" strokeOpacity="0.48" strokeWidth="0.9" />
-  </svg>
-);
+export const GoldSilkTassel: React.FC<{ className?: string }> = ({ className = 'h-16 w-6' }) => {
+  const uid = useId().replace(/:/g, '');
+  const gradId = `goldTasselBody-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 36 106"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_6px_10px_rgba(48,40,26,0.22)] ${className}`}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#D8BF84" />
+          <stop offset="48%" stopColor="#A98C4E" />
+          <stop offset="100%" stopColor="#775E2D" />
+        </linearGradient>
+      </defs>
+      {/* Brass grommet ring */}
+      <circle cx="18" cy="8" r="5.2" stroke="#7A6232" strokeWidth="2.2" fill="#FAF8F4" />
+      <circle cx="18" cy="8" r="3.4" stroke="#C5A96A" strokeWidth="0.7" fill="none" />
+      {/* Twisted hanging cord */}
+      <path d="M16.2 12.2 L18 33 M19.8 12.2 L18 33" stroke="#927842" strokeWidth="1.35" strokeLinecap="round" />
+      {/* Silk knot collar */}
+      <rect x="13.5" y="31" width="9" height="5.5" rx="2.2" fill="#8A703B" />
+      <line x1="14" y1="33.8" x2="22" y2="33.8" stroke="#D8BF84" strokeWidth="0.8" strokeOpacity="0.65" />
+      {/* Flowing multi-strand silk skirt */}
+      <path d="M14 36.5 L8.8 98 C13.5 101.5, 22.5 101.5, 27.2 98 L22 36.5 Z" fill={`url(#${gradId})`} />
+      <path
+        d="M15.4 37.5 L12.2 98 M17.2 37.5 L16 99 M19 37.5 L20 99 M20.8 37.5 L23.8 98"
+        stroke="#E9D7A6"
+        strokeOpacity="0.48"
+        strokeWidth="0.85"
+      />
+    </svg>
+  );
+};
 
 /**
- * Flowing curling pearl-ivory silk satin ribbon divider accented with delicate white blossoms.
+ * Delicate 5-petal white jasmine / freesia blossom sprig resting on cotton paper & ribbons.
  */
-export const IvorySilkRibbonDivider: React.FC<{ className?: string; flip?: boolean }> = ({
-  className = 'w-56',
+export const WhiteJasmineSprig: React.FC<{ className?: string; flip?: boolean }> = ({
+  className = 'w-14',
   flip = false,
 }) => (
   <svg
-    viewBox="0 0 320 96"
+    viewBox="0 0 92 64"
     fill="none"
     aria-hidden="true"
-    className={`drop-shadow-[0_10px_16px_rgba(44,38,32,0.14)] ${flip ? '-scale-x-100' : ''} ${className}`}
+    className={`drop-shadow-[0_4px_7px_rgba(38,34,28,0.16)] ${flip ? '-scale-x-100' : ''} ${className}`}
   >
-    <defs>
-      <linearGradient id="ivoryRibbonMain" x1="0%" y1="0%" x2="100%" y2="30%">
-        <stop offset="0%" stopColor="#EDE8DF" />
-        <stop offset="28%" stopColor="#FFFFFF" />
-        <stop offset="56%" stopColor="#E6DFD3" />
-        <stop offset="82%" stopColor="#FCFBF8" />
-        <stop offset="100%" stopColor="#DDD5C7" />
-      </linearGradient>
-      <linearGradient id="ivoryRibbonFold" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#D7CFC2" />
-        <stop offset="100%" stopColor="#F5F1EA" />
-      </linearGradient>
-    </defs>
-    {/* Back fold shadow loop */}
-    <path
-      d="M22 68 C58 84, 98 30, 146 46 C192 62, 224 14, 294 34 L288 48 C226 32, 194 78, 142 62 C96 48, 64 96, 16 80 Z"
-      fill="url(#ivoryRibbonFold)"
-      opacity="0.82"
-    />
-    {/* Front luminous satin ribbon wave */}
-    <path
-      d="M14 58 C62 88, 108 18, 164 48 C216 76, 250 16, 304 26 L296 42 C248 34, 214 92, 158 62 C108 36, 66 96, 10 72 Z"
-      fill="url(#ivoryRibbonMain)"
-    />
-    {/* Tiny white jasmine blossom tucked on ribbon */}
-    <g transform="translate(178 34)">
-      <ellipse cx="-14" cy="4" rx="8" ry="3.2" transform="rotate(-18 -14 4)" fill="#9EB28E" />
-      <ellipse cx="16" cy="-2" rx="7" ry="2.8" transform="rotate(24 16 -2)" fill="#AEC19F" />
-      <circle cx="0" cy="-6" r="6" fill="#FFFFFF" stroke="#ECE6DC" strokeWidth="0.8" />
-      <circle cx="6" cy="0" r="6" fill="#FAF8F4" stroke="#ECE6DC" strokeWidth="0.8" />
-      <circle cx="-6" cy="1" r="6" fill="#FFFFFF" stroke="#ECE6DC" strokeWidth="0.8" />
-      <circle cx="2" cy="6" r="5.5" fill="#F6F2EB" stroke="#ECE6DC" strokeWidth="0.8" />
-      <circle cx="0" cy="0.5" r="2.6" fill="#DFC378" />
+    {/* Fine olive-sage stems & leaves */}
+    <path d="M14 48 C28 40, 44 34, 68 20" stroke="#8DA079" strokeWidth="1.5" strokeLinecap="round" />
+    <path d="M26 42 C20 34, 15 30, 8 28" stroke="#96A883" strokeWidth="1.2" strokeLinecap="round" />
+    <ellipse cx="22" cy="48" rx="9" ry="3.4" transform="rotate(-18 22 48)" fill="#9EB08B" />
+    <ellipse cx="64" cy="18" rx="8.5" ry="3.2" transform="rotate(-24 64 18)" fill="#A8BA97" />
+    {/* Soft pearl buds */}
+    <ellipse cx="75" cy="15" rx="6.5" ry="3.8" transform="rotate(-15 75 15)" fill="#FAF8F3" stroke="#E2DCD0" strokeWidth="0.8" />
+    <ellipse cx="14" cy="30" rx="5.2" ry="3" transform="rotate(20 14 30)" fill="#FAF8F3" stroke="#E2DCD0" strokeWidth="0.8" />
+    {/* Secondary smaller blossom */}
+    <g transform="translate(27 36) scale(0.74)">
+      <ellipse cx="0" cy="-9" rx="6.5" ry="9" fill="#FFFFFF" stroke="#E8E3D9" strokeWidth="0.8" />
+      <ellipse cx="8.5" cy="-2.5" rx="6.5" ry="9" transform="rotate(72 8.5 -2.5)" fill="#FCFBF8" stroke="#E8E3D9" strokeWidth="0.8" />
+      <ellipse cx="5.2" cy="7.5" rx="6.5" ry="9" transform="rotate(144 5.2 7.5)" fill="#F9F6F0" stroke="#E8E3D9" strokeWidth="0.8" />
+      <ellipse cx="-5.2" cy="7.5" rx="6.5" ry="9" transform="rotate(216 -5.2 7.5)" fill="#FFFFFF" stroke="#E8E3D9" strokeWidth="0.8" />
+      <ellipse cx="-8.5" cy="-2.5" rx="6.5" ry="9" transform="rotate(288 -8.5 -2.5)" fill="#FAF8F3" stroke="#E8E3D9" strokeWidth="0.8" />
+      <circle cx="0" cy="0" r="3.4" fill="#E3C97F" />
+    </g>
+    {/* Primary 5-petal white blossom */}
+    <g transform="translate(50 32)">
+      <ellipse cx="0" cy="-10" rx="7.2" ry="10.2" fill="#FFFFFF" stroke="#E7E1D6" strokeWidth="0.8" />
+      <ellipse cx="9.5" cy="-3" rx="7.2" ry="10.2" transform="rotate(72 9.5 -3)" fill="#FDFCF9" stroke="#E7E1D6" strokeWidth="0.8" />
+      <ellipse cx="5.8" cy="8.2" rx="7.2" ry="10.2" transform="rotate(144 5.8 8.2)" fill="#F7F4ED" stroke="#E7E1D6" strokeWidth="0.8" />
+      <ellipse cx="-5.8" cy="8.2" rx="7.2" ry="10.2" transform="rotate(216 -5.8 8.2)" fill="#FFFFFF" stroke="#E7E1D6" strokeWidth="0.8" />
+      <ellipse cx="-9.5" cy="-3" rx="7.2" ry="10.2" transform="rotate(288 -9.5 -3)" fill="#FAF7F1" stroke="#E7E1D6" strokeWidth="0.8" />
+      <circle cx="0" cy="0" r="3.6" fill="#E1C474" />
+      <circle cx="-1.4" cy="-1.2" r="1.2" fill="#FFFDF7" />
     </g>
   </svg>
 );
 
 /**
- * Overhead flat-lay classic ivory vintage bridal car decorated with white calla lilies & cream satin bow.
- * Glides across the opening envelope stage just like the luxury flat-lay video!
+ * Watercolor white-blossom & olive-leaf envelope liner pattern (matches Frames 4, 5 & 7).
  */
-export const VintageWeddingCarOverhead: React.FC<{ className?: string }> = ({
-  className = 'w-52',
+export const FloralEnvelopeLinerPattern: React.FC<{ className?: string }> = ({
+  className = 'h-full w-full',
 }) => (
-  <svg
-    viewBox="0 0 240 380"
-    fill="none"
-    aria-hidden="true"
-    className={`drop-shadow-[0_24px_34px_rgba(36,30,24,0.34)] ${className}`}
-  >
-    <defs>
-      <linearGradient id="carBodyIvory" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#DBD5CA" />
-        <stop offset="18%" stopColor="#F8F5EF" />
-        <stop offset="50%" stopColor="#FFFFFF" />
-        <stop offset="82%" stopColor="#F4EFE6" />
-        <stop offset="100%" stopColor="#CFC8BC" />
-      </linearGradient>
-      <linearGradient id="carRoof" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="52%" stopColor="#F5F1E9" />
-        <stop offset="100%" stopColor="#E1DBD0" />
-      </linearGradient>
-      <linearGradient id="carGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#3B3A35" />
-        <stop offset="55%" stopColor="#59574E" />
-        <stop offset="100%" stopColor="#262521" />
-      </linearGradient>
-      <linearGradient id="chromeBumper" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#9B958C" />
-        <stop offset="25%" stopColor="#F4F2EE" />
-        <stop offset="50%" stopColor="#C3BDB4" />
-        <stop offset="78%" stopColor="#FFFFFF" />
-        <stop offset="100%" stopColor="#8F8980" />
-      </linearGradient>
-      <linearGradient id="creamBow" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FAF3DF" />
-        <stop offset="55%" stopColor="#E6D4AA" />
-        <stop offset="100%" stopColor="#C6B180" />
-      </linearGradient>
-    </defs>
+  <svg viewBox="0 0 360 220" fill="none" aria-hidden="true" className={className} preserveAspectRatio="xMidYMid slice">
+    <rect width="360" height="220" fill="#F5F3EC" />
+    {/* Soft olive leaf watercolor sprays */}
+    <g opacity="0.88">
+      {/* Top center arch branches */}
+      <path d="M180 112 C154 88, 128 72, 92 78" stroke="#9EB084" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M180 112 C206 88, 232 72, 268 78" stroke="#9EB084" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M180 110 C172 72, 166 42, 168 18" stroke="#9EB084" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M182 110 C196 74, 212 46, 230 28" stroke="#A7B88E" strokeWidth="1.3" strokeLinecap="round" />
+      {/* Lower side sprays */}
+      <path d="M110 170 C84 156, 62 146, 38 150" stroke="#A4B58C" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M250 170 C276 156, 298 146, 322 150" stroke="#A4B58C" strokeWidth="1.3" strokeLinecap="round" />
 
-    {/* Side Mirrors with Tiny White Ribbons */}
-    <ellipse cx="32" cy="146" rx="9" ry="5" fill="#EDE7DC" stroke="#BEB6A8" strokeWidth="1.2" />
-    <ellipse cx="208" cy="146" rx="9" ry="5" fill="#EDE7DC" stroke="#BEB6A8" strokeWidth="1.2" />
-
-    {/* Classic Sculpted Vintage Car Silhouette */}
-    <path
-      d="M120 14 C156 14, 186 24, 198 52 C206 74, 207 136, 206 202 C208 262, 208 308, 194 334 C180 352, 154 358, 120 358 C86 358, 60 352, 46 334 C32 308, 32 262, 34 202 C33 136, 34 74, 42 52 C54 24, 84 14, 120 14 Z"
-      fill="url(#carBodyIvory)"
-      stroke="#C6BEB1"
-      strokeWidth="1.6"
-    />
-
-    {/* Front Hood Contour Lines */}
-    <path d="M74 34 C72 68, 72 92, 76 112" stroke="#D5CEC2" strokeWidth="1.2" />
-    <path d="M166 34 C168 68, 168 92, 164 112" stroke="#D5CEC2" strokeWidth="1.2" />
-    <path d="M120 18 V106" stroke="#DDD6CA" strokeWidth="1.1" />
-
-    {/* Front Windshield */}
-    <path
-      d="M62 114 C82 102, 158 102, 178 114 L170 142 C152 135, 88 135, 70 142 Z"
-      fill="url(#carGlass)"
-      stroke="#CFC9BE"
-      strokeWidth="2.4"
-    />
-
-    {/* Smooth Cream Cabin Roof */}
-    <rect x="64" y="138" width="112" height="96" rx="34" fill="url(#carRoof)" stroke="#D8D1C4" strokeWidth="1.4" />
-
-    {/* Rear Window */}
-    <rect x="68" y="218" width="104" height="36" rx="14" fill="url(#carGlass)" stroke="#CCC5B8" strokeWidth="2.4" />
-
-    {/* Vintage Ruby Tail-lights */}
-    <ellipse cx="52" cy="316" rx="6" ry="15" fill="#7D232A" stroke="#D6CFC4" strokeWidth="1.8" />
-    <ellipse cx="188" cy="316" rx="6" ry="15" fill="#7D232A" stroke="#D6CFC4" strokeWidth="1.8" />
-
-    {/* Polished Chrome Rear Bumper */}
-    <path
-      d="M42 338 C64 358, 176 358, 198 338 C202 334, 204 342, 196 348 C174 366, 66 366, 44 348 C36 342, 38 334, 42 338 Z"
-      fill="url(#chromeBumper)"
-      stroke="#A8A196"
-      strokeWidth="1"
-    />
-
-    {/* Rear Trunk White Calla Lily & Sage Greenery Floral Garland */}
-    <g>
-      {/* Sage Foliage Sprigs */}
-      <ellipse cx="72" cy="284" rx="18" ry="7" transform="rotate(-24 72 284)" fill="#8FA37E" />
-      <ellipse cx="168" cy="284" rx="18" ry="7" transform="rotate(24 168 284)" fill="#8FA37E" />
-      <ellipse cx="90" cy="272" rx="15" ry="6" transform="rotate(-40 90 272)" fill="#A5B795" />
-      <ellipse cx="150" cy="272" rx="15" ry="6" transform="rotate(40 150 272)" fill="#A5B795" />
-      <ellipse cx="64" cy="302" rx="14" ry="5.5" transform="rotate(14 64 302)" fill="#7A8F6B" />
-      <ellipse cx="176" cy="302" rx="14" ry="5.5" transform="rotate(-14 176 302)" fill="#7A8F6B" />
-      {/* White Calla Lilies & Roses */}
+      {/* Watercolor olive leaves */}
       {[
-        { cx: 78, cy: 290, r: 13 },
-        { cx: 98, cy: 280, r: 14 },
-        { cx: 120, cy: 278, r: 15 },
-        { cx: 142, cy: 280, r: 14 },
-        { cx: 162, cy: 290, r: 13 },
-      ].map((f, i) => (
-        <g key={i}>
-          <circle cx={f.cx} cy={f.cy} r={f.r} fill="#FFFFFF" stroke="#E5DEC9" strokeWidth="1.2" />
-          <circle cx={f.cx} cy={f.cy - 1} r={f.r * 0.56} fill="#FAF6EB" />
-          <circle cx={f.cx} cy={f.cy} r={2.8} fill="#DFC378" />
+        { x: 162, y: 42, rx: 14, ry: 4.5, r: -68, c: '#B0C196' },
+        { x: 184, y: 36, rx: 14, ry: 4.5, r: 58, c: '#A3B489' },
+        { x: 138, y: 74, rx: 15, ry: 4.8, r: -30, c: '#AEBF93' },
+        { x: 222, y: 74, rx: 15, ry: 4.8, r: 30, c: '#AEBF93' },
+        { x: 112, y: 88, rx: 14, ry: 4.4, r: -14, c: '#BCCBA3' },
+        { x: 248, y: 88, rx: 14, ry: 4.4, r: 14, c: '#BCCBA3' },
+        { x: 132, y: 118, rx: 15, ry: 4.8, r: 22, c: '#9FB185' },
+        { x: 228, y: 118, rx: 15, ry: 4.8, r: -22, c: '#9FB185' },
+        { x: 82, y: 148, rx: 13, ry: 4.2, r: -28, c: '#B6C59E' },
+        { x: 278, y: 148, rx: 13, ry: 4.2, r: 28, c: '#B6C59E' },
+        { x: 64, y: 168, rx: 12, ry: 3.8, r: 16, c: '#A9B990' },
+        { x: 296, y: 168, rx: 12, ry: 3.8, r: -16, c: '#A9B990' },
+        { x: 150, y: 156, rx: 14, ry: 4.5, r: -40, c: '#B4C39C' },
+        { x: 210, y: 156, rx: 14, ry: 4.5, r: 40, c: '#B4C39C' },
+      ].map((leaf, i) => (
+        <ellipse
+          key={i}
+          cx={leaf.x}
+          cy={leaf.y}
+          rx={leaf.rx}
+          ry={leaf.ry}
+          transform={`rotate(${leaf.r} ${leaf.x} ${leaf.y})`}
+          fill={leaf.c}
+          opacity="0.72"
+        />
+      ))}
+
+      {/* Clusters of delicate white watercolor blossoms */}
+      {[
+        { x: 180, y: 92, s: 1.08 },
+        { x: 156, y: 102, s: 0.92 },
+        { x: 204, y: 102, s: 0.92 },
+        { x: 178, y: 66, s: 0.8 },
+        { x: 134, y: 92, s: 0.72 },
+        { x: 226, y: 92, s: 0.72 },
+        { x: 180, y: 126, s: 0.82 },
+        { x: 96, y: 156, s: 0.68 },
+        { x: 264, y: 156, s: 0.68 },
+      ].map((fl, i) => (
+        <g key={`bl-${i}`} transform={`translate(${fl.x} ${fl.y}) scale(${fl.s})`}>
+          <circle cx="0" cy="-7" r="6.8" fill="#FFFFFF" fillOpacity="0.92" />
+          <circle cx="6.8" cy="-2" r="6.8" fill="#FAF8F2" fillOpacity="0.92" />
+          <circle cx="4.2" cy="6" r="6.8" fill="#FFFFFF" fillOpacity="0.92" />
+          <circle cx="-4.2" cy="6" r="6.8" fill="#F8F5EC" fillOpacity="0.92" />
+          <circle cx="-6.8" cy="-2" r="6.8" fill="#FFFFFF" fillOpacity="0.92" />
+          <circle cx="0" cy="0" r="3" fill="#DEC57C" fillOpacity="0.88" />
         </g>
       ))}
     </g>
-
-    {/* Large Flowing Champagne-Ivory Satin Bow on Rear Trunk */}
-    <g>
-      <path d="M120 308 C98 286, 74 298, 86 320 C94 332, 110 324, 120 314 Z" fill="url(#creamBow)" stroke="#C2AE80" strokeWidth="1.1" />
-      <path d="M120 308 C142 286, 166 298, 154 320 C146 332, 130 324, 120 314 Z" fill="url(#creamBow)" stroke="#C2AE80" strokeWidth="1.1" />
-      {/* Trailing satin ribbon tails */}
-      <path d="M114 316 C106 338, 98 358, 88 374 L104 374 C110 356, 115 338, 119 320 Z" fill="url(#creamBow)" />
-      <path d="M126 316 C134 338, 142 358, 154 374 L138 374 C131 356, 126 338, 121 320 Z" fill="url(#creamBow)" />
-      <circle cx="120" cy="312" r="8" fill="#F2E4C2" stroke="#C2AE80" strokeWidth="1.2" />
-    </g>
   </svg>
 );
+
+/**
+ * Flowing curling pearl-ivory silk satin ribbon divider (horizontal S-wave).
+ */
+export const IvorySilkRibbonDivider: React.FC<{
+  className?: string;
+  flip?: boolean;
+  withBlossom?: boolean;
+}> = ({ className = 'w-56', flip = false, withBlossom = true }) => {
+  const uid = useId().replace(/:/g, '');
+  const mainId = `ivoryRibbonMain-${uid}`;
+  const foldId = `ivoryRibbonFold-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 320 104"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_10px_14px_rgba(44,38,32,0.16)] ${flip ? '-scale-x-100' : ''} ${className}`}
+    >
+      <defs>
+        <linearGradient id={mainId} x1="0%" y1="0%" x2="100%" y2="30%">
+          <stop offset="0%" stopColor="#E6E0D5" />
+          <stop offset="22%" stopColor="#FFFFFF" />
+          <stop offset="48%" stopColor="#DFD8CA" />
+          <stop offset="74%" stopColor="#FDFCF8" />
+          <stop offset="100%" stopColor="#D6CEBF" />
+        </linearGradient>
+        <linearGradient id={foldId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#CCC3B4" />
+          <stop offset="100%" stopColor="#F3EFE8" />
+        </linearGradient>
+      </defs>
+      {/* Back fold shadow loop */}
+      <path
+        d="M20 72 C58 88, 98 30, 148 48 C194 64, 226 16, 298 36 L292 52 C228 34, 196 82, 144 64 C96 50, 64 100, 14 84 Z"
+        fill={`url(#${foldId})`}
+        opacity="0.88"
+      />
+      {/* Front luminous satin ribbon wave */}
+      <path
+        d="M12 60 C62 92, 108 18, 166 50 C218 78, 252 16, 308 26 L300 44 C250 36, 216 96, 160 64 C108 38, 66 100, 8 74 Z"
+        fill={`url(#${mainId})`}
+      />
+      {/* Subtle silk sheen highlight */}
+      <path
+        d="M18 65 C64 90, 110 26, 164 55 C216 82, 252 24, 302 33"
+        stroke="#FFFFFF"
+        strokeOpacity="0.6"
+        strokeWidth="1.4"
+      />
+      {withBlossom && (
+        <g transform="translate(152 24) scale(0.72)">
+          <ellipse cx="-14" cy="14" rx="9" ry="3.4" transform="rotate(-18 -14 14)" fill="#9BB08A" />
+          <ellipse cx="18" cy="8" rx="8" ry="3" transform="rotate(24 18 8)" fill="#ADC09E" />
+          <circle cx="0" cy="4" r="7" fill="#FFFFFF" stroke="#ECE6DC" strokeWidth="0.8" />
+          <circle cx="7" cy="10" r="7" fill="#FAF8F4" stroke="#ECE6DC" strokeWidth="0.8" />
+          <circle cx="-7" cy="11" r="7" fill="#FFFFFF" stroke="#ECE6DC" strokeWidth="0.8" />
+          <circle cx="2" cy="17" r="6.5" fill="#F6F2EB" stroke="#ECE6DC" strokeWidth="0.8" />
+          <circle cx="0" cy="10.5" r="3" fill="#DFC378" />
+        </g>
+      )}
+    </svg>
+  );
+};
+
+/**
+ * Vertical curling ivory silk satin ribbon (left column beside Venue Oval & Gifts Card, Frame 12).
+ */
+export const IvorySilkRibbonVertical: React.FC<{ className?: string }> = ({
+  className = 'w-28',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const mainId = `ivoryVMain-${uid}`;
+  const foldId = `ivoryVFold-${uid}`;
+  return (
+    <svg
+      viewBox="0 0 132 280"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_10px_14px_rgba(44,38,32,0.16)] ${className}`}
+    >
+      <defs>
+        <linearGradient id={mainId} x1="0%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stopColor="#ECE6DC" />
+          <stop offset="28%" stopColor="#FFFFFF" />
+          <stop offset="56%" stopColor="#DDD5C8" />
+          <stop offset="82%" stopColor="#FAF8F3" />
+          <stop offset="100%" stopColor="#D4CBBB" />
+        </linearGradient>
+        <linearGradient id={foldId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#CFC6B7" />
+          <stop offset="100%" stopColor="#F2EDE5" />
+        </linearGradient>
+      </defs>
+      {/* Back ribbon curl */}
+      <path
+        d="M28 12 C62 42, 10 92, 46 134 C82 174, 24 216, 114 252 L100 264 C16 228, 66 180, 32 140 C-4 98, 46 48, 16 22 Z"
+        fill={`url(#${foldId})`}
+        opacity="0.86"
+      />
+      {/* Front luminous satin twist */}
+      <path
+        d="M18 16 C72 48, 4 102, 54 148 C96 186, 42 222, 120 250 L108 266 C30 236, 80 192, 38 154 C-8 110, 56 56, 8 28 Z"
+        fill={`url(#${mainId})`}
+      />
+      <path
+        d="M16 22 C64 52, 8 106, 48 150 C88 188, 40 226, 114 256"
+        stroke="#FFFFFF"
+        strokeOpacity="0.62"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+};
+
+/**
+ * Overhead flat-lay classic ivory vintage bridal car decorated with white calla lilies,
+ * side-mirror rose corsages, chrome bumperettes, ruby tail-lights & flowing cream satin bow (Frame 5).
+ */
+export const VintageWeddingCarOverhead: React.FC<{ className?: string }> = ({
+  className = 'w-60',
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const bodyId = `carBodyIvory-${uid}`;
+  const roofId = `carRoof-${uid}`;
+  const glassId = `carGlass-${uid}`;
+  const chromeId = `chromeBumper-${uid}`;
+  const bowId = `creamBow-${uid}`;
+
+  return (
+    <svg
+      viewBox="0 0 260 400"
+      fill="none"
+      aria-hidden="true"
+      className={`drop-shadow-[0_28px_36px_rgba(32,26,20,0.34)] ${className}`}
+    >
+      <defs>
+        <linearGradient id={bodyId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#D6CFC4" />
+          <stop offset="16%" stopColor="#F5F1E9" />
+          <stop offset="48%" stopColor="#FFFFFF" />
+          <stop offset="84%" stopColor="#EFEAE0" />
+          <stop offset="100%" stopColor="#C9C1B4" />
+        </linearGradient>
+        <linearGradient id={roofId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="52%" stopColor="#F4F0E7" />
+          <stop offset="100%" stopColor="#DDD7CB" />
+        </linearGradient>
+        <linearGradient id={glassId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#32312C" />
+          <stop offset="55%" stopColor="#4F4D44" />
+          <stop offset="100%" stopColor="#23221E" />
+        </linearGradient>
+        <linearGradient id={chromeId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#948E85" />
+          <stop offset="25%" stopColor="#F6F4F0" />
+          <stop offset="50%" stopColor="#BDB7AE" />
+          <stop offset="78%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#888279" />
+        </linearGradient>
+        <linearGradient id={bowId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FAF3E0" />
+          <stop offset="50%" stopColor="#E6D5AE" />
+          <stop offset="100%" stopColor="#C4B082" />
+        </linearGradient>
+      </defs>
+
+      {/* Sculpted Classic 1950s Rolls/Bentley Silhouette (with flared front fenders like Frame 5) */}
+      <path
+        d="M130 16 C158 16, 178 24, 190 36 C198 28, 212 32, 216 56 C220 82, 222 142, 220 208 C222 268, 222 314, 208 340 C194 358, 166 364, 130 364 C94 364, 66 358, 52 340 C38 314, 38 268, 40 208 C38 142, 40 82, 44 56 C48 32, 62 28, 70 36 C82 24, 102 16, 130 16 Z"
+        fill={`url(#${bodyId})`}
+        stroke="#C2B9AC"
+        strokeWidth="1.6"
+      />
+
+      {/* Sculpted Hood & Fender Lines */}
+      <path d="M74 36 C72 72, 72 96, 76 118" stroke="#CFC7BA" strokeWidth="1.3" />
+      <path d="M186 36 C188 72, 188 96, 184 118" stroke="#CFC7BA" strokeWidth="1.3" />
+      <path d="M130 18 V112" stroke="#D5CEC2" strokeWidth="1.2" />
+
+      {/* Front Curved Windshield */}
+      <path
+        d="M68 118 C92 106, 168 106, 192 118 L184 146 C164 138, 96 138, 76 146 Z"
+        fill={`url(#${glassId})`}
+        stroke="#CBC4B9"
+        strokeWidth="2.4"
+      />
+
+      {/* Smooth Cream Cabin Roof */}
+      <rect x="70" y="142" width="120" height="98" rx="34" fill={`url(#${roofId})`} stroke="#D5CEC1" strokeWidth="1.4" />
+
+      {/* Side Windows */}
+      <path d="M58 142 C52 170, 52 210, 58 238 L68 230 C64 205, 64 174, 68 150 Z" fill={`url(#${glassId})`} stroke="#CCC5B9" strokeWidth="1.4" />
+      <path d="M202 142 C208 170, 208 210, 202 238 L192 230 C196 205, 196 174, 192 150 Z" fill={`url(#${glassId})`} stroke="#CCC5B9" strokeWidth="1.4" />
+
+      {/* Side-Mirror White Rose Corsages (exact Frame 5 detail!) */}
+      <g transform="translate(50 164)">
+        <ellipse cx="-6" cy="4" rx="10" ry="4" transform="rotate(-24 -6 4)" fill="#8FA27E" />
+        <ellipse cx="4" cy="-6" rx="9" ry="3.5" transform="rotate(32 4 -6)" fill="#A1B490" />
+        <circle cx="-1" cy="0" r="6.5" fill="#FFFFFF" stroke="#E5DEC9" strokeWidth="1" />
+        <circle cx="5" cy="5" r="5" fill="#FAF7F0" stroke="#E5DEC9" strokeWidth="0.9" />
+      </g>
+      <g transform="translate(210 164)">
+        <ellipse cx="6" cy="4" rx="10" ry="4" transform="rotate(24 6 4)" fill="#8FA27E" />
+        <ellipse cx="-4" cy="-6" rx="9" ry="3.5" transform="rotate(-32 -4 -6)" fill="#A1B490" />
+        <circle cx="1" cy="0" r="6.5" fill="#FFFFFF" stroke="#E5DEC9" strokeWidth="1" />
+        <circle cx="-5" cy="5" r="5" fill="#FAF7F0" stroke="#E5DEC9" strokeWidth="0.9" />
+      </g>
+
+      {/* Rear Window */}
+      <rect x="74" y="220" width="112" height="38" rx="14" fill={`url(#${glassId})`} stroke="#C9C2B6" strokeWidth="2.6" />
+
+      {/* Vintage Ruby Tail-lights */}
+      <ellipse cx="56" cy="322" rx="6.5" ry="17" fill="#771F26" stroke="#D5CEC2" strokeWidth="2" />
+      <ellipse cx="204" cy="322" rx="6.5" ry="17" fill="#771F26" stroke="#D5CEC2" strokeWidth="2" />
+
+      {/* Polished Chrome Rear Bumper + Vertical Bumperettes */}
+      <path
+        d="M44 344 C68 366, 192 366, 216 344 C220 340, 222 349, 214 355 C190 374, 70 374, 46 355 C38 349, 40 340, 44 344 Z"
+        fill={`url(#${chromeId})`}
+        stroke="#A49D92"
+        strokeWidth="1.1"
+      />
+      <rect x="76" y="346" width="10" height="24" rx="4.5" fill={`url(#${chromeId})`} stroke="#9C958B" strokeWidth="1" />
+      <rect x="174" y="346" width="10" height="24" rx="4.5" fill={`url(#${chromeId})`} stroke="#9C958B" strokeWidth="1" />
+
+      {/* Lush Rear Trunk White Calla Lily, White Rose & Baby's Breath Floral Garland */}
+      <g>
+        {/* Sage Foliage Base */}
+        <ellipse cx="68" cy="292" rx="22" ry="8" transform="rotate(-24 68 292)" fill="#8CA07B" />
+        <ellipse cx="192" cy="292" rx="22" ry="8" transform="rotate(24 192 292)" fill="#8CA07B" />
+        <ellipse cx="90" cy="276" rx="18" ry="6.5" transform="rotate(-42 90 276)" fill="#A4B794" />
+        <ellipse cx="170" cy="276" rx="18" ry="6.5" transform="rotate(42 170 276)" fill="#A4B794" />
+        <ellipse cx="62" cy="312" rx="16" ry="6" transform="rotate(14 62 312)" fill="#788E68" />
+        <ellipse cx="198" cy="312" rx="16" ry="6" transform="rotate(-14 198 312)" fill="#788E68" />
+        {/* Sculpted White Calla Lily Trumpets */}
+        {[
+          { x: 74, y: 292, r: -34 },
+          { x: 98, y: 280, r: -18 },
+          { x: 130, y: 274, r: 0 },
+          { x: 162, y: 280, r: 18 },
+          { x: 186, y: 292, r: 34 },
+        ].map((c, idx) => (
+          <g key={`calla-${idx}`} transform={`translate(${c.x} ${c.y}) rotate(${c.r})`}>
+            <path
+              d="M0 -18 C12 -18, 16 -2, 8 10 C4 16, -4 16, -8 10 C-16 -2, -12 -18, 0 -18 Z"
+              fill="#FFFFFF"
+              stroke="#E3DCCB"
+              strokeWidth="1.1"
+            />
+            <path d="M0 -10 C4 -6, 4 4, 0 8 C-4 4, -4 -6, 0 -10 Z" fill="#F2E6BE" />
+          </g>
+        ))}
+        {/* Creamy White Roses & Baby's Breath Dots */}
+        {[
+          { cx: 88, cy: 304, r: 11 },
+          { cx: 114, cy: 294, r: 12 },
+          { cx: 146, cy: 294, r: 12 },
+          { cx: 172, cy: 304, r: 11 },
+        ].map((f, i) => (
+          <g key={`rose-${i}`}>
+            <circle cx={f.cx} cy={f.cy} r={f.r} fill="#FFFFFF" stroke="#E5DEC9" strokeWidth="1.1" />
+            <circle cx={f.cx} cy={f.cy - 1} r={f.r * 0.54} fill="#FAF5E8" />
+            <circle cx={f.cx} cy={f.cy} r="2.4" fill="#DFC378" />
+          </g>
+        ))}
+      </g>
+
+      {/* Big Pleated Cream Satin Bow & Long Trailing Ribbon Tails */}
+      <g>
+        <path
+          d="M130 314 C104 288, 76 300, 90 326 C100 340, 118 332, 130 320 Z"
+          fill={`url(#${bowId})`}
+          stroke="#C2AE80"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M130 314 C156 288, 184 300, 170 326 C160 340, 142 332, 130 320 Z"
+          fill={`url(#${bowId})`}
+          stroke="#C2AE80"
+          strokeWidth="1.1"
+        />
+        {/* Trailing satin ribbon tails fluttering past bumper */}
+        <path
+          d="M123 322 C114 348, 104 372, 92 394 L110 392 C117 370, 123 348, 128 326 Z"
+          fill={`url(#${bowId})`}
+        />
+        <path
+          d="M137 322 C146 348, 156 372, 170 394 L152 392 C144 370, 137 348, 132 326 Z"
+          fill={`url(#${bowId})`}
+        />
+        <circle cx="130" cy="318" r="8.5" fill="#F4E7C8" stroke="#C2AE80" strokeWidth="1.2" />
+      </g>
+    </svg>
+  );
+};

@@ -2330,6 +2330,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
 ];
 
 function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
+  const isFlatLayPearl = seed.coverLayout === 'vn-thiep-giay-lua-ngoc-trai';
   return {
     slug: seed.slug,
     themeId: seed.themeId,
@@ -2361,34 +2362,56 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
     targetIsoDate: seed.targetIsoDate,
     loveStoryTitle: seed.storyTitle,
     loveStoryText: seed.storyText,
-    events: [
-      {
-        id: `${seed.id}-ceremony`,
-        title: seed.ceremonyTitle,
-        time: seed.ceremonyTime,
-        date: seed.dateDisplay,
-        lunarDate: seed.lunarDate,
-        venueName: 'Tư Gia Hai Họ',
-        address: seed.groomAddress,
-        mapUrl: `https://maps.google.com/?q=${encodeURIComponent(seed.groomAddress)}`,
-      },
-      {
-        id: `${seed.id}-banquet`,
-        title: 'Tiệc Cưới Chung Vui',
-        time: seed.timeDisplay,
-        date: seed.dateDisplay,
-        lunarDate: seed.lunarDate,
-        venueName: seed.venueName,
-        address: seed.address,
-        mapUrl: `https://maps.google.com/?q=${encodeURIComponent(seed.venueName)}`,
-      },
-    ],
-    timeline: [
-      { id: `${seed.id}-t1`, time: seed.ceremonyTime, title: 'Lễ Gia Tiên & Trao Quả', icon: 'home' },
-      { id: `${seed.id}-t2`, time: '10:30', title: 'Đón Khách & Chụp Ảnh Lưu Niệm', icon: 'camera' },
-      { id: `${seed.id}-t3`, time: seed.timeDisplay, title: 'Khai Tiệc & Nghi Lễ Thành Hôn', icon: 'rings' },
-      { id: `${seed.id}-t4`, time: '12:30', title: 'Nâng Ly Chúc Phúc Hai Họ', icon: 'wine' },
-    ],
+    events: isFlatLayPearl
+      ? [
+          {
+            id: `${seed.id}-ceremony`,
+            title: seed.ceremonyTitle,
+            time: seed.timeDisplay,
+            date: seed.dateDisplay,
+            lunarDate: seed.lunarDate,
+            venueName: seed.venueName,
+            address: seed.address,
+            mapUrl: `https://maps.google.com/?q=${encodeURIComponent(`${seed.venueName} ${seed.address}`)}`,
+          },
+        ]
+      : [
+          {
+            id: `${seed.id}-ceremony`,
+            title: seed.ceremonyTitle,
+            time: seed.ceremonyTime,
+            date: seed.dateDisplay,
+            lunarDate: seed.lunarDate,
+            venueName: 'Tư Gia Hai Họ',
+            address: seed.groomAddress,
+            mapUrl: `https://maps.google.com/?q=${encodeURIComponent(seed.groomAddress)}`,
+          },
+          {
+            id: `${seed.id}-banquet`,
+            title: 'Tiệc Cưới Chung Vui',
+            time: seed.timeDisplay,
+            date: seed.dateDisplay,
+            lunarDate: seed.lunarDate,
+            venueName: seed.venueName,
+            address: seed.address,
+            mapUrl: `https://maps.google.com/?q=${encodeURIComponent(seed.venueName)}`,
+          },
+        ],
+    timeline: isFlatLayPearl
+      ? [
+          { id: `${seed.id}-t1`, time: '14:30', title: 'Đón khách & Chụp ảnh', icon: 'camera' },
+          { id: `${seed.id}-t2`, time: '15:00', title: 'Tiệc trà chào mừng', icon: 'wine' },
+          { id: `${seed.id}-t3`, time: '15:30', title: 'Nghi thức Lễ Thành Hôn', icon: 'rings' },
+          { id: `${seed.id}-t4`, time: '17:00', title: 'Cocktail & Lưu giữ khoảnh khắc', icon: 'heart' },
+          { id: `${seed.id}-t5`, time: '18:30', title: 'Dạ tiệc tối thân mật', icon: 'utensils' },
+          { id: `${seed.id}-t6`, time: '21:00', title: 'Khiêu vũ & Chung vui', icon: 'music' },
+        ]
+      : [
+          { id: `${seed.id}-t1`, time: seed.ceremonyTime, title: 'Lễ Gia Tiên & Trao Quả', icon: 'home' },
+          { id: `${seed.id}-t2`, time: '10:30', title: 'Đón Khách & Chụp Ảnh Lưu Niệm', icon: 'camera' },
+          { id: `${seed.id}-t3`, time: seed.timeDisplay, title: 'Khai Tiệc & Nghi Lễ Thành Hôn', icon: 'rings' },
+          { id: `${seed.id}-t4`, time: '12:30', title: 'Nâng Ly Chúc Phúc Hai Họ', icon: 'wine' },
+        ],
     gallery: seed.gallery,
     music: {
       enabled: true,
@@ -2408,6 +2431,7 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
       accountHolder: seed.brideFull.toUpperCase(),
     },
     customDesign: {
+      ...(isFlatLayPearl ? { bespokeTemplateId: 'flatlay-pearl-couture' as const } : {}),
       envelopeStyle: seed.envelopeStyle,
       customAccentColor: seed.accentColor,
     },

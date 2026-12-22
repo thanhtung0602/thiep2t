@@ -304,7 +304,75 @@ export type CardCanvasMode =
 
 export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'fast' | 'off';
 
+export type BespokeTemplateId = 'flatlay-pearl-couture';
+
+export interface FlatLayInfoBlock {
+  id: string;
+  heading: string;
+  body: string;
+}
+
+export interface FlatLayPearlBespokeData {
+  // Scene 0: Opening Envelope Cover
+  envelopeIntroText?: string;
+  envelopeOpenLabel?: string;
+  envelopeCreditText?: string;
+  connectorWord?: string;
+  showVintageCarTransition?: boolean;
+
+  // Scene 1: Hero Arched Card & Polaroids & Oval Tags
+  heroEyebrow?: string;
+  heroDateLine?: string;
+  heroTimeLine?: string;
+  heroVenueLines?: string;
+  envelopePolaroidUrl?: string;
+  polaroidTopUrl?: string;
+  polaroidBottomUrl?: string;
+  topOvalLine1?: string;
+  topOvalScript?: string;
+  topOvalLine2?: string;
+  bottomOvalLine1?: string;
+  bottomOvalScript?: string;
+  bottomOvalLine2?: string;
+
+  // Scene 2: Tilted Love Story Card
+  storyPrefix?: string;
+  storyScript?: string;
+  storySuffix?: string;
+
+  // Scene 3: Sliding RSVP Envelope
+  rsvpScriptHeading?: string;
+  rsvpButtonLabel?: string;
+  rsvpSubLine1?: string;
+  rsvpSubScript?: string;
+  rsvpSubLine2?: string;
+
+  // Scene 4: Minimalist Countdown
+  countdownEyebrow?: string;
+  countdownScript?: string;
+
+  // Scene 5: Tall Arched Timeline Card
+  timelineEyebrow?: string;
+  timelineScript?: string;
+
+  // Scene 6: Circular White Info Card (3 blocks: Accommodations / Transport / Dress Code)
+  circleInfoBlocks?: FlatLayInfoBlock[];
+
+  // Scene 7: Oval Venue Directions Tag & Tilted Gifts Card
+  venueTagTitle?: string;
+  venueTagAddress?: string;
+  venueDirectionsLabel?: string;
+  venueMapUrl?: string;
+  giftsScriptHeading?: string;
+  giftsNoteText?: string;
+
+  // Scene 8: Footer Signature & Back to Envelope
+  backToEnvelopeLabel?: string;
+}
+
 export interface CustomDesignConfig {
+  bespokeTemplateId?: BespokeTemplateId;
+  bespokeData?: FlatLayPearlBespokeData;
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
   canvasMode?: CardCanvasMode;

@@ -89,6 +89,8 @@ import { InteractiveBlockControls, InteractiveSectionBlock } from './Interactive
 import { CardTextMotionProvider, KineticTextBlock } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
+import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
+import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -158,7 +160,7 @@ const LiveScrollToTopButton: React.FC = React.memo(() => {
   );
 });
 
-export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
+const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   card: rawCard,
   isPreview = false,
   isMobileFrame = false,
@@ -2571,4 +2573,24 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       </CardScrollRootProvider>
     </div>
   );
+});
+
+export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props) => {
+  const bespokeId = resolveBespokeTemplateId(props.card);
+  if (bespokeId) {
+    return (
+      <BespokeCardRenderer
+        bespokeId={bespokeId}
+        card={props.card}
+        isPreview={props.isPreview}
+        isMobileFrame={props.isMobileFrame}
+        envelopeOpenExternal={props.envelopeOpenExternal}
+        onEnvelopeOpenChange={props.onEnvelopeOpenChange}
+        guestName={props.guestName}
+        animationReplayNonce={props.animationReplayNonce}
+        scrollContainerRef={props.scrollContainerRef}
+      />
+    );
+  }
+  return <StandardWeddingCardView {...props} />;
 });

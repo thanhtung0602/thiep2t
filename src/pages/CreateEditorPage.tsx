@@ -81,6 +81,8 @@ import { THEME_TOKENS } from '../components/ThemeTokens';
 import { VipFeaturesPanel } from '../components/VipFeaturesPanel';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { WeddingCardView } from '../components/WeddingCardView';
+import { BespokeStudioEditor } from '../components/bespoke/BespokeStudioEditor';
+import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import {
@@ -187,7 +189,7 @@ const BRIDE_AVATAR_PRESETS = [
   '/images/vn-wedding/bride-gown-classic.webp',
 ];
 
-export const CreateEditorPage: React.FC = () => {
+const StandardCreateEditorPage: React.FC = () => {
   const {
     isVip,
     draft,
@@ -6133,4 +6135,13 @@ export const CreateEditorPage: React.FC = () => {
       )}
     </div>
   );
+};
+
+export const CreateEditorPage: React.FC = () => {
+  const { draft } = useWedding();
+  const bespokeId = resolveBespokeTemplateId(draft);
+  if (bespokeId) {
+    return <BespokeStudioEditor bespokeId={bespokeId} />;
+  }
+  return <StandardCreateEditorPage />;
 };

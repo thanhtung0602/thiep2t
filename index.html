@@ -254,6 +254,8 @@
     <script>
       (function () {
         var KEY = 'thiep2t_asset_reload_ts';
+        var healAttempted = false;
+
         function showBootFallback() {
           if (window.__THIEP2T_BOOTED__) return;
           var root = document.getElementById('root');
@@ -273,29 +275,83 @@
                 sessionStorage.removeItem(KEY);
                 sessionStorage.removeItem('thiep2t_chunk_reload_ts');
               } catch (e) {}
-              var url = new URL(window.location.href);
-              url.searchParams.set('_v', String(Date.now()));
-              window.location.replace(url.toString());
+              if (window.caches && typeof window.caches.keys === 'function') {
+                window.caches
+                  .keys()
+                  .then(function (names) {
+                    return Promise.all(names.map(function (n) { return window.caches.delete(n); }));
+                  })
+                  .catch(function () {})
+                  .finally(function () {
+                    window.location.reload();
+                  });
+                return;
+              }
+              window.location.reload();
             });
           }
         }
+
+        // Self-heal in-place when cached index.html points to an expired /assets/app-*.js hash
+        function selfHealFromFreshHtml() {
+          if (window.__THIEP2T_BOOTED__ || healAttempted) return Promise.resolve(false);
+          healAttempted = true;
+          if (typeof window.fetch !== 'function') return Promise.resolve(false);
+          return window
+            .fetch('/index.html?_bust=' + Date.now(), {
+              cache: 'no-store',
+              headers: { 'Cache-Control': 'no-cache' },
+            })
+            .then(function (res) {
+              if (!res.ok) return false;
+              return res.text().then(function (html) {
+                var jsMatch = html.match(/src="(\/assets\/app-[^"]+\.js)"/);
+                var cssMatch = html.match(/href="(\/assets\/app-[^"]+\.css)"/);
+                if (!jsMatch || !jsMatch[1]) return false;
+                var freshJs = jsMatch[1];
+                var existing = document.querySelector('script[src="' + freshJs + '"]');
+                if (existing) return false;
+                if (cssMatch && cssMatch[1] && !document.querySelector('link[href="' + cssMatch[1] + '"]')) {
+                  var link = document.createElement('link');
+                  link.rel = 'stylesheet';
+                  link.crossOrigin = 'anonymous';
+                  link.href = cssMatch[1];
+                  document.head.appendChild(link);
+                }
+                var script = document.createElement('script');
+                script.type = 'module';
+                script.crossOrigin = 'anonymous';
+                script.src = freshJs;
+                document.head.appendChild(script);
+                return true;
+              });
+            })
+            .catch(function () {
+              return false;
+            });
+        }
+
         function recoverStaleAssets() {
           if (window.__THIEP2T_BOOTED__) return;
-          try {
-            var last = Number(sessionStorage.getItem(KEY) || '0');
-            if (Date.now() - last < 60000) {
+          selfHealFromFreshHtml().then(function (injected) {
+            if (injected || window.__THIEP2T_BOOTED__) return;
+            try {
+              var last = Number(sessionStorage.getItem(KEY) || '0');
+              if (Date.now() - last < 60000) {
+                showBootFallback();
+                return;
+              }
+              sessionStorage.setItem(KEY, String(Date.now()));
+            } catch (e) {
               showBootFallback();
               return;
             }
-            sessionStorage.setItem(KEY, String(Date.now()));
-          } catch (e) {
-            showBootFallback();
-            return;
-          }
-          var url = new URL(window.location.href);
-          url.searchParams.set('_v', String(Date.now()));
-          window.location.replace(url.toString());
+            var url = new URL(window.location.href);
+            url.searchParams.set('_v', String(Date.now()));
+            window.location.replace(url.toString());
+          });
         }
+
         window.addEventListener(
           'error',
           function (ev) {
@@ -319,13 +375,15 @@
             recoverStaleAssets();
           }
         });
+        // Passive fallback ONLY after 15s (never kill slow-but-working 4G/background downloads at 5s!)
         window.setTimeout(function () {
           var root = document.getElementById('root');
           if (!window.__THIEP2T_BOOTED__ && root && root.childElementCount === 0) {
-            recoverStaleAssets();
+            selfHealFromFreshHtml().then(function (injected) {
+              if (!injected) showBootFallback();
+            });
           }
-        }, 5000);
-        window.setTimeout(showBootFallback, 6500);
+        }, 15000);
       })();
     </script>
   </head>

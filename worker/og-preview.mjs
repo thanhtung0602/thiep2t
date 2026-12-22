@@ -203,6 +203,25 @@ async function fetchPublicCardWithEdgeCache(slug, apiOrigin, ctx) {
   }
 }
 
+function withNoStoreHtmlHeaders(assetResponse, extraHeaders) {
+  const headers = new Headers(assetResponse.headers);
+  headers.set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+  headers.set('CDN-Cache-Control', 'no-store');
+  headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+  headers.set('Pragma', 'no-cache');
+  headers.set('Expires', '0');
+  if (extraHeaders) {
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      headers.set(k, v);
+    }
+  }
+  return new Response(assetResponse.body, {
+    status: assetResponse.status,
+    statusText: assetResponse.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     try {
@@ -213,14 +232,39 @@ export default {
         return env.ASSETS.fetch(request);
       }
 
+      // 1. Stale hashed JS/CSS guard: NEVER serve SPA index.html (200 text/html) for missing /assets/* files!
+      if (url.pathname.startsWith('/assets/')) {
+        const assetRes = await env.ASSETS.fetch(request);
+        const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
+        if (ct.includes('text/html')) {
+          return new Response('Asset version expired', {
+            status: 404,
+            headers: {
+              'Content-Type': 'text/plain; charset=utf-8',
+              'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
+              'CDN-Cache-Control': 'no-store',
+              'Cloudflare-CDN-Cache-Control': 'no-store',
+            },
+          });
+        }
+        return assetRes;
+      }
+
       const match = url.pathname.match(/^\/cuoi\/([^/]+)\/?$/i);
       if (!match || match[1].includes('.')) {
-        return env.ASSETS.fetch(request);
+        const assetRes = await env.ASSETS.fetch(request);
+        const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
+        if (ct.includes('text/html')) {
+          return withNoStoreHtmlHeaders(assetRes);
+        }
+        return assetRes;
       }
 
       const rawSlug = decodeURIComponent(match[1]).trim();
       if (!rawSlug) {
-        return env.ASSETS.fetch(request);
+        const assetRes = await env.ASSETS.fetch(request);
+        const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
+        return ct.includes('text/html') ? withNoStoreHtmlHeaders(assetRes) : assetRes;
       }
 
       const guestName =
@@ -243,13 +287,8 @@ export default {
 
       const meta = buildDynamicMeta(card, rawSlug, guestName, url.toString());
 
-      const headers = new Headers(assetResponse.headers);
-      headers.set('x-og-rewritten', card ? 'card' : 'fallback');
-
-      const baseResponse = new Response(assetResponse.body, {
-        status: assetResponse.status,
-        statusText: assetResponse.statusText,
-        headers,
+      const baseResponse = withNoStoreHtmlHeaders(assetResponse, {
+        'x-og-rewritten': card ? 'card' : 'fallback',
       });
 
       return new HTMLRewriter()

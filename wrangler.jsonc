@@ -6,6 +6,15 @@
     "directory": "./dist",
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
-    "run_worker_first": ["/cuoi/*"]
+    "run_worker_first": [
+      "/",
+      "/index.html",
+      "/cuoi/*",
+      "/assets/*",
+      "/create",
+      "/dashboard",
+      "/auth",
+      "/thu-moi-facebook"
+    ]
   }
 }

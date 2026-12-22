@@ -462,6 +462,30 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'arch-feather-settle', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
   ]),
+  'vn-vuon-hong-nhung-co-dien': sig([
+    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 4.9,
+  ]),
+  'vn-khung-truc-hoa-dao': sig([
+    'calligraphy-ink-reveal', 'silk-sway', 'wave-float', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.8,
+  ]),
+  'vn-giay-mau-nuoc-suong-mai': sig([
+    'arch-feather-settle', 'wave-float', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.9,
+  ]),
+  'vn-vom-da-dia-trung-hai': sig([
+    'romantic-bloom-float', 'silk-sway', 'gold-shimmer', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 4.8,
+  ]),
+  'vn-cong-hoa-trang-bau-troi': sig([
+    'calligraphy-ink-reveal', 'wave-float', 'orbital-glide', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'silk-sway', 'gold-shimmer', 4.9,
+  ]),
+  'vn-lua-trang-hoa-bi': sig([
+    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
+  ]),
 };
 
 /**

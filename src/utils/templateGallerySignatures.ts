@@ -951,6 +951,54 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Vườn Hồng Đôi Thiên Nga',
     intervalMs: 4200,
   },
+  'vn-vuon-hong-nhung-co-dien': {
+    transition: 'curtain-split',
+    frame: 'oval-cameo',
+    kenBurns: 'zoom-in',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Vườn Hồng Nhung Cổ Điển',
+    intervalMs: 4300,
+  },
+  'vn-khung-truc-hoa-dao': {
+    transition: 'polaroid-toss',
+    frame: 'polaroid-handwritten',
+    kenBurns: 'pan-right',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Khung Trúc Hoa Đào',
+    intervalMs: 4200,
+  },
+  'vn-giay-mau-nuoc-suong-mai': {
+    transition: 'silk-crossfade',
+    frame: 'museum-double-bevel',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Sương Mai Màu Nước',
+    intervalMs: 4300,
+  },
+  'vn-vom-da-dia-trung-hai': {
+    transition: 'book-page-turn',
+    frame: 'cathedral-arch',
+    kenBurns: 'zoom-out',
+    indicator: 'gold-capsules',
+    captionLabel: 'Vòm Đá Địa Trung Hải',
+    intervalMs: 4200,
+  },
+  'vn-cong-hoa-trang-bau-troi': {
+    transition: 'cinema-glide',
+    frame: 'botanical-wreath-frame',
+    kenBurns: 'pan-left',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Cổng Hoa Trắng Bầu Trời',
+    intervalMs: 4100,
+  },
+  'vn-lua-trang-hoa-bi': {
+    transition: 'diamond-unfold',
+    frame: 'bridal-gold-mat',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Lụa Trắng Hoa Bi & Sáp Vàng',
+    intervalMs: 4300,
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     transition: 'curtain-split',
     frame: 'oval-cameo',
@@ -1099,6 +1147,14 @@ const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
 ];
 
 const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
+  // === 6 BRAND-NEW ILLUSTRATED ARTWORK TEMPLATES USING OUR 6 NEW MODERN MULTI-PHOTO ALBUMS ===
+  'vn-vuon-hong-nhung-co-dien': 'arch-gallery-colonade',
+  'vn-khung-truc-hoa-dao': 'polaroid-scrapbook-wall',
+  'vn-giay-mau-nuoc-suong-mai': 'editorial-masonry-grid',
+  'vn-vom-da-dia-trung-hai': 'bento-collage-luxury',
+  'vn-cong-hoa-trang-bau-troi': 'panoramic-ribbon-scroll',
+  'vn-lua-trang-hoa-bi': 'split-showcase-grid',
+
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',
   'vn-duyen-tram-nam': 'luxury-spotlight-stage',

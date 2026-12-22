@@ -212,6 +212,54 @@ function getPaletteForStyle(
       bokehColor: 'rgba(212, 176, 114, 0.3)',
     };
   }
+  if (coverLayout === 'vn-vuon-hong-nhung-co-dien') {
+    return {
+      primary: 'petal',
+      secondary: 'gold',
+      colors: ['#A62C3C', '#E4A8B0', '#F8D7DB', '#D4B07A', '#8B1E2B'],
+      bokehColor: 'rgba(166, 44, 60, 0.24)',
+    };
+  }
+  if (coverLayout === 'vn-khung-truc-hoa-dao') {
+    return {
+      primary: 'petal',
+      secondary: 'star',
+      colors: ['#F4C1B2', '#F7E4A6', '#C8D8A6', '#FFF9EB', '#E08C79'],
+      bokehColor: 'rgba(214, 170, 98, 0.28)',
+    };
+  }
+  if (coverLayout === 'vn-giay-mau-nuoc-suong-mai') {
+    return {
+      primary: 'leaf',
+      secondary: 'gold',
+      colors: ['#A6C2B9', '#C7D9DE', '#EDE3B8', '#FFFFFF', '#7D9F94'],
+      bokehColor: 'rgba(125, 159, 148, 0.24)',
+    };
+  }
+  if (coverLayout === 'vn-vom-da-dia-trung-hai') {
+    return {
+      primary: 'petal',
+      secondary: 'leaf',
+      colors: ['#DE7C98', '#F2B8C7', '#B7C9A2', '#FFF8F4', '#C45A76'],
+      bokehColor: 'rgba(202, 102, 128, 0.26)',
+    };
+  }
+  if (coverLayout === 'vn-cong-hoa-trang-bau-troi') {
+    return {
+      primary: 'petal',
+      secondary: 'leaf',
+      colors: ['#FFFFFF', '#DCECF7', '#A5CAAE', '#F8F4E2', '#7BA888'],
+      bokehColor: 'rgba(148, 194, 224, 0.28)',
+    };
+  }
+  if (coverLayout === 'vn-lua-trang-hoa-bi') {
+    return {
+      primary: 'gold',
+      secondary: 'petal',
+      colors: ['#FFFDF8', '#E6CA8E', '#F4EBDA', '#C5A059', '#FFFFFF'],
+      bokehColor: 'rgba(197, 160, 89, 0.28)',
+    };
+  }
   if (coverLayout === 'vn-den-long-hoi-an') {
     return {
       primary: 'lantern',

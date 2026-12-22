@@ -1319,6 +1319,8 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {/* ONE SINGLE OUTER INVITATION SHEET (Pre-warmed at 0.78x during envelope unsealing, then zooms smoothly to 1x in sync with envelope photo expansion!) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
+        data-physical-card="true"
+        data-card-tone={tokens.isDark ? 'dark' : 'light'}
         aria-hidden={!isCardBodyVisible || undefined}
         className={`relative z-10 ${
           isEnvelopeOpen || isEnvelopeZooming
@@ -1403,6 +1405,22 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       >
       {/* Extended Seamless Scrollable Illustrated Canvas (Top Artwork + Seamless Middle Scroll + Added Side Ornaments + Bottom Artwork) */}
       {illustratedFrameSpec && <IllustratedScrollBackdrop spec={illustratedFrameSpec} />}
+      {/* Subtle 350gsm Cotton Paper Fiber Micro-Grain & Top Light-Bevel Rim (Strictly for standard cards; T2T-019 uses BespokeCardRenderer) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-[2] ${
+          tokens.isDark ? 'physical-paper-grain-dark opacity-55' : 'physical-paper-grain opacity-72'
+        }`}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          background: tokens.isDark
+            ? 'linear-gradient(180deg, rgba(255,244,214,0.08) 0%, transparent 10%, transparent 92%, rgba(0,0,0,0.16) 100%)'
+            : 'linear-gradient(180deg, rgba(255,255,255,0.52) 0%, transparent 8%, transparent 94%, rgba(62,48,32,0.05) 100%)',
+        }}
+        className="pointer-events-none absolute inset-0 z-[2]"
+      />
       {/* Safe inner padding wrapper keeps EVERY section from Hero to Gift Box & Footer cleanly inside the scrollable artwork */}
       <div className={illustratedFrameSpec ? `relative z-10 ${illustratedFrameSpec.innerPadClass}` : 'contents'}>
       {/* Continuous full-sheet custom stationery texture & architectural margin frame for the 40 monolithic templates */}

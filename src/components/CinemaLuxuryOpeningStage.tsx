@@ -292,21 +292,41 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               maxWidth: '100%',
               height: contained ? '202px' : '232px',
               marginTop: contained ? '72px' : '108px',
-              perspective: '1000px',
+              perspective: '1150px',
               cursor: 'pointer',
             }}
           >
-            {/* Envelope Back */}
+            {/* Realistic Soft Tabletop Contact Shadow Beneath Envelope */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: '4%',
+                right: '4%',
+                bottom: '-14px',
+                height: '26px',
+                borderRadius: '50%',
+                background:
+                  'radial-gradient(ellipse at center, rgba(36, 26, 16, 0.44) 0%, rgba(36, 26, 16, 0.16) 52%, transparent 76%)',
+                filter: 'blur(6px)',
+                transform: isStarted ? 'scaleX(1.06) translateY(3px)' : 'scaleX(1)',
+                transition: 'transform 1.1s cubic-bezier(0.22, 1, 0.36, 1)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            {/* Envelope Back & Recessed Inner Paper Pocket Shadow */}
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
-                background: 'linear-gradient(135deg, #EFE6D3, #DCCFB6)',
-                boxShadow: '0 14px 30px -10px rgba(40,30,20,0.5)',
+                background: 'linear-gradient(155deg, #EDE3CE 0%, #DFD2B8 55%, #D2C2A4 100%)',
+                boxShadow:
+                  '0 2px 5px rgba(40,30,20,0.22), 0 18px 34px -10px rgba(40,30,20,0.44), 0 32px 56px -18px rgba(32,22,12,0.34), inset 0 22px 28px -12px rgba(58,42,24,0.34)',
               }}
             />
 
-            {/* Inner Cream Invitation Card Rising Out */}
+            {/* Inner Cream 350gsm Cotton Invitation Card Rising Out */}
             <motion.div
               animate={{ y: cardShift }}
               transition={
@@ -321,8 +341,11 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 right: '16px',
                 top: '12px',
                 height: contained ? '182px' : '210px',
-                background: '#FBF8F1',
-                boxShadow: '0 2px 8px rgba(40,30,20,0.25)',
+                background: 'linear-gradient(180deg, #FFFDF8 0%, #FAF5EA 100%)',
+                border: '1px solid rgba(196, 178, 142, 0.55)',
+                boxShadow: isStarted
+                  ? '0 18px 32px -10px rgba(38,28,18,0.34), 0 4px 10px rgba(38,28,18,0.16), inset 0 1px 0 rgba(255,255,255,0.92)'
+                  : '0 2px 8px rgba(40,30,20,0.24), inset 0 1px 0 rgba(255,255,255,0.88)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -332,6 +355,16 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 willChange: 'transform',
               }}
             >
+              {/* Delicate Letterpress Inner Border Line on Rising Cotton Card */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: '7px',
+                  border: '1px solid rgba(186, 158, 102, 0.32)',
+                  pointerEvents: 'none',
+                }}
+              />
               <p
                 style={{
                   margin: 0,
@@ -373,7 +406,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               </p>
             </motion.div>
 
-            {/* Envelope Front Folded Triangles */}
+            {/* Envelope Front Folded Triangles with Realistic Directional Paper Shading */}
             <svg
               width="340"
               height="232"
@@ -389,12 +422,31 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 pointerEvents: 'none',
               }}
             >
-              <polygon points="0,0 172,128 0,232" fill="#E2D5BC" />
-              <polygon points="340,0 168,128 340,232" fill="#E2D5BC" />
-              <polygon points="0,232 170,98 340,232" fill="#EADFC9" />
-              <polyline points="0,0 172,128 0,232" fill="none" stroke="#C9B992" strokeWidth="1" />
-              <polyline points="340,0 168,128 340,232" fill="none" stroke="#C9B992" strokeWidth="1" />
-              <polyline points="0,232 170,98 340,232" fill="none" stroke="#C9B992" strokeWidth="1" />
+              <defs>
+                <linearGradient id="pdg-left-flap" x1="0%" y1="0%" x2="100%" y2="55%">
+                  <stop offset="0%" stopColor="#EBE0C9" />
+                  <stop offset="100%" stopColor="#D7C7AA" />
+                </linearGradient>
+                <linearGradient id="pdg-right-flap" x1="100%" y1="0%" x2="0%" y2="55%">
+                  <stop offset="0%" stopColor="#E4D7BE" />
+                  <stop offset="100%" stopColor="#CEBC9C" />
+                </linearGradient>
+                <linearGradient id="pdg-bottom-flap" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stopColor="#F2E9D6" />
+                  <stop offset="20%" stopColor="#EADFC9" />
+                  <stop offset="100%" stopColor="#DECFA8" />
+                </linearGradient>
+              </defs>
+              <polygon points="0,0 172,128 0,232" fill="url(#pdg-left-flap)" />
+              <polygon points="340,0 168,128 340,232" fill="url(#pdg-right-flap)" />
+              {/* Subtle Paper Fold Drop Shadow Under Bottom Flap */}
+              <polygon points="0,232 170,94 340,232" fill="rgba(46,34,20,0.12)" />
+              <polygon points="0,232 170,98 340,232" fill="url(#pdg-bottom-flap)" />
+              {/* Crisp Paper Fold Catchlights & Seam Lines */}
+              <polyline points="0,0 172,128 0,232" fill="none" stroke="rgba(164,142,106,0.65)" strokeWidth="1" />
+              <polyline points="340,0 168,128 340,232" fill="none" stroke="rgba(164,142,106,0.65)" strokeWidth="1" />
+              <polyline points="0,232 170,98 340,232" fill="none" stroke="rgba(255,252,244,0.72)" strokeWidth="1.2" />
+              <polyline points="0,232 170,99 340,232" fill="none" stroke="rgba(176,154,114,0.58)" strokeWidth="0.9" />
             </svg>
 
             <p
@@ -411,13 +463,14 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 fontSize: contained ? '21px' : '24px',
                 lineHeight: 1.2,
                 color: '#4A3B22',
+                textShadow: '0 1px 0 rgba(255,252,244,0.55)',
                 pointerEvents: 'none',
               }}
             >
               {cleanGuest ? `Kính gửi ${cleanGuest}` : 'Kính gửi quý khách'}
             </p>
 
-            {/* Top Triangular Flap */}
+            {/* Top Triangular Flap with Realistic Underside Drop Shadow & Crease Highlight */}
             <motion.div
               animate={{ rotateX: flapRotate }}
               transition={
@@ -433,7 +486,8 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 top: 0,
                 height: '58.6%',
                 transformOrigin: '50% 0%',
-                filter: 'drop-shadow(0 4px 4px rgba(40,30,20,0.25))',
+                filter:
+                  'drop-shadow(0 6px 8px rgba(40,30,20,0.28)) drop-shadow(0 2px 3px rgba(40,30,20,0.18))',
                 pointerEvents: 'none',
                 willChange: 'transform',
               }}
@@ -445,11 +499,19 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 aria-hidden="true"
                 style={{ display: 'block', width: '100%', height: '100%' }}
               >
-                <polygon points="0,0 340,0 170,132" fill="#EFE6D3" stroke="#C9B992" />
+                <defs>
+                  <linearGradient id="pdg-top-flap" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#F5EEE0" />
+                    <stop offset="65%" stopColor="#EDE2CC" />
+                    <stop offset="100%" stopColor="#DFD0B4" />
+                  </linearGradient>
+                </defs>
+                <polygon points="0,0 340,0 170,132" fill="url(#pdg-top-flap)" stroke="#C6B48F" strokeWidth="1" />
+                <line x1="2" y1="1" x2="338" y2="1" stroke="rgba(255,255,255,0.75)" strokeWidth="1.5" />
               </svg>
             </motion.div>
 
-            {/* Crimson Wax Seal */}
+            {/* 8-Stop Hand-Pressed Embossed Crimson Wax Seal */}
             <motion.div
               animate={{ opacity: sealAlpha, scale: sealScale }}
               transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
@@ -458,13 +520,12 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 zIndex: 6,
                 left: '50%',
                 top: '44.8%',
-                width: contained ? '54px' : '62px',
-                height: contained ? '54px' : '62px',
-                marginLeft: contained ? '-27px' : '-31px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle at 38% 32%, #B8434F, #7E1F2B 60%, #561019)',
-                boxShadow:
-                  '0 3px 6px rgba(0,0,0,0.4), inset 0 0 0 3px rgba(255,255,255,0.08), inset 0 -3px 6px rgba(0,0,0,0.35)',
+                width: contained ? '56px' : '64px',
+                height: contained ? '56px' : '64px',
+                marginLeft: contained ? '-28px' : '-32px',
+                borderRadius: '48% 52% 49% 51% / 51% 48% 52% 49%',
+                background:
+                  'radial-gradient(circle at 32% 26%, #D86A76 0%, #B43B48 26%, #8C212F 55%, #65121D 80%, #440911 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -472,9 +533,11 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 fontStyle: 'italic',
                 fontWeight: 600,
                 fontSize: contained ? '19px' : '22px',
-                color: '#F2C9CC',
+                color: '#F8D7DA',
+                textShadow: '0 1px 2px rgba(42, 6, 12, 0.72), 0 -1px 0 rgba(255, 224, 228, 0.25)',
                 willChange: 'transform, opacity',
               }}
+              className="physical-wax-seal-3d"
             >
               {sealText}
             </motion.div>
@@ -772,7 +835,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               </p>
             </motion.div>
 
-            {/* CENTER PRESSED OLIVE-SAGE WAX SEAL */}
+            {/* CENTER PRESSED OLIVE-SAGE WAX SEAL (8-Stop Hand-Pressed Relief) */}
             <motion.div
               animate={{
                 opacity: sealAlpha,
@@ -780,17 +843,19 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }}
               transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
               style={{
+                borderRadius: '49% 51% 48% 52% / 51% 49% 51% 49%',
                 background:
-                  'radial-gradient(circle at 34% 28%, #6D9177 0%, #44644E 58%, #284031 100%)',
-                boxShadow:
-                  '0 6px 14px rgba(26,44,33,0.42), inset 0 0 0 3px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.32)',
+                  'radial-gradient(circle at 31% 25%, #8DB598 0%, #63876D 28%, #41624B 58%, #284131 82%, #1B2E22 100%)',
                 willChange: 'transform, opacity',
               }}
-              className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[60px] w-[60px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full sm:h-[66px] sm:w-[66px]"
+              className="physical-wax-seal-3d pointer-events-none absolute left-1/2 top-1/2 z-40 flex h-[62px] w-[62px] -translate-x-1/2 -translate-y-1/2 items-center justify-center sm:h-[68px] sm:w-[68px]"
             >
               <span
-                style={CORMORANT}
-                className="text-lg font-semibold italic tracking-wider text-[#ECF3EC] sm:text-xl"
+                style={{
+                  ...CORMORANT,
+                  textShadow: '0 1px 2px rgba(18, 32, 23, 0.7), 0 -1px 0 rgba(235, 248, 238, 0.25)',
+                }}
+                className="text-lg font-semibold italic tracking-wider text-[#F0F7F0] sm:text-xl"
               >
                 {sealText}
               </span>
@@ -976,10 +1041,10 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 background:
-                  'linear-gradient(145deg, #F5ECDC 0%, #E7D8BE 52%, #DAC6A4 100%)',
+                  'linear-gradient(142deg, #FBF4E7 0%, #EFE2C9 42%, #DECBA9 82%, #D3BC94 100%)',
                 border: '1px solid #C2A46D',
                 boxShadow:
-                  '0 20px 38px -14px rgba(64, 48, 22, 0.42), inset 0 1px 0 rgba(255,255,255,0.65)',
+                  '0 4px 10px rgba(64, 48, 22, 0.22), 0 22px 44px -12px rgba(56, 40, 16, 0.44), inset 0 1px 0 rgba(255,255,255,0.82), inset -8px 0 16px -10px rgba(84,60,24,0.28)',
                 willChange: 'transform, opacity',
               }}
               className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[6px] px-6 text-center"
@@ -1220,10 +1285,10 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 transformOrigin: 'top center',
                 backfaceVisibility: 'hidden',
                 background:
-                  'linear-gradient(155deg, #7A1426 0%, #560B19 52%, #39050F 100%)',
-                border: '1.5px solid #D9AF5B',
+                  'linear-gradient(148deg, #8F1B2F 0%, #6B0E1F 34%, #4B0714 70%, #2F030B 100%)',
+                border: '1.5px solid #DFB664',
                 boxShadow:
-                  '0 18px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,236,184,0.35)',
+                  '0 6px 14px rgba(0,0,0,0.45), 0 24px 44px rgba(0,0,0,0.62), inset 0 1.5px 0 rgba(255,242,202,0.46), inset 0 -2px 8px rgba(0,0,0,0.45)',
                 willChange: 'transform, opacity',
               }}
               className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between overflow-hidden rounded-[8px] px-5 py-7 text-center"

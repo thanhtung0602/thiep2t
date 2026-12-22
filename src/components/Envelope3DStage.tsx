@@ -42,6 +42,7 @@ import {
   CinemaLuxuryOpeningStage,
 } from './CinemaLuxuryOpeningStage';
 import { Envelope3DExtraStyles } from './Envelope3DExtraStyles';
+import { PhysicalEnvelopeRealismLayer } from './PhysicalEnvelopeRealismLayer';
 import { SmartCoupleNames } from './SmartCoupleNames';
 
 export type Envelope3DArchitecture = Envelope3DArchitectureId;
@@ -2088,6 +2089,14 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     // Trigger audio unlock + playback synchronously inside the user's onClick / onTouchEnd / pointer gesture (iOS Safari compliant!)
     onStartOpen?.();
+    // Subtle tactile haptic feedback on supported mobile devices when breaking the wax seal
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(14);
+      }
+    } catch {
+      // Ignore haptic errors on unsupported browsers
+    }
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
@@ -2530,30 +2539,45 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   : 'relative h-full w-full overflow-hidden'
               }
             >
-              <CinemaLuxuryOpeningStage
-                architecture={architecture}
+              <PhysicalEnvelopeRealismLayer
                 phase={phase}
                 contained={contained}
-                groomName={groomName}
-                brideName={brideName}
-                coverPhoto={coverPhoto}
-                weddingDateDisplay={weddingDateDisplay}
-                shortDate={shortDate}
-                initials={initials}
-                isBirthday={isBirthday}
-                guestName={guestName}
                 dragProgress={dragProgress}
                 isDragging={isDragging}
-                normalizedPasscode={normalizedPasscode}
-                pinInput={pinInput}
-                pinError={pinError}
-                onPinChange={onPinChange}
-                onDirectOpen={triggerOpenSequence}
-                onPointerDown={handleEnvelopePointerDown}
-                onPointerMove={handleEnvelopePointerMove}
-                onPointerUp={(e) => finishEnvelopePointer(e, false)}
-                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
-              />
+                darkBackdrop={
+                  architecture === 'cinema-velvet-doors' ||
+                  architecture === 'cinema-botanical-iris' ||
+                  architecture === 'cinema-silk-ribbon-unveil' ||
+                  architecture === 'cinema-vinyl-sleeve' ||
+                  architecture === 'cinema-film-cassette' ||
+                  architecture === 'cinema-rose-velvet-clasp'
+                }
+              >
+                <CinemaLuxuryOpeningStage
+                  architecture={architecture}
+                  phase={phase}
+                  contained={contained}
+                  groomName={groomName}
+                  brideName={brideName}
+                  coverPhoto={coverPhoto}
+                  weddingDateDisplay={weddingDateDisplay}
+                  shortDate={shortDate}
+                  initials={initials}
+                  isBirthday={isBirthday}
+                  guestName={guestName}
+                  dragProgress={dragProgress}
+                  isDragging={isDragging}
+                  normalizedPasscode={normalizedPasscode}
+                  pinInput={pinInput}
+                  pinError={pinError}
+                  onPinChange={onPinChange}
+                  onDirectOpen={triggerOpenSequence}
+                  onPointerDown={handleEnvelopePointerDown}
+                  onPointerMove={handleEnvelopePointerMove}
+                  onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                  onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+                />
+              </PhysicalEnvelopeRealismLayer>
             </div>
           ) : isEditorialCoverStyle ? (
             <div
@@ -2568,30 +2592,37 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   : 'relative h-full w-full overflow-hidden'
               }
             >
-              <EditorialCoverOpeningStage
-                architecture={architecture}
+              <PhysicalEnvelopeRealismLayer
                 phase={phase}
                 contained={contained}
-                groomName={groomName}
-                brideName={brideName}
-                coverPhoto={coverPhoto}
-                weddingDateDisplay={weddingDateDisplay}
-                shortDate={shortDate}
-                initials={initials}
-                isBirthday={isBirthday}
-                guestName={guestName}
                 dragProgress={dragProgress}
                 isDragging={isDragging}
-                normalizedPasscode={normalizedPasscode}
-                pinInput={pinInput}
-                pinError={pinError}
-                onPinChange={onPinChange}
-                onDirectOpen={triggerOpenSequence}
-                onPointerDown={handleEnvelopePointerDown}
-                onPointerMove={handleEnvelopePointerMove}
-                onPointerUp={(e) => finishEnvelopePointer(e, false)}
-                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
-              />
+              >
+                <EditorialCoverOpeningStage
+                  architecture={architecture}
+                  phase={phase}
+                  contained={contained}
+                  groomName={groomName}
+                  brideName={brideName}
+                  coverPhoto={coverPhoto}
+                  weddingDateDisplay={weddingDateDisplay}
+                  shortDate={shortDate}
+                  initials={initials}
+                  isBirthday={isBirthday}
+                  guestName={guestName}
+                  dragProgress={dragProgress}
+                  isDragging={isDragging}
+                  normalizedPasscode={normalizedPasscode}
+                  pinInput={pinInput}
+                  pinError={pinError}
+                  onPinChange={onPinChange}
+                  onDirectOpen={triggerOpenSequence}
+                  onPointerDown={handleEnvelopePointerDown}
+                  onPointerMove={handleEnvelopePointerMove}
+                  onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                  onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+                />
+              </PhysicalEnvelopeRealismLayer>
             </div>
           ) : isFullScreenStyle ? (
             <div
@@ -2606,39 +2637,48 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   : 'relative h-full w-full overflow-hidden'
               }
             >
-              <FullScreenEnvelopeStage
-                architecture={architecture}
+              <PhysicalEnvelopeRealismLayer
                 phase={phase}
-                palette={palette}
                 contained={contained}
-                groomName={groomName}
-                brideName={brideName}
-                coverPhoto={coverPhoto}
-                weddingDateDisplay={weddingDateDisplay}
-                shortDate={shortDate}
-                initials={initials}
-                isBirthday={isBirthday}
-                isVip={isVip}
-                guestName={guestName}
                 dragProgress={dragProgress}
                 isDragging={isDragging}
-                hint={styleMeta.hint}
-                defaultBtn={styleMeta.defaultBtn}
-                showDragHintToast={showDragHintToast}
-                nudgeCount={nudgeCount}
-                normalizedPasscode={normalizedPasscode}
-                pinInput={pinInput}
-                pinError={pinError}
-                onPinChange={onPinChange}
-                onTriggerNudge={triggerGestureNudge}
-                onPointerDown={handleEnvelopePointerDown}
-                onPointerMove={handleEnvelopePointerMove}
-                onPointerUp={(e) => finishEnvelopePointer(e, false)}
-                onPointerCancel={(e) => finishEnvelopePointer(e, true)}
-              />
+                enableTilt={false}
+              >
+                <FullScreenEnvelopeStage
+                  architecture={architecture}
+                  phase={phase}
+                  palette={palette}
+                  contained={contained}
+                  groomName={groomName}
+                  brideName={brideName}
+                  coverPhoto={coverPhoto}
+                  weddingDateDisplay={weddingDateDisplay}
+                  shortDate={shortDate}
+                  initials={initials}
+                  isBirthday={isBirthday}
+                  isVip={isVip}
+                  guestName={guestName}
+                  dragProgress={dragProgress}
+                  isDragging={isDragging}
+                  hint={styleMeta.hint}
+                  defaultBtn={styleMeta.defaultBtn}
+                  showDragHintToast={showDragHintToast}
+                  nudgeCount={nudgeCount}
+                  normalizedPasscode={normalizedPasscode}
+                  pinInput={pinInput}
+                  pinError={pinError}
+                  onPinChange={onPinChange}
+                  onTriggerNudge={triggerGestureNudge}
+                  onPointerDown={handleEnvelopePointerDown}
+                  onPointerMove={handleEnvelopePointerMove}
+                  onPointerUp={(e) => finishEnvelopePointer(e, false)}
+                  onPointerCancel={(e) => finishEnvelopePointer(e, true)}
+                />
+              </PhysicalEnvelopeRealismLayer>
             </div>
           ) : (
           <div
+            data-physical-envelope="true"
             onMouseMove={contained ? handleStageMouseMove : undefined}
             onMouseLeave={contained ? handleStageMouseLeave : undefined}
             style={
@@ -2655,6 +2695,30 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                 : 'relative flex min-h-full w-full flex-col items-center justify-center overflow-x-hidden px-3 pb-6 pt-16 sm:px-4 sm:py-6'
             }
           >
+          {/* Physical Tabletop Paper Grain + Studio Sunlight Vignette + Unseal Warm Interior Bloom */}
+          <div
+            aria-hidden="true"
+            className="physical-paper-grain-dark pointer-events-none absolute inset-0 z-[1] opacity-65"
+          />
+          <div
+            aria-hidden="true"
+            className="physical-studio-sunbeam pointer-events-none absolute inset-0 z-[2] opacity-80"
+          />
+          {(phase === 'unsealing' || phase === 'lifting') && (
+            <div
+              aria-hidden="true"
+              style={{
+                left: '50%',
+                top: '48%',
+                width: contained ? '300px' : '480px',
+                height: contained ? '300px' : '480px',
+                background:
+                  'radial-gradient(circle, rgba(255, 248, 224, 0.52) 0%, rgba(240, 206, 138, 0.2) 38%, transparent 72%)',
+                mixBlendMode: 'screen',
+              }}
+              className="physical-unseal-bloom pointer-events-none absolute z-[3] rounded-full"
+            />
+          )}
           {/* Soft Romantic Couple Photo Atmosphere Behind Envelope Stage (Zero expensive live blur filter!) */}
           {coverPhoto && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -3199,13 +3263,26 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     borderColor: palette.cardBorder,
                     color: palette.cardText,
                     boxShadow: isLifting
-                      ? `0 28px 65px rgba(0,0,0,0.6), 0 0 42px ${palette.ambientGlow}`
-                      : '0 22px 50px rgba(0,0,0,0.55)',
+                      ? `0 28px 65px rgba(0,0,0,0.6), 0 0 42px ${palette.ambientGlow}, inset 0 1px 0 rgba(255,255,255,0.8)`
+                      : '0 22px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.72)',
                   }}
-                  className={`absolute inset-0 z-10 flex flex-col items-center justify-center border-2 px-5 py-6 ${
+                  className={`absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden border-2 px-5 py-6 ${
                     isNoir ? 'rounded-none' : 'rounded-r-2xl rounded-l-sm'
                   }`}
                 >
+                  {/* Realistic Book-Gutter Spine Shadow + Cotton Paper Micro-Grain */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, rgba(28,20,12,0.22) 0%, rgba(28,20,12,0.06) 8%, transparent 20%)',
+                    }}
+                    className="pointer-events-none absolute inset-y-0 left-0 w-10"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="physical-paper-grain pointer-events-none absolute inset-0 opacity-75"
+                  />
                   <div
                     style={{ borderColor: palette.cardBorder }}
                     className={`pointer-events-none absolute inset-2.5 border opacity-45 ${
@@ -3290,14 +3367,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       color: palette.textOnEnv,
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
-                      boxShadow: '12px 24px 54px rgba(0,0,0,0.6)',
+                      boxShadow:
+                        '12px 24px 54px rgba(0,0,0,0.62), 0 4px 12px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.28), inset 14px 0 18px -12px rgba(0,0,0,0.32)',
                     }}
-                    className={`absolute inset-0 flex flex-col items-center justify-between border-2 p-6 text-center ${
+                    className={`absolute inset-0 flex flex-col items-center justify-between overflow-hidden border-2 p-6 text-center ${
                       isNoir ? 'rounded-none' : 'rounded-r-2xl rounded-l-sm'
                     }`}
                   >
-                    {/* Spine crease highlight */}
-                    <div className="pointer-events-none absolute bottom-0 left-3 top-0 w-px bg-white/25" />
+                    {/* Tactile Hardcover Linen Cloth Micro-Grain + Pressed Spine Deboss */}
+                    <div
+                      aria-hidden="true"
+                      className="physical-paper-grain-dark pointer-events-none absolute inset-0 opacity-70"
+                    />
+                    <div className="pointer-events-none absolute bottom-0 left-3 top-0 w-px bg-white/30" />
+                    <div className="pointer-events-none absolute bottom-0 left-[13px] top-0 w-[2px] bg-black/22" />
                     <div
                       style={{ borderColor: palette.trimColor }}
                       className={`pointer-events-none absolute inset-3 border opacity-55 ${

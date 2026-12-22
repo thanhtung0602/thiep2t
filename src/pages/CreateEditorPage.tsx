@@ -380,8 +380,19 @@ const StandardCreateEditorPage: React.FC = () => {
     if (musicPlayer.getPlayingState() && musicPlayer.getCurrentTrackId() === studioTrackId) {
       return;
     }
-    musicPlayer.prepare(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
-  }, [draft.music.enabled, draft.music.source, studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId]);
+    musicPlayer.prepare(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
+      startSeconds: draft.music.startSeconds,
+      endSeconds: draft.music.endSeconds,
+    });
+  }, [
+    draft.music.enabled,
+    draft.music.source,
+    draft.music.startSeconds,
+    draft.music.endSeconds,
+    studioTrackId,
+    studioCustomAudioUrl,
+    studioYoutubeVideoId,
+  ]);
 
   useEffect(() => {
     if (draft.isPublished && draft.slug) {
@@ -875,7 +886,10 @@ const StandardCreateEditorPage: React.FC = () => {
       setPreviewingTrackId(null);
     } else {
       studioMusicMutedRef.current = false;
-      musicPlayer.start(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
+      musicPlayer.start(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
+        startSeconds: draft.music.startSeconds,
+        endSeconds: draft.music.endSeconds,
+      });
       setPreviewingTrackId(studioTrackId);
     }
   };

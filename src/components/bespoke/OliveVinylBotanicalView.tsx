@@ -561,12 +561,23 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       setPlayingTrackId(playing ? trackId : null);
     });
     if (!isPreview && card.music?.enabled && musicSpec.source === 'youtube' && musicSpec.youtubeVideoId) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId);
+      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
     }
     return () => {
       unsub();
     };
-  }, [isPreview, card.music?.enabled, musicSpec.source, musicSpec.trackId, musicSpec.youtubeVideoId]);
+  }, [
+    isPreview,
+    card.music?.enabled,
+    musicSpec.source,
+    musicSpec.trackId,
+    musicSpec.youtubeVideoId,
+    musicSpec.startSeconds,
+    musicSpec.endSeconds,
+  ]);
 
   // Guaranteed audio stop whenever T2T-020 unmounts (including exiting template preview or switching route)
   useEffect(() => {
@@ -694,10 +705,14 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       const ytId =
         targetTrack?.youtubeVideoId ||
         (targetId === musicSpec.trackId ? musicSpec.youtubeVideoId : undefined);
+      const isConfiguredTrack = targetId === musicSpec.trackId;
       musicPlayer.start(
         targetId,
         targetId === 'custom' ? musicSpec.customAudioUrl : undefined,
-        ytId
+        ytId,
+        isConfiguredTrack
+          ? { startSeconds: musicSpec.startSeconds, endSeconds: musicSpec.endSeconds }
+          : undefined
       );
     }
   };
@@ -719,10 +734,14 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       const ytId =
         targetTrack?.youtubeVideoId ||
         (targetId === musicSpec.trackId ? musicSpec.youtubeVideoId : undefined);
+      const isConfiguredTrack = targetId === musicSpec.trackId;
       musicPlayer.start(
         targetId,
         targetId === 'custom' ? musicSpec.customAudioUrl : undefined,
-        ytId
+        ytId,
+        isConfiguredTrack
+          ? { startSeconds: musicSpec.startSeconds, endSeconds: musicSpec.endSeconds }
+          : undefined
       );
     }
 

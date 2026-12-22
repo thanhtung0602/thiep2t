@@ -348,12 +348,23 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setMusicPlaying(playing));
     if (!isPreview && card.music.enabled && musicSpec.source === 'youtube' && musicSpec.youtubeVideoId) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId);
+      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
     }
     return () => {
       unsub();
     };
-  }, [isPreview, card.music.enabled, musicSpec.source, musicSpec.trackId, musicSpec.youtubeVideoId]);
+  }, [
+    isPreview,
+    card.music.enabled,
+    musicSpec.source,
+    musicSpec.trackId,
+    musicSpec.youtubeVideoId,
+    musicSpec.startSeconds,
+    musicSpec.endSeconds,
+  ]);
 
   // Guaranteed audio stop whenever T2T-019 unmounts
   useEffect(() => {
@@ -396,7 +407,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
     if (!isPreview && card.music.enabled && musicSpec.source !== 'spotify') {
       // Synchronous user-gesture playback (triggers YT.Player.playVideo() immediately on iOS/Android)
-      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId);
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
     }
 
     const revealDelay = reducedMotion ? 80 : 540;
@@ -428,7 +442,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     if (musicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
-      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId);
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
     }
   };
 

@@ -81,6 +81,10 @@ export interface MusicConfig {
   youtubeVideoId?: string;
   spotifyTrackId?: string;
   embedUrl?: string;
+  /** Optional favorite highlight start second (e.g. 45 = 0:45 chorus) */
+  startSeconds?: number;
+  /** Optional highlight end second (loops cleanly back to startSeconds when reached) */
+  endSeconds?: number;
   customAudioUrl?: string;
   customFileName?: string;
 }

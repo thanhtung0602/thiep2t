@@ -511,6 +511,11 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 };
 
+export interface MusicClipRange {
+  startSeconds?: number;
+  endSeconds?: number;
+}
+
 type PlaybackListener = (playing: boolean, trackId: string) => void;
 
 class RomanticMusicPlayer {
@@ -523,8 +528,16 @@ class RomanticMusicPlayer {
   private ytApiLoading = false;
   private ytLoadedVideoId: string | null = null;
   private ytActive = false;
-  private ytPendingAction: { videoId: string; play: boolean; token: number } | null = null;
+  private ytPendingAction: {
+    videoId: string;
+    play: boolean;
+    token: number;
+    startSeconds: number;
+  } | null = null;
   private ytWatchdogTimer: number | null = null;
+  private clipWatcherTimer: number | null = null;
+  private clipStartSec = 0;
+  private clipEndSec: number | null = null;
   private isPlaying = false;
   private noteIndex = 0;
   private currentTrackId = 'canon-ivory';
@@ -534,6 +547,7 @@ class RomanticMusicPlayer {
     trackId: string;
     customAudioUrl?: string;
     youtubeVideoId?: string;
+    clip?: MusicClipRange;
   } | null = null;
   private gestureListenersBound = false;
   private visibilityBound = false;
@@ -543,7 +557,7 @@ class RomanticMusicPlayer {
     this.clearPendingAutoPlay();
     if (!pending) return;
     this.unlockAudioContext();
-    this.start(pending.trackId, pending.customAudioUrl, pending.youtubeVideoId);
+    this.start(pending.trackId, pending.customAudioUrl, pending.youtubeVideoId, pending.clip);
   };
 
   private readonly handleVisibilityChange = () => {
@@ -657,7 +671,63 @@ class RomanticMusicPlayer {
     }
   }
 
-  private createOrUpdateYouTubePlayer(videoId: string, shouldPlay: boolean, token: number) {
+  private clearClipWatcher() {
+    if (this.clipWatcherTimer !== null) {
+      window.clearInterval(this.clipWatcherTimer);
+      this.clipWatcherTimer = null;
+    }
+  }
+
+  private normalizeClipRange(clip?: MusicClipRange): { start: number; end: number | null } {
+    const rawStart = Number(clip?.startSeconds);
+    const start = Number.isFinite(rawStart) && rawStart > 0 ? Math.min(1800, Math.floor(rawStart)) : 0;
+    const rawEnd = Number(clip?.endSeconds);
+    const end =
+      Number.isFinite(rawEnd) && rawEnd >= start + 5 ? Math.min(1800, Math.floor(rawEnd)) : null;
+    return { start, end };
+  }
+
+  /** Loops cleanly back to `clipStartSec` whenever playback passes `clipEndSec`. */
+  private armClipLoopWatcher(token: number) {
+    this.clearClipWatcher();
+    if (this.clipEndSec === null) return;
+    const endTarget = this.clipEndSec;
+    const startTarget = this.clipStartSec;
+    this.clipWatcherTimer = window.setInterval(() => {
+      if (token !== this.sessionToken || !this.isPlaying) {
+        this.clearClipWatcher();
+        return;
+      }
+      if (this.ytActive && this.ytPlayer && this.ytReady) {
+        try {
+          if (this.ytPlayer.getPlayerState() === 1) {
+            const cur = this.ytPlayer.getCurrentTime();
+            if (Number.isFinite(cur) && cur >= endTarget) {
+              this.ytPlayer.seekTo(startTarget, true);
+              this.ytPlayer.playVideo();
+            }
+          }
+        } catch {
+          // Ignore transient YT state read errors
+        }
+      } else if (this.audioEl && !this.audioEl.paused) {
+        if (this.audioEl.currentTime >= endTarget) {
+          try {
+            this.audioEl.currentTime = startTarget;
+          } catch {
+            // Ignore seek errors
+          }
+        }
+      }
+    }, 420);
+  }
+
+  private createOrUpdateYouTubePlayer(
+    videoId: string,
+    shouldPlay: boolean,
+    token: number,
+    startSeconds = 0
+  ) {
     if (typeof window === 'undefined') return;
 
     // Fast synchronous path inside user click/tap gesture (critical for iOS Safari!)
@@ -675,12 +745,13 @@ class RomanticMusicPlayer {
         if (this.ytLoadedVideoId !== videoId) {
           this.ytLoadedVideoId = videoId;
           if (shouldPlay) {
-            this.ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
+            this.ytPlayer.loadVideoById({ videoId, startSeconds });
             this.ytPlayer.playVideo();
           } else {
-            this.ytPlayer.cueVideoById({ videoId, startSeconds: 0 });
+            this.ytPlayer.cueVideoById({ videoId, startSeconds });
           }
         } else if (shouldPlay) {
+          this.ytPlayer.seekTo(startSeconds, true);
           this.ytPlayer.playVideo();
         }
         return;
@@ -689,7 +760,7 @@ class RomanticMusicPlayer {
       }
     }
 
-    this.ytPendingAction = { videoId, play: shouldPlay, token };
+    this.ytPendingAction = { videoId, play: shouldPlay, token, startSeconds };
     if (shouldPlay) {
       this.armYouTubeWatchdog(token);
     }
@@ -701,7 +772,12 @@ class RomanticMusicPlayer {
           const pending = this.ytPendingAction;
           this.ytPendingAction = null;
           if (pending.token === this.sessionToken && (!pending.play || (this.ytActive && this.isPlaying))) {
-            this.createOrUpdateYouTubePlayer(pending.videoId, pending.play, pending.token);
+            this.createOrUpdateYouTubePlayer(
+              pending.videoId,
+              pending.play,
+              pending.token,
+              pending.startSeconds
+            );
           }
         }
         return;
@@ -714,6 +790,7 @@ class RomanticMusicPlayer {
       if (!mountEl) return;
 
       const initialVideoId = this.ytPendingAction.videoId || videoId;
+      const initialStart = this.ytPendingAction.startSeconds || startSeconds || 0;
       const initialAutoPlay = this.ytPendingAction.play ? 1 : 0;
       this.ytLoadedVideoId = initialVideoId;
 
@@ -724,6 +801,7 @@ class RomanticMusicPlayer {
         videoId: initialVideoId,
         playerVars: {
           autoplay: initialAutoPlay,
+          start: Math.floor(initialStart),
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -775,12 +853,21 @@ class RomanticMusicPlayer {
               if (pending.videoId !== this.ytLoadedVideoId) {
                 this.ytLoadedVideoId = pending.videoId;
                 if (pending.play) {
-                  ev.target.loadVideoById({ videoId: pending.videoId, startSeconds: 0 });
+                  ev.target.loadVideoById({
+                    videoId: pending.videoId,
+                    startSeconds: pending.startSeconds,
+                  });
                   ev.target.playVideo();
                 } else {
-                  ev.target.cueVideoById({ videoId: pending.videoId, startSeconds: 0 });
+                  ev.target.cueVideoById({
+                    videoId: pending.videoId,
+                    startSeconds: pending.startSeconds,
+                  });
                 }
               } else if (pending.play) {
+                if (pending.startSeconds > 0) {
+                  ev.target.seekTo(pending.startSeconds, true);
+                }
                 ev.target.playVideo();
               }
             } catch {
@@ -811,9 +898,9 @@ class RomanticMusicPlayer {
                 this.notifyListeners();
               }
             } else if (ev.data === 0) {
-              // ENDED -> seamless loop
+              // ENDED -> seamless loop back to favorite clip start!
               try {
-                ev.target.seekTo(0, true);
+                ev.target.seekTo(this.clipStartSec, true);
                 ev.target.playVideo();
               } catch {
                 // Ignore loop error
@@ -851,11 +938,17 @@ class RomanticMusicPlayer {
    * Pre-warms the official YouTube IFrame Player BEFORE the guest clicks "Chạm để mở thiệp",
    * so playerRef.playVideo() runs synchronously inside the tap gesture on iOS Safari & Chrome!
    */
-  public prepare(trackId = 'yt-em-dong-y-i-do', _customAudioUrl?: string, youtubeVideoId?: string) {
+  public prepare(
+    trackId = 'yt-em-dong-y-i-do',
+    _customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ) {
     if (this.isPlaying) return;
     const ytId = this.resolveYoutubeVideoId(trackId, youtubeVideoId);
     if (ytId) {
-      this.createOrUpdateYouTubePlayer(ytId, false, this.sessionToken);
+      const { start } = this.normalizeClipRange(clip);
+      this.createOrUpdateYouTubePlayer(ytId, false, this.sessionToken, start);
     }
   }
 
@@ -865,9 +958,14 @@ class RomanticMusicPlayer {
     this.visibilityBound = true;
   }
 
-  private armPendingAutoPlay(trackId: string, customAudioUrl?: string, youtubeVideoId?: string) {
+  private armPendingAutoPlay(
+    trackId: string,
+    customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ) {
     if (typeof window === 'undefined') return;
-    this.pendingAutoPlay = { trackId, customAudioUrl, youtubeVideoId };
+    this.pendingAutoPlay = { trackId, customAudioUrl, youtubeVideoId, clip };
     if (this.gestureListenersBound) return;
     window.addEventListener('pointerdown', this.handleFirstGesture, { capture: true, passive: true });
     window.addEventListener('touchstart', this.handleFirstGesture, { capture: true, passive: true });
@@ -1202,13 +1300,17 @@ class RomanticMusicPlayer {
     trackId = 'canon-ivory',
     customAudioUrl?: string,
     autoMode = false,
-    youtubeVideoId?: string
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
   ) {
     if (autoMode && this.isPlaying && this.currentTrackId === trackId) {
       return;
     }
     this.stop();
     const token = ++this.sessionToken;
+    const { start: clipStart, end: clipEnd } = this.normalizeClipRange(clip);
+    this.clipStartSec = clipStart;
+    this.clipEndSec = clipEnd;
     this.bindVisibilityListener();
 
     if (!autoMode) {
@@ -1222,13 +1324,14 @@ class RomanticMusicPlayer {
       this.ytActive = true;
       if (autoMode) {
         // Pre-warm silently & arm first-gesture unlocker so clicking "Mở thiệp" triggers playVideo() synchronously
-        this.createOrUpdateYouTubePlayer(resolvedYtId, false, token);
-        this.armPendingAutoPlay(trackId, customAudioUrl, resolvedYtId);
+        this.createOrUpdateYouTubePlayer(resolvedYtId, false, token, clipStart);
+        this.armPendingAutoPlay(trackId, customAudioUrl, resolvedYtId, clip);
         return;
       }
       this.isPlaying = true;
       this.notifyListeners();
-      this.createOrUpdateYouTubePlayer(resolvedYtId, true, token);
+      this.createOrUpdateYouTubePlayer(resolvedYtId, true, token, clipStart);
+      this.armClipLoopWatcher(token);
       return;
     }
 
@@ -1241,12 +1344,39 @@ class RomanticMusicPlayer {
       try {
         const audio = new Audio();
         audio.src = resolvedAudioUrl;
-        audio.loop = true;
+        audio.loop = clipStart <= 0 && clipEnd === null;
         audio.preload = 'auto';
         audio.volume = 0.78;
         (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
         this.audioEl = audio;
         this.currentTrackId = trackId;
+
+        if (clipStart > 0) {
+          audio.addEventListener(
+            'loadedmetadata',
+            () => {
+              if (token !== this.sessionToken) return;
+              try {
+                const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+                if (dur <= 0 || clipStart < dur - 2) {
+                  audio.currentTime = clipStart;
+                }
+              } catch {
+                // Ignore seek error before buffer
+              }
+            },
+            { once: true }
+          );
+          audio.onended = () => {
+            if (token !== this.sessionToken || !this.isPlaying) return;
+            try {
+              audio.currentTime = clipStart;
+              void audio.play().catch(() => {});
+            } catch {
+              // Ignore loop replay error
+            }
+          };
+        }
 
         audio.onerror = () => {
           if (token !== this.sessionToken) return;
@@ -1273,8 +1403,19 @@ class RomanticMusicPlayer {
                 }
                 return;
               }
+              if (clipStart > 0 && audio.currentTime < clipStart - 0.5) {
+                try {
+                  const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+                  if (dur <= 0 || clipStart < dur - 2) {
+                    audio.currentTime = clipStart;
+                  }
+                } catch {
+                  // Ignore seek error
+                }
+              }
               this.clearPendingAutoPlay();
               this.isPlaying = true;
+              this.armClipLoopWatcher(token);
               this.notifyListeners();
             })
             .catch((err: unknown) => {
@@ -1288,7 +1429,7 @@ class RomanticMusicPlayer {
                 this.audioEl = null;
                 this.isPlaying = false;
                 this.notifyListeners();
-                this.armPendingAutoPlay(trackId, customAudioUrl);
+                this.armPendingAutoPlay(trackId, customAudioUrl, undefined, clip);
                 return;
               }
               // URL invalid or offline -> fall back cleanly to built-in track
@@ -1301,6 +1442,7 @@ class RomanticMusicPlayer {
             });
         } else {
           this.isPlaying = true;
+          this.armClipLoopWatcher(token);
           this.notifyListeners();
         }
         return;
@@ -1316,20 +1458,31 @@ class RomanticMusicPlayer {
    * Direct user-initiated playback (e.g. clicking "Mở Thiệp" or "Bật nhạc").
    * Synchronously invokes YT.Player.playVideo() inside user gesture to bypass iOS/Chrome autoplay blocks.
    */
-  public start(trackId = 'canon-ivory', customAudioUrl?: string, youtubeVideoId?: string) {
-    this.startInternal(trackId, customAudioUrl, false, youtubeVideoId);
+  public start(
+    trackId = 'canon-ivory',
+    customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ) {
+    this.startInternal(trackId, customAudioUrl, false, youtubeVideoId, clip);
   }
 
   /**
    * Automatic playback on page load: starts immediately when permitted by browser,
    * otherwise pre-warms YouTube player and automatically starts on the very first tap/click.
    */
-  public startAuto(trackId = 'canon-ivory', customAudioUrl?: string, youtubeVideoId?: string) {
-    this.startInternal(trackId, customAudioUrl, true, youtubeVideoId);
+  public startAuto(
+    trackId = 'canon-ivory',
+    customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ) {
+    this.startInternal(trackId, customAudioUrl, true, youtubeVideoId, clip);
   }
 
   public stop() {
     this.clearYouTubeWatchdog();
+    this.clearClipWatcher();
     this.clearPendingAutoPlay();
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;

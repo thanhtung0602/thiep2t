@@ -843,6 +843,16 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
             )
               ? payload.music.embedUrl.trim().slice(0, 260)
               : undefined,
+          startSeconds:
+            payload.music.startSeconds !== undefined
+              ? Math.floor(clampFinite(payload.music.startSeconds, 0, 1800, 0))
+              : undefined,
+          endSeconds:
+            payload.music.endSeconds !== undefined &&
+            Number(payload.music.endSeconds) >=
+              Math.floor(clampFinite(payload.music.startSeconds, 0, 1800, 0)) + 5
+              ? Math.floor(clampFinite(payload.music.endSeconds, 5, 1800, 0))
+              : undefined,
           customAudioUrl: payload.music.customAudioUrl
             ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
             : undefined,

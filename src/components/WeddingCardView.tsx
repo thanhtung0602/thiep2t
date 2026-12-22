@@ -542,12 +542,26 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     musicSpec.source === 'youtube' ? musicSpec.youtubeVideoId : undefined;
   const resolvedSpotifyTrackId =
     musicSpec.source === 'spotify' ? musicSpec.spotifyTrackId : undefined;
+  const resolvedClipStart = musicSpec.startSeconds;
+  const resolvedClipEnd = musicSpec.endSeconds;
 
-  // Pre-warm official YouTube IFrame Player (1px x 1px iOS-safe) before guest taps "Mở thiệp"
+  // Pre-warm official YouTube IFrame Player (200px x 200px iOS-safe) before guest taps "Mở thiệp"
   useEffect(() => {
     if (isPreview || !card.music.enabled || resolvedSpotifyTrackId) return;
-    musicPlayer.prepare(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
-  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, resolvedSpotifyTrackId]);
+    musicPlayer.prepare(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
+      startSeconds: resolvedClipStart,
+      endSeconds: resolvedClipEnd,
+    });
+  }, [
+    isPreview,
+    card.music.enabled,
+    resolvedTrackId,
+    resolvedCustomAudioUrl,
+    resolvedYoutubeVideoId,
+    resolvedSpotifyTrackId,
+    resolvedClipStart,
+    resolvedClipEnd,
+  ]);
 
   const scrollCardToTop = () => {
     if (isPreview) {
@@ -584,7 +598,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     if (card.music.enabled && !isPreview && !userMutedRef.current && !resolvedSpotifyTrackId) {
       musicPlayer.unlockAudioContext();
       if (!musicPlayer.getPlayingState()) {
-        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
+        musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
+          startSeconds: resolvedClipStart,
+          endSeconds: resolvedClipEnd,
+        });
       }
       setIsPlayingMusic(true);
     }
@@ -619,7 +636,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     } else {
       userMutedRef.current = false;
       musicPlayer.unlockAudioContext();
-      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
+      musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
+        startSeconds: resolvedClipStart,
+        endSeconds: resolvedClipEnd,
+      });
       setIsPlayingMusic(true);
     }
   };
@@ -631,7 +651,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       setIsPlayingMusic(playing);
     });
     if (!isPreview && card.music.enabled && !userMutedRef.current && !resolvedSpotifyTrackId) {
-      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId);
+      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
+        startSeconds: resolvedClipStart,
+        endSeconds: resolvedClipEnd,
+      });
     }
     return () => {
       unsubscribe();
@@ -639,7 +662,16 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         musicPlayer.stop();
       }
     };
-  }, [isPreview, card.music.enabled, resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, resolvedSpotifyTrackId]);
+  }, [
+    isPreview,
+    card.music.enabled,
+    resolvedTrackId,
+    resolvedCustomAudioUrl,
+    resolvedYoutubeVideoId,
+    resolvedSpotifyTrackId,
+    resolvedClipStart,
+    resolvedClipEnd,
+  ]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;

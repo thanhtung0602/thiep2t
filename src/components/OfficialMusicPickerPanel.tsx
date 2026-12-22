@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Disc3, Link2, Pause, Play, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, Disc3, Link2, Pause, Play, Scissors, Trash2 } from 'lucide-react';
 import { MUSIC_TRACKS } from '../data/sampleData';
 import { MusicConfig } from '../types/wedding';
 import { musicPlayer } from '../utils/musicPlayer';
 import {
+  formatSecondsToMmSs,
   parseOfficialMusicInput,
   resolveMusicPlaybackSpec,
 } from '../utils/officialMusicEmbed';
@@ -35,9 +36,44 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
   );
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkSuccess, setLinkSuccess] = useState<string | null>(null);
+  const [liveTimeSec, setLiveTimeSec] = useState(0);
+  const [liveDurationSec, setLiveDurationSec] = useState(0);
 
   const isOlive = accentVariant === 'olive';
   const activeSpec = useMemo(() => resolveMusicPlaybackSpec(music), [music]);
+
+  // Sync live playback position & total track duration so the highlight segment slider matches the real song!
+  useEffect(() => {
+    const sync = () => {
+      const { currentTime, duration } = musicPlayer.getPlaybackProgress();
+      setLiveTimeSec(currentTime);
+      if (duration > 10) setLiveDurationSec(Math.floor(duration));
+    };
+    sync();
+    if (!previewingTrackId) return;
+    const timer = window.setInterval(sync, 400);
+    return () => window.clearInterval(timer);
+  }, [previewingTrackId, activeSpec.trackId]);
+
+  const fallbackTrackDuration = useMemo(() => {
+    const found = MUSIC_TRACKS.find((t) => t.id === activeSpec.trackId);
+    if (found?.duration) {
+      const parts = found.duration.split(':').map(Number);
+      if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+        return parts[0] * 60 + parts[1];
+      }
+    }
+    return 240;
+  }, [activeSpec.trackId]);
+
+  const effectiveDuration = Math.max(
+    60,
+    liveDurationSec > 15 ? liveDurationSec : fallbackTrackDuration,
+    (activeSpec.endSeconds ?? 0) + 10,
+    activeSpec.startSeconds + 30
+  );
+  const clipStart = activeSpec.startSeconds;
+  const clipEnd = activeSpec.endSeconds;
 
   const filteredTracks = useMemo(() => {
     if (filter === 'youtube-vn') return MUSIC_TRACKS.filter((t) => t.category === 'youtube-vn');
@@ -61,6 +97,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         music.trackTitle?.trim() && music.trackId === customId
           ? music.trackTitle.trim()
           : 'Nhạc cưới YouTube chính thức';
+      const parsedStart = parsed.startSeconds ?? 0;
       onChangeMusic({
         enabled: true,
         source: 'youtube',
@@ -69,10 +106,15 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         youtubeVideoId: parsed.youtubeVideoId,
         spotifyTrackId: undefined,
         embedUrl: parsed.canonicalUrl,
+        startSeconds: parsedStart > 0 ? parsedStart : undefined,
+        endSeconds: undefined,
         customAudioUrl: undefined,
         customFileName: undefined,
       });
-      musicPlayer.start(customId, undefined, parsed.youtubeVideoId);
+      setLiveDurationSec(0);
+      musicPlayer.start(customId, undefined, parsed.youtubeVideoId, {
+        startSeconds: parsedStart,
+      });
       onPreviewStateChange?.(customId);
       setLinkSuccess('Đã gắn link thành công');
       return;
@@ -109,9 +151,12 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
       youtubeVideoId: isYt ? track.youtubeVideoId : undefined,
       spotifyTrackId: undefined,
       embedUrl: isYt ? `https://www.youtube.com/watch?v=${track.youtubeVideoId}` : undefined,
+      startSeconds: undefined,
+      endSeconds: undefined,
       customAudioUrl: undefined,
       customFileName: undefined,
     });
+    setLiveDurationSec(0);
     if (isYt && track.youtubeVideoId) {
       setLinkInput(`https://www.youtube.com/watch?v=${track.youtubeVideoId}`);
     }
@@ -120,13 +165,35 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
     onPreviewStateChange?.(track.id);
   };
 
+  const handleUpdateClip = (nextStart: number, nextEnd?: number) => {
+    const safeStart = Math.max(0, Math.min(effectiveDuration - 10, Math.floor(nextStart)));
+    const safeEnd =
+      nextEnd !== undefined && nextEnd >= safeStart + 5
+        ? Math.min(effectiveDuration, Math.floor(nextEnd))
+        : undefined;
+    onChangeMusic({
+      ...music,
+      startSeconds: safeStart > 0 ? safeStart : undefined,
+      endSeconds: safeEnd,
+    });
+  };
+
+  const handlePreviewSelectedSegment = () => {
+    musicPlayer.start(activeSpec.trackId, activeSpec.customAudioUrl, activeSpec.youtubeVideoId, {
+      startSeconds: clipStart,
+      endSeconds: clipEnd,
+    });
+    onPreviewStateChange?.(activeSpec.trackId);
+  };
+
   const handleTogglePreview = (track: (typeof MUSIC_TRACKS)[number]) => {
     if (previewingTrackId === track.id) {
       musicPlayer.stop();
       onPreviewStateChange?.(null);
       return;
     }
-    musicPlayer.start(track.id, undefined, track.youtubeVideoId);
+    const useClip = track.id === activeSpec.trackId ? { startSeconds: clipStart, endSeconds: clipEnd } : undefined;
+    musicPlayer.start(track.id, undefined, track.youtubeVideoId, useClip);
     onPreviewStateChange?.(track.id);
   };
 
@@ -253,6 +320,153 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
               </div>
             )}
           </div>
+
+          {/* CHỌN ĐOẠN NHẠC HAY (ĐIỆP KHÚC) TRONG BÀI HÁT */}
+          {activeSpec.source !== 'spotify' && (
+            <div
+              className={`mt-3 rounded-xl border p-3 ${
+                isOlive
+                  ? 'border-[#D7E2CE] bg-[#F6F9F2]'
+                  : 'border-[#EAE0CE] bg-[#FBF8F1]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#3C332B]">
+                  <Scissors className={`h-3.5 w-3.5 ${isOlive ? 'text-[#4A5E39]' : 'text-[#A5813E]'}`} />
+                  <span>Chọn đoạn nhạc hay (Điệp khúc)</span>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                    isOlive ? 'bg-[#3D502E] text-[#FAF6EE]' : 'bg-[#24211E] text-[#F4D993]'
+                  }`}
+                >
+                  {formatSecondsToMmSs(clipStart)} →{' '}
+                  {clipEnd ? formatSecondsToMmSs(clipEnd) : 'Hết bài'}
+                </span>
+              </div>
+
+              {/* Visual Highlight Segment Track Bar */}
+              <div className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-black/10">
+                <div
+                  style={{
+                    left: `${Math.min(100, (clipStart / effectiveDuration) * 100)}%`,
+                    width: `${Math.max(
+                      4,
+                      (((clipEnd ?? effectiveDuration) - clipStart) / effectiveDuration) * 100
+                    )}%`,
+                  }}
+                  className={`absolute inset-y-0 rounded-full ${
+                    isOlive ? 'bg-[#4A5E39]' : 'bg-[#C5A059]'
+                  }`}
+                />
+                {previewingTrackId === activeSpec.trackId && liveTimeSec > 0 && (
+                  <span
+                    style={{
+                      left: `${Math.min(100, (liveTimeSec / effectiveDuration) * 100)}%`,
+                    }}
+                    className="absolute top-0 h-full w-1 -translate-x-1/2 rounded-full bg-rose-500"
+                  />
+                )}
+              </div>
+
+              {/* Start Time Slider */}
+              <div className="mt-2.5 space-y-2 text-[10.5px]">
+                <div>
+                  <div className="mb-0.5 flex items-center justify-between font-semibold text-[#5C5349]">
+                    <span>Bắt đầu từ giây</span>
+                    <span className="tabular-nums">{formatSecondsToMmSs(clipStart)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(15, effectiveDuration - 10)}
+                    step={1}
+                    value={clipStart}
+                    onChange={(e) => {
+                      const nextStart = Number(e.target.value);
+                      const keptEnd =
+                        clipEnd !== undefined && clipEnd >= nextStart + 10 ? clipEnd : undefined;
+                      handleUpdateClip(nextStart, keptEnd);
+                    }}
+                    className={`w-full ${isOlive ? 'accent-[#4A5E39]' : 'accent-[#C5A059]'}`}
+                  />
+                </div>
+
+                {/* Quick Highlight Length Pills */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-semibold text-[#6F665B]">Độ dài đoạn:</span>
+                  {(
+                    [
+                      { label: 'Hết bài', dur: null },
+                      { label: '30 giây', dur: 30 },
+                      { label: '45 giây', dur: 45 },
+                      { label: '60 giây', dur: 60 },
+                    ] as const
+                  ).map((opt) => {
+                    const isSelectedDur =
+                      opt.dur === null
+                        ? clipEnd === undefined
+                        : clipEnd !== undefined && Math.abs(clipEnd - clipStart - opt.dur) <= 2;
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() =>
+                          handleUpdateClip(
+                            clipStart,
+                            opt.dur === null ? undefined : clipStart + opt.dur
+                          )
+                        }
+                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                          isSelectedDur
+                            ? accentBtn
+                            : 'border border-[#DDD4C5] bg-white text-[#5B5248] hover:border-[#C5A059]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Action Row: Capture Current Listening Point + Reset + Preview Segment */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handlePreviewSelectedSegment}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[10.5px] font-bold transition ${accentBtn}`}
+                  >
+                    <Play className="h-3 w-3" />
+                    <span>Nghe thử đoạn này</span>
+                  </button>
+
+                  {previewingTrackId === activeSpec.trackId && liveTimeSec >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sec = Math.floor(liveTimeSec);
+                        const dur = clipEnd !== undefined ? clipEnd - clipStart : undefined;
+                        handleUpdateClip(sec, dur ? sec + dur : undefined);
+                      }}
+                      className="cursor-pointer rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100"
+                    >
+                      Chốt mốc đang nghe ({formatSecondsToMmSs(liveTimeSec)})
+                    </button>
+                  )}
+
+                  {(clipStart > 0 || clipEnd !== undefined) && (
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateClip(0, undefined)}
+                      className="cursor-pointer rounded-full border border-[#DDD4C5] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#6A6157] hover:text-[#24211E]"
+                    >
+                      Phát từ đầu
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Curated Official Music Selector Tabs */}
           <div className="mt-3">

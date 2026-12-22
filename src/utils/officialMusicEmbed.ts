@@ -6,10 +6,37 @@ export interface ParsedOfficialMusicEmbed {
   spotifyTrackId?: string;
   embedUrl: string;
   canonicalUrl: string;
+  /** Parsed timestamp in seconds if link contains ?t=45 / ?t=1m15s / &start=45 */
+  startSeconds?: number;
 }
 
 const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const SPOTIFY_TRACK_ID_RE = /^[A-Za-z0-9]{22}$/;
+
+/** Formats seconds into M:SS (e.g. 75 -> "1:15"). */
+export function formatSecondsToMmSs(sec: number): string {
+  const safe = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/** Parses YouTube timestamp strings like "52", "52s", "1m15s", "1h2m3s" into seconds. */
+function parseYouTubeTimestampParam(raw?: string | null): number | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim().toLowerCase();
+  if (/^\d+$/.test(trimmed)) {
+    const val = Number(trimmed);
+    return val > 0 && val <= 1800 ? val : undefined;
+  }
+  const match = trimmed.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  if (!match) return undefined;
+  const h = Number(match[1] || 0);
+  const m = Number(match[2] || 0);
+  const s = Number(match[3] || 0);
+  const total = h * 3600 + m * 60 + s;
+  return total > 0 && total <= 1800 ? total : undefined;
+}
 
 /**
  * Parses an official YouTube or Spotify URL (or raw YouTube video ID) into a validated embed descriptor.
@@ -84,11 +111,15 @@ export function parseOfficialMusicInput(rawInput: string): ParsedOfficialMusicEm
       }
     }
     if (YOUTUBE_ID_RE.test(vid)) {
+      const startSeconds = parseYouTubeTimestampParam(
+        parsedUrl.searchParams.get('t') || parsedUrl.searchParams.get('start')
+      );
       return {
         source: 'youtube',
         youtubeVideoId: vid,
         embedUrl: `https://www.youtube.com/embed/${vid}`,
         canonicalUrl: `https://www.youtube.com/watch?v=${vid}`,
+        startSeconds,
       };
     }
     return null;
@@ -266,8 +297,18 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
   youtubeVideoId?: string;
   spotifyTrackId?: string;
   customAudioUrl?: string;
+  startSeconds: number;
+  endSeconds?: number;
 } {
   const trackId = music?.trackId || 'yt-em-dong-y-i-do';
+  const rawStart = Number(music?.startSeconds);
+  const startSeconds =
+    Number.isFinite(rawStart) && rawStart > 0 ? Math.min(1800, Math.floor(rawStart)) : 0;
+  const rawEnd = Number(music?.endSeconds);
+  const endSeconds =
+    Number.isFinite(rawEnd) && rawEnd >= startSeconds + 5
+      ? Math.min(1800, Math.floor(rawEnd))
+      : undefined;
 
   // 1. Explicit Spotify Track
   if (music?.spotifyTrackId && SPOTIFY_TRACK_ID_RE.test(music.spotifyTrackId)) {
@@ -275,6 +316,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       source: 'spotify',
       trackId,
       spotifyTrackId: music.spotifyTrackId,
+      startSeconds,
+      endSeconds,
     };
   }
   if (music?.source === 'spotify' && music.embedUrl) {
@@ -284,6 +327,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
         source: 'spotify',
         trackId,
         spotifyTrackId: parsed.spotifyTrackId,
+        startSeconds,
+        endSeconds,
       };
     }
   }
@@ -294,6 +339,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       source: 'youtube',
       trackId,
       youtubeVideoId: OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId],
+      startSeconds,
+      endSeconds,
     };
   }
   const normalizedExplicitYt = normalizeOfficialYoutubeVideoId(music?.youtubeVideoId);
@@ -302,6 +349,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       source: 'youtube',
       trackId,
       youtubeVideoId: normalizedExplicitYt,
+      startSeconds,
+      endSeconds,
     };
   }
   if (music?.embedUrl) {
@@ -312,6 +361,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
         source: 'youtube',
         trackId,
         youtubeVideoId: normalizedParsed,
+        startSeconds: startSeconds || parsed.startSeconds || 0,
+        endSeconds,
       };
     }
   }
@@ -322,6 +373,8 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       source: 'custom',
       trackId: 'custom',
       customAudioUrl: music.customAudioUrl,
+      startSeconds,
+      endSeconds,
     };
   }
 
@@ -329,5 +382,7 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
   return {
     source: 'builtin',
     trackId,
+    startSeconds,
+    endSeconds,
   };
 }

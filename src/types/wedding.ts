@@ -241,7 +241,13 @@ export type Envelope3DStyleOption =
   | 'cinema-fan-unfold'
   | 'cinema-starlight-seal'
   | 'cinema-cottage-door'
-  | 'cinema-swan-mirror';
+  | 'cinema-swan-mirror'
+  | 'cinema-rose-velvet-clasp'
+  | 'cinema-bamboo-butterfly-scroll'
+  | 'cinema-watercolor-stitched-pocket'
+  | 'cinema-tuscan-arch-shutters'
+  | 'cinema-sky-garden-arbor'
+  | 'cinema-silk-chiffon-wax';
 
 export type GalleryStyleOption =
   | 'auto'

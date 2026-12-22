@@ -18,7 +18,13 @@ export type CinemaLuxuryArchitectureId =
   | 'cinema-fan-unfold'
   | 'cinema-starlight-seal'
   | 'cinema-cottage-door'
-  | 'cinema-swan-mirror';
+  | 'cinema-swan-mirror'
+  | 'cinema-rose-velvet-clasp'
+  | 'cinema-bamboo-butterfly-scroll'
+  | 'cinema-watercolor-stitched-pocket'
+  | 'cinema-tuscan-arch-shutters'
+  | 'cinema-sky-garden-arbor'
+  | 'cinema-silk-chiffon-wax';
 
 export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-velvet-doors',
@@ -36,6 +42,12 @@ export const CINEMA_LUXURY_ARCHITECTURES = new Set<Envelope3DArchitectureId>([
   'cinema-starlight-seal',
   'cinema-cottage-door',
   'cinema-swan-mirror',
+  'cinema-rose-velvet-clasp',
+  'cinema-bamboo-butterfly-scroll',
+  'cinema-watercolor-stitched-pocket',
+  'cinema-tuscan-arch-shutters',
+  'cinema-sky-garden-arbor',
+  'cinema-silk-chiffon-wax',
 ]);
 
 export interface CinemaLuxuryOpeningStageProps {
@@ -3050,6 +3062,1360 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
             >
               Xòe quạt mở thiệp
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 16. ART-4 (VƯỜN HỒNG NHUNG CỔ ĐIỂN) — CÁNH THIỆP HỒNG NHUNG & KHUY HOA ANH QUỐC
+  //     Twin Vintage Rose Folio Doors + Rotating Crimson Rose Medallion Clasp
+  // =========================================================================
+  if (architecture === 'cinema-rose-velvet-clasp') {
+    const doorDeg = isStarted ? 142 : Math.min(96, p * 96);
+    const claspAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.4);
+    const cardW = contained ? 270 : 324;
+    const cardH = contained ? 344 : 408;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#F2E3D7',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#4A1C24',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-rose-garden.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-35 blur-[6px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 44%, rgba(253,243,234,0.52) 0%, rgba(226,196,184,0.82) 84%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#C6495A')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[368px] flex-col items-center gap-4"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8B1E2B]">
+            ❖ Vườn Hồng Nhung Cổ Điển ❖
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1400px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Inner Royal Oval Portrait Card */}
+            <motion.div
+              animate={{ scale: isStarted ? 1.03 : 0.96 + p * 0.04 }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.55 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '1.5px solid #C69386',
+                boxShadow: '0 24px 52px -18px rgba(96, 22, 34, 0.38)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-[16px] bg-[#FDF3EA] px-6 py-7 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-rose-garden.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2.5 h-24 w-18 overflow-hidden rounded-[999px] border border-[#C69386] bg-[#FFFBF7]/90 p-1 shadow-sm sm:h-28 sm:w-22">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-[999px] object-cover object-top"
+                    />
+                  </div>
+                )}
+                <p className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#8B1E2B]">
+                  {isBirthday ? 'Lời mời sinh nhật' : 'Lễ thành hôn'}
+                </p>
+                <h2
+                  style={CORMORANT}
+                  className={`mt-1 font-semibold leading-tight text-[#4A1C24] ${
+                    contained ? 'text-[23px]' : 'text-[27px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p
+                  style={CORMORANT}
+                  className="mt-1 text-sm font-semibold tracking-[0.16em] text-[#8B1E2B]"
+                >
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Left Hinged Rose Parchment Door */}
+            <motion.div
+              animate={{
+                rotateY: -doorDeg,
+                opacity: isStarted ? 0.16 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.0, delay: isStarted ? 0.32 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '0% 50%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(135deg, #FDF4EB 0%, #F4E3D6 100%)',
+                border: '1.5px solid #C69386',
+                borderRight: '1px solid rgba(139, 30, 43, 0.35)',
+                boxShadow: '8px 0 24px rgba(74, 28, 36, 0.18)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden rounded-l-[16px]"
+            >
+              <img
+                src="/images/backgrounds/bg-rose-garden.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 h-full w-[200%] max-w-none object-cover object-left opacity-85"
+              />
+              <div className="absolute inset-y-4 right-2 w-px bg-[#C69386]/65" />
+            </motion.div>
+
+            {/* Right Hinged Rose Parchment Door */}
+            <motion.div
+              animate={{
+                rotateY: doorDeg,
+                opacity: isStarted ? 0.16 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.0, delay: isStarted ? 0.32 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '100% 50%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(225deg, #FDF4EB 0%, #F4E3D6 100%)',
+                border: '1.5px solid #C69386',
+                borderLeft: '1px solid rgba(139, 30, 43, 0.35)',
+                boxShadow: '-8px 0 24px rgba(74, 28, 36, 0.18)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden rounded-r-[16px]"
+            >
+              <img
+                src="/images/backgrounds/bg-rose-garden.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 h-full w-[200%] max-w-none object-cover object-right opacity-85"
+              />
+              <div className="absolute inset-y-4 left-2 w-px bg-[#C69386]/65" />
+            </motion.div>
+
+            {/* Center Velvet Rose Medallion Clasp + Overlay Title Ribbon */}
+            <motion.div
+              animate={{
+                opacity: claspAlpha,
+                scale: isStarted ? 1.25 : 1 + p * 0.1,
+                rotate: isStarted ? 90 : p * 50,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-1/2 top-1/2 z-30 flex h-[86px] w-[86px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#E6C7A3] shadow-[0_12px_28px_rgba(92,20,32,0.45)]"
+              style={{
+                background:
+                  'radial-gradient(circle at 32% 28%, #C43B4D 0%, #8B1E2B 58%, #5D101B 100%)',
+              }}
+            >
+              <div className="flex h-[68px] w-[68px] flex-col items-center justify-center rounded-full border border-[#F2D5B8]/65 text-center text-[#FFF8F2]">
+                <span style={CORMORANT} className="text-base font-bold tracking-[0.14em]">
+                  {sealText}
+                </span>
+                <span className="mt-0.5 text-[7.5px] uppercase tracking-[0.22em] text-[#F5D6BC]">
+                  ROSE
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Subtle Couple Plaque Resting Below Clasp */}
+            <motion.div
+              animate={{ opacity: claspAlpha, y: isStarted ? 16 : p * 8 }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-x-6 bottom-8 z-30 rounded-xl border border-[#D8B4A8]/80 bg-[#FFFBF7]/90 px-3 py-2 text-center shadow-sm backdrop-blur-[2px]"
+            >
+              <p style={CORMORANT} className="text-base font-semibold leading-tight text-[#4A1C24]">
+                {coupleLine}
+              </p>
+              <p style={LORA} className="mt-0.5 text-[10px] italic text-[#8B1E2B]">
+                {cleanGuest ? `Trân trọng kính mời ${cleanGuest}` : dottedDate}
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #8B1E2B 0%, #B23544 100%)',
+                color: '#FFF9F4',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(139, 30, 43, 0.45)',
+              }}
+              className="cursor-pointer rounded-full border border-[#F0D1B8]/40 transition hover:brightness-110 active:scale-[0.98]"
+            >
+              Mở cánh hoa hồng
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 17. ART-5 (KHUNG TRÚC HOA ĐÀO) — CUỘN TRANH TRÚC VÀNG & ĐÔI BƯỚM BAY LÊN
+  //     Art Nouveau Bamboo Vertical Scroll + Twin Golden Butterflies Fluttering Apart
+  // =========================================================================
+  if (architecture === 'cinema-bamboo-butterfly-scroll') {
+    const scrollOpen = isStarted ? 1 : Math.min(0.88, p);
+    const cardW = contained ? 276 : 332;
+    const cardH = contained ? 344 : 408;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#EFE8D5',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#4D3427',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-bamboo-peach.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-38 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 46%, rgba(251,246,232,0.52) 0%, rgba(232,221,196,0.84) 84%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#E8C472')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[372px] flex-col items-center gap-4"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#9E6B47]">
+            ✿ Khung Trúc Hoa Đào &amp; Bướm Vàng ✿
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              cursor: 'pointer',
+            }}
+            className="relative flex items-center justify-center"
+          >
+            {/* Unrolling Watercolor Painting Canvas Revealed Center-Out */}
+            <motion.div
+              animate={{
+                clipPath: `inset(${Math.max(0, 42 - scrollOpen * 42)}% 0% ${Math.max(0, 42 - scrollOpen * 42)}% 0% round 10px)`,
+                scale: isStarted ? 1.02 : 0.96 + scrollOpen * 0.04,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '1.5px solid #C69E60',
+                boxShadow: '0 22px 48px -16px rgba(114, 78, 44, 0.34)',
+                willChange: 'clip-path, transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-[12px] bg-[#FBF6E8] px-7 py-8 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-bamboo-peach.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2 h-22 w-18 overflow-hidden rounded-t-full rounded-b-[8px] border border-[#C69E60] bg-white/85 p-0.5 shadow-sm sm:h-26 sm:w-20">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-t-full rounded-b-[6px] object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={GREAT_VIBES}
+                  className={`leading-tight text-[#4D3427] ${
+                    contained ? 'text-[27px]' : 'text-[33px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p style={CORMORANT} className="mt-0.5 text-sm font-semibold tracking-[0.16em] text-[#B96452]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Top Golden Bamboo Roller Rod (Glides Upward) */}
+            <motion.div
+              animate={{
+                y: `${-(scrollOpen * (cardH * 0.44))}px`,
+                opacity: isStarted ? 0.25 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                background:
+                  'linear-gradient(180deg, #EED59F 0%, #C89B54 46%, #997034 100%)',
+                boxShadow: '0 8px 18px rgba(96, 66, 28, 0.32)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute -inset-x-3 top-[42%] z-20 flex h-7 -translate-y-1/2 items-center justify-between rounded-full border border-[#F7E5BE]/80 px-4"
+            >
+              <span className="h-3 w-3 rounded-full bg-[#875F28]/60" />
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#FFF9EC]">
+                {coupleLine}
+              </span>
+              <span className="h-3 w-3 rounded-full bg-[#875F28]/60" />
+            </motion.div>
+
+            {/* Bottom Golden Bamboo Roller Rod (Glides Downward) */}
+            <motion.div
+              animate={{
+                y: `${scrollOpen * (cardH * 0.44)}px`,
+                opacity: isStarted ? 0.25 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{
+                background:
+                  'linear-gradient(180deg, #EED59F 0%, #C89B54 46%, #997034 100%)',
+                boxShadow: '0 -6px 18px rgba(96, 66, 28, 0.28)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute -inset-x-3 bottom-[42%] z-20 flex h-7 translate-y-1/2 items-center justify-between rounded-full border border-[#F7E5BE]/80 px-4"
+            >
+              <span className="h-3 w-3 rounded-full bg-[#875F28]/60" />
+              <span className="text-[8.5px] font-semibold tracking-[0.2em] text-[#FFF9EC]">
+                {cleanGuest ? `Gửi ${cleanGuest}` : dottedDate}
+              </span>
+              <span className="h-3 w-3 rounded-full bg-[#875F28]/60" />
+            </motion.div>
+
+            {/* Twin Hand-Painted Golden Butterflies Fluttering Outward */}
+            <motion.div
+              animate={{
+                x: isStarted ? -95 : -(scrollOpen * 58),
+                y: isStarted ? -88 : -(scrollOpen * 45),
+                rotate: isStarted ? -34 : -(scrollOpen * 20),
+                opacity: isStarted ? 0 : Math.max(0, 1 - scrollOpen * 1.15),
+                scale: isStarted ? 1.25 : 1,
+              }}
+              transition={isDragging ? dragTrans : { duration: 1.4, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-[38%] top-1/2 z-30 -translate-x-1/2 -translate-y-1/2"
+            >
+              <svg viewBox="0 0 64 56" className="h-14 w-16 drop-shadow-[0_6px_12px_rgba(148,108,42,0.38)]" fill="none">
+                <path d="M32 28 C16 8, 4 18, 16 34 C22 40, 29 34, 32 30 Z" fill="#F6E5AC" stroke="#A78446" strokeWidth="1.4" />
+                <path d="M32 28 C48 8, 60 18, 48 34 C42 40, 35 34, 32 30 Z" fill="#FBF0C9" stroke="#A78446" strokeWidth="1.4" />
+                <path d="M32 30 C23 42, 26 50, 32 44 C38 50, 41 42, 32 30 Z" fill="#F2D796" stroke="#A78446" strokeWidth="1.2" />
+                <line x1="32" y1="20" x2="32" y2="42" stroke="#7A5A27" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </motion.div>
+            <motion.div
+              animate={{
+                x: isStarted ? 95 : scrollOpen * 58,
+                y: isStarted ? -74 : -(scrollOpen * 38),
+                rotate: isStarted ? 36 : scrollOpen * 22,
+                opacity: isStarted ? 0 : Math.max(0, 1 - scrollOpen * 1.15),
+                scale: isStarted ? 1.2 : 0.92,
+              }}
+              transition={isDragging ? dragTrans : { duration: 1.45, delay: isStarted ? 0.08 : 0, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-[62%] top-[52%] z-30 -translate-x-1/2 -translate-y-1/2"
+            >
+              <svg viewBox="0 0 64 56" className="h-12 w-14 drop-shadow-[0_6px_12px_rgba(168,98,82,0.34)]" fill="none">
+                <path d="M32 28 C16 8, 4 18, 16 34 C22 40, 29 34, 32 30 Z" fill="#F6CBBF" stroke="#B96452" strokeWidth="1.4" />
+                <path d="M32 28 C48 8, 60 18, 48 34 C42 40, 35 34, 32 30 Z" fill="#FAE0D7" stroke="#B96452" strokeWidth="1.4" />
+                <path d="M32 30 C23 42, 26 50, 32 44 C38 50, 41 42, 32 30 Z" fill="#F2B8A9" stroke="#B96452" strokeWidth="1.2" />
+                <line x1="32" y1="20" x2="32" y2="42" stroke="#8C483B" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #B96452 0%, #D4856E 100%)',
+                color: '#FFFDF8',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(185, 100, 82, 0.44)',
+              }}
+              className="cursor-pointer rounded-full border border-[#F5E0B5]/50 transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Mở cuộn tranh trúc
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 18. ART-6 (SƯƠNG MAI MÀU NƯỚC) — TÚI GIẤY KHÂU CHỈ & THIỆP TRƯỢT LÊN
+  //     Cold-Press Watercolor Stitched Envelope Pocket + Smooth Vertical Card Rise
+  // =========================================================================
+  if (architecture === 'cinema-watercolor-stitched-pocket') {
+    const flapDeg = isStarted ? 168 : Math.min(115, p * 115);
+    const cardRiseY = isStarted ? -62 : -(p * 42);
+    const cardW = contained ? 276 : 332;
+    const cardH = contained ? 228 : 264;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#E9E6DD',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#2C3E38',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-watercolor-mist.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-45 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 45%, rgba(250,247,240,0.45) 0%, rgba(220,224,216,0.82) 84%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#7DA396')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -14 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[376px] flex-col items-center gap-6"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#4E6E64]">
+            ✦ Giấy Màu Nước Sương Mai ✦
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1300px',
+              cursor: 'pointer',
+              marginTop: '28px',
+            }}
+            className="relative"
+          >
+            {/* Pocket Back Shell */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #F6F3EB 0%, #EAE5D9 100%)',
+                border: '1.5px solid #B5C4BC',
+                boxShadow: '0 22px 48px -16px rgba(44, 62, 56, 0.28)',
+              }}
+              className="absolute inset-0 z-10 rounded-[12px]"
+            />
+
+            {/* Sliding Fine-Art Invitation Card Rising Out of the Pocket */}
+            <motion.div
+              animate={{
+                y: `${cardRiseY}px`,
+                scale: isStarted ? 1.05 : 0.94 + p * 0.06,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.85, delay: isStarted ? 0.55 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '1px solid #C2CFC8',
+                boxShadow: '0 16px 36px -10px rgba(44, 62, 56, 0.26)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-x-3.5 bottom-3 top-3 z-20 flex flex-col items-center justify-center overflow-hidden rounded-[8px] bg-[#FDFBF6] p-4 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-watercolor-mist.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2 h-16 w-16 overflow-hidden rounded-[4px] border border-[#C2CFC8] bg-white p-0.5 shadow-xs sm:h-20 sm:w-20">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={PLAYFAIR}
+                  className={`italic font-medium leading-tight text-[#2C3E38] ${
+                    contained ? 'text-[18px]' : 'text-[22px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4E6E64]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Front Stitched Watercolor Pocket Face */}
+            <div
+              style={{
+                clipPath: 'polygon(0 26%, 50% 56%, 100% 26%, 100% 100%, 0 100%)',
+                background: 'linear-gradient(180deg, #FBF9F2 0%, #EFECE2 100%)',
+                borderBottom: '1.5px solid #B5C4BC',
+              }}
+              className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-b-[12px]"
+            >
+              <img
+                src="/images/backgrounds/bg-watercolor-mist.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-65"
+              />
+              <div className="absolute inset-x-3 bottom-2.5 flex flex-col items-center border-t border-dashed border-[#8FA69C]/75 pt-2 text-center">
+                <p style={LORA} className="text-[11px] italic text-[#3E5850]">
+                  {cleanGuest ? `Thân gửi ${cleanGuest}` : 'Trân trọng kính mời'}
+                </p>
+              </div>
+            </div>
+
+            {/* Top Stitched Triangular Flap (Folds Upward) */}
+            <motion.div
+              animate={{
+                rotateX: flapDeg,
+                opacity: isStarted ? 0.2 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.65, delay: isStarted ? 0.2 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '50% 0%',
+                backfaceVisibility: 'hidden',
+                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                background: 'linear-gradient(180deg, #F9F6EE 0%, #E7E3D7 100%)',
+                filter: 'drop-shadow(0 6px 12px rgba(44, 62, 56, 0.16))',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-40 h-[58%] overflow-hidden rounded-t-[12px]"
+            >
+              <img
+                src="/images/backgrounds/bg-watercolor-mist.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-[170%] w-full object-cover object-top opacity-60"
+              />
+            </motion.div>
+
+            {/* Botanical Sage Wax Seal Holding Flap */}
+            <motion.div
+              animate={{
+                opacity: isStarted ? 0 : Math.max(0, 1 - p * 1.4),
+                scale: isStarted ? 1.3 : 1,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.75, ease: SILK_EASE }}
+              style={{
+                background: 'radial-gradient(circle at 30% 30%, #7C9D92 0%, #4E6E64 65%, #375048 100%)',
+                boxShadow: '0 8px 18px rgba(44, 62, 56, 0.35)',
+              }}
+              className="pointer-events-none absolute left-1/2 top-[54%] z-50 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/55 text-xs font-bold tracking-wider text-[#FAF9F4]"
+            >
+              <span style={CORMORANT}>{sealText}</span>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #4E6E64 0%, #6A8B80 100%)',
+                color: '#FAF9F4',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(78, 110, 100, 0.42)',
+              }}
+              className="cursor-pointer rounded-full border border-white/40 transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Rút thiệp màu nước
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 19. ART-7 (VÒM ĐÁ ĐỊA TRUNG HẢI) — CÁNH CHỚP BAN CÔNG VÒM ĐÁ Ý
+  //     Tuscan Arched Balcony Louvered Shutters Opening Outward to Rose Garden
+  // =========================================================================
+  if (architecture === 'cinema-tuscan-arch-shutters') {
+    const shutterDeg = isStarted ? 138 : Math.min(92, p * 92);
+    const latchAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
+    const cardW = contained ? 272 : 324;
+    const cardH = contained ? 356 : 420;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#E7E2D6',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#3E2F31',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-tuscan-arch.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-40 blur-[6px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 44%, rgba(246,243,235,0.48) 0%, rgba(218,210,196,0.82) 84%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#D97896')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.06, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[368px] flex-col items-center gap-4"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#A44B63]">
+            ❀ Vòm Đá Ý · Vườn Địa Trung Hải ❀
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1400px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Sunlit Tuscan Balcony Garden Revealed Behind Shutters */}
+            <motion.div
+              animate={{ scale: isStarted ? 1.03 : 0.96 + p * 0.04 }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.5 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '2px solid #D5C9B6',
+                boxShadow: '0 24px 52px -18px rgba(72, 54, 48, 0.36)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-t-[999px] rounded-b-[16px] bg-[#F6F3EB] px-6 py-8 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-tuscan-arch.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95"
+              />
+              <div className="relative z-10 mt-4 flex flex-col items-center">
+                <h2
+                  style={GREAT_VIBES}
+                  className={`leading-tight text-[#3E2F31] ${
+                    contained ? 'text-[28px]' : 'text-[34px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                {coverPhoto && (
+                  <div className="my-2 h-22 w-20 overflow-hidden rounded-[12px] border border-[#D8B6BE] bg-white/90 p-0.5 shadow-sm sm:h-26 sm:w-22">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-[10px] object-cover object-top"
+                    />
+                  </div>
+                )}
+                <p className="rounded-full bg-white/85 px-3 py-0.5 font-serif text-xs font-semibold tracking-[0.16em] text-[#A44B63]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Left Tuscan Louvered Arch Shutter */}
+            <motion.div
+              animate={{
+                rotateY: -shutterDeg,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.0, delay: isStarted ? 0.3 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '0% 50%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(160deg, #F5F0E6 0%, #E7DED0 100%)',
+                border: '2px solid #CFC2AE',
+                borderRight: '1px solid #BBA992',
+                boxShadow: '10px 0 24px rgba(62, 47, 49, 0.2)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 flex w-1/2 flex-col justify-center gap-2.5 overflow-hidden rounded-tl-[999px] rounded-bl-[16px] px-3.5 py-14"
+            >
+              {Array.from({ length: 7 }).map((_, i) => (
+                <span key={i} className="h-[2.5px] w-full rounded-full bg-[#CBBBA4]/70 shadow-2xs" />
+              ))}
+            </motion.div>
+
+            {/* Right Tuscan Louvered Arch Shutter */}
+            <motion.div
+              animate={{
+                rotateY: shutterDeg,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.0, delay: isStarted ? 0.3 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '100% 50%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(200deg, #F5F0E6 0%, #E7DED0 100%)',
+                border: '2px solid #CFC2AE',
+                borderLeft: '1px solid #BBA992',
+                boxShadow: '-10px 0 24px rgba(62, 47, 49, 0.2)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 flex w-1/2 flex-col justify-center gap-2.5 overflow-hidden rounded-tr-[999px] rounded-br-[16px] px-3.5 py-14"
+            >
+              {Array.from({ length: 7 }).map((_, i) => (
+                <span key={i} className="h-[2.5px] w-full rounded-full bg-[#CBBBA4]/70 shadow-2xs" />
+              ))}
+            </motion.div>
+
+            {/* Rose-Bronze Balcony Latch Crest */}
+            <motion.div
+              animate={{
+                opacity: latchAlpha,
+                scale: isStarted ? 1.25 : 1,
+                y: isStarted ? -12 : 0,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
+              className="pointer-events-none absolute left-1/2 top-[48%] z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-2xl border border-[#DFC1C7] bg-[#FFFDFB]/94 px-5 py-3 text-center shadow-[0_14px_30px_rgba(74,48,54,0.22)]"
+            >
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#A44B63]">
+                {cleanGuest ? `Kính mời ${cleanGuest}` : 'Lễ Thành Hôn'}
+              </span>
+              <p style={GREAT_VIBES} className="mt-0.5 text-2xl leading-tight text-[#3E2F31]">
+                {coupleLine}
+              </p>
+              <span className="mt-1 font-serif text-[10.5px] font-semibold tracking-[0.18em] text-[#8E656E]">
+                {dottedDate}
+              </span>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #A44B63 0%, #C46B82 100%)',
+                color: '#FFFDFB',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(164, 75, 99, 0.44)',
+              }}
+              className="cursor-pointer rounded-full border border-white/40 transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Mở cửa vòm đá
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 20. ART-8 (CỔNG HOA TRẮNG BẦU TRỜI XANH) — CỔNG HOA THƯỜNG XUÂN & MÀN MÂY RẼ LỐI
+  //     Impressionist White-Rose Ivy Arbor + Diagonal Parting Sky Clouds
+  // =========================================================================
+  if (architecture === 'cinema-sky-garden-arbor') {
+    const cloudOpen = isStarted ? 1 : Math.min(0.9, p);
+    const cardW = contained ? 276 : 332;
+    const cardH = contained ? 348 : 412;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#DCE6EC',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#1E3A29',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-white-ivy-sky.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-42 blur-[6px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(244,249,252,0.45) 0%, rgba(204,221,232,0.82) 85%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#FFFFFF')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.06, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[372px] flex-col items-center gap-4"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#2F593D]">
+            ✿ Cổng Hoa Trắng &amp; Trời Xanh ✿
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              cursor: 'pointer',
+            }}
+            className="relative overflow-hidden rounded-[20px] border-2 border-white/85 shadow-[0_24px_54px_-16px_rgba(30,58,41,0.34)]"
+          >
+            {/* Oil-Painted White Rose Arbor & Portrait Revealed As Clouds Part */}
+            <motion.div
+              animate={{ scale: isStarted ? 1.05 : 0.96 + cloudOpen * 0.05 }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.0, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+              }
+              style={{ willChange: 'transform' }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#EFF4F8] px-7 py-8 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-white-ivy-sky.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2.5 h-24 w-20 overflow-hidden rounded-[12px] border border-white/95 bg-white/85 p-1 shadow-sm sm:h-28 sm:w-22">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full rounded-[9px] object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={CORMORANT}
+                  className={`font-semibold uppercase leading-tight tracking-[0.08em] text-[#1E3A29] ${
+                    contained ? 'text-[19px]' : 'text-[23px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p className="mt-1 font-serif text-xs font-semibold tracking-[0.18em] text-[#2F593D]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Upper-Left Painted Sky Mist Veil Gliding Up-Left */}
+            <motion.div
+              animate={{
+                x: `${-(cloudOpen * 105)}%`,
+                y: `${-(cloudOpen * 30)}%`,
+                opacity: isStarted ? 0 : Math.max(0, 1 - cloudOpen * 0.9),
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }
+              }
+              style={{
+                clipPath: 'polygon(0 0, 100% 0, 62% 100%, 0 100%)',
+                background:
+                  'linear-gradient(135deg, rgba(244,249,252,0.96) 0%, rgba(214,230,240,0.94) 65%, rgba(236,245,238,0.92) 100%)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-0 z-20"
+            />
+
+            {/* Lower-Right Painted Sky Mist Veil Gliding Down-Right */}
+            <motion.div
+              animate={{
+                x: `${cloudOpen * 105}%`,
+                y: `${cloudOpen * 30}%`,
+                opacity: isStarted ? 0 : Math.max(0, 1 - cloudOpen * 0.9),
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }
+              }
+              style={{
+                clipPath: 'polygon(38% 0, 100% 0, 100% 100%, 0 100%)',
+                background:
+                  'linear-gradient(315deg, rgba(244,249,252,0.96) 0%, rgba(216,232,240,0.94) 65%, rgba(234,244,236,0.92) 100%)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-0 z-20"
+            />
+
+            {/* Center Luminous White Rose Blossom Seal */}
+            <motion.div
+              animate={{
+                opacity: isStarted ? 0 : Math.max(0, 1 - cloudOpen * 1.4),
+                scale: isStarted ? 1.4 : 1 + cloudOpen * 0.15,
+                rotate: isStarted ? 65 : cloudOpen * 35,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center"
+            >
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#7CA689]/75 bg-white/95 shadow-[0_12px_28px_rgba(47,89,61,0.22)]">
+                <span style={CORMORANT} className="text-base font-bold tracking-[0.14em] text-[#2F593D]">
+                  {sealText}
+                </span>
+              </div>
+              <p style={CORMORANT} className="mt-3 text-xl font-semibold uppercase tracking-[0.1em] text-[#1E3A29]">
+                {coupleLine}
+              </p>
+              <p style={LORA} className="mt-0.5 text-[11px] italic text-[#3C647D]">
+                {cleanGuest ? `Trân trọng đón mời ${cleanGuest}` : dottedDate}
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #2F593D 0%, #487958 100%)',
+                color: '#F8FBF9',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(47, 89, 61, 0.42)',
+              }}
+              className="cursor-pointer rounded-full border border-white/40 transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Rẽ mây mở cổng hoa
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 21. ART-9 (LỤA TRẮNG HOA BI & DẤU SÁP VÀNG) — DẢI LỤA VOAN THÁO SÁP & LẬT BÌA COTTON
+  //     Left Silk Chiffon Ribbon Untying + Antique Botanical Wax Seal + 3D Cotton Page Turn
+  // =========================================================================
+  if (architecture === 'cinema-silk-chiffon-wax') {
+    const coverTurnDeg = isStarted ? -156 : -(Math.min(105, p * 105));
+    const ribbonSlide = isStarted ? 1 : Math.min(1, p * 1.35);
+    const cardW = contained ? 276 : 332;
+    const cardH = contained ? 352 : 416;
+
+    return (
+      <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        style={{
+          touchAction: 'none',
+          backgroundColor: '#ECE5D7',
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+          color: '#3A2E23',
+        }}
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+      >
+        <img
+          src="/images/backgrounds/bg-silk-wax-seal.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-40 blur-[5px]"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 45%, rgba(247,242,231,0.48) 0%, rgba(226,216,198,0.84) 84%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+        {renderAmbientSparks('#D6B268')}
+
+        <motion.div
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: 1.05, y: -12 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{ duration: 1.25, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[372px] flex-col items-center gap-4"
+        >
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#8B6A37]">
+            ◆ Lụa Trắng Hoa Bi &amp; Dấu Sáp Vàng ◆
+          </p>
+
+          <div
+            onClick={(e) => {
+              e.stopPropagation();
+              onDirectOpen();
+            }}
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1500px',
+              cursor: 'pointer',
+            }}
+            className="relative"
+          >
+            {/* Inside Haute Couture Cotton Stationery Page */}
+            <motion.div
+              animate={{ scale: isStarted ? 1.03 : 0.97 + p * 0.03 }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.55 : 0, ease: SILK_EASE }
+              }
+              style={{
+                border: '1.5px solid #C5A059',
+                boxShadow: '0 24px 52px -18px rgba(72, 54, 28, 0.34)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden rounded-[10px] bg-[#F7F2E7] pl-[22%] pr-[10%] py-7 text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-silk-wax-seal.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                {coverPhoto && (
+                  <div className="mb-2.5 h-24 w-18 overflow-hidden rounded-[3px] border border-[#C5A059] bg-[#FFFDF8] p-1 shadow-sm sm:h-28 sm:w-22">
+                    <img
+                      src={coverPhoto}
+                      alt={fullCoupleLine}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                )}
+                <h2
+                  style={GREAT_VIBES}
+                  className={`leading-tight text-[#3A2E23] ${
+                    contained ? 'text-[26px]' : 'text-[31px]'
+                  }`}
+                >
+                  {coupleLine}
+                </h2>
+                <p style={CORMORANT} className="mt-1 text-sm font-semibold tracking-[0.16em] text-[#8B6A37]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Front Cotton Folio Cover (Turns Left Like a Luxury Book Cover) */}
+            <motion.div
+              animate={{
+                rotateY: coverTurnDeg,
+                opacity: isStarted ? 0.14 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 2.05, delay: isStarted ? 0.42 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '0% 50%',
+                backfaceVisibility: 'hidden',
+                background: 'linear-gradient(160deg, #FAF6ED 0%, #EFE8D9 100%)',
+                border: '1.5px solid #C5A059',
+                boxShadow: '12px 10px 30px rgba(68, 50, 26, 0.22)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden rounded-[10px] pl-[22%] pr-[10%] text-center"
+            >
+              <img
+                src="/images/backgrounds/bg-silk-wax-seal.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-90"
+              />
+              <div className="relative z-10 flex flex-col items-center">
+                <span className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#8B6A37]">
+                  TRÂN TRỌNG KÍNH MỜI
+                </span>
+                <p
+                  style={GREAT_VIBES}
+                  className="mt-2 text-3xl leading-tight text-[#3A2E23] sm:text-4xl"
+                >
+                  {coupleLine}
+                </p>
+                <div className="my-2.5 flex items-center gap-2">
+                  <span className="h-px w-8 bg-[#C5A059]" />
+                  <span className="text-[10px] text-[#C5A059]">◆</span>
+                  <span className="h-px w-8 bg-[#C5A059]" />
+                </div>
+                <p style={LORA} className="text-xs italic text-[#6E593F]">
+                  {cleanGuest ? `Gửi tới ${cleanGuest}` : 'Đến dự lễ thành hôn'}
+                </p>
+                <p style={CORMORANT} className="mt-1 text-sm font-semibold tracking-[0.18em] text-[#8B6A37]">
+                  {dottedDate}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Sheer Silk Chiffon Vertical Ribbon Band Sliding Off Left */}
+            <motion.div
+              animate={{
+                x: `${-(ribbonSlide * 85)}px`,
+                opacity: isStarted ? 0 : Math.max(0, 1 - ribbonSlide * 0.95),
+              }}
+              transition={isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }}
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,253,248,0.18) 0%, rgba(255,253,248,0.82) 50%, rgba(255,253,248,0.22) 100%)',
+                boxShadow: '2px 0 12px rgba(139, 106, 55, 0.14)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 left-[6%] z-30 w-9 backdrop-blur-[1px]"
+            />
+
+            {/* Antique Gold Botanical Wax Seal on Left Silk Ribbon */}
+            <motion.div
+              animate={{
+                x: `${-(ribbonSlide * 70)}px`,
+                rotate: isStarted ? -75 : -(ribbonSlide * 45),
+                scale: isStarted ? 1.25 : 1,
+                opacity: isStarted ? 0 : Math.max(0, 1 - ribbonSlide * 1.05),
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.95, ease: SILK_EASE }}
+              style={{
+                background:
+                  'radial-gradient(circle at 30% 28%, #E5C886 0%, #B38D47 55%, #7E5F28 100%)',
+                boxShadow:
+                  '0 10px 22px rgba(72, 52, 22, 0.45), inset 0 0 0 3px rgba(255, 244, 212, 0.35)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute left-[4.5%] top-[46%] z-40 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full border border-[#F2D99B]/80 text-[#FFF8E6]"
+            >
+              <span style={CORMORANT} className="text-xs font-bold tracking-[0.14em]">
+                {sealText}
+              </span>
+            </motion.div>
+          </div>
+
+          <div className="flex w-full flex-col items-center">
+            {renderPinField(false)}
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDirectOpen();
+              }}
+              style={{
+                minHeight: '46px',
+                padding: '0 30px',
+                background: 'linear-gradient(135deg, #8B6A37 0%, #B38D4E 100%)',
+                color: '#FFFDF8',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                boxShadow: '0 12px 26px -8px rgba(139, 106, 55, 0.44)',
+              }}
+              className="cursor-pointer rounded-full border border-[#F6E2B8]/45 transition hover:brightness-105 active:scale-[0.98]"
+            >
+              Tháo lụa mở thiệp
             </button>
           </div>
         </motion.div>

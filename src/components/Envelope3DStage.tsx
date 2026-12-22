@@ -151,6 +151,42 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
     desc: 'Chạm mặt gương Rococo dát vàng có đôi thiên nga chụm đầu, gợn sóng hồ lan tỏa làm tan lớp sương ngọc trai lộ thiệp cưới',
   },
   {
+    id: 'cinema-rose-velvet-clasp',
+    emoji: '🌹',
+    label: 'Nghệ Thuật • Cánh Thiệp Hồng Nhung & Khuy Hoa Cổ Điển',
+    desc: 'Khuy hoa hồng đỏ rượu vang xoay mở hai cánh bìa kem nhung in hoa hồng Anh Quốc, hé lộ khung chân dung bầu dục hoàng gia',
+  },
+  {
+    id: 'cinema-bamboo-butterfly-scroll',
+    emoji: '🦋',
+    label: 'Nghệ Thuật • Cuộn Tranh Trúc Vàng & Đôi Bướm Bay Lên',
+    desc: 'Đôi bướm vàng vỗ cánh bay bổng kéo hai thanh trúc hoa đào trượt lên - xuống, mở tung bức tranh màu nước Art Nouveau',
+  },
+  {
+    id: 'cinema-watercolor-stitched-pocket',
+    emoji: '✉️',
+    label: 'Nghệ Thuật • Túi Giấy Khâu Chỉ & Thiệp Trượt Lên',
+    desc: 'Nắp túi giấy mỹ thuật màu nước khâu chỉ gập mở lên trên, tấm thiệp ảnh cưới từ từ trượt thẳng đứng trồi khỏi túi giấy',
+  },
+  {
+    id: 'cinema-tuscan-arch-shutters',
+    emoji: '🏛️',
+    label: 'Nghệ Thuật • Cánh Chớp Ban Công Vòm Đá Địa Trung Hải',
+    desc: 'Bật khóa đồng hồng mở tung hai cánh cửa chớp vòm đá Ý đón nắng chiều và cánh hoa hồng bay nhẹ giữa vườn Địa Trung Hải',
+  },
+  {
+    id: 'cinema-sky-garden-arbor',
+    emoji: '☁️',
+    label: 'Nghệ Thuật • Cổng Hoa Trắng & Màn Mây Xanh Rẽ Lối',
+    desc: 'Nụ hoa trắng tỏa sáng rẽ hai lớp mây màu nước chéo sang hai bên, mở lối qua cổng hoa thường xuân đón ánh trời xanh',
+  },
+  {
+    id: 'cinema-silk-chiffon-wax',
+    emoji: '🕯️',
+    label: 'Nghệ Thuật • Dải Lụa Voan Hoa Bi & Dấu Sáp Đồng',
+    desc: 'Tháo dấu sáp đồng lá cây cùng dải lụa voan hoa bi thướt tha, bìa giấy cotton chỉ vàng lật trang 3D mở ra đầy trang trọng',
+  },
+  {
     id: 'cover-velvet-blossom',
     emoji: '🌸',
     label: 'Hoa Tỏa Ra • Hồng Nhung Nở 4 Góc',
@@ -1640,6 +1676,36 @@ const STYLE_LABELS: Record<
     defaultBtn: 'Chạm gương mở thiệp',
     hint: 'Chạm mặt gương hoặc vuốt nhẹ để tan sương lộ thiệp vườn hồng',
   },
+  'cinema-rose-velvet-clasp': {
+    badge: 'Cánh Thiệp Hồng Nhung Cổ Điển',
+    defaultBtn: 'Mở cánh hoa hồng',
+    hint: 'Chạm khuy hoa hồng hoặc vuốt ngang mở hai cánh bìa vườn hồng',
+  },
+  'cinema-bamboo-butterfly-scroll': {
+    badge: 'Cuộn Tranh Trúc Vàng & Đôi Bướm',
+    defaultBtn: 'Mở cuộn tranh trúc',
+    hint: 'Chạm đôi bướm vàng hoặc vuốt dọc để kéo mở hai thanh trúc hoa đào',
+  },
+  'cinema-watercolor-stitched-pocket': {
+    badge: 'Túi Giấy Mỹ Thuật Khâu Chỉ',
+    defaultBtn: 'Rút thiệp màu nước',
+    hint: 'Chạm dấu lá sương mai hoặc vuốt lên để rút thiệp khỏi túi giấy',
+  },
+  'cinema-tuscan-arch-shutters': {
+    badge: 'Cánh Chớp Ban Công Vòm Đá Ý',
+    defaultBtn: 'Mở cửa vòm đá',
+    hint: 'Chạm chốt đồng hoặc vuốt ngang mở hai cánh chớp vòm Địa Trung Hải',
+  },
+  'cinema-sky-garden-arbor': {
+    badge: 'Cổng Hoa Trắng & Mây Xanh Rẽ Lối',
+    defaultBtn: 'Rẽ mây mở cổng hoa',
+    hint: 'Chạm nụ hoa trắng hoặc vuốt nhẹ để màn mây rẽ lối qua cổng hoa',
+  },
+  'cinema-silk-chiffon-wax': {
+    badge: 'Dải Lụa Hoa Bi & Dấu Sáp Hoàng Kim',
+    defaultBtn: 'Tháo lụa mở thiệp',
+    hint: 'Chạm dấu sáp đồng hoặc vuốt ngang tháo dải lụa mở bìa giấy cotton',
+  },
 };
 
 function computeInteractivePullProgress(
@@ -1693,7 +1759,9 @@ function computeInteractivePullProgress(
     case 'cinema-paper-envelope':
     case 'cinema-acrylic-locket':
     case 'cinema-starlight-seal':
-      // Lift ribbon lid / top flap / bell jar / acrylic glass pane / vertical letter flaps
+    case 'cinema-bamboo-butterfly-scroll':
+    case 'cinema-watercolor-stitched-pocket':
+      // Lift ribbon lid / top flap / bell jar / acrylic glass pane / vertical letter flaps / scroll / pocket pull-up
       raw = Math.max(-dy, Math.abs(dy) * 0.85, Math.abs(dx) * 0.55) / 92;
       break;
     case 'book-folio':
@@ -1725,7 +1793,11 @@ function computeInteractivePullProgress(
     case 'cinema-fan-unfold':
     case 'cinema-cottage-door':
     case 'cinema-swan-mirror':
-      // Part doors / tear right / slide vinyl / open window / unfold fan / cottage door / swan mirror
+    case 'cinema-rose-velvet-clasp':
+    case 'cinema-tuscan-arch-shutters':
+    case 'cinema-sky-garden-arbor':
+    case 'cinema-silk-chiffon-wax':
+      // Part doors / tear right / slide vinyl / open window / unfold fan / cottage door / swan mirror / bespoke art covers
       raw = Math.max(Math.abs(dx), Math.abs(dy) * 0.6) / 102;
       break;
     case 'cinema-silk-ribbon-unveil':

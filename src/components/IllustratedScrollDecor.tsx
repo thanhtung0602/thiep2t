@@ -10,6 +10,7 @@ export interface IllustratedScrollSpec {
   midUrl: string;
   botUrl: string;
   outerBgHex: string;
+  sheetMaxWidthClass: string;
   innerPadClass: string;
   compactSingleCol: boolean;
 }
@@ -22,9 +23,10 @@ export const ILLUSTRATED_SCROLL_SPECS: Partial<Record<TemplateCoverLayout, Illus
     midUrl: '/images/backgrounds/bg-fairy-letter-mid.jpg',
     botUrl: '/images/backgrounds/bg-fairy-letter-bot.jpg',
     outerBgHex: '#DCE2CE',
+    sheetMaxWidthClass: 'max-w-[680px]',
     // Percentage vertical padding tracks exact aspect ratio of top/bottom artwork across every screen width
-    innerPadClass: 'px-[9.5%] pt-[32%] pb-[44%] sm:px-[10.5%]',
-    compactSingleCol: false,
+    innerPadClass: 'px-[9.5%] pt-[31%] pb-[43%] sm:px-[10%]',
+    compactSingleCol: true,
   },
   'vn-ngoi-nha-ren-hong': {
     variant: 'cottage-lace',
@@ -33,7 +35,9 @@ export const ILLUSTRATED_SCROLL_SPECS: Partial<Record<TemplateCoverLayout, Illus
     midUrl: '/images/backgrounds/bg-cottage-lace-mid.jpg',
     botUrl: '/images/backgrounds/bg-cottage-lace-bot.jpg',
     outerBgHex: '#E8E3D2',
-    innerPadClass: 'pl-[19.5%] pr-[17.5%] pt-[49%] pb-[54%] sm:pl-[20%] sm:pr-[18%]',
+    // Slightly wider desktop canvas so the lace-framed cream interior stays spacious & readable (~495px)
+    sheetMaxWidthClass: 'max-w-[760px]',
+    innerPadClass: 'pl-[18.5%] pr-[16.5%] pt-[48%] pb-[52%] sm:pl-[19%] sm:pr-[17%]',
     compactSingleCol: true,
   },
   'vn-doi-thien-nga-rococo': {
@@ -43,8 +47,9 @@ export const ILLUSTRATED_SCROLL_SPECS: Partial<Record<TemplateCoverLayout, Illus
     midUrl: '/images/backgrounds/bg-swan-rococo-mid.jpg',
     botUrl: '/images/backgrounds/bg-swan-rococo-bot.jpg',
     outerBgHex: '#EAE0D2',
-    innerPadClass: 'px-[10%] pt-[33%] pb-[31%] sm:px-[10.5%]',
-    compactSingleCol: false,
+    sheetMaxWidthClass: 'max-w-[680px]',
+    innerPadClass: 'px-[9.5%] pt-[32%] pb-[30%] sm:px-[10%]',
+    compactSingleCol: true,
   },
 };
 

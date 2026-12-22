@@ -695,7 +695,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     const isLandscapeFrame =
       signature.frame === 'filmstrip-35mm' || signature.frame === 'film-projector-frame';
     const cardW = compact
-      ? Math.min(258, Math.max(208, Math.round(stageWidth * 0.66)))
+      ? Math.min(258, Math.max(168, Math.min(stageWidth - 16, Math.round(stageWidth * 0.72))))
       : isLandscapeFrame
         ? Math.min(360, Math.round(stageWidth * 0.44))
         : Math.min(316, Math.round(stageWidth * 0.39));

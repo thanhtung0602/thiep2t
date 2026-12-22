@@ -722,7 +722,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const illustratedFrameSpec = resolveIllustratedScrollSpec(resolvedCoverLayout);
   const isIllustratedFrame = Boolean(illustratedFrameSpec);
 
-  const useCompactGrid = isMobileFrame || Boolean(illustratedFrameSpec?.compactSingleCol);
+  const useCompactGrid = isMobileFrame || isIllustratedFrame;
   const twoColClass = useCompactGrid ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
   const threeColClass = useCompactGrid || isIllustratedFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-3';
   const formTwoColClass = useCompactGrid ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
@@ -1317,7 +1317,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               ? `${
                   isMobileFrame
                     ? 'mx-0 my-0 w-full'
-                    : 'mx-auto my-0 w-full max-w-[540px] sm:my-5 sm:rounded-[18px] sm:shadow-[0_24px_72px_-16px_rgba(44,34,24,0.34)]'
+                    : `mx-auto my-0 w-full ${illustratedFrameSpec?.sheetMaxWidthClass || 'max-w-[680px]'} sm:my-5 sm:rounded-[18px] sm:shadow-[0_24px_72px_-16px_rgba(44,34,24,0.34)]`
                 } relative overflow-hidden`
               : isPurePaperSheet
                 ? `${
@@ -1497,8 +1497,12 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             <section
               className={`relative z-20 ${
                 effectiveGuestName || isSeamlessMonolith ? 'mt-0' : '-mt-6'
-              } px-3 ${
-                isMobileFrame ? 'pb-8' : 'px-4 pb-12 sm:pb-14'
+              } ${
+                isIllustratedFrame
+                  ? 'px-1 pb-6'
+                  : isMobileFrame
+                    ? 'px-3 pb-8'
+                    : 'px-4 pb-12 sm:pb-14'
               }`}
             >
               <CardMotionReveal
@@ -1578,7 +1582,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     <CountdownTimer
                       targetIsoDate={card.targetIsoDate}
                       themeId={card.themeId}
-                      compact={isMobileFrame}
+                      compact={useCompactGrid}
                       variant={bodyBlueprint.countdownLayout}
                     />
                   </div>
@@ -1605,7 +1609,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   visualStyle={visualStyle}
                   tokens={tokens}
                   isBirthday={isBirthday}
-                  isMobileFrame={isMobileFrame}
+                  isMobileFrame={useCompactGrid}
                   seamless={isSeamlessMonolith}
                   onSelectDate={isPreview ? onCalendarDateChange : undefined}
                 />
@@ -1624,7 +1628,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           isVipCard,
           isBirthday,
           birthdayAge,
-          isMobileFrame,
+          isMobileFrame: useCompactGrid,
           sectionPadClass,
           cardPadClass,
           twoColClass,
@@ -1666,7 +1670,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     tokens={tokens}
                     eyebrow={isBirthday ? 'Lịch Trình Tiệc Sinh Nhật' : 'Lịch Trình Hôn Lễ'}
                     title="Thời Gian & Địa Điểm"
-                    isMobileFrame={isMobileFrame}
+                    isMobileFrame={useCompactGrid}
                     customAccentColor={customDesign?.customAccentColor}
                     sectionIndex="02"
                   />
@@ -1757,7 +1761,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   >
                     <div
                       className={`relative mx-auto mt-10 max-w-2xl overflow-hidden rounded-3xl border-2 ${timelineCardClasses} ${
-                        isMobileFrame ? 'px-4 py-7' : 'px-5 py-8 sm:px-10 sm:py-10'
+                        useCompactGrid ? 'px-3.5 py-6 sm:px-6 sm:py-7' : 'px-5 py-8 sm:px-9 sm:py-9'
                       } shadow-[0_24px_60px_-20px_rgba(36,24,18,0.28)]`}
                     >
                       <div
@@ -1773,7 +1777,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         </span>
                         <h3
                           className={`mt-2 font-serif font-semibold tracking-wide ${timelineHeadingClass} ${
-                            isMobileFrame ? 'text-xl' : 'text-xl sm:text-3xl'
+                            useCompactGrid ? 'text-lg sm:text-2xl' : 'text-xl sm:text-3xl'
                           }`}
                         >
                           {isBirthday ? 'LỊCH TRÌNH TIỆC SINH NHẬT' : 'LỊCH TRÌNH NGÀY CƯỚI'}
@@ -1794,9 +1798,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                               bidirectional={enableBidirectionalScroll}
                               replayNonce={animationReplayNonce}
                               innerClassName={`grid ${
-                                isMobileFrame
-                                  ? 'grid-cols-[84px_22px_1fr] gap-2'
-                                  : 'grid-cols-[84px_24px_1fr] gap-2.5 sm:grid-cols-[126px_34px_1fr] sm:gap-5'
+                                useCompactGrid
+                                  ? 'grid-cols-[72px_18px_minmax(0,1fr)] gap-2 sm:grid-cols-[88px_22px_minmax(0,1fr)] sm:gap-3'
+                                  : 'grid-cols-[78px_20px_minmax(0,1fr)] gap-2 sm:grid-cols-[106px_26px_minmax(0,1fr)] sm:gap-3.5'
                               } items-stretch`}
                             >
                               <div className="flex items-start justify-end gap-1.5 pt-0.5 text-right sm:gap-2">
@@ -1943,7 +1947,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                     galleryStyleOverride={card.customDesign?.galleryStyle}
                     tokens={tokens}
                     isPreview={isPreview}
-                    isMobileFrame={isMobileFrame}
+                    isMobileFrame={useCompactGrid}
                     isBirthday={isBirthday}
                     pauseAutoPlay={lightboxIndex !== null || !isEnvelopeOpen}
                     onSelectPhoto={(idx) => {
@@ -2075,7 +2079,11 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-[118px_1fr] items-center gap-2">
+                        <div
+                          className={`grid items-center gap-2 ${
+                            useCompactGrid ? 'grid-cols-1 sm:grid-cols-[114px_minmax(0,1fr)]' : 'grid-cols-[114px_minmax(0,1fr)]'
+                          }`}
+                        >
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -2296,7 +2304,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 styleSurfaceClass={styleSurfaceClass}
                 stickerPack={stickerPack}
                 isBirthday={isBirthday}
-                isMobileFrame={isMobileFrame}
+                isMobileFrame={useCompactGrid}
                 sectionPadClass={sectionPadClass}
                 onOpenGift={() => setIsGiftModalOpen(true)}
               />

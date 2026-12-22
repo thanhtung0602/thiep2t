@@ -1237,7 +1237,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
           href={gcalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-3 py-1.5 text-[11px] font-semibold ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-2.5 py-1.5 text-[10.5px] font-semibold sm:px-3 sm:text-[11px] ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
         >
           <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
           <span>Lưu Google Calendar</span>
@@ -1245,7 +1245,7 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
         <button
           type="button"
           onClick={() => downloadIcsFile(payload, `${card.slug}-${ev.id}`)}
-          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-3 py-1.5 text-[11px] font-semibold ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border ${tokens.cardBorder} ${tokens.inputBg} px-2.5 py-1.5 text-[10.5px] font-semibold sm:px-3 sm:text-[11px] ${tokens.headingColor} shadow-2xs transition hover:border-[#C5A059] active:scale-95`}
         >
           <Download className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
           <span>Tải lịch (.ics)</span>
@@ -1297,30 +1297,59 @@ export const CardEventsGrid: React.FC<SharedBodyProps> = React.memo(({
       <div className={`mx-auto mt-8 max-w-4xl divide-y ${tokens.cardBorder} border-y ${tokens.cardBg} sm:mt-10`}>
         {card.events.map((ev, idx) => (
           <BidirectionalRevealBox key={ev.id} delay={idx * 0.08} duration={0.85} yOffset={18} bidirectional={bidirectionalMotion}>
-            <div className={`grid items-center gap-4 px-5 py-6 ${isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-[140px_1fr_auto]'}`}>
-              <div>
-                <p className={`font-serif text-2xl font-bold leading-none ${tokens.headingColor}`}>{ev.time}</p>
-                <p className={`mt-1 text-[10.5px] font-semibold uppercase tracking-widest ${tokens.accentText}`}>{ev.date}</p>
+            {isMobileFrame ? (
+              <div className="space-y-2.5 px-2.5 py-5 text-left sm:px-4 sm:py-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <p className={`font-serif text-xl font-bold leading-none sm:text-2xl ${tokens.headingColor}`}>{ev.time}</p>
+                  <p className={`text-[10px] font-semibold uppercase tracking-widest ${tokens.accentText}`}>{ev.date}</p>
+                </div>
+                <div className="min-w-0">
+                  <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                    <h3 className={`font-serif text-base font-bold leading-snug sm:text-lg ${tokens.headingColor}`}>{ev.title}</h3>
+                  </KineticTextBlock>
+                  <p className={`mt-1 text-xs font-semibold leading-snug ${tokens.bodyColor}`}>{ev.venueName}</p>
+                  <p className={`mt-0.5 text-xs leading-relaxed ${tokens.mutedColor}`}>{ev.address}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {renderCalendarBar(ev, true)}
+                  {ev.mapUrl && (
+                    <a
+                      href={sanitizeExternalUrl(ev.mapUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`mt-2.5 inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border ${tokens.accentBorder} px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider ${tokens.accentText} transition hover:opacity-80`}
+                    >
+                      <MapPin className="h-3.5 w-3.5 shrink-0" /> Bản đồ
+                    </a>
+                  )}
+                </div>
               </div>
-              <div>
-                <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
-                  <h3 className={`font-serif text-lg font-bold ${tokens.headingColor}`}>{ev.title}</h3>
-                </KineticTextBlock>
-                <p className={`mt-0.5 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
-                <p className={`text-xs ${tokens.mutedColor}`}>{ev.address}</p>
-                {renderCalendarBar(ev, true)}
+            ) : (
+              <div className="grid grid-cols-1 items-center gap-4 px-4 py-6 sm:grid-cols-[128px_minmax(0,1fr)_auto] sm:px-5">
+                <div className="min-w-0">
+                  <p className={`font-serif text-2xl font-bold leading-none ${tokens.headingColor}`}>{ev.time}</p>
+                  <p className={`mt-1 text-[10.5px] font-semibold uppercase tracking-widest ${tokens.accentText}`}>{ev.date}</p>
+                </div>
+                <div className="min-w-0">
+                  <KineticTextBlock role="subheading" delay={0.08 + idx * 0.06}>
+                    <h3 className={`font-serif text-lg font-bold leading-snug ${tokens.headingColor}`}>{ev.title}</h3>
+                  </KineticTextBlock>
+                  <p className={`mt-0.5 text-xs font-semibold ${tokens.bodyColor}`}>{ev.venueName}</p>
+                  <p className={`text-xs ${tokens.mutedColor}`}>{ev.address}</p>
+                  {renderCalendarBar(ev, true)}
+                </div>
+                {ev.mapUrl && (
+                  <a
+                    href={sanitizeExternalUrl(ev.mapUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-none border ${tokens.accentBorder} px-4 py-2 text-[11px] font-bold uppercase tracking-wider ${tokens.accentText} transition hover:opacity-80`}
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0" /> Bản đồ
+                  </a>
+                )}
               </div>
-              {ev.mapUrl && (
-                <a
-                  href={sanitizeExternalUrl(ev.mapUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-none border ${tokens.accentBorder} px-4 py-2 text-[11px] font-bold uppercase tracking-wider ${tokens.accentText} transition hover:opacity-80`}
-                >
-                  <MapPin className="h-3.5 w-3.5" /> Bản đồ
-                </a>
-              )}
-            </div>
+            )}
           </BidirectionalRevealBox>
         ))}
       </div>

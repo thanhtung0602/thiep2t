@@ -11,9 +11,9 @@ interface UseCardAutoScrollOptions {
 }
 
 const SPEED_PX_PER_SEC: Record<Exclude<CardAutoScrollSpeed, 'off'>, number> = {
-  slow: 180,
-  gentle: 260,
-  fast: 360,
+  slow: 75,
+  gentle: 115,
+  fast: 165,
 };
 
 /**
@@ -122,11 +122,11 @@ export function useCardAutoScroll({
         return;
       }
 
-      // Snappy smoothstep ease-in over first 0.35s + gentle ease-out over final 120px
+      // Gentle smoothstep ease-in over first 0.65s + soft ease-out over final 140px
       const elapsedSec = (now - startTs) / 1000;
-      const rampT = Math.min(1, elapsedSec / 0.35);
-      const easeInFactor = 0.6 + 0.4 * (rampT * rampT * (3 - 2 * rampT));
-      const easeOutFactor = remaining < 120 ? Math.max(0.4, remaining / 120) : 1;
+      const rampT = Math.min(1, elapsedSec / 0.65);
+      const easeInFactor = 0.4 + 0.6 * (rampT * rampT * (3 - 2 * rampT));
+      const easeOutFactor = remaining < 140 ? Math.max(0.35, remaining / 140) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
       virtualY = Math.min(maxScrollY, virtualY + currentSpeed * dt);

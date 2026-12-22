@@ -3,7 +3,10 @@
 // 1) Official YouTube IFrame Player API (iOS-safe 1x1px opacity:0.001 host — views credit official artist channels!)
 // 2) Built-in Creative Commons (CC BY / CC BY-SA) studio vocal & instrumental tracks
 // 3) Optional custom audio URLs & offline Web Audio piano fallback
-import { OFFICIAL_YOUTUBE_ID_BY_TRACK_ID } from './officialMusicEmbed';
+import {
+  normalizeOfficialYoutubeVideoId,
+  OFFICIAL_YOUTUBE_ID_BY_TRACK_ID,
+} from './officialMusicEmbed';
 
 interface YTPlayerInstance {
   playVideo: () => void;
@@ -15,6 +18,7 @@ interface YTPlayerInstance {
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
+  getIframe?: () => HTMLIFrameElement;
   mute?: () => void;
   unMute: () => void;
   setVolume: (vol: number) => void;
@@ -26,6 +30,7 @@ interface YTNamespace {
     options: {
       height?: string | number;
       width?: string | number;
+      host?: string;
       videoId?: string;
       playerVars?: Record<string, string | number>;
       events?: {
@@ -519,6 +524,7 @@ class RomanticMusicPlayer {
   private ytLoadedVideoId: string | null = null;
   private ytActive = false;
   private ytPendingAction: { videoId: string; play: boolean; token: number } | null = null;
+  private ytWatchdogTimer: number | null = null;
   private isPlaying = false;
   private noteIndex = 0;
   private currentTrackId = 'canon-ivory';
@@ -561,8 +567,8 @@ class RomanticMusicPlayer {
   };
 
   /**
-   * Ensures a persistent iOS-Safari-safe 1x1px opacity:0.001 pointer-events:none host
-   * (NEVER display:none or 0x0, which iOS Safari blocks from playing audio!).
+   * Ensures a persistent iOS-Safari & YouTube-API-compliant host (200x200px, opacity: 0.001,
+   * pointer-events: none). NEVER uses display:none or 0x0 (which iOS Safari & YouTube reject!).
    */
   private ensureYouTubeHost(): HTMLElement | null {
     if (typeof document === 'undefined') return null;
@@ -575,8 +581,8 @@ class RomanticMusicPlayer {
       host.style.position = 'fixed';
       host.style.bottom = '0px';
       host.style.left = '0px';
-      host.style.width = '1px';
-      host.style.height = '1px';
+      host.style.width = '200px';
+      host.style.height = '200px';
       host.style.opacity = '0.001';
       host.style.pointerEvents = 'none';
       host.style.overflow = 'hidden';
@@ -587,6 +593,41 @@ class RomanticMusicPlayer {
       document.body.appendChild(host);
     }
     return document.getElementById('thiep2t-yt-official-player');
+  }
+
+  private clearYouTubeWatchdog() {
+    if (this.ytWatchdogTimer !== null) {
+      window.clearTimeout(this.ytWatchdogTimer);
+      this.ytWatchdogTimer = null;
+    }
+  }
+
+  /**
+   * If YouTube fails to enter PLAYING state within 5.5s (e.g., restricted VEVO embed,
+   * AdBlock filter, or network drop), gracefully falls back to built-in studio wedding audio
+   * so guests never hear silence.
+   */
+  private armYouTubeWatchdog(token: number) {
+    this.clearYouTubeWatchdog();
+    this.ytWatchdogTimer = window.setTimeout(() => {
+      this.ytWatchdogTimer = null;
+      if (token !== this.sessionToken || !this.ytActive || !this.isPlaying) return;
+      try {
+        const state = this.ytPlayer?.getPlayerState?.();
+        if (state === 1) return; // Already PLAYING!
+      } catch {
+        // Proceed with fallback
+      }
+      this.ytActive = false;
+      try {
+        this.ytPlayer?.mute?.();
+        this.ytPlayer?.pauseVideo?.();
+        this.ytPlayer?.stopVideo?.();
+      } catch {
+        // Ignore cleanup
+      }
+      this.startInternal('madly-deeply', undefined, false);
+    }, 5500);
   }
 
   private loadYouTubeIframeApi(onReady: () => void) {
@@ -622,8 +663,15 @@ class RomanticMusicPlayer {
     // Fast synchronous path inside user click/tap gesture (critical for iOS Safari!)
     if (this.ytPlayer && this.ytReady) {
       try {
-        this.ytPlayer.unMute?.();
-        this.ytPlayer.setVolume?.(86);
+        const iframe = this.ytPlayer.getIframe?.();
+        if (iframe) {
+          iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+        }
+        if (shouldPlay) {
+          this.ytPlayer.unMute?.();
+          this.ytPlayer.setVolume?.(86);
+          this.armYouTubeWatchdog(token);
+        }
         if (this.ytLoadedVideoId !== videoId) {
           this.ytLoadedVideoId = videoId;
           if (shouldPlay) {
@@ -642,6 +690,9 @@ class RomanticMusicPlayer {
     }
 
     this.ytPendingAction = { videoId, play: shouldPlay, token };
+    if (shouldPlay) {
+      this.armYouTubeWatchdog(token);
+    }
 
     this.loadYouTubeIframeApi(() => {
       if (!window.YT || typeof window.YT.Player !== 'function') return;
@@ -663,14 +714,16 @@ class RomanticMusicPlayer {
       if (!mountEl) return;
 
       const initialVideoId = this.ytPendingAction.videoId || videoId;
+      const initialAutoPlay = this.ytPendingAction.play ? 1 : 0;
       this.ytLoadedVideoId = initialVideoId;
 
       this.ytPlayer = new window.YT.Player(mountEl, {
-        width: '1',
-        height: '1',
+        width: '200',
+        height: '200',
+        host: 'https://www.youtube.com',
         videoId: initialVideoId,
         playerVars: {
-          autoplay: 0,
+          autoplay: initialAutoPlay,
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -680,11 +733,18 @@ class RomanticMusicPlayer {
           rel: 0,
           iv_load_policy: 3,
           enablejsapi: 1,
-          origin: window.location.origin,
         },
         events: {
           onReady: (ev) => {
             this.ytReady = true;
+            try {
+              const iframe = ev.target.getIframe?.();
+              if (iframe) {
+                iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+              }
+            } catch {
+              // Ignore iframe attr error
+            }
             const pending = this.ytPendingAction;
             this.ytPendingAction = null;
             if (!pending) {
@@ -744,6 +804,7 @@ class RomanticMusicPlayer {
             }
             if (ev.data === 1) {
               // PLAYING
+              this.clearYouTubeWatchdog();
               this.clearPendingAutoPlay();
               if (!this.isPlaying) {
                 this.isPlaying = true;
@@ -767,6 +828,7 @@ class RomanticMusicPlayer {
           },
           onError: () => {
             // If YouTube owner restricted embedding or video is unavailable, fall back cleanly to built-in romantic audio
+            this.clearYouTubeWatchdog();
             if (!this.ytActive) return;
             this.ytActive = false;
             this.startInternal('madly-deeply', undefined, false);
@@ -777,10 +839,12 @@ class RomanticMusicPlayer {
   }
 
   private resolveYoutubeVideoId(trackId: string, explicitYoutubeId?: string): string | null {
-    if (explicitYoutubeId && /^[A-Za-z0-9_-]{11}$/.test(explicitYoutubeId.trim())) {
-      return explicitYoutubeId.trim();
+    if (OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId]) {
+      return OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId];
     }
-    return OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId] || null;
+    const normalized = normalizeOfficialYoutubeVideoId(explicitYoutubeId);
+    if (normalized) return normalized;
+    return null;
   }
 
   /**
@@ -788,6 +852,7 @@ class RomanticMusicPlayer {
    * so playerRef.playVideo() runs synchronously inside the tap gesture on iOS Safari & Chrome!
    */
   public prepare(trackId = 'yt-em-dong-y-i-do', _customAudioUrl?: string, youtubeVideoId?: string) {
+    if (this.isPlaying) return;
     const ytId = this.resolveYoutubeVideoId(trackId, youtubeVideoId);
     if (ytId) {
       this.createOrUpdateYouTubePlayer(ytId, false, this.sessionToken);
@@ -1139,6 +1204,9 @@ class RomanticMusicPlayer {
     autoMode = false,
     youtubeVideoId?: string
   ) {
+    if (autoMode && this.isPlaying && this.currentTrackId === trackId) {
+      return;
+    }
     this.stop();
     const token = ++this.sessionToken;
     this.bindVisibilityListener();
@@ -1261,6 +1329,7 @@ class RomanticMusicPlayer {
   }
 
   public stop() {
+    this.clearYouTubeWatchdog();
     this.clearPendingAutoPlay();
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;

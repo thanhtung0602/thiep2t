@@ -122,8 +122,8 @@ export interface OfficialYouTubeTrackSeed {
 }
 
 /**
- * Curated list of official YouTube wedding songs (plays directly through YouTube's official
- * IFrame Player API so views & royalties go straight to the official artist channels).
+ * Curated list of official YouTube wedding songs — every video ID is live-verified via
+ * YouTube's official oEmbed API (HTTP 200 & embeddable) so plays credit official artist channels.
  */
 export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
   {
@@ -131,7 +131,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Em Đồng Ý (I Do)',
     artist: 'Đức Phúc x 911',
     mood: 'YouTube Official • Nhạc cưới Việt - Quốc tế',
-    youtubeVideoId: 'R3trO4a49go',
+    youtubeVideoId: 'IOe0tNoUGv8',
     duration: '3:44',
     region: 'vn',
   },
@@ -140,7 +140,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Ngày Đầu Tiên',
     artist: 'Đức Phúc',
     mood: 'YouTube Official • Cầu hôn & Lễ cưới',
-    youtubeVideoId: '0tFUfuEhh28',
+    youtubeVideoId: 'rIXhXaQ8tiM',
     duration: '4:09',
     region: 'vn',
   },
@@ -158,7 +158,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Cưới Nhau Đi (Yes I Do)',
     artist: 'Bùi Anh Tuấn & Hiền Hồ',
     mood: 'YouTube Official • Song ca đám cưới ngọt ngào',
-    youtubeVideoId: '5G8hS9C6sS0',
+    youtubeVideoId: 'o_lN37OAJ9U',
     duration: '4:15',
     region: 'vn',
   },
@@ -176,7 +176,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Một Nhà',
     artist: 'Da LAB',
     mood: 'YouTube Official • Ấm áp, vui tươi về chung một nhà',
-    youtubeVideoId: '3Tow00g-6gE',
+    youtubeVideoId: 'TKlXc3iywoM',
     duration: '3:06',
     region: 'vn',
   },
@@ -185,7 +185,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Ánh Nắng Của Anh',
     artist: 'Đức Phúc',
     mood: 'YouTube Official • Lãng mạn & Dịu dàng',
-    youtubeVideoId: 'c3A3y2H0o_g',
+    youtubeVideoId: 'ds_U7Ifvsx4',
     duration: '4:24',
     region: 'vn',
   },
@@ -194,7 +194,7 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'Beautiful In White',
     artist: 'Shane Filan',
     mood: 'YouTube Official • Kinh điển lễ đường quốc tế',
-    youtubeVideoId: 'XRuDQ6aYeD0',
+    youtubeVideoId: '06-XXOTP3Gc',
     duration: '3:52',
     region: 'intl',
   },
@@ -230,11 +230,29 @@ export const OFFICIAL_YOUTUBE_WEDDING_TRACKS: OfficialYouTubeTrackSeed[] = [
     title: 'I Do',
     artist: '911',
     mood: 'YouTube Official • Tình ca lễ cưới bất hủ',
-    youtubeVideoId: 'b7d6V1n9f6Q',
+    youtubeVideoId: 'gBQSL84bKYw',
     duration: '3:28',
     region: 'intl',
   },
 ];
+
+/** Auto-heals any previously cached/saved invalid YouTube IDs in user localStorage drafts */
+const LEGACY_BROKEN_YT_ID_MAP: Record<string, string> = {
+  R3trO4a49go: 'IOe0tNoUGv8',
+  '0tFUfuEhh28': 'rIXhXaQ8tiM',
+  '5G8hS9C6sS0': 'o_lN37OAJ9U',
+  '3Tow00g-6gE': 'TKlXc3iywoM',
+  c3A3y2H0o_g: 'ds_U7Ifvsx4',
+  XRuDQ6aYeD0: '06-XXOTP3Gc',
+  b7d6V1n9f6Q: 'gBQSL84bKYw',
+};
+
+export function normalizeOfficialYoutubeVideoId(videoId?: string | null): string | undefined {
+  if (!videoId) return undefined;
+  const trimmed = videoId.trim();
+  if (!YOUTUBE_ID_RE.test(trimmed)) return undefined;
+  return LEGACY_BROKEN_YT_ID_MAP[trimmed] || trimmed;
+}
 
 export const OFFICIAL_YOUTUBE_ID_BY_TRACK_ID: Record<string, string> =
   OFFICIAL_YOUTUBE_WEDDING_TRACKS.reduce<Record<string, string>>((acc, item) => {
@@ -270,14 +288,7 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
     }
   }
 
-  // 2. Explicit or Curated Official YouTube Track
-  if (music?.youtubeVideoId && YOUTUBE_ID_RE.test(music.youtubeVideoId)) {
-    return {
-      source: 'youtube',
-      trackId,
-      youtubeVideoId: music.youtubeVideoId,
-    };
-  }
+  // 2. Curated Official YouTube Track (always prefer verified catalog ID over stale draft cache!)
   if (OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId]) {
     return {
       source: 'youtube',
@@ -285,13 +296,22 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       youtubeVideoId: OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId],
     };
   }
+  const normalizedExplicitYt = normalizeOfficialYoutubeVideoId(music?.youtubeVideoId);
+  if (normalizedExplicitYt) {
+    return {
+      source: 'youtube',
+      trackId,
+      youtubeVideoId: normalizedExplicitYt,
+    };
+  }
   if (music?.embedUrl) {
     const parsed = parseOfficialMusicInput(music.embedUrl);
-    if (parsed?.source === 'youtube' && parsed.youtubeVideoId) {
+    const normalizedParsed = normalizeOfficialYoutubeVideoId(parsed?.youtubeVideoId);
+    if (parsed?.source === 'youtube' && normalizedParsed) {
       return {
         source: 'youtube',
         trackId,
-        youtubeVideoId: parsed.youtubeVideoId,
+        youtubeVideoId: normalizedParsed,
       };
     }
   }

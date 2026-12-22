@@ -364,20 +364,24 @@ const StandardCreateEditorPage: React.FC = () => {
     };
   }, []);
 
-  // Auto-play the card's selected music when entering Studio (or changing track), unless user explicitly muted
+  // Pre-warm the card's selected music when entering Studio (never stomp over an already-playing user-clicked track!)
   const studioTrackId =
     !isVip && draft.music.trackId === 'custom' ? 'yt-em-dong-y-i-do' : draft.music.trackId;
   const studioCustomAudioUrl = isVip ? draft.music.customAudioUrl : undefined;
   const studioYoutubeVideoId = draft.music.youtubeVideoId;
 
   useEffect(() => {
-    if (!draft.music.enabled) {
+    if (!draft.music.enabled || draft.music.source === 'spotify') {
       musicPlayer.stop();
       return;
     }
     if (studioMusicMutedRef.current) return;
-    musicPlayer.startAuto(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
-  }, [draft.music.enabled, studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId]);
+    // If user just clicked a song or "Gắn nhạc", keep that live playback running without calling stop()!
+    if (musicPlayer.getPlayingState() && musicPlayer.getCurrentTrackId() === studioTrackId) {
+      return;
+    }
+    musicPlayer.prepare(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId);
+  }, [draft.music.enabled, draft.music.source, studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId]);
 
   useEffect(() => {
     if (draft.isPublished && draft.slug) {

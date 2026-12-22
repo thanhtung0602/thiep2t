@@ -117,6 +117,9 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
     if (isYt && track.youtubeVideoId) {
       setLinkInput(`https://www.youtube.com/watch?v=${track.youtubeVideoId}`);
     }
+    // Start playing immediately inside the user's click gesture so sound plays right away!
+    musicPlayer.start(track.id, undefined, isYt ? track.youtubeVideoId : undefined);
+    onPreviewStateChange?.(track.id);
   };
 
   const handleTogglePreview = (track: (typeof MUSIC_TRACKS)[number]) => {

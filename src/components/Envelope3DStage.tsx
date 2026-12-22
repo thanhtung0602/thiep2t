@@ -545,6 +545,7 @@ export function resolveEnvelope3DArchitecture(
 export interface Envelope3DStageProps {
   isOpen: boolean;
   onStartOpen?: () => void;
+  onFinishingStart?: () => void;
   onPeekChange?: (peeking: boolean) => void;
   onOpen: () => void;
   groomName: string;
@@ -1825,6 +1826,7 @@ function computeInteractivePullProgress(
 export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   isOpen,
   onStartOpen,
+  onFinishingStart,
   onPeekChange,
   onOpen,
   groomName,
@@ -2077,67 +2079,64 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     setTilt({ rx: 0, ry: 0 });
     setPhase('unsealing');
 
-    // Tactile 3-beat physical stationery rituals glide open slowly & smoothly with zero frozen tail wait!
+    // Tactile 3-beat physical stationery rituals glide open smoothly, then seamlessly zoom from envelope photo into full wedding card!
+    const beginZoomHandoff = () => {
+      setPhase('finishing');
+      onFinishingStart?.();
+    };
+
     if (isCinemaLuxuryStyle) {
-      const tFin = window.setTimeout(() => {
-        setPhase('finishing');
-      }, 2850);
+      const tFin = window.setTimeout(beginZoomHandoff, 2350);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 4100);
+      }, 3550);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     if (isEditorialCoverStyle) {
-      const tFin = window.setTimeout(() => {
-        setPhase('finishing');
-      }, 2400);
+      const tFin = window.setTimeout(beginZoomHandoff, 2150);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 3650);
+      }, 3350);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     if (isFullScreenStyle) {
-      const tFin = window.setTimeout(() => {
-        setPhase('finishing');
-      }, 2400);
+      const tFin = window.setTimeout(beginZoomHandoff, 2150);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 3650);
+      }, 3350);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     const liftDelay =
       architecture === 'classic-envelope'
-        ? 1080
+        ? 1020
         : architecture === 'ticket-sleeve' || architecture === 'postage-airmail-tear'
-          ? 1020
+          ? 980
           : architecture === 'vinyl-turntable'
-            ? 1040
+            ? 1000
             : architecture === 'book-folio' || architecture === 'magnetic-book-clasp'
-              ? 1000
-              : 960;
+              ? 960
+              : 920;
 
     const holdAfterLift =
       architecture === 'vinyl-turntable' || architecture === 'book-folio' || architecture === 'trifold-gate'
-        ? 1680
-        : 1580;
+        ? 1450
+        : 1350;
 
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
     }, liftDelay);
 
-    const t2 = window.setTimeout(() => {
-      setPhase('finishing');
-    }, liftDelay + holdAfterLift);
+    const t2 = window.setTimeout(beginZoomHandoff, liftDelay + holdAfterLift);
 
     const t3 = window.setTimeout(() => {
       onOpen();
-    }, liftDelay + holdAfterLift + 1150);
+    }, liftDelay + holdAfterLift + 1180);
 
     timersRef.current = [t1, t2, t3];
   };
@@ -2472,19 +2471,31 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
         <motion.div
           ref={stageOverlayRef}
           key={`envelope-3d-${architecture}-${themeId}`}
-          initial={{ opacity: 1 }}
-          animate={{ opacity: isFinishing ? 0 : 1 }}
-          exit={{ opacity: 0, transition: { duration: 1.25, ease: [0.37, 0.04, 0.22, 1] } }}
+          initial={{ opacity: 1, scale: 1, y: 0 }}
+          animate={
+            isFinishing
+              ? { opacity: 0, scale: isCompactViewport ? 1.24 : 1.3, y: -14 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          exit={{
+            opacity: 0,
+            transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+          }}
           transition={
             isFinishing
-              ? { duration: 1.25, ease: [0.37, 0.04, 0.22, 1] }
+              ? {
+                  scale: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+                  y: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 0.92, delay: 0.16, ease: [0.22, 1, 0.36, 1] },
+                }
               : { duration: 0 }
           }
           onMouseMove={contained ? undefined : handleStageMouseMove}
           onMouseLeave={contained ? undefined : handleStageMouseLeave}
           style={{
             background: isFullOverlayStyle ? 'transparent' : palette.backdrop,
-            willChange: 'opacity',
+            transformOrigin: '50% 44%',
+            willChange: 'transform, opacity',
           }}
           className={
             contained

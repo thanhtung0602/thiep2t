@@ -246,17 +246,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
   const [internalEnvelopeOpen, setInternalEnvelopeOpen] = useState(isPreview);
   const [isEnvelopeOpening, setIsEnvelopeOpening] = useState(false);
+  const [isEnvelopeZooming, setIsEnvelopeZooming] = useState(false);
   const [isEnvelopePeeking, setIsEnvelopePeeking] = useState(false);
   const isEnvelopeOpen =
     envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalEnvelopeOpen;
   // Strictly hide the underlying wedding card until the user starts opening or dragging the envelope
-  const isCardBodyVisible = isEnvelopeOpen || isEnvelopeOpening || isEnvelopePeeking;
+  const isCardBodyVisible = isEnvelopeOpen || isEnvelopeOpening || isEnvelopeZooming || isEnvelopePeeking;
 
   // Reset envelope sealed state whenever navigating to a different live invitation slug
   useEffect(() => {
     if (!isPreview) {
       setInternalEnvelopeOpen(false);
       setIsEnvelopeOpening(false);
+      setIsEnvelopeZooming(false);
       setIsEnvelopePeeking(false);
     }
   }, [card.slug, isPreview]);
@@ -265,6 +267,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   useEffect(() => {
     if (!isEnvelopeOpen) {
       setIsEnvelopeOpening(false);
+      setIsEnvelopeZooming(false);
       setIsEnvelopePeeking(false);
     }
   }, [isEnvelopeOpen]);
@@ -559,6 +562,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
   const handleStartEnvelopeAudio = () => {
     setIsEnvelopeOpening(true);
+    setIsEnvelopeZooming(false);
     if (card.music.enabled && !isPreview && !userMutedRef.current) {
       musicPlayer.unlockAudioContext();
       if (!musicPlayer.getPlayingState()) {
@@ -568,8 +572,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     }
   };
 
+  const handleEnvelopeFinishingStart = () => {
+    scrollCardToTop();
+    setIsEnvelopeZooming(true);
+  };
+
   const handleOpenEnvelope = () => {
     scrollCardToTop();
+    setIsEnvelopeZooming(false);
     if (onEnvelopeOpenChange) {
       onEnvelopeOpenChange(true);
     } else {
@@ -1070,6 +1080,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       <EnvelopeOverlay
         isOpen={isEnvelopeOpen}
         onStartOpen={handleStartEnvelopeAudio}
+        onFinishingStart={handleEnvelopeFinishingStart}
         onPeekChange={setIsEnvelopePeeking}
         onOpen={handleOpenEnvelope}
         groomName={card.groom.shortName || card.groom.fullName}
@@ -1303,14 +1314,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         </div>
       )}
 
-      {/* ONE SINGLE OUTER INVITATION SHEET (Pure matte cotton paper for stationery sheets; translucent frosted glass over cover photo for others) */}
+      {/* ONE SINGLE OUTER INVITATION SHEET (Pre-warmed at 0.78x during envelope unsealing, then zooms smoothly to 1x in sync with envelope photo expansion!) */}
       <div
         data-seamless-sheet={seamlessSheet ? 'true' : undefined}
         aria-hidden={!isCardBodyVisible || undefined}
-        className={`relative z-10 transition-opacity duration-200 ${
-          isCardBodyVisible
+        className={`relative z-10 ${
+          isEnvelopeOpen || isEnvelopeZooming
             ? 'opacity-100 visible'
-            : 'pointer-events-none select-none opacity-0 invisible'
+            : isEnvelopePeeking
+              ? 'opacity-95 visible'
+              : 'pointer-events-none select-none opacity-0 invisible'
         } ${
           seamlessSheet
             ? isIllustratedFrame
@@ -1352,9 +1365,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 } shadow-[0_28px_85px_rgba(0,0,0,0.28)] ring-1 ring-inset ring-[#C5A059]/30`
               : ''
         }`}
-        style={
-          seamlessSheet
-            ? {
+        style={{
+          ...(seamlessSheet
+            ? ({
                 backgroundImage: isIllustratedFrame
                   ? 'none'
                   : isPurePaperSheet
@@ -1364,15 +1377,27 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                 '--seamless-accent': seamlessSheet.accentHex,
                 '--seamless-border': seamlessSheet.softBorderHex,
                 '--seamless-surface': seamlessSheet.softSurfaceBg,
-              } as React.CSSProperties
+              } as React.CSSProperties)
             : canvasMode === 'illustrated-stationery'
               ? {
                   backgroundImage:
                     'radial-gradient(rgba(197,160,89,0.16) 1.2px, transparent 1.2px)',
                   backgroundSize: '22px 22px',
                 }
-              : undefined
-        }
+              : {}),
+          ...(!isEnvelopeOpen && (isEnvelopeOpening || isEnvelopeZooming)
+            ? {
+                transformOrigin: '50% 18vh',
+                transform: isEnvelopeZooming
+                  ? 'scale(1) translate3d(0, 0, 0)'
+                  : 'scale(0.78) translate3d(0, 34px, 0)',
+                transition: isEnvelopeZooming
+                  ? 'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 880ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  : 'none',
+                willChange: 'transform, opacity',
+              }
+            : {}),
+        }}
       >
       {/* Extended Seamless Scrollable Illustrated Canvas (Top Artwork + Seamless Middle Scroll + Added Side Ornaments + Bottom Artwork) */}
       {illustratedFrameSpec && <IllustratedScrollBackdrop spec={illustratedFrameSpec} />}

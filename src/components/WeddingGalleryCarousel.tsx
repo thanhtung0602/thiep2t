@@ -612,6 +612,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     const signature = resolveTemplateGallerySignature(coverLayout, galleryStyleOverride);
     const total = gallery.length;
     const stageRef = useRef<HTMLDivElement | null>(null);
+    const ribbonRef = useRef<HTMLDivElement | null>(null);
     const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
     const didSwipeRef = useRef(false);
 
@@ -746,6 +747,759 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       duration: 0.62,
       ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     };
+
+    // === NEW MODERN LAYOUT 1: EDITORIAL MASONRY GRID (Lưới Nghệ Thuật Masonry) ===
+    if (signature.stageMode === 'editorial-masonry-grid') {
+      const colCount = isMobileFrame ? 2 : 3;
+      const columns: { url: string; idx: number }[][] = Array.from({ length: colCount }, () => []);
+      gallery.forEach((url, idx) => {
+        columns[idx % colCount].push({ url, idx });
+      });
+      const aspectCycle = [
+        'aspect-[3/4.25]',
+        'aspect-[4/4.2]',
+        'aspect-[3/3.7]',
+        'aspect-[4/4.85]',
+        'aspect-[1/1.05]',
+        'aspect-[3/4]',
+      ];
+      return (
+        <div className="mx-auto mt-6 w-full max-w-4xl select-none">
+          <div
+            className={`grid gap-2.5 sm:gap-3.5 ${
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+            }`}
+          >
+            {columns.map((colItems, colIdx) => (
+              <div
+                key={`masonry-col-${colIdx}`}
+                className={`flex flex-col gap-2.5 sm:gap-3.5 ${
+                  colIdx === 1 ? 'pt-3 sm:pt-6' : colIdx === 2 ? 'pt-1.5 sm:pt-3' : ''
+                }`}
+              >
+                {colItems.map(({ url, idx }) => {
+                  const focal = focalPoints?.[url] || { x: 50, y: 50 };
+                  const aspectClass = aspectCycle[idx % aspectCycle.length];
+                  return (
+                    <div
+                      key={`masonry-${idx}-${url.slice(0, 24)}`}
+                      data-image-asset={`gallery:${idx}`}
+                      onClick={(e) => {
+                        if (isPreview) e.stopPropagation();
+                        onSelectPhoto(idx);
+                      }}
+                      className="group relative cursor-pointer overflow-hidden rounded-[18px] border border-[#E6D09E]/80 bg-white/60 p-1.5 shadow-[0_14px_34px_-14px_rgba(32,22,12,0.26)] transition duration-300 hover:-translate-y-1 hover:border-[#C5A059]"
+                    >
+                      <div className={`relative w-full overflow-hidden rounded-[13px] bg-black/5 ${aspectClass}`}>
+                        <img
+                          src={url}
+                          data-image-asset={`gallery:${idx}`}
+                          alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                          draggable={false}
+                          loading="lazy"
+                          decoding="async"
+                          style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                          className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <p className={`mt-3.5 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Chạm trực tiếp vào bất kỳ khung ảnh nào để thay ảnh hoặc căn lại góc'
+              : `${signature.captionLabel} • Chạm vào từng bức ảnh để xem kích thước đầy đủ`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 2: BENTO COLLAGE LUXURY (Bento Collage Tạp Chí) ===
+    if (signature.stageMode === 'bento-collage-luxury') {
+      const renderBentoTile = (url: string, idx: number, extraClass: string) => {
+        const focal = focalPoints?.[url] || { x: 50, y: 50 };
+        return (
+          <div
+            key={`bento-${idx}-${url.slice(0, 24)}`}
+            data-image-asset={`gallery:${idx}`}
+            onClick={(e) => {
+              if (isPreview) e.stopPropagation();
+              onSelectPhoto(idx);
+            }}
+            className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-[#E6D09E]/80 bg-white/55 p-1.5 shadow-[0_16px_38px_-14px_rgba(30,22,14,0.26)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C5A059] ${extraClass}`}
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-[15px] bg-black/5">
+              <img
+                src={url}
+                data-image-asset={`gallery:${idx}`}
+                alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                draggable={false}
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </div>
+          </div>
+        );
+      };
+
+      const topHero = gallery.slice(0, 3);
+      const restPhotos = gallery.slice(3);
+
+      return (
+        <div className="mx-auto mt-6 w-full max-w-4xl select-none space-y-2.5 sm:space-y-3.5">
+          {/* Primary Asymmetric Bento Mosaic */}
+          {isMobileFrame ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              {topHero[0] && renderBentoTile(topHero[0], 0, 'col-span-2 aspect-[16/11]')}
+              {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/3.7]')}
+              {topHero[2] && renderBentoTile(topHero[2], 2, 'aspect-[3/3.7]')}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              {topHero[0] &&
+                renderBentoTile(
+                  topHero[0],
+                  0,
+                  topHero.length === 1
+                    ? 'sm:col-span-12 aspect-[16/10]'
+                    : 'sm:col-span-7 sm:row-span-2 aspect-[4/4.3] sm:aspect-auto sm:min-h-[380px]'
+                )}
+              {topHero[1] &&
+                renderBentoTile(
+                  topHero[1],
+                  1,
+                  topHero.length === 2
+                    ? 'sm:col-span-5 sm:row-span-2 aspect-[4/4.3] sm:aspect-auto sm:min-h-[380px]'
+                    : 'sm:col-span-5 aspect-[4/3.1]'
+                )}
+              {topHero[2] && renderBentoTile(topHero[2], 2, 'sm:col-span-5 aspect-[4/3.1]')}
+            </div>
+          )}
+
+          {/* Secondary Clean Bento Row */}
+          {restPhotos.length > 0 && (
+            <div
+              className={`grid gap-2.5 sm:gap-3 ${
+                isMobileFrame
+                  ? 'grid-cols-2'
+                  : restPhotos.length === 1
+                    ? 'grid-cols-1'
+                    : restPhotos.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-2 sm:grid-cols-3'
+              }`}
+            >
+              {restPhotos.map((url, offset) => {
+                const idx = offset + 3;
+                const isWideFinisher =
+                  isMobileFrame && restPhotos.length % 2 === 1 && offset === restPhotos.length - 1;
+                return renderBentoTile(
+                  url,
+                  idx,
+                  isWideFinisher ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/4.6]'
+                );
+              })}
+            </div>
+          )}
+
+          <p className={`pt-1 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Bố cục Bento Tạp chí • Chạm ảnh bất kỳ để thay đổi hoặc căn khung'
+              : `${signature.captionLabel} • Chạm vào từng ảnh để phóng to sắc nét`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 3: ARCH GALLERY COLONADE (Hành Lang Vòm Kiến Trúc) ===
+    if (signature.stageMode === 'arch-gallery-colonade') {
+      return (
+        <div className="mx-auto mt-6 w-full max-w-4xl select-none">
+          <div
+            className={`grid gap-3 sm:gap-5 ${
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+            }`}
+          >
+            {gallery.map((url, idx) => {
+              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const centerElevate = !isMobileFrame && idx % 3 === 1 ? 'sm:-translate-y-2' : '';
+              return (
+                <div
+                  key={`arch-col-${idx}-${url.slice(0, 24)}`}
+                  data-image-asset={`gallery:${idx}`}
+                  onClick={(e) => {
+                    if (isPreview) e.stopPropagation();
+                    onSelectPhoto(idx);
+                  }}
+                  className={`group flex cursor-pointer flex-col items-center transition duration-300 hover:-translate-y-1.5 ${centerElevate}`}
+                >
+                  <div className="w-full overflow-hidden rounded-t-[999px] rounded-b-[16px] border-[1.5px] border-[#D8BC83]/90 bg-gradient-to-b from-[#FFFDF9] to-[#F6EEDF] p-1.5 shadow-[0_18px_38px_-14px_rgba(38,28,16,0.28)]">
+                    <div className="relative aspect-[3/4.35] w-full overflow-hidden rounded-t-[999px] rounded-b-[11px] border border-[#E9D9B6]/80 bg-black/5">
+                      <img
+                        src={url}
+                        data-image-asset={`gallery:${idx}`}
+                        alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                        draggable={false}
+                        loading="lazy"
+                        decoding="async"
+                        style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                        className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      />
+                    </div>
+                  </div>
+                  <span
+                    className={`mt-2 font-serif text-[10.5px] tracking-[0.22em] opacity-75 ${tokens.headingColor}`}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className={`mt-3 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Hành lang khung vòm châu Âu • Chạm trực tiếp từng khung vòm để đổi ảnh'
+              : `${signature.captionLabel} • Chạm vào khung vòm để xem ảnh lớn`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 4: POLAROID SCRAPBOOK WALL (Tường Ảnh Kỷ Niệm Polaroid) ===
+    if (signature.stageMode === 'polaroid-scrapbook-wall') {
+      const tilts = ['-rotate-[2.2deg]', 'rotate-[1.9deg]', '-rotate-[1.4deg]', 'rotate-[2.3deg]', '-rotate-[1.8deg]', 'rotate-[1.5deg]'];
+      return (
+        <div className="mx-auto mt-6 w-full max-w-4xl select-none px-1">
+          <div
+            className={`grid gap-4 sm:gap-6 ${
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+            }`}
+          >
+            {gallery.map((url, idx) => {
+              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const tiltClass = tilts[idx % tilts.length];
+              return (
+                <div
+                  key={`pol-wall-${idx}-${url.slice(0, 24)}`}
+                  data-image-asset={`gallery:${idx}`}
+                  onClick={(e) => {
+                    if (isPreview) e.stopPropagation();
+                    onSelectPhoto(idx);
+                  }}
+                  className={`group relative cursor-pointer ${tiltClass} rounded-[6px] border border-[#E7DEC9] bg-[#FFFDF9] p-2 pb-7 shadow-[0_14px_30px_-10px_rgba(38,28,18,0.28)] transition duration-300 hover:z-20 hover:rotate-0 hover:-translate-y-1 sm:p-2.5 sm:pb-8`}
+                >
+                  {/* Translucent Champagne Gold Washi Tape Pin */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-2.5 left-1/2 z-10 h-4 w-12 -translate-x-1/2 -rotate-2 rounded-[2px] border border-[#D4B475]/45 bg-[#F2DFB4]/75 shadow-2xs"
+                  />
+                  <div className="relative aspect-[4/4.7] w-full overflow-hidden rounded-[2px] bg-[#F3EFE8]">
+                    <img
+                      src={url}
+                      data-image-asset={`gallery:${idx}`}
+                      alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                      className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute inset-x-2.5 bottom-1.5 flex items-center justify-between font-serif text-[10px] italic text-[#6B5D4D]">
+                    <span className="truncate">{isBirthday ? 'Kỷ niệm đẹp' : 'Love Story'}</span>
+                    <span className="shrink-0 font-semibold text-[#9A7A43]">
+                      #{String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className={`mt-4 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Tường ảnh Polaroid dán băng keo vàng • Chạm từng tấm để đổi ảnh'
+              : `${signature.captionLabel} • Chạm vào từng tấm Polaroid để phóng to`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 5: SPLIT SHOWCASE HERO + CLICKABLE GRID (Ảnh Chủ Đạo & Lưới Phụ) ===
+    if (signature.stageMode === 'split-showcase-grid') {
+      const currentUrl = gallery[safeIndex];
+      const currentFocal = focalPoints?.[currentUrl] || { x: 50, y: 50 };
+      return (
+        <div className="mx-auto mt-6 w-full max-w-4xl select-none">
+          <div
+            className={`grid items-stretch gap-3 sm:gap-4 ${
+              isMobileFrame ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+            }`}
+          >
+            {/* Large Crisp Featured Photo */}
+            <div
+              onPointerDown={handleStagePointerDown}
+              onPointerUp={handleStagePointerUp}
+              onPointerCancel={() => {
+                pointerStartRef.current = null;
+              }}
+              style={{ touchAction: 'pan-y' }}
+              className={`relative ${isMobileFrame ? '' : 'md:col-span-7'}`}
+            >
+              <div
+                data-image-asset={`gallery:${safeIndex}`}
+                onClick={(e) => {
+                  if (didSwipeRef.current) {
+                    didSwipeRef.current = false;
+                    return;
+                  }
+                  if (isPreview) e.stopPropagation();
+                  onSelectPhoto(safeIndex);
+                }}
+                className="relative aspect-[4/4.6] w-full cursor-pointer overflow-hidden rounded-[22px] border border-[#E6D09E]/85 bg-white/55 p-1.5 shadow-[0_22px_50px_-14px_rgba(30,22,14,0.3)] md:h-full md:aspect-[4/4.5]"
+              >
+                <div className="relative h-full w-full overflow-hidden rounded-[17px] bg-black/10">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.img
+                      key={`split-hero-${safeIndex}-${currentUrl}`}
+                      src={currentUrl}
+                      data-image-asset={`gallery:${safeIndex}`}
+                      alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
+                      draggable={false}
+                      loading="eager"
+                      decoding="async"
+                      initial={{ opacity: 0.2, scale: 1.05 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0.15, scale: 0.99 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                      className="h-full w-full select-none object-cover"
+                    />
+                  </AnimatePresence>
+
+                  {shouldAutoAdvance && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[3px] bg-white/25">
+                      <motion.div
+                        key={`split-prog-${activeStep}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: autoIntervalMs / 1000, ease: 'linear' }}
+                        style={{ transformOrigin: 'left center' }}
+                        className="h-full w-full bg-gradient-to-r from-[#E2C275] via-[#FFF1C2] to-[#C5A059]"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {total > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePrev();
+                    }}
+                    aria-label="Ảnh trước"
+                    className="absolute left-3.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/42 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-black/65"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNext();
+                    }}
+                    aria-label="Ảnh tiếp theo"
+                    className="absolute right-3.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/60 bg-black/42 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-black/65"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Companion Interactive Mini-Grid */}
+            {total > 1 && (
+              <div
+                className={`grid content-start gap-2 sm:gap-2.5 ${
+                  isMobileFrame ? 'grid-cols-3' : 'grid-cols-3 md:col-span-5 md:grid-cols-2'
+                }`}
+              >
+                {gallery.map((thumbUrl, idx) => {
+                  const active = idx === safeIndex;
+                  const f = focalPoints?.[thumbUrl] || { x: 50, y: 50 };
+                  return (
+                    <button
+                      key={`split-thumb-${idx}-${thumbUrl.slice(0, 20)}`}
+                      type="button"
+                      data-image-asset={`gallery:${idx}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        jumpToIndex(idx);
+                      }}
+                      aria-label={`Chọn ảnh ${idx + 1}`}
+                      className={`group relative aspect-[4/4.2] w-full cursor-pointer overflow-hidden rounded-[14px] border p-1 transition-all duration-300 ${
+                        active
+                          ? 'border-[#C5A059] bg-white shadow-md ring-2 ring-[#C5A059]/45'
+                          : 'border-white/70 bg-white/45 opacity-80 hover:border-[#C5A059]/70 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="h-full w-full overflow-hidden rounded-[10px]">
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          draggable={false}
+                          loading="lazy"
+                          decoding="async"
+                          style={{ objectPosition: `${f.x}% ${f.y}%` }}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <p className={`mt-3 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? `Chạm ảnh lớn để đổi ảnh #${safeIndex + 1} • Chạm lưới ảnh phụ để chuyển nhanh`
+              : `${signature.captionLabel} • Chạm ô ảnh bất kỳ để xem cận cảnh`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 6: PANORAMIC RIBBON SCROLL (Dải Triển Lãm Vuốt Ngang) ===
+    if (signature.stageMode === 'panoramic-ribbon-scroll') {
+      const scrollRibbon = (dir: -1 | 1) => {
+        const el = ribbonRef.current;
+        if (!el) return;
+        el.scrollBy({ left: dir * (isMobileFrame ? 240 : 320), behavior: 'smooth' });
+      };
+      return (
+        <div className="relative mx-auto mt-6 w-full max-w-4xl select-none">
+          <div
+            ref={ribbonRef}
+            className="no-scrollbar flex snap-x snap-mandatory items-end gap-3 overflow-x-auto px-2 pb-3 pt-1 sm:gap-4 sm:px-3"
+          >
+            {gallery.map((url, idx) => {
+              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const isSquare = idx % 2 === 1;
+              return (
+                <div
+                  key={`ribbon-${idx}-${url.slice(0, 24)}`}
+                  data-image-asset={`gallery:${idx}`}
+                  onClick={(e) => {
+                    if (isPreview) e.stopPropagation();
+                    onSelectPhoto(idx);
+                  }}
+                  className={`group shrink-0 snap-center cursor-pointer transition duration-300 hover:-translate-y-1 ${
+                    isSquare
+                      ? 'w-[210px] sm:w-[255px]'
+                      : 'w-[195px] sm:w-[240px]'
+                  }`}
+                >
+                  <div className="overflow-hidden rounded-[20px] border border-[#E5CFA0]/85 bg-white/65 p-1.5 shadow-[0_18px_40px_-14px_rgba(32,22,12,0.28)]">
+                    <div
+                      className={`relative w-full overflow-hidden rounded-[15px] bg-black/5 ${
+                        isSquare ? 'aspect-[1/1.08]' : 'aspect-[3/4.2]'
+                      }`}
+                    >
+                      <img
+                        src={url}
+                        data-image-asset={`gallery:${idx}`}
+                        alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                        draggable={false}
+                        loading="lazy"
+                        decoding="async"
+                        style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                        className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between px-1.5">
+                    <span className={`font-serif text-[10.5px] font-semibold tracking-[0.2em] ${tokens.headingColor}`}>
+                      {String(idx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                    </span>
+                    <span className={`h-px w-8 opacity-40 ${tokens.accentBg}`} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {!isMobileFrame && total > 2 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  scrollRibbon(-1);
+                }}
+                aria-label="Cuộn trái"
+                className="absolute left-1 top-[44%] z-20 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/68 sm:flex"
+              >
+                <ChevronLeft className="h-4.5 w-4.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  scrollRibbon(1);
+                }}
+                aria-label="Cuộn phải"
+                className="absolute right-1 top-[44%] z-20 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/65 bg-black/45 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/68 sm:flex"
+              >
+                <ChevronRight className="h-4.5 w-4.5" />
+              </button>
+            </>
+          )}
+
+          <p className={`mt-1 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Dải triển lãm vuốt ngang • Kéo sang ngang hoặc chạm từng ảnh để thay đổi'
+              : `${signature.captionLabel} • Vuốt ngang để dạo quanh bộ ảnh cưới`}
+          </p>
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 7: VERTICAL STORY REEL (Thước Phim Story Toàn Khung) ===
+    if (signature.stageMode === 'vertical-story-reel') {
+      const currentUrl = gallery[safeIndex];
+      const currentFocal = focalPoints?.[currentUrl] || { x: 50, y: 50 };
+      return (
+        <div className="mx-auto mt-6 w-full max-w-[360px] select-none sm:max-w-[400px]">
+          {/* Segmented Story Progress Bars Cleanly Above Frame */}
+          {total > 1 && (
+            <div className="mb-2.5 flex gap-1.5 px-1">
+              {gallery.map((_, idx) => (
+                <button
+                  key={`story-bar-${idx}`}
+                  type="button"
+                  onClick={() => jumpToIndex(idx)}
+                  aria-label={`Xem story ${idx + 1}`}
+                  className="relative h-1 flex-1 cursor-pointer overflow-hidden rounded-full bg-current/15"
+                >
+                  {idx < safeIndex && <span className={`absolute inset-0 ${tokens.accentBg}`} />}
+                  {idx === safeIndex && (
+                    <motion.span
+                      key={`vstory-${activeStep}-${shouldAutoAdvance}`}
+                      initial={{ scaleX: shouldAutoAdvance ? 0 : 1 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: shouldAutoAdvance ? autoIntervalMs / 1000 : 0.25,
+                        ease: 'linear',
+                      }}
+                      style={{ transformOrigin: 'left center' }}
+                      className={`absolute inset-0 ${tokens.accentBg}`}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div
+            onPointerDown={handleStagePointerDown}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={() => {
+              pointerStartRef.current = null;
+            }}
+            style={{ touchAction: 'pan-y' }}
+            className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[#E6D09E]/90 bg-[#1A1613] p-1.5 shadow-[0_26px_60px_-14px_rgba(24,16,10,0.42)]"
+          >
+            <div
+              data-image-asset={`gallery:${safeIndex}`}
+              onClick={(e) => {
+                if (didSwipeRef.current) {
+                  didSwipeRef.current = false;
+                  return;
+                }
+                if (isPreview) e.stopPropagation();
+                onSelectPhoto(safeIndex);
+              }}
+              className="relative aspect-[9/13.2] w-full cursor-pointer overflow-hidden rounded-[22px] bg-black"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={`story-img-${safeIndex}-${currentUrl}`}
+                  src={currentUrl}
+                  data-image-asset={`gallery:${safeIndex}`}
+                  alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  initial={{ opacity: 0.25, scale: 1.06 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.2, scale: 0.98 }}
+                  transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                  className="h-full w-full select-none object-cover"
+                />
+              </AnimatePresence>
+            </div>
+
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrev();
+                  }}
+                  aria-label="Story trước"
+                  className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-black/42 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-black/68"
+                >
+                  <ChevronLeft className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNext();
+                  }}
+                  aria-label="Story tiếp theo"
+                  className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-black/42 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-black/68"
+                >
+                  <ChevronRight className="h-4.5 w-4.5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Compact Story Mini Dots / Thumbnails */}
+          {total > 1 && (
+            <div className="mt-3 flex flex-col items-center gap-1.5">
+              <div className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto px-1 py-0.5">
+                {gallery.map((thumbUrl, idx) => {
+                  const active = idx === safeIndex;
+                  const f = focalPoints?.[thumbUrl] || { x: 50, y: 50 };
+                  return (
+                    <button
+                      key={`story-dot-${idx}`}
+                      type="button"
+                      data-image-asset={`gallery:${idx}`}
+                      onClick={() => jumpToIndex(idx)}
+                      aria-label={`Chọn khung ${idx + 1}`}
+                      className={`h-10 w-8 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all ${
+                        active
+                          ? 'scale-105 border-[#C5A059] opacity-100 ring-2 ring-[#C5A059]/40'
+                          : 'border-white/50 opacity-50 hover:opacity-95'
+                      }`}
+                    >
+                      <img
+                        src={thumbUrl}
+                        alt=""
+                        draggable={false}
+                        style={{ objectPosition: `${f.x}% ${f.y}%` }}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={`text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+                {isPreview
+                  ? `Thước phim Story #${safeIndex + 1}/${total} • Chạm ảnh để thay ảnh`
+                  : `${signature.captionLabel} • Vuốt ngang hoặc chạm mũi tên để lật Story`}
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // === NEW MODERN LAYOUT 8: FILM REEL MARQUEE (Cuộn Phim 35mm Trôi Mượt) ===
+    if (signature.stageMode === 'film-reel-marquee') {
+      const doubled = total === 1 ? [{ url: gallery[0], idx: 0 }] : [
+        ...gallery.map((url, idx) => ({ url, idx })),
+        ...gallery.map((url, idx) => ({ url, idx })),
+      ];
+      const sprocketCount = 24;
+      return (
+        <div className="mx-auto mt-6 w-full max-w-5xl select-none">
+          <div className="relative overflow-hidden rounded-[22px] border border-[#D8BC83]/70 bg-[#171310] py-3.5 shadow-[0_24px_56px_-16px_rgba(16,10,6,0.52)]">
+            {/* Top Cinema Sprocket Rail */}
+            <div aria-hidden="true" className="mb-2.5 flex justify-between gap-2 px-3 opacity-75">
+              {Array.from({ length: sprocketCount }).map((_, idx) => (
+                <span key={`sp-top-${idx}`} className="h-2 w-3 shrink-0 rounded-[2px] bg-[#FAF2E3]/80" />
+              ))}
+            </div>
+
+            {/* Soft Edge Vignette Masks */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#171310] to-transparent sm:w-14"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#171310] to-transparent sm:w-14"
+            />
+
+            {/* Continuous GPU-Composited Marquee Track */}
+            <div className="overflow-hidden">
+              <div
+                style={{
+                  animationDuration: `${Math.max(18, total * 5.5)}s`,
+                }}
+                className={`thiep-album-marquee-track gap-3 px-2 sm:gap-4 ${
+                  pauseAutoPlay || total <= 1 ? 'is-paused' : ''
+                }`}
+              >
+                {doubled.map(({ url, idx }, loopIdx) => {
+                  const focal = focalPoints?.[url] || { x: 50, y: 50 };
+                  return (
+                    <div
+                      key={`reel-${loopIdx}-${idx}`}
+                      data-image-asset={`gallery:${idx}`}
+                      onClick={(e) => {
+                        if (isPreview) e.stopPropagation();
+                        onSelectPhoto(idx);
+                      }}
+                      className="group relative w-[168px] shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[#E5C88C]/35 bg-[#231D18] p-1 transition duration-300 hover:scale-[1.03] hover:border-[#E5C88C] sm:w-[215px]"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[7px] bg-black">
+                        <img
+                          src={url}
+                          data-image-asset={`gallery:${idx}`}
+                          alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                          draggable={false}
+                          loading="eager"
+                          decoding="async"
+                          style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                          className="h-full w-full select-none object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Cinema Sprocket Rail */}
+            <div aria-hidden="true" className="mt-2.5 flex justify-between gap-2 px-3 opacity-75">
+              {Array.from({ length: sprocketCount }).map((_, idx) => (
+                <span key={`sp-bot-${idx}`} className="h-2 w-3 shrink-0 rounded-[2px] bg-[#FAF2E3]/80" />
+              ))}
+            </div>
+          </div>
+
+          <p className={`mt-3 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
+            {isPreview
+              ? 'Cuộn phim 35mm trôi mượt • Di chuột để dừng, chạm khung ảnh bất kỳ để đổi ảnh'
+              : `${signature.captionLabel} • Chạm vào khung phim bất kỳ để xem ảnh lớn`}
+          </p>
+        </div>
+      );
+    }
 
     // === DEDICATED LUXURY MODERN EDITORIAL LAYOUT 1: SPOTLIGHT HERO + FLOATING THUMBNAIL DOCK ===
     if (signature.stageMode === 'luxury-spotlight-stage') {

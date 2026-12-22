@@ -245,6 +245,14 @@ export type Envelope3DStyleOption =
 
 export type GalleryStyleOption =
   | 'auto'
+  | 'editorial-masonry-grid'
+  | 'bento-collage-luxury'
+  | 'arch-gallery-colonade'
+  | 'polaroid-scrapbook-wall'
+  | 'split-showcase-grid'
+  | 'panoramic-ribbon-scroll'
+  | 'vertical-story-reel'
+  | 'film-reel-marquee'
   | 'luxury-spotlight-stage'
   | 'editorial-split-duo'
   | 'glass-gallery-floating'

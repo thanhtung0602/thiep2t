@@ -1087,6 +1087,28 @@
   filter: brightness(1.03) contrast(1.05) saturate(1.1);
 }
 
+/* 8. Smooth GPU-Composited Film Reel Album Marquee */
+@keyframes thiepAlbumMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.thiep-album-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: thiepAlbumMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+.thiep-album-marquee-track:hover,
+.thiep-album-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .t2t-cover-particle,
   .t2t-cover-seal-pulse,
@@ -1097,7 +1119,8 @@
   .luxury-shimmer-surface::after,
   .gold-dust-twinkle,
   .floral-wind-sway,
-  .floral-wind-sway-alt {
+  .floral-wind-sway-alt,
+  .thiep-album-marquee-track {
     animation: none !important;
   }
 }

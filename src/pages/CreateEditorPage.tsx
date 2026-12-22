@@ -72,6 +72,7 @@ import {
 import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
+import { GalleryStylePicker } from '../components/GalleryStylePicker';
 import { SelectedSubElementMeta, SubElementControls } from '../components/EditableSlot';
 import { CalendarDateSelection } from '../components/EventCalendarCard';
 import { InteractiveBlockControls } from '../components/InteractiveSectionBlock';
@@ -1075,6 +1076,27 @@ export const CreateEditorPage: React.FC = () => {
     const scrollerRect = scroller.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     const nextTop = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 8);
+    scroller.scrollTo({ top: nextTop, behavior: 'smooth' });
+  };
+
+  const scrollActivePreviewToSection = (sectionKey: 'hero' | CardSectionKey) => {
+    const scroller = !isDesktopViewport
+      ? mobileCardScrollRef.current
+      : previewDevice === 'mobile'
+        ? desktopPhoneScrollRef.current
+        : desktopBrowserScrollRef.current;
+    if (!scroller) return;
+    if (sectionKey === 'hero') {
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = scroller.querySelector(
+      `[data-card-section="${sectionKey}"]`
+    ) as HTMLElement | null;
+    if (!target) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const nextTop = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 16);
     scroller.scrollTo({ top: nextTop, behavior: 'smooth' });
   };
 
@@ -3571,6 +3593,29 @@ export const CreateEditorPage: React.FC = () => {
                               </button>
                             </div>
                           </div>
+
+                          {/* Visual Album Style Picker Directly Inside Studio Album Tab */}
+                          <GalleryStylePicker
+                            value={draft.customDesign?.galleryStyle || 'auto'}
+                            compact
+                            onPreviewGallery={() => {
+                              setMobileDrawerOpen(false);
+                              window.setTimeout(() => scrollActivePreviewToSection('gallery'), 80);
+                            }}
+                            onChange={(nextStyle) => {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                customDesign: {
+                                  ...prev.customDesign,
+                                  galleryStyle: nextStyle,
+                                },
+                              }));
+                              showDragToast('Đã đổi kiểu hiển thị Album ảnh!');
+                              if (isDesktopViewport) {
+                                window.setTimeout(() => scrollActivePreviewToSection('gallery'), 60);
+                              }
+                            }}
+                          />
 
                           {/* Music Upload & Royalty-Free Library */}
                           <div className="space-y-3 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-3">

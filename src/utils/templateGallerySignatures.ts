@@ -52,6 +52,14 @@ export type GalleryIndicatorStyle =
   | 'minimal-fraction';
 
 export type Gallery3DStageMode =
+  | 'editorial-masonry-grid'
+  | 'bento-collage-luxury'
+  | 'arch-gallery-colonade'
+  | 'polaroid-scrapbook-wall'
+  | 'split-showcase-grid'
+  | 'panoramic-ribbon-scroll'
+  | 'vertical-story-reel'
+  | 'film-reel-marquee'
   | 'luxury-spotlight-stage'
   | 'editorial-split-duo'
   | 'glass-gallery-floating'
@@ -75,149 +83,245 @@ export type Gallery3DStageMode =
   | 'diamond-carousel-3d'
   | 'accordion-zfold-wall';
 
-export const GALLERY_STYLE_OPTIONS: {
+export type GalleryStyleGroup = 'grid-modern' | 'editorial' | 'stage-3d';
+
+export interface GalleryStyleOptionMeta {
   id: GalleryStyleOption;
   emoji: string;
   label: string;
   desc: string;
-}[] = [
+  group: GalleryStyleGroup;
+  isNew?: boolean;
+}
+
+export const GALLERY_STYLE_OPTIONS: GalleryStyleOptionMeta[] = [
   {
     id: 'auto',
     emoji: '✨',
     label: 'Tự động theo mẫu',
-    desc: 'Mỗi mẫu thiệp dùng kiểu Album riêng biệt không trùng lặp',
+    desc: 'Giữ nguyên kiểu Album mặc định hài hòa với phong cách thiệp đang chọn',
+    group: 'editorial',
   },
+  // === 8 BRAND-NEW MODERN & MULTI-PHOTO LUXURY GALLERY ARCHITECTURES ===
+  {
+    id: 'editorial-masonry-grid',
+    emoji: '🧱',
+    label: 'Lưới Nghệ Thuật Masonry',
+    desc: 'Xếp so le cao thấp chuẩn studio ảnh cưới, hiện rõ toàn bộ khoảnh khắc ngay lập tức',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'bento-collage-luxury',
+    emoji: '❖',
+    label: 'Bento Collage Tạp Chí',
+    desc: 'Bố cục ghép ô bất đối xứng sang trọng: 1 ảnh chủ đạo lớn cùng dàn ảnh phụ tinh gọn',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'arch-gallery-colonade',
+    emoji: '🏛️',
+    label: 'Hành Lang Vòm Kiến Trúc',
+    desc: 'Các khung vòm cung viền vàng champagne thanh lịch như phòng tranh cưới châu Âu',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'polaroid-scrapbook-wall',
+    emoji: '📌',
+    label: 'Tường Ảnh Kỷ Niệm Polaroid',
+    desc: 'Dán tường ảnh Polaroid trắng nghiêng nhẹ xen kẽ kèm băng keo ánh vàng cực lãng mạn',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'split-showcase-grid',
+    emoji: '🖼️',
+    label: 'Ảnh Chủ Đạo & Lưới Phụ',
+    desc: 'Khung ảnh chính sắc nét phía trên kết hợp lưới ảnh nhỏ bên dưới, chạm là đổi ngay',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'panoramic-ribbon-scroll',
+    emoji: '🎞️',
+    label: 'Dải Triển Lãm Vuốt Ngang',
+    desc: 'Khung ảnh đứng & vuông xen kẽ lướt ngang mượt tay trên điện thoại, rõ nét từng tấm',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'vertical-story-reel',
+    emoji: '📱',
+    label: 'Thước Phim Story Toàn Khung',
+    desc: 'Kiểu Story hiện đại có thanh tiến trình, chạm trái/phải lật cảnh nhanh & dải xem trước',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  {
+    id: 'film-reel-marquee',
+    emoji: '🎬',
+    label: 'Cuộn Phim 35mm Trôi Mượt',
+    desc: 'Dải phim cưới tự động trôi ngang êm dịu liên tục, tạm dừng khi chạm vào phóng to ảnh',
+    group: 'grid-modern',
+    isNew: true,
+  },
+  // === 6 EDITORIAL & CINEMA SPOTLIGHT ARCHITECTURES ===
   {
     id: 'luxury-spotlight-stage',
     emoji: '🌟',
     label: 'Spotlight Độc Bản & Thanh Ảnh',
     desc: 'Ảnh cưới lớn sắc nét trung tâm kèm thanh ảnh nhỏ nổi sang trọng bên dưới',
+    group: 'editorial',
   },
   {
     id: 'editorial-split-duo',
     emoji: '📰',
     label: 'Tạp Chí Đôi Vogue Editorial',
     desc: 'Hiển thị cặp đôi 2 ảnh bất đối xứng chuẩn tạp chí thời trang cưới cao cấp',
+    group: 'editorial',
   },
   {
     id: 'glass-gallery-floating',
     emoji: '🥂',
     label: 'Phòng Trưng Bày Kính Nổi',
     desc: 'Khung kính mờ ánh champagne tối giản chuẩn Apple / Cartier, rõ nét mọi chi tiết',
+    group: 'editorial',
   },
   {
     id: 'cinema-widescreen-kenburns',
-    emoji: '🎬',
+    emoji: '🎥',
     label: 'Màn Ảnh Rộng Điện Ảnh',
     desc: 'Khung ngang điện ảnh sang trọng chuyển cảnh mượt kèm zoom Ken Burns nghệ thuật',
+    group: 'editorial',
   },
   {
     id: 'polaroid-atelier-table',
-    emoji: '🖼️',
+    emoji: '🎨',
     label: 'Bàn Ảnh Nghệ Thuật Atelier',
     desc: 'Bản in Fine-Art viền trắng nổi bật cùng hai ảnh xếp góc nghệ thuật phía sau',
+    group: 'editorial',
   },
   {
     id: 'mirror-reflection-runway',
     emoji: '🪞',
     label: 'Sàn Diễn Phản Chiếu Gương',
     desc: 'Ảnh lướt mượt trên sàn diễn cao cấp với hiệu ứng bóng gương mờ bên dưới',
+    group: 'editorial',
   },
+  // === 16 CREATIVE 3D STAGE ARCHITECTURES ===
   {
     id: 'hanging-garland-wire',
     emoji: '💡',
     label: 'Dây đèn treo ảnh kẹp gỗ',
     desc: 'Dây đèn vàng uốn cong treo từng tấm ảnh bằng kẹp gỗ đung đưa lãng mạn',
+    group: 'stage-3d',
   },
   {
     id: 'vinyl-record-sleeve',
     emoji: '💿',
     label: 'Đĩa than Vinyl quay nhạc',
     desc: 'Đĩa than đen xoay tròn ló ra sau bìa ảnh cưới đầy chất điện ảnh',
+    group: 'stage-3d',
   },
   {
     id: 'tinder-toss-stack',
     emoji: '🃏',
     label: 'Xấp ảnh lật tung 3D',
     desc: 'Chồng ảnh xếp lớp tự nhiên, lật tung từng tấm bay vòng cung mượt mà',
+    group: 'stage-3d',
   },
   {
     id: 'magazine-flip-book',
     emoji: '📖',
     label: 'Tạp chí cưới lật trang',
     desc: 'Hai trang tạp chí mở đôi có nếp gáy giữa, lật trang 3D tinh tế',
+    group: 'stage-3d',
   },
   {
     id: 'prism-cube-flip',
     emoji: '🧊',
     label: 'Khối lập phương pha lê',
     desc: 'Ảnh xoay quanh các mặt khối lập phương 3D kèm ánh sáng lăng kính',
+    group: 'stage-3d',
   },
   {
     id: 'ferris-wheel-arc',
     emoji: '🎡',
     label: 'Vòng quay ký ức 3D',
     desc: 'Các khung ảnh lướt theo vòng cung đu quay bầu trời mềm mại',
+    group: 'stage-3d',
   },
   {
     id: 'diamond-carousel-3d',
     emoji: '💎',
     label: 'Bậc thang kim cương chéo',
     desc: 'Ảnh xếp tầng đi lên theo đường chéo sân khấu sang trọng',
+    group: 'stage-3d',
   },
   {
     id: 'accordion-zfold-wall',
-    emoji: '🏛️',
+    emoji: '🗂️',
     label: 'Tường gấp Z-Fold triển lãm',
     desc: 'Khung ảnh xếp gấp chữ Z như phòng tranh nghệ thuật đương đại',
+    group: 'stage-3d',
   },
   {
     id: 'coverflow-3d',
-    emoji: '🎬',
+    emoji: '🎭',
     label: 'Coverflow 3D sân khấu',
     desc: 'Ảnh trung tâm lớn nổi bật, hai cánh ảnh nghiêng sâu 3D đối xứng',
+    group: 'stage-3d',
   },
   {
     id: 'fan-deck-arc',
     emoji: '🌸',
     label: 'Xòe quạt cánh cung',
     desc: 'Các tấm ảnh xòe tròn mềm mại như cánh quạt cưới lãng mạn',
+    group: 'stage-3d',
   },
   {
     id: 'stacked-depth-deck',
-    emoji: '🗂️',
+    emoji: '📚',
     label: 'Xếp lớp chiều sâu Lookbook',
     desc: 'Khung ảnh xếp tầng thu dần vào chiều sâu chuẩn tạp chí thời trang',
+    group: 'stage-3d',
   },
   {
     id: 'cylinder-orbit-3d',
     emoji: '🌐',
     label: 'Vòng tròn 360° điện ảnh',
     desc: 'Ảnh xoay quanh vòm tròn 360 độ mềm mượt như rạp chiếu phim',
+    group: 'stage-3d',
   },
   {
     id: 'tilted-polaroid-rail',
     emoji: '📸',
     label: 'Dải ảnh Polaroid lượn sóng',
     desc: 'Ảnh Polaroid nghiêng nhẹ nhấp nhô theo đường sóng tươi trẻ',
+    group: 'stage-3d',
   },
   {
     id: 'filmstrip-panorama',
     emoji: '🎞️',
     label: 'Thước phim nhựa 35mm',
     desc: 'Dải phim nhựa chạy ngang liên tục đầy hoài niệm cổ điển',
+    group: 'stage-3d',
   },
   {
     id: 'book-spread-3d',
-    emoji: '📚',
+    emoji: '📕',
     label: 'Album bìa cứng mở cánh',
     desc: 'Các trang ảnh nghiêng sâu như cuốn album cưới cao cấp',
+    group: 'stage-3d',
   },
   {
     id: 'vertical-cascade-3d',
     emoji: '🌊',
     label: 'Thác ảnh 3D đa tầng',
     desc: 'Ảnh trôi nghiêng đa tầng theo trục X-Y độc đáo đầy chiều sâu',
+    group: 'stage-3d',
   },
 ];
 
@@ -962,6 +1066,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
+  'editorial-masonry-grid',
+  'bento-collage-luxury',
+  'arch-gallery-colonade',
+  'polaroid-scrapbook-wall',
+  'split-showcase-grid',
+  'panoramic-ribbon-scroll',
+  'vertical-story-reel',
+  'film-reel-marquee',
   'luxury-spotlight-stage',
   'editorial-split-duo',
   'glass-gallery-floating',

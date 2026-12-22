@@ -506,7 +506,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pb-16 pt-5"
+              className="relative pb-16 pt-14 sm:pt-16"
             >
               {/* SIGNATURE VINTAGE BRIDAL CAR OVERHEAD SWEEP (Frames 4 -> 5 -> 6!) */}
               <AnimatePresence>
@@ -526,23 +526,26 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
               {/* =====================================================================
                   SCENE 1: OPENED FLORAL ENVELOPE + ARCHED CARD + 2 POLAROIDS + OVAL TAG
+                  Exact z-order matching Video Frame 6:
+                  - z-10: Open floral-lined envelope & peeking polaroid (BEHIND main arch!)
+                  - z-15: Upper-right tilted polaroid (tucked BEHIND right edge of main arch!)
+                  - z-20: Main arched white invitation card (100% unobstructed text!)
+                  - z-30: Top-right oval tag + tassel, lower-right polaroid, bottom-left oval tag + tassel
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('hero')}
-                className={`px-4 pt-2 ${studioClickableClass('hero')}`}
+                className={`px-3.5 pt-2 ${studioClickableClass('hero')}`}
               >
                 {renderStudioBadge('hero', 'Bìa & 3 Ảnh Polaroid')}
 
-                {/* 1A. Top Open White Envelope with Botanical Floral Liner, Peeking Polaroid & Right Oval Tassel Tag */}
-                <div className="relative mx-auto w-[92%] max-w-[366px]">
+                {/* 1A. Top Open White Envelope (z-10, sits BEHIND the Arched Card just like Frame 6!) */}
+                <div className="relative z-10 mx-auto w-[92%] max-w-[366px]">
                   {/* Open Pointed Envelope Flap with Watercolor Botanical Liner */}
-                  <div className="relative mx-auto h-[132px] w-full overflow-visible">
-                    {/* Outer white V-flap border */}
+                  <div className="relative mx-auto h-[136px] w-full overflow-visible">
                     <div
                       className="absolute inset-0 bg-[#FFFFFF] shadow-[0_-6px_18px_rgba(36,30,24,0.06)]"
                       style={{ clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' }}
                     />
-                    {/* Inner Watercolor White-Blossom & Olive-Leaf Floral Liner */}
                     <div
                       className="absolute inset-x-[6px] bottom-0 top-[8px] overflow-hidden"
                       style={{ clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)' }}
@@ -552,7 +555,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   </div>
 
                   {/* Envelope Body Pocket */}
-                  <div className="relative -mt-px h-[138px] w-full rounded-b-[3px] bg-gradient-to-b from-[#FAF8F5] to-[#F3EFE8] shadow-[0_14px_28px_-12px_rgba(36,30,24,0.18)]">
+                  <div className="relative -mt-px h-[136px] w-full rounded-b-[3px] bg-gradient-to-b from-[#FAF8F5] to-[#F2EEE7] shadow-[0_14px_28px_-12px_rgba(36,30,24,0.16)]">
                     {/* Left Peeking Tilted Polaroid tucked inside envelope pocket */}
                     <motion.button
                       type="button"
@@ -564,10 +567,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           openPhotoInLightbox(bespoke.envelopePolaroidUrl);
                         }
                       }}
-                      initial={{ y: 24, opacity: 0.7 }}
+                      initial={{ y: 20, opacity: 0.7 }}
                       animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.95, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute -top-[58px] left-[7%] z-10 w-[44%] -rotate-[7deg] cursor-pointer bg-white p-1.5 pb-4 shadow-[0_10px_22px_rgba(34,28,22,0.18)] transition hover:scale-[1.03]"
+                      transition={{ duration: 0.95, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute -top-[54px] left-[6%] z-10 w-[44%] -rotate-[7deg] cursor-pointer bg-white p-1.5 pb-4 shadow-[0_10px_22px_rgba(34,28,22,0.18)] transition hover:scale-[1.03]"
                     >
                       <div className="aspect-[4/3.6] w-full overflow-hidden bg-[#EAE5DD]">
                         <img
@@ -578,51 +581,51 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </div>
                     </motion.button>
 
-                    {/* White Front Diagonal Pocket Fold covering lower half of the peeking Polaroid */}
+                    {/* White Front Diagonal Pocket Fold covering lower half of peeking Polaroid */}
                     <div
-                      className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F2EEE7]"
+                      className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-br from-[#FFFFFF] via-[#FAF8F4] to-[#F1EDE6]"
                       style={{
-                        clipPath: 'polygon(0 0, 56% 54%, 100% 24%, 100% 100%, 0 100%)',
+                        clipPath: 'polygon(0 0, 56% 52%, 100% 24%, 100% 100%, 0 100%)',
                         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9)',
                       }}
                     />
-
-                    {/* Right Overlapping Tilted Oval Ivory Tag + Gold Silk Tassel */}
-                    <FocusBlurReveal
-                      delay={0.18}
-                      scrollRoot={scrollContainerRef}
-                      className="absolute -right-2 -top-[42px] z-30 w-[45%] rotate-[10deg]"
-                    >
-                      <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_14px_26px_-8px_rgba(36,30,24,0.22)]">
-                        <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
-                        <p className="text-[7.5px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
-                          {bespoke.topOvalLine1}
-                        </p>
-                        <p
-                          style={{ fontFamily: SCRIPT_FONT }}
-                          className="my-0.5 text-[22px] leading-none text-[#1F1C1A]"
-                        >
-                          {bespoke.topOvalScript}
-                        </p>
-                        <p className="text-[7.5px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
-                          {bespoke.topOvalLine2}
-                        </p>
-                        {/* Hanging Gold Silk Tassel from bottom eyelet */}
-                        <div className="pointer-events-none absolute -bottom-[54px] left-1/2 -translate-x-1/2 rotate-[-10deg]">
-                          <GoldSilkTassel className="h-[68px] w-6" />
-                        </div>
-                      </div>
-                    </FocusBlurReveal>
                   </div>
                 </div>
 
-                {/* 1B. Main Arched White Debossed Invitation Card + Two Right-Side Overlapping Tilted Polaroids */}
-                <div className="relative mx-auto -mt-[82px] w-full max-w-[404px] pb-20">
-                  {/* Upper-Right Tilted Polaroid (tucked slightly behind right arch edge) */}
+                {/* 1B. Main Arched Card + Right-Side Oval Tag & Polaroids + Bottom-Left Oval Tag */}
+                <div className="relative mx-auto -mt-[86px] w-full max-w-[404px] pb-32">
+                  {/* Top-Right Oval Ivory Tag + Gold Silk Tassel (z-30, sits high on envelope right so tassel hangs cleanly over upper Polaroid) */}
+                  <FocusBlurReveal
+                    delay={0.16}
+                    scrollRoot={scrollContainerRef}
+                    className="absolute -right-1 -top-[124px] z-30 w-[41%] rotate-[10deg]"
+                  >
+                    <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_14px_26px_-8px_rgba(36,30,24,0.22)]">
+                      <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
+                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
+                        {bespoke.topOvalLine1}
+                      </p>
+                      <p
+                        style={{ fontFamily: SCRIPT_FONT }}
+                        className="my-0.5 text-[21px] leading-none text-[#1F1C1A]"
+                      >
+                        {bespoke.topOvalScript}
+                      </p>
+                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.2em] text-[#2F2B27]">
+                        {bespoke.topOvalLine2}
+                      </p>
+                      {/* Hanging Gold Silk Tassel dangling neatly over the upper Polaroid edge */}
+                      <div className="pointer-events-none absolute -bottom-[52px] left-1/2 -translate-x-1/2 rotate-[-10deg]">
+                        <GoldSilkTassel className="h-[64px] w-5" />
+                      </div>
+                    </div>
+                  </FocusBlurReveal>
+
+                  {/* Upper-Right Tilted Polaroid (z-10: tucked cleanly BEHIND the right edge of the Main Arched Card!) */}
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
-                    className="absolute right-0 top-[44px] z-20 w-[44%] rotate-[17deg]"
+                    className="absolute -right-1 top-[72px] z-10 w-[44%] rotate-[18deg]"
                   >
                     <button
                       type="button"
@@ -634,7 +637,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           openPhotoInLightbox(bespoke.polaroidTopUrl);
                         }
                       }}
-                      className="block w-full cursor-pointer bg-white p-2 pb-6 shadow-[0_14px_28px_-8px_rgba(34,28,22,0.22)] transition hover:scale-[1.03]"
+                      className="block w-full cursor-pointer bg-white p-1.5 pb-5 shadow-[0_14px_28px_-8px_rgba(34,28,22,0.2)] transition hover:scale-[1.03]"
                     >
                       <div className="aspect-[4/3.8] w-full overflow-hidden bg-[#EAE5DD]">
                         <img
@@ -646,72 +649,72 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     </button>
                   </FocusBlurReveal>
 
-                  {/* Main Left-Aligned Arched White Debossed Paper Card */}
+                  {/* Main Left-Aligned Arched White Debossed Paper Card (z-20: IN FRONT of both envelope & upper Polaroid!) */}
                   <FocusBlurReveal
-                    delay={0.08}
+                    delay={0.06}
                     scrollRoot={scrollContainerRef}
-                    className="relative z-10 w-[68%] rounded-t-[155px] bg-[#FFFFFF] px-5 pb-12 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.18),0_4px_12px_rgba(36,30,24,0.06)]"
+                    className="relative z-20 ml-1 w-[67%] rounded-t-[150px] bg-[#FFFFFF] px-4 pb-24 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.18),0_4px_12px_rgba(36,30,24,0.06)]"
                   >
                     {/* Embossed Recessed Inner Arch Frame */}
-                    <div className="pointer-events-none absolute inset-[8px] rounded-t-[147px] border border-[#EAE5DC]" />
+                    <div className="pointer-events-none absolute inset-[8px] rounded-t-[142px] border border-[#EAE5DC]" />
 
                     {/* Top-Left White Rose & Trailing Sage Greenery Bouquet */}
                     <img
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute -left-8 -top-6 z-20 w-32 rotate-[12deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
+                      className="pointer-events-none absolute -left-8 -top-7 z-20 w-28 rotate-[10deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
                     />
 
-                    <p className="relative z-10 text-[9px] font-normal uppercase tracking-[0.22em] text-[#35302B]">
+                    <p className="relative z-10 text-[8.5px] font-normal uppercase tracking-[0.22em] text-[#35302B]">
                       {bespoke.heroEyebrow}
                     </p>
 
-                    <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[0.86] text-[#1D1B19]">
+                    <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[0.94] text-[#1D1B19]">
                       <span
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="text-[40px] font-normal sm:text-[44px]"
+                        className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
                       >
                         {groomName}
                       </span>
                       <span
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="-my-0.5 text-[24px] font-normal text-[#38332E]"
+                        className="my-0.5 text-[22px] font-normal text-[#38332E]"
                       >
                         {bespoke.connectorWord}
                       </span>
                       <span
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="text-[40px] font-normal sm:text-[44px]"
+                        className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
                       >
                         {brideName}
                       </span>
                     </div>
 
-                    <div className="relative z-10 mt-5 space-y-1.5">
-                      <p className="text-[11px] font-normal uppercase tracking-[0.2em] text-[#262320]">
+                    <div className="relative z-10 mt-5 space-y-1">
+                      <p className="text-[10.5px] font-normal uppercase tracking-[0.19em] text-[#262320]">
                         {bespoke.heroDateLine}
                       </p>
-                      <p className="text-[9.5px] font-light uppercase tracking-[0.2em] text-[#4E4740]">
+                      <p className="text-[9px] font-light uppercase tracking-[0.2em] text-[#4E4740]">
                         {bespoke.heroTimeLine}
                       </p>
                     </div>
 
-                    <p className="relative z-10 mx-auto mt-5 max-w-[190px] whitespace-pre-line text-[8.5px] font-normal uppercase leading-[1.7] tracking-[0.17em] text-[#3A3530]">
+                    <p className="relative z-10 mx-auto mt-4 max-w-[175px] whitespace-pre-line text-[8px] font-normal uppercase leading-[1.7] tracking-[0.15em] text-[#3A3530]">
                       {bespoke.heroVenueLines}
                     </p>
                   </FocusBlurReveal>
 
                   {/* Tiny White Blossom Sprig tucked between Upper & Lower Polaroids */}
-                  <div className="pointer-events-none absolute right-2 top-[178px] z-30">
-                    <WhiteJasmineSprig className="w-12" />
+                  <div className="pointer-events-none absolute right-1 top-[202px] z-30">
+                    <WhiteJasmineSprig className="w-11" />
                   </div>
 
-                  {/* Lower-Right Tilted Polaroid overlapping bottom-right edge of Arched Card */}
+                  {/* Lower-Right Tilted Polaroid (starts cleanly below the date line, NEVER covering date/venue!) */}
                   <FocusBlurReveal
                     delay={0.26}
                     scrollRoot={scrollContainerRef}
-                    className="absolute bottom-[74px] right-1 z-30 w-[46%] -rotate-[14deg]"
+                    className="absolute bottom-[104px] -right-2 z-30 w-[40%] -rotate-[14deg]"
                   >
                     <button
                       type="button"
@@ -723,7 +726,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           openPhotoInLightbox(bespoke.polaroidBottomUrl);
                         }
                       }}
-                      className="block w-full cursor-pointer bg-white p-2 pb-6 shadow-[0_18px_34px_-10px_rgba(34,28,22,0.24)] transition hover:scale-[1.03]"
+                      className="block w-full cursor-pointer bg-white p-1.5 pb-5 shadow-[0_18px_34px_-10px_rgba(34,28,22,0.24)] transition hover:scale-[1.03]"
                     >
                       <div className="aspect-[4/3.8] w-full overflow-hidden bg-[#EAE5DD]">
                         <img
@@ -736,33 +739,33 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   </FocusBlurReveal>
 
                   {/* Flowing Ivory Silk Ribbon curving from Lower Polaroid toward Bottom Oval Tag */}
-                  <div className="pointer-events-none absolute bottom-[8px] right-[18px] z-20">
-                    <IvorySilkRibbonDivider className="w-[215px] -rotate-[12deg]" withBlossom />
+                  <div className="pointer-events-none absolute bottom-[52px] right-[12px] z-20">
+                    <IvorySilkRibbonDivider className="w-[215px] -rotate-[16deg]" withBlossom />
                   </div>
 
-                  {/* Bottom-Left Oval Ivory Tag + Gold Silk Tassel */}
+                  {/* Bottom-Left Oval Ivory Tag + Gold Silk Tassel (sits cleanly BELOW venue text in the empty lower arch margin!) */}
                   <FocusBlurReveal
                     delay={0.2}
                     scrollRoot={scrollContainerRef}
-                    className="absolute bottom-[-10px] left-[9%] z-30 w-[41%] -rotate-[4deg]"
+                    className="absolute bottom-[10px] left-[9%] z-30 w-[39%] -rotate-[4deg]"
                   >
                     <div className="relative flex aspect-[0.76/1] flex-col items-center justify-center rounded-full bg-[#F4F1EA] px-3 text-center shadow-[0_16px_28px_-10px_rgba(36,30,24,0.22)]">
                       <div className="pointer-events-none absolute inset-[5px] rounded-full border border-white/95" />
-                      <p className="text-[7.5px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
+                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
                         {bespoke.bottomOvalLine1}
                       </p>
                       <p
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="my-0.5 text-[23px] leading-none text-[#1F1C1A]"
+                        className="my-0.5 text-[22px] leading-none text-[#1F1C1A]"
                       >
                         {bespoke.bottomOvalScript}
                       </p>
-                      <p className="text-[7.5px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
+                      <p className="text-[7px] font-normal uppercase leading-snug tracking-[0.19em] text-[#2F2B27]">
                         {bespoke.bottomOvalLine2}
                       </p>
-                      {/* Hanging Gold Silk Tassel extending onto Love Story card below */}
-                      <div className="pointer-events-none absolute -bottom-[58px] left-1/2 -translate-x-1/2 rotate-[4deg]">
-                        <GoldSilkTassel className="h-[72px] w-6" />
+                      {/* Hanging Gold Silk Tassel extending cleanly into top white margin of Love Story card */}
+                      <div className="pointer-events-none absolute -bottom-[54px] left-1/2 -translate-x-1/2 rotate-[4deg]">
+                        <GoldSilkTassel className="h-[68px] w-5" />
                       </div>
                     </div>
                   </FocusBlurReveal>
@@ -774,20 +777,20 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('story')}
-                className={`mt-10 px-6 ${studioClickableClass('story')}`}
+                className={`mt-4 px-6 ${studioClickableClass('story')}`}
               >
                 {renderStudioBadge('story', 'Chuyện Tình Yêu')}
 
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="relative mx-auto max-w-[348px]">
-                  {/* Top-Left White Rose & Sage Bouquet overlapping card corner */}
+                  {/* Top-Left White Rose & Sage Bouquet overlapping outer corner only */}
                   <img
                     src="/images/covers/floral-nordic-sage.webp"
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -left-8 -top-9 z-20 w-32 rotate-[8deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
+                    className="pointer-events-none absolute -left-8 -top-9 z-20 w-28 rotate-[8deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.14)]"
                   />
 
-                  <div className="relative -rotate-[7deg] bg-[#FFFFFF] px-7 pb-10 pt-11 text-center shadow-[0_20px_42px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
+                  <div className="relative -rotate-[7deg] bg-[#FFFFFF] px-7 pb-10 pt-14 text-center shadow-[0_20px_42px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
                     {/* Embossed inner rectangular hairline */}
                     <div className="pointer-events-none absolute inset-[8px] border border-[#ECE7DE]" />
 
@@ -809,8 +812,8 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   </div>
 
                   {/* Flowing Ivory Silk Ribbon sweeping beneath the tilted Love Story card */}
-                  <div className="pointer-events-none relative z-20 -mt-5 flex justify-end pr-2">
-                    <IvorySilkRibbonDivider className="w-[240px] -rotate-[4deg]" withBlossom={false} />
+                  <div className="pointer-events-none relative z-20 -mt-4 flex justify-end pr-2">
+                    <IvorySilkRibbonDivider className="w-[235px] -rotate-[4deg]" withBlossom={false} />
                   </div>
                 </FocusBlurReveal>
               </section>
@@ -820,32 +823,32 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                  ===================================================================== */}
               <section
                 onClick={() => onSelectEditSection?.('rsvp')}
-                className={`mt-12 px-5 ${studioClickableClass('rsvp')}`}
+                className={`mt-12 px-4 ${studioClickableClass('rsvp')}`}
               >
                 {renderStudioBadge('rsvp', 'Phong Bì RSVP')}
 
-                <div className="relative mx-auto max-w-[366px] pt-4">
+                <div className="relative mx-auto max-w-[376px] pt-4">
                   {/* Peeking Botanical Floral Liner Wing on Far Right */}
                   <div
-                    className="pointer-events-none absolute right-[-2px] top-[54px] z-0 h-[156px] w-[96px] overflow-hidden opacity-90"
+                    className="pointer-events-none absolute right-[-2px] top-[56px] z-0 h-[150px] w-[90px] overflow-hidden opacity-90"
                     style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
                   >
                     <FloralEnvelopeLinerPattern />
                   </div>
 
-                  {/* Sliding Cream Debossed RSVP Card (slides out smoothly to the right on scroll!) */}
+                  {/* Sliding Cream Debossed RSVP Card (slides out cleanly to the right with safe left inset!) */}
                   <motion.div
-                    initial={reducedMotion ? { x: 0, opacity: 1 } : { x: -48, opacity: 0.45 }}
+                    initial={reducedMotion ? { x: 0, opacity: 1 } : { x: -42, opacity: 0.45 }}
                     whileInView={{ x: 0, opacity: 1 }}
                     viewport={{ once: true, amount: 0.3, root: scrollContainerRef }}
                     transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative z-10 ml-auto w-[72%] bg-[#F4F0E8] px-5 py-11 text-center shadow-[0_18px_36px_-12px_rgba(36,30,24,0.2)]"
+                    className="relative z-10 ml-auto w-[74%] bg-[#F4F0E8] py-10 pl-[24%] pr-4 text-center shadow-[0_18px_36px_-12px_rgba(36,30,24,0.2)]"
                   >
                     <div className="pointer-events-none absolute inset-[7px] border border-white/95" />
-                    <div className="relative z-10 pl-7">
+                    <div className="relative z-10">
                       <p
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="text-[48px] leading-none text-[#1E1C1A]"
+                        className="text-[44px] leading-none text-[#1E1C1A]"
                       >
                         {bespoke.rsvpScriptHeading}
                       </p>
@@ -858,34 +861,34 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                           setRsvpModalTab('rsvp');
                           setRsvpModalOpen(true);
                         }}
-                        className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-full bg-white px-5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#2A2622] shadow-[0_4px_12px_rgba(36,30,24,0.08)] transition hover:scale-[1.04] hover:bg-[#FAF8F4] active:scale-95"
+                        className="mt-3.5 inline-flex cursor-pointer items-center justify-center rounded-full bg-white px-4 py-1.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#2A2622] shadow-[0_4px_12px_rgba(36,30,24,0.08)] transition hover:scale-[1.04] hover:bg-[#FAF8F4] active:scale-95"
                       >
                         {bespoke.rsvpButtonLabel}
                       </button>
 
-                      <div className="mt-5 space-y-0.5 text-[#302C28]">
-                        <p className="text-[8.5px] font-normal uppercase tracking-[0.18em]">
+                      <div className="mt-4 space-y-0.5 text-[#302C28]">
+                        <p className="text-[8px] font-normal uppercase tracking-[0.16em]">
                           {bespoke.rsvpSubLine1}
                         </p>
                         <p
                           style={{ fontFamily: SCRIPT_FONT }}
-                          className="text-[26px] leading-[1.05] text-[#1F1C1A]"
+                          className="text-[24px] leading-[1.08] text-[#1F1C1A]"
                         >
                           {bespoke.rsvpSubScript}
                         </p>
-                        <p className="text-[8.5px] font-normal uppercase tracking-[0.18em]">
+                        <p className="text-[8px] font-normal uppercase tracking-[0.16em]">
                           {bespoke.rsvpSubLine2}
                         </p>
                       </div>
                     </div>
                   </motion.div>
 
-                  {/* Left Side-Opening White Cotton Envelope Sleeve overlapping the sliding card */}
-                  <div className="pointer-events-none absolute left-0 top-[10px] z-20 h-[252px] w-[54%]">
+                  {/* Left Side-Opening White Cotton Envelope Sleeve (sized strictly so it NEVER overlaps RSVP text!) */}
+                  <div className="pointer-events-none absolute left-0 top-[8px] z-20 h-[244px] w-[46%]">
                     <div
                       className="h-full w-full bg-gradient-to-br from-[#FFFFFF] via-[#FBF9F6] to-[#F1EDE6] shadow-[8px_12px_26px_-10px_rgba(36,30,24,0.22)]"
                       style={{
-                        clipPath: 'polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%)',
+                        clipPath: 'polygon(0 0, 98% 0, 66% 50%, 98% 100%, 0 100%)',
                         borderLeft: '1px solid rgba(226,220,210,0.8)',
                       }}
                     />
@@ -894,17 +897,17 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
                       aria-hidden="true"
-                      className="absolute -left-5 -top-7 z-20 w-32 rotate-[12deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)]"
+                      className="absolute -left-5 -top-7 z-20 w-28 rotate-[12deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.16)]"
                     />
-                    {/* Matte Pearl-Ivory Embossed Wax Seal at Right-Pointing Flap Tip */}
-                    <div className="absolute left-[48%] top-[50%] z-30 -translate-x-1/2 -translate-y-1/2">
-                      <PearlWaxSeal className="h-[54px] w-[54px]" />
+                    {/* Matte Pearl-Ivory Embossed Wax Seal at Envelope Notch */}
+                    <div className="absolute left-[56%] top-[50%] z-30 -translate-x-1/2 -translate-y-1/2">
+                      <PearlWaxSeal className="h-[52px] w-[52px]" />
                     </div>
                   </div>
 
                   {/* Flowing Ivory Silk Ribbon & White Blossom below RSVP Envelope */}
-                  <div className="pointer-events-none relative z-30 -mt-5 flex justify-center">
-                    <IvorySilkRibbonDivider className="w-[235px] rotate-[6deg]" withBlossom />
+                  <div className="pointer-events-none relative z-30 -mt-4 flex justify-center">
+                    <IvorySilkRibbonDivider className="w-[230px] rotate-[6deg]" withBlossom />
                   </div>
                 </div>
               </section>
@@ -980,7 +983,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   {/* Tall Arched Soft-Cream Debossed Card */}
                   <FocusBlurReveal
                     scrollRoot={scrollContainerRef}
-                    className="relative z-10 rounded-t-[165px] bg-[#F3EFE9] px-7 pb-16 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.16)]"
+                    className="relative z-10 rounded-t-[165px] bg-[#F3EFE9] px-7 pb-20 pt-16 text-center shadow-[0_22px_44px_-14px_rgba(36,30,24,0.16)]"
                   >
                     {/* Crisp White Embossed Inner Arch Line */}
                     <div className="pointer-events-none absolute inset-[8px] rounded-t-[157px] border border-white/95" />
@@ -990,7 +993,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       src="/images/covers/floral-nordic-sage.webp"
                       alt=""
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-9 top-2 z-20 w-36 -scale-x-100 rotate-[14deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.15)]"
+                      className="pointer-events-none absolute -right-9 top-2 z-20 w-32 -scale-x-100 rotate-[14deg] object-contain drop-shadow-[0_10px_14px_rgba(32,28,24,0.15)]"
                     />
 
                     <p className="relative z-10 text-[11px] font-normal uppercase tracking-[0.26em] text-[#282420]">
@@ -1039,12 +1042,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   </div>
 
                   {/* Matte Pearl Wax Seal resting on Top-Right Rim of Circular Card */}
-                  <div className="pointer-events-none absolute right-4 top-5 z-30">
-                    <PearlWaxSeal className="h-[60px] w-[60px]" />
+                  <div className="pointer-events-none absolute right-2 top-3 z-30">
+                    <PearlWaxSeal className="h-[54px] w-[54px]" />
                   </div>
 
                   {/* Pure White Embossed Circular Card */}
-                  <div className="relative flex aspect-square w-full flex-col items-center justify-center rounded-full bg-[#FFFFFF] px-9 py-10 text-center shadow-[0_22px_48px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
+                  <div className="relative flex aspect-square w-full flex-col items-center justify-center rounded-full bg-[#FFFFFF] px-10 py-11 text-center shadow-[0_22px_48px_-14px_rgba(36,30,24,0.18),0_4px_10px_rgba(36,30,24,0.05)]">
                     {/* Recessed inner circle hairline */}
                     <div className="pointer-events-none absolute inset-[9px] rounded-full border border-[#ECE7DE]" />
 
@@ -1134,7 +1137,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         setGiftModalOpen(true);
                       }
                     }}
-                    className={`relative z-30 -mt-12 w-[59%] -rotate-[6.5deg] cursor-pointer ${studioClickableClass('gifts')}`}
+                    className={`relative z-30 -mt-10 w-[56%] -rotate-[6.5deg] cursor-pointer ${studioClickableClass('gifts')}`}
                   >
                     {renderStudioBadge('gifts', 'Thẻ Quà Mừng')}
                     <FocusBlurReveal scrollRoot={scrollContainerRef}>

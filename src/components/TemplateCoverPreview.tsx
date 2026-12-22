@@ -3986,8 +3986,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           style={{
             background: 'linear-gradient(180deg, #FCF9F3 0%, #F7F1E5 100%)',
           }}
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 pt-5 ${
-            bottomSafe || 'pb-4'
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-6 ${
+            bottomSafe || 'pb-3.5'
           } text-center`}
         >
           {/* Subtle cotton paper dot-grain */}
@@ -3996,8 +3996,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             className="physical-paper-grain pointer-events-none absolute inset-0 opacity-85"
           />
 
-          {/* Opened Olive Envelope Assembly with 2 Polaroids + Vinyl Record + Torn Save The Date Note */}
-          <div className="relative z-10 mt-3 w-[88%] pt-[36%]">
+          {/* Opened Olive Envelope Assembly with 2 Polaroids + Vinyl Record + Visible Torn Save The Date Note */}
+          <div className="relative z-10 mt-1 w-[86%] pt-[30%]">
             {/* Top Opened Olive Triangular Flap */}
             <div
               aria-hidden="true"
@@ -4005,7 +4005,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
                 background: 'linear-gradient(180deg, #3D502E 0%, #4E653C 82%, #354727 100%)',
               }}
-              className="pointer-events-none absolute inset-x-0 top-0 h-[44%]"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[38%]"
             />
 
             {/* Peeking Black Vinyl Disc on Right */}
@@ -4014,7 +4014,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 background:
                   'repeating-radial-gradient(circle at 50% 50%, #141414 0px, #141414 1.5px, #2A2A2A 2px, #121212 3.2px)',
               }}
-              className="pointer-events-none absolute right-[0%] top-[14%] z-[5] flex aspect-square w-[35%] items-center justify-center rounded-full border border-[#3B3B3B] shadow-md"
+              className="pointer-events-none absolute right-[-2%] top-[10%] z-[5] flex aspect-square w-[34%] items-center justify-center rounded-full border border-[#3B3B3B] shadow-md"
             >
               <div className="h-[38%] w-[38%] overflow-hidden rounded-full border border-[#E0C89B]">
                 <img
@@ -4028,9 +4028,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
 
             {/* 2 Angled Polaroids Rising Inside Envelope */}
-            <div className="relative z-10 -mt-[26%] flex items-end justify-center px-[8%]">
-              <div className="w-[48%] -rotate-[7deg] bg-white p-[3%] pb-[10%] shadow-md">
-                <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
+            <div className="relative z-10 -mt-[22%] flex items-end justify-center px-[7%]">
+              <div className="w-[48%] -rotate-[7deg] bg-white p-[3%] pb-[9%] shadow-md">
+                <div className="aspect-[3/3.3] w-full overflow-hidden bg-[#EAE5DC]">
                   <img
                     loading="lazy"
                     decoding="async"
@@ -4040,8 +4040,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                   />
                 </div>
               </div>
-              <div className="-ml-[7%] w-[48%] rotate-[7deg] bg-white p-[3%] pb-[10%] shadow-md">
-                <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
+              <div className="-ml-[6%] w-[48%] rotate-[7deg] bg-white p-[3%] pb-[9%] shadow-md">
+                <div className="aspect-[3/3.3] w-full overflow-hidden bg-[#EAE5DC]">
                   <img
                     loading="lazy"
                     decoding="async"
@@ -4053,26 +4053,26 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               </div>
             </div>
 
-            {/* Torn-Paper Save The Date Slip */}
+            {/* Torn-Paper Save The Date Slip (Cleanly visible overlapping lower Polaroids & pocket rim!) */}
             <div
               style={{
                 background: 'linear-gradient(175deg, #FFFDF8 0%, #F4ECE0 100%)',
-                boxShadow: '0 6px 14px -4px rgba(38, 32, 20, 0.24)',
+                boxShadow: '0 6px 14px -4px rgba(38, 32, 20, 0.26)',
               }}
-              className="relative z-20 mx-auto -mt-[12%] w-[82%] -rotate-[7deg] rounded-[2px] px-2 py-1.5 text-center"
+              className="relative z-20 mx-auto -mt-[14%] w-[82%] -rotate-[6deg] rounded-[2px] px-1.5 py-1 text-center"
             >
               <p
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className={`font-semibold uppercase tracking-[0.18em] text-[#5B4F3B] ${
-                  compact ? 'text-[6px]' : 'text-[8.5px]'
+                className={`font-semibold uppercase tracking-[0.16em] text-[#5B4F3B] ${
+                  compact ? 'text-[5.5px]' : 'text-[8px]'
                 }`}
               >
                 SAVE THE DATE
               </p>
               <p
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className={`font-bold tracking-[0.12em] text-[#3F4F31] ${
-                  compact ? 'text-[7px]' : 'text-[10px]'
+                className={`font-bold leading-tight tracking-[0.12em] text-[#3F4F31] ${
+                  compact ? 'text-[6.5px]' : 'text-[9.5px]'
                 }`}
               >
                 19.07.2026
@@ -4084,12 +4084,12 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               style={{
                 background: 'linear-gradient(155deg, #4E653C 0%, #415531 60%, #344726 100%)',
               }}
-              className="relative z-30 -mt-[14%] flex aspect-[2.3/1] w-full items-center justify-center overflow-hidden rounded-b-[4px] shadow-[0_14px_26px_-10px_rgba(32,44,22,0.45)]"
+              className="relative z-30 -mt-[5%] flex aspect-[2.35/1] w-full items-center justify-center overflow-hidden rounded-b-[4px] shadow-[0_12px_22px_-8px_rgba(32,44,22,0.45)]"
             >
-              <svg viewBox="0 0 220 96" className="pointer-events-none absolute inset-0 h-full w-full">
-                <polygon points="0,0 110,58 0,96" fill="#526940" />
-                <polygon points="220,0 110,58 220,96" fill="#465C36" />
-                <polygon points="0,96 110,42 220,96" fill="#587045" />
+              <svg viewBox="0 0 220 94" className="pointer-events-none absolute inset-0 h-full w-full">
+                <polygon points="0,0 110,56 0,94" fill="#526940" />
+                <polygon points="220,0 110,56 220,94" fill="#465C36" />
+                <polygon points="0,94 110,40 220,94" fill="#587045" />
               </svg>
               <div
                 style={{
@@ -4097,7 +4097,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                     'radial-gradient(circle at 32% 28%, #E5C282 0%, #B78942 45%, #734E1D 100%)',
                 }}
                 className={`relative z-10 flex items-center justify-center rounded-full border border-[#F5DDA9]/70 font-serif italic text-[#FFF4DA] shadow-md ${
-                  compact ? 'h-5 w-5 text-[6px]' : 'h-8 w-8 text-[9px]'
+                  compact ? 'h-5 w-5 text-[5.5px]' : 'h-7 w-7 text-[8.5px]'
                 }`}
               >
                 {groomName.charAt(0)}&amp;{brideName.charAt(0)}
@@ -4106,24 +4106,24 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
 
           {/* Lower Calligraphy Couple Names & Olive Vinyl Badge */}
-          <div className="relative z-10 flex flex-col items-center">
+          <div className="relative z-10 mt-1 flex flex-col items-center">
             <p
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className={`leading-tight text-[#2E3826] ${compact ? 'text-sm' : 'text-[20px]'}`}
+              className={`leading-tight text-[#2E3826] ${compact ? 'text-[13px]' : 'text-[19px]'}`}
             >
               {groomName} – {brideName}
             </p>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-semibold tracking-[0.16em] text-[#4B5E3A] ${
-                compact ? 'text-[7px]' : 'text-[10.5px]'
+              className={`font-semibold tracking-[0.14em] text-[#4B5E3A] ${
+                compact ? 'text-[7px]' : 'text-[10px]'
               }`}
             >
               19.07.2026
             </p>
             <span
-              className={`mt-1.5 inline-flex items-center rounded-full bg-[#465B36] px-3 py-0.5 font-serif italic text-[#FAF6EE] shadow-xs ${
-                compact ? 'text-[6px]' : 'text-[8.5px]'
+              className={`mt-1 inline-flex items-center rounded-full bg-[#465B36] px-2.5 py-0.5 font-serif italic text-[#FAF6EE] shadow-xs ${
+                compact ? 'text-[5.5px]' : 'text-[8px]'
               }`}
             >
               Thiệp Mời Cưới • Đĩa Than

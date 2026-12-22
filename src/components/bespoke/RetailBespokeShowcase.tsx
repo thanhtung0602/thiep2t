@@ -117,12 +117,12 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
                   <div className="aspect-[9/14] w-full">
                     <TemplateCoverPreview template={tpl} hideBadge />
                   </div>
-                  <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1.5">
+                  <div className="pointer-events-none absolute left-3 top-3 z-40 flex items-center gap-1.5">
                     <span className="rounded-full bg-[#24211E] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#F4D993] shadow">
                       {meta?.code || 'COUTURE'} • BÁN LẺ {formatVndShort(priceVnd)}
                     </span>
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center bg-gradient-to-t from-[#24211E]/75 via-[#24211E]/25 to-transparent pb-4 pt-10 opacity-0 transition group-hover:opacity-100">
+                  <div className="absolute inset-x-0 bottom-0 z-40 flex items-center justify-center bg-gradient-to-t from-[#24211E]/75 via-[#24211E]/25 to-transparent pb-4 pt-10 opacity-0 transition group-hover:opacity-100">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#24211E] shadow">
                       <Eye className="h-3.5 w-3.5 text-[#9A7432]" />
                       <span>Mở xem thực tế</span>

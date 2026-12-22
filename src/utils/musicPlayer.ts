@@ -15,6 +15,7 @@ interface YTPlayerInstance {
   getCurrentTime: () => number;
   getDuration: () => number;
   getPlayerState: () => number;
+  mute?: () => void;
   unMute: () => void;
   setVolume: (vol: number) => void;
 }
@@ -648,17 +649,20 @@ class RomanticMusicPlayer {
         if (this.ytReady && this.ytPendingAction) {
           const pending = this.ytPendingAction;
           this.ytPendingAction = null;
-          if (pending.token === this.sessionToken || !pending.play) {
+          if (pending.token === this.sessionToken && (!pending.play || (this.ytActive && this.isPlaying))) {
             this.createOrUpdateYouTubePlayer(pending.videoId, pending.play, pending.token);
           }
         }
         return;
       }
 
+      // If stop() already cancelled the pending request while API script was loading, do not spin up an orphaned iframe
+      if (!this.ytPendingAction) return;
+
       const mountEl = this.ensureYouTubeHost();
       if (!mountEl) return;
 
-      const initialVideoId = this.ytPendingAction?.videoId || videoId;
+      const initialVideoId = this.ytPendingAction.videoId || videoId;
       this.ytLoadedVideoId = initialVideoId;
 
       this.ytPlayer = new window.YT.Player(mountEl, {
@@ -683,11 +687,31 @@ class RomanticMusicPlayer {
             this.ytReady = true;
             const pending = this.ytPendingAction;
             this.ytPendingAction = null;
-            if (!pending) return;
-            if (pending.play && pending.token !== this.sessionToken) return;
+            if (!pending) {
+              try {
+                ev.target.mute?.();
+                ev.target.pauseVideo?.();
+                ev.target.stopVideo?.();
+              } catch {
+                // Ignore cleanup error
+              }
+              return;
+            }
+            if (pending.play && (pending.token !== this.sessionToken || !this.ytActive || !this.isPlaying)) {
+              try {
+                ev.target.mute?.();
+                ev.target.pauseVideo?.();
+                ev.target.stopVideo?.();
+              } catch {
+                // Ignore stale play cancellation error
+              }
+              return;
+            }
             try {
-              ev.target.unMute?.();
-              ev.target.setVolume?.(86);
+              if (pending.play) {
+                ev.target.unMute?.();
+                ev.target.setVolume?.(86);
+              }
               if (pending.videoId !== this.ytLoadedVideoId) {
                 this.ytLoadedVideoId = pending.videoId;
                 if (pending.play) {
@@ -704,7 +728,20 @@ class RomanticMusicPlayer {
             }
           },
           onStateChange: (ev) => {
-            if (!this.ytActive) return;
+            // Hard safety guard: if playback was stopped (e.g. exited template preview),
+            // immediately silence any rogue YouTube buffering/playing state transition!
+            if (!this.ytActive || !this.isPlaying) {
+              if (ev.data === 1 || ev.data === 3) {
+                try {
+                  ev.target.mute?.();
+                  ev.target.pauseVideo?.();
+                  ev.target.stopVideo?.();
+                } catch {
+                  // Ignore force-stop error
+                }
+              }
+              return;
+            }
             if (ev.data === 1) {
               // PLAYING
               this.clearPendingAutoPlay();
@@ -1158,7 +1195,16 @@ class RomanticMusicPlayer {
         if (playPromise && typeof playPromise.then === 'function') {
           void playPromise
             .then(() => {
-              if (token !== this.sessionToken) return;
+              if (token !== this.sessionToken) {
+                try {
+                  audio.pause();
+                  audio.currentTime = 0;
+                  audio.src = '';
+                } catch {
+                  // Ignore late audio cleanup error
+                }
+                return;
+              }
               this.clearPendingAutoPlay();
               this.isPlaying = true;
               this.notifyListeners();
@@ -1225,11 +1271,13 @@ class RomanticMusicPlayer {
       window.clearTimeout(this.timerId);
       this.timerId = null;
     }
-    if (this.ytPlayer && this.ytReady) {
+    if (this.ytPlayer) {
       try {
-        this.ytPlayer.pauseVideo();
+        this.ytPlayer.mute?.();
+        this.ytPlayer.pauseVideo?.();
+        this.ytPlayer.stopVideo?.();
       } catch {
-        // Ignore pause errors
+        // Ignore pause/stop errors while player is initializing
       }
     }
     if (this.audioEl) {

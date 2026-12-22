@@ -323,11 +323,15 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     }
     return () => {
       unsub();
-      if (!isPreview) {
-        musicPlayer.stop();
-      }
     };
   }, [isPreview, card.music.enabled, musicSpec.source, musicSpec.trackId, musicSpec.youtubeVideoId]);
+
+  // Guaranteed audio stop whenever T2T-019 unmounts
+  useEffect(() => {
+    return () => {
+      musicPlayer.stop();
+    };
+  }, []);
 
   // Trigger replay of car drive-up animation when Studio clicks "Xem lại hiệu ứng"
   const prevReplayRef = useRef(animationReplayNonce);

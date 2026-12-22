@@ -8,6 +8,7 @@ import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { WeddingCardData } from '../types/wedding';
 import { applyPageSeo } from '../utils/seo';
 import { buildInvitationPreviewMeta } from '../utils/sharePreview';
+import { musicPlayer } from '../utils/musicPlayer';
 
 export const PublicInvitationPage: React.FC = () => {
   const navigate = useNavigate();
@@ -28,6 +29,13 @@ export const PublicInvitationPage: React.FC = () => {
   useEffect(() => {
     setBarCollapsed(false);
   }, [slug]);
+
+  // Always stop music cleanly when exiting public card or template sample preview
+  useEffect(() => {
+    return () => {
+      musicPlayer.stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (!slug) {

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { musicPlayer } from './utils/musicPlayer';
 
 // Retry lazy-loaded route chunks cleanly AT MOST ONCE per 60s if a new deploy just replaced chunk hashes
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -75,10 +76,19 @@ const ContactPage = lazyWithRetry(() =>
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
+    // Always stop any active wedding card / template preview music on route navigation
+    musicPlayer.stop();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [pathname]);
+
+  useEffect(() => {
+    const stopOnExit = () => musicPlayer.stop();
+    window.addEventListener('pagehide', stopOnExit);
+    return () => window.removeEventListener('pagehide', stopOnExit);
+  }, []);
+
   return null;
 };
 

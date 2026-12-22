@@ -312,6 +312,33 @@ export type GalleryStyleOption =
   | 'diamond-carousel-3d'
   | 'accordion-zfold-wall';
 
+export type GalleryPhotoShapeOption =
+  | 'auto'
+  | 'cathedral-arch'
+  | 'oval-cameo'
+  | 'heart-locket'
+  | 'diamond-octagon'
+  | 'petal-bloom'
+  | 'scallop-stamp'
+  | 'polaroid-print'
+  | 'film-cinema'
+  | 'clover-quatrefoil'
+  | 'torn-paper';
+
+export type GalleryTransitionOption =
+  | 'auto'
+  | 'iris-circle-bloom'
+  | 'curtain-split'
+  | 'book-page-turn'
+  | 'diamond-unfold'
+  | 'diagonal-sweep'
+  | 'polaroid-toss'
+  | 'zoom-portal'
+  | 'vertical-elevator'
+  | 'cube-flip-3d'
+  | 'blinds-shutter'
+  | 'silk-crossfade';
+
 export interface VipDressCodeConfig {
   title?: string;
   note?: string;
@@ -450,6 +477,8 @@ export interface CustomDesignConfig {
   animationPreset?: CardAnimationPreset;
   envelopeStyle?: Envelope3DStyleOption;
   galleryStyle?: GalleryStyleOption;
+  galleryPhotoShape?: GalleryPhotoShapeOption;
+  galleryTransition?: GalleryTransitionOption;
   // VIP Exclusive Power Features
   vipEffect?: VipAmbientEffect;
   vipVideoUrl?: string;

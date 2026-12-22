@@ -1,10 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { GalleryStyleOption, TemplateCoverLayout } from '../types/wedding';
+import {
+  GalleryPhotoShapeOption,
+  GalleryStyleOption,
+  GalleryTransitionOption,
+  TemplateCoverLayout,
+} from '../types/wedding';
+import {
+  getCreativePhotoShapeSurface,
+  getCreativePhotoTransitionMotion,
+} from '../utils/galleryCreativeEngine';
 import {
   Gallery3DStageMode,
-  GalleryFrameStyle,
   resolveTemplateGallerySignature,
 } from '../utils/templateGallerySignatures';
 import { ThemeVisualTokens } from './ThemeTokens';
@@ -14,6 +22,8 @@ interface WeddingGalleryCarouselProps {
   focalPoints?: Record<string, { x: number; y: number }>;
   coverLayout?: TemplateCoverLayout;
   galleryStyleOverride?: GalleryStyleOption;
+  galleryPhotoShapeOverride?: GalleryPhotoShapeOption;
+  galleryTransitionOverride?: GalleryTransitionOption;
   tokens: ThemeVisualTokens;
   isPreview?: boolean;
   isMobileFrame?: boolean;
@@ -446,162 +456,14 @@ function computeCard3DPose(
   }
 }
 
-function getCardFrameStyling(
-  frame: GalleryFrameStyle,
-  tokens: ThemeVisualTokens,
-  isCenter: boolean
-): {
-  shellClass: string;
-  innerClass: string;
-  shadowStyle: string;
-} {
-  const centerShadow = isCenter
-    ? '0 26px 56px -12px rgba(0,0,0,0.42), 0 8px 20px rgba(0,0,0,0.18)'
-    : '0 14px 30px -10px rgba(0,0,0,0.3)';
-
-  switch (frame) {
-    case 'imperial-lacquer':
-      return {
-        shellClass:
-          'rounded-[18px] border-[1.5px] border-[#F5D688]/80 bg-gradient-to-b from-[#6C0E16] to-[#44060C] p-1.5',
-        innerClass: 'rounded-[13px]',
-        shadowStyle: isCenter
-          ? '0 26px 60px -10px rgba(68,6,12,0.58), 0 0 24px rgba(245,214,136,0.28)'
-          : centerShadow,
-      };
-    case 'cathedral-arch':
-      return {
-        shellClass: `rounded-t-[160px] rounded-b-[20px] border-2 ${tokens.cardBorder} ${tokens.cardBg} p-1.5`,
-        innerClass: 'rounded-t-[152px] rounded-b-[15px]',
-        shadowStyle: centerShadow,
-      };
-    case 'polaroid-handwritten':
-      return {
-        shellClass: 'rounded-[6px] border border-[#E5DEC9] bg-white p-2 pb-8',
-        innerClass: 'rounded-[2px]',
-        shadowStyle: centerShadow,
-      };
-    case 'filmstrip-35mm':
-      return {
-        shellClass: 'rounded-xl border-2 border-[#3A342E] bg-[#141210] px-2 py-3.5',
-        innerClass: 'rounded-[4px]',
-        shadowStyle: centerShadow,
-      };
-    case 'museum-double-bevel':
-      return {
-        shellClass: `rounded-[4px] border-2 ${tokens.cardBorder} bg-[#FFFDF9] p-2.5`,
-        innerClass: 'rounded-none border border-[#D8CFC2]',
-        shadowStyle: centerShadow,
-      };
-    case 'oval-cameo':
-      return {
-        shellClass: `rounded-[30%] border-2 border-dashed ${tokens.accentBorder} ${tokens.cardBg} p-1.5`,
-        innerClass: 'rounded-[28%]',
-        shadowStyle: centerShadow,
-      };
-    case 'vintage-postage-stamp':
-      return {
-        shellClass: 'rounded-lg border-[2.5px] border-dotted border-[#A1815B] bg-[#F5EBDC] p-2',
-        innerClass: 'rounded-[3px]',
-        shadowStyle: centerShadow,
-      };
-    case 'neon-cyber-hud':
-      return {
-        shellClass: 'rounded-[18px] border-[1.5px] border-[#22D3EE]/80 bg-[#120A24] p-1.5',
-        innerClass: 'rounded-[13px] border border-[#FF3D9A]/50',
-        shadowStyle: isCenter
-          ? '0 22px 54px rgba(255,61,154,0.35), 0 0 24px rgba(34,211,238,0.28)'
-          : centerShadow,
-      };
-    case 'newspaper-broadsheet':
-      return {
-        shellClass: 'rounded-none border-2 border-[#161513] bg-[#FAF8F3] p-2 pb-6',
-        innerClass: 'rounded-none border border-[#161513]',
-        shadowStyle: centerShadow,
-      };
-    case 'glass-frosted-card':
-      return {
-        shellClass: 'rounded-[22px] border border-white/80 bg-white/88 p-1.5',
-        innerClass: 'rounded-[17px]',
-        shadowStyle: centerShadow,
-      };
-    case 'scroll-silk-rods':
-      return {
-        shellClass: 'rounded-xl border-x-[3px] border-y-[5px] border-[#D4AF37]/85 bg-[#FAF4E8] p-1.5',
-        innerClass: 'rounded-lg',
-        shadowStyle: centerShadow,
-      };
-    case 'heart-locket-frame':
-      return {
-        shellClass:
-          'rounded-t-[136px] rounded-b-[44px] border-2 border-[#E6A4B4]/90 bg-gradient-to-b from-[#FFF5F7] to-[#FFE8EE] p-2',
-        innerClass: 'rounded-t-[128px] rounded-b-[38px]',
-        shadowStyle: isCenter
-          ? '0 26px 56px -10px rgba(180,70,104,0.34), 0 0 26px rgba(244,182,194,0.38)'
-          : centerShadow,
-      };
-    case 'botanical-wreath-frame':
-      return {
-        shellClass:
-          'rounded-[28px] border-2 border-[#7FA989]/90 bg-gradient-to-b from-[#F5FAF3] to-[#EAF3E6] p-2',
-        innerClass: 'rounded-[21px] border border-[#B7CEBC]/80',
-        shadowStyle: isCenter
-          ? '0 24px 54px -10px rgba(45,82,56,0.34), 0 0 22px rgba(132,169,140,0.3)'
-          : centerShadow,
-      };
-    case 'film-projector-frame':
-      return {
-        shellClass: 'rounded-lg border-2 border-[#3A312A] bg-[#12100E] px-2.5 py-4',
-        innerClass: 'rounded-[3px] border border-[#E5C185]/35',
-        shadowStyle: isCenter
-          ? '0 26px 56px -10px rgba(12,8,6,0.6), 0 0 20px rgba(229,193,133,0.22)'
-          : centerShadow,
-      };
-    case 'crystal-prism-frame':
-      return {
-        shellClass:
-          'rounded-[24px] border-[1.5px] border-white/90 bg-gradient-to-br from-[#FFFFFF] via-[#F0F9FF] to-[#FFFBEB] p-1.5',
-        innerClass: 'rounded-[18px] border border-white/80',
-        shadowStyle: isCenter
-          ? '0 24px 56px -10px rgba(56,130,190,0.34), 0 0 28px rgba(255,255,255,0.45)'
-          : centerShadow,
-      };
-    case 'champagne-mirror-frame':
-      return {
-        shellClass:
-          'rounded-[26px] border-[1.5px] border-[#E7CFA0] bg-gradient-to-b from-[#FFFFFF] via-[#FFFBF2] to-[#F5E8CD] p-2',
-        innerClass: 'rounded-[19px] border border-white/90',
-        shadowStyle: isCenter
-          ? '0 28px 64px -12px rgba(42,30,14,0.38), 0 0 28px rgba(226,194,117,0.32)'
-          : centerShadow,
-      };
-    case 'editorial-gold-thin':
-      return {
-        shellClass:
-          'rounded-[16px] border border-[#D4AF37]/85 bg-white/88 p-2 backdrop-blur-sm',
-        innerClass: 'rounded-[10px] border border-[#EDE3D2]',
-        shadowStyle: isCenter
-          ? '0 26px 58px -14px rgba(30,22,16,0.34), 0 0 18px rgba(212,175,55,0.18)'
-          : centerShadow,
-      };
-    case 'bridal-gold-mat':
-    default:
-      return {
-        shellClass: `rounded-[20px] border border-[#E5CFA0]/85 ${tokens.cardBg} p-1.5`,
-        innerClass: 'rounded-[15px]',
-        shadowStyle: isCenter
-          ? '0 26px 56px -12px rgba(40,28,12,0.34), 0 0 22px rgba(197,160,89,0.22)'
-          : centerShadow,
-      };
-  }
-}
-
 export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = React.memo(
   ({
     gallery,
     focalPoints,
     coverLayout,
     galleryStyleOverride,
+    galleryPhotoShapeOverride,
+    galleryTransitionOverride,
     tokens,
     isPreview = false,
     isMobileFrame = false,
@@ -609,7 +471,12 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     pauseAutoPlay = false,
     onSelectPhoto,
   }) => {
-    const signature = resolveTemplateGallerySignature(coverLayout, galleryStyleOverride);
+    const signature = resolveTemplateGallerySignature(
+      coverLayout,
+      galleryStyleOverride,
+      galleryPhotoShapeOverride,
+      galleryTransitionOverride
+    );
     const total = gallery.length;
     const stageRef = useRef<HTMLDivElement | null>(null);
     const ribbonRef = useRef<HTMLDivElement | null>(null);
@@ -619,6 +486,20 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     // Monotonic step counter guarantees continuous 120fps 3D physics with ZERO wrap-around jumps!
     const [activeStep, setActiveStep] = useState(0);
     const [stageWidth, setStageWidth] = useState(isMobileFrame ? 360 : 760);
+
+    // When user switches Transition mode in Studio, step once automatically so they immediately see the new animation!
+    const prevTransitionRef = useRef(signature.activeTransition);
+    useEffect(() => {
+      if (prevTransitionRef.current !== signature.activeTransition) {
+        prevTransitionRef.current = signature.activeTransition;
+        if (total > 1) {
+          setActiveStep((s) => s + 1);
+        }
+      }
+    }, [signature.activeTransition, total]);
+
+    const creativeShapeCenter = getCreativePhotoShapeSurface(signature.photoShape, true);
+    const creativeTransition = getCreativePhotoTransitionMotion(signature.activeTransition);
 
     // Measure live container width so 3D wing spacing scales identically on 360px phones & 1000px desktops
     useEffect(() => {
@@ -788,9 +669,13 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         if (isPreview) e.stopPropagation();
                         onSelectPhoto(idx);
                       }}
-                      className="group relative cursor-pointer overflow-hidden rounded-[18px] border border-[#E6D09E]/80 bg-white/60 p-1.5 shadow-[0_14px_34px_-14px_rgba(32,22,12,0.26)] transition duration-300 hover:-translate-y-1 hover:border-[#C5A059]"
+                      style={creativeShapeCenter.shellStyle}
+                      className={`group relative cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 ${creativeShapeCenter.shellClass}`}
                     >
-                      <div className={`relative w-full overflow-hidden rounded-[13px] bg-black/5 ${aspectClass}`}>
+                      <div
+                        style={creativeShapeCenter.innerStyle}
+                        className={`relative w-full overflow-hidden bg-black/5 ${aspectClass} ${creativeShapeCenter.innerClass}`}
+                      >
                         <img
                           src={url}
                           data-image-asset={`gallery:${idx}`}
@@ -829,9 +714,13 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
               if (isPreview) e.stopPropagation();
               onSelectPhoto(idx);
             }}
-            className={`group relative cursor-pointer overflow-hidden rounded-[20px] border border-[#E6D09E]/80 bg-white/55 p-1.5 shadow-[0_16px_38px_-14px_rgba(30,22,14,0.26)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C5A059] ${extraClass}`}
+            style={creativeShapeCenter.shellStyle}
+            className={`group relative cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-0.5 ${creativeShapeCenter.shellClass} ${extraClass}`}
           >
-            <div className="relative h-full w-full overflow-hidden rounded-[15px] bg-black/5">
+            <div
+              style={creativeShapeCenter.innerStyle}
+              className={`relative h-full w-full overflow-hidden bg-black/5 ${creativeShapeCenter.innerClass}`}
+            >
               <img
                 src={url}
                 data-image-asset={`gallery:${idx}`}
@@ -938,8 +827,14 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   }}
                   className={`group flex cursor-pointer flex-col items-center transition duration-300 hover:-translate-y-1.5 ${centerElevate}`}
                 >
-                  <div className="w-full overflow-hidden rounded-t-[999px] rounded-b-[16px] border-[1.5px] border-[#D8BC83]/90 bg-gradient-to-b from-[#FFFDF9] to-[#F6EEDF] p-1.5 shadow-[0_18px_38px_-14px_rgba(38,28,16,0.28)]">
-                    <div className="relative aspect-[3/4.35] w-full overflow-hidden rounded-t-[999px] rounded-b-[11px] border border-[#E9D9B6]/80 bg-black/5">
+                  <div
+                    style={creativeShapeCenter.shellStyle}
+                    className={`w-full overflow-hidden ${creativeShapeCenter.shellClass}`}
+                  >
+                    <div
+                      style={creativeShapeCenter.innerStyle}
+                      className={`relative aspect-[3/4.35] w-full overflow-hidden bg-black/5 ${creativeShapeCenter.innerClass}`}
+                    >
                       <img
                         src={url}
                         data-image-asset={`gallery:${idx}`}
@@ -1060,23 +955,30 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   if (isPreview) e.stopPropagation();
                   onSelectPhoto(safeIndex);
                 }}
-                className="relative aspect-[4/4.6] w-full cursor-pointer overflow-hidden rounded-[22px] border border-[#E6D09E]/85 bg-white/55 p-1.5 shadow-[0_22px_50px_-14px_rgba(30,22,14,0.3)] md:h-full md:aspect-[4/4.5]"
+                style={creativeShapeCenter.shellStyle}
+                className={`relative aspect-[4/4.6] w-full cursor-pointer overflow-hidden md:h-full md:aspect-[4/4.5] ${creativeShapeCenter.shellClass}`}
               >
-                <div className="relative h-full w-full overflow-hidden rounded-[17px] bg-black/10">
+                <div
+                  style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
+                  className={`relative h-full w-full overflow-hidden bg-black/10 ${creativeShapeCenter.innerClass}`}
+                >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.img
-                      key={`split-hero-${safeIndex}-${currentUrl}`}
+                      key={`split-hero-${safeIndex}-${currentUrl}-${signature.activeTransition}`}
                       src={currentUrl}
                       data-image-asset={`gallery:${safeIndex}`}
                       alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
                       draggable={false}
                       loading="eager"
                       decoding="async"
-                      initial={{ opacity: 0.2, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0.15, scale: 0.99 }}
-                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                      initial={creativeTransition.initial}
+                      animate={creativeTransition.animate}
+                      exit={creativeTransition.exit}
+                      transition={creativeTransition.transition}
+                      style={{
+                        objectPosition: `${currentFocal.x}% ${currentFocal.y}%`,
+                        transformOrigin: creativeTransition.transformOrigin,
+                      }}
                       className="h-full w-full select-none object-cover"
                     />
                   </AnimatePresence>
@@ -1206,11 +1108,15 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       : 'w-[195px] sm:w-[240px]'
                   }`}
                 >
-                  <div className="overflow-hidden rounded-[20px] border border-[#E5CFA0]/85 bg-white/65 p-1.5 shadow-[0_18px_40px_-14px_rgba(32,22,12,0.28)]">
+                  <div
+                    style={creativeShapeCenter.shellStyle}
+                    className={`overflow-hidden ${creativeShapeCenter.shellClass}`}
+                  >
                     <div
-                      className={`relative w-full overflow-hidden rounded-[15px] bg-black/5 ${
+                      style={creativeShapeCenter.innerStyle}
+                      className={`relative w-full overflow-hidden bg-black/5 ${
                         isSquare ? 'aspect-[1/1.08]' : 'aspect-[3/4.2]'
-                      }`}
+                      } ${creativeShapeCenter.innerClass}`}
                     >
                       <img
                         src={url}
@@ -1313,8 +1219,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             onPointerCancel={() => {
               pointerStartRef.current = null;
             }}
-            style={{ touchAction: 'pan-y' }}
-            className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[#E6D09E]/90 bg-[#1A1613] p-1.5 shadow-[0_26px_60px_-14px_rgba(24,16,10,0.42)]"
+            style={{ touchAction: 'pan-y', ...creativeShapeCenter.shellStyle }}
+            className={`relative overflow-hidden ${creativeShapeCenter.shellClass}`}
           >
             <div
               data-image-asset={`gallery:${safeIndex}`}
@@ -1326,22 +1232,26 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 if (isPreview) e.stopPropagation();
                 onSelectPhoto(safeIndex);
               }}
-              className="relative aspect-[9/13.2] w-full cursor-pointer overflow-hidden rounded-[22px] bg-black"
+              style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
+              className={`relative aspect-[9/13.2] w-full cursor-pointer overflow-hidden bg-black ${creativeShapeCenter.innerClass}`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.img
-                  key={`story-img-${safeIndex}-${currentUrl}`}
+                  key={`story-img-${safeIndex}-${currentUrl}-${signature.activeTransition}`}
                   src={currentUrl}
                   data-image-asset={`gallery:${safeIndex}`}
                   alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
                   draggable={false}
                   loading="eager"
                   decoding="async"
-                  initial={{ opacity: 0.25, scale: 1.06 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.2, scale: 0.98 }}
-                  transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                  initial={creativeTransition.initial}
+                  animate={creativeTransition.animate}
+                  exit={creativeTransition.exit}
+                  transition={creativeTransition.transition}
+                  style={{
+                    objectPosition: `${currentFocal.x}% ${currentFocal.y}%`,
+                    transformOrigin: creativeTransition.transformOrigin,
+                  }}
                   className="h-full w-full select-none object-cover"
                 />
               </AnimatePresence>
@@ -1505,7 +1415,6 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     if (signature.stageMode === 'luxury-spotlight-stage') {
       const currentUrl = gallery[safeIndex];
       const currentFocal = focalPoints?.[currentUrl] || { x: 50, y: 50 };
-      const frameStyle = getCardFrameStyling(signature.frame, tokens, true);
       return (
         <div className="mx-auto mt-6 w-full max-w-xl select-none">
           <div
@@ -1528,7 +1437,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             />
 
             <div
-              style={{ boxShadow: frameStyle.shadowStyle }}
+              style={creativeShapeCenter.shellStyle}
               data-image-asset={`gallery:${safeIndex}`}
               onClick={(e) => {
                 if (didSwipeRef.current) {
@@ -1538,23 +1447,29 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 if (isPreview) e.stopPropagation();
                 onSelectPhoto(safeIndex);
               }}
-              className={`relative aspect-[3/3.85] w-full cursor-pointer overflow-hidden ${frameStyle.shellClass}`}
+              className={`relative aspect-[3/3.85] w-full cursor-pointer overflow-hidden ${creativeShapeCenter.shellClass}`}
             >
-              <div className={`relative h-full w-full overflow-hidden bg-black/10 ${frameStyle.innerClass}`}>
+              <div
+                style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
+                className={`relative h-full w-full overflow-hidden bg-black/10 ${creativeShapeCenter.innerClass}`}
+              >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
-                    key={`spot-${safeIndex}-${currentUrl}`}
+                    key={`spot-${safeIndex}-${currentUrl}-${signature.activeTransition}`}
                     src={currentUrl}
                     data-image-asset={`gallery:${safeIndex}`}
                     alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
                     draggable={false}
                     loading="eager"
                     decoding="async"
-                    initial={{ opacity: 0.25, scale: 1.07 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0.2, scale: 0.98 }}
-                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                    initial={creativeTransition.initial}
+                    animate={creativeTransition.animate}
+                    exit={creativeTransition.exit}
+                    transition={creativeTransition.transition}
+                    style={{
+                      objectPosition: `${currentFocal.x}% ${currentFocal.y}%`,
+                      transformOrigin: creativeTransition.transformOrigin,
+                    }}
                     className="h-full w-full select-none object-cover"
                   />
                 </AnimatePresence>
@@ -1679,23 +1594,30 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 if (isPreview) e.stopPropagation();
                 onSelectPhoto(safeIndex);
               }}
-              className="relative col-span-7 cursor-pointer overflow-hidden rounded-[22px] border border-[#E6D09E]/85 bg-white/45 p-1.5 shadow-[0_24px_56px_-14px_rgba(30,22,14,0.34)] backdrop-blur-md"
+              style={creativeShapeCenter.shellStyle}
+              className={`relative col-span-7 cursor-pointer overflow-hidden ${creativeShapeCenter.shellClass}`}
             >
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[17px] bg-black/10">
+              <div
+                style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
+                className={`relative aspect-[3/4] w-full overflow-hidden bg-black/10 ${creativeShapeCenter.innerClass}`}
+              >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.img
-                    key={`duo-lead-${safeIndex}-${leadUrl}`}
+                    key={`duo-lead-${safeIndex}-${leadUrl}-${signature.activeTransition}`}
                     src={leadUrl}
                     data-image-asset={`gallery:${safeIndex}`}
                     alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
                     draggable={false}
                     loading="eager"
                     decoding="async"
-                    initial={{ opacity: 0.2, x: 18, scale: 1.04 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={{ opacity: 0.15, x: -16 }}
-                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ objectPosition: `${leadFocal.x}% ${leadFocal.y}%` }}
+                    initial={creativeTransition.initial}
+                    animate={creativeTransition.animate}
+                    exit={creativeTransition.exit}
+                    transition={creativeTransition.transition}
+                    style={{
+                      objectPosition: `${leadFocal.x}% ${leadFocal.y}%`,
+                      transformOrigin: creativeTransition.transformOrigin,
+                    }}
                     className="h-full w-full select-none object-cover"
                   />
                 </AnimatePresence>
@@ -1741,23 +1663,30 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                     onSelectPhoto(companionIdx);
                   }
                 }}
-                className="relative cursor-pointer overflow-hidden rounded-[20px] border border-white/75 bg-white/40 p-1.5 shadow-[0_18px_42px_-14px_rgba(30,22,14,0.28)] backdrop-blur-md transition hover:-translate-y-0.5"
+                style={creativeShapeCenter.shellStyle}
+                className={`relative cursor-pointer overflow-hidden transition hover:-translate-y-0.5 ${creativeShapeCenter.shellClass}`}
               >
-                <div className="relative aspect-[3/4.1] w-full overflow-hidden rounded-[15px] bg-black/10">
+                <div
+                  style={creativeShapeCenter.innerStyle}
+                  className={`relative aspect-[3/4.1] w-full overflow-hidden bg-black/10 ${creativeShapeCenter.innerClass}`}
+                >
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.img
-                      key={`duo-side-${companionIdx}-${companionUrl}`}
+                      key={`duo-side-${companionIdx}-${companionUrl}-${signature.activeTransition}`}
                       src={companionUrl}
                       data-image-asset={`gallery:${companionIdx}`}
                       alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${companionIdx + 1}`}
                       draggable={false}
                       loading="eager"
                       decoding="async"
-                      initial={{ opacity: 0.2, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0.15, y: -12 }}
-                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ objectPosition: `${companionFocal.x}% ${companionFocal.y}%` }}
+                      initial={creativeTransition.initial}
+                      animate={creativeTransition.animate}
+                      exit={creativeTransition.exit}
+                      transition={creativeTransition.transition}
+                      style={{
+                        objectPosition: `${companionFocal.x}% ${companionFocal.y}%`,
+                        transformOrigin: creativeTransition.transformOrigin,
+                      }}
                       className="h-full w-full select-none object-cover"
                     />
                   </AnimatePresence>
@@ -1833,7 +1762,10 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
           style={{ touchAction: 'pan-y' }}
           className="mx-auto mt-6 w-full max-w-2xl select-none"
         >
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E5C98B]/80 bg-[#120F0D] p-2 shadow-[0_28px_68px_-16px_rgba(12,8,6,0.52)]">
+          <div
+            style={creativeShapeCenter.shellStyle}
+            className={`relative overflow-hidden ${creativeShapeCenter.shellClass}`}
+          >
             <div
               data-image-asset={`gallery:${safeIndex}`}
               onClick={(e) => {
@@ -1844,22 +1776,26 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 if (isPreview) e.stopPropagation();
                 onSelectPhoto(safeIndex);
               }}
-              className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[18px] bg-black sm:aspect-[16/10]"
+              style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
+              className={`relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-black sm:aspect-[16/10] ${creativeShapeCenter.innerClass}`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.img
-                  key={`cine-${safeIndex}-${currentUrl}`}
+                  key={`cine-${safeIndex}-${currentUrl}-${signature.activeTransition}`}
                   src={currentUrl}
                   data-image-asset={`gallery:${safeIndex}`}
                   alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${safeIndex + 1}`}
                   draggable={false}
                   loading="eager"
                   decoding="async"
-                  initial={{ opacity: 0.18, scale: 1.09 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.15, scale: 0.99 }}
-                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ objectPosition: `${currentFocal.x}% ${currentFocal.y}%` }}
+                  initial={creativeTransition.initial}
+                  animate={creativeTransition.animate}
+                  exit={creativeTransition.exit}
+                  transition={creativeTransition.transition}
+                  style={{
+                    objectPosition: `${currentFocal.x}% ${currentFocal.y}%`,
+                    transformOrigin: creativeTransition.transformOrigin,
+                  }}
                   className="h-full w-full select-none object-cover"
                 />
               </AnimatePresence>
@@ -2124,7 +2060,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   cardW,
                   compact
                 );
-                const styling = getCardFrameStyling(signature.frame, tokens, isCenter);
+                const shapeCard = getCreativePhotoShapeSurface(signature.photoShape, isCenter);
 
                 return (
                   <motion.div
@@ -2172,7 +2108,14 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       width: `${cardW}px`,
                       height: `${cardH}px`,
                       zIndex: pose.zIndex,
-                      boxShadow: styling.shadowStyle,
+                      boxShadow: shapeCard.shellStyle?.boxShadow,
+                      clipPath: shapeCard.shellStyle?.clipPath,
+                      borderRadius: shapeCard.shellStyle?.borderRadius,
+                      filter: shapeCard.shellStyle?.filter,
+                      backgroundImage: shapeCard.shellStyle?.backgroundImage,
+                      backgroundSize: shapeCard.shellStyle?.backgroundSize,
+                      backgroundColor: shapeCard.shellStyle?.backgroundColor,
+                      border: shapeCard.shellStyle?.border,
                       backfaceVisibility: 'hidden',
                       WebkitBackfaceVisibility: 'hidden',
                     }}
@@ -2190,7 +2133,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         setActiveStep(virtualSlot);
                       }
                     }}
-                    className={`absolute cursor-pointer overflow-hidden ${styling.shellClass}`}
+                    className={`absolute cursor-pointer overflow-hidden ${shapeCard.shellClass}`}
                   >
                     {/* Wooden/Gold Clothespin Clip for Hanging Garland Mode */}
                     {signature.stageMode === 'hanging-garland-wire' && (
@@ -2203,8 +2146,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       </div>
                     )}
 
-                    {/* Cinema Sprocket Perforations for Film Projector Frame */}
-                    {signature.frame === 'film-projector-frame' && (
+                    {/* Cinema Sprocket Perforations for Film Cinema Shape */}
+                    {(shapeCard.showFilmSprockets || signature.frame === 'film-projector-frame') && (
                       <>
                         <div
                           aria-hidden="true"
@@ -2225,24 +2168,43 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       </>
                     )}
 
-                    {/* Inner Photo Surface */}
+                    {/* Inner Photo Surface with Real Creative Transition Reveal on Center Photo */}
                     <div
-                      className={`relative h-full w-full overflow-hidden bg-black/10 ${styling.innerClass}`}
+                      style={{ ...shapeCard.innerStyle, perspective: '1100px' }}
+                      className={`relative h-full w-full overflow-hidden bg-black/10 ${shapeCard.innerClass}`}
                     >
-                      <img
-                        src={photoUrl}
-                        data-image-asset={`gallery:${photoIdx}`}
-                        alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${photoIdx + 1}`}
-                        draggable={false}
-                        loading="eager"
-                        decoding="async"
-                        style={{
-                          objectPosition: `${focal.x}% ${focal.y}%`,
-                        }}
-                        className={`h-full w-full select-none object-cover transition-transform duration-700 ease-out ${
-                          isCenter ? 'scale-[1.03]' : 'scale-100'
-                        }`}
-                      />
+                      {isCenter ? (
+                        <motion.img
+                          key={`stage-center-${activeStep}-${signature.activeTransition}`}
+                          src={photoUrl}
+                          data-image-asset={`gallery:${photoIdx}`}
+                          alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${photoIdx + 1}`}
+                          draggable={false}
+                          loading="eager"
+                          decoding="async"
+                          initial={creativeTransition.initial}
+                          animate={creativeTransition.animate}
+                          transition={creativeTransition.transition}
+                          style={{
+                            objectPosition: `${focal.x}% ${focal.y}%`,
+                            transformOrigin: creativeTransition.transformOrigin,
+                          }}
+                          className="h-full w-full select-none object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={photoUrl}
+                          data-image-asset={`gallery:${photoIdx}`}
+                          alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${photoIdx + 1}`}
+                          draggable={false}
+                          loading="eager"
+                          decoding="async"
+                          style={{
+                            objectPosition: `${focal.x}% ${focal.y}%`,
+                          }}
+                          className="h-full w-full select-none object-cover transition-transform duration-700 ease-out"
+                        />
+                      )}
 
                       {/* Subtle Glass Sheen Sweep Inside Center Photo Only (Never Hides Card!) */}
                       {isCenter && (

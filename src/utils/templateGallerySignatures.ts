@@ -1,4 +1,9 @@
-import { GalleryStyleOption, TemplateCoverLayout } from '../types/wedding';
+import {
+  GalleryPhotoShapeOption,
+  GalleryStyleOption,
+  GalleryTransitionOption,
+  TemplateCoverLayout,
+} from '../types/wedding';
 
 export type GalleryTransitionStyle =
   | 'cinema-glide'
@@ -14,7 +19,51 @@ export type GalleryTransitionStyle =
   | 'diagonal-sweep'
   | 'zoom-portal'
   | 'swing-pendulum'
-  | 'accordion-fold';
+  | 'accordion-fold'
+  | 'cube-flip-3d'
+  | 'blinds-shutter';
+
+export interface GalleryPhotoShapeMeta {
+  id: GalleryPhotoShapeOption;
+  label: string;
+  shortDesc: string;
+}
+
+export const GALLERY_PHOTO_SHAPE_OPTIONS: GalleryPhotoShapeMeta[] = [
+  { id: 'auto', label: 'Theo kiểu Album', shortDesc: 'Tự phối dáng hài hòa' },
+  { id: 'cathedral-arch', label: 'Vòm Cung Hoàng Gia', shortDesc: 'Đỉnh vòm cung thanh lịch' },
+  { id: 'oval-cameo', label: 'Oval Ngọc Trai', shortDesc: 'Khung bầu dục cổ điển' },
+  { id: 'heart-locket', label: 'Khung Trái Tim', shortDesc: 'Cắt hình trái tim lãng mạn' },
+  { id: 'diamond-octagon', label: 'Kim Cương 8 Cạnh', shortDesc: 'Vát góc Art-Deco sang trọng' },
+  { id: 'petal-bloom', label: 'Cánh Hoa Mềm', shortDesc: 'Bo góc cánh hoa bất đối xứng' },
+  { id: 'scallop-stamp', label: 'Tem Thư Cổ Điển', shortDesc: 'Viền răng cưa tem bưu điện' },
+  { id: 'polaroid-print', label: 'Polaroid Giấy Ảnh', shortDesc: 'Viền trắng in ảnh thủ công' },
+  { id: 'film-cinema', label: 'Phim Nhựa 35mm', shortDesc: 'Đục lỗ thước phim điện ảnh' },
+  { id: 'clover-quatrefoil', label: 'Khung Cánh Sen', shortDesc: 'Bo vòm nghệ thuật châu Âu' },
+  { id: 'torn-paper', label: 'Giấy Xé Nghệ Thuật', shortDesc: 'Mép giấy xé tay tinh tế' },
+];
+
+export interface GalleryTransitionMeta {
+  id: GalleryTransitionOption;
+  label: string;
+  shortDesc: string;
+  tag: string;
+}
+
+export const GALLERY_TRANSITION_OPTIONS: GalleryTransitionMeta[] = [
+  { id: 'auto', label: 'Theo kiểu Album', shortDesc: 'Tự chọn chuyển cảnh ăn ý', tag: 'Tự động' },
+  { id: 'iris-circle-bloom', label: 'Nở Vòng Tròn Ánh Sáng', shortDesc: 'Mở bung vòng tròn từ tâm ảnh', tag: 'Nghệ thuật' },
+  { id: 'curtain-split', label: 'Mở Rèm Đôi Lễ Đường', shortDesc: 'Tách màn từ giữa sang hai bên', tag: 'Sang trọng' },
+  { id: 'book-page-turn', label: 'Lật Trang Sách 3D', shortDesc: 'Lật trang album cưới chân thật', tag: '3D' },
+  { id: 'diamond-unfold', label: 'Nở Kim Cương Tỏa Sáng', shortDesc: 'Bung hình thoi pha lê rực rỡ', tag: 'Lộng lẫy' },
+  { id: 'diagonal-sweep', label: 'Quét Chéo Điện Ảnh', shortDesc: 'Lướt vệt sáng chéo hé lộ ảnh', tag: 'Điện ảnh' },
+  { id: 'polaroid-toss', label: 'Tung Ảnh Polaroid', shortDesc: 'Lật tung tấm cũ, thả tấm mới', tag: 'Tự nhiên' },
+  { id: 'zoom-portal', label: 'Phóng Cổng Mơ Màng', shortDesc: 'Lấy nét mờ sang rõ kèm zoom', tag: 'Cinematic' },
+  { id: 'vertical-elevator', label: 'Cuộn Thước Phim Dọc', shortDesc: 'Trượt dọc êm như cuộn phim', tag: 'Hiện đại' },
+  { id: 'cube-flip-3d', label: 'Lật Khối 3D Pha Lê', shortDesc: 'Xoay 3D không gian đa chiều', tag: '3D' },
+  { id: 'blinds-shutter', label: 'Cửa Chớp Nắng Sớm', shortDesc: 'Mở khe sáng dọc mềm mại', tag: 'Tinh tế' },
+  { id: 'silk-crossfade', label: 'Tan Chảy Lụa Mềm', shortDesc: 'Hòa tan dịu dàng không gắt', tag: 'Nhẹ nhàng' },
+];
 
 export type GalleryFrameStyle =
   | 'bridal-gold-mat'
@@ -336,6 +385,8 @@ export interface TemplateGallerySignature {
 
 export interface ResolvedTemplateGallerySignature extends TemplateGallerySignature {
   stageMode: Gallery3DStageMode;
+  photoShape: Exclude<GalleryPhotoShapeOption, 'auto'>;
+  activeTransition: Exclude<GalleryTransitionOption, 'auto'>;
 }
 
 /**
@@ -1315,9 +1366,55 @@ function pickStageMode(
   }
 }
 
+/**
+ * Maps every Album Style preset to its OWN signature Photo Shape + Frame + Transition!
+ * Selecting a new album style now visibly transforms layout, photo silhouette, AND transition animation!
+ */
+const STAGE_MODE_CREATIVE_DEFAULTS: Record<
+  Gallery3DStageMode,
+  {
+    shape: Exclude<GalleryPhotoShapeOption, 'auto'>;
+    transition: Exclude<GalleryTransitionOption, 'auto'>;
+    frame?: GalleryFrameStyle;
+  }
+> = {
+  'editorial-masonry-grid': { shape: 'petal-bloom', transition: 'silk-crossfade' },
+  'bento-collage-luxury': { shape: 'diamond-octagon', transition: 'zoom-portal' },
+  'arch-gallery-colonade': { shape: 'cathedral-arch', transition: 'iris-circle-bloom', frame: 'cathedral-arch' },
+  'polaroid-scrapbook-wall': { shape: 'polaroid-print', transition: 'polaroid-toss', frame: 'polaroid-handwritten' },
+  'split-showcase-grid': { shape: 'cathedral-arch', transition: 'curtain-split' },
+  'panoramic-ribbon-scroll': { shape: 'petal-bloom', transition: 'diagonal-sweep' },
+  'vertical-story-reel': { shape: 'clover-quatrefoil', transition: 'vertical-elevator' },
+  'film-reel-marquee': { shape: 'film-cinema', transition: 'diagonal-sweep', frame: 'film-projector-frame' },
+  'luxury-spotlight-stage': { shape: 'cathedral-arch', transition: 'iris-circle-bloom', frame: 'champagne-mirror-frame' },
+  'editorial-split-duo': { shape: 'torn-paper', transition: 'curtain-split', frame: 'editorial-gold-thin' },
+  'glass-gallery-floating': { shape: 'oval-cameo', transition: 'zoom-portal', frame: 'crystal-prism-frame' },
+  'cinema-widescreen-kenburns': { shape: 'film-cinema', transition: 'blinds-shutter', frame: 'film-projector-frame' },
+  'polaroid-atelier-table': { shape: 'polaroid-print', transition: 'polaroid-toss', frame: 'polaroid-handwritten' },
+  'mirror-reflection-runway': { shape: 'cathedral-arch', transition: 'curtain-split', frame: 'champagne-mirror-frame' },
+  'coverflow-3d': { shape: 'diamond-octagon', transition: 'cube-flip-3d', frame: 'bridal-gold-mat' },
+  'fan-deck-arc': { shape: 'heart-locket', transition: 'iris-circle-bloom', frame: 'heart-locket-frame' },
+  'stacked-depth-deck': { shape: 'petal-bloom', transition: 'zoom-portal', frame: 'editorial-gold-thin' },
+  'cylinder-orbit-3d': { shape: 'oval-cameo', transition: 'iris-circle-bloom', frame: 'oval-cameo' },
+  'tilted-polaroid-rail': { shape: 'polaroid-print', transition: 'polaroid-toss', frame: 'polaroid-handwritten' },
+  'filmstrip-panorama': { shape: 'film-cinema', transition: 'diagonal-sweep', frame: 'filmstrip-35mm' },
+  'book-spread-3d': { shape: 'torn-paper', transition: 'book-page-turn', frame: 'museum-double-bevel' },
+  'vertical-cascade-3d': { shape: 'clover-quatrefoil', transition: 'vertical-elevator', frame: 'glass-frosted-card' },
+  'hanging-garland-wire': { shape: 'scallop-stamp', transition: 'polaroid-toss', frame: 'vintage-postage-stamp' },
+  'vinyl-record-sleeve': { shape: 'torn-paper', transition: 'zoom-portal', frame: 'editorial-gold-thin' },
+  'tinder-toss-stack': { shape: 'polaroid-print', transition: 'polaroid-toss', frame: 'polaroid-handwritten' },
+  'prism-cube-flip': { shape: 'diamond-octagon', transition: 'cube-flip-3d', frame: 'crystal-prism-frame' },
+  'ferris-wheel-arc': { shape: 'oval-cameo', transition: 'iris-circle-bloom', frame: 'oval-cameo' },
+  'magazine-flip-book': { shape: 'cathedral-arch', transition: 'book-page-turn', frame: 'newspaper-broadsheet' },
+  'diamond-carousel-3d': { shape: 'diamond-octagon', transition: 'diamond-unfold', frame: 'champagne-mirror-frame' },
+  'accordion-zfold-wall': { shape: 'scallop-stamp', transition: 'blinds-shutter', frame: 'museum-double-bevel' },
+};
+
 export function resolveTemplateGallerySignature(
   coverLayout?: TemplateCoverLayout | null,
-  styleOverride?: GalleryStyleOption
+  styleOverride?: GalleryStyleOption,
+  photoShapeOverride?: GalleryPhotoShapeOption,
+  transitionOverride?: GalleryTransitionOption
 ): ResolvedTemplateGallerySignature {
   const base: TemplateGallerySignature =
     coverLayout && TEMPLATE_GALLERY_SIGNATURES[coverLayout]
@@ -1330,17 +1427,41 @@ export function resolveTemplateGallerySignature(
           captionLabel: 'Khoảnh Khắc Hạnh Phúc',
           intervalMs: 4000,
         };
-  const resolvedFrame =
+  const baseFrame =
     coverLayout && CURATED_NEW_FRAME_OVERRIDES[coverLayout]
       ? CURATED_NEW_FRAME_OVERRIDES[coverLayout]!
       : base.frame;
   const resolvedStageMode: Gallery3DStageMode =
     styleOverride && styleOverride !== 'auto'
       ? styleOverride
-      : pickStageMode({ ...base, frame: resolvedFrame }, coverLayout);
+      : pickStageMode({ ...base, frame: baseFrame }, coverLayout);
+
+  const stageCreative = STAGE_MODE_CREATIVE_DEFAULTS[resolvedStageMode] || {
+    shape: 'cathedral-arch',
+    transition: 'iris-circle-bloom',
+  };
+
+  // When user picks a distinct styleOverride, adopt that style's creative frame too!
+  const resolvedFrame: GalleryFrameStyle =
+    styleOverride && styleOverride !== 'auto' && stageCreative.frame
+      ? stageCreative.frame
+      : baseFrame;
+
+  const resolvedPhotoShape: Exclude<GalleryPhotoShapeOption, 'auto'> =
+    photoShapeOverride && photoShapeOverride !== 'auto'
+      ? photoShapeOverride
+      : stageCreative.shape;
+
+  const resolvedTransition: Exclude<GalleryTransitionOption, 'auto'> =
+    transitionOverride && transitionOverride !== 'auto'
+      ? transitionOverride
+      : stageCreative.transition;
+
   return {
     ...base,
     frame: resolvedFrame,
     stageMode: resolvedStageMode,
+    photoShape: resolvedPhotoShape,
+    activeTransition: resolvedTransition,
   };
 }

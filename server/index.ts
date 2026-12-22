@@ -638,6 +638,25 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       out.envelopeStyle = rawCustom.envelopeStyle;
     }
 
+    if (
+      typeof rawCustom.galleryStyle === 'string' &&
+      /^[a-z0-9-]{2,48}$/.test(rawCustom.galleryStyle)
+    ) {
+      out.galleryStyle = rawCustom.galleryStyle;
+    }
+    if (
+      typeof rawCustom.galleryPhotoShape === 'string' &&
+      /^[a-z0-9-]{2,40}$/.test(rawCustom.galleryPhotoShape)
+    ) {
+      out.galleryPhotoShape = rawCustom.galleryPhotoShape;
+    }
+    if (
+      typeof rawCustom.galleryTransition === 'string' &&
+      /^[a-z0-9-]{2,40}$/.test(rawCustom.galleryTransition)
+    ) {
+      out.galleryTransition = rawCustom.galleryTransition;
+    }
+
     // VIP Exclusive Configs
     if (typeof rawCustom.vipVideoUrl === 'string' && rawCustom.vipVideoUrl.trim()) {
       const safeVid = sanitizeCardUrl(rawCustom.vipVideoUrl);

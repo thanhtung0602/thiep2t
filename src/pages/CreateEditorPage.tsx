@@ -3544,9 +3544,11 @@ const StandardCreateEditorPage: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Visual Album Style Picker Directly Inside Studio Album Tab */}
+                          {/* Visual Album Style, Photo Shape & Creative Transition Designer */}
                           <GalleryStylePicker
                             value={draft.customDesign?.galleryStyle || 'auto'}
+                            photoShape={draft.customDesign?.galleryPhotoShape || 'auto'}
+                            transition={draft.customDesign?.galleryTransition || 'auto'}
                             compact
                             onPreviewGallery={() => {
                               setMobileDrawerOpen(false);
@@ -3560,7 +3562,33 @@ const StandardCreateEditorPage: React.FC = () => {
                                   galleryStyle: nextStyle,
                                 },
                               }));
-                              showDragToast('Đã đổi kiểu hiển thị Album ảnh!');
+                              showDragToast('Đã đổi bố cục, dáng khung & hiệu ứng Album ảnh!');
+                              if (isDesktopViewport) {
+                                window.setTimeout(() => scrollActivePreviewToSection('gallery'), 60);
+                              }
+                            }}
+                            onChangePhotoShape={(nextShape) => {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                customDesign: {
+                                  ...prev.customDesign,
+                                  galleryPhotoShape: nextShape,
+                                },
+                              }));
+                              showDragToast('Đã đổi hình dáng khung ảnh Album!');
+                              if (isDesktopViewport) {
+                                window.setTimeout(() => scrollActivePreviewToSection('gallery'), 60);
+                              }
+                            }}
+                            onChangeTransition={(nextTransition) => {
+                              updateDraft((prev) => ({
+                                ...prev,
+                                customDesign: {
+                                  ...prev.customDesign,
+                                  galleryTransition: nextTransition,
+                                },
+                              }));
+                              showDragToast('Đã đổi hiệu ứng chuyển cảnh Album!');
                               if (isDesktopViewport) {
                                 window.setTimeout(() => scrollActivePreviewToSection('gallery'), 60);
                               }

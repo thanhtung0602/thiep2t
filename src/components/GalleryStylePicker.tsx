@@ -1,27 +1,145 @@
 import React, { useMemo, useState } from 'react';
-import { GalleryStyleOption } from '../types/wedding';
+import { LayoutGrid, Shapes, Sparkles } from 'lucide-react';
 import {
+  GalleryPhotoShapeOption,
+  GalleryStyleOption,
+  GalleryTransitionOption,
+} from '../types/wedding';
+import {
+  GALLERY_PHOTO_SHAPE_OPTIONS,
   GALLERY_STYLE_OPTIONS,
+  GALLERY_TRANSITION_OPTIONS,
   GalleryStyleGroup,
 } from '../utils/templateGallerySignatures';
 
-type FilterTab = 'all' | GalleryStyleGroup;
+type DesignerSectionTab = 'layout' | 'shape' | 'transition';
+type LayoutFilterTab = 'all' | GalleryStyleGroup;
 
 interface GalleryStylePickerProps {
   value?: GalleryStyleOption;
+  photoShape?: GalleryPhotoShapeOption;
+  transition?: GalleryTransitionOption;
   onChange: (style: GalleryStyleOption) => void;
+  onChangePhotoShape?: (shape: GalleryPhotoShapeOption) => void;
+  onChangeTransition?: (transition: GalleryTransitionOption) => void;
   /** Compact mode for narrower Studio sidebars */
   compact?: boolean;
   /** Optional quick action button in the header (e.g. jump preview to gallery) */
   onPreviewGallery?: () => void;
 }
 
-const FILTER_TABS: { id: FilterTab; label: string }[] = [
+const LAYOUT_FILTER_TABS: { id: LayoutFilterTab; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
-  { id: 'grid-modern', label: 'Mới & Lưới ảnh' },
-  { id: 'editorial', label: 'Editorial' },
+  { id: 'grid-modern', label: 'Lưới & Hiện đại' },
+  { id: 'editorial', label: 'Tạp chí' },
   { id: 'stage-3d', label: 'Sân khấu 3D' },
 ];
+
+/** Crisp SVG silhouette icon showing the exact artistic photo shape at a glance */
+const PhotoShapeSilhouetteSvg: React.FC<{ id: GalleryPhotoShapeOption; active: boolean }> = ({
+  id,
+  active,
+}) => {
+  const stroke = active ? '#8F6E2C' : '#7B6D5D';
+  const fill = active ? '#E8CFA0' : '#EFE8DD';
+  const accent = active ? '#C5A059' : '#B9A791';
+
+  switch (id) {
+    case 'cathedral-arch':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <path d="M5 18C5 10.2 10.8 4 18 4C25.2 4 31 10.2 31 18V36H5V18Z" fill={fill} stroke={stroke} strokeWidth="1.6" />
+          <path d="M9 18.5C9 12.8 13 8 18 8C23 8 27 12.8 27 18.5V32H9V18.5Z" fill={accent} opacity="0.55" />
+        </svg>
+      );
+    case 'oval-cameo':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <ellipse cx="18" cy="20" rx="13" ry="16" fill={fill} stroke={stroke} strokeWidth="1.6" />
+          <ellipse cx="18" cy="20" rx="9.5" ry="12.5" fill={accent} opacity="0.55" />
+        </svg>
+      );
+    case 'heart-locket':
+      return (
+        <svg viewBox="0 0 36 36" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <path
+            d="M18 32C18 32 4 22.8 4 13.5C4 8.8 7.6 5.5 11.8 5.5C14.5 5.5 16.8 7 18 9.2C19.2 7 21.5 5.5 24.2 5.5C28.4 5.5 32 8.8 32 13.5C32 22.8 18 32 18 32Z"
+            fill={active ? '#F2B8C6' : '#F3DFE4'}
+            stroke={active ? '#B84A69' : stroke}
+            strokeWidth="1.6"
+          />
+        </svg>
+      );
+    case 'diamond-octagon':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <polygon points="10,4 26,4 32,10 32,30 26,36 10,36 4,30 4,10" fill={fill} stroke={stroke} strokeWidth="1.6" />
+          <polygon points="12,8 24,8 28,12 28,28 24,32 12,32 8,28 8,12" fill={accent} opacity="0.55" />
+        </svg>
+      );
+    case 'petal-bloom':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <path d="M5 18C5 8 11 4 21 4H30C31.1 4 32 4.9 32 6V22C32 32 25 36 15 36H6C4.9 36 4 35.1 4 34V18Z" fill={fill} stroke={stroke} strokeWidth="1.6" />
+        </svg>
+      );
+    case 'scallop-stamp':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="28" height="32" rx="2" fill={fill} stroke={stroke} strokeWidth="1.6" strokeDasharray="3 2" />
+          <rect x="8.5" y="8.5" width="19" height="23" rx="1" fill={accent} opacity="0.6" />
+        </svg>
+      );
+    case 'polaroid-print':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="28" height="32" rx="2" fill="#FFFFFF" stroke={stroke} strokeWidth="1.5" />
+          <rect x="7" y="7" width="22" height="20" rx="1" fill={accent} opacity="0.7" />
+          <line x1="12" y1="31.5" x2="24" y2="31.5" stroke={stroke} strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'film-cinema':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="28" height="32" rx="3" fill="#231D18" stroke={stroke} strokeWidth="1.2" />
+          <rect x="7" y="6" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+          <rect x="16.5" y="6" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+          <rect x="26" y="6" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+          <rect x="7" y="10" width="22" height="20" rx="1" fill={accent} />
+          <rect x="7" y="32" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+          <rect x="16.5" y="32" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+          <rect x="26" y="32" width="3" height="2" rx="0.5" fill="#FAF2E3" />
+        </svg>
+      );
+    case 'clover-quatrefoil':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <rect x="4.5" y="4.5" width="27" height="31" rx="13" fill={fill} stroke={stroke} strokeWidth="1.6" />
+          <rect x="8.5" y="8.5" width="19" height="23" rx="9" fill={accent} opacity="0.55" />
+        </svg>
+      );
+    case 'torn-paper':
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <polygon
+            points="5,6 10,4 16,6 22,4 28,6 32,5 31,18 32,33 27,36 20,34 13,36 6,34 4,22"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth="1.5"
+          />
+          <rect x="8.5" y="9" width="19" height="21" fill={accent} opacity="0.55" />
+        </svg>
+      );
+    case 'auto':
+    default:
+      return (
+        <svg viewBox="0 0 36 40" className="h-9 w-8 shrink-0" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="26" height="30" rx="5" fill={fill} stroke={stroke} strokeWidth="1.4" strokeDasharray="3 2" />
+          <path d="M18 12L19.8 17.5L25 19.3L19.8 21.1L18 26.6L16.2 21.1L11 19.3L16.2 17.5L18 12Z" fill={accent} />
+        </svg>
+      );
+  }
+};
 
 /** Minimal crisp SVG wireframe icon so users visually recognize each album architecture at a glance */
 const AlbumLayoutWireframe: React.FC<{ id: GalleryStyleOption; active: boolean }> = ({
@@ -102,26 +220,15 @@ const AlbumLayoutWireframe: React.FC<{ id: GalleryStyleOption; active: boolean }
           <rect x="15.8" y="2" width="4.5" height="1.4" rx="0.7" fill={stroke} opacity="0.4" />
           <rect x="21.5" y="2" width="4.5" height="1.4" rx="0.7" fill={stroke} opacity="0.4" />
           <rect x="10" y="5" width="16" height="21" rx="3.5" fill={fillAccent} />
-          <rect x="12" y="7" width="12" height="17" rx="2" fill="#FFFDF9" opacity="0.25" />
         </svg>
       );
     case 'film-reel-marquee':
       return (
         <svg viewBox="0 0 36 28" className="h-7 w-9 shrink-0" fill="none" aria-hidden="true">
           <rect x="1.5" y="4" width="33" height="20" rx="2.5" fill="#231D18" />
-          <rect x="4" y="5.5" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="10" y="5.5" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="16" y="5.5" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="22" y="5.5" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="28" y="5.5" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
           <rect x="3.5" y="8.5" width="9" height="11" rx="1" fill={fillSoft} />
           <rect x="13.5" y="8.5" width="9" height="11" rx="1" fill={fillAccent} />
           <rect x="23.5" y="8.5" width="9" height="11" rx="1" fill={fillSoft} />
-          <rect x="4" y="21" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="10" y="21" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="16" y="21" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="22" y="21" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
-          <rect x="28" y="21" width="3" height="1.5" rx="0.5" fill="#FAF2E3" />
         </svg>
       );
     case 'luxury-spotlight-stage':
@@ -146,7 +253,6 @@ const AlbumLayoutWireframe: React.FC<{ id: GalleryStyleOption; active: boolean }
         <svg viewBox="0 0 36 28" className="h-7 w-9 shrink-0" fill="none" aria-hidden="true">
           <rect x="2" y="4.5" width="32" height="19" rx="3" fill="#1A1613" />
           <rect x="4" y="6.5" width="28" height="15" rx="1.8" fill={fillAccent} />
-          <line x1="7" y1="19" x2="18" y2="19" stroke="#FFFDF9" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
       );
     case 'auto':
@@ -157,7 +263,6 @@ const AlbumLayoutWireframe: React.FC<{ id: GalleryStyleOption; active: boolean }
         </svg>
       );
     default:
-      // 3D Stage / Carousel Wireframe
       return (
         <svg viewBox="0 0 36 28" className="h-7 w-9 shrink-0" fill="none" aria-hidden="true">
           <rect x="2" y="7" width="8.5" height="14" rx="1.8" fill={fillSoft} stroke={stroke} strokeWidth="0.9" opacity="0.85" />
@@ -170,43 +275,60 @@ const AlbumLayoutWireframe: React.FC<{ id: GalleryStyleOption; active: boolean }
 
 export const GalleryStylePicker: React.FC<GalleryStylePickerProps> = ({
   value = 'auto',
+  photoShape = 'auto',
+  transition = 'auto',
   onChange,
+  onChangePhotoShape,
+  onChangeTransition,
   compact = false,
   onPreviewGallery,
 }) => {
-  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const [sectionTab, setSectionTab] = useState<DesignerSectionTab>('layout');
+  const [layoutFilter, setLayoutFilter] = useState<LayoutFilterTab>('all');
 
-  const currentOption = useMemo(
+  const currentLayout = useMemo(
     () => GALLERY_STYLE_OPTIONS.find((item) => item.id === value) || GALLERY_STYLE_OPTIONS[0],
     [value]
   );
+  const currentShape = useMemo(
+    () =>
+      GALLERY_PHOTO_SHAPE_OPTIONS.find((item) => item.id === photoShape) ||
+      GALLERY_PHOTO_SHAPE_OPTIONS[0],
+    [photoShape]
+  );
+  const currentTransition = useMemo(
+    () =>
+      GALLERY_TRANSITION_OPTIONS.find((item) => item.id === transition) ||
+      GALLERY_TRANSITION_OPTIONS[0],
+    [transition]
+  );
 
-  const filteredOptions = useMemo(() => {
-    if (activeTab === 'all') return GALLERY_STYLE_OPTIONS;
-    return GALLERY_STYLE_OPTIONS.filter((opt) => opt.id === 'auto' || opt.group === activeTab);
-  }, [activeTab]);
-
-  const totalCount = GALLERY_STYLE_OPTIONS.length - 1; // excluding 'auto'
+  const filteredLayouts = useMemo(() => {
+    if (layoutFilter === 'all') return GALLERY_STYLE_OPTIONS;
+    return GALLERY_STYLE_OPTIONS.filter(
+      (opt) => opt.id === 'auto' || opt.group === layoutFilter
+    );
+  }, [layoutFilter]);
 
   return (
     <div className="rounded-2xl border border-[#C5A059]/45 bg-gradient-to-b from-[#FFFDF7] to-[#FAF4E8] p-3">
-      {/* Header */}
+      {/* Header + Live Active Combo Summary */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-[11.5px] font-bold text-[#1F1F1F]">
-              Kiểu hiển thị Album Ảnh
-            </p>
-            <span className="rounded-full bg-[#1F1F1F] px-2 py-0.5 text-[9px] font-semibold text-[#F5DFA9]">
-              {totalCount} kiểu
+          <p className="text-[11.5px] font-bold text-[#1F1F1F]">
+            Thiết kế Album Ảnh Sáng Tạo
+          </p>
+          <div className="mt-1 flex flex-wrap gap-1 text-[9.5px] font-semibold">
+            <span className="rounded-full bg-[#1F1F1F] px-2 py-0.5 text-[#F5DFA9]">
+              {currentLayout.label}
+            </span>
+            <span className="rounded-full border border-[#D8BE84] bg-white px-2 py-0.5 text-[#7D5E24]">
+              Dáng: {currentShape.label}
+            </span>
+            <span className="rounded-full border border-[#D8BE84] bg-white px-2 py-0.5 text-[#7D5E24]">
+              Chuyển: {currentTransition.label}
             </span>
           </div>
-          <p className="mt-0.5 text-[10px] leading-snug text-[#6B645C]">
-            Đang dùng:{' '}
-            <span className="font-semibold text-[#8F6E2C]">
-              {currentOption.emoji} {currentOption.label}
-            </span>
-          </p>
         </div>
 
         {onPreviewGallery && (
@@ -220,80 +342,179 @@ export const GalleryStylePicker: React.FC<GalleryStylePickerProps> = ({
         )}
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        {FILTER_TABS.map((tab) => {
-          const isTabActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition ${
-                isTabActive
-                  ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-2xs'
-                  : 'border border-[#E6DDD3] bg-white/85 text-[#5D534A] hover:border-[#C5A059]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Primary 3-Axis Creative Switcher: Bố cục • Hình dáng ảnh • Cách chuyển ảnh */}
+      <div className="mt-2.5 grid grid-cols-3 gap-1 rounded-xl bg-[#EFE7D8] p-1">
+        <button
+          type="button"
+          onClick={() => setSectionTab('layout')}
+          className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition ${
+            sectionTab === 'layout'
+              ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-xs'
+              : 'text-[#5C5349] hover:text-[#1F1F1F]'
+          }`}
+        >
+          <LayoutGrid className="h-3 w-3" />
+          <span>Bố cục</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSectionTab('shape')}
+          className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition ${
+            sectionTab === 'shape'
+              ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-xs'
+              : 'text-[#5C5349] hover:text-[#1F1F1F]'
+          }`}
+        >
+          <Shapes className="h-3 w-3" />
+          <span>Hình dáng</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSectionTab('transition')}
+          className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-bold transition ${
+            sectionTab === 'transition'
+              ? 'bg-[#1F1F1F] text-[#F5DFA9] shadow-xs'
+              : 'text-[#5C5349] hover:text-[#1F1F1F]'
+          }`}
+        >
+          <Sparkles className="h-3 w-3" />
+          <span>Chuyển ảnh</span>
+        </button>
       </div>
 
-      {/* Style Cards Grid */}
-      <div
-        className={`mt-2.5 grid max-h-[340px] gap-2 overflow-y-auto pr-0.5 ${
-          compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
-        }`}
-      >
-        {filteredOptions.map((opt) => {
-          const active = value === opt.id;
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => onChange(opt.id)}
-              className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
-                active
-                  ? 'border-[#C5A059] bg-white shadow-sm ring-2 ring-[#C5A059]/25'
-                  : 'border-[#E6DDD3] bg-white/85 hover:-translate-y-0.5 hover:border-[#C5A059] hover:bg-white'
-              }`}
-            >
-              <div
-                className={`mt-0.5 flex shrink-0 items-center justify-center rounded-lg border p-1 ${
-                  active
-                    ? 'border-[#C5A059]/50 bg-[#FFF9EB]'
-                    : 'border-[#EDE4D8] bg-[#FAF6F0]'
+      {/* TAB 1: ALBUM LAYOUT ARCHITECTURE */}
+      {sectionTab === 'layout' && (
+        <>
+          <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {LAYOUT_FILTER_TABS.map((tab) => {
+              const isTabActive = layoutFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLayoutFilter(tab.id)}
+                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                    isTabActive
+                      ? 'bg-[#8F6E2C] text-white'
+                      : 'border border-[#E6DDD3] bg-white/85 text-[#5D534A] hover:border-[#C5A059]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className={`mt-2 grid max-h-[300px] gap-2 overflow-y-auto pr-0.5 ${
+              compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+            }`}
+          >
+            {filteredLayouts.map((opt) => {
+              const isSelected = value === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChange(opt.id)}
+                  className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border p-2 text-left transition ${
+                    isSelected
+                      ? 'border-[#C5A059] bg-white shadow-sm ring-1 ring-[#C5A059]/35'
+                      : 'border-[#EAE1D3] bg-white/75 hover:border-[#C5A059]/70 hover:bg-white'
+                  }`}
+                >
+                  <div className="mt-0.5">
+                    <AlbumLayoutWireframe id={opt.id} active={isSelected} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-[11px] font-bold text-[#1F1F1F]">
+                        {opt.label}
+                      </span>
+                      {opt.isNew && (
+                        <span className="shrink-0 rounded-full bg-[#C5A059]/18 px-1.5 py-0.2 text-[8.5px] font-bold text-[#8F6E2C]">
+                          Mới
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 text-[9.5px] leading-snug text-[#6E655C]">
+                      {opt.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* TAB 2: ARTISTIC PHOTO SHAPE SILHOUETTES (11 SHAPES) */}
+      {sectionTab === 'shape' && (
+        <div className="mt-2.5 grid max-h-[320px] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-3">
+          {GALLERY_PHOTO_SHAPE_OPTIONS.map((opt) => {
+            const isSelected = photoShape === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onChangePhotoShape?.(opt.id)}
+                className={`flex cursor-pointer flex-col items-center rounded-xl border p-2.5 text-center transition ${
+                  isSelected
+                    ? 'border-[#C5A059] bg-white shadow-sm ring-1 ring-[#C5A059]/40'
+                    : 'border-[#EAE1D3] bg-white/80 hover:border-[#C5A059]/70 hover:bg-white'
                 }`}
               >
-                <AlbumLayoutWireframe id={opt.id} active={active} />
-              </div>
+                <PhotoShapeSilhouetteSvg id={opt.id} active={isSelected} />
+                <p className="mt-1.5 text-[10.5px] font-bold leading-tight text-[#1F1F1F]">
+                  {opt.label}
+                </p>
+                <p className="mt-0.5 text-[9px] leading-tight text-[#766C61]">
+                  {opt.shortDesc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <p className="text-[11px] font-bold leading-snug text-[#1F1F1F]">
+      {/* TAB 3: CREATIVE TRANSITION CHOREOGRAPHY (12 TRANSITIONS) */}
+      {sectionTab === 'transition' && (
+        <div className="mt-2.5 grid max-h-[320px] grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
+          {GALLERY_TRANSITION_OPTIONS.map((opt) => {
+            const isSelected = transition === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onChangeTransition?.(opt.id)}
+                className={`flex cursor-pointer flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                  isSelected
+                    ? 'border-[#C5A059] bg-white shadow-sm ring-1 ring-[#C5A059]/40'
+                    : 'border-[#EAE1D3] bg-white/80 hover:border-[#C5A059]/70 hover:bg-white'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <span className="truncate text-[11px] font-bold text-[#1F1F1F]">
                     {opt.label}
-                  </p>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {opt.isNew && !active && (
-                      <span className="rounded-full bg-[#8B1E24]/10 px-1.5 py-0.5 text-[8.5px] font-bold text-[#8B1E24]">
-                        Mới
-                      </span>
-                    )}
-                    {active && (
-                      <span className="rounded-full bg-[#C5A059] px-1.5 py-0.5 text-[8.5px] font-bold text-white">
-                        Đang chọn
-                      </span>
-                    )}
-                  </div>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8.5px] font-bold ${
+                      isSelected
+                        ? 'bg-[#1F1F1F] text-[#F5DFA9]'
+                        : 'bg-[#F2EAE0] text-[#7D6538]'
+                    }`}
+                  >
+                    {opt.tag}
+                  </span>
                 </div>
-                <p className="mt-0.5 text-[9.5px] leading-snug text-[#6B645C]">{opt.desc}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
+                <p className="mt-0.5 text-[9.5px] leading-snug text-[#6E655C]">
+                  {opt.shortDesc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

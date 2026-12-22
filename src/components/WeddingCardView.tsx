@@ -62,6 +62,11 @@ import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CardHeroSection, HeroCanvasOverlayProps } from './CardHeroSection';
 import { SeamlessSectionDivider, SeamlessSheetBackdropArt } from './SeamlessSheetDecor';
 import {
+  IllustratedScrollBackdrop,
+  IllustratedSectionDivider,
+  resolveIllustratedScrollSpec,
+} from './IllustratedScrollDecor';
+import {
   CardAutoScrollProvider,
   CardMotionReveal,
   CardMotionPerformanceProvider,
@@ -714,64 +719,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   };
 
   // Layout helpers that strictly respect BOTH actual mobile viewports AND Mobile Preview Frame (390px)
-  const illustratedFrameSpec =
-    resolvedCoverLayout === 'vn-thu-tinh-hoa-sao'
-      ? {
-          imageUrl: '/images/backgrounds/bg-fairy-letter.jpg',
-          outerBgHex: '#DCE2CE',
-          innerPadClass:
-            'px-[9.5%] pt-[122px] pb-[152px] sm:px-[10.5%] sm:pt-[144px] sm:pb-[172px]',
-          topMaskGradient:
-            'linear-gradient(to bottom, #000 0%, #000 10%, transparent 15.5%)',
-          bottomMaskGradient:
-            'linear-gradient(to top, #000 0%, #000 11%, transparent 16.5%)',
-          compactSingleCol: false,
-        }
-      : resolvedCoverLayout === 'vn-ngoi-nha-ren-hong'
-        ? {
-            imageUrl: '/images/backgrounds/bg-cottage-lace.jpg',
-            outerBgHex: '#E8E3D2',
-            innerPadClass:
-              'pl-[18%] pr-[16%] pt-[152px] pb-[158px] sm:pl-[18.5%] sm:pr-[16.5%] sm:pt-[182px] sm:pb-[178px]',
-            topMaskGradient:
-              'linear-gradient(to bottom, #000 0%, #000 14.5%, transparent 20.5%)',
-            bottomMaskGradient:
-              'linear-gradient(to top, #000 0%, #000 14.5%, transparent 20.5%)',
-            compactSingleCol: true,
-          }
-        : resolvedCoverLayout === 'vn-doi-thien-nga-rococo'
-          ? {
-              imageUrl: '/images/backgrounds/bg-swan-rococo.jpg',
-              outerBgHex: '#EAE0D2',
-              innerPadClass:
-                'px-[9%] pt-[130px] pb-[128px] sm:px-[10%] sm:pt-[152px] sm:pb-[142px]',
-              topMaskGradient:
-                'linear-gradient(to bottom, #000 0%, #000 12%, transparent 17%)',
-              bottomMaskGradient:
-                'linear-gradient(to top, #000 0%, #000 8.5%, transparent 13%)',
-              compactSingleCol: false,
-            }
-          : null;
+  const illustratedFrameSpec = resolveIllustratedScrollSpec(resolvedCoverLayout);
   const isIllustratedFrame = Boolean(illustratedFrameSpec);
-  const [previewFrameHeight, setPreviewFrameHeight] = useState<number>(isMobileFrame ? 680 : 760);
-
-  useEffect(() => {
-    if (!isPreview || !isIllustratedFrame) return;
-    const scroller = scrollContainerRef?.current;
-    if (!scroller) return;
-    const measure = () => {
-      const h = Math.round(scroller.clientHeight);
-      if (h > 240) setPreviewFrameHeight(h);
-    };
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(scroller);
-    window.addEventListener('resize', measure, { passive: true });
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [isPreview, isIllustratedFrame, scrollContainerRef]);
 
   const useCompactGrid = isMobileFrame || Boolean(illustratedFrameSpec?.compactSingleCol);
   const twoColClass = useCompactGrid ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2';
@@ -997,7 +946,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}
     >
-      {/* ILLUSTRATED FULL-FRAME ARTWORK CANVAS (Live Public Page: pinned 9:16 portrait frame so EVERY section from Hero to Gift Box sits cleanly inside the artwork!) */}
+      {/* AMBIENT OUTER DESKTOP BACKDROP FOR SCROLLABLE ILLUSTRATED CARDS (wide monitors > 540px only; the actual extended artwork scrolls naturally inside the card column!) */}
       {illustratedFrameSpec && !isPreview && (
         <div
           aria-hidden="true"
@@ -1006,48 +955,10 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           }`}
           style={{ backgroundColor: illustratedFrameSpec.outerBgHex }}
         >
-          {/* Soft ambient blurred fill on wide desktop monitors */}
           <img
-            src={illustratedFrameSpec.imageUrl}
+            src={illustratedFrameSpec.fullUrl}
             alt=""
-            className="hidden h-full w-full scale-110 object-cover opacity-40 blur-[20px] sm:block"
-          />
-          {/* Crisp 9:16 centered illustrated stationery frame (matches both mobile full-screen & desktop 540px column) */}
-          <div className="absolute inset-y-0 left-1/2 w-full max-w-[540px] -translate-x-1/2 overflow-hidden sm:shadow-[0_0_70px_rgba(44,34,24,0.28)]">
-            <img
-              src={illustratedFrameSpec.imageUrl}
-              alt=""
-              className="h-full w-full object-fill"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* FEATHERED TOP & BOTTOM FOREGROUND FRAME STRIPS (keeps flowers, fairy cottage, pink bow & twin swans crisply framing content while scrolling!) */}
-      {illustratedFrameSpec && !isPreview && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed inset-y-0 left-1/2 z-20 w-full max-w-[540px] -translate-x-1/2 overflow-hidden transition-opacity duration-200 ${
-            isCardBodyVisible ? 'opacity-100 visible' : 'opacity-0 invisible'
-          }`}
-        >
-          <img
-            src={illustratedFrameSpec.imageUrl}
-            alt=""
-            style={{
-              WebkitMaskImage: illustratedFrameSpec.topMaskGradient,
-              maskImage: illustratedFrameSpec.topMaskGradient,
-            }}
-            className="absolute inset-0 h-full w-full object-fill"
-          />
-          <img
-            src={illustratedFrameSpec.imageUrl}
-            alt=""
-            style={{
-              WebkitMaskImage: illustratedFrameSpec.bottomMaskGradient,
-              maskImage: illustratedFrameSpec.bottomMaskGradient,
-            }}
-            className="absolute inset-0 h-full w-full object-fill"
+            className="hidden h-full w-full scale-110 object-cover opacity-35 blur-[22px] sm:block"
           />
         </div>
       )}
@@ -1406,8 +1317,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               ? `${
                   isMobileFrame
                     ? 'mx-0 my-0 w-full'
-                    : 'mx-auto my-0 w-full max-w-[540px]'
-                } overflow-x-clip`
+                    : 'mx-auto my-0 w-full max-w-[540px] sm:my-5 sm:rounded-[18px] sm:shadow-[0_24px_72px_-16px_rgba(44,34,24,0.34)]'
+                } relative overflow-hidden`
               : isPurePaperSheet
                 ? `${
                     isMobileFrame
@@ -1463,24 +1374,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               : undefined
         }
       >
-      {/* Studio Preview sticky artwork layer so illustrated framed templates also display their full artwork inside the Studio phone/desktop preview */}
-      {illustratedFrameSpec && isPreview && (
-        <div
-          aria-hidden="true"
-          style={{
-            height: `${previewFrameHeight}px`,
-            marginBottom: `-${previewFrameHeight}px`,
-          }}
-          className="pointer-events-none sticky top-0 z-0 w-full overflow-hidden"
-        >
-          <img
-            src={illustratedFrameSpec.imageUrl}
-            alt=""
-            className="h-full w-full object-fill"
-          />
-        </div>
-      )}
-      {/* Safe inner padding wrapper keeps EVERY section from Hero to Gift Box cleanly inside the illustrated border */}
+      {/* Extended Seamless Scrollable Illustrated Canvas (Top Artwork + Seamless Middle Scroll + Added Side Ornaments + Bottom Artwork) */}
+      {illustratedFrameSpec && <IllustratedScrollBackdrop spec={illustratedFrameSpec} />}
+      {/* Safe inner padding wrapper keeps EVERY section from Hero to Gift Box & Footer cleanly inside the scrollable artwork */}
       <div className={illustratedFrameSpec ? `relative z-10 ${illustratedFrameSpec.innerPadClass}` : 'contents'}>
       {/* Continuous full-sheet custom stationery texture & architectural margin frame for the 40 monolithic templates */}
       {seamlessSheet && !isIllustratedFrame && <SeamlessSheetBackdropArt config={seamlessSheet} />}
@@ -1562,7 +1458,9 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       {/* DYNAMIC REORDERABLE & RESIZABLE BODY SECTIONS */}
       {orderedSections.map((sectionKey, sectionIndex) => {
         const chapterDivider =
-          seamlessSheet ? (
+          illustratedFrameSpec ? (
+            <IllustratedSectionDivider variant={illustratedFrameSpec.variant} />
+          ) : seamlessSheet ? (
             <SeamlessSectionDivider
               motif={seamlessSheet.divider}
               accentHex={seamlessSheet.accentHex}
@@ -2427,7 +2325,7 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             : undefined
         }
         className={`relative z-10 border-t px-4 pt-8 text-center ${
-          isPreview ? 'pb-12' : 'pb-20 sm:pb-10'
+          isIllustratedFrame ? 'pb-4' : isPreview ? 'pb-12' : 'pb-20 sm:pb-10'
         } ${
           seamlessSheet
             ? 'bg-transparent'

@@ -127,7 +127,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
   const heroWeekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const heroWeekday = heroWeekdays[heroDateObj.getDay()];
 
-  // ART-1. THƯ TÌNH CỔ TÍCH — HOA XANH & SAO VÀNG (Transparent Hero inside Handwritten Parchment Frame)
+  // ART-1. THƯ TÌNH CỔ TÍCH — HOA XANH & SAO VÀNG (Clean Airy Botanical Letter Hero on Extended Scroll)
   if (layout === 'vn-thu-tinh-hoa-sao') {
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];
     const timeShort =
@@ -135,34 +135,17 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       card.weddingTimeDisplay ||
       '11:00';
     return (
-      <section className="relative bg-transparent px-1 pb-6 pt-2 text-center text-[#36402B]">
-        <div className="mx-auto flex max-w-[400px] flex-col items-center">
+      <section className="relative bg-transparent px-1 pb-5 pt-2 text-center text-[#36402B]">
+        <div className="mx-auto flex max-w-[390px] flex-col items-center">
           <div className="flex items-center gap-2 text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#5D7447]">
             <span className="text-[#D4A942]">★</span>
             <span>THƯ MỜI LỄ THÀNH HÔN</span>
             <span className="text-[#D4A942]">★</span>
           </div>
 
-          <EditableSlot
-            slotId="hero-subtitle"
-            label="Lời dẫn đầu thư"
-            defaultText="Trân trọng báo tin vui của hai gia đình"
-            editableText
-            controls={subElementControls}
-          >
-            {({ text, color }) => (
-              <p
-                style={color ? { color } : undefined}
-                className="mt-1.5 font-serif text-xs italic text-[#647054]"
-              >
-                {text}
-              </p>
-            )}
-          </EditableSlot>
-
-          {/* Vintage Botanical Framed Arch Portrait */}
-          <div className="hero-image-frame relative mx-auto mt-4 w-[76%] max-w-[260px] overflow-hidden rounded-t-full rounded-b-[20px] border-2 border-[#A7B88E]/80 bg-[#FFFDF8]/70 p-1.5 shadow-[0_14px_30px_-14px_rgba(54,64,43,0.35)]">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-[15px]">
+          {/* Clean Arched Watercolor Portrait */}
+          <div className="hero-image-frame relative mx-auto mt-4 w-[78%] max-w-[264px] overflow-hidden rounded-t-full rounded-b-[18px] shadow-[0_18px_36px_-16px_rgba(54,64,43,0.38)] ring-2 ring-[#A7B88E]/70 ring-offset-2 ring-offset-[#F5F1E5]">
+            <div className="aspect-[4/4.9] w-full overflow-hidden">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}
@@ -173,8 +156,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
           </div>
 
-          {/* Handwritten Script Couple Names */}
-          <div className="mt-4 flex flex-col items-center">
+          {/* Handwritten Script Couple Names Directly on Parchment */}
+          <div className="mt-5 flex flex-col items-center">
             <EditableSlot
               slotId="hero-groom"
               label="Tên chú rể"
@@ -188,7 +171,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Great Vibes", "Playfair Display", cursive',
                     color: color || '#36402B',
                   }}
-                  className="text-[2.35rem] leading-[1.08] sm:text-[2.85rem]"
+                  className="text-[2.55rem] leading-[1.06] sm:text-[3rem]"
                 >
                   {text}
                 </h1>
@@ -208,7 +191,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Great Vibes", "Playfair Display", cursive',
                     color: color || '#36402B',
                   }}
-                  className="text-[2.35rem] leading-[1.08] sm:text-[2.85rem]"
+                  className="text-[2.55rem] leading-[1.06] sm:text-[3rem]"
                 >
                   {text}
                 </h2>
@@ -216,7 +199,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </EditableSlot>
           </div>
 
-          {/* Date Ribbon on Parchment */}
+          {/* Crisp Hairline Date Ribbon */}
           <EditableSlot
             slotId="hero-date"
             label="Ngày giờ cưới"
@@ -227,72 +210,47 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <div
                 style={color ? { color } : undefined}
-                className="mt-4 flex items-center justify-center gap-2.5 border-y border-[#A7B88E]/70 px-4 py-2 font-serif text-base font-semibold tracking-[0.16em] text-[#36402B]"
+                className="mt-4 flex items-center justify-center gap-2.5 border-y border-[#9DAE82]/70 px-4 py-2 font-serif text-base font-semibold tracking-[0.16em] text-[#36402B]"
               >
-                <span className="text-[11px] font-sans font-semibold uppercase tracking-[0.14em] text-[#5D7447]">
+                <span className="text-[10.5px] font-sans font-semibold uppercase tracking-[0.14em] text-[#5D7447]">
                   {heroWeekday}
                 </span>
                 <span className="text-[#D4A942]">✦</span>
                 <span>{text}</span>
                 <span className="text-[#D4A942]">✦</span>
-                <span className="text-[11px] font-sans font-semibold text-[#5D7447]">
+                <span className="text-[10.5px] font-sans font-semibold text-[#5D7447]">
                   {timeShort}
                 </span>
               </div>
             )}
           </EditableSlot>
-          <p className="mt-1.5 text-[10.5px] italic text-[#647054]">({card.lunarDateDisplay})</p>
 
           {primaryEvent && (
-            <div className="mt-3 rounded-2xl border border-[#B9C5A3]/70 bg-[#FAF6EC]/72 px-4 py-3 backdrop-blur-[2px]">
-              <EditableSlot
-                slotId="hero-venue"
-                label="Tên địa điểm"
-                defaultText={primaryEvent.venueName}
-                editableText
-                controls={subElementControls}
-              >
-                {({ text, color }) => (
-                  <p
-                    style={color ? { color } : undefined}
-                    className="font-serif text-sm font-bold tracking-wide text-[#36402B]"
-                  >
-                    {text}
-                  </p>
-                )}
-              </EditableSlot>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#5F6A4F]">
-                {primaryEvent.address}
-              </p>
-            </div>
+            <EditableSlot
+              slotId="hero-venue"
+              label="Tên địa điểm ngắn"
+              defaultText={primaryEvent.venueName}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="mt-3 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#5D7447]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
           )}
 
-          <div className="mt-4 grid w-full grid-cols-2 gap-2.5 border-t border-[#B9C5A3]/60 pt-3 text-[10px] leading-relaxed text-[#5F6A4F]">
-            <div>
-              <p className="font-bold uppercase tracking-[0.16em] text-[#5D7447]">Nhà Trai</p>
-              <p className="mt-0.5 font-medium text-[#36402B]">
-                {card.groom.fatherName}
-                <br />
-                {card.groom.motherName}
-              </p>
-            </div>
-            <div>
-              <p className="font-bold uppercase tracking-[0.16em] text-[#5D7447]">Nhà Gái</p>
-              <p className="mt-0.5 font-medium text-[#36402B]">
-                {card.bride.fatherName}
-                <br />
-                {card.bride.motherName}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">{freeWatermark}</div>
+          <div className="mt-3.5 flex justify-center">{freeWatermark}</div>
         </div>
       </section>
     );
   }
 
-  // ART-2. NGÔI NHÀ CỔ TÍCH — REN KEM & NƠ HỒNG (Compact Fairytale Hero inside Cream Lace Frame)
+  // ART-2. NGÔI NHÀ CỔ TÍCH — REN KEM & NƠ HỒNG (Clean Storybook Hero inside Scrollable Cream Lace)
   if (layout === 'vn-ngoi-nha-ren-hong') {
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];
     const timeShort =
@@ -300,26 +258,24 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       card.weddingTimeDisplay ||
       '18:00';
     return (
-      <section className="relative bg-transparent px-1 pb-5 pt-1 text-center text-[#523E38]">
-        <div className="mx-auto flex max-w-[330px] flex-col items-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2B7C4] bg-[#FFF8FA]/80 px-3 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.24em] text-[#C46C84]">
-            <span>✿</span>
-            <span>THIỆP MỜI CỔ TÍCH</span>
-            <span>✿</span>
-          </span>
+      <section className="relative bg-transparent px-1 pb-4 pt-1 text-center text-[#523E38]">
+        <div className="mx-auto flex max-w-[310px] flex-col items-center">
+          <p className="text-[8.5px] font-bold uppercase tracking-[0.26em] text-[#C46C84]">
+            ✿ THIỆP MỜI CỔ TÍCH ✿
+          </p>
 
-          {/* Scalloped Storybook Circular Portrait */}
-          <div className="hero-image-frame relative mx-auto mt-3.5 h-[168px] w-[168px] overflow-hidden rounded-full border-[3px] border-[#E7B9C7] bg-white/85 p-1 shadow-[0_12px_26px_-12px_rgba(164,86,109,0.34)] sm:h-[196px] sm:w-[196px]">
+          {/* Soft Storybook Circular Portrait */}
+          <div className="hero-image-frame relative mx-auto mt-3.5 h-[168px] w-[168px] overflow-hidden rounded-full shadow-[0_14px_28px_-12px_rgba(164,86,109,0.36)] ring-2 ring-[#E7B9C7] ring-offset-2 ring-offset-[#F6F1DF] sm:h-[192px] sm:w-[192px]">
             <img
               src={card.heroPhotoUrl}
               alt={`${groom} & ${bride}`}
               data-image-asset="hero"
               style={photoStyle}
-              className="wedding-photo-vivid h-full w-full rounded-full object-cover"
+              className="wedding-photo-vivid h-full w-full object-cover"
             />
           </div>
 
-          <div className="mt-3.5">
+          <div className="mt-4">
             <EditableSlot
               slotId="hero-groom"
               label="Tên chú rể"
@@ -333,7 +289,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Playfair Display", Georgia, serif',
                     color: color || '#523E38',
                   }}
-                  className="text-[1.75rem] italic font-semibold leading-tight sm:text-[2.1rem]"
+                  className="text-[1.85rem] italic font-semibold leading-tight sm:text-[2.15rem]"
                 >
                   {text}
                 </h1>
@@ -357,7 +313,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Playfair Display", Georgia, serif',
                     color: color || '#523E38',
                   }}
-                  className="text-[1.75rem] italic font-semibold leading-tight sm:text-[2.1rem]"
+                  className="text-[1.85rem] italic font-semibold leading-tight sm:text-[2.15rem]"
                 >
                   {text}
                 </h2>
@@ -375,7 +331,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             {({ text, color }) => (
               <div
                 style={color ? { color } : undefined}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#DFB5C2] bg-[#FFFBF5]/85 px-3.5 py-1 font-serif text-xs font-bold tracking-[0.14em] text-[#9E4F66]"
+                className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-[#DFB5C2] bg-[#FFFBF5]/85 px-3.5 py-1 font-serif text-xs font-bold tracking-[0.14em] text-[#9E4F66]"
               >
                 <span>{heroWeekday}</span>
                 <span>·</span>
@@ -383,48 +339,33 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             )}
           </EditableSlot>
-          <p className="mt-1 text-[9.5px] italic text-[#856D65]">({card.lunarDateDisplay})</p>
 
           {primaryEvent && (
-            <div className="mt-3 w-full rounded-xl border border-[#E5C5CF]/80 bg-[#FFFDF9]/78 px-3 py-2.5">
-              <EditableSlot
-                slotId="hero-venue"
-                label="Tên sảnh tiệc"
-                defaultText={primaryEvent.venueName}
-                editableText
-                controls={subElementControls}
-              >
-                {({ text, color }) => (
-                  <p
-                    style={color ? { color } : undefined}
-                    className="font-serif text-xs font-bold tracking-wide text-[#523E38]"
-                  >
-                    {text}
-                  </p>
-                )}
-              </EditableSlot>
-              <p className="mt-0.5 text-[10px] leading-snug text-[#7C655D]">
-                {primaryEvent.address}
-              </p>
-            </div>
+            <EditableSlot
+              slotId="hero-venue"
+              label="Tên sảnh tiệc ngắn"
+              defaultText={primaryEvent.venueName}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="mt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8A6760]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
           )}
 
-          <div className="mt-3 w-full space-y-1.5 border-t border-[#E4C7D0]/70 pt-2.5 text-[9.5px] text-[#755E57]">
-            <p>
-              <strong className="text-[#86A164]">Nhà Trai:</strong> {card.groom.fatherName} &amp; {card.groom.motherName}
-            </p>
-            <p>
-              <strong className="text-[#C46C84]">Nhà Gái:</strong> {card.bride.fatherName} &amp; {card.bride.motherName}
-            </p>
-          </div>
-
-          <div className="mt-3.5 flex justify-center">{freeWatermark}</div>
+          <div className="mt-3 flex justify-center">{freeWatermark}</div>
         </div>
       </section>
     );
   }
 
-  // ART-3. ĐÔI THIÊN NGA — KHUNG ROCOCO VƯỜN HỒNG (Regal Romantic Hero beneath Twin Swans)
+  // ART-3. ĐÔI THIÊN NGA — KHUNG ROCOCO VƯỜN HỒNG (Regal Clean Hero beneath Twin White Swans)
   if (layout === 'vn-doi-thien-nga-rococo') {
     const primaryEvent = card.events[card.events.length - 1] || card.events[0];
     const timeShort =
@@ -432,10 +373,10 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
       card.weddingTimeDisplay ||
       '11:30';
     return (
-      <section className="relative bg-transparent px-1 pb-6 pt-2 text-center text-[#42342A]">
-        <div className="mx-auto flex max-w-[400px] flex-col items-center">
+      <section className="relative bg-transparent px-1 pb-5 pt-2 text-center text-[#42342A]">
+        <div className="mx-auto flex max-w-[390px] flex-col items-center">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.32em] text-[#9E7940]">
-            TRÂN TRỌNG KÍNH MỜI · LỄ THÀNH HÔN
+            LỄ THÀNH HÔN · SAVE THE DATE
           </p>
 
           {/* Classical Aristocratic Names Right Below Twin White Swans */}
@@ -453,7 +394,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Playfair Display", Georgia, serif',
                     color: color || '#42342A',
                   }}
-                  className="text-[2rem] italic font-medium leading-tight sm:text-[2.45rem]"
+                  className="text-[2.1rem] italic font-medium leading-tight sm:text-[2.55rem]"
                 >
                   {text}
                 </h1>
@@ -477,7 +418,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                     fontFamily: '"Playfair Display", Georgia, serif',
                     color: color || '#42342A',
                   }}
-                  className="text-[2rem] italic font-medium leading-tight sm:text-[2.45rem]"
+                  className="text-[2.1rem] italic font-medium leading-tight sm:text-[2.55rem]"
                 >
                   {text}
                 </h2>
@@ -486,8 +427,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           {/* Rococo Cameo Oval Couple Portrait */}
-          <div className="hero-image-frame relative mx-auto mt-4 w-[72%] max-w-[244px] rounded-[999px] border border-[#C9A96E] bg-[#FFFDF8]/75 p-2 shadow-[0_18px_36px_-16px_rgba(66,52,42,0.34)]">
-            <div className="aspect-[3/3.9] w-full overflow-hidden rounded-[999px] border border-[#E2CFA8]">
+          <div className="hero-image-frame relative mx-auto mt-4 w-[74%] max-w-[248px] overflow-hidden rounded-[999px] shadow-[0_20px_38px_-16px_rgba(66,52,42,0.36)] ring-2 ring-[#C9A96E] ring-offset-2 ring-offset-[#FBF3E4]">
+            <div className="aspect-[3/3.9] w-full overflow-hidden">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}
@@ -498,7 +439,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
           </div>
 
-          {/* Classical 3-Column Date Strip */}
+          {/* Classical 3-Column Hairline Date Strip */}
           <EditableSlot
             slotId="hero-date"
             label="Ngày giờ lễ cưới"
@@ -541,52 +482,27 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
               </div>
             )}
           </EditableSlot>
-          <p className="mt-1.5 text-[10px] italic text-[#7D6A5B]">({card.lunarDateDisplay})</p>
 
           {primaryEvent && (
-            <div className="mt-3 w-full rounded-2xl border border-[#DBC6A2]/75 bg-[#FFFBF3]/72 px-4 py-3">
-              <EditableSlot
-                slotId="hero-venue"
-                label="Tên sảnh tiệc"
-                defaultText={primaryEvent.venueName}
-                editableText
-                controls={subElementControls}
-              >
-                {({ text, color }) => (
-                  <p
-                    style={color ? { color } : undefined}
-                    className="font-serif text-sm font-bold tracking-wide text-[#42342A]"
-                  >
-                    {text}
-                  </p>
-                )}
-              </EditableSlot>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#726052]">
-                {primaryEvent.address}
-              </p>
-            </div>
+            <EditableSlot
+              slotId="hero-venue"
+              label="Tên sảnh tiệc ngắn"
+              defaultText={primaryEvent.venueName}
+              editableText
+              controls={subElementControls}
+            >
+              {({ text, color }) => (
+                <p
+                  style={color ? { color } : undefined}
+                  className="mt-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E6C34]"
+                >
+                  {text}
+                </p>
+              )}
+            </EditableSlot>
           )}
 
-          <div className="mt-4 grid w-full grid-cols-2 gap-3 border-t border-[#DBC6A2]/60 pt-3 text-[10px] leading-relaxed text-[#726052]">
-            <div>
-              <p className="font-bold uppercase tracking-[0.16em] text-[#9E7940]">Nhà Trai</p>
-              <p className="mt-0.5 font-medium text-[#42342A]">
-                {card.groom.fatherName}
-                <br />
-                {card.groom.motherName}
-              </p>
-            </div>
-            <div>
-              <p className="font-bold uppercase tracking-[0.16em] text-[#9E7940]">Nhà Gái</p>
-              <p className="mt-0.5 font-medium text-[#42342A]">
-                {card.bride.fatherName}
-                <br />
-                {card.bride.motherName}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">{freeWatermark}</div>
+          <div className="mt-3.5 flex justify-center">{freeWatermark}</div>
         </div>
       </section>
     );

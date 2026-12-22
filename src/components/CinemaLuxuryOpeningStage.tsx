@@ -2845,15 +2845,14 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   }
 
   // =========================================================================
-  // 12. T2T-013 (KÍNH MỜ HOÀNG HÔN) — QUẠT XẾP LỤA HOÀNG HÔN BUNG XÒE ÁNH KIM
-  //     5-Pleat Champagne-Silk Couture Folding Fan + Golden Pivot Rivet & Silk Tassel
+  // 12. KÍNH MỜ HOÀNG HÔN — CÁNH VÒM ÁNH KIM & DẢI LỤA CHAMPAGNE RẼ ĐÔI
+  //     Twin Frosted Champagne Arch Glass Veils + Parting Golden Sash (Zero Overlap!)
   // =========================================================================
   if (architecture === 'cinema-fan-unfold') {
-    const fanAngles = [-46, -23, 0, 23, 46];
-    const fanSpread = isStarted ? 1 : p * 0.78;
-    const tasselAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.45);
-    const fanW = contained ? 148 : 172;
-    const fanH = contained ? 234 : 272;
+    const veilOpen = isStarted ? 1 : Math.min(0.88, p);
+    const sashAlpha = isStarted ? 0 : Math.max(0, 1 - p * 1.4);
+    const cardW = contained ? 272 : 326;
+    const cardH = contained ? 348 : 412;
 
     return (
       <div
@@ -2864,19 +2863,19 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         style={{
           touchAction: 'none',
           background:
-            'radial-gradient(circle at 50% 34%, #F5ECDC 0%, #E7D8BE 58%, #D8C4A3 100%)',
+            'radial-gradient(circle at 50% 34%, #F7EFE0 0%, #E9DAC0 58%, #DBC6A4 100%)',
           fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
           color: '#382B1D',
         }}
         className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
       >
-        {/* Warm Sunset Ao Dai Soft Backdrop */}
+        {/* Warm Sunset Soft Backdrop */}
         {coverPhoto && (
           <img
             src={coverPhoto}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-20 blur-[6px]"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-22 blur-[6px]"
           />
         )}
         <div
@@ -2897,146 +2896,173 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
-          className="relative z-10 flex w-full max-w-[380px] flex-col items-center gap-6"
+          className="relative z-10 flex w-full max-w-[372px] flex-col items-center gap-5"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#835F28]">
-            {isBirthday ? 'Quạt lụa ánh kim' : 'Quạt lụa hoàng hôn Champagne'}
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#835F28]">
+            {isBirthday ? 'Vòm ánh kim hoàng hôn' : 'Cánh vòm ánh kim Champagne'}
           </p>
 
-          {/* 5-PLEAT CHAMPAGNE-SILK FOLDING FAN STAGE */}
+          {/* TWIN CHAMPAGNE ARCH VEIL STAGE */}
           <div
             onClick={(e) => {
               e.stopPropagation();
               onDirectOpen();
             }}
             style={{
-              width: contained ? '290px' : '346px',
-              height: contained ? '266px' : '308px',
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+              perspective: '1400px',
               cursor: 'pointer',
             }}
-            className="relative flex items-end justify-center pb-4"
+            className="relative overflow-hidden rounded-t-[170px] rounded-b-[18px] border-[1.5px] border-[#C9A35B]/85 shadow-[0_24px_54px_-16px_rgba(84,58,22,0.38)]"
           >
-            {fanAngles.map((targetDeg, idx) => {
-              const isCenterLeaf = idx === 2;
-              const currentDeg = targetDeg * fanSpread;
-              return (
-                <motion.div
-                  key={idx}
-                  animate={{
-                    rotate: currentDeg,
-                    y: isStarted && isCenterLeaf ? -10 : 0,
-                  }}
-                  transition={
-                    isDragging
-                      ? dragTrans
-                      : {
-                          duration: 2.05,
-                          delay: isStarted ? 0.22 + Math.abs(idx - 2) * 0.08 : 0,
-                          ease: SILK_EASE,
-                        }
-                  }
-                  style={{
-                    width: `${fanW}px`,
-                    height: `${fanH}px`,
-                    transformOrigin: '50% 92%',
-                    zIndex: isCenterLeaf ? 30 : 20 - Math.abs(idx - 2) * 4,
-                    background: isCenterLeaf
-                      ? 'linear-gradient(180deg, rgba(255,253,248,0.96) 0%, rgba(248,238,218,0.94) 100%)'
-                      : 'linear-gradient(180deg, rgba(252,246,234,0.88) 0%, rgba(235,216,181,0.86) 100%)',
-                    border: '1.5px solid rgba(196, 156, 86, 0.72)',
-                    boxShadow: isCenterLeaf
-                      ? '0 22px 44px -14px rgba(84, 58, 22, 0.4)'
-                      : '0 14px 28px -14px rgba(84, 58, 22, 0.25)',
-                    willChange: 'transform',
-                  }}
-                  className="pointer-events-none absolute bottom-4 flex flex-col items-center justify-between overflow-hidden rounded-t-[86px] rounded-b-[26px] px-3 pb-7 pt-5 text-center backdrop-blur-sm"
-                >
-                  {/* Delicate Gold Filigree Arch Border */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-2 rounded-t-[80px] rounded-b-[22px] border border-[#C6A056]/45"
+            {/* Inner Illuminated Invitation Card */}
+            <motion.div
+              animate={{ scale: isStarted ? 1.04 : 0.96 + veilOpen * 0.04 }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.9, delay: isStarted ? 0.45 : 0, ease: SILK_EASE }
+              }
+              style={{
+                background: 'linear-gradient(180deg, #FFFDF8 0%, #F7EEDB 100%)',
+                willChange: 'transform',
+              }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 py-8 text-center"
+            >
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.28em] text-[#9C7232]">
+                {isBirthday ? 'Golden Celebration' : 'Save The Date'}
+              </span>
+              {coverPhoto && (
+                <div className="my-3 h-28 w-22 overflow-hidden rounded-t-full border border-[#CFA960] bg-white p-1 shadow-sm sm:h-32 sm:w-26">
+                  <img
+                    src={coverPhoto}
+                    alt={fullCoupleLine}
+                    className="h-full w-full rounded-t-full object-cover object-top"
                   />
+                </div>
+              )}
+              <h2
+                style={PLAYFAIR}
+                className={`italic font-semibold leading-tight text-[#382B1D] ${
+                  contained ? 'text-[21px]' : 'text-[25px]'
+                }`}
+              >
+                {coupleLine}
+              </h2>
+              <p
+                style={CORMORANT}
+                className="mt-1 text-sm font-semibold tracking-[0.18em] text-[#8E6526]"
+              >
+                {dottedDate}
+              </p>
+              {cleanGuest && (
+                <p style={LORA} className="mt-1 text-[10.5px] italic text-[#6D5639]">
+                  Trân trọng kính mời {cleanGuest}
+                </p>
+              )}
+            </motion.div>
 
-                  {isCenterLeaf ? (
-                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-between">
-                      <span className="text-[7.5px] font-semibold uppercase tracking-[0.26em] text-[#9C7232]">
-                        {isBirthday ? 'Golden Hour' : 'Save The Date'}
-                      </span>
+            {/* Left Frosted Champagne Silk Arch Veil */}
+            <motion.div
+              animate={{
+                x: `${-(veilOpen * 102)}%`,
+                rotateY: -(veilOpen * 42),
+                opacity: isStarted ? 0.1 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.28 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '0% 50%',
+                background:
+                  'linear-gradient(145deg, rgba(255,252,245,0.96) 0%, rgba(242,229,204,0.95) 100%)',
+                borderRight: '1px solid rgba(197, 160, 89, 0.55)',
+                boxShadow: '10px 0 24px rgba(84, 58, 22, 0.16)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 rounded-tl-[170px]"
+            />
 
-                      {coverPhoto && (
-                        <div className="my-1.5 h-20 w-16 overflow-hidden rounded-t-full border border-[#CFA960] bg-[#FAF3E6] p-0.5 shadow-xs sm:h-24 sm:w-20">
-                          <img
-                            src={coverPhoto}
-                            alt={fullCoupleLine}
-                            className="h-full w-full rounded-t-full object-cover object-top"
-                          />
-                        </div>
-                      )}
+            {/* Right Frosted Champagne Silk Arch Veil */}
+            <motion.div
+              animate={{
+                x: `${veilOpen * 102}%`,
+                rotateY: veilOpen * 42,
+                opacity: isStarted ? 0.1 : 1,
+              }}
+              transition={
+                isDragging
+                  ? dragTrans
+                  : { duration: 1.95, delay: isStarted ? 0.28 : 0, ease: SILK_EASE }
+              }
+              style={{
+                transformOrigin: '100% 50%',
+                background:
+                  'linear-gradient(215deg, rgba(255,252,245,0.96) 0%, rgba(242,229,204,0.95) 100%)',
+                borderLeft: '1px solid rgba(197, 160, 89, 0.55)',
+                boxShadow: '-10px 0 24px rgba(84, 58, 22, 0.16)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 rounded-tr-[170px]"
+            />
 
-                      <div>
-                        <h2
-                          style={{
-                            ...PLAYFAIR,
-                            color: '#382B1D',
-                          }}
-                          className={`italic font-semibold leading-tight ${
-                            contained ? 'text-[17px]' : 'text-[20px]'
-                          }`}
-                        >
-                          {coupleLine}
-                        </h2>
-                        <p
-                          style={CORMORANT}
-                          className="mt-1 text-xs font-semibold tracking-[0.14em] text-[#8E6526]"
-                        >
-                          {dottedDate}
-                        </p>
-                        {cleanGuest && (
-                          <p
-                            style={LORA}
-                            className="mt-0.5 max-w-[130px] truncate text-[9.5px] italic text-[#6D5639]"
-                          >
-                            {cleanGuest}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="relative z-10 flex h-full w-full flex-col items-center justify-start pt-4 opacity-55">
-                      <span className="text-xs text-[#A87D36]">✦</span>
-                      <div className="mt-3 h-24 w-px bg-gradient-to-b from-[#C6A056]/70 to-transparent" />
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
-
-            {/* GOLDEN PIVOT RIVET PIN & SILK TASSEL AT FAN BASE */}
-            <div className="pointer-events-none relative z-40 flex flex-col items-center">
+            {/* Horizontal Champagne Silk Sash + Clean Monogram Seal (Zero Text Overlap) */}
+            <motion.div
+              animate={{
+                opacity: sashAlpha,
+                scaleX: isStarted ? 0.25 : 1,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(197,160,89,0.22) 0%, rgba(212,175,98,0.85) 50%, rgba(197,160,89,0.22) 100%)',
+              }}
+              className="pointer-events-none absolute inset-x-0 top-[54%] z-30 h-5 -translate-y-1/2"
+            />
+            <motion.div
+              animate={{
+                opacity: sashAlpha,
+                scale: isStarted ? 1.3 : 1,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.9, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center px-6 text-center"
+            >
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.28em] text-[#9C7232]">
+                TRÂN TRỌNG KÍNH MỜI
+              </span>
+              <p
+                style={PLAYFAIR}
+                className="mt-2 italic text-2xl font-semibold leading-tight text-[#382B1D] sm:text-[26px]"
+              >
+                {coupleLine}
+              </p>
               <div
                 style={{
                   background:
-                    'radial-gradient(circle at 32% 28%, #FFF3C4 0%, #D4A94E 54%, #8B631E 100%)',
-                  boxShadow: '0 4px 12px rgba(72, 48, 16, 0.45)',
+                    'radial-gradient(circle at 30% 28%, #FCEAB8 0%, #CCA049 58%, #8F6722 100%)',
+                  boxShadow: '0 10px 22px rgba(84, 58, 22, 0.36)',
                 }}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/80"
+                className="my-4 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#FFF4D6]/85 text-[#FFFDF8]"
               >
-                <span className="h-2 w-2 rounded-full bg-[#5E4112]" />
+                <span style={CORMORANT} className="text-sm font-bold tracking-[0.14em]">
+                  {sealText}
+                </span>
               </div>
-              <motion.div
-                animate={{ opacity: tasselAlpha, y: isStarted ? 16 : p * 8 }}
-                transition={isDragging ? dragTrans : { duration: 0.8, ease: SILK_EASE }}
-                className="mt-0.5 flex flex-col items-center"
+              <p
+                style={CORMORANT}
+                className="text-sm font-semibold tracking-[0.18em] text-[#8E6526]"
               >
-                <span className="h-3 w-[2px] bg-[#B68C3B]" />
-                <span
-                  style={{
-                    background: 'linear-gradient(180deg, #D9B15F 0%, #9E7227 100%)',
-                  }}
-                  className="h-6 w-2.5 rounded-b-full opacity-90"
-                />
-              </motion.div>
-            </div>
+                {dottedDate}
+              </p>
+              {cleanGuest && (
+                <p style={LORA} className="mt-1 text-[11px] italic text-[#6D5639]">
+                  Gửi tới {cleanGuest}
+                </p>
+              )}
+            </motion.div>
           </div>
 
           <div className="flex w-full flex-col items-center">
@@ -3049,7 +3075,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 onDirectOpen();
               }}
               style={{
-                minHeight: '48px',
+                minHeight: '46px',
                 padding: '0 30px',
                 background: 'linear-gradient(135deg, #8F6726 0%, #B88B3E 100%)',
                 color: '#FFFDF8',
@@ -3059,9 +3085,9 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 textTransform: 'uppercase',
                 boxShadow: '0 10px 24px -8px rgba(132, 92, 32, 0.5)',
               }}
-              className="cursor-pointer rounded-full transition hover:brightness-105 active:scale-[0.98]"
+              className="cursor-pointer rounded-full border border-[#FFF2CF]/40 transition hover:brightness-105 active:scale-[0.98]"
             >
-              Xòe quạt mở thiệp
+              Mở cánh vòm ánh kim
             </button>
           </div>
         </motion.div>

@@ -128,9 +128,9 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   },
   {
     id: 'cinema-fan-unfold',
-    emoji: '🪭',
-    label: 'Kính Mờ • Quạt Xếp Lụa Hoàng Hôn Bung Xòe Ánh Kim',
-    desc: 'Tháo dải tua lụa vàng, 5 nan quạt lụa Champagne mờ bung xòe hình cánh cung rực rỡ nâng khung thiệp hoàng hôn lên giữa',
+    emoji: '✨',
+    label: 'Kính Mờ • Cánh Vòm Ánh Kim & Dải Lụa Champagne',
+    desc: 'Dải lụa vàng Champagne tháo nhẹ, hai cánh vòm kính mờ rẽ đôi sang hai bên hé lộ thiệp cưới hoàng hôn ấm áp',
   },
   {
     id: 'cinema-starlight-seal',
@@ -1658,9 +1658,9 @@ const STYLE_LABELS: Record<
     hint: 'Chạm tay nắm đồng hoặc vuốt ngang mở hai cánh cửa sổ vòm kính',
   },
   'cinema-fan-unfold': {
-    badge: 'Quạt Xếp Lụa Hoàng Hôn Ánh Kim',
-    defaultBtn: 'Xòe quạt mở thiệp',
-    hint: 'Chạm nút hoặc vuốt ngang để 5 nan quạt lụa Champagne bung xòe',
+    badge: 'Cánh Vòm Ánh Kim Hoàng Hôn',
+    defaultBtn: 'Mở cánh vòm ánh kim',
+    hint: 'Chạm dấu vàng hoặc vuốt ngang để mở đôi cánh vòm lụa Champagne',
   },
   'cinema-starlight-seal': {
     badge: 'Thư Buộc Dây Cói & Dấu Sao Vàng',

@@ -4213,9 +4213,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 {/* Couple Calligraphy Inside Arch */}
                 <div className="absolute inset-x-1 bottom-2 text-center">
                   <p
-                    style={{ fontFamily: '"Great Vibes", cursive' }}
-                    className={`leading-tight text-[#FFF8EB] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
-                      compact ? 'text-[12px]' : 'text-[17px]'
+                    style={{ fontFamily: '"Dancing Script", "Playfair Display", cursive' }}
+                    className={`px-1 font-semibold leading-[1.3] text-[#FFF8EB] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                      compact ? 'text-[11px]' : 'text-[16px]'
                     }`}
                   >
                     {groomName} &amp; {brideName}

@@ -20,7 +20,7 @@ import {
   dbGet,
   dbRun,
   getFullCardBySlug,
-  hydrateCardRow,
+  hydrateCardRowsBatch,
   initDatabase,
   UPLOADS_DIR,
   upsertFullCard,
@@ -188,6 +188,7 @@ const publicCardCache = new BoundedTtlCache<Awaited<ReturnType<typeof getFullCar
   30_000,
   180
 );
+const missingPublicSlugCache = new BoundedTtlCache<boolean>(15_000, 1000);
 const publicWishesCache = new BoundedTtlCache<
   {
     id: string;
@@ -1667,9 +1668,11 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
     res.status(401).json({ error: 'Chưa đăng nhập.' });
     return;
   }
-  const { fullName, phone } = req.body as { fullName?: string; phone?: string };
-  const nextName = (fullName || user.full_name).trim().slice(0, 100);
-  const nextPhone = (phone !== undefined ? phone : user.phone || '').trim().slice(0, 30);
+  const body = (req.body || {}) as Record<string, unknown>;
+  const rawName = typeof body.fullName === 'string' ? body.fullName : user.full_name;
+  const rawPhone = typeof body.phone === 'string' ? body.phone : user.phone || '';
+  const nextName = rawName.trim().slice(0, 100) || user.full_name;
+  const nextPhone = rawPhone.trim().slice(0, 30);
 
   if (nextPhone) {
     const normalizedPhone = nextPhone.replace(/\s+/g, '');
@@ -1778,10 +1781,16 @@ function getCardPasscode(card: CardRecordPayload | null | undefined): string {
 app.get('/api/v1/cards/public/:slug', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const cacheKey = slug.toLowerCase();
+  if (missingPublicSlugCache.get(cacheKey)) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới này.' });
+    return;
+  }
   const cached = publicCardCache.get(cacheKey);
   const card = cached && cached.isPublished ? cached : await getFullCardBySlug(slug);
 
   if (!card) {
+    missingPublicSlugCache.set(cacheKey, true);
     res.setHeader('Cache-Control', 'no-store');
     res.status(404).json({ error: 'Không tìm thấy thiệp cưới này.' });
     return;
@@ -1905,7 +1914,7 @@ app.get('/api/v1/cards/mine', async (req, res) => {
     user.id
   );
 
-  const hydrated = await Promise.all(rows.map(hydrateCardRow));
+  const hydrated = await hydrateCardRowsBatch(rows);
   res.json(hydrated);
 });
 
@@ -2064,12 +2073,14 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
     await dbRun('UPDATE wedding_cards SET edit_secret = ? WHERE slug = ?', editSecret, slug);
     publicCardCache.delete(slug.toLowerCase());
+    missingPublicSlugCache.delete(slug.toLowerCase());
     res.setHeader('X-Card-Edit-Token', editSecret);
     res.json({ ...saved, editToken: editSecret });
     return;
   }
 
   publicCardCache.delete(slug.toLowerCase());
+  missingPublicSlugCache.delete(slug.toLowerCase());
   res.json(saved);
 });
 

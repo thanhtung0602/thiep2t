@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -114,6 +114,32 @@ const PageLoadingFallback: React.FC = () => (
   </div>
 );
 
+const NotFoundPage: React.FC = () => (
+  <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 py-12 text-center">
+    <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#A8833D]">Lỗi 404 • Thiệp 2T</p>
+    <h1 className="mt-2 font-serif text-3xl font-semibold text-[#1F1F1F] sm:text-4xl">
+      Không Tìm Thấy Trang Này
+    </h1>
+    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#6B645C]">
+      Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi. Bạn có thể quay về trang chủ hoặc mở Studio tạo thiệp cưới ngay nhé.
+    </p>
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <Link
+        to="/"
+        className="inline-flex items-center justify-center rounded-full border border-[#E6DDD3] bg-white px-5 py-2.5 text-sm font-semibold text-[#1F1F1F] transition hover:border-[#C5A059]"
+      >
+        Về Trang Chủ
+      </Link>
+      <Link
+        to="/create"
+        className="inline-flex items-center justify-center rounded-full bg-[#1F1F1F] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#333333]"
+      >
+        Mở Studio Tạo Thiệp
+      </Link>
+    </div>
+  </main>
+);
+
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
@@ -146,7 +172,7 @@ export const App: React.FC = () => {
                 <Route path="/huy-dich-vu" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
                 <Route path="/terms" element={<Navigate to="/dieu-khoan-su-dung" replace />} />
                 <Route path="/contact" element={<Navigate to="/lien-he" replace />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </BrowserRouter>

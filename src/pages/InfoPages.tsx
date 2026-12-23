@@ -824,52 +824,23 @@ export const ContactPage: React.FC = () => {
     if (isSubmitting) return;
     setSubmitError(null);
     setSubmittedNotice(false);
+    const trimmedName = name.trim();
+    const trimmedContact = contact.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedName || !trimmedContact || !trimmedMessage) {
+      setSubmitError('Vui lòng nhập đầy đủ họ tên, thông tin liên hệ và nội dung tin nhắn.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const trimmedName = name.trim();
-      const trimmedContact = contact.trim();
-      const trimmedMessage = message.trim();
-
-      const res = await apiClient.submitContactMessage({
+      await apiClient.submitContactMessage({
         name: trimmedName,
         contact: trimmedContact,
         topic,
         message: trimmedMessage,
         website: honeypot,
       });
-
-      // Web3Forms Free Plan requires client-side browser submission (public access key by design)
-      if (!res.emailDelivered && res.clientWeb3FormsKey) {
-        const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
-        try {
-          const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmedContact);
-          const sentAt = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-          await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              access_key: res.clientWeb3FormsKey,
-              subject: `[Thiep 2T] ${topic} - ${trimmedName}`,
-              from_name: `Thiep 2T - ${trimmedName}`,
-              ...(isValidEmail ? { replyto: trimmedContact } : {}),
-              'Khach hang': trimmedName,
-              'Zalo / Email': trimmedContact,
-              'Chu de': topic,
-              'Noi dung': trimmedMessage,
-              'Thoi gian': sentAt,
-            }),
-            signal: controller.signal,
-          });
-        } catch {
-          // Message is already safely stored in database
-        } finally {
-          window.clearTimeout(timeoutId);
-        }
-      }
 
       setSubmittedNotice(true);
       setName('');
@@ -949,6 +920,7 @@ export const ContactPage: React.FC = () => {
             <input
               type="text"
               required
+              maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="VD: Nguyễn Minh Anh"
@@ -961,6 +933,7 @@ export const ContactPage: React.FC = () => {
             <input
               type="text"
               required
+              maxLength={120}
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="VD: email@gmail.com hoặc 09xx..."
@@ -989,6 +962,7 @@ export const ContactPage: React.FC = () => {
           <textarea
             required
             rows={4}
+            maxLength={2000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Mô tả nội dung cần hỗ trợ (kèm link thiệp nếu có để chúng tôi xử lý nhanh nhất)..."

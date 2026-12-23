@@ -1,4 +1,10 @@
 -- ============================================================================
+-- [LEGACY REFERENCE ONLY — DO NOT RUN MANUALLY IN PRODUCTION]
+-- Thiệp 2T (`server/db.ts`) automatically initializes & migrates the authoritative
+-- schema on startup for BOTH PostgreSQL (Neon/Supabase) and SQLite, including
+-- `consumed_bank_transactions`, `user_template_purchases`, `music_config_json`,
+-- and all runtime indexes.
+-- ============================================================================
 -- Cưới Online — Nền tảng Tạo Thiệp Cưới Điện Tử Tự Động (SaaS)
 -- Database Schema: PostgreSQL 15+ (Tương thích Supabase / Neon / AWS RDS)
 -- ============================================================================

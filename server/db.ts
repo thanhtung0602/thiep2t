@@ -339,6 +339,8 @@ const CORE_SCHEMA_STATEMENTS = [
     PRIMARY KEY (provider, external_tx_id)
   )`,
   `CREATE INDEX IF NOT EXISTS idx_cards_user_updated ON wedding_cards(user_id, updated_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_cards_lower_slug ON wedding_cards(lower(slug))`,
+  `CREATE INDEX IF NOT EXISTS idx_users_lower_email ON users(lower(email))`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_slug_created ON rsvp_submissions(slug, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_card_created ON rsvp_submissions(card_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
@@ -452,28 +454,13 @@ export async function getFullCardBySlug(slug: string): Promise<CardRecordPayload
   return hydrateCardRow(row);
 }
 
-export async function hydrateCardRow(row: Record<string, unknown>): Promise<CardRecordPayload> {
-  const cardId = String(row.id);
-
-  const [events, timeline, photos, banks] = await Promise.all([
-    dbAll<Record<string, unknown>>(
-      'SELECT * FROM wedding_events WHERE card_id = ? ORDER BY sort_order ASC',
-      cardId
-    ),
-    dbAll<Record<string, unknown>>(
-      'SELECT * FROM wedding_timeline_items WHERE card_id = ? ORDER BY sort_order ASC',
-      cardId
-    ),
-    dbAll<{ image_url: string }>(
-      'SELECT image_url FROM wedding_photos WHERE card_id = ? ORDER BY sort_order ASC',
-      cardId
-    ),
-    dbAll<Record<string, unknown>>(
-      'SELECT * FROM wedding_bank_accounts WHERE card_id = ?',
-      cardId
-    ),
-  ]);
-
+function assembleHydratedCard(
+  row: Record<string, unknown>,
+  events: Record<string, unknown>[],
+  timeline: Record<string, unknown>[],
+  photos: { image_url: string }[],
+  banks: Record<string, unknown>[]
+): CardRecordPayload {
   const groomBank = banks.find((b) => b.side === 'groom');
   const brideBank = banks.find((b) => b.side === 'bride');
 
@@ -580,6 +567,107 @@ export async function hydrateCardRow(row: Record<string, unknown>): Promise<Card
     isPublished: Boolean(row.is_published),
     updatedAt: String(row.updated_at),
   };
+}
+
+export async function hydrateCardRow(row: Record<string, unknown>): Promise<CardRecordPayload> {
+  const cardId = String(row.id);
+
+  const [events, timeline, photos, banks] = await Promise.all([
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_events WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_timeline_items WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<{ image_url: string }>(
+      'SELECT image_url FROM wedding_photos WHERE card_id = ? ORDER BY sort_order ASC',
+      cardId
+    ),
+    dbAll<Record<string, unknown>>(
+      'SELECT * FROM wedding_bank_accounts WHERE card_id = ?',
+      cardId
+    ),
+  ]);
+
+  return assembleHydratedCard(row, events, timeline, photos, banks);
+}
+
+/**
+ * Batched hydration for `/api/v1/cards/mine`: executes exactly 4 child queries total
+ * instead of `4 * N` N+1 queries (prevents PG connection pool exhaustion on large accounts).
+ */
+export async function hydrateCardRowsBatch(
+  rows: Record<string, unknown>[]
+): Promise<CardRecordPayload[]> {
+  if (rows.length === 0) return [];
+  if (rows.length === 1) return [await hydrateCardRow(rows[0])];
+
+  const cardIds = rows.map((r) => String(r.id));
+  const placeholders = cardIds.map(() => '?').join(', ');
+
+  const [allEvents, allTimeline, allPhotos, allBanks] = await Promise.all([
+    dbAll<Record<string, unknown>>(
+      `SELECT * FROM wedding_events WHERE card_id IN (${placeholders}) ORDER BY sort_order ASC`,
+      ...cardIds
+    ),
+    dbAll<Record<string, unknown>>(
+      `SELECT * FROM wedding_timeline_items WHERE card_id IN (${placeholders}) ORDER BY sort_order ASC`,
+      ...cardIds
+    ),
+    dbAll<{ card_id: string; image_url: string }>(
+      `SELECT card_id, image_url FROM wedding_photos WHERE card_id IN (${placeholders}) ORDER BY sort_order ASC`,
+      ...cardIds
+    ),
+    dbAll<Record<string, unknown>>(
+      `SELECT * FROM wedding_bank_accounts WHERE card_id IN (${placeholders})`,
+      ...cardIds
+    ),
+  ]);
+
+  const eventsByCard = new Map<string, Record<string, unknown>[]>();
+  for (const ev of allEvents) {
+    const cid = String(ev.card_id);
+    const list = eventsByCard.get(cid);
+    if (list) list.push(ev);
+    else eventsByCard.set(cid, [ev]);
+  }
+
+  const timelineByCard = new Map<string, Record<string, unknown>[]>();
+  for (const tl of allTimeline) {
+    const cid = String(tl.card_id);
+    const list = timelineByCard.get(cid);
+    if (list) list.push(tl);
+    else timelineByCard.set(cid, [tl]);
+  }
+
+  const photosByCard = new Map<string, { image_url: string }[]>();
+  for (const ph of allPhotos) {
+    const cid = String(ph.card_id);
+    const list = photosByCard.get(cid);
+    if (list) list.push(ph);
+    else photosByCard.set(cid, [ph]);
+  }
+
+  const banksByCard = new Map<string, Record<string, unknown>[]>();
+  for (const bk of allBanks) {
+    const cid = String(bk.card_id);
+    const list = banksByCard.get(cid);
+    if (list) list.push(bk);
+    else banksByCard.set(cid, [bk]);
+  }
+
+  return rows.map((row) => {
+    const cid = String(row.id);
+    return assembleHydratedCard(
+      row,
+      eventsByCard.get(cid) || [],
+      timelineByCard.get(cid) || [],
+      photosByCard.get(cid) || [],
+      banksByCard.get(cid) || []
+    );
+  });
 }
 
 export async function upsertFullCard(

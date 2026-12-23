@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { apiClient, ApiError, VipOrderRecord } from '../services/apiClient';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../utils/qrImageDownload';
+import { copyTextSafely } from '../utils/slugify';
 import { AuthFormPanel } from './AuthFormPanel';
 
 interface VipUpgradeModalProps {
@@ -234,11 +235,8 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
   };
 
   const handleCopy = async (label: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // Fallback ignored
-    }
+    const ok = await copyTextSafely(text);
+    if (!ok) return;
     setCopiedField(label);
     window.setTimeout(() => setCopiedField(null), 2000);
   };

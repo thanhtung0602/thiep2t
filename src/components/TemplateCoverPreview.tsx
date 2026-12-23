@@ -57,7 +57,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         !compact &&
         layout !== 'vn-thiep-giay-lua-ngoc-trai' &&
         layout !== 'vn-thiep-olive-dia-than' &&
-        layout !== 'vn-thiep-vom-anh-kim-cao-ngay' && (
+        layout !== 'vn-thiep-vom-anh-kim-cao-ngay' &&
+        layout !== 'vn-thiep-gau-tho-mau-nuoc' && (
         <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
           <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
           <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
@@ -4379,6 +4380,75 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               }`}
             >
               Hộp Nhẫn Nhung 3D • VIP
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* T2T-022: Storybook Watercolor — Chuyện Tình Gấu Nâu & Thỏ Trắng (Bán lẻ 149K) */}
+      {layout === 'vn-thiep-gau-tho-mau-nuoc' && (
+        <div
+          style={{
+            background: 'linear-gradient(180deg, #FCF9F4 0%, #FAF6F0 58%, #F4ECE1 100%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#2A2421]"
+        >
+          {/* Delicate Inner Ink Border */}
+          <div className="pointer-events-none absolute inset-2 rounded-[10px] border border-[#2A2421]/14" />
+
+          {/* Top Script Title */}
+          <div className="relative z-10 mt-1 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Dancing Script", "Playfair Display", cursive' }}
+              className={`font-semibold leading-tight text-[#2A2421] ${
+                compact ? 'text-[13px]' : 'text-[19px]'
+              }`}
+            >
+              You are invited
+            </p>
+            <p
+              className={`font-semibold uppercase tracking-[0.22em] text-[#4F6352] ${
+                compact ? 'text-[5px]' : 'text-[7px]'
+              }`}
+            >
+              GẤU NÂU &amp; THỎ TRẮNG
+            </p>
+          </div>
+
+          {/* Center Hand-Drawn Watercolor Illustration (Seamless on Cream Paper) */}
+          <div className="relative z-10 my-1 flex w-[92%] flex-col items-center">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/storybook-bear-bunny/01-cover.webp"
+              alt="Gấu Nâu và Thỏ Trắng"
+              className="h-auto w-full object-contain mix-blend-multiply"
+            />
+          </div>
+
+          {/* Bottom Couple Names + Terracotta Pill */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.14em] text-[#2A2421] ${
+                compact ? 'text-[8px]' : 'text-[11px]'
+              }`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+            <p
+              className={`mt-0.5 font-medium tracking-[0.2em] text-[#6B5E55] ${
+                compact ? 'text-[6px]' : 'text-[8px]'
+              }`}
+            >
+              18 . 11 . 2026
+            </p>
+            <span
+              className={`mt-1.5 inline-flex items-center rounded-full bg-[#B85D43] px-2.5 py-0.5 font-semibold text-[#FAF6F0] shadow-xs ${
+                compact ? 'text-[5.5px]' : 'text-[8px]'
+              }`}
+            >
+              Mở thiệp • Storybook
             </span>
           </div>
         </div>

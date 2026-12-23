@@ -80,12 +80,28 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
       'Studio riêng chạm sửa trực tiếp, nhạc YouTube/Spotify, RSVP & hộp mừng cưới VietQR',
     ],
   },
+  'storybook-bear-bunny': {
+    id: 'storybook-bear-bunny',
+    code: 'T2T-022',
+    name: 'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
+    tagline:
+      '10 khung tranh màu nước vẽ tay Gấu Nâu & Thỏ Trắng, giấy mỹ thuật ngà ấm, bưu thiếp RSVP tem trái tim & hộp mừng cưới VietQR',
+    coverLayout: 'vn-thiep-gau-tho-mau-nuoc',
+    retailPriceVnd: 149000,
+    highlights: [
+      '10 tranh minh họa màu nước vẽ tay Gấu Nâu & Thỏ Trắng xuyên suốt từng cảnh thiệp',
+      'Nền giấy mỹ thuật ngà ấm, nét vẽ mực mảnh, máy bay giấy & dây leo thảo mộc',
+      'Bưu thiếp xác nhận tham dự (RSVP) có tem thư trái tim, album khung chỉ khâu & Lightbox',
+      'Chỉnh sửa trực tiếp trong Studio, nhạc YouTube/Spotify, Google Maps & VietQR trọn đời',
+    ],
+  },
 };
 
 const LAYOUT_TO_BESPOKE_ID: Partial<Record<TemplateCoverLayout, BespokeTemplateId>> = {
   'vn-thiep-giay-lua-ngoc-trai': 'flatlay-pearl-couture',
   'vn-thiep-olive-dia-than': 'olive-vinyl-botanical',
   'vn-thiep-vom-anh-kim-cao-ngay': 'gilded-moonlight-arch',
+  'vn-thiep-gau-tho-mau-nuoc': 'storybook-bear-bunny',
 };
 
 export function resolveBespokeTemplateId(

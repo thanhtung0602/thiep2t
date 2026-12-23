@@ -52,6 +52,20 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
       'minh-duc-ngoc-anh-vom-anh-kim',
     ],
   },
+  'storybook-bear-bunny': {
+    id: 'storybook-bear-bunny',
+    code: 'T2T022',
+    name: 'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
+    amountVnd: 149000,
+    aliases: [
+      'chuyện tình gấu nâu & thỏ trắng — storybook watercolor',
+      'chuyện tình gấu nâu & thỏ trắng - storybook watercolor',
+      'chuyện tình gấu nâu & thỏ trắng',
+      'gấu nâu & thỏ trắng',
+      'vn-thiep-gau-tho-mau-nuoc',
+      'minh-hoang-thao-nguyen-gau-tho',
+    ],
+  },
 };
 
 /**
@@ -99,6 +113,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'meo-may-canh-cua-hanh-phuc',
   'minh-duc-ngoc-anh-vom-anh-kim',
   'minh-duc-phuong-anh-hoi-an',
+  'minh-hoang-thao-nguyen-gau-tho',
   'minh-khanh-tuong-vy-hong-dao',
   'minh-khoi-ha-anh-thu-tinh-hoa-sao',
   'minh-khoi-ha-vy-suong-reu',
@@ -159,7 +174,10 @@ export function resolvePayloadRetailTemplate(
     return RETAIL_TEMPLATE_CATALOG[rawBespokeId];
   }
 
-  // Also inspect bespokeData / oliveVinylData / gildedArchData presence or coverLayout / slug aliases
+  // Also inspect bespokeData / oliveVinylData / gildedArchData / storybookConfig presence or coverLayout / slug aliases
+  if (cd && cd.storybookConfig && typeof cd.storybookConfig === 'object') {
+    return RETAIL_TEMPLATE_CATALOG['storybook-bear-bunny'];
+  }
   if (cd && cd.gildedArchData && typeof cd.gildedArchData === 'object') {
     return RETAIL_TEMPLATE_CATALOG['gilded-moonlight-arch'];
   }
@@ -257,6 +275,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-ngoi-nha-ren-hong',
   'vn-nhung-do-hop-nhan-3d',
   'vn-thanh-am-xanh-su',
+  'vn-thiep-gau-tho-mau-nuoc',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
   'vn-thiep-vom-anh-kim-cao-ngay',
@@ -290,6 +309,7 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
+    'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
     // Gen Z / Anime / Chibi VIP templates
     'Anime Bầu Trời Hoa Anh Đào',
     'Gen Z Y2K Đĩa CD & Hologram',

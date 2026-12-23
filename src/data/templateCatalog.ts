@@ -257,6 +257,7 @@ const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
   'vn-thiep-vom-anh-kim-cao-ngay',
+  'vn-thiep-gau-tho-mau-nuoc',
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(

@@ -94,6 +94,7 @@ import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
+import { StorybookBearBunnyView } from './StorybookBearBunnyView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2692,6 +2693,28 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 });
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props) => {
+  const matchedCatalogItem = FULL_TEMPLATE_CATALOG.find(
+    (tpl) =>
+      tpl.name === props.card.templateName || tpl.slug === props.card.slug
+  );
+  const resolvedLayout =
+    props.card.customDesign?.coverLayout || matchedCatalogItem?.coverLayout;
+
+  if (
+    resolvedLayout === 'vn-thiep-gau-tho-mau-nuoc' ||
+    props.card.customDesign?.bespokeTemplateId === 'storybook-bear-bunny' ||
+    props.card.templateName === 'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor'
+  ) {
+    return <StorybookBearBunnyView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-nhung-do-hop-nhan-3d' ||
+    props.card.templateName === 'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet'
+  ) {
+    return <SculpturalDarkVelvetView {...props} />;
+  }
+
   const bespokeId = resolveBespokeTemplateId(props.card);
   if (bespokeId) {
     return (
@@ -2707,19 +2730,6 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
         scrollContainerRef={props.scrollContainerRef}
       />
     );
-  }
-
-  const matchedCatalogItem = FULL_TEMPLATE_CATALOG.find(
-    (tpl) =>
-      tpl.name === props.card.templateName || tpl.slug === props.card.slug
-  );
-  const resolvedLayout =
-    props.card.customDesign?.coverLayout || matchedCatalogItem?.coverLayout;
-  if (
-    resolvedLayout === 'vn-nhung-do-hop-nhan-3d' ||
-    props.card.templateName === 'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet'
-  ) {
-    return <SculpturalDarkVelvetView {...props} />;
   }
 
   return <StandardWeddingCardView {...props} />;

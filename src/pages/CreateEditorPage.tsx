@@ -83,7 +83,12 @@ import { WeddingCardView } from '../components/WeddingCardView';
 import { BespokeStudioEditor } from '../components/bespoke/BespokeStudioEditor';
 import { GildedArchStudioEditor } from '../components/bespoke/GildedArchStudioEditor';
 import { OliveVinylStudioEditor } from '../components/bespoke/OliveVinylStudioEditor';
-import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
+import { RetailTemplatePurchaseModal } from '../components/bespoke/RetailTemplatePurchaseModal';
+import {
+  BESPOKE_TEMPLATE_REGISTRY,
+  formatVndPrice,
+  resolveBespokeTemplateId,
+} from '../utils/bespokeTemplates';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import {
@@ -200,8 +205,14 @@ const StandardCreateEditorPage: React.FC = () => {
     uploadMediaFile,
     getRsvpsBySlug,
     getWishesBySlug,
+    hasPurchasedRetailTemplate,
+    refreshPurchasedTemplates,
   } = useWedding();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, refreshUser } = useAuth();
+  const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
+  const activeRetailId = resolveBespokeTemplateId(draft);
+  const activeRetailMeta = activeRetailId ? BESPOKE_TEMPLATE_REGISTRY[activeRetailId] : null;
+  const ownsActiveRetail = activeRetailMeta ? hasPurchasedRetailTemplate(activeRetailMeta.id) : false;
   const [searchParams] = useSearchParams();
 
   usePageSeo({
@@ -456,9 +467,18 @@ const StandardCreateEditorPage: React.FC = () => {
   const handlePublish = async (overrideSlug?: string) => {
     if (isPublishing) return;
 
-    const currentVipRestriction = !isVip
-      ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
-      : null;
+    if (activeRetailMeta && !ownsActiveRetail) {
+      setPublishError(
+        `Mẫu "${activeRetailMeta.name}" là mẫu bán lẻ độc bản (${formatVndPrice(activeRetailMeta.retailPriceVnd)}, không thuộc Gói VIP 99K). Vui lòng thanh toán mở khóa mẫu này để xuất bản trọn đời.`
+      );
+      setRetailBuyModalOpen(true);
+      return;
+    }
+
+    const currentVipRestriction =
+      !isVip && !ownsActiveRetail
+        ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
+        : null;
 
     if (currentVipRestriction) {
       setPublishError(
@@ -4949,6 +4969,25 @@ const StandardCreateEditorPage: React.FC = () => {
         }}
       />
 
+      {/* RETAIL EXCLUSIVE PURCHASE MODAL (e.g. T2T-022 Storybook Bear & Bunny 149K) */}
+      {activeRetailMeta && (
+        <RetailTemplatePurchaseModal
+          isOpen={retailBuyModalOpen}
+          onClose={() => setRetailBuyModalOpen(false)}
+          templateId={activeRetailMeta.id}
+          templateName={activeRetailMeta.name}
+          templateCode={activeRetailMeta.code}
+          priceVnd={activeRetailMeta.retailPriceVnd}
+          highlights={activeRetailMeta.highlights}
+          cardSlug={draft.slug}
+          onPurchased={async () => {
+            await refreshUser();
+            await refreshPurchasedTemplates();
+            setPublishError(null);
+          }}
+        />
+      )}
+
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
@@ -5837,6 +5876,9 @@ const StandardCreateEditorPage: React.FC = () => {
 export const CreateEditorPage: React.FC = () => {
   const { draft } = useWedding();
   const bespokeId = resolveBespokeTemplateId(draft);
+  if (bespokeId === 'storybook-bear-bunny') {
+    return <StandardCreateEditorPage />;
+  }
   if (bespokeId === 'gilded-moonlight-arch') {
     return <GildedArchStudioEditor />;
   }

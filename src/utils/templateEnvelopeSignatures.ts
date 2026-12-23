@@ -646,6 +646,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'diamond-gem',
     revealTransition: 'zoom-portal',
   },
+  'vn-thiep-gau-tho-mau-nuoc': {
+    architecture: 'cinema-wax-folio-letter',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',

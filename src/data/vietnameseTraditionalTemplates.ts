@@ -1799,6 +1799,61 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#4A1220',
   },
 
+  // T2T-022 RETAIL EXCLUSIVE: Storybook Watercolor — Chuyện Tình Gấu Nâu & Thỏ Trắng (Bán lẻ 149K)
+  {
+    id: 'tpl-vn-thiep-gau-tho-mau-nuoc',
+    slug: 'minh-hoang-thao-nguyen-gau-tho',
+    templateName: 'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
+    subtitle:
+      'Thiệp minh họa màu nước vẽ tay độc quyền với 10 khung tranh Gấu Nâu & Thỏ Trắng xuyên suốt từ bìa mở thiệp, băng ghế gỗ, lịch trình, cầu hôn, Dress Code, bưu thiếp RSVP đến hộp mừng cưới VietQR',
+    category: 'floral',
+    categoryLabel: 'Storybook Màu Nước',
+    tags: ['Gấu & Thỏ', 'Màu nước vẽ tay', 'Bưu thiếp RSVP', 'Bán lẻ 149K'],
+    coverLayout: 'vn-thiep-gau-tho-mau-nuoc',
+    themeId: 'modern-ivory',
+    isVip: true,
+    badge: 'Bán lẻ 149K',
+    retailPriceVnd: 149000,
+    isRetailExclusive: true,
+    envelopeStyle: 'cinema-wax-folio-letter',
+    groomFull: 'Phạm Minh Hoàng',
+    groomShort: 'Minh Hoàng',
+    groomFather: 'Ông Phạm Đức Thiện',
+    groomMother: 'Bà Nguyễn Thị Kim Dung',
+    groomAddress: 'Quận Cầu Giấy, TP. Hà Nội',
+    brideFull: 'Vũ Thảo Nguyên',
+    brideShort: 'Thảo Nguyên',
+    brideFather: 'Ông Vũ Quang Hải',
+    brideMother: 'Bà Lê Thị Hồng Nhung',
+    brideAddress: 'Quận Tây Hồ, TP. Hà Nội',
+    heroPhoto: '/images/storybook-bear-bunny/01-cover.webp',
+    groomAvatar: '/images/vn-wedding/groom-vest-ivory.webp',
+    brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
+    gallery: [
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
+      '/images/vn-wedding/couple-editorial-bw.webp',
+      '/images/vn-wedding/couple-aodai-red.webp',
+    ],
+    dateDisplay: 'Thứ Tư, 18 Tháng 11, 2026',
+    timeDisplay: '11:30',
+    lunarDate: 'Tức ngày 10 tháng 10 năm Bính Ngọ',
+    targetIsoDate: '2026-11-18T11:30:00+07:00',
+    ceremonyTitle: 'Lễ Thành Hôn',
+    ceremonyTime: '10:30',
+    venueName: 'Sảnh Vườn Hoa — InterContinental Westlake',
+    address: 'Số 5 Từ Hoa, Quảng An, Tây Hồ, TP. Hà Nội',
+    storyTitle: 'Chuyện Tình Gấu Nâu & Thỏ Trắng',
+    storyText:
+      'Chúng mình gặp nhau vào một chiều mưa nhẹ, từ hai ly trà ấm, những buổi dạo bước cuối tuần cho đến khoảnh khắc Gấu Nâu quỳ gối trao chiếc nhẫn nhỏ dưới tán cây xanh. Giờ đây, chúng mình hạnh phúc viết tiếp trang mới cùng lời chúc phúc của bạn.',
+    trackId: 'yt-em-dong-y-i-do',
+    trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
+    accentColor: '#B85D43',
+    bgColor: '#FAF6F0',
+  },
+
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)
   {
     id: 'tpl-vn-hoa-mau-don-vuon-xuan',
@@ -2501,6 +2556,7 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
   const isOliveVinyl = seed.coverLayout === 'vn-thiep-olive-dia-than';
   const isGildedArch = seed.coverLayout === 'vn-thiep-vom-anh-kim-cao-ngay';
   const isDarkVelvetRingBox = seed.coverLayout === 'vn-nhung-do-hop-nhan-3d';
+  const isStorybookBearBunny = seed.coverLayout === 'vn-thiep-gau-tho-mau-nuoc';
   return {
     slug: seed.slug,
     themeId: seed.themeId,
@@ -2622,6 +2678,12 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
         ? {
             coverLayout: 'vn-nhung-do-hop-nhan-3d' as const,
             velvetConfig: { velvetAccent: 'burgundy' as const },
+          }
+        : {}),
+      ...(isStorybookBearBunny
+        ? {
+            bespokeTemplateId: 'storybook-bear-bunny' as const,
+            coverLayout: 'vn-thiep-gau-tho-mau-nuoc' as const,
           }
         : {}),
       envelopeStyle: seed.envelopeStyle,

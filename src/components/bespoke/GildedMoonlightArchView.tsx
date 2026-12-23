@@ -437,25 +437,56 @@ const GildedTimelineIcon: React.FC<{ icon?: string }> = ({ icon }) => {
   }
 };
 
-/** Original embossed ivory magnolia & botanical filigree SVG relief for the 4 envelope folds */
+/** Original 3D blind-embossed ivory magnolia & Indochine botanical filigree SVG relief */
 const EmbossedBotanicalRelief: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg viewBox="0 0 220 130" fill="none" className={className} aria-hidden="true">
-    <g stroke="#DDD0BC" strokeWidth="1.25" opacity="0.88">
-      <path d="M110 18C118 32 118 46 110 56C102 46 102 32 110 18Z" fill="#FAF6EE" />
-      <path d="M110 56C125 46 140 48 150 58C136 66 122 65 110 56Z" fill="#FAF6EE" />
-      <path d="M110 56C95 46 80 48 70 58C84 66 98 65 110 56Z" fill="#FAF6EE" />
-      <path d="M110 56C122 68 125 84 118 98C108 86 106 72 110 56Z" fill="#FAF6EE" />
-      <path d="M110 56C98 68 95 84 102 98C112 86 114 72 110 56Z" fill="#FAF6EE" />
-      <circle cx="110" cy="56" r="5" fill="#F2E6D2" />
-      {/* Graceful side tendrils */}
-      <path d="M62 66C48 64 36 72 26 84M44 70C46 60 54 55 62 56" strokeLinecap="round" />
-      <path d="M158 66C172 64 184 72 194 84M176 70C174 60 166 55 158 56" strokeLinecap="round" />
-      <circle cx="38" cy="64" r="2.2" fill="#E8D9C0" />
-      <circle cx="182" cy="64" r="2.2" fill="#E8D9C0" />
-      <circle cx="110" cy="108" r="2.5" fill="#E8D9C0" />
+  <svg viewBox="0 0 260 150" fill="none" className={className} aria-hidden="true">
+    {/* Subtle warm bottom-right emboss shadow pass */}
+    <g transform="translate(1.1, 1.3)" stroke="#CBB896" strokeWidth="1.45" opacity="0.58">
+      <path d="M130 18C139 34 139 50 130 62C121 50 121 34 130 18Z" />
+      <path d="M130 62C148 50 166 52 178 64C162 74 145 73 130 62Z" />
+      <path d="M130 62C112 50 94 52 82 64C98 74 115 73 130 62Z" />
+      <path d="M130 62C144 76 148 94 140 112C128 97 125 81 130 62Z" />
+      <path d="M130 62C116 76 112 94 120 112C132 97 135 81 130 62Z" />
+      <path d="M74 74C55 71 38 80 24 96M52 79C55 66 64 59 75 61" strokeLinecap="round" />
+      <path d="M186 74C205 71 222 80 236 96M208 79C205 66 196 59 185 61" strokeLinecap="round" />
+      <path d="M94 34C108 26 120 26 130 28C140 26 152 26 166 34" strokeLinecap="round" strokeDasharray="2 3" />
+    </g>
+    {/* Crisp ivory top-left emboss highlight pass */}
+    <g transform="translate(-0.7, -0.7)" stroke="#FFFDF9" strokeWidth="1.35" opacity="0.92">
+      <path d="M130 18C139 34 139 50 130 62C121 50 121 34 130 18Z" fill="#FAF6EE" fillOpacity="0.65" />
+      <path d="M130 62C148 50 166 52 178 64C162 74 145 73 130 62Z" fill="#FAF6EE" fillOpacity="0.65" />
+      <path d="M130 62C112 50 94 52 82 64C98 74 115 73 130 62Z" fill="#FAF6EE" fillOpacity="0.65" />
+      <path d="M130 62C144 76 148 94 140 112C128 97 125 81 130 62Z" fill="#FAF6EE" fillOpacity="0.65" />
+      <path d="M130 62C116 76 112 94 120 112C132 97 135 81 130 62Z" fill="#FAF6EE" fillOpacity="0.65" />
+      <circle cx="130" cy="62" r="5.5" fill="#EFE2C7" />
+      <path d="M74 74C55 71 38 80 24 96M52 79C55 66 64 59 75 61" strokeLinecap="round" />
+      <path d="M186 74C205 71 222 80 236 96M208 79C205 66 196 59 185 61" strokeLinecap="round" />
+      <circle cx="44" cy="72" r="2.6" fill="#E6D5B6" />
+      <circle cx="216" cy="72" r="2.6" fill="#E6D5B6" />
+      <circle cx="130" cy="124" r="3" fill="#E6D5B6" />
+      <path d="M114 124H146" stroke="#D8C299" strokeWidth="0.9" strokeLinecap="round" />
     </g>
   </svg>
 );
+
+const ENVELOPE_BURST_PARTICLES = [
+  { angle: -155, dist: 122, size: 7, delay: 0.02, star: true },
+  { angle: -125, dist: 96, size: 5, delay: 0.08, star: false },
+  { angle: -95, dist: 138, size: 8, delay: 0.04, star: true },
+  { angle: -65, dist: 108, size: 5, delay: 0.11, star: false },
+  { angle: -30, dist: 128, size: 7, delay: 0.05, star: true },
+  { angle: -5, dist: 92, size: 4.5, delay: 0.14, star: false },
+  { angle: 25, dist: 132, size: 7.5, delay: 0.03, star: true },
+  { angle: 58, dist: 102, size: 5, delay: 0.09, star: false },
+  { angle: 88, dist: 126, size: 8, delay: 0.06, star: true },
+  { angle: 122, dist: 98, size: 5, delay: 0.12, star: false },
+  { angle: 152, dist: 124, size: 7, delay: 0.05, star: true },
+  { angle: 178, dist: 94, size: 4.5, delay: 0.13, star: false },
+  { angle: -140, dist: 68, size: 4, delay: 0.16, star: false },
+  { angle: -48, dist: 72, size: 4, delay: 0.17, star: false },
+  { angle: 42, dist: 70, size: 4, delay: 0.15, star: false },
+  { angle: 138, dist: 74, size: 4, delay: 0.18, star: false },
+];
 
 export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = ({
   card,
@@ -484,28 +515,44 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     [card.timeline]
   );
 
-  // Envelope state: 'sealed' -> 'glowing' (gold seam light trace) -> 'parting' (flaps open) -> 'open'
+  // Envelope state: 'sealed' -> 'igniting' (seal pulse + gold seam trace) -> 'unfolding' (3D flaps open + card rises) -> 'rising' (card zooms into hero) -> 'open'
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
-  const [envelopePhase, setEnvelopePhase] = useState<'sealed' | 'glowing' | 'parting' | 'open'>(
-    isPreview ? 'open' : 'sealed'
-  );
+  const [envelopePhase, setEnvelopePhase] = useState<
+    'sealed' | 'igniting' | 'unfolding' | 'rising' | 'open'
+  >(isPreview ? 'open' : 'sealed');
   const openTimer1Ref = useRef<number | null>(null);
   const openTimer2Ref = useRef<number | null>(null);
+  const openTimer3Ref = useRef<number | null>(null);
 
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
+  const clearEnvelopeTimers = useCallback(() => {
+    if (openTimer1Ref.current) {
+      window.clearTimeout(openTimer1Ref.current);
+      openTimer1Ref.current = null;
+    }
+    if (openTimer2Ref.current) {
+      window.clearTimeout(openTimer2Ref.current);
+      openTimer2Ref.current = null;
+    }
+    if (openTimer3Ref.current) {
+      window.clearTimeout(openTimer3Ref.current);
+      openTimer3Ref.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     if (envelopeOpenExternal !== undefined) {
+      clearEnvelopeTimers();
       setEnvelopePhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
-  }, [envelopeOpenExternal]);
+  }, [envelopeOpenExternal, clearEnvelopeTimers]);
 
   useEffect(() => {
     return () => {
-      if (openTimer1Ref.current) window.clearTimeout(openTimer1Ref.current);
-      if (openTimer2Ref.current) window.clearTimeout(openTimer2Ref.current);
+      clearEnvelopeTimers();
     };
-  }, []);
+  }, [clearEnvelopeTimers]);
 
   // Load selected Google Fonts
   const customScriptFontId = card.customDesign?.scriptFontFamily || card.customDesign?.fontFamily;
@@ -636,14 +683,18 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
       return;
     }
 
-    setEnvelopePhase('glowing');
+    clearEnvelopeTimers();
+    setEnvelopePhase('igniting');
     openTimer1Ref.current = window.setTimeout(() => {
-      setEnvelopePhase('parting');
-    }, 820);
+      setEnvelopePhase('unfolding');
+    }, 760);
     openTimer2Ref.current = window.setTimeout(() => {
+      setEnvelopePhase('rising');
+    }, 1880);
+    openTimer3Ref.current = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
-    }, 1780);
+    }, 2680);
   };
 
   const handleBackToEnvelope = () => {
@@ -811,128 +862,308 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
       >
         <AnimatePresence mode="wait">
           {/* ================================================================
-              SCENE 0: FULL-VIEWPORT EMBOSSED SILK ENVELOPE + GOLDEN SEAM GLOW
+              SCENE 0: CINEMATIC 3D EMBOSSED SILK ENVELOPE + GOLDEN SEAM GLOW
              ================================================================ */}
           {!isOpen ? (
             <motion.section
               key="gilded-envelope-cover"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: reducedMotion ? 1 : 1.04 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => onSelectEditSection?.('envelope')}
-              className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#F7F1E6] select-none"
+              style={{ perspective: '1400px' }}
+              className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#F5EFE2] select-none"
             >
-              {/* Warm Golden Portal Bloom behind the flaps (revealed as flaps part) */}
-              <motion.div
-                animate={{
-                  opacity:
-                    envelopePhase === 'parting' ? 1 : envelopePhase === 'glowing' ? 0.55 : 0.08,
-                  scale: envelopePhase === 'parting' ? 1.15 : 0.9,
-                }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              {/* 1. BACKDROP: WARM CHAMPAGNE SUNLIGHT CHAMBER BEHIND THE ENVELOPE */}
+              <div
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 48%, #FFF7DC 0%, #F4D898 34%, #D9A952 62%, transparent 82%)',
+                    'radial-gradient(ellipse at 50% 42%, #FFFBF0 0%, #F4E7CC 48%, #EADBC0 100%)',
                 }}
                 className="pointer-events-none absolute inset-0 z-0"
               />
 
-              {/* Subtle Paper Fiber Backdrop */}
-              <div
+              {/* Golden Portal Sunbeam Glow (intensifies as flaps unfold in 3D) */}
+              <motion.div
+                animate={{
+                  opacity:
+                    envelopePhase === 'rising'
+                      ? 1
+                      : envelopePhase === 'unfolding'
+                        ? 0.92
+                        : envelopePhase === 'igniting'
+                          ? 0.55
+                          : 0.14,
+                  scale:
+                    envelopePhase === 'rising'
+                      ? 1.32
+                      : envelopePhase === 'unfolding'
+                        ? 1.15
+                        : 0.88,
+                }}
+                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   background:
-                    'linear-gradient(160deg, #FBF8F1 0%, #F5EFE3 48%, #EFE6D5 100%)',
+                    'radial-gradient(circle at 50% 48%, #FFFBEF 0%, #F6DC9D 34%, #D9A952 62%, transparent 82%)',
                 }}
-                className="pointer-events-none absolute inset-0 z-0 opacity-90"
+                className="pointer-events-none absolute inset-0 z-[2]"
               />
 
-              {/* LEFT & RIGHT EMBOSSED SILK WINGS */}
+              {/* 2. THE REAL GILDED ARCHWAY INVITATION EMERGING FROM INSIDE THE ENVELOPE! */}
               <motion.div
+                initial={false}
                 animate={
-                  envelopePhase === 'parting'
-                    ? { x: '-22%', opacity: 0.12 }
-                    : { x: '0%', opacity: 1 }
+                  envelopePhase === 'rising'
+                    ? { opacity: 1, scale: 1.03, y: 0, filter: 'blur(0px)' }
+                    : envelopePhase === 'unfolding'
+                      ? { opacity: 1, scale: 0.92, y: 12, filter: 'blur(0px)' }
+                      : envelopePhase === 'igniting'
+                        ? { opacity: 0.45, scale: 0.78, y: 42, filter: 'blur(2px)' }
+                        : { opacity: 0, scale: 0.74, y: 52, filter: 'blur(3px)' }
                 }
-                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  clipPath: 'polygon(0 0, 50% 50%, 0 100%)',
-                  background: 'linear-gradient(105deg, #F7F2E8 0%, #EFE7D7 82%, #E5D9C3 100%)',
-                }}
-                className="pointer-events-none absolute inset-0 z-10 shadow-[inset_-12px_0_24px_rgba(138,105,52,0.08)]"
-              />
-              <motion.div
-                animate={
-                  envelopePhase === 'parting'
-                    ? { x: '22%', opacity: 0.12 }
-                    : { x: '0%', opacity: 1 }
-                }
-                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  clipPath: 'polygon(100% 0, 50% 50%, 100% 100%)',
-                  background: 'linear-gradient(255deg, #F7F2E8 0%, #EFE7D7 82%, #E5D9C3 100%)',
-                }}
-                className="pointer-events-none absolute inset-0 z-10 shadow-[inset_12px_0_24px_rgba(138,105,52,0.08)]"
-              />
-
-              {/* BOTTOM TRIANGULAR SILK FLAP WITH ORIGINAL EMBOSSED MAGNOLIA RELIEF */}
-              <motion.div
-                animate={
-                  envelopePhase === 'parting'
-                    ? { y: '24%', opacity: 0.15 }
-                    : { y: '0%', opacity: 1 }
-                }
-                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  clipPath: 'polygon(0 100%, 50% 48%, 100% 100%)',
-                  background: 'linear-gradient(0deg, #FBF8F1 0%, #F4ECDF 74%, #E9DEC9 100%)',
-                }}
-                className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center pb-12"
+                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute inset-x-0 z-[8] flex flex-col items-center justify-center px-6"
               >
-                <EmbossedBotanicalRelief className="w-[74%] max-w-[300px] rotate-180 opacity-85" />
+                <div className="relative w-full max-w-[330px] overflow-hidden rounded-t-[165px] rounded-b-[24px] border-2 border-[#D9B874] bg-[#FBF7EE] p-2 shadow-[0_32px_70px_-16px_rgba(116,80,26,0.42)]">
+                  <div className="relative aspect-[3/4.1] w-full overflow-hidden rounded-t-[158px] rounded-b-[18px] border border-[#E7CFA0] bg-[#EAE0CE]">
+                    <img
+                      src={card.heroPhotoUrl || '/images/vn-wedding/couple-garden-sunlight.webp'}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full object-cover object-top"
+                    />
+                    <div
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(250,246,238,0) 48%, rgba(44,32,16,0.68) 100%)',
+                      }}
+                      className="absolute inset-0"
+                    />
+                    <div className="absolute inset-x-3 bottom-5 text-center text-[#FFF8EB]">
+                      <p className="text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#F5DC9F]">
+                        {data.heroEyebrow}
+                      </p>
+                      <p
+                        style={{ fontFamily: SCRIPT_FONT }}
+                        className="mt-1 text-[30px] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+                      >
+                        {card.groom.shortName} &amp; {card.bride.shortName}
+                      </p>
+                      <p
+                        style={{ fontFamily: SERIF_FONT }}
+                        className="mt-1 text-[11px] font-medium tracking-[0.18em] text-[#F7E6BE]"
+                      >
+                        {dateTriplet.day} • {dateTriplet.month} • {dateTriplet.year}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </motion.div>
 
-              {/* TOP TRIANGULAR SILK FLAP (LIFTS UPWARD ON OPEN!) */}
+              {/* 3. LEFT & RIGHT 3D SILK ENVELOPE WINGS (SWING OPEN LIKE CATHEDRAL SHUTTERS!) */}
               <motion.div
+                initial={false}
                 animate={
-                  envelopePhase === 'parting'
-                    ? { y: '-42%', scaleY: 0.65, opacity: 0.1 }
-                    : { y: '0%', scaleY: 1, opacity: 1 }
+                  envelopePhase === 'rising'
+                    ? { rotateY: -122, x: '-26%', opacity: 0 }
+                    : envelopePhase === 'unfolding'
+                      ? { rotateY: -96, x: '-8%', opacity: 0.85 }
+                      : { rotateY: 0, x: '0%', opacity: 1 }
                 }
-                transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 1.08, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  transformOrigin: 'left center',
+                  transformStyle: 'preserve-3d',
+                  clipPath: 'polygon(0 0, 50.5% 50%, 0 100%)',
+                  background:
+                    'linear-gradient(108deg, #FAF6EE 0%, #F1E9D9 68%, #E4D6BC 100%)',
+                  boxShadow: 'inset -18px 0 32px rgba(132,96,42,0.14)',
+                }}
+                className="pointer-events-none absolute inset-0 z-[14]"
+              >
+                <div className="flex h-full w-1/2 items-center justify-start pl-2">
+                  <EmbossedBotanicalRelief className="w-[140px] -rotate-90 opacity-65" />
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={false}
+                animate={
+                  envelopePhase === 'rising'
+                    ? { rotateY: 122, x: '26%', opacity: 0 }
+                    : envelopePhase === 'unfolding'
+                      ? { rotateY: 96, x: '8%', opacity: 0.85 }
+                      : { rotateY: 0, x: '0%', opacity: 1 }
+                }
+                transition={{ duration: 1.08, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  transformOrigin: 'right center',
+                  transformStyle: 'preserve-3d',
+                  clipPath: 'polygon(100% 0, 49.5% 50%, 100% 100%)',
+                  background:
+                    'linear-gradient(252deg, #FAF6EE 0%, #F1E9D9 68%, #E4D6BC 100%)',
+                  boxShadow: 'inset 18px 0 32px rgba(132,96,42,0.14)',
+                }}
+                className="pointer-events-none absolute inset-0 z-[14]"
+              >
+                <div className="ml-auto flex h-full w-1/2 items-center justify-end pr-2">
+                  <EmbossedBotanicalRelief className="w-[140px] rotate-90 opacity-65" />
+                </div>
+              </motion.div>
+
+              {/* 4. BOTTOM 3D SILK POCKET FLAP (GLIDES DOWNWARD AS THE CARD RISES!) */}
+              <motion.div
+                initial={false}
+                animate={
+                  envelopePhase === 'rising'
+                    ? { y: '56%', rotateX: -36, opacity: 0 }
+                    : envelopePhase === 'unfolding'
+                      ? { y: '28%', rotateX: -18, opacity: 0.92 }
+                      : { y: '0%', rotateX: 0, opacity: 1 }
+                }
+                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  transformOrigin: 'bottom center',
+                  transformStyle: 'preserve-3d',
+                  clipPath: 'polygon(0 100%, 50% 47.5%, 100% 100%)',
+                  background:
+                    'linear-gradient(0deg, #FCF9F2 0%, #F5EDE0 64%, #E8DAC1 100%)',
+                  filter: 'drop-shadow(0 -10px 18px rgba(114,82,34,0.13))',
+                }}
+                className="pointer-events-none absolute inset-0 z-[18] flex flex-col items-center justify-end pb-20"
+              >
+                <EmbossedBotanicalRelief className="w-[78%] max-w-[310px] rotate-180 opacity-95" />
+              </motion.div>
+
+              {/* 5. TOP 3D SILK FLAP (TRUE 3D ROTATEX LIFT REVEALING GILDED FOIL LINING!) */}
+              <motion.div
+                initial={false}
+                animate={
+                  envelopePhase === 'rising'
+                    ? { rotateX: 175, y: '-18%', opacity: 0 }
+                    : envelopePhase === 'unfolding'
+                      ? { rotateX: 162, y: '-4%', opacity: 0.92 }
+                      : { rotateX: 0, y: '0%', opacity: 1 }
+                }
+                transition={{ duration: 1.08, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   transformOrigin: 'top center',
-                  clipPath: 'polygon(0 0, 100% 0, 50% 52%)',
-                  background: 'linear-gradient(180deg, #FCF9F3 0%, #F5EEE1 74%, #EADEC8 100%)',
-                  filter: 'drop-shadow(0 14px 20px rgba(112,83,38,0.13))',
+                  transformStyle: 'preserve-3d',
+                  clipPath: 'polygon(0 0, 100% 0, 50% 52.5%)',
+                  background:
+                    envelopePhase === 'unfolding' || envelopePhase === 'rising'
+                      ? 'linear-gradient(180deg, #DFBE78 0%, #F4E0B0 55%, #C89B4C 100%)'
+                      : 'linear-gradient(180deg, #FEFDF9 0%, #F6EFE2 66%, #E8DAC0 100%)',
+                  filter: 'drop-shadow(0 18px 26px rgba(102,72,26,0.2))',
                 }}
-                className="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-10"
+                className="pointer-events-none absolute inset-0 z-[22] flex flex-col items-center justify-start pt-8"
               >
-                <EmbossedBotanicalRelief className="w-[74%] max-w-[300px] opacity-90" />
+                {/* Embossed Couple Eyebrow Watermark on Top Silk Flap */}
+                <p
+                  style={{ fontFamily: SERIF_FONT }}
+                  className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#A27C3B]/80"
+                >
+                  Thiệp Mời Cưới • {dateTriplet.year}
+                </p>
+                <p
+                  style={{ fontFamily: SCRIPT_FONT }}
+                  className="mt-1 text-[23px] leading-none text-[#8F6828]/85"
+                >
+                  {card.groom.shortName} &amp; {card.bride.shortName}
+                </p>
+                <EmbossedBotanicalRelief className="mt-1 w-[76%] max-w-[300px] opacity-95" />
               </motion.div>
 
-              {/* DIAGONAL GOLD-SEAM ILLUMINATION SVG (IGNITES OUTWARD WHEN TAPPED!) */}
+              {/* 6. HORIZONTAL CHAMPAGNE SILK RIBBON SASH (UNFASTENS LEFT & RIGHT ON TAP!) */}
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[24] flex -translate-y-1/2 items-center">
+                <motion.div
+                  initial={false}
+                  animate={
+                    envelopePhase === 'sealed'
+                      ? { scaleX: 1, opacity: 0.92 }
+                      : { scaleX: 0, opacity: 0 }
+                  }
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'left center',
+                    background:
+                      'linear-gradient(180deg, rgba(223,190,120,0.45) 0%, rgba(248,236,204,0.88) 45%, rgba(206,165,86,0.55) 100%)',
+                    boxShadow: '0 4px 14px rgba(124,90,34,0.16)',
+                  }}
+                  className="h-[18px] w-1/2 border-y border-[#D4AF62]/75"
+                />
+                <motion.div
+                  initial={false}
+                  animate={
+                    envelopePhase === 'sealed'
+                      ? { scaleX: 1, opacity: 0.92 }
+                      : { scaleX: 0, opacity: 0 }
+                  }
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: 'right center',
+                    background:
+                      'linear-gradient(180deg, rgba(223,190,120,0.45) 0%, rgba(248,236,204,0.88) 45%, rgba(206,165,86,0.55) 100%)',
+                    boxShadow: '0 4px 14px rgba(124,90,34,0.16)',
+                  }}
+                  className="h-[18px] w-1/2 border-y border-[#D4AF62]/75"
+                />
+              </div>
+
+              {/* 7. AMBIENT DIAGONAL SILK SHEEN SWEEP (ALIVE WHILE SEALED) */}
+              {envelopePhase === 'sealed' && !reducedMotion && (
+                <motion.div
+                  initial={{ x: '-130%' }}
+                  animate={{ x: '230%' }}
+                  transition={{
+                    duration: 2.6,
+                    repeat: Infinity,
+                    repeatDelay: 3.4,
+                    ease: 'easeInOut',
+                  }}
+                  style={{
+                    background:
+                      'linear-gradient(112deg, transparent 20%, rgba(255,250,234,0.52) 50%, transparent 80%)',
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 z-[25] w-1/2 skew-x-[-18deg]"
+                />
+              )}
+
+              {/* 8. LIQUID-GOLD SEAM ILLUMINATION SVG (DUAL-PASS BLOOM + CRISP CORE) */}
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+                className="pointer-events-none absolute inset-0 z-[28] h-full w-full"
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="ga-seam-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#F8E7B9" stopOpacity="0.2" />
-                    <stop offset="50%" stopColor="#DFB459" stopOpacity="0.95" />
-                    <stop offset="100%" stopColor="#FFF7DB" stopOpacity="0.25" />
+                  <linearGradient id="ga-seam-gold-core" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFFDF2" stopOpacity="0.95" />
+                    <stop offset="50%" stopColor="#E6B956" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#FFF5CE" stopOpacity="0.85" />
                   </linearGradient>
+                  <filter id="ga-gold-glow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="1.4" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
-                {/* Resting subtle silk crease hairlines */}
-                <line x1="0" y1="0" x2="50" y2="50" stroke="#D9C7A6" strokeWidth="0.35" />
-                <line x1="100" y1="0" x2="50" y2="50" stroke="#D9C7A6" strokeWidth="0.35" />
-                <line x1="0" y1="100" x2="50" y2="50" stroke="#D9C7A6" strokeWidth="0.35" />
-                <line x1="100" y1="100" x2="50" y2="50" stroke="#D9C7A6" strokeWidth="0.35" />
 
-                {/* Animated luminous gold light trace */}
-                {envelopePhase !== 'sealed' && (
+                {/* Resting subtle silk crease hairlines + gold trim accent */}
+                {envelopePhase === 'sealed' && (
+                  <g opacity="0.72">
+                    <line x1="0" y1="0" x2="50" y2="50" stroke="#D7C199" strokeWidth="0.4" />
+                    <line x1="100" y1="0" x2="50" y2="50" stroke="#D7C199" strokeWidth="0.4" />
+                    <line x1="0" y1="100" x2="50" y2="50" stroke="#D7C199" strokeWidth="0.4" />
+                    <line x1="100" y1="100" x2="50" y2="50" stroke="#D7C199" strokeWidth="0.4" />
+                  </g>
+                )}
+
+                {/* Liquid-gold luminous trace racing outward along all 4 seams */}
+                {(envelopePhase === 'igniting' || envelopePhase === 'unfolding') && (
                   <>
                     {[
                       [50, 50, 0, 0],
@@ -945,39 +1176,94 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                         d={`M ${x1} ${y1} L ${x2} ${y2}`}
                         pathLength={100}
                         fill="none"
-                        stroke="url(#ga-seam-gold)"
-                        strokeWidth="1.2"
+                        stroke="url(#ga-seam-gold-core)"
+                        strokeWidth="1.5"
                         strokeDasharray="100"
-                        initial={{ strokeDashoffset: 100, opacity: 0.95 }}
+                        filter="url(#ga-gold-glow)"
+                        initial={{ strokeDashoffset: 100, opacity: 1 }}
                         animate={{
                           strokeDashoffset: 0,
-                          opacity: envelopePhase === 'parting' ? 0 : 1,
+                          opacity: envelopePhase === 'unfolding' ? 0 : 1,
                         }}
-                        transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
                       />
                     ))}
                   </>
                 )}
               </svg>
 
-              {/* FLOATING CHAMPAGNE STARDUST ON OPENING */}
+              {/* 9. EXPANDING GOLDEN SHOCKWAVE RINGS + 16-PARTICLE STARLIGHT BURST */}
               {envelopePhase !== 'sealed' && !reducedMotion && (
-                <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+                <div className="pointer-events-none absolute inset-0 z-[32] flex items-center justify-center overflow-hidden">
+                  {/* Double Expanding Champagne-Gold Shockwave Rings */}
+                  {[0, 0.16].map((delay, idx) => (
+                    <motion.span
+                      key={idx}
+                      initial={{ scale: 0.45, opacity: 0.92 }}
+                      animate={{ scale: 3.1, opacity: 0 }}
+                      transition={{ duration: 1.05, delay, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute h-28 w-28 rounded-full border-2 border-[#E6BE68] shadow-[0_0_24px_rgba(230,190,104,0.85)]"
+                    />
+                  ))}
+
+                  {/* 16 Radial Starlight & Golden Bokeh Particles */}
+                  {ENVELOPE_BURST_PARTICLES.map((p, i) => {
+                    const rad = (p.angle * Math.PI) / 180;
+                    const tx = Math.cos(rad) * p.dist;
+                    const ty = Math.sin(rad) * p.dist - 16;
+                    return (
+                      <motion.span
+                        key={i}
+                        initial={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                        animate={{
+                          x: tx,
+                          y: ty,
+                          scale: [0.2, 1.35, 0],
+                          opacity: [0, 1, 0],
+                          rotate: p.star ? 140 : 0,
+                        }}
+                        transition={{ duration: 1.25, delay: p.delay, ease: 'easeOut' }}
+                        style={{
+                          width: p.size,
+                          height: p.size,
+                          clipPath: p.star
+                            ? 'polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)'
+                            : undefined,
+                        }}
+                        className={`absolute bg-[#FFF1C4] shadow-[0_0_14px_3px_rgba(232,188,88,0.9)] ${
+                          p.star ? '' : 'rounded-full'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* AMBIENT FLOATING GOLDEN MOTES WHILE SEALED */}
+              {envelopePhase === 'sealed' && !reducedMotion && (
+                <div className="pointer-events-none absolute inset-0 z-[26] overflow-hidden">
                   {[
-                    { left: '24%', top: '42%', delay: 0.05 },
-                    { left: '72%', top: '38%', delay: 0.12 },
-                    { left: '36%', top: '60%', delay: 0.18 },
-                    { left: '66%', top: '58%', delay: 0.08 },
-                    { left: '50%', top: '34%', delay: 0.15 },
-                    { left: '48%', top: '66%', delay: 0.22 },
-                  ].map((dot, i) => (
+                    { left: '16%', top: '26%', dur: 5.2, delay: 0 },
+                    { left: '82%', top: '22%', dur: 6.1, delay: 1.2 },
+                    { left: '22%', top: '74%', dur: 5.8, delay: 0.7 },
+                    { left: '78%', top: '70%', dur: 6.4, delay: 2.0 },
+                    { left: '52%', top: '18%', dur: 5.5, delay: 1.6 },
+                  ].map((mote, i) => (
                     <motion.span
                       key={i}
-                      initial={{ opacity: 0, scale: 0.3, y: 0 }}
-                      animate={{ opacity: [0, 1, 0], scale: [0.3, 1.35, 0.4], y: -28 }}
-                      transition={{ duration: 1.15, delay: dot.delay, ease: 'easeOut' }}
-                      style={{ left: dot.left, top: dot.top }}
-                      className="absolute h-2.5 w-2.5 rounded-full bg-[#FFE8A6] shadow-[0_0_16px_4px_rgba(235,193,96,0.9)]"
+                      animate={{
+                        y: [-6, -24, -6],
+                        opacity: [0.2, 0.85, 0.2],
+                        scale: [0.8, 1.25, 0.8],
+                      }}
+                      transition={{
+                        duration: mote.dur,
+                        delay: mote.delay,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                      style={{ left: mote.left, top: mote.top }}
+                      className="absolute h-1.5 w-1.5 rounded-full bg-[#E8C16A] shadow-[0_0_10px_2px_rgba(232,193,106,0.7)]"
                     />
                   ))}
                 </div>
@@ -985,7 +1271,11 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
 
               {/* GUEST PERSONALIZATION RIBBON (WHEN ?khach= IS PRESENT) */}
               {guestName && (
-                <div className="pointer-events-none absolute inset-x-0 top-6 z-40 flex justify-center px-4">
+                <motion.div
+                  animate={{ opacity: envelopePhase === 'sealed' ? 1 : 0, y: envelopePhase === 'sealed' ? 0 : -14 }}
+                  transition={{ duration: 0.4 }}
+                  className="pointer-events-none absolute inset-x-0 top-5 z-40 flex justify-center px-4"
+                >
                   <div className="rounded-full border border-[#DEC79B] bg-[#FFFDF8]/92 px-4 py-1.5 text-center shadow-sm backdrop-blur-sm">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A672F]">
                       Trân trọng kính mời:{' '}
@@ -997,10 +1287,10 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                       {guestName}
                     </span>
                   </div>
-                </div>
+                </motion.div>
               )}
 
-              {/* CENTER OCTAGONAL PEARL-GOLD WAX SEAL BUTTON */}
+              {/* 10. SCULPTED 3D SCALLOPED PEARL-GOLD WAX SEAL BUTTON */}
               <motion.button
                 type="button"
                 onClick={(e) => {
@@ -1009,67 +1299,78 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 }}
                 aria-label="Chạm dấu sáp ánh kim để mở thiệp cưới"
                 animate={
-                  envelopePhase === 'parting'
-                    ? { scale: 1.35, opacity: 0, y: -32 }
-                    : envelopePhase === 'glowing'
-                      ? { scale: [1, 1.12, 1.06], opacity: 1 }
-                      : { scale: 1, opacity: 1 }
+                  envelopePhase === 'unfolding' || envelopePhase === 'rising'
+                    ? { scale: 1.38, opacity: 0, y: -44, rotate: 18 }
+                    : envelopePhase === 'igniting'
+                      ? { scale: [1, 0.9, 1.14, 1.06], opacity: 1 }
+                      : { scale: 1, opacity: 1, y: 0, rotate: 0 }
                 }
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative z-40 flex h-[112px] w-[112px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B98D44]"
+                transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative z-40 flex h-[120px] w-[120px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B98D44]"
               >
                 {/* Pulsing Luminous Gold Aura */}
                 <span
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(232,193,108,0.58) 0%, rgba(232,193,108,0) 70%)',
+                      'radial-gradient(circle, rgba(232,193,108,0.68) 0%, rgba(232,193,108,0) 70%)',
                   }}
-                  className={`pointer-events-none absolute -inset-5 rounded-full transition duration-500 ${
-                    envelopePhase === 'glowing'
-                      ? 'scale-125 opacity-100'
-                      : 'animate-pulse opacity-65 group-hover:scale-110 group-hover:opacity-95'
+                  className={`pointer-events-none absolute -inset-6 rounded-full transition duration-500 ${
+                    envelopePhase === 'igniting'
+                      ? 'scale-140 opacity-100'
+                      : 'animate-pulse opacity-75 group-hover:scale-115 group-hover:opacity-100'
                   }`}
                 />
 
-                {/* Rotating Delicate Filigree Halo */}
+                {/* Outer Rotating Delicate Filigree Halo */}
                 <svg
-                  viewBox="0 0 120 120"
+                  viewBox="0 0 128 128"
                   className={`pointer-events-none absolute inset-0 h-full w-full ${
-                    reducedMotion ? '' : 'animate-[spin_22s_linear_infinite]'
+                    reducedMotion ? '' : 'animate-[spin_24s_linear_infinite]'
                   }`}
                   aria-hidden="true"
                 >
                   <circle
-                    cx="60"
-                    cy="60"
-                    r="54"
+                    cx="64"
+                    cy="64"
+                    r="58"
                     fill="none"
                     stroke="#C99E4E"
-                    strokeWidth="0.9"
+                    strokeWidth="1"
                     strokeDasharray="3 4"
-                    opacity="0.7"
+                    opacity="0.78"
                   />
+                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                    <circle
+                      key={deg}
+                      cx={64 + 58 * Math.cos((deg * Math.PI) / 180)}
+                      cy={64 + 58 * Math.sin((deg * Math.PI) / 180)}
+                      r="2"
+                      fill="#DFB562"
+                    />
+                  ))}
                 </svg>
 
-                {/* Sculpted Pearl-Ivory Wax Medallion */}
+                {/* Scalloped Organic Wax Edge Rim */}
                 <span
                   style={{
                     background:
-                      'radial-gradient(circle at 32% 28%, #FFFDF9 0%, #F4EBDA 54%, #E2D1B2 100%)',
+                      'radial-gradient(circle at 30% 24%, #FFFDF8 0%, #EFE2C6 48%, #CFA65B 100%)',
                     boxShadow:
-                      '0 12px 28px -6px rgba(120,86,32,0.34), inset 0 2px 6px rgba(255,255,255,0.95), inset 0 -3px 8px rgba(173,132,62,0.28)',
+                      '0 16px 34px -6px rgba(108,74,22,0.44), inset 0 2px 6px rgba(255,255,255,0.95), inset 0 -4px 10px rgba(148,104,36,0.38)',
                   }}
-                  className="relative flex h-[88px] w-[88px] items-center justify-center rounded-full border-2 border-[#E9D4A6] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                  className="relative flex h-[94px] w-[94px] items-center justify-center rounded-full border-2 border-[#F1DDA9] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
                 >
-                  <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#CFA65A]/65 bg-gradient-to-br from-[#FFFDF9] to-[#F3E7CE]">
+                  {/* Inner Recessed Gold-Foil Medallion */}
+                  <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[#C89C4B]/75 bg-gradient-to-br from-[#FFFDF9] via-[#F8EED8] to-[#EBD8B2] shadow-[inset_0_2px_6px_rgba(148,104,36,0.22)]">
                     <span
                       style={{
                         fontFamily: SCRIPT_FONT,
-                        background: 'linear-gradient(135deg, #9A6F26 0%, #D4A954 50%, #8A611E 100%)',
+                        background:
+                          'linear-gradient(135deg, #8F641D 0%, #D9AD54 48%, #7C5416 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                       }}
-                      className="text-[31px] leading-none tracking-tight"
+                      className="text-[32px] leading-none tracking-tight"
                     >
                       {monogram}
                     </span>
@@ -1079,10 +1380,14 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
 
               {/* BOTTOM TAP INSTRUCTION PILL */}
               <motion.div
-                animate={{ opacity: envelopePhase === 'sealed' ? 1 : 0 }}
+                animate={{
+                  opacity: envelopePhase === 'sealed' ? 1 : 0,
+                  y: envelopePhase === 'sealed' ? 0 : 16,
+                }}
+                transition={{ duration: 0.4 }}
                 className="pointer-events-none absolute inset-x-0 bottom-7 z-40 flex flex-col items-center gap-1.5 px-4 text-center"
               >
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC99B]/85 bg-[#FFFDF8]/90 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5B26] shadow-xs backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC99B]/90 bg-[#FFFDF8]/92 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5B26] shadow-sm backdrop-blur-sm">
                   <Sparkles className="h-3 w-3 text-[#C59B49]" />
                   <span>{data.envelopeHintText}</span>
                 </span>
@@ -1090,13 +1395,13 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
             </motion.section>
           ) : (
             /* ================================================================
-               OPENED INVITATION: 8 SCENES OF INDOCINE GILDED COUTURE
+               OPENED INVITATION: 8 SCENES OF INDOCHINE GILDED COUTURE
                ================================================================ */
             <motion.main
               key="gilded-invitation-body"
-              initial={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(6px)' }}
-              animate={{ opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0.9, scale: reducedMotion ? 1 : 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="relative pb-24"
             >
               {/* --------------------------------------------------------------

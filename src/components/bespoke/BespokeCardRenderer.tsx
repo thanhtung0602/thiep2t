@@ -3,6 +3,7 @@ import {
   BespokeTemplateId,
   FlatLayInfoBlock,
   FlatLayPearlBespokeData,
+  GildedArchBespokeData,
   OliveVinylBespokeData,
   WeddingCardData,
   WeddingTimelineItem,
@@ -12,6 +13,7 @@ import {
   FlatLaySectionFocusId,
 } from './FlatLayPearlInvitationView';
 import { BespokeLayerControls } from './BespokeDraggableItem';
+import { GildedMoonlightArchView } from './GildedMoonlightArchView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
 
 export interface BespokeCardRendererProps {
@@ -30,6 +32,7 @@ export interface BespokeCardRendererProps {
   // Direct tap-to-edit callbacks (enabled in BespokeStudioEditor)
   onInlinePatchBespoke?: (patch: Partial<FlatLayPearlBespokeData>) => void;
   onInlinePatchOlive?: (patch: Partial<OliveVinylBespokeData>) => void;
+  onInlinePatchGilded?: (patch: Partial<GildedArchBespokeData>) => void;
   onInlinePatchCouple?: (patch: { groomName?: string; brideName?: string }) => void;
   onInlinePatchFamily?: (patch: {
     side: 'groom' | 'bride';
@@ -48,6 +51,10 @@ export interface BespokeCardRendererProps {
     slot: 'heroPhotoUrl' | 'groomAvatar' | 'brideAvatar' | `gallery:${number}`,
     file: File
   ) => void;
+  onDirectUploadGildedPhoto?: (
+    slot: 'heroPhotoUrl' | 'venuePhotoUrl' | `gallery:${number}`,
+    file: File
+  ) => void;
   uploadingPhotoSlot?: string | null;
 }
 
@@ -60,6 +67,8 @@ export const BespokeCardRenderer: React.FC<BespokeCardRendererProps> = ({
   ...rest
 }) => {
   switch (bespokeId) {
+    case 'gilded-moonlight-arch':
+      return <GildedMoonlightArchView {...rest} />;
     case 'olive-vinyl-botanical':
       return <OliveVinylBotanicalView {...rest} />;
     case 'flatlay-pearl-couture':

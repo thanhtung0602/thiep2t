@@ -860,6 +860,57 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         out.oliveVinylData = cleanOv;
       }
     }
+    if (rawCustom.gildedArchData && typeof rawCustom.gildedArchData === 'object') {
+      const ga = rawCustom.gildedArchData as Record<string, unknown>;
+      const cleanGa: Record<string, unknown> = {};
+      const gaStrFields = [
+        'envelopeHintText',
+        'heroEyebrow',
+        'scrollCueText',
+        'scratchSectionTitle',
+        'scratchInstructionText',
+        'proclamationEyebrow',
+        'proclamationBody',
+        'timelineTitle',
+        'countdownTitle',
+        'venueSectionTitle',
+        'venueName',
+        'venueAddress',
+        'mapButtonLabel',
+        'dressCodeTitle',
+        'dressCodeSubtitle',
+        'dressCodeNote',
+        'albumTitle',
+        'guestbookTitle',
+        'guestbookSubtitle',
+        'giftSectionTitle',
+        'giftSectionSubtitle',
+        'backToEnvelopeLabel',
+      ];
+      for (const k of gaStrFields) {
+        if (typeof ga[k] === 'string') {
+          cleanGa[k] = ga[k].slice(0, 500);
+        }
+      }
+      for (const k of ['venuePhotoUrl', 'venueMapUrl'] as const) {
+        if (typeof ga[k] === 'string' && ga[k].trim()) {
+          const safeUrl = sanitizeCardUrl(ga[k]);
+          if (safeUrl) cleanGa[k] = safeUrl;
+        }
+      }
+      if (Array.isArray(ga.dressCodeColors)) {
+        const cleanColors = ga.dressCodeColors
+          .filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim()))
+          .map((c) => c.trim().toUpperCase())
+          .slice(0, 6);
+        if (cleanColors.length > 0) {
+          cleanGa.dressCodeColors = cleanColors;
+        }
+      }
+      if (Object.keys(cleanGa).length > 0) {
+        out.gildedArchData = cleanGa;
+      }
+    }
 
     cleanCustomDesign = out;
   }
@@ -2044,6 +2095,7 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     delete sanitized.customDesign.bespokeTemplateId;
     delete sanitized.customDesign.bespokeData;
     delete sanitized.customDesign.oliveVinylData;
+    delete sanitized.customDesign.gildedArchData;
   }
   if (sanitized.customDesign) {
     const customSize = Buffer.byteLength(JSON.stringify(sanitized.customDesign), 'utf8');
@@ -2548,7 +2600,7 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
   if (!cleanId || specsToGrant.length === 0) {
     res.status(400).json({
       error:
-        'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ (flatlay-pearl-couture, olive-vinyl-botanical, hoặc all).',
+        'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ (flatlay-pearl-couture, olive-vinyl-botanical, gilded-moonlight-arch, hoặc all).',
     });
     return;
   }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Heart, X } from 'lucide-react';
 import { AuthFormPanel } from './AuthFormPanel';
@@ -16,14 +17,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login',
   onAuthenticated,
 }) => {
-  return (
+  const modal = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -67,4 +68,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return modal;
+  return createPortal(modal, document.body);
 };

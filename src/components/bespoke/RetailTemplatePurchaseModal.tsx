@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -289,7 +290,21 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   const activeTransferMemo = order?.transferContent || fallbackMemo;
   const isExpired = order ? order.status === 'expired' || (order.status === 'pending' && secondsLeft <= 0) : false;
 
-  return (
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  const modalContent = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -297,7 +312,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -305,7 +320,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92dvh] w-full max-w-[540px] overflow-y-auto rounded-[24px] border border-[#E6DDD1] bg-[#FAF8F4] p-5 text-[#24211E] shadow-2xl sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-[540px] overflow-y-auto overscroll-contain rounded-[24px] border border-[#E6DDD1] bg-[#FAF8F4] p-5 text-[#24211E] shadow-2xl sm:p-6"
           >
             <button
               type="button"
@@ -627,4 +642,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return modalContent;
+  return createPortal(modalContent, document.body);
 };

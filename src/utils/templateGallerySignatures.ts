@@ -1066,6 +1066,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Ký Ức Ô-Liu & Đĩa Than',
     intervalMs: 4200,
   },
+  'vn-thiep-vom-anh-kim-cao-ngay': {
+    transition: 'book-page-turn',
+    frame: 'bridal-gold-mat',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Ký Ức Vòm Lụa Ánh Kim',
+    intervalMs: 4200,
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     transition: 'curtain-split',
     frame: 'oval-cameo',
@@ -1223,6 +1231,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-lua-trang-hoa-bi': 'split-showcase-grid',
   'vn-thiep-giay-lua-ngoc-trai': 'polaroid-scrapbook-wall',
   'vn-thiep-olive-dia-than': 'polaroid-scrapbook-wall',
+  'vn-thiep-vom-anh-kim-cao-ngay': 'arch-gallery-colonade',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

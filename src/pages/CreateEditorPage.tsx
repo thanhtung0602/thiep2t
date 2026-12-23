@@ -81,6 +81,7 @@ import { VipFeaturesPanel } from '../components/VipFeaturesPanel';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { WeddingCardView } from '../components/WeddingCardView';
 import { BespokeStudioEditor } from '../components/bespoke/BespokeStudioEditor';
+import { GildedArchStudioEditor } from '../components/bespoke/GildedArchStudioEditor';
 import { OliveVinylStudioEditor } from '../components/bespoke/OliveVinylStudioEditor';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { useAuth } from '../context/AuthContext';
@@ -5836,6 +5837,9 @@ const StandardCreateEditorPage: React.FC = () => {
 export const CreateEditorPage: React.FC = () => {
   const { draft } = useWedding();
   const bespokeId = resolveBespokeTemplateId(draft);
+  if (bespokeId === 'gilded-moonlight-arch') {
+    return <GildedArchStudioEditor />;
+  }
   if (bespokeId === 'olive-vinyl-botanical') {
     return <OliveVinylStudioEditor />;
   }

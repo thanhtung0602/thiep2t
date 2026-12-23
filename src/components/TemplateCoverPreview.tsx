@@ -56,7 +56,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
       {template.isVip &&
         !compact &&
         layout !== 'vn-thiep-giay-lua-ngoc-trai' &&
-        layout !== 'vn-thiep-olive-dia-than' && (
+        layout !== 'vn-thiep-olive-dia-than' &&
+        layout !== 'vn-thiep-vom-anh-kim-cao-ngay' && (
         <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
           <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
           <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
@@ -4127,6 +4128,151 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               }`}
             >
               Thiệp Mời Cưới • Đĩa Than
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* T2T-021: Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới (Bán lẻ 119K) */}
+      {layout === 'vn-thiep-vom-anh-kim-cao-ngay' && (
+        <div
+          style={{
+            background: 'linear-gradient(180deg, #FBF8F1 0%, #F5EFE2 56%, #EFE6D5 100%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center"
+        >
+          {/* Subtle Silk Relief Botanical Arcs */}
+          <svg
+            viewBox="0 0 240 360"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M 18 20 Q 120 82 222 20"
+              fill="none"
+              stroke="#C9A35C"
+              strokeWidth="0.9"
+              strokeDasharray="2 3"
+            />
+            <path
+              d="M 0 110 L 120 198 L 240 110"
+              fill="none"
+              stroke="#D5B576"
+              strokeWidth="1.2"
+              opacity="0.7"
+            />
+            <path
+              d="M 0 340 L 120 198 L 240 340"
+              fill="none"
+              stroke="#C9A35C"
+              strokeWidth="1"
+              opacity="0.45"
+            />
+          </svg>
+
+          {/* Top Champagne Floral Accent */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-champagne-rose.webp"
+            alt=""
+            className="pointer-events-none absolute -right-5 -top-4 h-24 w-24 rotate-[18deg] object-contain opacity-80 mix-blend-multiply"
+          />
+
+          {/* Top Eyebrow */}
+          <div className="relative z-10 mt-1 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.26em] text-[#9A7132] ${
+                compact ? 'text-[5.5px]' : 'text-[8px]'
+              }`}
+            >
+              VÒM LỤA ÁNH KIM • DẬP NỔI
+            </p>
+          </div>
+
+          {/* Center Gilded Arch Portrait + Luminous Pearl Seal */}
+          <div className="relative z-10 my-1 flex w-[80%] flex-col items-center">
+            {/* Double Hairline Golden Arch */}
+            <div className="relative w-full rounded-t-[999px] border border-[#C9A35C]/75 bg-white/85 p-1.5 shadow-[0_14px_30px_-10px_rgba(128,93,38,0.28)]">
+              <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[999px] border border-[#DFC285]/70 bg-[#EAE2D3]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.previewImage || '/images/vn-wedding/couple-garden-sunlight.webp'}
+                  alt=""
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(250,246,238,0) 56%, rgba(44,33,19,0.52) 100%)',
+                  }}
+                  className="absolute inset-0"
+                />
+                {/* Couple Calligraphy Inside Arch */}
+                <div className="absolute inset-x-1 bottom-2 text-center">
+                  <p
+                    style={{ fontFamily: '"Great Vibes", cursive' }}
+                    className={`leading-tight text-[#FFF8EB] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
+                      compact ? 'text-[12px]' : 'text-[17px]'
+                    }`}
+                  >
+                    {groomName} &amp; {brideName}
+                  </p>
+                </div>
+              </div>
+
+              {/* Luminous Octagonal Wax Seal Badge Overlapping Arch Base */}
+              <div
+                style={{
+                  background:
+                    'radial-gradient(circle at 32% 28%, #FFF7E4 0%, #DFB970 50%, #A17632 100%)',
+                  boxShadow: '0 4px 12px rgba(154, 113, 50, 0.45)',
+                }}
+                className={`absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border border-[#FFF4D9] font-serif italic text-[#4A3518] ${
+                  compact ? 'h-5 w-5 text-[5.5px]' : 'h-7 w-7 text-[8.5px]'
+                }`}
+              >
+                {groomName.charAt(0)}&amp;{brideName.charAt(0)}
+              </div>
+            </div>
+
+            {/* Miniature 3 Gold-Foil Scratch Arch Cards */}
+            <div className="mt-5 flex w-full items-center justify-center gap-1.5 px-1">
+              {['28', '11', '26'].map((val, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #EED59B 0%, #C89B4C 48%, #F4E0AE 82%, #B58638 100%)',
+                  }}
+                  className="flex flex-1 flex-col items-center justify-center rounded-t-[999px] rounded-b-[4px] border border-[#FFF6DF]/75 py-1 shadow-xs"
+                >
+                  <span
+                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                    className={`font-bold leading-none text-[#473215] ${
+                      compact ? 'text-[7px]' : 'text-[10px]'
+                    }`}
+                  >
+                    {val}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Signature Pill */}
+          <div className="relative z-10 flex flex-col items-center">
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #B98D44 0%, #8E6526 100%)',
+              }}
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-serif italic text-[#FFF9EE] shadow-xs ${
+                compact ? 'text-[5.5px]' : 'text-[8px]'
+              }`}
+            >
+              Phong Bì Ánh Kim • Cào Ngày Cưới
             </span>
           </div>
         </div>

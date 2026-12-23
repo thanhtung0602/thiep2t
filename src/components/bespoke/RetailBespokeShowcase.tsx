@@ -210,7 +210,10 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
           })()
         ) : (
           <div className="mx-auto mt-7 grid max-w-[1140px] grid-cols-1 gap-5 lg:grid-cols-2">
-            {RETAIL_EXCLUSIVE_TEMPLATES.map((tpl) => {
+            {RETAIL_EXCLUSIVE_TEMPLATES.map((tpl, idx) => {
+              const isLastOddCard =
+                RETAIL_EXCLUSIVE_TEMPLATES.length % 2 === 1 &&
+                idx === RETAIL_EXCLUSIVE_TEMPLATES.length - 1;
               const bespokeId = resolveBespokeTemplateId({
                 templateName: tpl.name,
                 slug: tpl.slug,
@@ -223,7 +226,9 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
               return (
                 <article
                   key={tpl.id}
-                  className="grid grid-cols-1 items-center gap-4 overflow-hidden rounded-[22px] border border-white/85 bg-white/86 p-4 shadow-[0_18px_46px_-20px_rgba(73,60,48,0.2)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[#C6A35B] sm:grid-cols-[185px_1fr] sm:gap-5 sm:p-4"
+                  className={`grid grid-cols-1 items-center gap-4 overflow-hidden rounded-[22px] border border-white/85 bg-white/86 p-4 shadow-[0_18px_46px_-20px_rgba(73,60,48,0.2)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[#C6A35B] sm:grid-cols-[185px_1fr] sm:gap-5 sm:p-4 ${
+                    isLastOddCard ? 'lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-[560px]' : ''
+                  }`}
                 >
                   {/* Compact Crisp 9:14 Preview Thumbnail */}
                   <Link

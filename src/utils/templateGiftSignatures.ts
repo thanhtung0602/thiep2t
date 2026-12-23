@@ -888,6 +888,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Gửi Mừng Cưới Ô-Liu',
     ctaLabel: 'Mở Hộp Mừng Cưới',
   },
+  'vn-thiep-vom-anh-kim-cao-ngay': {
+    vessel: 'double-gate-keepsake',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Hộp Quà Mừng Vòm Ánh Kim',
+    ctaLabel: 'Mở Hộp Quà Mừng Cưới',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

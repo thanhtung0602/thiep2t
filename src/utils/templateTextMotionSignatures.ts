@@ -494,6 +494,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'arch-feather-settle', 'silk-sway', 'wave-float', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.9,
   ]),
+  'vn-thiep-vom-anh-kim-cao-ngay': sig([
+    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
+  ]),
 };
 
 /**

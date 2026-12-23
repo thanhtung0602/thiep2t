@@ -234,28 +234,17 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         }}
         className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-8"
       >
-        {/* Subtle Kraft Paper Grain Overlay */}
-        <svg
+        {/* Lightweight Zero-Filter Kraft Paper Grain Texture (replaces expensive live SVG feTurbulence) */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-          style={{ mixBlendMode: 'multiply' }}
-        >
-          <defs>
-            <filter id="pdg-env-grain" x="0" y="0" width="100%" height="100%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.85"
-                numOctaves={2}
-                seed={4}
-              />
-              <feColorMatrix
-                type="matrix"
-                values="0 0 0 0 0.42  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.5 0"
-              />
-            </filter>
-          </defs>
-          <rect width="100%" height="100%" filter="url(#pdg-env-grain)" />
-        </svg>
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(96,78,52,0.13) 0.75px, transparent 0.75px), radial-gradient(rgba(255,250,240,0.22) 0.75px, transparent 0.75px)',
+            backgroundSize: '14px 14px',
+            backgroundPosition: '0 0, 7px 7px',
+          }}
+          className="pointer-events-none absolute inset-0 opacity-70"
+        />
 
         {/* Graceful Float & Dissolve Out directly into the Invitation Sheet (no solid veil flash) */}
         <motion.div

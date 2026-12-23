@@ -256,6 +256,21 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const [isEnvelopePeeking, setIsEnvelopePeeking] = useState(false);
   const isEnvelopeOpen =
     envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalEnvelopeOpen;
+  // Stagger mounting heavy post-open HUD & celebration particles slightly after envelope finishes
+  // so unlocking scroll height + removing overlay never coincides with a mount/paint spike.
+  const [isPostOpenHudReady, setIsPostOpenHudReady] = useState(isPreview);
+  useEffect(() => {
+    if (!isEnvelopeOpen) {
+      setIsPostOpenHudReady(false);
+      return;
+    }
+    if (isPreview) {
+      setIsPostOpenHudReady(true);
+      return;
+    }
+    const t = window.setTimeout(() => setIsPostOpenHudReady(true), 160);
+    return () => window.clearTimeout(t);
+  }, [isEnvelopeOpen, isPreview]);
   // Strictly hide the underlying wedding card until the user starts opening or dragging the envelope
   const isCardBodyVisible = isEnvelopeOpen || isEnvelopeOpening || isEnvelopeZooming || isEnvelopePeeking;
 
@@ -639,7 +654,6 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       setInternalEnvelopeOpen(true);
     }
     window.requestAnimationFrame(scrollCardToTop);
-    handleStartEnvelopeAudio();
   };
 
   const toggleMusic = () => {
@@ -920,7 +934,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     onReset: () => {},
   };
 
-  const autoTextSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${isEnvelopeOpen}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
+  const autoTextSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
   useAutoTextSync(rootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   return (
@@ -1146,7 +1160,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         disabled={false}
       >
       {/* Smooth Golden Reading Progress Bar + Back-to-Top (Live Card Only) */}
-      {isEnvelopeOpen && !isPreview && (
+      {isPostOpenHudReady && !isPreview && (
         <>
           <ReadingProgressBar isY2k={visualStyle === 'genz-y2k'} />
           <LiveScrollToTopButton />
@@ -1155,7 +1169,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
       {/* Celebratory Reveal Burst + Living Theme Ambient Drift + Bokeh Orbs + Tap Sparkles + Hearts */}
       <AmbientCelebrationLayer
-        isOpen={isEnvelopeOpen}
+        isOpen={isPostOpenHudReady}
         themeId={card.themeId}
         visualStyle={visualStyle}
         coverLayout={resolvedCoverLayout}
@@ -1210,7 +1224,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       )}
 
       {/* Compact Floating Corner Controls Stack (Top-Right: Music + Gentle Auto-Scroll) */}
-      {isEnvelopeOpen && !isPreview && (
+      {isPostOpenHudReady && !isPreview && (
         <div
           data-studio-ignore="true"
           className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2 sm:right-5 sm:top-5"
@@ -1305,7 +1319,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       </AnimatePresence>
 
       {/* Floating Controls: VIP gets Glassmorphic Music Equalizer + Gift Dock; Free gets simple Gift pill */}
-      {isEnvelopeOpen && (
+      {isPostOpenHudReady && (
         <div
           data-studio-ignore="true"
           className={`${
@@ -1480,12 +1494,11 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                   backgroundSize: '22px 22px',
                 }
               : {}),
-          ...(!isEnvelopeOpen && (isEnvelopeOpening || isEnvelopeZooming)
+          ...(isEnvelopeOpening || isEnvelopeZooming
             ? {
                 transition: isEnvelopeZooming
                   ? 'opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'none',
-                willChange: 'opacity',
               }
             : {}),
         }}

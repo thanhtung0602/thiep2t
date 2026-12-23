@@ -420,7 +420,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       });
     }
 
-    const revealDelay = reducedMotion ? 80 : 620;
+    const revealDelay = reducedMotion ? 80 : 600;
     if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     openTimerRef.current = window.setTimeout(() => {
       setOpenState(true);
@@ -667,24 +667,31 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         }`}
       >
         {/* ========================================================================
-            SCENE 0: SINGLE-SCREEN FIT-TO-VIEWPORT CLOSED ENVELOPE COVER (ZERO SCROLL!)
+            SCENE 0: SINGLE-SCREEN FIT-TO-VIEWPORT CLOSED ENVELOPE OVERLAY (ZERO BLANK FRAME!)
+            Sits cleanly on top of pre-mounted Scene 1 so opening cross-dissolves at 60fps.
            ======================================================================== */}
-        <AnimatePresence mode="wait">
-          {!isOpen ? (
-            <motion.section
-              key="flatlay-envelope-cover"
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: isOpeningEnvelope ? 0 : 1,
-              }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: isOpeningEnvelope ? 0.56 : 0.65, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'opacity' }}
-              onClick={() => {
-                if (onSelectEditSection) onSelectEditSection('envelope');
-              }}
-              className="relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden px-5 pb-4 pt-12 text-center sm:gap-3.5 sm:pt-8"
-            >
+        {!isOpen && (
+          <motion.section
+            key="flatlay-envelope-cover"
+            initial={false}
+            animate={{
+              opacity: isOpeningEnvelope ? 0 : 1,
+            }}
+            transition={{ duration: isOpeningEnvelope ? 0.56 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              backgroundColor: '#F7F5F2',
+              backgroundImage:
+                'radial-gradient(rgba(165,152,135,0.09) 0.75px, transparent 0.75px), radial-gradient(rgba(255,255,255,0.7) 0.75px, #F7F5F2 0.75px)',
+              backgroundSize: '18px 18px',
+              backgroundPosition: '0 0, 9px 9px',
+              willChange: 'opacity',
+              pointerEvents: isOpeningEnvelope ? 'none' : 'auto',
+            }}
+            onClick={() => {
+              if (onSelectEditSection) onSelectEditSection('envelope');
+            }}
+            className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden px-5 pb-4 pt-12 text-center sm:gap-3.5 sm:pt-8"
+          >
               {renderStudioBadge('envelope', 'Chạm chữ để sửa')}
 
               {guestName && (
@@ -841,17 +848,15 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 {bespoke.envelopeCreditText}
               </p>
             </motion.section>
-          ) : (
-            /* ========================================================================
-               OPENED FLAT-LAY STATIONERY SUITE (Exact Match to Video Frames 4 - 15)
-               ======================================================================== */
-            <motion.main
-              key="flatlay-open-suite"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pb-16 pt-14 sm:pt-16"
-            >
+        )}
+
+        {/* ========================================================================
+           OPENED FLAT-LAY STATIONERY SUITE (Pre-mounted underneath cover for 0ms handoff!)
+           ======================================================================== */}
+        <main
+          aria-hidden={!isOpen}
+          className={`relative pb-16 pt-14 sm:pt-16 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+        >
               {/* SIGNATURE VINTAGE BRIDAL CAR OVERHEAD SWEEP (Frames 4 -> 5 -> 6!) */}
               <AnimatePresence>
                 {carDriving && (
@@ -1727,9 +1732,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                   )}
                 </FocusBlurReveal>
               </footer>
-            </motion.main>
-          )}
-        </AnimatePresence>
+            </main>
 
         {/* Minimalist Floating Pearl Controls: Auto-Scroll + Music Toggle */}
         {isOpen && !isPreview && (

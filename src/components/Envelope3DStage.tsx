@@ -2499,7 +2499,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           }
           exit={{
             opacity: 0,
-            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: isFinishing ? 0.01 : 0.35, ease: [0.22, 1, 0.36, 1] },
           }}
           transition={
             isFinishing
@@ -2513,6 +2513,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           style={{
             background: isFullOverlayStyle ? 'transparent' : palette.backdrop,
             willChange: 'opacity',
+            pointerEvents: isFinishing ? 'none' : 'auto',
           }}
           className={
             contained

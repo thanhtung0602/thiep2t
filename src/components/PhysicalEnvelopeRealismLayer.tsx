@@ -131,14 +131,15 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
       <div
         style={{
           transform:
-            enableTilt && !contained && isSealed && !isDragging
+            enableTilt && !contained && isSealed && !isDragging && (Math.abs(tilt.rx) > 0.05 || Math.abs(tilt.ry) > 0.05)
               ? `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`
-              : 'rotateX(0deg) rotateY(0deg)',
-          transition: isDragging
-            ? 'none'
-            : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+              : 'translateZ(0)',
+          transition:
+            isDragging || !isSealed
+              ? 'none'
+              : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
           transformStyle: 'preserve-3d',
-          willChange: isSealed ? 'transform' : 'auto',
+          willChange: !contained && !isFinishing ? 'transform' : 'auto',
         }}
         className="relative h-full w-full"
       >
@@ -198,8 +199,7 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
             width: contained ? '320px' : '520px',
             height: contained ? '320px' : '520px',
             background:
-              'radial-gradient(circle, rgba(255, 250, 232, 0.62) 0%, rgba(244, 214, 152, 0.24) 36%, rgba(255, 248, 224, 0.06) 58%, transparent 74%)',
-            mixBlendMode: 'screen',
+              'radial-gradient(circle, rgba(255, 250, 232, 0.42) 0%, rgba(244, 214, 152, 0.16) 36%, rgba(255, 248, 224, 0.04) 58%, transparent 74%)',
             opacity: isFinishing ? 0 : 1,
             transition: 'opacity 750ms ease',
           }}

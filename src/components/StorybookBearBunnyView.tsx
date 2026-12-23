@@ -43,6 +43,7 @@ import {
   InkStitchDivider,
   InkWavyDivider,
   StorybookArtworkSlot,
+  StorybookMotionStyles,
 } from './StorybookBearBunnyDecor';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
 
@@ -263,7 +264,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
     [subElementControls, card.customDesign?.subElementOverrides]
   );
 
-  const autoTextSyncKey = `storybook|${card.slug}|${isOpen}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `storybook|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(rootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // Music sync (YouTube / Spotify / Built-in / MP3)
@@ -319,7 +320,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
     openTimerRef.current = window.setTimeout(() => {
       setOpeningPhase('open');
       setOpenState(true);
-    }, 1180);
+    }, 1140);
   };
 
   const toggleMusic = () => {
@@ -558,15 +559,8 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
             : 'min-h-[100dvh] bg-[#ECE4D9] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Inline Petal Fall Animation */}
-      <style>{`
-        @keyframes sbPetalDrift {
-          0% { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
-          15% { opacity: 0.72; }
-          85% { opacity: 0.65; }
-          100% { transform: translate3d(18px, 190px, 0) rotate(210deg); opacity: 0; }
-        }
-      `}</style>
+      {/* Scoped Storybook Character Choreography & Petal Keyframes */}
+      <StorybookMotionStyles />
 
       {/* Centered Vertical Fine-Art Stationery Column (390×844 mobile-first, centered luxury sheet on desktop) */}
       <div
@@ -582,28 +576,49 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
         }`}
       >
         {/* ================================================================
-            PHA 0: MÀN BÌA MỞ THIỆP (100dvh, overflow: hidden, ~1.2s slide/dissolve)
+            PHA 0: MÀN BÌA MỞ THIỆP — 3D STORYBOOK PAGE TURN (PURE GPU 60FPS!)
            ================================================================ */}
         {!isOpen && (
-          <section
-            aria-label="Màn bìa mở thiệp cưới Gấu Nâu & Thỏ Trắng"
+          <div
             data-studio-ignore="true"
             style={{
-              backgroundColor: '#FAF6F0',
-              backgroundImage: FINE_ART_PAPER_GRAIN,
-              transform:
-                openingPhase === 'sliding' && !reducedMotion
-                  ? 'translate3d(0, -100%, 0)'
-                  : 'translate3d(0, 0, 0)',
-              opacity: openingPhase === 'sliding' ? 0 : 1,
+              perspective: '1600px',
               pointerEvents: openingPhase === 'sliding' ? 'none' : 'auto',
-              transition: reducedMotion
-                ? 'opacity 250ms ease-out'
-                : 'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 950ms cubic-bezier(0.22, 1, 0.36, 1)',
-              willChange: 'transform, opacity',
             }}
-            className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-between overflow-hidden px-6 py-8 text-center select-none"
+            className="absolute inset-0 z-50 overflow-hidden"
           >
+            <section
+              aria-label="Màn bìa mở thiệp cưới Gấu Nâu & Thỏ Trắng"
+              style={{
+                backgroundColor: '#FAF6F0',
+                backgroundImage: FINE_ART_PAPER_GRAIN,
+                isolation: 'isolate',
+                transformOrigin: 'left center',
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+                transform:
+                  openingPhase === 'sliding' && !reducedMotion
+                    ? 'rotateY(-96deg) translate3d(-4%, 0, 0)'
+                    : 'rotateY(0deg) translate3d(0, 0, 0)',
+                opacity: openingPhase === 'sliding' ? 0 : 1,
+                transition: reducedMotion
+                  ? 'opacity 250ms ease-out'
+                  : 'transform 1080ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease-out 680ms',
+                willChange: 'transform, opacity',
+              }}
+              className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-6 py-8 text-center select-none"
+            >
+              {/* Pure GPU Spine Shadow Veil (replaces CPU-repainted box-shadow transition!) */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(42,36,33,0.12) 0%, rgba(42,36,33,0.03) 36%, transparent 100%)',
+                  opacity: openingPhase === 'sliding' ? 1 : 0.65,
+                  transition: 'opacity 480ms ease-out',
+                }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-7"
+              />
             {/* Delicate Inner Stitch Border */}
             <div
               aria-hidden="true"
@@ -647,6 +662,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                 src={sb?.coverImg}
                 alt="Cô dâu Thỏ Trắng dắt tay chú rể Gấu Nâu"
                 eager
+                animated={!reducedMotion && openingPhase === 'sealed'}
                 maxWidthClass="max-w-[300px]"
               />
             </div>
@@ -674,7 +690,8 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                 <span className="font-normal tracking-[0.12em]">Tap to open</span>
               </button>
             </div>
-          </section>
+            </section>
+          </div>
         )}
 
         {/* ================================================================
@@ -720,6 +737,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   src={sb?.heroImg}
                   alt="Chú rể Gấu Nâu choàng vai cô dâu Thỏ Trắng trên băng ghế gỗ"
                   eager
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[295px]"
                 />
 
@@ -777,6 +795,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="family"
                   src={sb?.familyImg}
                   alt="Cô dâu Thỏ Trắng và chú rể Gấu Nâu nhìn qua hàng rào gỗ hoa dại"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[280px]"
                 />
 
@@ -861,6 +880,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="countdown"
                   src={sb?.countdownImg}
                   alt="Gấu Nâu xem đồng hồ và Thỏ Trắng đứng cạnh đồng hồ cát"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[270px]"
                 />
 
@@ -931,6 +951,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="timeline"
                   src={sb?.timelineImg}
                   alt="Gấu Nâu ôm chồng hộp quà cưới và Thỏ Trắng dẫn đường"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[285px]"
                 />
 
@@ -1049,6 +1070,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="story"
                   src={sb?.storyImg}
                   alt="Gấu Nâu quỳ gối mở hộp nhẫn cầu hôn Thỏ Trắng dưới tán lá"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[275px]"
                 />
 
@@ -1102,6 +1124,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="dressCode"
                   src={sb?.dressCodeImg}
                   alt="Cô dâu Thỏ Trắng xoay váy cưới và chú rể Gấu Nâu chỉnh nơ cam đất"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[250px]"
                 />
 
@@ -1138,6 +1161,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="gallery"
                   src={sb?.galleryImg}
                   alt="Gấu Nâu và Thỏ Trắng cùng giơ cao khung tranh gỗ vẽ tay"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[270px]"
                 />
 
@@ -1208,6 +1232,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                   scene="rsvp"
                   src={sb?.rsvpImg}
                   alt="Gấu Nâu bế bổng Thỏ Trắng bên hòm thư gỗ màu cam đất"
+                  animated={!reducedMotion && isOpen}
                   maxWidthClass="max-w-[275px]"
                 />
 
@@ -1425,8 +1450,8 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
             'gift',
             'Lời cảm ơn & Mừng cưới VietQR',
             <section className="relative overflow-hidden px-5 pb-10 pt-7 text-center">
-              {/* Gentle Falling Soft Petals (disabled under prefers-reduced-motion) */}
-              {!reducedMotion && (
+              {/* Gentle Falling Soft Petals (active only after cover opens; disabled under prefers-reduced-motion) */}
+              {!reducedMotion && isOpen && (
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden">
                   {FALLING_PETALS.map((petal, idx) => (
                     <span
@@ -1539,6 +1564,7 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
                     scene="thankYou"
                     src={sb?.thankYouImg}
                     alt="Thỏ Trắng giơ cao bó hoa và Gấu Nâu vẫy tay chào trong cơn mưa cánh hoa"
+                    animated={!reducedMotion && isOpen}
                     maxWidthClass="max-w-[270px]"
                   />
 

@@ -927,8 +927,8 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           className="physical-paper-grain pointer-events-none absolute inset-0 z-[1] opacity-85"
         />
 
-        {/* Delicate Falling Botanical Petals */}
-        {!prefersReduced && (
+        {/* Delicate Falling Botanical Petals (paused while envelope is opening so 3D flap & Polaroids stay 60fps!) */}
+        {!prefersReduced && isOpen && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-[2] overflow-hidden"

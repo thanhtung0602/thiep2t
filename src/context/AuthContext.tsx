@@ -3,6 +3,7 @@ import {
   apiClient,
   ApiError,
   AuthApiUser,
+  clearCardEditTokens,
   getStoredJwt,
   setStoredJwt,
 } from '../services/apiClient';
@@ -186,6 +187,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     setStoredJwt(null);
+    clearCardEditTokens();
+    try {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      localStorage.removeItem('cuoi_online_draft_v2');
+      localStorage.removeItem('cuoi_online_rsvps_v2');
+      localStorage.removeItem('cuoi_online_wishes_v2');
+      localStorage.removeItem('cuoi_online_cards_v2');
+      localStorage.removeItem('cuoi_online_plan_v2');
+    } catch {
+      // Ignore storage errors
+    }
     setUser(null);
   }, []);
 

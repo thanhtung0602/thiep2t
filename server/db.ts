@@ -67,6 +67,9 @@ if (DB_DRIVER === 'postgres') {
     connectionTimeoutMillis: 10000,
     ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
   });
+  pgPool.on('error', (err) => {
+    console.error('[Thiep 2T PG Pool] Idle client error (recovered automatically):', err.message);
+  });
 } else {
   sqliteDb = new DatabaseSync(DB_PATH);
   sqliteDb.exec(`
@@ -327,9 +330,23 @@ const CORE_SCHEMA_STATEMENTS = [
     email_provider TEXT,
     created_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS consumed_bank_transactions (
+    provider TEXT NOT NULL,
+    external_tx_id TEXT NOT NULL,
+    order_id TEXT NOT NULL,
+    amount_vnd INTEGER NOT NULL,
+    consumed_at TEXT NOT NULL,
+    PRIMARY KEY (provider, external_tx_id)
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_cards_user_updated ON wedding_cards(user_id, updated_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_rsvp_slug_created ON rsvp_submissions(slug, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_rsvp_card_created ON rsvp_submissions(card_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_wishes_card_created ON guestbook_wishes(card_id, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_events_card ON wedding_events(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_timeline_card ON wedding_timeline_items(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_photos_card ON wedding_photos(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_vip_orders_user_created ON vip_orders(user_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_user_template_purchases_user ON user_template_purchases(user_id)`,
@@ -338,6 +355,7 @@ const CORE_SCHEMA_STATEMENTS = [
 const MIGRATION_ALTERS = [
   'ALTER TABLE wedding_cards ADD COLUMN custom_design_json TEXT',
   'ALTER TABLE wedding_cards ADD COLUMN edit_secret TEXT',
+  'ALTER TABLE wedding_cards ADD COLUMN music_config_json TEXT',
   'ALTER TABLE users ADD COLUMN google_sub TEXT',
   'ALTER TABLE users ADD COLUMN avatar_url TEXT',
   'ALTER TABLE wedding_bank_accounts ADD COLUMN custom_qr_image_url TEXT',
@@ -397,6 +415,12 @@ export interface CardRecordPayload {
     enabled: boolean;
     trackId: string;
     trackTitle: string;
+    source?: 'youtube' | 'spotify' | 'builtin' | 'custom';
+    youtubeVideoId?: string;
+    spotifyTrackId?: string;
+    embedUrl?: string;
+    startSeconds?: number;
+    endSeconds?: number;
     customAudioUrl?: string;
     customFileName?: string;
   };
@@ -501,13 +525,32 @@ export async function hydrateCardRow(row: Record<string, unknown>): Promise<Card
       icon: String(tl.icon),
     })),
     gallery: photos.map((p) => p.image_url),
-    music: {
-      enabled: Boolean(row.music_enabled),
-      trackId: String(row.music_track_id),
-      trackTitle: String(row.music_track_title),
-      customAudioUrl: row.custom_audio_url ? String(row.custom_audio_url) : undefined,
-      customFileName: row.custom_file_name ? String(row.custom_file_name) : undefined,
-    },
+    music: (() => {
+      let extra: Partial<CardRecordPayload['music']> = {};
+      if (row.music_config_json && typeof row.music_config_json === 'string') {
+        try {
+          const parsed = JSON.parse(row.music_config_json) as Partial<CardRecordPayload['music']>;
+          if (parsed && typeof parsed === 'object') {
+            extra = parsed;
+          }
+        } catch {
+          // Ignore malformed legacy music_config_json
+        }
+      }
+      return {
+        enabled: Boolean(row.music_enabled),
+        trackId: String(row.music_track_id),
+        trackTitle: String(row.music_track_title),
+        ...(extra.source ? { source: extra.source } : {}),
+        ...(extra.youtubeVideoId ? { youtubeVideoId: extra.youtubeVideoId } : {}),
+        ...(extra.spotifyTrackId ? { spotifyTrackId: extra.spotifyTrackId } : {}),
+        ...(extra.embedUrl ? { embedUrl: extra.embedUrl } : {}),
+        ...(typeof extra.startSeconds === 'number' ? { startSeconds: extra.startSeconds } : {}),
+        ...(typeof extra.endSeconds === 'number' ? { endSeconds: extra.endSeconds } : {}),
+        customAudioUrl: row.custom_audio_url ? String(row.custom_audio_url) : undefined,
+        customFileName: row.custom_file_name ? String(row.custom_file_name) : undefined,
+      };
+    })(),
     bankGroom: {
       bankId: groomBank ? String(groomBank.bank_id) : 'VCB',
       bankName: groomBank ? String(groomBank.bank_name) : 'Vietcombank',
@@ -567,6 +610,15 @@ export async function upsertFullCard(
   };
 
   const customDesignJson = card.customDesign ? JSON.stringify(card.customDesign) : null;
+  const musicMetaPayload: Partial<CardRecordPayload['music']> = {};
+  if (music.source) musicMetaPayload.source = music.source;
+  if (music.youtubeVideoId) musicMetaPayload.youtubeVideoId = music.youtubeVideoId;
+  if (music.spotifyTrackId) musicMetaPayload.spotifyTrackId = music.spotifyTrackId;
+  if (music.embedUrl) musicMetaPayload.embedUrl = music.embedUrl;
+  if (typeof music.startSeconds === 'number') musicMetaPayload.startSeconds = music.startSeconds;
+  if (typeof music.endSeconds === 'number') musicMetaPayload.endSeconds = music.endSeconds;
+  const musicConfigJson =
+    Object.keys(musicMetaPayload).length > 0 ? JSON.stringify(musicMetaPayload) : null;
 
   await withTransaction(async (tx) => {
     if (existing) {
@@ -582,7 +634,7 @@ export async function upsertFullCard(
           hero_photo_url = ?, wedding_date_display = ?, wedding_time_display = ?,
           lunar_date_display = ?, target_iso_date = ?, love_story_title = ?, love_story_text = ?,
           music_enabled = ?, music_track_id = ?, music_track_title = ?,
-          custom_audio_url = ?, custom_file_name = ?, custom_design_json = ?, updated_at = ?
+          custom_audio_url = ?, custom_file_name = ?, music_config_json = ?, custom_design_json = ?, updated_at = ?
         WHERE id = ?`,
         effectiveUserId,
         s(card.themeId, 'modern-ivory'),
@@ -617,6 +669,7 @@ export async function upsertFullCard(
         s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
         music.customAudioUrl ?? null,
         music.customFileName ?? null,
+        musicConfigJson,
         customDesignJson,
         now,
         cardId
@@ -629,8 +682,8 @@ export async function upsertFullCard(
           bride_full_name, bride_short_name, bride_role_title, bride_father_name, bride_mother_name, bride_family_address, bride_avatar_url,
           hero_photo_url, wedding_date_display, wedding_time_display, lunar_date_display, target_iso_date,
           love_story_title, love_story_text, music_enabled, music_track_id, music_track_title,
-          custom_audio_url, custom_file_name, custom_design_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          custom_audio_url, custom_file_name, music_config_json, custom_design_json, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         cardId,
         effectiveUserId,
         safeSlug,
@@ -666,6 +719,7 @@ export async function upsertFullCard(
         s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
         music.customAudioUrl ?? null,
         music.customFileName ?? null,
+        musicConfigJson,
         customDesignJson,
         now,
         now

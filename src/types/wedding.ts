@@ -484,6 +484,7 @@ export interface CustomDesignConfig {
   vipVideoUrl?: string;
   vipDressCode?: VipDressCodeConfig;
   vipPasscode?: string;
+  requiresPasscode?: boolean;
   vipGuestPreviewName?: string;
   heroImageFocalPoint?: ImageFocalPoint;
   galleryImageFocalPoints?: Record<string, ImageFocalPoint>;
@@ -516,6 +517,8 @@ export interface WeddingCardData {
   customDesign?: CustomDesignConfig;
   isPublished: boolean;
   updatedAt: string;
+  locked?: boolean;
+  hasPasscode?: boolean;
 }
 
 export interface RsvpSubmission {

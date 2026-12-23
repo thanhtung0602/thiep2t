@@ -68,9 +68,9 @@ const InfoPageShell: React.FC<{
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Trang chủ</span>
             </Link>
-            <Link to="/" className="hidden sm:inline-flex">
+            <div className="hidden sm:inline-flex">
               <BrandLogo compact />
-            </Link>
+            </div>
           </div>
 
           <Link

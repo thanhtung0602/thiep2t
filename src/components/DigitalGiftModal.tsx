@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Download, Loader2, QrCode, Sparkles, X } from 'lucide-react';
 import { BankAccountInfo, ThemeId } from '../types/wedding';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../utils/qrImageDownload';
-import { buildVietQrUrl } from '../utils/slugify';
+import { buildVietQrUrl, copyTextSafely } from '../utils/slugify';
 
 interface DigitalGiftModalProps {
   isOpen: boolean;
@@ -80,14 +80,10 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   };
 
   const handleCopyAccount = async () => {
-    try {
-      await navigator.clipboard.writeText(currentBank.accountNumber);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    }
+    const ok = await copyTextSafely(currentBank.accountNumber);
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -98,7 +94,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           style={{ perspective: '1200px' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
           onClick={onClose}
         >
           <motion.div

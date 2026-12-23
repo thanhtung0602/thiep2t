@@ -19,15 +19,17 @@ export const OfficialSpotifyDock: React.FC<OfficialSpotifyDockProps> = ({
   visible,
   contained = false,
 }) => {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : false
+  );
 
   if (!visible || !spotifyTrackId) return null;
 
   return (
     <div
       className={`${
-        contained ? 'sticky bottom-3 left-3' : 'fixed bottom-4 left-4'
-      } z-[48] max-w-[310px]`}
+        contained ? 'sticky bottom-3 left-3' : 'fixed bottom-20 left-3 sm:bottom-4 sm:left-4'
+      } z-[48] max-w-[290px] sm:max-w-[310px]`}
     >
       {expanded ? (
         <div className="overflow-hidden rounded-2xl border border-emerald-500/35 bg-[#121212]/95 p-2 shadow-[0_18px_40px_rgba(0,0,0,0.42)] backdrop-blur-md">

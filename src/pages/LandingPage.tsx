@@ -358,6 +358,13 @@ export const LandingPage: React.FC = () => {
                 Kho {FULL_TEMPLATE_CATALOG.length} mẫu thiệp
               </a>
               <a
+                href="#thiep-ban-le"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-xl px-3 py-2 font-semibold text-[#8D7650] hover:bg-white"
+              >
+                Thiệp Bán Lẻ Độc Bản
+              </a>
+              <a
                 href="#tinh-nang"
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-xl px-3 py-2 text-[#493C30] hover:bg-white"

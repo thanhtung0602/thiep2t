@@ -47,6 +47,7 @@ export interface AuthApiUser extends UserAccount {
 
 const JWT_STORAGE_KEY = 'cuoi_online_jwt';
 const CARD_EDIT_TOKENS_KEY = 'cuoi_online_card_edit_tokens';
+const CARD_UNLOCK_TOKENS_KEY = 'cuoi_online_card_unlock_tokens';
 
 function readCardEditTokens(): Record<string, string> {
   try {
@@ -66,6 +67,35 @@ export function setCardEditToken(slug: string, token: string) {
     const map = readCardEditTokens();
     map[slug] = token;
     localStorage.setItem(CARD_EDIT_TOKENS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearCardEditTokens() {
+  try {
+    localStorage.removeItem(CARD_EDIT_TOKENS_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getCardUnlockToken(slug: string): string | null {
+  try {
+    const raw = sessionStorage.getItem(CARD_UNLOCK_TOKENS_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    return map[slug.toLowerCase()] || null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCardUnlockToken(slug: string, token: string) {
+  try {
+    const raw = sessionStorage.getItem(CARD_UNLOCK_TOKENS_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    map[slug.toLowerCase()] = token;
+    sessionStorage.setItem(CARD_UNLOCK_TOKENS_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage errors
   }
@@ -219,9 +249,28 @@ export class RestWeddingApiClient {
 
   getPublicCardBySlug(slug: string) {
     const editToken = getCardEditToken(slug);
+    const unlockToken = getCardUnlockToken(slug);
+    const headers: Record<string, string> = {};
+    if (editToken) headers['X-Card-Edit-Token'] = editToken;
+    if (unlockToken) headers['X-Card-Unlock-Token'] = unlockToken;
     return this.request<WeddingCardData>(`/cards/public/${encodeURIComponent(slug)}`, {
-      headers: editToken ? { 'X-Card-Edit-Token': editToken } : undefined,
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
     });
+  }
+
+  async unlockPublicCard(slug: string, passcode: string) {
+    const res = await this.request<{
+      unlocked: boolean;
+      unlockToken: string;
+      card: WeddingCardData;
+    }>(`/cards/public/${encodeURIComponent(slug)}/unlock`, {
+      method: 'POST',
+      body: JSON.stringify({ passcode }),
+    });
+    if (res.unlockToken) {
+      setCardUnlockToken(slug, res.unlockToken);
+    }
+    return res;
   }
 
   listUserCards() {
@@ -261,6 +310,17 @@ export class RestWeddingApiClient {
     });
   }
 
+  deleteRsvp(slug: string, rsvpId: string) {
+    const editToken = getCardEditToken(slug);
+    return this.request<{ deleted: boolean; id: string }>(
+      `/cards/${encodeURIComponent(slug)}/rsvps/${encodeURIComponent(rsvpId)}`,
+      {
+        method: 'DELETE',
+        headers: editToken ? { 'X-Card-Edit-Token': editToken } : undefined,
+      }
+    );
+  }
+
   listWishesForCard(slug: string) {
     return this.request<GuestbookWish[]>(`/cards/${encodeURIComponent(slug)}/wishes`);
   }
@@ -270,6 +330,17 @@ export class RestWeddingApiClient {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  }
+
+  deleteWish(slug: string, wishId: string) {
+    const editToken = getCardEditToken(slug);
+    return this.request<{ deleted: boolean; id: string }>(
+      `/cards/${encodeURIComponent(slug)}/wishes/${encodeURIComponent(wishId)}`,
+      {
+        method: 'DELETE',
+        headers: editToken ? { 'X-Card-Edit-Token': editToken } : undefined,
+      }
+    );
   }
 
   getBillingStatus() {

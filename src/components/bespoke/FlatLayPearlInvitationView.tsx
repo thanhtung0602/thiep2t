@@ -29,6 +29,7 @@ import {
   DEFAULT_FLATLAY_TIMELINE,
   resolveFlatLayPearlData,
 } from '../../utils/bespokeTemplates';
+import { sanitizeExternalUrl } from '../../utils/slugify';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
@@ -320,12 +321,18 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
   const [rsvpNote, setRsvpNote] = useState('');
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const lastRsvpAtRef = useRef(0);
 
   // Guestbook wish form state
   const [wishAuthor, setWishAuthor] = useState(guestName || '');
   const [wishRelation, setWishRelation] = useState('Bạn bè thân thiết');
   const [wishMessage, setWishMessage] = useState('');
   const [wishSubmitted, setWishSubmitted] = useState(false);
+  const [wishSubmitting, setWishSubmitting] = useState(false);
+  const [wishError, setWishError] = useState<string | null>(null);
+  const lastWishAtRef = useRef(0);
 
   // Music state
   const [musicPlaying, setMusicPlaying] = useState(false);
@@ -449,33 +456,67 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     }
   };
 
-  const handleSubmitRsvp = (e: React.FormEvent) => {
+  const handleSubmitRsvp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rsvpGuestName.trim()) return;
-    submitRsvp({
-      slug: card.slug,
-      guestName: rsvpGuestName.trim(),
-      phone: rsvpPhone.trim(),
-      status: rsvpStatus,
-      guestCount: rsvpStatus === 'attending' ? Math.max(1, rsvpGuestCount) : 0,
-      side: rsvpSide,
-      note: rsvpNote.trim(),
-    });
-    setRsvpSubmitted(true);
+    if (rsvpSubmitting || !rsvpGuestName.trim()) return;
+    if (Date.now() - lastRsvpAtRef.current < 5000) {
+      setRsvpError('Bạn vừa gửi xác nhận xong, vui lòng đợi vài giây nếu muốn gửi lại.');
+      return;
+    }
+    setRsvpSubmitting(true);
+    setRsvpError(null);
+    try {
+      await submitRsvp({
+        slug: card.slug,
+        guestName: rsvpGuestName.trim(),
+        phone: rsvpPhone.trim(),
+        status: rsvpStatus,
+        guestCount: rsvpStatus === 'attending' ? Math.max(1, Math.min(50, rsvpGuestCount)) : 0,
+        side: rsvpSide,
+        note: rsvpNote.trim(),
+      });
+      lastRsvpAtRef.current = Date.now();
+      setRsvpSubmitted(true);
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể gửi xác nhận lúc này. Vui lòng thử lại sau.'
+      );
+    } finally {
+      setRsvpSubmitting(false);
+    }
   };
 
-  const handleSubmitWish = (e: React.FormEvent) => {
+  const handleSubmitWish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!wishAuthor.trim() || !wishMessage.trim()) return;
-    submitWish({
-      slug: card.slug,
-      authorName: wishAuthor.trim(),
-      relationship: wishRelation.trim() || 'Khách mời',
-      message: wishMessage.trim(),
-    });
-    setWishMessage('');
-    setWishSubmitted(true);
-    window.setTimeout(() => setWishSubmitted(false), 2800);
+    if (wishSubmitting || !wishAuthor.trim() || !wishMessage.trim()) return;
+    if (Date.now() - lastWishAtRef.current < 5000) {
+      setWishError('Bạn vừa gửi lời chúc, vui lòng chờ vài giây trước khi gửi tiếp.');
+      return;
+    }
+    setWishSubmitting(true);
+    setWishError(null);
+    try {
+      await submitWish({
+        slug: card.slug,
+        authorName: wishAuthor.trim(),
+        relationship: wishRelation.trim() || 'Khách mời',
+        message: wishMessage.trim(),
+      });
+      lastWishAtRef.current = Date.now();
+      setWishMessage('');
+      setWishSubmitted(true);
+      window.setTimeout(() => setWishSubmitted(false), 2800);
+    } catch (err) {
+      setWishError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể gửi lời chúc lúc này. Vui lòng thử lại sau.'
+      );
+    } finally {
+      setWishSubmitting(false);
+    }
   };
 
   const wishes = getWishesBySlug(card.slug);
@@ -1559,7 +1600,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         />
 
                         <a
-                          href={bespoke.venueMapUrl}
+                          href={sanitizeExternalUrl(bespoke.venueMapUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => {
@@ -1832,6 +1873,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       <input
                         type="text"
                         required
+                        maxLength={80}
                         value={rsvpGuestName}
                         onChange={(e) => setRsvpGuestName(e.target.value)}
                         placeholder="VD: Nguyễn Minh Anh"
@@ -1846,6 +1888,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         </label>
                         <input
                           type="tel"
+                          maxLength={25}
                           value={rsvpPhone}
                           onChange={(e) => setRsvpPhone(e.target.value)}
                           placeholder="09xx xxx xxx"
@@ -1914,6 +1957,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </label>
                       <textarea
                         rows={2}
+                        maxLength={400}
                         value={rsvpNote}
                         onChange={(e) => setRsvpNote(e.target.value)}
                         placeholder="VD: Mình cần xe đưa đón từ trung tâm..."
@@ -1921,12 +1965,19 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       />
                     </div>
 
+                    {rsvpError && (
+                      <p className="rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                        {rsvpError}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24211E] py-3 text-[10.5px] font-medium uppercase tracking-[0.22em] text-white transition hover:bg-[#3A3530] active:scale-[0.99]"
+                      disabled={rsvpSubmitting}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24211E] py-3 text-[10.5px] font-medium uppercase tracking-[0.22em] text-white transition hover:bg-[#3A3530] active:scale-[0.99] disabled:opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
-                      <span>Gửi xác nhận</span>
+                      <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi xác nhận'}</span>
                     </button>
                   </form>
                 )
@@ -1937,6 +1988,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       <input
                         type="text"
                         required
+                        maxLength={80}
                         value={wishAuthor}
                         onChange={(e) => setWishAuthor(e.target.value)}
                         placeholder="Tên của bạn *"
@@ -1944,6 +1996,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       />
                       <input
                         type="text"
+                        maxLength={60}
                         value={wishRelation}
                         onChange={(e) => setWishRelation(e.target.value)}
                         placeholder="Quan hệ (Bạn thân...)"
@@ -1953,14 +2006,21 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <textarea
                       rows={2}
                       required
+                      maxLength={600}
                       value={wishMessage}
                       onChange={(e) => setWishMessage(e.target.value)}
                       placeholder="Viết lời chúc hạnh phúc tới cô dâu & chú rể..."
                       className="w-full resize-none rounded-xl border border-[#E2DAD0] bg-white px-3.5 py-2 text-xs text-[#24211E] outline-none focus:border-[#A89373]"
                     />
+                    {wishError && (
+                      <p className="rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                        {wishError}
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24211E] py-2.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white hover:bg-[#3A3530]"
+                      disabled={wishSubmitting}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24211E] py-2.5 text-[10.5px] font-medium uppercase tracking-[0.22em] text-white hover:bg-[#3A3530] disabled:opacity-60"
                     >
                       <Heart className="h-3.5 w-3.5" />
                       <span>{wishSubmitted ? 'Đã gửi lời chúc!' : 'Gửi lời chúc phúc'}</span>

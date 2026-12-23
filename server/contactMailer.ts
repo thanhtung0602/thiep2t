@@ -99,6 +99,7 @@ export async function sendContactNotificationEmail(
       const fromAddress = (process.env.CONTACT_FROM_EMAIL || `Thiệp 2T <${toEmail}>`).trim();
       const resp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
@@ -129,6 +130,7 @@ export async function sendContactNotificationEmail(
       const senderEmail = (process.env.CONTACT_FROM_EMAIL || toEmail).trim();
       const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: {
           'api-key': brevoKey,
           'Content-Type': 'application/json',
@@ -158,6 +160,7 @@ export async function sendContactNotificationEmail(
     try {
       const resp = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',

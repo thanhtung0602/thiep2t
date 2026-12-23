@@ -23,6 +23,7 @@ import { MUSIC_TRACKS } from '../../data/sampleData';
 import { useCardAutoScroll } from '../../hooks/useCardAutoScroll';
 import { OliveVinylBespokeData, SubElementOverride, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
+import { sanitizeExternalUrl } from '../../utils/slugify';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
@@ -798,37 +799,59 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     }
   };
 
+  const hasSubmittedRsvpRef = useRef(false);
+  const lastGuestbookSubmitAtRef = useRef(0);
+
   const handleSubmitGuestbook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (rsvpSubmitting) return;
     const cleanName = rsvpName.trim();
     if (!cleanName) {
       setRsvpError('Vui lòng nhập tên của bạn nhé!');
       return;
     }
+    if (Date.now() - lastGuestbookSubmitAtRef.current < 5000) {
+      setRsvpError('Bạn vừa gửi xong, vui lòng đợi vài giây trước khi gửi tiếp nhé!');
+      return;
+    }
+    const cleanMsg = rsvpMessage.trim();
+    if (hasSubmittedRsvpRef.current && !cleanMsg) {
+      setRsvpError('Vui lòng nhập lời chúc bạn muốn gửi thêm!');
+      return;
+    }
     setRsvpSubmitting(true);
     setRsvpError(null);
     try {
-      submitRsvp({
-        slug: card.slug,
-        guestName: cleanName,
-        phone: '',
-        status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? 1 : 0,
-        side: 'groom',
-        note: rsvpMessage.trim(),
-      });
-      if (rsvpMessage.trim()) {
-        submitWish({
+      // Only create RSVP on first confirmation; subsequent clicks on "Gửi thêm lời chúc khác" only submit a wish
+      if (!hasSubmittedRsvpRef.current) {
+        await submitRsvp({
+          slug: card.slug,
+          guestName: cleanName,
+          phone: '',
+          status: rsvpStatus,
+          guestCount: rsvpStatus === 'attending' ? 1 : 0,
+          side: 'groom',
+          note: cleanMsg,
+        });
+        hasSubmittedRsvpRef.current = true;
+      }
+      if (cleanMsg) {
+        await submitWish({
           slug: card.slug,
           authorName: cleanName,
           relationship: 'Khách mời',
-          message: rsvpMessage.trim(),
+          message: cleanMsg,
         });
       }
+      lastGuestbookSubmitAtRef.current = Date.now();
       setRsvpDone(true);
       setRsvpMessage('');
-    } catch {
-      setRsvpError('Không thể gửi ngay lúc này. Bạn vui lòng thử lại sau ít giây.');
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể gửi ngay lúc này. Bạn vui lòng thử lại sau ít giây.'
+      );
     } finally {
       setRsvpSubmitting(false);
     }
@@ -2040,7 +2063,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   </div>
 
                   <a
-                    href={data.receptionMapUrl}
+                    href={sanitizeExternalUrl(data.receptionMapUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
@@ -2183,6 +2206,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     >
                       <input
                         type="text"
+                        maxLength={80}
                         value={rsvpName}
                         onChange={(e) => setRsvpName(e.target.value)}
                         placeholder="Tên của bạn là?"
@@ -2190,6 +2214,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       />
                       <textarea
                         rows={4}
+                        maxLength={600}
                         value={rsvpMessage}
                         onChange={(e) => setRsvpMessage(e.target.value)}
                         placeholder="Gửi lời chúc thân thương!"

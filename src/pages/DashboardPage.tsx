@@ -21,6 +21,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   User,
   Users,
   X,
@@ -33,6 +34,7 @@ import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { apiClient, VipOrderRecord } from '../services/apiClient';
 import { WeddingCardData } from '../types/wedding';
+import { copyTextSafely } from '../utils/slugify';
 import { isBirthdayCard } from '../utils/cardDesignSystem';
 import { exportGuestListToExcel } from '../utils/excelExport';
 import { usePageSeo } from '../utils/seo';
@@ -54,6 +56,8 @@ export const DashboardPage: React.FC = () => {
     isVip,
     refreshUserCards,
     syncCardFeedback,
+    deleteRsvp,
+    deleteWish,
     getRsvpsBySlug,
     getWishesBySlug,
   } = useWedding();
@@ -66,6 +70,8 @@ export const DashboardPage: React.FC = () => {
   const [billingOrders, setBillingOrders] = useState<VipOrderRecord[]>([]);
   const [vipActivatedAt, setVipActivatedAt] = useState<string | null>(user?.vipActivatedAt || null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [copiedMsgSlug, setCopiedMsgSlug] = useState<string | null>(null);
+  const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
   const [feedbackModalTab, setFeedbackModalTab] = useState<'rsvp' | 'wishes' | null>(null);
   const [feedbackCardSlug, setFeedbackCardSlug] = useState<string>('all');
   const [feedbackStatusFilter, setFeedbackStatusFilter] = useState<'all' | 'attending' | 'declined'>('all');
@@ -297,15 +303,10 @@ export const DashboardPage: React.FC = () => {
   const totalWishCount = allCardWishes.length;
   const publishedCardCount = cardList.filter((c) => c.isPublished).length;
 
-  const [copiedMsgSlug, setCopiedMsgSlug] = useState<string | null>(null);
-
   const handleCopyCardLink = async (slug: string) => {
     const shareUrl = `${window.location.origin}/cuoi/${slug}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-    } catch {
-      // Clipboard fallback skipped silently in restricted contexts
-    }
+    const ok = await copyTextSafely(shareUrl);
+    if (!ok) return;
     setCopiedSlug(slug);
     window.setTimeout(() => {
       setCopiedSlug((prev) => (prev === slug ? null : prev));
@@ -315,15 +316,36 @@ export const DashboardPage: React.FC = () => {
   const handleCopyCardInviteMessage = async (card: WeddingCardData) => {
     const shareUrl = `${window.location.origin}/cuoi/${card.slug}`;
     const msg = buildMessengerZaloShareMessage(card, '', shareUrl, isBirthdayCard(card));
-    try {
-      await navigator.clipboard.writeText(msg);
-    } catch {
-      // Clipboard fallback skipped silently in restricted contexts
-    }
+    const ok = await copyTextSafely(msg);
+    if (!ok) return;
     setCopiedMsgSlug(card.slug);
     window.setTimeout(() => {
       setCopiedMsgSlug((prev) => (prev === card.slug ? null : prev));
     }, 2400);
+  };
+
+  const handleDeleteRsvpItem = async (slug: string, id: string) => {
+    if (deletingItemId) return;
+    setDeletingItemId(id);
+    try {
+      await deleteRsvp(slug, id);
+    } catch {
+      // Ignore transient error
+    } finally {
+      setDeletingItemId(null);
+    }
+  };
+
+  const handleDeleteWishItem = async (slug: string, id: string) => {
+    if (deletingItemId) return;
+    setDeletingItemId(id);
+    try {
+      await deleteWish(slug, id);
+    } catch {
+      // Ignore transient error
+    } finally {
+      setDeletingItemId(null);
+    }
   };
 
   const handleEditCard = (card: WeddingCardData) => {
@@ -1099,6 +1121,15 @@ export const DashboardPage: React.FC = () => {
                                 </span>
                               </div>
                             </div>
+                            <button
+                              type="button"
+                              disabled={deletingItemId === r.id}
+                              onClick={() => void handleDeleteRsvpItem(r.slug, r.id)}
+                              title="Xóa phản hồi RSVP này"
+                              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9A9188] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                           {r.note && (
                             <p className="mt-2.5 rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs italic leading-relaxed text-[#5C544D]">
@@ -1141,9 +1172,20 @@ export const DashboardPage: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[#8E847A]">
-                          {new Date(w.createdAt).toLocaleString('vi-VN')}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] text-[#8E847A]">
+                            {new Date(w.createdAt).toLocaleString('vi-VN')}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={deletingItemId === w.id}
+                            onClick={() => void handleDeleteWishItem(w.slug, w.id)}
+                            title="Xóa lời chúc này"
+                            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#9A9188] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                       <p className="mt-2.5 rounded-xl bg-[#FAF8F5] px-3.5 py-2.5 text-xs leading-relaxed text-[#2F2A26]">
                         “{w.message}”

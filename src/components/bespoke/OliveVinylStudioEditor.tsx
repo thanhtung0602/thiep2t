@@ -47,7 +47,7 @@ import { musicPlayer } from '../../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../../utils/qrImageDownload';
 import { usePageSeo } from '../../utils/seo';
 import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
-import { slugifyVietnamese } from '../../utils/slugify';
+import { sanitizeExternalUrl, slugifyVietnamese } from '../../utils/slugify';
 import { formatLunarFromYmd } from '../../utils/vietnameseLunar';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
@@ -110,6 +110,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
   const meta = BESPOKE_TEMPLATE_REGISTRY[bespokeId];
 
   const {
+    isVip,
     hasPurchasedRetailTemplate,
     refreshPurchasedTemplates,
     draft,
@@ -1055,7 +1056,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
                   Đường dẫn Google Maps
                 </label>
                 <a
-                  href={olive.receptionMapUrl}
+                  href={sanitizeExternalUrl(olive.receptionMapUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#4A5E39] hover:underline"
@@ -1067,7 +1068,15 @@ export const OliveVinylStudioEditor: React.FC = () => {
               <input
                 type="url"
                 value={olive.receptionMapUrl}
-                onChange={(e) =>
+                onChange={(e) => patchOlive({ receptionMapUrl: e.target.value })}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData('text');
+                  if (pasted) {
+                    e.preventDefault();
+                    patchOlive({ receptionMapUrl: normalizeGoogleMapsInput(pasted) });
+                  }
+                }}
+                onBlur={(e) =>
                   patchOlive({ receptionMapUrl: normalizeGoogleMapsInput(e.target.value) })
                 }
                 placeholder="Dán link Google Maps tại đây..."
@@ -1249,18 +1258,22 @@ export const OliveVinylStudioEditor: React.FC = () => {
               {(rsvps.length > 0 || wishes.length > 0) && (
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (!ownsRetailTemplate && !isVip) {
+                      setRetailBuyModalOpen(true);
+                      return;
+                    }
                     exportGuestListToExcel({
                       slug: draft.slug,
                       eventTitle: `Lễ cưới ${draft.groom.shortName} & ${draft.bride.shortName}`,
                       rsvps,
                       wishes,
-                    })
-                  }
+                    });
+                  }}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#CFDbc3] bg-[#F5F8F1] px-2.5 py-1 text-[10px] font-semibold text-[#3B4E2D] hover:bg-[#EAF0E3]"
                 >
                   <Download className="h-3 w-3" />
-                  <span>Xuất Excel</span>
+                  <span>{ownsRetailTemplate || isVip ? 'Xuất Excel' : 'Xuất Excel (Mở khóa)'}</span>
                 </button>
               )}
             </div>
@@ -1703,6 +1716,12 @@ export const OliveVinylStudioEditor: React.FC = () => {
                     : 'Chép lời mời gửi Zalo / Messenger'}
                 </span>
               </button>
+
+              {publishError && (
+                <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  {publishError}
+                </p>
+              )}
 
               <div className="mt-4 flex flex-col items-center rounded-2xl border border-[#E6ECE0] bg-[#FAFBF8] p-4">
                 <div ref={qrWrapRef} className="rounded-xl bg-white p-3 shadow-xs">

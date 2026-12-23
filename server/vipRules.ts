@@ -41,8 +41,101 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
   },
 };
 
+/**
+ * Authoritative list of ALL built-in catalog / storefront demo slugs that must NEVER be
+ * overwritten or hijacked via PUT /api/v1/cards/:slug.
+ */
+export const RESERVED_DEMO_SLUGS = new Set<string>([
+  'anh-khoa-bao-chau-manga',
+  'anh-khoa-phuong-nhi-vom-da-dia-trung-hai',
+  'anh-trang-phep-thuat-no-do',
+  'bao-long-tuong-vy-co-do-hue',
+  'cap-doi-dien-quang-sieu-cung',
+  'dang-phuc-minh-anh-duyen-tram-nam',
+  'dinh-toan-bich-tram',
+  'duc-anh-minh-thu-do-ruou-vang',
+  'duc-anh-phuong-linh-playlist',
+  'duc-anh-thao-vy',
+  'duc-manh-phuong-anh-bach-hop',
+  'duc-manh-thu-phuong-trau-cau',
+  'duc-minh-thao-linh-ngoi-nha-ren-hong',
+  'duc-thinh-minh-chau-xanh-su',
+  'gia-bao-thanh-ngoc-luc-bao',
+  'gia-bao-thanh-truc',
+  'gia-bao-thanh-truc-cong-hoa-trang',
+  'gia-hung-thanh-truc-suong-tim',
+  'gia-huy-bao-ngoc-bo-bien-xanh',
+  'gia-huy-khanh-linh-canh-luon',
+  'gia-huy-ngoc-tram-son-mai',
+  'gia-khang-ngoc-diep-doi-thien-nga',
+  'gia-khanh-quynh-anh',
+  'hai-dang-thien-an',
+  'hai-tac-mu-rom-kho-bau-tinh-yeu',
+  'het-e-roi-may-ni-hoa-don-chot-don',
+  'hoang-bach-khanh-chi-khuynh-diep',
+  'hoang-long-minh-chau-hoang-hon',
+  'hoang-nam-khanh-vy-suong-mai-mau-nuoc',
+  'hoang-nam-minh-anh',
+  'hoang-phuc-kieu-trinh-hoa-mai',
+  'hoang-son-mie-y2k',
+  'huu-phuoc-diem-my',
+  'khac-viet-minh-chau',
+  'khanh-duy-phuong-thao-dia-than',
+  'khanh-hung-yuri-anime',
+  'khu-rung-than-tien-chiec-o-doi',
+  'meo-may-canh-cua-hanh-phuc',
+  'minh-duc-phuong-anh-hoi-an',
+  'minh-khanh-tuong-vy-hong-dao',
+  'minh-khoi-ha-anh-thu-tinh-hoa-sao',
+  'minh-khoi-ha-vy-suong-reu',
+  'minh-khoi-khanh-linh',
+  'minh-khoi-thao-nhi-giay-lua-ngoc-trai',
+  'minh-khoi-thao-vy-mau-don',
+  'minh-nhat-tra-my-chibi',
+  'minh-quan-ha-vy-ky-uc-film',
+  'minh-quan-thao-nhi-hong-phai',
+  'minh-tri-ha-an-webtoon',
+  'minh-triet-ngoc-mai-sen-hong',
+  'minh-triet-nha-uyen-lua-trang-hoa-bi',
+  'nhat-hoang-thanh-ha-cuon-thu',
+  'nhat-minh-anh-thu-olive-dia-than',
+  'nhat-minh-hong-nhung',
+  'nhat-minh-thao-nhi-suong-hong',
+  'quang-duy-ha-linh',
+  'quang-huy-ngoc-han-vuon-hong-nhung',
+  'quang-khai-ngoc-han-champagne',
+  'quang-vinh-khanh-ngoc-dong-son',
+  'quoc-bao-minh-thu-truc-xanh',
+  'quoc-dat-ngoc-han-chibi-aodai',
+  'quoc-huy-bao-ngoc',
+  'quoc-viet-minh-anh-phong-cach-don-gian',
+  'sinh-nhat-genz-neon-party',
+  'sinh-nhat-hoang-long-30-gala',
+  'sinh-nhat-khanh-linh-vuon-hoa',
+  'sinh-nhat-meo-may-banh-kem',
+  'sinh-nhat-minh-thu-22',
+  'sinh-nhat-thao-vy-sweet-18',
+  'sit-rit-hoi-ban-than-thang-nay-tui-cuoi',
+  'thanh-tung-ngoc-diep',
+  'thoi-noi-be-mochi-1-tuoi',
+  'tin-nong-het-e-breaking-news-24h',
+  'tran-dat-nguyen-hang-vu-quy',
+  'trung-kien-phuong-thao',
+  'tuan-anh-minh-thu-khung-truc-hoa-dao',
+  'tuan-anh-ngoc-mai',
+  'tuan-anh-ngoc-mai-hong-nhung',
+  'tuan-kiet-bao-tram-rung-thong',
+  'tuan-kiet-nhu-quynh-story',
+  'tuan-kiet-thanh-van-ao-dai',
+  'tuan-kiet-thu-ha-cam-thach',
+  'tuan-tu-hoang-yen',
+  'van-nam-huyen-trang-navy',
+  'world-tour-het-e-slay-toi-noc-2027',
+]);
+
 export function resolvePayloadRetailTemplate(
-  payload: Partial<CardRecordPayload>
+  payload: Partial<CardRecordPayload>,
+  slugOverride?: string
 ): ServerRetailTemplateSpec | null {
   const cd = payload.customDesign as Record<string, unknown> | undefined;
   const rawBespokeId =
@@ -51,16 +144,28 @@ export function resolvePayloadRetailTemplate(
     return RETAIL_TEMPLATE_CATALOG[rawBespokeId];
   }
 
+  // Also inspect bespokeData / oliveVinylData presence or coverLayout / slug aliases
+  if (cd && cd.oliveVinylData && typeof cd.oliveVinylData === 'object') {
+    return RETAIL_TEMPLATE_CATALOG['olive-vinyl-botanical'];
+  }
+  if (cd && cd.bespokeData && typeof cd.bespokeData === 'object') {
+    return RETAIL_TEMPLATE_CATALOG['flatlay-pearl-couture'];
+  }
+
+  const rawLayout = cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
+  const normalizedSlug = String(slugOverride || payload.slug || '').trim().toLowerCase();
   const normalizedName =
     typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
-  if (normalizedName) {
-    for (const spec of Object.values(RETAIL_TEMPLATE_CATALOG)) {
-      if (
-        spec.name.toLowerCase() === normalizedName ||
-        spec.aliases.some((alias) => normalizedName === alias || normalizedName.includes(alias))
-      ) {
-        return spec;
-      }
+
+  for (const spec of Object.values(RETAIL_TEMPLATE_CATALOG)) {
+    if (
+      (rawLayout && spec.aliases.includes(rawLayout)) ||
+      (normalizedSlug && spec.aliases.includes(normalizedSlug)) ||
+      (normalizedName &&
+        (spec.name.toLowerCase() === normalizedName ||
+          spec.aliases.some((alias) => normalizedName === alias || normalizedName.includes(alias))))
+    ) {
+      return spec;
     }
   }
 
@@ -74,8 +179,95 @@ export const VIP_ONLY_THEME_IDS = new Set<string>([
   'genz-y2k-pop',
 ]);
 
+/**
+ * Free templates that intentionally use the royal-crimson theme palette —
+ * exempted from theme-only VIP blocking so free users are never falsely rejected with 403.
+ */
+export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
+  'vn-hoang-gia-do-ruou',
+  'vn-vuon-hong-nhung-co-dien',
+  'vn-do-hong-gap-ba',
+  'vn-vu-quy-hoa-hong',
+  'vn-ao-dai-do-son',
+  'vn-hoa-mai-nam-bo',
+]);
+
+export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
+  [
+    'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
+    'Vườn Hồng Nhung — Cổ Điển Anh Quốc',
+    'Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn',
+    'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
+    'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',
+    'Vu Quy Hoa Mai Vàng - Rộn Ràng Nam Bộ',
+  ].map((n) => n.trim().toLowerCase())
+);
+
+export const VIP_COVER_LAYOUTS = new Set<string>([
+  'arch-crimson',
+  'birthday-champagne-gala',
+  'birthday-rose-couture',
+  'birthday-y2k-neon',
+  'calligraphy-crimson',
+  'cartoon-electric-cute',
+  'cartoon-forest-spirit',
+  'cartoon-pirate-wanted',
+  'double-happiness-ivory',
+  'genz-concert-slay',
+  'genz-meme-groupchat',
+  'heritage-gold',
+  'midnight-gala',
+  'newspaper-vogue',
+  'polaroid-editorial',
+  'song-hy-arch',
+  'split-vertical-noir',
+  'vn-bach-hop-khung-vang',
+  'vn-cung-dinh-hue',
+  'vn-cuon-thu-hoang-gia',
+  'vn-den-long-hoi-an',
+  'vn-doi-thien-nga-rococo',
+  'vn-dong-son-lac-viet',
+  'vn-hien-dai-bo-bien-xanh',
+  'vn-khung-truc-hoa-dao',
+  'vn-khuynh-diep-suong-mai',
+  'vn-kinh-mo-hoang-hon',
+  'vn-kinh-mo-rung-thong',
+  'vn-long-phung-son-mai',
+  'vn-lua-trang-hoa-bi',
+  'vn-luc-bao-vang-dong',
+  'vn-nang-som-champagne',
+  'vn-ngoi-nha-ren-hong',
+  'vn-thanh-am-xanh-su',
+  'vn-thiep-giay-lua-ngoc-trai',
+  'vn-thiep-olive-dia-than',
+  'vn-vom-da-dia-trung-hai',
+]);
+
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
+    // Active Curated Storefront VIP templates
+    'Phong Cách Cổ Điển 01',
+    'Phong Cách Cổ Điển 02',
+    'Ngọc Lục Bảo — Vàng Đồng Hoàng Kim',
+    'Hiện Đại 02 — Bờ Biển Xanh Mát',
+    'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
+    'Ngôi Nhà Cổ Tích — Ren Kem & Nơ Hồng',
+    'Khung Trúc Hoa Đào — Bướm Vàng Nghệ Thuật',
+    'Vòm Đá Ý — Vườn Hoa Địa Trung Hải',
+    'Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim',
+    // Additional Vietnamese Traditional VIP templates
+    'Thanh Âm Xanh Sứ — Khung Cửa Sổ Cổ Điển',
+    'Hoàng Hôn Áo Dài — Cửa Sổ Kép Vàng Nắng',
+    'Đôi Thiên Nga — Khung Rococo Vườn Hồng',
+    'Bách Hợp Trắng - Khung Đa Giác Ánh Kim',
+    'Trống Đồng Đông Sơn - Hào Khí Lạc Việt',
+    'Hoàng Thành Cố Đô Huế - Pháp Lam Ngũ Sắc',
+    'Long Phụng Sum Vầy - Sơn Mài Dát Vàng',
+    'Đêm Hội An Đèn Lồng - Phố Hội Lãng Mạn',
+    'Chiếu Thư Phượng Hoàng - Sắc Phong Đế Đô',
+    // Retail Exclusive templates (also blocked if somehow hitting standard VIP check)
+    'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
+    'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     // Gen Z / Anime / Chibi VIP templates
     'Anime Bầu Trời Hoa Anh Đào',
     'Gen Z Y2K Đĩa CD & Hologram',
@@ -87,6 +279,7 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Vòm Đỏ Nhung - Truyền Thống',
     'Song Hỷ Đỏ Kem - Khung Vòm',
     'Đỏ Son Họa Tiết Hạc Vàng',
+    'Đỏ Son Họa Tiết Ánh Kim',
     'Tạp Chí Polaroid - Ảnh Nghiêng',
     'Tạp Chí Ảnh Polaroid - Kem',
     'Chữ Vàng Nền Đỏ Thẫm',
@@ -121,16 +314,35 @@ export function isVipTemplateName(templateName?: string | null): boolean {
   return VIP_TEMPLATE_NAMES.has(templateName.trim().toLowerCase());
 }
 
+export function isVipCoverLayout(coverLayout?: string | null): boolean {
+  if (!coverLayout || typeof coverLayout !== 'string') return false;
+  return VIP_COVER_LAYOUTS.has(coverLayout.trim().toLowerCase());
+}
+
 export function isVipOnlyThemeId(themeId?: string | null): boolean {
   if (!themeId || typeof themeId !== 'string') return false;
   return VIP_ONLY_THEME_IDS.has(themeId.trim());
 }
 
 export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): string | null {
+  const cd = payload.customDesign as Record<string, unknown> | undefined;
+  const coverLayout =
+    cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
+  const normalizedName =
+    typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
+
   if (isVipTemplateName(payload.templateName)) {
     return `mẫu thiệp VIP "${payload.templateName?.trim()}"`;
   }
-  if (isVipOnlyThemeId(payload.themeId)) {
+  if (coverLayout && isVipCoverLayout(coverLayout)) {
+    return `bố cục thiệp VIP "${coverLayout}"`;
+  }
+
+  const isFreeExemptRoyal =
+    payload.themeId === 'royal-crimson' &&
+    (FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout) || FREE_EXEMPT_ROYAL_NAMES.has(normalizedName));
+
+  if (isVipOnlyThemeId(payload.themeId) && !isFreeExemptRoyal) {
     return 'phong cách giao diện VIP';
   }
   if (Boolean(payload.isVip)) {
@@ -145,7 +357,6 @@ export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): s
   if (Array.isArray(payload.gallery) && payload.gallery.length > 6) {
     return 'album hơn 6 ảnh cưới';
   }
-  const cd = payload.customDesign as Record<string, unknown> | undefined;
   if (cd && typeof cd === 'object') {
     if (typeof cd.vipVideoUrl === 'string' && cd.vipVideoUrl.trim().length > 0) {
       return 'nhúng Video Pre-Wedding VIP';

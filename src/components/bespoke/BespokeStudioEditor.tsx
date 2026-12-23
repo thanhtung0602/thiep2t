@@ -1167,7 +1167,15 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 <input
                   type="url"
                   value={bespoke.venueMapUrl}
-                  onChange={(e) =>
+                  onChange={(e) => patchBespoke({ venueMapUrl: e.target.value })}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData.getData('text');
+                    if (pasted) {
+                      e.preventDefault();
+                      patchBespoke({ venueMapUrl: normalizeGoogleMapsInput(pasted) });
+                    }
+                  }}
+                  onBlur={(e) =>
                     patchBespoke({ venueMapUrl: normalizeGoogleMapsInput(e.target.value) })
                   }
                   placeholder="https://maps.google.com/..."
@@ -1320,21 +1328,25 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 <Users className="h-3.5 w-3.5 text-[#C5A059]" />
                 <span>Khách RSVP ({rsvps.length}) &amp; Lời chúc ({wishes.length})</span>
               </h3>
-              {rsvps.length > 0 && (
+              {(rsvps.length > 0 || wishes.length > 0) && (
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (!ownsRetailTemplate && !isVip) {
+                      setRetailBuyModalOpen(true);
+                      return;
+                    }
                     exportGuestListToExcel({
                       slug: draft.slug,
                       eventTitle: `Lễ cưới ${draft.groom.shortName} & ${draft.bride.shortName}`,
                       rsvps,
                       wishes,
-                    })
-                  }
+                    });
+                  }}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DFD5C5] bg-[#FAF8F4] px-2.5 py-1 text-[10px] font-semibold text-[#4A4035] hover:border-[#C5A059]"
                 >
                   <Download className="h-3 w-3" />
-                  <span>Xuất Excel</span>
+                  <span>{ownsRetailTemplate || isVip ? 'Xuất Excel' : 'Xuất Excel (Mở khóa)'}</span>
                 </button>
               )}
             </div>
@@ -1804,7 +1816,13 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 </button>
               </div>
 
-              {!isVip && (
+              {publishError && (
+                <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                  {publishError}
+                </p>
+              )}
+
+              {!isVip && !ownsRetailTemplate && (
                 <button
                   type="button"
                   onClick={() => {

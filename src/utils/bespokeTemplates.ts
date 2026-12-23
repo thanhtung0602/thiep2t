@@ -1,4 +1,5 @@
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { sanitizeExternalUrl } from './slugify';
 import {
   BespokeTemplateId,
   FlatLayPearlBespokeData,
@@ -200,7 +201,7 @@ export function resolveFlatLayPearlData(card: WeddingCardData): Required<FlatLay
     venueTagTitle: saved.venueTagTitle ?? fallbackVenueName,
     venueTagAddress: saved.venueTagAddress ?? fallbackAddress,
     venueDirectionsLabel: saved.venueDirectionsLabel ?? 'CHỈ ĐƯỜNG',
-    venueMapUrl: saved.venueMapUrl ?? fallbackMapUrl,
+    venueMapUrl: sanitizeExternalUrl(saved.venueMapUrl ?? fallbackMapUrl),
 
     giftsScriptHeading: saved.giftsScriptHeading ?? 'Quà mừng',
     giftsNoteText:
@@ -248,7 +249,7 @@ export function resolveOliveVinylData(card: WeddingCardData): Required<OliveViny
       }`,
     receptionVenueName: saved.receptionVenueName ?? fallbackVenue,
     receptionAddress: saved.receptionAddress ?? fallbackAddr,
-    receptionMapUrl: saved.receptionMapUrl ?? fallbackMap,
+    receptionMapUrl: sanitizeExternalUrl(saved.receptionMapUrl ?? fallbackMap),
     mapButtonLabel: saved.mapButtonLabel ?? 'XEM HƯỚNG DẪN',
     storyQuoteText:
       saved.storyQuoteText ??

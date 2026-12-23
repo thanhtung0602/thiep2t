@@ -102,13 +102,73 @@ export function verifyJwt(token: string): JwtClaims | null {
       return null;
     }
     const claims = JSON.parse(base64UrlDecode(payload)) as JwtClaims;
-    if (!claims.sub || claims.exp < Math.floor(Date.now() / 1000)) {
+    if (
+      !claims.sub ||
+      typeof claims.sub !== 'string' ||
+      typeof claims.exp !== 'number' ||
+      !Number.isFinite(claims.exp) ||
+      claims.exp < Math.floor(Date.now() / 1000)
+    ) {
       return null;
     }
     return claims;
   } catch {
     return null;
   }
+}
+
+export function signCardUnlockToken(slug: string, passcodeHash: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      scope: 'card-unlock',
+      slug: slug.toLowerCase(),
+      ph: passcodeHash,
+      exp: now + 60 * 60 * 24, // 24 hours
+    })
+  );
+  const sig = base64UrlEncode(
+    crypto.createHmac('sha256', JWT_SECRET).update(`unlock.${payload}`).digest()
+  );
+  return `${payload}.${sig}`;
+}
+
+export function verifyCardUnlockToken(token: string, slug: string, passcodeHash: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return false;
+    const [payload, sig] = parts;
+    const expected = base64UrlEncode(
+      crypto.createHmac('sha256', JWT_SECRET).update(`unlock.${payload}`).digest()
+    );
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return false;
+    }
+    const data = JSON.parse(base64UrlDecode(payload)) as {
+      scope?: string;
+      slug?: string;
+      ph?: string;
+      exp?: number;
+    };
+    if (
+      data.scope !== 'card-unlock' ||
+      data.slug !== slug.toLowerCase() ||
+      data.ph !== passcodeHash ||
+      typeof data.exp !== 'number' ||
+      data.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function hashCardPasscode(passcode: string): string {
+  return crypto.createHash('sha256').update(`pin:${passcode.trim()}`).digest('hex').slice(0, 24);
 }
 
 export function getAuthClaimsFromRequest(req: Request): JwtClaims | null {

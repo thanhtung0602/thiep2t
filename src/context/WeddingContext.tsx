@@ -157,6 +157,8 @@ interface WeddingContextValue {
   uploadMediaFile: (file: File) => Promise<string>;
   submitRsvp: (payload: Omit<RsvpSubmission, 'id' | 'createdAt'>) => Promise<RsvpSubmission>;
   submitWish: (payload: Omit<GuestbookWish, 'id' | 'createdAt'>) => Promise<GuestbookWish>;
+  deleteRsvp: (slug: string, rsvpId: string) => Promise<void>;
+  deleteWish: (slug: string, wishId: string) => Promise<void>;
   getRsvpsBySlug: (slug: string) => RsvpSubmission[];
   getWishesBySlug: (slug: string) => GuestbookWish[];
 }
@@ -244,9 +246,22 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [isAuthenticated, purchasedTemplates]
   );
 
+  const prevAuthUserIdRef = useRef<string | null>(user?.id || null);
+
   const refreshUserCards = useCallback(async () => {
-    if (!isAuthenticated || !user?.id) {
-      setCards({ ...SEED_CARDS });
+    const prevUid = prevAuthUserIdRef.current;
+    const currentUid = isAuthenticated && user?.id ? user.id : null;
+    prevAuthUserIdRef.current = currentUid;
+
+    if (!currentUid) {
+      // Only wipe private state on explicit logout transition (logged-in -> logged-out).
+      // On initial unauthenticated mount, preserve guest-owned local cards!
+      if (prevUid) {
+        setCards({ ...SEED_CARDS });
+        setRsvps([]);
+        setWishes([]);
+        setDraft(DEFAULT_WEDDING_CARD);
+      }
       return;
     }
     try {
@@ -631,8 +646,13 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           throw new Error('Chỉ hỗ trợ tối ưu hóa tệp hình ảnh.');
         }
 
-        // Preserve animated GIFs and vector SVGs without rasterizing
-        if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+        // Reject SVG files on client (matches server security policy & prevents script injection)
+        if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+          throw new Error('Không hỗ trợ tải tệp SVG. Vui lòng chọn ảnh JPG, PNG, WEBP hoặc GIF.');
+        }
+
+        // Preserve animated GIFs without rasterizing
+        if (file.type === 'image/gif') {
           return { dataUrl: await readRawDataUrl(), fileName: file.name };
         }
 
@@ -738,49 +758,49 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const submitRsvp = useCallback(
     async (payload: Omit<RsvpSubmission, 'id' | 'createdAt'>): Promise<RsvpSubmission> => {
-      let entry: RsvpSubmission;
       try {
-        entry = await apiClient.submitRsvp(payload);
+        const entry = await apiClient.submitRsvp(payload);
+        setRsvps((prev) => [entry, ...prev]);
+        return entry;
       } catch (err) {
-        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+        if (err instanceof ApiError) {
           throw new Error(err.message);
         }
-        const targetCard = cardsRef.current[payload.slug];
-        const currentCount = rsvps.filter((item) => item.slug === payload.slug).length;
-        if (!targetCard?.isVip && currentCount >= 50) {
-          throw new Error(
-            'Thiệp Miễn phí đã đạt giới hạn 50 lượt xác nhận RSVP. Chủ thiệp vui lòng nâng cấp VIP.'
-          );
-        }
-        entry = {
-          ...payload,
-          id: `rsvp-${Date.now()}`,
-          createdAt: new Date().toISOString(),
-        };
+        throw new Error(
+          'Không thể gửi xác nhận tham dự do lỗi kết nối máy chủ. Bạn vui lòng thử lại sau ít giây nhé!'
+        );
       }
-      setRsvps((prev) => [entry, ...prev]);
-      return entry;
     },
-    [rsvps]
+    []
   );
 
   const submitWish = useCallback(
     async (payload: Omit<GuestbookWish, 'id' | 'createdAt'>): Promise<GuestbookWish> => {
-      let entry: GuestbookWish;
       try {
-        entry = await apiClient.submitWish(payload);
-      } catch {
-        entry = {
-          ...payload,
-          id: `wish-${Date.now()}`,
-          createdAt: new Date().toISOString(),
-        };
+        const entry = await apiClient.submitWish(payload);
+        setWishes((prev) => [entry, ...prev]);
+        return entry;
+      } catch (err) {
+        if (err instanceof ApiError) {
+          throw new Error(err.message);
+        }
+        throw new Error(
+          'Không thể gửi lời chúc do lỗi kết nối máy chủ. Bạn vui lòng thử lại sau ít giây nhé!'
+        );
       }
-      setWishes((prev) => [entry, ...prev]);
-      return entry;
     },
     []
   );
+
+  const deleteRsvp = useCallback(async (slug: string, rsvpId: string): Promise<void> => {
+    await apiClient.deleteRsvp(slug, rsvpId);
+    setRsvps((prev) => prev.filter((item) => item.id !== rsvpId));
+  }, []);
+
+  const deleteWish = useCallback(async (slug: string, wishId: string): Promise<void> => {
+    await apiClient.deleteWish(slug, wishId);
+    setWishes((prev) => prev.filter((item) => item.id !== wishId));
+  }, []);
 
   const getRsvpsBySlug = useCallback(
     (slug: string) => rsvps.filter((item) => item.slug === slug && !isLegacyMockRsvp(item)),
@@ -818,6 +838,8 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         uploadMediaFile,
         submitRsvp,
         submitWish,
+        deleteRsvp,
+        deleteWish,
         getRsvpsBySlug,
         getWishesBySlug,
       }}

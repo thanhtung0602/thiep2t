@@ -53,7 +53,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
   highlightFeature,
 }) => {
   const { user, isAuthenticated, refreshUser } = useAuth();
-  const { isVip, draft, activateVipPlan, switchPlanTier } = useWedding();
+  const { isVip, draft, activateVipPlan } = useWedding();
 
   const [showAuthStep, setShowAuthStep] = useState(false);
   const [order, setOrder] = useState<VipOrderRecord | null>(null);
@@ -706,13 +706,10 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => {
-                        void switchPlanTier('free');
-                        onClose();
-                      }}
-                      className="w-full cursor-pointer rounded-full border border-white/15 py-2.5 text-xs text-white/70 transition hover:bg-white/5 hover:text-white"
+                      onClick={onClose}
+                      className="w-full cursor-pointer rounded-full border border-white/15 py-2.5 text-xs font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
                     >
-                      Chuyển về Tài khoản Thường (để xem thử so sánh)
+                      Đóng cửa sổ
                     </button>
                   </div>
                 )}

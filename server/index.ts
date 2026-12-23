@@ -6,8 +6,11 @@ import cors from 'cors';
 import express from 'express';
 import {
   getAuthClaimsFromRequest,
+  hashCardPasscode,
   hashPassword,
+  signCardUnlockToken,
   signJwt,
+  verifyCardUnlockToken,
   verifyGoogleIdToken,
   verifyPassword,
 } from './auth.ts';
@@ -21,6 +24,7 @@ import {
   initDatabase,
   UPLOADS_DIR,
   upsertFullCard,
+  withTransaction,
 } from './db.ts';
 import type { CardRecordPayload } from './db.ts';
 import { isCloudinaryConfigured, uploadBufferToCloudinary } from './cloudinaryStorage.ts';
@@ -28,6 +32,7 @@ import { sendContactNotificationEmail } from './contactMailer.ts';
 import { isR2Configured, uploadBufferToR2 } from './r2Storage.ts';
 import {
   getPayloadVipRestriction,
+  RESERVED_DEMO_SLUGS,
   RETAIL_TEMPLATE_CATALOG,
   resolvePayloadRetailTemplate,
 } from './vipRules.ts';
@@ -181,7 +186,7 @@ class BoundedTtlCache<T> {
 
 const publicCardCache = new BoundedTtlCache<Awaited<ReturnType<typeof getFullCardBySlug>>>(
   30_000,
-  500
+  180
 );
 const publicWishesCache = new BoundedTtlCache<
   {
@@ -192,26 +197,39 @@ const publicWishesCache = new BoundedTtlCache<
     message: string;
     createdAt: string;
   }[]
->(15_000, 500);
+>(15_000, 300);
 
 function createRateLimiter(options: {
   windowMs: number;
   max: number;
   message: string;
   keyFn?: (req: express.Request) => string;
+  maxKeys?: number;
 }) {
   const hits = new Map<string, { count: number; resetAt: number }>();
+  const maxKeys = options.maxKeys ?? 5000;
+  let lastPruneAt = Date.now();
 
   const checkKey = (key: string): boolean => {
     const now = Date.now();
-    if (hits.size > 5000) {
-      for (const [k, v] of hits.entries()) {
-        if (v.resetAt <= now) hits.delete(k);
+    // Periodic O(N) prune at most once every 30s; hard LRU cap prevents unbounded RAM growth
+    if (hits.size >= maxKeys) {
+      if (now - lastPruneAt > 30_000) {
+        lastPruneAt = now;
+        for (const [k, v] of hits.entries()) {
+          if (v.resetAt <= now) hits.delete(k);
+        }
+      }
+      while (hits.size >= maxKeys) {
+        const oldestKey = hits.keys().next().value;
+        if (oldestKey === undefined) break;
+        hits.delete(oldestKey);
       }
     }
 
     const current = hits.get(key);
     if (!current || current.resetAt <= now) {
+      hits.delete(key);
       hits.set(key, { count: 1, resetAt: now + options.windowMs });
       return true;
     }
@@ -241,10 +259,30 @@ const authLimiter = createRateLimiter({
   max: 30,
   message: 'Bạn thao tác đăng nhập/đăng ký quá nhanh. Vui lòng thử lại sau ít phút.',
 });
+const loginAccountLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Tài khoản này nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
 const publicSubmitLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
   max: 30,
   message: 'Bạn gửi quá nhiều yêu cầu liên tiếp. Vui lòng thử lại sau ít phút.',
+});
+const rsvpSlugLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 4,
+  message: 'Bạn đã gửi xác nhận tham dự nhiều lần cho thiệp này. Vui lòng thử lại sau.',
+});
+const wishSlugLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 6,
+  message: 'Bạn đã gửi quá nhiều lời chúc liên tiếp cho thiệp này. Vui lòng đợi ít phút rồi thử lại.',
+});
+const pinUnlockLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Bạn đã nhập sai mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
 const contactSubmitLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -287,13 +325,17 @@ const webhookLimiter = createRateLimiter({
   message: 'Quá nhiều yêu cầu webhook liên tiếp.',
 });
 
-function sanitizeCardUrl(raw: unknown): string {
+const MAX_INLINE_DATA_URL_CHARS = 180 * 1024; // Cap inline fallback data URLs to prevent DB/RAM exhaustion
+
+function sanitizeCardUrl(raw: unknown, allowInlineDataUrl = true): string {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed.slice(0, 600);
+  if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, 1000);
   if (
+    allowInlineDataUrl &&
+    trimmed.length <= MAX_INLINE_DATA_URL_CHARS &&
     /^data:(image\/(png|jpeg|jpg|webp|gif)|audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|m4a|aac|ogg));base64,[A-Za-z0-9+/=]+$/i.test(
       trimmed
     )
@@ -301,6 +343,11 @@ function sanitizeCardUrl(raw: unknown): string {
     return trimmed;
   }
   return '';
+}
+
+function clampStr(raw: unknown, maxLen: number, fallback = ''): string {
+  if (typeof raw !== 'string') return fallback;
+  return raw.trim().slice(0, maxLen);
 }
 
 function sanitizeCssHexColor(val: unknown): string | undefined {
@@ -685,6 +732,15 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
     if (typeof rawCustom.vipGuestPreviewName === 'string' && rawCustom.vipGuestPreviewName.trim()) {
       out.vipGuestPreviewName = rawCustom.vipGuestPreviewName.trim().slice(0, 64);
     }
+    if (typeof rawCustom.sharePreviewTitle === 'string' && rawCustom.sharePreviewTitle.trim()) {
+      out.sharePreviewTitle = rawCustom.sharePreviewTitle.trim().slice(0, 110);
+    }
+    if (
+      typeof rawCustom.sharePreviewDescription === 'string' &&
+      rawCustom.sharePreviewDescription.trim()
+    ) {
+      out.sharePreviewDescription = rawCustom.sharePreviewDescription.trim().slice(0, 220);
+    }
 
     // Standalone Bespoke Retail Template Config (e.g. T2T-019 flatlay-pearl-couture)
     if (
@@ -809,22 +865,54 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
 
   return {
     ...payload,
+    templateName: clampStr(payload.templateName, 140, 'Hoa Rum Trắng - Kem Ngà'),
+    themeId: clampStr(payload.themeId, 60, 'modern-ivory'),
     heroPhotoUrl: sanitizeCardUrl(payload.heroPhotoUrl),
+    weddingDateDisplay: clampStr(payload.weddingDateDisplay, 100),
+    weddingTimeDisplay: clampStr(payload.weddingTimeDisplay, 40, '11:00'),
+    lunarDateDisplay: clampStr(payload.lunarDateDisplay, 120),
+    targetIsoDate: clampStr(payload.targetIsoDate, 60, '2027-02-14T11:00:00+07:00'),
+    loveStoryTitle: clampStr(payload.loveStoryTitle, 160, 'Chuyện Tình Của Chúng Mình'),
+    loveStoryText: clampStr(payload.loveStoryText, 4000),
     groom: {
-      ...payload.groom,
+      fullName: clampStr(payload.groom?.fullName, 120, 'Chú Rể'),
+      shortName: clampStr(payload.groom?.shortName, 60, 'Chú Rể'),
+      roleTitle: clampStr(payload.groom?.roleTitle, 60, 'Trưởng Nam'),
+      fatherName: clampStr(payload.groom?.fatherName, 120),
+      motherName: clampStr(payload.groom?.motherName, 120),
+      familyAddress: clampStr(payload.groom?.familyAddress, 300),
       avatarUrl: sanitizeCardUrl(payload.groom?.avatarUrl),
     },
     bride: {
-      ...payload.bride,
+      fullName: clampStr(payload.bride?.fullName, 120, 'Cô Dâu'),
+      shortName: clampStr(payload.bride?.shortName, 60, 'Cô Dâu'),
+      roleTitle: clampStr(payload.bride?.roleTitle, 60, 'Út Nữ'),
+      fatherName: clampStr(payload.bride?.fatherName, 120),
+      motherName: clampStr(payload.bride?.motherName, 120),
+      familyAddress: clampStr(payload.bride?.familyAddress, 300),
       avatarUrl: sanitizeCardUrl(payload.bride?.avatarUrl),
     },
     gallery: Array.isArray(payload.gallery)
-      ? payload.gallery.map(sanitizeCardUrl).filter(Boolean)
+      ? payload.gallery.map((u) => sanitizeCardUrl(u)).filter(Boolean)
       : [],
     events: Array.isArray(payload.events)
-      ? payload.events.map((ev) => ({
-          ...ev,
-          mapUrl: sanitizeCardUrl(ev?.mapUrl) || '#',
+      ? payload.events.slice(0, 10).map((ev, idx) => ({
+          id: clampStr(ev?.id, 60, `evt-${idx + 1}`),
+          title: clampStr(ev?.title, 120, 'Lễ Cưới'),
+          time: clampStr(ev?.time, 40, '11:00'),
+          date: clampStr(ev?.date, 100),
+          lunarDate: clampStr(ev?.lunarDate, 120),
+          venueName: clampStr(ev?.venueName, 200),
+          address: clampStr(ev?.address, 360),
+          mapUrl: sanitizeCardUrl(ev?.mapUrl, false) || '#',
+        }))
+      : [],
+    timeline: Array.isArray(payload.timeline)
+      ? payload.timeline.slice(0, 30).map((tl, idx) => ({
+          id: clampStr(tl?.id, 60, `tl-${idx + 1}`),
+          time: clampStr(tl?.time, 40),
+          title: clampStr(tl?.title, 160),
+          icon: clampStr(tl?.icon, 40, 'heart'),
         }))
       : [],
     music: payload.music
@@ -883,7 +971,10 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       : payload.music,
     bankGroom: payload.bankGroom
       ? {
-          ...payload.bankGroom,
+          bankId: clampStr(payload.bankGroom.bankId, 20, 'VCB'),
+          bankName: clampStr(payload.bankGroom.bankName, 80, 'Vietcombank'),
+          accountNumber: clampStr(payload.bankGroom.accountNumber, 40),
+          accountHolder: clampStr(payload.bankGroom.accountHolder, 120),
           customQrImageUrl: payload.bankGroom.customQrImageUrl
             ? sanitizeCardUrl(payload.bankGroom.customQrImageUrl) || undefined
             : undefined,
@@ -891,7 +982,10 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       : payload.bankGroom,
     bankBride: payload.bankBride
       ? {
-          ...payload.bankBride,
+          bankId: clampStr(payload.bankBride.bankId, 20, 'TCB'),
+          bankName: clampStr(payload.bankBride.bankName, 80, 'Techcombank'),
+          accountNumber: clampStr(payload.bankBride.accountNumber, 40),
+          accountHolder: clampStr(payload.bankBride.accountHolder, 120),
           customQrImageUrl: payload.bankBride.customQrImageUrl
             ? sanitizeCardUrl(payload.bankBride.customQrImageUrl) || undefined
             : undefined,
@@ -1027,82 +1121,151 @@ async function toPublicUserWithPurchases(row: DbUserRow) {
   return toPublicUser(row, purchasedTemplates);
 }
 
+function parseBankAmountVnd(raw: unknown): number {
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  }
+  if (typeof raw !== 'string') return 0;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith('-')) return 0;
+  // Normalize Vietnamese thousand separators ("99.000", "349,000") vs decimal ".00"
+  const normalized = /^\d{1,3}(?:[.,]\d{3})+$/.test(trimmed)
+    ? trimmed.replace(/[.,]/g, '')
+    : trimmed.replace(/,/g, '');
+  const num = Number(normalized);
+  return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+}
+
+function extractDistinctOrderCodes(text: string): string[] {
+  const upper = text.toUpperCase();
+  const matches = upper.matchAll(/(?<![A-Z0-9])(VIP|RTL)[\s-]?([A-Z0-9]{6})(?![A-Z0-9])/g);
+  const found = new Set<string>();
+  for (const m of matches) {
+    found.add(`${m[1]}${m[2]}`);
+  }
+  return Array.from(found);
+}
+
 async function unlockRetailTemplateForUser(
   userId: string,
   templateId: string,
   orderId: string | null,
-  amountVnd: number
-) {
+  amountVnd: number,
+  bankTx?: { provider: string; externalTxId: string; amountVnd: number }
+): Promise<boolean> {
   const now = new Date().toISOString();
-  if (orderId) {
-    await dbRun(
-      "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
-      now,
-      orderId,
-      userId
-    );
+  try {
+    await withTransaction(async (tx) => {
+      if (bankTx) {
+        await tx.run(
+          `INSERT INTO consumed_bank_transactions (provider, external_tx_id, order_id, amount_vnd, consumed_at)
+           VALUES (?, ?, ?, ?, ?)`,
+          bankTx.provider,
+          bankTx.externalTxId,
+          orderId || `admin-${templateId}`,
+          bankTx.amountVnd,
+          now
+        );
+      }
+      if (orderId) {
+        await tx.run(
+          "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
+          now,
+          orderId,
+          userId
+        );
+      }
+      await tx.run(
+        `INSERT INTO user_template_purchases (id, user_id, template_id, order_id, amount_vnd, purchased_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (user_id, template_id) DO NOTHING`,
+        crypto.randomUUID(),
+        userId,
+        templateId,
+        orderId,
+        amountVnd,
+        now
+      );
+    });
+    publicCardCache.clear();
+    return true;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/unique|duplicate|constraint/i.test(msg) && bankTx) {
+      // Bank transaction already consumed by another order — prevent replay/reuse
+      return false;
+    }
+    throw err;
   }
-  const existing = await dbGet<{ id: string }>(
-    'SELECT id FROM user_template_purchases WHERE user_id = ? AND template_id = ? LIMIT 1',
-    userId,
-    templateId
-  );
-  if (!existing) {
-    await dbRun(
-      `INSERT INTO user_template_purchases (id, user_id, template_id, order_id, amount_vnd, purchased_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      crypto.randomUUID(),
-      userId,
-      templateId,
-      orderId,
-      amountVnd,
-      now
-    );
-  }
-  publicCardCache.clear();
-  return now;
 }
 
-async function unlockOrderForUser(order: DbVipOrderRow, cardSlug?: string) {
+async function unlockOrderForUser(
+  order: DbVipOrderRow,
+  cardSlug?: string,
+  bankTx?: { provider: string; externalTxId: string; amountVnd: number }
+): Promise<boolean> {
   if (order.order_kind === 'retail-template' && order.template_id) {
     return unlockRetailTemplateForUser(
       order.user_id,
       order.template_id,
       order.id,
-      order.amount_vnd
+      order.amount_vnd,
+      bankTx
     );
   }
-  return unlockVipForUser(order.user_id, order.id, cardSlug);
+  return unlockVipForUser(order.user_id, order.id, cardSlug, bankTx);
 }
 
-async function unlockVipForUser(userId: string, orderId: string, cardSlug?: string) {
+async function unlockVipForUser(
+  userId: string,
+  orderId: string,
+  cardSlug?: string,
+  bankTx?: { provider: string; externalTxId: string; amountVnd: number }
+): Promise<boolean> {
   const now = new Date().toISOString();
-  await dbRun(
-    "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
-    now,
-    orderId,
-    userId
-  );
-  await dbRun(
-    "UPDATE users SET plan_tier = 'vip', vip_activated_at = COALESCE(vip_activated_at, ?), updated_at = ? WHERE id = ?",
-    now,
-    now,
-    userId
-  );
-  await dbRun(
-    'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE user_id = ?',
-    userId
-  );
-
-  if (cardSlug) {
-    await dbRun(
-      'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE slug = ? AND user_id = ?',
-      cardSlug,
-      userId
-    );
+  try {
+    await withTransaction(async (tx) => {
+      if (bankTx) {
+        await tx.run(
+          `INSERT INTO consumed_bank_transactions (provider, external_tx_id, order_id, amount_vnd, consumed_at)
+           VALUES (?, ?, ?, ?, ?)`,
+          bankTx.provider,
+          bankTx.externalTxId,
+          orderId,
+          bankTx.amountVnd,
+          now
+        );
+      }
+      await tx.run(
+        "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
+        now,
+        orderId,
+        userId
+      );
+      await tx.run(
+        "UPDATE users SET plan_tier = 'vip', vip_activated_at = COALESCE(vip_activated_at, ?), updated_at = ? WHERE id = ?",
+        now,
+        now,
+        userId
+      );
+      await tx.run('UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE user_id = ?', userId);
+      if (cardSlug) {
+        await tx.run(
+          'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE slug = ? AND user_id = ?',
+          cardSlug,
+          userId
+        );
+      }
+    });
+    publicCardCache.clear();
+    return true;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/unique|duplicate|constraint/i.test(msg) && bankTx) {
+      return false;
+    }
+    throw err;
   }
-  publicCardCache.clear();
-  return now;
 }
 
 const lastBankFeedPollByOrder = new Map<string, number>();
@@ -1137,21 +1300,37 @@ async function tryAutoVerifyOrderFromBankFeed(
       if (resp.ok) {
         const data = (await resp.json()) as {
           transactions?: Array<{
+            id?: string | number;
+            reference_number?: string;
+            transaction_date?: string;
             amount_in?: string | number;
             transaction_content?: string;
             content?: string;
           }>;
         };
         const targetCode = order.transfer_content.toUpperCase();
-        const codeRegex = new RegExp(`(?<![A-Z0-9])${targetCode}(?![A-Z0-9])`);
-        const matched = (data.transactions || []).find((tx) => {
-          const amountIn = Number(tx.amount_in || 0);
+        for (const tx of data.transactions || []) {
+          const amountIn = parseBankAmountVnd(tx.amount_in);
+          if (amountIn < order.amount_vnd) continue;
           const content = String(tx.transaction_content || tx.content || '').toUpperCase();
-          return amountIn >= order.amount_vnd && codeRegex.test(content);
-        });
-        if (matched) {
-          await unlockOrderForUser(order, cardSlug);
-          return true;
+          const distinctCodes = extractDistinctOrderCodes(content);
+          // Reject multi-code memos so one transfer cannot unlock multiple orders
+          if (distinctCodes.length !== 1 || distinctCodes[0] !== targetCode) continue;
+          const externalTxId = tx.id
+            ? `sepay:${String(tx.id)}`
+            : tx.reference_number
+              ? `sepay-ref:${String(tx.reference_number)}`
+              : `sepay-hash:${crypto
+                  .createHash('sha256')
+                  .update(`${tx.transaction_date || ''}|${amountIn}|${content}`)
+                  .digest('hex')
+                  .slice(0, 32)}`;
+          const unlocked = await unlockOrderForUser(order, cardSlug, {
+            provider: 'sepay',
+            externalTxId,
+            amountVnd: amountIn,
+          });
+          if (unlocked) return true;
         }
       } else if (resp.status === 401 || resp.status === 403) {
         console.warn(`[Thiep 2T Billing] SePay API auth error (${resp.status}). Kiểm tra lại SEPAY_API_TOKEN.`);
@@ -1175,21 +1354,36 @@ async function tryAutoVerifyOrderFromBankFeed(
         const data = (await resp.json()) as {
           data?: {
             records?: Array<{
-              amount?: number;
+              id?: string | number;
+              tid?: string;
+              when?: string;
+              amount?: number | string;
               description?: string;
             }>;
           };
         };
         const targetCode = order.transfer_content.toUpperCase();
-        const codeRegex = new RegExp(`(?<![A-Z0-9])${targetCode}(?![A-Z0-9])`);
-        const matched = (data.data?.records || []).find((tx) => {
-          const amount = Number(tx.amount || 0);
+        for (const tx of data.data?.records || []) {
+          const amount = parseBankAmountVnd(tx.amount);
+          if (amount < order.amount_vnd) continue;
           const desc = String(tx.description || '').toUpperCase();
-          return amount >= order.amount_vnd && codeRegex.test(desc);
-        });
-        if (matched) {
-          await unlockOrderForUser(order, cardSlug);
-          return true;
+          const distinctCodes = extractDistinctOrderCodes(desc);
+          if (distinctCodes.length !== 1 || distinctCodes[0] !== targetCode) continue;
+          const externalTxId = tx.id
+            ? `casso:${String(tx.id)}`
+            : tx.tid
+              ? `casso-tid:${String(tx.tid)}`
+              : `casso-hash:${crypto
+                  .createHash('sha256')
+                  .update(`${tx.when || ''}|${amount}|${desc}`)
+                  .digest('hex')
+                  .slice(0, 32)}`;
+          const unlocked = await unlockOrderForUser(order, cardSlug, {
+            provider: 'casso',
+            externalTxId,
+            amountVnd: amount,
+          });
+          if (unlocked) return true;
         }
       } else if (resp.status === 401 || resp.status === 403) {
         console.warn(`[Thiep 2T Billing] Casso API auth error (${resp.status}). Kiểm tra lại CASSO_API_KEY.`);
@@ -1232,16 +1426,15 @@ app.get('/api/v1/health', async (_req, res) => {
 // AUTHENTICATION ROUTES
 // ----------------------------------------------------------------------------
 app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
-  const { fullName, email, phone, password } = req.body as {
-    fullName?: string;
-    email?: string;
-    phone?: string;
-    password?: string;
-  };
+  const body = (req.body || {}) as Record<string, unknown>;
+  const fullName = typeof body.fullName === 'string' ? body.fullName : '';
+  const email = typeof body.email === 'string' ? body.email : '';
+  const phone = typeof body.phone === 'string' ? body.phone : '';
+  const password = typeof body.password === 'string' ? body.password : '';
 
-  const cleanName = (fullName || '').trim().slice(0, 100);
-  const cleanEmail = (email || '').trim().toLowerCase().slice(0, 160);
-  const cleanPhone = (phone || '').trim().slice(0, 30);
+  const cleanName = fullName.trim().slice(0, 100);
+  const cleanEmail = email.trim().toLowerCase().slice(0, 160);
+  const cleanPhone = phone.trim().slice(0, 30);
 
   if (!cleanName) {
     res.status(400).json({ error: 'Vui lòng nhập họ và tên của bạn.' });
@@ -1294,11 +1487,20 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
 });
 
 app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
-  const { identifier, password } = req.body as { identifier?: string; password?: string };
-  const normalized = (identifier || '').trim().toLowerCase();
+  const body = (req.body || {}) as Record<string, unknown>;
+  const identifier = typeof body.identifier === 'string' ? body.identifier : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  const normalized = identifier.trim().toLowerCase().slice(0, 160);
 
   if (!normalized || !password) {
     res.status(400).json({ error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' });
+    return;
+  }
+
+  if (!loginAccountLimiter.checkKey(`login:${normalized}`)) {
+    res.status(429).json({
+      error: 'Tài khoản này thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+    });
     return;
   }
 
@@ -1308,13 +1510,9 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
     normalized.replace(/\s+/g, '')
   );
 
-  if (!row || !row.password_hash) {
-    res.status(401).json({ error: 'Không tìm thấy tài khoản với Email hoặc SĐT này.' });
-    return;
-  }
-
-  if (!verifyPassword(password, row.password_hash)) {
-    res.status(401).json({ error: 'Mật khẩu chưa chính xác. Vui lòng thử lại.' });
+  if (!row || !row.password_hash || !verifyPassword(password, row.password_hash)) {
+    // Unified error message prevents email/phone account enumeration
+    res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
     return;
   }
 
@@ -1369,9 +1567,22 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
   );
 
   if (row) {
+    // Prevent Pre-Account Takeover: when linking a verified Google identity to a previously
+    // unverified email-registered account (google_sub was NULL), clear the legacy password_hash
+    // so an attacker who pre-registered the victim's email cannot log in with their pre-set password.
+    const shouldClearLegacyPassword = !row.google_sub;
     await dbRun(
-      "UPDATE users SET google_sub = COALESCE(google_sub, ?), avatar_url = COALESCE(?, avatar_url), full_name = CASE WHEN trim(full_name) = '' THEN ? ELSE full_name END, updated_at = ? WHERE id = ?",
+      `UPDATE users
+       SET google_sub = COALESCE(google_sub, ?),
+           password_hash = CASE WHEN ? = 1 THEN NULL ELSE password_hash END,
+           auth_provider = CASE WHEN ? = 1 THEN 'google' ELSE auth_provider END,
+           avatar_url = COALESCE(?, avatar_url),
+           full_name = CASE WHEN trim(full_name) = '' THEN ? ELSE full_name END,
+           updated_at = ?
+       WHERE id = ?`,
       claims.sub,
+      shouldClearLegacyPassword ? 1 : 0,
+      shouldClearLegacyPassword ? 1 : 0,
       claims.avatarUrl,
       claims.fullName,
       now,
@@ -1489,22 +1700,94 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
 // ----------------------------------------------------------------------------
 // WEDDING CARDS ROUTES
 // ----------------------------------------------------------------------------
+function stripPasscodeForPublicView(card: CardRecordPayload): CardRecordPayload {
+  if (!card.customDesign || !('vipPasscode' in card.customDesign)) {
+    return card;
+  }
+  const { vipPasscode: _hidden, ...restDesign } = card.customDesign as Record<string, unknown>;
+  return {
+    ...card,
+    customDesign: restDesign,
+  };
+}
+
+function buildLockedPublicStub(card: CardRecordPayload) {
+  const cd = (card.customDesign || {}) as Record<string, unknown>;
+  return {
+    slug: card.slug,
+    themeId: card.themeId,
+    templateName: card.templateName,
+    isVip: card.isVip,
+    hideBranding: card.hideBranding,
+    groom: {
+      fullName: card.groom.shortName || 'Chú Rể',
+      shortName: card.groom.shortName || 'Chú Rể',
+      roleTitle: '',
+      fatherName: '',
+      motherName: '',
+      familyAddress: '',
+      avatarUrl: '',
+    },
+    bride: {
+      fullName: card.bride.shortName || 'Cô Dâu',
+      shortName: card.bride.shortName || 'Cô Dâu',
+      roleTitle: '',
+      fatherName: '',
+      motherName: '',
+      familyAddress: '',
+      avatarUrl: '',
+    },
+    heroPhotoUrl: card.heroPhotoUrl,
+    weddingDateDisplay: card.weddingDateDisplay,
+    weddingTimeDisplay: '',
+    lunarDateDisplay: '',
+    targetIsoDate: card.targetIsoDate,
+    loveStoryTitle: '',
+    loveStoryText: '',
+    events: [],
+    timeline: [],
+    gallery: [],
+    music: {
+      enabled: false,
+      trackId: card.music?.trackId || 'canon-ivory',
+      trackTitle: '',
+    },
+    bankGroom: { bankId: 'VCB', bankName: '', accountNumber: '', accountHolder: '' },
+    bankBride: { bankId: 'TCB', bankName: '', accountNumber: '', accountHolder: '' },
+    customDesign: {
+      coverLayout: cd.coverLayout,
+      envelope3dStyle: cd.envelope3dStyle,
+      bespokeTemplateId: cd.bespokeTemplateId,
+      cardType: cd.cardType,
+      sharePreviewTitle: cd.sharePreviewTitle,
+      sharePreviewDescription: cd.sharePreviewDescription,
+      requiresPasscode: true,
+    },
+    isPublished: true,
+    updatedAt: card.updatedAt,
+    locked: true,
+    hasPasscode: true,
+  };
+}
+
+function getCardPasscode(card: CardRecordPayload | null | undefined): string {
+  const raw = (card?.customDesign as Record<string, unknown> | undefined)?.vipPasscode;
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
 app.get('/api/v1/cards/public/:slug', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const cacheKey = slug.toLowerCase();
   const cached = publicCardCache.get(cacheKey);
-  if (cached && cached.isPublished) {
-    res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
-    res.json(cached);
-    return;
-  }
+  const card = cached && cached.isPublished ? cached : await getFullCardBySlug(slug);
 
-  const card = await getFullCardBySlug(slug);
   if (!card) {
     res.setHeader('Cache-Control', 'no-store');
     res.status(404).json({ error: 'Không tìm thấy thiệp cưới này.' });
     return;
   }
+
+  const passcode = getCardPasscode(card);
 
   if (!card.isPublished) {
     const user = await getAuthenticatedUser(req);
@@ -1515,7 +1798,8 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
     const headerToken = String(req.headers['x-card-edit-token'] || '');
     const isUserOwner = Boolean(user && ownerRow?.user_id && ownerRow.user_id === user.id);
     const isGuestOwner = Boolean(
-      ownerRow?.edit_secret &&
+      !ownerRow?.user_id &&
+        ownerRow?.edit_secret &&
         headerToken &&
         tokensEqualConstantTime(headerToken, ownerRow.edit_secret)
     );
@@ -1529,9 +1813,84 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
     return;
   }
 
-  publicCardCache.set(cacheKey, card);
+  // Only cache compact cards (< 250 KB) to prevent RAM exhaustion
+  if (!cached) {
+    const approxSize = Buffer.byteLength(JSON.stringify(card), 'utf8');
+    if (approxSize <= 250 * 1024) {
+      publicCardCache.set(cacheKey, card);
+    }
+  }
+
+  // Server-side VIP Passcode gate: NEVER leak plaintext vipPasscode or private card details before PIN unlock
+  if (passcode) {
+    const user = await getAuthenticatedUser(req);
+    const ownerRow = user
+      ? await dbGet<{ user_id: string | null }>(
+          'SELECT user_id FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
+          slug
+        )
+      : undefined;
+    const isUserOwner = Boolean(user && ownerRow?.user_id && ownerRow.user_id === user.id);
+    const unlockToken = String(req.headers['x-card-unlock-token'] || '').trim();
+    const isUnlocked =
+      isUserOwner ||
+      (Boolean(unlockToken) &&
+        verifyCardUnlockToken(unlockToken, slug, hashCardPasscode(passcode)));
+
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (!isUnlocked) {
+      res.json(buildLockedPublicStub(card));
+      return;
+    }
+    res.json(isUserOwner ? card : stripPasscodeForPublicView(card));
+    return;
+  }
+
   res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
-  res.json(card);
+  res.json(stripPasscodeForPublicView(card));
+});
+
+app.post('/api/v1/cards/public/:slug/unlock', async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const limitKey = `${getClientIp(req)}:${slug.toLowerCase()}`;
+  if (!pinUnlockLimiter.checkKey(limitKey)) {
+    res.status(429).json({
+      error: 'Bạn đã nhập sai mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+    });
+    return;
+  }
+
+  const body = (req.body || {}) as Record<string, unknown>;
+  const pin = typeof body.passcode === 'string' ? body.passcode.trim() : '';
+  if (!pin || pin.length > 16) {
+    res.status(400).json({ error: 'Vui lòng nhập mã PIN mở thiệp.' });
+    return;
+  }
+
+  const card = await getFullCardBySlug(slug);
+  if (!card || !card.isPublished) {
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới này.' });
+    return;
+  }
+
+  const expectedPin = getCardPasscode(card);
+  if (!expectedPin) {
+    res.json({ unlocked: true, unlockToken: '', card: stripPasscodeForPublicView(card) });
+    return;
+  }
+
+  if (!tokensEqualConstantTime(pin.toLowerCase(), expectedPin.toLowerCase())) {
+    res.status(403).json({ error: 'Mã PIN không chính xác. Vui lòng hỏi lại cô dâu chú rể nhé!' });
+    return;
+  }
+
+  const unlockToken = signCardUnlockToken(slug, hashCardPasscode(expectedPin));
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.json({
+    unlocked: true,
+    unlockToken,
+    card: stripPasscodeForPublicView(card),
+  });
 });
 
 app.get('/api/v1/cards/mine', async (req, res) => {
@@ -1549,8 +1908,6 @@ app.get('/api/v1/cards/mine', async (req, res) => {
   const hydrated = await Promise.all(rows.map(hydrateCardRow));
   res.json(hydrated);
 });
-
-const RESERVED_DEMO_SLUGS = new Set<string>(['hoang-nam-minh-anh']);
 
 app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
   const user = await getAuthenticatedUser(req);
@@ -1634,8 +1991,8 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     }
   }
 
-  // 1) STRICT RETAIL-EXCLUSIVE TEMPLATE CHECK (sold separately, e.g. 349k — NOT included in 99k VIP!)
-  const retailTpl = resolvePayloadRetailTemplate(rawPayload);
+  // 1) STRICT RETAIL-EXCLUSIVE TEMPLATE CHECK (sold separately, e.g. 349k / 139k — NOT included in 99k VIP!)
+  const retailTpl = resolvePayloadRetailTemplate(rawPayload, slug);
   let hasRetailEntitlement = false;
   if (retailTpl) {
     if (!user) {
@@ -1653,7 +2010,7 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     }
   }
 
-  // 2) Standard VIP check (skipped if user owns this standalone retail template, since 349k includes full privileges!)
+  // 2) Standard VIP check (skipped if user owns this standalone retail template, since retail includes full privileges!)
   const isVipUser = Boolean(user && user.plan_tier === 'vip');
   const hasFullCardPrivilege = isVipUser || hasRetailEntitlement;
   if (!hasRetailEntitlement) {
@@ -1673,6 +2030,12 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
   }
 
   const sanitized = sanitizeCardPayloadUrls(rawPayload);
+  // Strip bespoke retail metadata unless user actually owns that retail template
+  if (!hasRetailEntitlement && sanitized.customDesign) {
+    delete sanitized.customDesign.bespokeTemplateId;
+    delete sanitized.customDesign.bespokeData;
+    delete sanitized.customDesign.oliveVinylData;
+  }
   if (sanitized.customDesign) {
     const customSize = Buffer.byteLength(JSON.stringify(sanitized.customDesign), 'utf8');
     if (customSize > 64 * 1024) {
@@ -1696,12 +2059,18 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     hasFullCardPrivilege
   );
 
-  const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
-  await dbRun('UPDATE wedding_cards SET edit_secret = ? WHERE slug = ?', editSecret, slug);
-  publicCardCache.delete(slug.toLowerCase());
+  // Only issue edit_secret for anonymous/guest cards; user-owned cards authorize strictly via JWT
+  if (!user) {
+    const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
+    await dbRun('UPDATE wedding_cards SET edit_secret = ? WHERE slug = ?', editSecret, slug);
+    publicCardCache.delete(slug.toLowerCase());
+    res.setHeader('X-Card-Edit-Token', editSecret);
+    res.json({ ...saved, editToken: editSecret });
+    return;
+  }
 
-  res.setHeader('X-Card-Edit-Token', editSecret);
-  res.json({ ...saved, editToken: editSecret });
+  publicCardCache.delete(slug.toLowerCase());
+  res.json(saved);
 });
 
 // ----------------------------------------------------------------------------
@@ -1722,12 +2091,14 @@ app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
 
   const user = await getAuthenticatedUser(req);
   const headerToken = String(req.headers['x-card-edit-token'] || '');
-  const isOwner = Boolean(
-    (user && cardRow.user_id && cardRow.user_id === user.id) ||
-      (cardRow.edit_secret &&
-        headerToken &&
-        tokensEqualConstantTime(headerToken, cardRow.edit_secret))
-  );
+  // If card is owned by a registered user, require matching JWT ONLY (never allow stale localStorage edit_secret)
+  const isOwner = cardRow.user_id
+    ? Boolean(user && cardRow.user_id === user.id)
+    : Boolean(
+        cardRow.edit_secret &&
+          headerToken &&
+          tokensEqualConstantTime(headerToken, cardRow.edit_secret)
+      );
 
   if (!isOwner) {
     res.status(403).json({ error: 'Bạn không có quyền xem danh sách xác nhận tham dự.' });
@@ -1735,7 +2106,7 @@ app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
   }
 
   const rows = await dbAll<Record<string, unknown>>(
-    'SELECT * FROM rsvp_submissions WHERE card_id = ? ORDER BY created_at DESC',
+    'SELECT * FROM rsvp_submissions WHERE card_id = ? ORDER BY created_at DESC LIMIT 2000',
     cardRow.id
   );
 
@@ -1754,19 +2125,71 @@ app.get('/api/v1/cards/:slug/rsvps', async (req, res) => {
   );
 });
 
+app.delete('/api/v1/cards/:slug/rsvps/:rsvpId', cardWriteLimiter, async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const rsvpId = String(req.params.rsvpId || '').trim();
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1', slug);
+  if (!cardRow) {
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới.' });
+    return;
+  }
+  const user = await getAuthenticatedUser(req);
+  const headerToken = String(req.headers['x-card-edit-token'] || '');
+  const isOwner = cardRow.user_id
+    ? Boolean(user && cardRow.user_id === user.id)
+    : Boolean(
+        cardRow.edit_secret &&
+          headerToken &&
+          tokensEqualConstantTime(headerToken, cardRow.edit_secret)
+      );
+  if (!isOwner) {
+    res.status(403).json({ error: 'Bạn không có quyền xóa phản hồi RSVP của thiệp này.' });
+    return;
+  }
+  await dbRun('DELETE FROM rsvp_submissions WHERE id = ? AND card_id = ?', rsvpId, cardRow.id);
+  res.json({ deleted: true, id: rsvpId });
+});
+
 app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
   const slug = String(req.params.slug || '').trim();
-  const { guestName, phone, status, guestCount, side, note } = req.body as {
-    guestName?: string;
-    phone?: string;
-    status?: 'attending' | 'declined';
-    guestCount?: number;
-    side?: 'groom' | 'bride';
-    note?: string;
-  };
+  const body = (req.body || {}) as Record<string, unknown>;
 
-  if (!guestName || !guestName.trim()) {
+  // Honeypot trap for spam bots
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    res.status(201).json({
+      id: crypto.randomUUID(),
+      slug,
+      guestName: typeof body.guestName === 'string' ? body.guestName.trim().slice(0, 100) : 'Khách mời',
+      phone: '',
+      status: 'attending',
+      guestCount: 1,
+      side: 'groom',
+      note: '',
+      createdAt: new Date().toISOString(),
+    });
+    return;
+  }
+
+  const guestName = typeof body.guestName === 'string' ? body.guestName.trim() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const status = body.status === 'declined' ? 'declined' : 'attending';
+  const guestCount = body.guestCount;
+  const side = body.side === 'bride' ? 'bride' : 'groom';
+  const note = typeof body.note === 'string' ? body.note.trim() : '';
+
+  if (!guestName) {
     res.status(400).json({ error: 'Vui lòng nhập họ tên khách mời.' });
+    return;
+  }
+
+  if (!rsvpSlugLimiter.checkKey(`${getClientIp(req)}:${slug.toLowerCase()}`)) {
+    res.status(429).json({
+      error: 'Bạn đã gửi xác nhận tham dự nhiều lần cho thiệp này. Vui lòng thử lại sau.',
+    });
     return;
   }
 
@@ -1797,12 +2220,13 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
 
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
-  const cleanStatus = status === 'declined' ? 'declined' : 'attending';
+  const cleanName = guestName.slice(0, 100);
+  const cleanPhone = (phone || 'Chưa cung cấp').slice(0, 30);
+  const cleanNote = note.slice(0, 500);
   const cleanCount =
-    cleanStatus === 'attending'
+    status === 'attending'
       ? Math.max(1, Math.min(50, Math.floor(Number(guestCount) || 1)))
       : 0;
-  const cleanSide = side === 'bride' ? 'bride' : 'groom';
 
   await dbRun(
     `INSERT INTO rsvp_submissions (id, card_id, slug, guest_name, phone, status, guest_count, side, note, created_at)
@@ -1810,24 +2234,24 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
     id,
     cardRow.id,
     slug,
-    guestName.trim().slice(0, 100),
-    (phone || 'Chưa cung cấp').trim().slice(0, 30),
-    cleanStatus,
+    cleanName,
+    cleanPhone,
+    status,
     cleanCount,
-    cleanSide,
-    (note || '').trim().slice(0, 500),
+    side,
+    cleanNote,
     createdAt
   );
 
   res.status(201).json({
     id,
     slug,
-    guestName: guestName.trim().slice(0, 100),
-    phone: (phone || 'Chưa cung cấp').trim().slice(0, 30),
-    status: cleanStatus,
+    guestName: cleanName,
+    phone: cleanPhone,
+    status,
     guestCount: cleanCount,
-    side: cleanSide,
-    note: (note || '').trim().slice(0, 500),
+    side,
+    note: cleanNote,
     createdAt,
   });
 });
@@ -1843,7 +2267,7 @@ app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
   }
 
   const rows = await dbAll<Record<string, unknown>>(
-    'SELECT * FROM guestbook_wishes WHERE lower(slug) = lower(?) AND is_approved = 1 ORDER BY created_at DESC',
+    'SELECT * FROM guestbook_wishes WHERE lower(slug) = lower(?) AND is_approved = 1 ORDER BY created_at DESC LIMIT 500',
     slug
   );
 
@@ -1861,16 +2285,65 @@ app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
   res.json(items);
 });
 
+app.delete('/api/v1/cards/:slug/wishes/:wishId', cardWriteLimiter, async (req, res) => {
+  const slug = String(req.params.slug || '').trim();
+  const wishId = String(req.params.wishId || '').trim();
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1', slug);
+  if (!cardRow) {
+    res.status(404).json({ error: 'Không tìm thấy thiệp cưới.' });
+    return;
+  }
+  const user = await getAuthenticatedUser(req);
+  const headerToken = String(req.headers['x-card-edit-token'] || '');
+  const isOwner = cardRow.user_id
+    ? Boolean(user && cardRow.user_id === user.id)
+    : Boolean(
+        cardRow.edit_secret &&
+          headerToken &&
+          tokensEqualConstantTime(headerToken, cardRow.edit_secret)
+      );
+  if (!isOwner) {
+    res.status(403).json({ error: 'Bạn không có quyền xóa lời chúc của thiệp này.' });
+    return;
+  }
+  await dbRun('DELETE FROM guestbook_wishes WHERE id = ? AND card_id = ?', wishId, cardRow.id);
+  publicWishesCache.delete(slug.toLowerCase());
+  res.json({ deleted: true, id: wishId });
+});
+
 app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => {
   const slug = String(req.params.slug || '').trim();
-  const { authorName, relationship, message } = req.body as {
-    authorName?: string;
-    relationship?: string;
-    message?: string;
-  };
+  const body = (req.body || {}) as Record<string, unknown>;
 
-  if (!authorName?.trim() || !message?.trim()) {
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    res.status(201).json({
+      id: crypto.randomUUID(),
+      slug,
+      authorName: typeof body.authorName === 'string' ? body.authorName.trim().slice(0, 100) : 'Khách mời',
+      relationship: 'Khách mời thân thiết',
+      message: typeof body.message === 'string' ? body.message.trim().slice(0, 1000) : '',
+      createdAt: new Date().toISOString(),
+    });
+    return;
+  }
+
+  const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : '';
+  const relationship = typeof body.relationship === 'string' ? body.relationship.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+  if (!authorName || !message) {
     res.status(400).json({ error: 'Vui lòng nhập tên và lời chúc.' });
+    return;
+  }
+
+  if (!wishSlugLimiter.checkKey(`${getClientIp(req)}:${slug.toLowerCase()}`)) {
+    res.status(429).json({
+      error: 'Bạn đã gửi quá nhiều lời chúc liên tiếp cho thiệp này. Vui lòng đợi ít phút rồi thử lại.',
+    });
     return;
   }
 
@@ -1899,9 +2372,29 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
     return;
   }
 
+  const cleanAuthor = authorName.slice(0, 100);
+  const rel = (relationship || 'Khách mời thân thiết').slice(0, 80);
+  const cleanMessage = message.slice(0, 1000);
+
+  // Suppress accidental/spam identical duplicate wishes within 5 minutes
+  const recentDup = await dbGet<{ created_at: string }>(
+    'SELECT created_at FROM guestbook_wishes WHERE card_id = ? AND lower(author_name) = lower(?) AND message = ? ORDER BY created_at DESC LIMIT 1',
+    cardRow.id,
+    cleanAuthor,
+    cleanMessage
+  );
+  if (recentDup) {
+    const dupAgeMs = Date.now() - new Date(recentDup.created_at).getTime();
+    if (Number.isFinite(dupAgeMs) && dupAgeMs < 5 * 60 * 1000) {
+      res.status(429).json({
+        error: 'Lời chúc này vừa được gửi trước đó. Bạn hãy chờ ít phút nếu muốn gửi thêm lời chúc mới nhé!',
+      });
+      return;
+    }
+  }
+
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
-  const rel = (relationship || 'Khách mời thân thiết').trim().slice(0, 80);
 
   await dbRun(
     `INSERT INTO guestbook_wishes (id, card_id, slug, author_name, relationship, message, is_approved, created_at)
@@ -1909,9 +2402,9 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
     id,
     cardRow.id,
     slug,
-    authorName.trim().slice(0, 100),
+    cleanAuthor,
     rel,
-    message.trim().slice(0, 1000),
+    cleanMessage,
     createdAt
   );
   publicWishesCache.delete(slug.toLowerCase());
@@ -1919,9 +2412,9 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
   res.status(201).json({
     id,
     slug,
-    authorName: authorName.trim().slice(0, 100),
+    authorName: cleanAuthor,
     relationship: rel,
-    message: message.trim().slice(0, 1000),
+    message: cleanMessage,
     createdAt,
   });
 });
@@ -1976,9 +2469,14 @@ app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
     return;
   }
 
-  const cardRow = cardSlug
-    ? await dbGet<{ id: string }>('SELECT id FROM wedding_cards WHERE slug = ? LIMIT 1', cardSlug)
-    : undefined;
+  const cardRow =
+    typeof cardSlug === 'string' && cardSlug.trim()
+      ? await dbGet<{ id: string }>(
+          'SELECT id FROM wedding_cards WHERE slug = ? AND user_id = ? LIMIT 1',
+          cardSlug.trim(),
+          user.id
+        )
+      : undefined;
 
   const existingPending = await dbGet<DbVipOrderRow>(
     "SELECT * FROM vip_orders WHERE user_id = ? AND order_kind = 'retail-template' AND template_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
@@ -2019,20 +2517,17 @@ app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
   res.status(201).json(serializeVipOrder(created));
 });
 
-// Admin manual retail template unlock endpoint (protected by VIETQR_WEBHOOK_SECRET)
+// Admin manual retail template unlock endpoint (protected by dedicated ADMIN_API_SECRET, NOT webhook secret)
 app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (req, res) => {
-  const secret = (process.env.VIETQR_WEBHOOK_SECRET || '').trim();
-  const provided = String(req.headers['x-webhook-secret'] || '').trim();
-  if (!secret || !provided || !tokensEqualConstantTime(provided, secret)) {
-    res.status(401).json({ error: 'Không có quyền quản trị.' });
+  const secret = (process.env.ADMIN_API_SECRET || '').trim();
+  const provided = String(req.headers['x-admin-secret'] || '').trim();
+  if (!secret || secret.length < 24 || !provided || !tokensEqualConstantTime(provided, secret)) {
+    res.status(401).json({ error: 'Không có quyền quản trị (yêu cầu ADMIN_API_SECRET riêng biệt).' });
     return;
   }
-  const { identifier, templateId } = (req.body || {}) as {
-    identifier?: string;
-    templateId?: string;
-  };
-  const cleanId = (identifier || '').trim().toLowerCase();
-  const cleanTemplateId = (templateId || '').trim();
+  const body = (req.body || {}) as Record<string, unknown>;
+  const cleanId = typeof body.identifier === 'string' ? body.identifier.trim().toLowerCase() : '';
+  const cleanTemplateId = typeof body.templateId === 'string' ? body.templateId.trim() : '';
   const specsToGrant =
     cleanTemplateId === 'all'
       ? Object.values(RETAIL_TEMPLATE_CATALOG)
@@ -2058,6 +2553,9 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
   for (const spec of specsToGrant) {
     await unlockRetailTemplateForUser(targetUser.id, spec.id, null, spec.amountVnd);
   }
+  console.log(
+    `[Thiep 2T Admin Audit] Granted [${specsToGrant.map((s) => s.id).join(', ')}] to user ${targetUser.email} (${targetUser.id})`
+  );
   res.json({
     success: true,
     user: await toPublicUserWithPurchases(targetUser),
@@ -2080,9 +2578,14 @@ app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
   }
 
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
-  const cardRow = cardSlug
-    ? await dbGet<{ id: string }>('SELECT id FROM wedding_cards WHERE slug = ? LIMIT 1', cardSlug)
-    : undefined;
+  const cardRow =
+    typeof cardSlug === 'string' && cardSlug.trim()
+      ? await dbGet<{ id: string }>(
+          'SELECT id FROM wedding_cards WHERE slug = ? AND user_id = ? LIMIT 1',
+          cardSlug.trim(),
+          user.id
+        )
+      : undefined;
 
   const existingPending = await dbGet<DbVipOrderRow>(
     "SELECT * FROM vip_orders WHERE user_id = ? AND coalesce(order_kind, 'vip') = 'vip' AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
@@ -2223,16 +2726,18 @@ app.post(
       ).toUpperCase();
       const rawCodeField = String(record.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const rawAmountVal = record.transferAmount ?? record.amount_in ?? record.amount ?? 0;
-      const amount =
-        typeof rawAmountVal === 'number'
-          ? rawAmountVal
-          : Number(String(rawAmountVal).replace(/[^\d.]/g, '')) || 0;
+      const amount = parseBankAmountVnd(rawAmountVal);
+      if (amount <= 0) continue;
 
+      const distinctCodes = extractDistinctOrderCodes(content);
       const directCodeMatch = /^(VIP|RTL)[A-Z0-9]{6}$/.test(rawCodeField) ? rawCodeField : null;
-      const contentCodeMatch = content.match(/(?<![A-Z0-9])(VIP|RTL)[\s-]?([A-Z0-9]{6})(?![A-Z0-9])/);
+      // Reject ambiguous multi-order memos so 1 bank transfer cannot unlock multiple orders
+      if (distinctCodes.length > 1) {
+        console.warn('[Thiep 2T Billing] Ignored multi-order transfer memo:', distinctCodes);
+        continue;
+      }
       const transferCode =
-        directCodeMatch ||
-        (contentCodeMatch ? `${contentCodeMatch[1]}${contentCodeMatch[2]}` : null);
+        distinctCodes.length === 1 ? distinctCodes[0] : directCodeMatch;
       if (!transferCode) continue;
 
       const order = await dbGet<DbVipOrderRow>(
@@ -2246,8 +2751,25 @@ app.post(
         continue;
       }
       if (amount >= order.amount_vnd) {
-        await unlockOrderForUser(order);
-        matchedOrders.push(order.id);
+        const rawTxId =
+          record.id ?? record.referenceCode ?? record.reference_number ?? record.tid ?? '';
+        const externalTxId = rawTxId
+          ? `webhook:${String(rawTxId)}`
+          : `webhook-hash:${crypto
+              .createHash('sha256')
+              .update(
+                `${String(record.transactionDate || record.when || '')}|${amount}|${content}`
+              )
+              .digest('hex')
+              .slice(0, 32)}`;
+        const unlocked = await unlockOrderForUser(order, undefined, {
+          provider: 'webhook',
+          externalTxId,
+          amountVnd: amount,
+        });
+        if (unlocked) {
+          matchedOrders.push(order.id);
+        }
       }
     }
 
@@ -2292,7 +2814,7 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
 
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
-  const allowDemoConfirm = !IS_PRODUCTION;
+  const allowDemoConfirm = !IS_PRODUCTION && process.env.ALLOW_DEMO_BILLING_CONFIRM === 'true';
 
   if (order.status !== 'paid') {
     if (hasBankApi) {
@@ -2430,6 +2952,8 @@ function matchesMediaMagicBytes(buf: Buffer, ext: string): boolean {
   }
 }
 
+const pendingUploadBytesByUser = new Map<string, number>();
+
 app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
   const user = await getAuthenticatedUser(req);
   if (!user) {
@@ -2446,7 +2970,9 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
-  const { fileName, dataUrl } = req.body as { fileName?: string; dataUrl?: string };
+  const body = (req.body || {}) as Record<string, unknown>;
+  const fileName = typeof body.fileName === 'string' ? body.fileName : '';
+  const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl : '';
   if (!fileName || !dataUrl || !dataUrl.startsWith('data:')) {
     res.status(400).json({ error: 'Dữ liệu file tải lên không hợp lệ.' });
     return;
@@ -2493,6 +3019,8 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
+  // Reserve storage quota in-flight per user to prevent concurrent TOCTOU quota bypass
+  const pendingBytes = pendingUploadBytesByUser.get(user.id) || 0;
   const usageRow = await dbGet<{ total: number | string }>(
     'SELECT COALESCE(SUM(size_bytes), 0) AS total FROM media_uploads WHERE user_id = ?',
     user.id
@@ -2500,7 +3028,7 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
   const currentUsage = Number(usageRow?.total || 0);
   const quotaBytes =
     user.plan_tier === 'vip' ? VIP_STORAGE_QUOTA_BYTES : FREE_STORAGE_QUOTA_BYTES;
-  if (currentUsage + buffer.length > quotaBytes) {
+  if (currentUsage + pendingBytes + buffer.length > quotaBytes) {
     const quotaMb = Math.round(quotaBytes / (1024 * 1024));
     res.status(413).json({
       error: `Tài khoản đã vượt giới hạn dung lượng lưu trữ (${quotaMb} MB). Vui lòng nâng cấp VIP hoặc chọn ảnh nhẹ hơn.`,
@@ -2508,52 +3036,62 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
-  const origExt = path.extname(fileName);
-  const safeBase = path
-    .basename(fileName, origExt)
-    .replace(/[^a-zA-Z0-9-_]/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
-  const mediaBaseId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${safeBase || 'media'}`;
-  const finalName = `${mediaBaseId}${safeExt}`;
-  let publicUrl = `/uploads/${finalName}`;
-  let storedPath = finalName;
+  pendingUploadBytesByUser.set(user.id, pendingBytes + buffer.length);
+  try {
+    const origExt = path.extname(fileName);
+    const safeBase = path
+      .basename(fileName, origExt)
+      .replace(/[^a-zA-Z0-9-_]/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    const mediaBaseId = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${safeBase || 'media'}`;
+    const finalName = `${mediaBaseId}${safeExt}`;
+    let publicUrl = `/uploads/${finalName}`;
+    let storedPath = finalName;
 
-  if (isCloudinaryConfigured()) {
-    publicUrl = await uploadBufferToCloudinary({
-      publicId: mediaBaseId,
-      fileName: finalName,
-      body: buffer,
-      contentType: mimeType,
+    if (isCloudinaryConfigured()) {
+      publicUrl = await uploadBufferToCloudinary({
+        publicId: mediaBaseId,
+        fileName: finalName,
+        body: buffer,
+        contentType: mimeType,
+      });
+      storedPath = publicUrl;
+    } else if (isR2Configured()) {
+      publicUrl = await uploadBufferToR2({
+        key: `uploads/${finalName}`,
+        body: buffer,
+        contentType: mimeType,
+      });
+      storedPath = publicUrl;
+    } else {
+      const outPath = path.join(UPLOADS_DIR, finalName);
+      fs.writeFileSync(outPath, buffer);
+    }
+
+    await dbRun(
+      `INSERT INTO media_uploads (id, user_id, file_path, mime_type, size_bytes, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      crypto.randomUUID(),
+      user.id,
+      storedPath,
+      mimeType,
+      buffer.length,
+      new Date().toISOString()
+    );
+
+    res.status(201).json({
+      publicUrl,
+      fileName,
     });
-    storedPath = publicUrl;
-  } else if (isR2Configured()) {
-    publicUrl = await uploadBufferToR2({
-      key: `uploads/${finalName}`,
-      body: buffer,
-      contentType: mimeType,
-    });
-    storedPath = publicUrl;
-  } else {
-    const outPath = path.join(UPLOADS_DIR, finalName);
-    fs.writeFileSync(outPath, buffer);
+  } finally {
+    const cur = (pendingUploadBytesByUser.get(user.id) || 0) - buffer.length;
+    if (cur <= 0) {
+      pendingUploadBytesByUser.delete(user.id);
+    } else {
+      pendingUploadBytesByUser.set(user.id, cur);
+    }
   }
-
-  await dbRun(
-    `INSERT INTO media_uploads (id, user_id, file_path, mime_type, size_bytes, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    crypto.randomUUID(),
-    user.id,
-    storedPath,
-    mimeType,
-    buffer.length,
-    new Date().toISOString()
-  );
-
-  res.status(201).json({
-    publicUrl,
-    fileName,
-  });
 });
 
 // Public Contact Form endpoint: saves to DB + emails straight to lienhe@thiep2t.id.vn (no client Mail app needed!)
@@ -2622,15 +3160,10 @@ app.post('/api/v1/contact', contactSubmitLimiter, async (req, res) => {
     ).catch(() => undefined);
   }
 
-  const publicWeb3FormsKey = (process.env.WEB3FORMS_ACCESS_KEY || '').trim();
-
   res.status(201).json({
     id,
     saved: true,
     emailDelivered: mailResult.delivered,
-    ...(mailResult.delivered || !publicWeb3FormsKey
-      ? {}
-      : { clientWeb3FormsKey: publicWeb3FormsKey }),
     createdAt,
   });
 });

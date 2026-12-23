@@ -157,24 +157,28 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     }
   }, [isOpen, isAuthenticated, alreadyOwned, initRetailOrder]);
 
-  // Countdown timer for active pending order
+  const orderId = order?.id ?? null;
+  const orderStatus = order?.status ?? null;
+  const isOrderPending = orderStatus === 'pending' && secondsLeft > 0;
+
+  // Countdown timer for active pending order (depends on primitive orderId/status so 4s polling doesn't drift timer)
   useEffect(() => {
-    if (!isOpen || !order || order.status !== 'pending' || alreadyOwned) return;
+    if (!isOpen || !orderId || orderStatus !== 'pending' || alreadyOwned) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isOpen, order, alreadyOwned]);
+  }, [isOpen, orderId, orderStatus, alreadyOwned]);
 
-  // Automatic 4-second live polling against MB Bank / SePay / Casso webhook status
+  // Automatic 4-second live polling against MB Bank / SePay / Casso webhook status + focus refresh
   useEffect(() => {
-    if (!isOpen || !isAuthenticated || !order || order.status !== 'pending' || alreadyOwned) {
+    if (!isOpen || !isAuthenticated || !orderId || !isOrderPending || alreadyOwned) {
       return;
     }
     let active = true;
     const poll = async () => {
       try {
-        const res = await apiClient.getVipOrderStatus(order.id, cardSlug);
+        const res = await apiClient.getVipOrderStatus(orderId, cardSlug);
         if (!active) return;
         setOrder(res);
         const nowOwns =
@@ -194,15 +198,26 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
       }
     };
 
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void poll();
+      }
+    };
+
     const intervalId = window.setInterval(() => void poll(), 4000);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     return () => {
       active = false;
       window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [
     isOpen,
     isAuthenticated,
-    order,
+    orderId,
+    isOrderPending,
     alreadyOwned,
     cardSlug,
     templateId,

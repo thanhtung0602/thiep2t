@@ -692,9 +692,19 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxIndex, card.gallery.length]);
 
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
+  const [wishError, setWishError] = useState<string | null>(null);
+  const lastRsvpAtRef = useRef(0);
+  const lastWishAtRef = useRef(0);
+
   const handleSubmitRsvp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rsvpName.trim()) return;
+    if (rsvpSubmitting || !rsvpName.trim()) return;
+    if (Date.now() - lastRsvpAtRef.current < 5000) {
+      setRsvpError('Bạn vừa gửi xác nhận, vui lòng đợi vài giây trước khi gửi lại.');
+      return;
+    }
+    setRsvpSubmitting(true);
     setRsvpError(null);
 
     try {
@@ -710,6 +720,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         side: rsvpSide,
         note: rsvpNote.trim(),
       });
+      lastRsvpAtRef.current = Date.now();
 
       setRsvpToast(
         rsvpStatus === 'attending'
@@ -728,19 +739,24 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           ? err.message
           : 'Không thể gửi xác nhận RSVP lúc này. Vui lòng thử lại.'
       );
+    } finally {
+      setRsvpSubmitting(false);
     }
   };
 
   const handleSubmitWish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (wishSubmitting || !wishAuthor.trim() || !wishMessage.trim()) return;
+    if (Date.now() - lastWishAtRef.current < 5000) {
+      setWishError('Bạn vừa gửi lời chúc, vui lòng chờ vài giây trước khi gửi tiếp.');
+      return;
+    }
 
     const cleanAuthor = wishAuthor.trim();
     const cleanRelation = wishRelation.trim() || 'Khách mời thân thiết';
     const cleanMessage = wishMessage.trim();
     const tempId = `optimistic-${Date.now()}`;
 
-    // Instant optimistic append so guest sees their wish immediately with ZERO reload!
     const optimisticEntry: GuestbookWish = {
       id: tempId,
       slug: card.slug,
@@ -752,16 +768,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     setOptimisticWishes((prev) => [optimisticEntry, ...prev]);
     setLatestWishId(tempId);
     setWishSubmitting(true);
-    setWishAuthor('');
-    setWishRelation('');
-    setWishMessage('');
-    handleSendHeartBurst();
-    setWishToast(
-      isBirthday
-        ? `Cảm ơn ${cleanAuthor}! Lời chúc sinh nhật ngọt ngào của bạn đã được lưu giữ ❤️`
-        : `Cảm ơn ${cleanAuthor}! Lời chúc phúc ấm áp của bạn đã được gửi tới ${card.groom.shortName} & ${card.bride.shortName} ❤️`
-    );
-    window.setTimeout(() => setWishToast(null), 5000);
+    setWishError(null);
 
     try {
       await submitWish({
@@ -770,10 +777,25 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         relationship: cleanRelation,
         message: cleanMessage,
       });
-    } catch {
-      // Even if remote sync is delayed, optimistic entry keeps UX smooth; notify subtly
-      setWishToast('Đã ghi nhận lời chúc của bạn! (Đang đồng bộ máy chủ...)');
-      window.setTimeout(() => setWishToast(null), 4000);
+      lastWishAtRef.current = Date.now();
+      setWishAuthor('');
+      setWishRelation('');
+      setWishMessage('');
+      handleSendHeartBurst();
+      setWishToast(
+        isBirthday
+          ? `Cảm ơn ${cleanAuthor}! Lời chúc sinh nhật ngọt ngào của bạn đã được lưu giữ ❤️`
+          : `Cảm ơn ${cleanAuthor}! Lời chúc phúc ấm áp của bạn đã được gửi tới ${card.groom.shortName} & ${card.bride.shortName} ❤️`
+      );
+      window.setTimeout(() => setWishToast(null), 5000);
+    } catch (err) {
+      // Roll back optimistic wish on real server rejection (e.g. 429 spam limit or offline)
+      setOptimisticWishes((prev) => prev.filter((item) => item.id !== tempId));
+      setWishError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể gửi lời chúc lúc này. Vui lòng thử lại sau.'
+      );
     } finally {
       setWishSubmitting(false);
     }
@@ -2258,15 +2280,16 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
                         <button
                           type="submit"
+                          disabled={rsvpSubmitting}
                           style={
                             customDesign?.customAccentColor
                               ? { backgroundColor: customDesign.customAccentColor, color: '#FFFFFF' }
                               : undefined
                           }
-                          className={`luxury-shimmer-surface inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-2.5 text-xs font-semibold sm:text-sm ${tokens.buttonTextOnAccent} shadow-sm transition`}
+                          className={`luxury-shimmer-surface inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full ${tokens.accentBg} ${tokens.accentBgHover} py-2.5 text-xs font-semibold sm:text-sm ${tokens.buttonTextOnAccent} shadow-sm transition disabled:opacity-60`}
                         >
                           <Send className="h-3.5 w-3.5 shrink-0" />
-                          <span>Gửi Xác Nhận Tham Dự</span>
+                          <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi Xác Nhận Tham Dự'}</span>
                         </button>
                       </form>
                     </div>
@@ -2278,12 +2301,18 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                           <span>{wishToast}</span>
                         </div>
                       )}
+                      {wishError && (
+                        <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-700">
+                          {wishError}
+                        </div>
+                      )}
 
                       <form onSubmit={handleSubmitWish} className="space-y-2.5">
                         <div className={`grid ${formTwoColClass} gap-2.5`}>
                           <input
                             type="text"
                             required
+                            maxLength={80}
                             value={wishAuthor}
                             onChange={(e) => setWishAuthor(e.target.value)}
                             placeholder="Tên của bạn *"
@@ -2291,6 +2320,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                           />
                           <input
                             type="text"
+                            maxLength={60}
                             value={wishRelation}
                             onChange={(e) => setWishRelation(e.target.value)}
                             placeholder="Mối quan hệ (vd: Bạn đại học)"
@@ -2300,6 +2330,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
                         <textarea
                           rows={2}
                           required
+                          maxLength={600}
                           value={wishMessage}
                           onChange={(e) => setWishMessage(e.target.value)}
                           placeholder={
@@ -2542,7 +2573,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/92 p-4"
             onClick={() => setLightboxIndex(null)}
             onTouchStart={(e) => {
               lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;

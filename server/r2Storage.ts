@@ -138,6 +138,7 @@ export async function uploadBufferToR2(params: {
     method: 'PUT',
     headers: signed.headers,
     body: new Uint8Array(params.body),
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!resp.ok) {

@@ -755,7 +755,7 @@ const StandardCreateEditorPage: React.FC = () => {
       return;
     }
     const trimmed = newGalleryUrl.trim();
-    if (!trimmed) return;
+    if (!trimmed || !/^https?:\/\//i.test(trimmed)) return;
     updateDraft((prev) => ({
       ...prev,
       gallery: [...prev.gallery, trimmed],

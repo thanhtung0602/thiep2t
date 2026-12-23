@@ -1454,13 +1454,13 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
       >
         {/* Subtle Botanical Shadow Framing */}
         <img
-          src="/images/covers/floral-sage-garden.webp"
+          src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute -left-14 -top-12 w-56 opacity-20 sm:w-72"
         />
         <img
-          src="/images/covers/floral-sage-garden.webp"
+          src="/images/covers/floral-nordic-sage.webp"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-14 -right-14 w-56 rotate-180 opacity-20 sm:w-72"

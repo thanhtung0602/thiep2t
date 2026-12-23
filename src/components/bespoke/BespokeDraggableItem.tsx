@@ -58,6 +58,7 @@ export const BespokeDraggableItem: React.FC<BespokeDraggableItemProps> = ({
   children,
 }) => {
   const boxRef = useRef<HTMLDivElement | null>(null);
+  const activeDragCleanupRef = useRef<(() => void) | null>(null);
   const [dragging, setDragging] = useState(false);
   const [liveOffset, setLiveOffset] = useState<{ x: number; y: number } | null>(null);
 
@@ -67,10 +68,17 @@ export const BespokeDraggableItem: React.FC<BespokeDraggableItemProps> = ({
 
   useEffect(() => {
     if (!isInteractive) {
+      activeDragCleanupRef.current?.();
       setDragging(false);
       setLiveOffset(null);
     }
   }, [isInteractive]);
+
+  useEffect(() => {
+    return () => {
+      activeDragCleanupRef.current?.();
+    };
+  }, []);
 
   if (override?.hidden) {
     return null;
@@ -120,10 +128,16 @@ export const BespokeDraggableItem: React.FC<BespokeDraggableItemProps> = ({
       setLiveOffset({ x: curX, y: curY });
     };
 
-    const handleUp = () => {
+    const cleanup = () => {
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
       window.removeEventListener('pointercancel', handleUp);
+      window.removeEventListener('blur', handleUp);
+      activeDragCleanupRef.current = null;
+    };
+
+    const handleUp = () => {
+      cleanup();
       setDragging(false);
       setLiveOffset(null);
       if (curX !== initX || curY !== initY) {
@@ -131,9 +145,11 @@ export const BespokeDraggableItem: React.FC<BespokeDraggableItemProps> = ({
       }
     };
 
+    activeDragCleanupRef.current = cleanup;
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
     window.addEventListener('pointercancel', handleUp);
+    window.addEventListener('blur', handleUp);
   };
 
   const handleSelectClick = (e: React.MouseEvent) => {

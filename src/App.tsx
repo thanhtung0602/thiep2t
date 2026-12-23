@@ -74,14 +74,29 @@ const ContactPage = lazyWithRetry(() =>
 );
 
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
     // Always stop any active wedding card / template preview music on route navigation
     musicPlayer.stop();
+    if (hash) {
+      const targetId = hash.replace(/^#/, '');
+      const tryScrollHash = (attempt = 0) => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (attempt < 8) {
+          window.setTimeout(() => tryScrollHash(attempt + 1), 100);
+        }
+      };
+      tryScrollHash();
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [pathname]);
+  }, [pathname, hash]);
 
   useEffect(() => {
     const stopOnExit = () => musicPlayer.stop();

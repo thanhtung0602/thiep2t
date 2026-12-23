@@ -22,6 +22,7 @@
     background-color: #FFFFFF;
     color: #2C2420;
     overflow-x: clip;
+    scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
   }
 

@@ -619,7 +619,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
         !isOpen
           ? isMobileFrame
             ? 'h-full overflow-hidden'
-            : 'h-[100dvh] max-h-[100dvh] overflow-hidden sm:flex sm:items-center sm:justify-center sm:p-4'
+            : 'h-[100dvh] max-h-[100dvh] overflow-hidden sm:px-4 sm:py-6'
           : isMobileFrame
             ? 'min-h-full'
             : 'min-h-[100dvh] sm:px-4 sm:py-6'
@@ -631,14 +631,14 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           : undefined,
       }}
     >
-      {/* Centered Vertical Editorial Column (390×844 mobile-first, luxury vertical edition on desktop) */}
+      {/* Centered Vertical Editorial Column (identical top & horizontal anchor before/after open = 0px jump!) */}
       <div
         style={cssVarsStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
           !isOpen
             ? isMobileFrame
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[440px] overflow-hidden sm:h-[min(92dvh,844px)] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
+              : 'h-full max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[844px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
             : isMobileFrame
               ? 'min-h-full'
               : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'

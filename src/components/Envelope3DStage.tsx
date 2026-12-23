@@ -2505,9 +2505,9 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           transition={
             isFinishing
               ? {
-                  scale: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
-                  y: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
-                  opacity: { duration: 0.92, delay: 0.16, ease: [0.22, 1, 0.36, 1] },
+                  scale: { duration: 1.42, ease: [0.22, 1, 0.36, 1] },
+                  y: { duration: 1.42, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 1.24, delay: 0.12, ease: [0.22, 1, 0.36, 1] },
                 }
               : { duration: 0 }
           }

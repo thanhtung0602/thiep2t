@@ -900,13 +900,13 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         !isOpen
           ? isMobileFrame
             ? 'h-full overflow-hidden'
-            : 'flex h-[100dvh] max-h-[100dvh] flex-col items-center justify-center overflow-hidden sm:p-4'
+            : 'flex h-[100dvh] max-h-[100dvh] flex-col items-center justify-start overflow-hidden sm:px-4 sm:py-6'
           : isMobileFrame
             ? 'flex min-h-full flex-col items-center justify-start'
-            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:py-6'
+            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
       }`}
     >
-      {/* MAIN PORTRAIT EDITORIAL SHEET (Locked to 1 single screen with ZERO scroll when closed!) */}
+      {/* MAIN PORTRAIT EDITORIAL SHEET (Identical top anchor before/after open = 0px layout jump!) */}
       <div
         style={{
           background: 'linear-gradient(180deg, #FCF9F3 0%, #FAF5EB 50%, #F7F1E5 100%)',
@@ -915,7 +915,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           !isOpen
             ? isMobileFrame
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[460px] overflow-hidden sm:h-[min(92dvh,760px)] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+              : 'h-full max-w-[460px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[800px] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
             : isMobileFrame
               ? 'min-h-full overflow-x-clip'
               : 'max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'

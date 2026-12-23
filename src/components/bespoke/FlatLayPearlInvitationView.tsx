@@ -420,7 +420,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       });
     }
 
-    const revealDelay = reducedMotion ? 120 : 1220;
+    const revealDelay = reducedMotion ? 80 : 620;
     if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     openTimerRef.current = window.setTimeout(() => {
       setOpenState(true);
@@ -428,7 +428,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       if (bespoke.showVintageCarTransition && !reducedMotion) {
         setCarDriving(true);
         if (carTimerRef.current) window.clearTimeout(carTimerRef.current);
-        carTimerRef.current = window.setTimeout(() => setCarDriving(false), 3250);
+        carTimerRef.current = window.setTimeout(() => setCarDriving(false), 2150);
       }
     }, revealDelay);
   };
@@ -647,20 +647,20 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         !isOpen
           ? isMobileFrame
             ? 'h-full overflow-hidden bg-[#F7F5F2]'
-            : 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#EAE6DF] sm:flex sm:items-center sm:justify-center sm:p-4'
+            : 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#EAE6DF] sm:px-4 sm:py-6'
           : isMobileFrame
             ? 'min-h-full bg-[#F7F5F2]'
             : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Centered Flat-Lay Cotton Paper Column */}
+      {/* Centered Flat-Lay Cotton Paper Column (identical top & horizontal anchor before/after open = 0px jump!) */}
       <div
         style={cottonPaperStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
           !isOpen
             ? isMobileFrame
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[440px] overflow-hidden sm:h-[min(92dvh,780px)] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+              : 'h-full max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
             : isMobileFrame
               ? 'min-h-full'
               : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
@@ -673,13 +673,14 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           {!isOpen ? (
             <motion.section
               key="flatlay-envelope-cover"
-              initial={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(8px)' }}
+              initial={{ opacity: 0 }}
               animate={{
                 opacity: isOpeningEnvelope ? 0 : 1,
-                filter: isOpeningEnvelope ? 'blur(5px)' : 'blur(0px)',
+                scale: isOpeningEnvelope && !reducedMotion ? 1.03 : 1,
               }}
-              exit={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(6px)' }}
-              transition={{ duration: isOpeningEnvelope ? 1.18 : 1.05, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: isOpeningEnvelope ? 0.56 : 0.65, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
               onClick={() => {
                 if (onSelectEditSection) onSelectEditSection('envelope');
               }}
@@ -860,7 +861,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     initial={{ y: '78vh', opacity: 0.96 }}
                     animate={{ y: '-85vh', opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 3.05, ease: [0.32, 0.04, 0.22, 1] }}
+                    transition={{ duration: 2.05, ease: [0.32, 0.04, 0.22, 1] }}
                     className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center"
                   >
                     <VintageWeddingCarOverhead className="w-[260px] sm:w-[290px]" />

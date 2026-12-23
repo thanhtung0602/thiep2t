@@ -215,7 +215,6 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
   reducedMotion,
   onSyncStartAudio,
   onCompleteOpen,
-  isMobileFrame = false,
 }) => {
   const [stage, setStage] = useState<RingBoxStage>('idle');
   const timersRef = useRef<number[]>([]);
@@ -278,7 +277,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
       aria-label="Mở thiệp cưới hộp nhẫn nhung 3D"
       data-studio-ignore="true"
       style={{
-        height: isMobileFrame ? '100%' : '100dvh',
+        height: '100%',
         background: `radial-gradient(ellipse at 50% 34%, ${palette.bgTop} 0%, ${palette.bgBottom} 68%, ${palette.bgDeep} 100%)`,
         opacity: isBlooming ? 0 : 1,
         pointerEvents: isBlooming ? 'none' : 'auto',

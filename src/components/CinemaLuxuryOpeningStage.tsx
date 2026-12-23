@@ -261,7 +261,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -616,7 +616,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -963,7 +963,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -1211,7 +1211,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -1471,7 +1471,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -1741,7 +1741,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -1992,7 +1992,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -2258,7 +2258,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -2483,7 +2483,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -2728,7 +2728,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -2996,7 +2996,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -3260,7 +3260,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -3508,7 +3508,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -3738,7 +3738,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -4043,7 +4043,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -4266,7 +4266,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -4482,7 +4482,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -4684,7 +4684,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -4918,7 +4918,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -5192,7 +5192,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -5471,7 +5471,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         <motion.div
           animate={
             isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
           }
           transition={{ duration: 1.25, ease: SILK_EASE }}
@@ -5711,7 +5711,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
       <motion.div
         animate={
           isFinishing
-              ? { opacity: 1, scale: 1.18, y: -10 }
+              ? { opacity: 0, scale: 1, y: 0 }
               : { opacity: 1, scale: 1, y: 0 }
         }
         transition={{ duration: 1.25, ease: SILK_EASE }}

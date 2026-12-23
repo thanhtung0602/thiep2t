@@ -164,13 +164,13 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
       />
 
       {/* Layer 3: Live Specular Studio Reflection Glint Tracking Pointer */}
-      {!contained && !isFinishing && (
+      {!contained && (
         <div
           aria-hidden="true"
           className="physical-specular-sheen pointer-events-none absolute inset-0 z-[47]"
           style={{
-            opacity: isSealed ? 0.9 : 0.45,
-            transition: 'opacity 500ms ease',
+            opacity: isFinishing ? 0 : isSealed ? 0.9 : 0.45,
+            transition: 'opacity 700ms ease',
           }}
         />
       )}
@@ -189,7 +189,7 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
         />
       )}
 
-      {isUnsealingOrLifting && (
+      {(isUnsealingOrLifting || isFinishing) && (
         <div
           aria-hidden="true"
           style={{
@@ -200,15 +200,21 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
             background:
               'radial-gradient(circle, rgba(255, 250, 232, 0.62) 0%, rgba(244, 214, 152, 0.24) 36%, rgba(255, 248, 224, 0.06) 58%, transparent 74%)',
             mixBlendMode: 'screen',
+            opacity: isFinishing ? 0 : 1,
+            transition: 'opacity 750ms ease',
           }}
           className="physical-unseal-bloom pointer-events-none absolute z-[48] rounded-full"
         />
       )}
 
       {/* Layer 5: Delicate Sunlit Dust Motes Catching Studio Light */}
-      {!contained && !isFinishing && (
+      {!contained && (
         <div
           aria-hidden="true"
+          style={{
+            opacity: isFinishing ? 0 : 1,
+            transition: 'opacity 700ms ease',
+          }}
           className="pointer-events-none absolute inset-0 z-[49] overflow-hidden"
         >
           {STUDIO_DUST_MOTES.map((mote, i) => (

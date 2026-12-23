@@ -391,12 +391,12 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
             background:
               'radial-gradient(circle, rgba(241,214,156,0.72) 0%, rgba(212,175,106,0.3) 38%, rgba(212,175,106,0) 72%)',
             transform: isBlooming
-              ? 'scale(3.4)'
+              ? 'scale(1.85)'
               : isRingUp
-                ? 'scale(1.58)'
+                ? 'scale(1.48)'
                 : isLidOpen
-                  ? 'scale(1.26)'
-                  : 'scale(0.92)',
+                  ? 'scale(1.22)'
+                  : 'scale(0.94)',
             opacity: isBlooming ? 0.98 : isRingUp ? 0.95 : isLidOpen ? 0.78 : 0.34,
             transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1), opacity 820ms ease',
             animation: stage === 'idle' && !reducedMotion ? 'velvetPulseGlow 4.2s ease-in-out infinite' : undefined,
@@ -433,9 +433,9 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
             transformStyle: 'preserve-3d',
             transform:
               stage === 'clasp'
-                ? 'translateY(4px) scale(0.985)'
+                ? 'translateY(3px) scale(0.99)'
                 : isBlooming
-                  ? 'translateY(-10px) scale(1.14)'
+                  ? 'translateY(-4px) scale(1.03)'
                   : 'translateY(0) scale(1)',
             transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}

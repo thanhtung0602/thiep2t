@@ -1126,17 +1126,14 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
           aria-hidden={!isOpen}
           initial={false}
           animate={
-            isOpen || envelopePhase === 'opening'
-              ? { scale: 1, opacity: 1 }
-              : envelopePhase === 'unlocking'
-                ? { scale: reducedMotion ? 1 : 0.95, opacity: 1 }
-                : { scale: reducedMotion ? 1 : 0.95, opacity: 0 }
+            isOpen || envelopePhase === 'opening' || envelopePhase === 'unlocking'
+              ? { opacity: 1 }
+              : { opacity: 0 }
           }
           transition={{
-            scale: { duration: 2.15, ease: [0.22, 1, 0.36, 1] },
-            opacity: { duration: 0.45, ease: 'easeOut' },
+            opacity: { duration: 0.55, ease: 'easeOut' },
           }}
-          style={{ willChange: isOpen ? 'auto' : 'transform, opacity' }}
+          style={{ willChange: isOpen ? 'auto' : 'opacity' }}
           className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
         >
               {/* --------------------------------------------------------------

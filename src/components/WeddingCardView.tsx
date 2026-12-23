@@ -1465,18 +1465,12 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
               : {}),
           ...(!isEnvelopeOpen && (isEnvelopeOpening || isEnvelopeZooming)
             ? {
-                transformOrigin: '50% 18vh',
-                transform: isEnvelopeZooming
-                  ? 'scale(1) translate3d(0, 0, 0)'
-                  : 'scale(0.95) translate3d(0, 14px, 0)',
                 transition: isEnvelopeZooming
-                  ? 'transform 1350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 1050ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  ? 'opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'none',
-                willChange: 'transform, opacity',
+                willChange: 'opacity',
               }
-            : {
-                transform: 'translate3d(0, 0, 0)',
-              }),
+            : {}),
         }}
       >
       {/* Extended Seamless Scrollable Illustrated Canvas (Top Artwork + Seamless Middle Scroll + Added Side Ornaments + Bottom Artwork) */}

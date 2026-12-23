@@ -676,11 +676,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               initial={{ opacity: 0 }}
               animate={{
                 opacity: isOpeningEnvelope ? 0 : 1,
-                scale: isOpeningEnvelope && !reducedMotion ? 1.03 : 1,
               }}
               exit={{ opacity: 0 }}
               transition={{ duration: isOpeningEnvelope ? 0.56 : 0.65, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'transform, opacity' }}
+              style={{ willChange: 'opacity' }}
               onClick={() => {
                 if (onSelectEditSection) onSelectEditSection('envelope');
               }}

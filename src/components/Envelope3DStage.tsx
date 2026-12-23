@@ -1907,7 +1907,6 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const styleMeta = STYLE_LABELS[architecture];
   const cameraEntry = templateSignature?.cameraEntry || 'hero-zoom-forward';
   const particleTheme = templateSignature?.particleTheme || 'gold-sparks';
-  const revealTransition = templateSignature?.revealTransition || 'zoom-portal';
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -2492,22 +2491,20 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
         <motion.div
           ref={stageOverlayRef}
           key={`envelope-3d-${architecture}-${themeId}`}
-          initial={{ opacity: 1, scale: 1, y: 0 }}
+          initial={{ opacity: 1 }}
           animate={
             isFinishing
-              ? { opacity: 0, scale: isCompactViewport ? 1.24 : 1.3, y: -14 }
-              : { opacity: 1, scale: 1, y: 0 }
+              ? { opacity: 0 }
+              : { opacity: 1 }
           }
           exit={{
             opacity: 0,
-            transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
           }}
           transition={
             isFinishing
               ? {
-                  scale: { duration: 1.42, ease: [0.22, 1, 0.36, 1] },
-                  y: { duration: 1.42, ease: [0.22, 1, 0.36, 1] },
-                  opacity: { duration: 1.24, delay: 0.12, ease: [0.22, 1, 0.36, 1] },
+                  opacity: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
                 }
               : { duration: 0 }
           }
@@ -2515,8 +2512,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           onMouseLeave={contained ? undefined : handleStageMouseLeave}
           style={{
             background: isFullOverlayStyle ? 'transparent' : palette.backdrop,
-            transformOrigin: '50% 44%',
-            willChange: 'transform, opacity',
+            willChange: 'opacity',
           }}
           className={
             contained
@@ -2836,13 +2832,15 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             }
             animate={
               isFinishing
-                ? revealTransition === 'spin-bloom'
-                  ? { opacity: 0, scale: 1.22, rotateY: 18, rotateZ: 4, y: -16 }
-                  : revealTransition === 'curtain-lift'
-                    ? { opacity: 0, y: -96, scale: 1.06, rotateX: 14 }
-                    : revealTransition === 'rise-float'
-                      ? { opacity: 0, y: -48, scale: 1.14, rotateX: -8 }
-                      : { opacity: 0, scale: 1.28, y: 0, rotateX: 0 }
+                ? {
+                    opacity: 0,
+                    x: 0,
+                    y: -8,
+                    scale: openStageScale * 1.02,
+                    rotateX: 0,
+                    rotateY: 0,
+                    rotateZ: 0,
+                  }
                 : {
                     opacity: 1,
                     x: 0,
@@ -2853,7 +2851,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     rotateZ: 0,
                   }
             }
-            transition={{ duration: isFinishing ? 0.48 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: isFinishing ? 1.18 : 0.85, ease: [0.22, 1, 0.36, 1] }}
             onPointerDown={handleEnvelopePointerDown}
             onPointerMove={handleEnvelopePointerMove}
             onPointerUp={(e) => finishEnvelopePointer(e, false)}

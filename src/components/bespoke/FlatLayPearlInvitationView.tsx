@@ -420,7 +420,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       });
     }
 
-    const revealDelay = reducedMotion ? 80 : 540;
+    const revealDelay = reducedMotion ? 120 : 1220;
     if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     openTimerRef.current = window.setTimeout(() => {
       setOpenState(true);
@@ -428,7 +428,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       if (bespoke.showVintageCarTransition && !reducedMotion) {
         setCarDriving(true);
         if (carTimerRef.current) window.clearTimeout(carTimerRef.current);
-        carTimerRef.current = window.setTimeout(() => setCarDriving(false), 2350);
+        carTimerRef.current = window.setTimeout(() => setCarDriving(false), 3250);
       }
     }, revealDelay);
   };
@@ -679,7 +679,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 filter: isOpeningEnvelope ? 'blur(5px)' : 'blur(0px)',
               }}
               exit={{ opacity: 0, filter: reducedMotion ? 'none' : 'blur(6px)' }}
-              transition={{ duration: isOpeningEnvelope ? 0.52 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: isOpeningEnvelope ? 1.18 : 1.05, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => {
                 if (onSelectEditSection) onSelectEditSection('envelope');
               }}
@@ -860,7 +860,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     initial={{ y: '78vh', opacity: 0.96 }}
                     animate={{ y: '-85vh', opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 2.15, ease: [0.36, 0.04, 0.24, 1] }}
+                    transition={{ duration: 3.05, ease: [0.32, 0.04, 0.22, 1] }}
                     className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center"
                   >
                     <VintageWeddingCarOverhead className="w-[260px] sm:w-[290px]" />

@@ -657,11 +657,11 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     setEnvelopePhase('unlocking');
     openTimer1Ref.current = window.setTimeout(() => {
       setEnvelopePhase('opening');
-    }, 360);
+    }, 620);
     openTimer2Ref.current = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
-    }, 1920);
+    }, 3150);
   };
 
   const handleBackToEnvelope = () => {
@@ -847,9 +847,9 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   : { rotateY: 0, x: '0%', opacity: 1 }
               }
               transition={{
-                rotateY: { duration: 1.48, ease: [0.22, 1, 0.36, 1] },
-                x: { duration: 1.48, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.52, delay: 0.96, ease: 'easeOut' },
+                rotateY: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
+                x: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.85, delay: 1.55, ease: 'easeOut' },
               }}
               style={{
                 transformOrigin: 'left center',
@@ -882,9 +882,9 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   : { rotateY: 0, x: '0%', opacity: 1 }
               }
               transition={{
-                rotateY: { duration: 1.48, ease: [0.22, 1, 0.36, 1] },
-                x: { duration: 1.48, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.52, delay: 0.96, ease: 'easeOut' },
+                rotateY: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
+                x: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
+                opacity: { duration: 0.85, delay: 1.55, ease: 'easeOut' },
               }}
               style={{
                 transformOrigin: 'right center',
@@ -917,7 +917,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                     ? { scaleX: 1, opacity: 0.88 }
                     : { scaleX: 0, opacity: 0 }
                 }
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   transformOrigin: 'left center',
                   willChange: 'transform, opacity',
@@ -933,7 +933,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                     ? { scaleX: 1, opacity: 0.88 }
                     : { scaleX: 0, opacity: 0 }
                 }
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   transformOrigin: 'right center',
                   willChange: 'transform, opacity',
@@ -952,7 +952,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   ? { scaleY: 1, opacity: 1 }
                   : { scaleY: 0, opacity: 0 }
               }
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 transformOrigin: 'center center',
                 willChange: 'transform, opacity',
@@ -1045,7 +1045,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                     ? { scale: [1, 0.92, 1.08], opacity: 0.9 }
                     : { scale: 1, opacity: 1, y: 0 }
               }
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: 'transform, opacity' }}
               className="group relative z-40 flex h-[116px] w-[116px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B98D44]"
             >
@@ -1133,8 +1133,8 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 : { scale: reducedMotion ? 1 : 0.95, opacity: 0 }
           }
           transition={{
-            scale: { duration: 1.32, ease: [0.22, 1, 0.36, 1] },
-            opacity: { duration: 0.25, ease: 'easeOut' },
+            scale: { duration: 2.15, ease: [0.22, 1, 0.36, 1] },
+            opacity: { duration: 0.45, ease: 'easeOut' },
           }}
           style={{ willChange: isOpen ? 'auto' : 'transform, opacity' }}
           className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}

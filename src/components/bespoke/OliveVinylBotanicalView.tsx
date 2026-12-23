@@ -767,12 +767,12 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     // Mid-hinge (~90°): smoothly drop flap behind interior pocket so Polaroids rise cleanly with ZERO z-pop
     const tFlapDepth = window.setTimeout(() => {
       setFlapBehind(true);
-    }, 340);
+    }, 560);
 
     // Beat 2: 2 Polaroids + Glossy Vinyl Record + Olive Fern + Torn Save-The-Date glide smoothly out
     const tRise = window.setTimeout(() => {
       setOpenPhase('rising');
-    }, 420);
+    }, 740);
 
     // Beat 3: Seamless cross-dissolve handoff directly into Scene 1 (NEVER snap openPhase back to 'sealed'!)
     const tDone = window.setTimeout(() => {
@@ -786,7 +786,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       } else {
         setInternalOpen(true);
       }
-    }, 1680);
+    }, 2920);
 
     openTimersRef.current = [tFlapDepth, tRise, tDone];
   };
@@ -1071,7 +1071,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   <motion.div
                     initial={false}
                     animate={{ rotateX: isFlapOpen ? 180 : 0 }}
-                    transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 1.18, ease: [0.22, 1, 0.36, 1] }}
                     style={{
                       transformOrigin: '50% 0%',
                       transformStyle: 'preserve-3d',
@@ -1110,7 +1110,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         ? { opacity: 1, x: 20, y: -56, rotate: 24, scale: 1 }
                         : { opacity: 0, x: -20, y: 16, rotate: -48, scale: 0.78 }
                     }
-                    transition={{ duration: 0.96, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 1.48, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                     style={{ willChange: 'transform, opacity' }}
                     className="pointer-events-none absolute right-2 top-0 z-[6]"
                   >
@@ -1125,7 +1125,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         ? { opacity: 1, x: -16, y: -30, rotate: -16 }
                         : { opacity: 0, x: 8, y: 18, rotate: 0 }
                     }
-                    transition={{ duration: 0.88, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 1.38, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
                     style={{ willChange: 'transform, opacity' }}
                     className="pointer-events-none absolute left-0 top-2 z-[12]"
                   >
@@ -1140,7 +1140,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         ? { opacity: 1, y: -88, rotate: -8, scale: 1 }
                         : { opacity: 0, y: 12, rotate: -1, scale: 0.84 }
                     }
-                    transition={{ duration: 0.96, delay: 0.02, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 1.48, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
                     style={{ willChange: 'transform, opacity' }}
                     className="pointer-events-none absolute left-[11%] top-4 z-[10] w-[42%] bg-white p-1.5 pb-3.5 shadow-[0_14px_26px_-8px_rgba(24,32,18,0.4)]"
                   >
@@ -1160,7 +1160,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         ? { opacity: 1, y: -82, rotate: 7, scale: 1 }
                         : { opacity: 0, y: 14, rotate: 1, scale: 0.84 }
                     }
-                    transition={{ duration: 0.96, delay: 0.09, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 1.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                     style={{ willChange: 'transform, opacity' }}
                     className="pointer-events-none absolute right-[11%] top-4 z-[11] w-[42%] bg-white p-1.5 pb-3.5 shadow-[0_14px_26px_-8px_rgba(24,32,18,0.4)]"
                   >
@@ -1344,7 +1344,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               key="olive-opened-body"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
               style={{ willChange: 'transform, opacity' }}
               className="relative z-10 flex w-full flex-col items-center pb-10"
             >

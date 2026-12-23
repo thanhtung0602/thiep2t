@@ -248,22 +248,22 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
       return;
     }
 
-    // 3. Full 4-beat 1.85s choreography:
-    //    0%-15% (0-270ms): Clasp gold flash + box poise
-    //    15%-52% (270-960ms): Lid hinges open 118deg + warm golden aura
-    //    52%-75% (960-1390ms): Ring levitates +16px + facet sparkle & gold dust
-    //    75%-100% (1390-1850ms): Seamless radial glow + clip-path portal reveal into Hero
+    // 3. Full 4-beat ~3.25s gentle luxury choreography:
+    //    0%-15% (0-480ms): Clasp gold flash + gentle box poise
+    //    15%-51% (480-1650ms): Lid hinges slowly open 118deg + warm golden aura
+    //    51%-76% (1650-2480ms): Ring levitates gracefully +18px + facet sparkle & gold dust
+    //    76%-100% (2480-3280ms): Slow radial champagne glow handoff into Hero
     clearAllTimers();
     setStage('clasp');
 
     timersRef.current.push(
-      window.setTimeout(() => setStage('hinge'), 270),
-      window.setTimeout(() => setStage('levitate'), 950),
-      window.setTimeout(() => setStage('bloom'), 1380),
+      window.setTimeout(() => setStage('hinge'), 480),
+      window.setTimeout(() => setStage('levitate'), 1650),
+      window.setTimeout(() => setStage('bloom'), 2480),
       window.setTimeout(() => {
         setStage('done');
         onCompleteOpen();
-      }, 1860)
+      }, 3280)
     );
   };
 
@@ -284,7 +284,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
         pointerEvents: isBlooming ? 'none' : 'auto',
         transition: reducedMotion
           ? 'opacity 250ms ease-out'
-          : 'opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)',
+          : 'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
       className="velvet-grain-surface absolute inset-0 z-50 flex w-full flex-col items-center justify-between overflow-hidden px-5 py-8 text-center select-none"
     >
@@ -399,7 +399,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
                   ? 'scale(1.26)'
                   : 'scale(0.92)',
             opacity: isBlooming ? 0.98 : isRingUp ? 0.95 : isLidOpen ? 0.78 : 0.34,
-            transition: 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease',
+            transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1), opacity 820ms ease',
             animation: stage === 'idle' && !reducedMotion ? 'velvetPulseGlow 4.2s ease-in-out infinite' : undefined,
           }}
           className="pointer-events-none absolute h-[240px] w-[240px] rounded-full"
@@ -419,7 +419,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
                     height: mote.size,
                     '--vd-dx': `${mote.dx}px`,
                     '--vd-dy': `${mote.dy}px`,
-                    animation: `velvetDustRise 980ms cubic-bezier(0.16, 1, 0.3, 1) ${mote.delay}s forwards`,
+                    animation: `velvetDustRise 1450ms cubic-bezier(0.16, 1, 0.3, 1) ${mote.delay}s forwards`,
                   } as React.CSSProperties
                 }
                 className="absolute rounded-full bg-[#F8E4B2] shadow-[0_0_8px_rgba(241,214,156,0.9)]"
@@ -438,7 +438,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
                 : isBlooming
                   ? 'translateY(-10px) scale(1.14)'
                   : 'translateY(0) scale(1)',
-            transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className="relative h-[196px] w-[224px] sm:h-[208px] sm:w-[240px]"
         >
@@ -488,7 +488,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
                       : 'translate3d(0, 8px, 0) scale(0.9)',
                   opacity: isLidOpen ? 1 : 0.2,
                   transition:
-                    'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                    'transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 680ms ease',
                   willChange: 'transform, opacity',
                 }}
                 className="relative z-20 flex items-center justify-center"
@@ -547,7 +547,7 @@ export const VelvetRingBoxOpening: React.FC<VelvetRingBoxOpeningProps> = ({
               transformOrigin: 'center top',
               transformStyle: 'preserve-3d',
               transform: isLidOpen ? 'rotateX(118deg)' : 'rotateX(0deg)',
-              transition: 'transform 760ms cubic-bezier(0.22, 1.12, 0.36, 1)',
+              transition: 'transform 1250ms cubic-bezier(0.22, 1.06, 0.36, 1)',
               willChange: 'transform',
             }}
             className="absolute inset-0 z-30 rounded-[26px]"

@@ -2107,47 +2107,47 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     };
 
     if (isCinemaLuxuryStyle) {
-      const tFin = window.setTimeout(beginZoomHandoff, 2350);
+      const tFin = window.setTimeout(beginZoomHandoff, 3150);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 3550);
+      }, 4650);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     if (isEditorialCoverStyle) {
-      const tFin = window.setTimeout(beginZoomHandoff, 2150);
+      const tFin = window.setTimeout(beginZoomHandoff, 2950);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 3350);
+      }, 4450);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     if (isFullScreenStyle) {
-      const tFin = window.setTimeout(beginZoomHandoff, 2150);
+      const tFin = window.setTimeout(beginZoomHandoff, 2950);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 3350);
+      }, 4450);
       timersRef.current = [tFin, tDone];
       return;
     }
 
     const liftDelay =
       architecture === 'classic-envelope'
-        ? 1020
+        ? 1450
         : architecture === 'ticket-sleeve' || architecture === 'postage-airmail-tear'
-          ? 980
+          ? 1380
           : architecture === 'vinyl-turntable'
-            ? 1000
+            ? 1420
             : architecture === 'book-folio' || architecture === 'magnetic-book-clasp'
-              ? 960
-              : 920;
+              ? 1360
+              : 1320;
 
     const holdAfterLift =
       architecture === 'vinyl-turntable' || architecture === 'book-folio' || architecture === 'trifold-gate'
-        ? 1450
-        : 1350;
+        ? 1920
+        : 1800;
 
     const t1 = window.setTimeout(() => {
       setPhase('lifting');
@@ -2157,7 +2157,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
 
     const t3 = window.setTimeout(() => {
       onOpen();
-    }, liftDelay + holdAfterLift + 1180);
+    }, liftDelay + holdAfterLift + 1480);
 
     timersRef.current = [t1, t2, t3];
   };

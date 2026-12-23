@@ -254,70 +254,73 @@ export const PublicInvitationPage: React.FC = () => {
   return (
     <>
       {showUseTemplateBar && matchedTemplate && (
-        barCollapsed ? (
-          <button
-            type="button"
-            onClick={handleUseThisTemplate}
-            title={`Sử dụng mẫu "${matchedTemplate.name}"`}
-            className="btn-bridal-gold fixed right-3 top-3 z-[45] inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold shadow-xl transition hover:-translate-y-0.5 active:scale-95 sm:right-5 sm:top-4"
+        <>
+          {/* Compact Top-Left Back Pill (sits cleanly in empty margin on desktop, never covers center card!) */}
+          <Link
+            to="/#mau-thiep"
+            aria-label="Quay lại kho mẫu thiệp"
+            title="Quay lại kho mẫu"
+            style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
+            className="fixed left-3 z-[75] inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-[#1B1715]/78 px-3 text-[11px] font-semibold text-[#F7F1E8] shadow-[0_8px_24px_rgba(0,0,0,0.32)] backdrop-blur-md transition hover:border-[#D4AF6A]/80 hover:bg-[#1B1715]/92 active:scale-95 sm:left-5 sm:h-10 sm:px-3.5 sm:text-xs"
           >
-            <Wand2 className="h-3.5 w-3.5 shrink-0" />
-            <span>Sử dụng thiệp này</span>
-          </button>
-        ) : (
-          <div className="fixed inset-x-0 top-2.5 z-[45] flex justify-center px-3 pointer-events-none sm:top-3.5">
-            <div className="pointer-events-auto flex w-full max-w-2xl items-center justify-between gap-2 rounded-full border border-[#E5D3B3] bg-white/95 px-2 py-1.5 shadow-[0_12px_32px_rgba(44,36,32,0.16)] sm:px-3 sm:py-2">
-              <Link
-                to="/#mau-thiep"
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#EFE6DA] bg-[#FAF8F5] px-3 text-[11px] font-semibold text-[#5C544D] transition hover:border-[#C5A059] hover:text-[#1F1F1F] sm:text-xs"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                <span>Kho mẫu</span>
-              </Link>
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#E6C783]" />
+            <span className="hidden xs:inline sm:inline">Kho mẫu</span>
+          </Link>
 
-              <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 px-1 sm:flex">
-                <span className="truncate text-xs font-semibold text-[#2C2420]">
-                  {matchedTemplate.name}
+          {/* Compact Top-Right Action Pill (never overlaps center card or envelope title!) */}
+          {barCollapsed ? (
+            <button
+              type="button"
+              onClick={handleUseThisTemplate}
+              title={`Sử dụng mẫu "${matchedTemplate.name}"`}
+              style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
+              className="btn-bridal-gold fixed right-3 z-[75] inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[11px] font-semibold shadow-[0_10px_26px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 active:scale-95 sm:right-5 sm:h-10 sm:px-4 sm:text-xs"
+            >
+              <Wand2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Dùng mẫu này</span>
+            </button>
+          ) : (
+            <div
+              style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
+              className="fixed right-3 z-[75] flex items-center gap-1 rounded-full border border-[#E5C98B]/45 bg-[#1B1715]/82 p-1 shadow-[0_12px_30px_rgba(0,0,0,0.38)] backdrop-blur-md sm:right-5 sm:gap-1.5 sm:p-1.5"
+            >
+              {matchedTemplate.retailPriceVnd && matchedTemplate.retailPriceVnd > 0 ? (
+                <span className="hidden shrink-0 items-center rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#F4D993] sm:inline-flex">
+                  {Math.round(matchedTemplate.retailPriceVnd / 1000)}K
                 </span>
-                {matchedTemplate.retailPriceVnd && matchedTemplate.retailPriceVnd > 0 ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#24211E] px-2.5 py-0.5 text-[9.5px] font-bold text-[#F4D993]">
-                    Bán lẻ {Math.round(matchedTemplate.retailPriceVnd / 1000)}K
-                  </span>
-                ) : matchedTemplate.isVip ? (
-                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-r from-[#B89042] to-[#D4B063] px-2 py-0.5 text-[9.5px] font-bold text-white">
-                    <Crown className="h-2.5 w-2.5" />
-                    VIP
-                  </span>
-                ) : (
-                  <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9.5px] font-semibold text-emerald-700">
-                    Miễn phí
-                  </span>
-                )}
-              </div>
+              ) : matchedTemplate.isVip ? (
+                <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#F4D993] sm:inline-flex">
+                  <Crown className="h-2.5 w-2.5" />
+                  VIP
+                </span>
+              ) : (
+                <span className="hidden shrink-0 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 sm:inline-flex">
+                  Miễn phí
+                </span>
+              )}
 
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleUseThisTemplate}
-                  className="btn-bridal-gold inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[11px] font-semibold transition hover:-translate-y-0.5 active:scale-95 sm:px-4 sm:text-xs"
-                >
-                  <Wand2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="sm:hidden">Sử dụng thiệp này</span>
-                  <span className="hidden sm:inline">Sử dụng mẫu thiệp này</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBarCollapsed(true)}
-                  aria-label="Thu gọn thanh xem mẫu"
-                  title="Thu gọn"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#8E8176] transition hover:bg-[#FAF5EC] hover:text-[#2C2420]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleUseThisTemplate}
+                title={`Sử dụng mẫu "${matchedTemplate.name}"`}
+                className="btn-bridal-gold inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition hover:brightness-105 active:scale-95 sm:h-8 sm:px-3.5 sm:text-xs"
+              >
+                <Wand2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Dùng mẫu này</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setBarCollapsed(true)}
+                aria-label="Thu gọn nút xem mẫu"
+                title="Thu gọn"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/70 transition hover:bg-white/12 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
-          </div>
-        )
+          )}
+        </>
       )}
 
       <WeddingCardView

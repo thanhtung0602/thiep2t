@@ -349,6 +349,8 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     let firedNearBottom = false;
     let virtualY = window.scrollY;
     let lastWrittenY = Math.round(virtualY);
+    let lastActualY = window.scrollY;
+    let stalledFrames = 0;
     const prevScrollBehavior = document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = 'auto';
     autoScrollSubPxRef.current = 0;
@@ -390,35 +392,49 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       );
       const remaining = maxScrollY - window.scrollY;
 
-      if (remaining <= 160 && !firedNearBottom) {
+      if (remaining <= 200 && !firedNearBottom) {
         firedNearBottom = true;
         window.dispatchEvent(new CustomEvent('thiep2t:autoscroll-near-bottom'));
       }
 
-      if (remaining <= 2) {
+      if (remaining <= 4) {
         setIsAutoScrolling(false);
         return;
       }
 
       // If user dragged scrollbar directly, pause immediately without fighting them
-      if (Math.abs(window.scrollY - lastWrittenY) > 14) {
+      if (Math.abs(window.scrollY - lastWrittenY) > 24) {
         autoScrollUserToggledRef.current = true;
         setIsAutoScrolling(false);
         return;
       }
 
-      // Snappy smoothstep ease-in over first 0.55s + graceful ease-out over final 160px
+      // Snappy smoothstep ease-in over first 0.55s + feather-soft cubic ease-out over final 240px
       const elapsedSec = (now - startTs) / 1000;
       const rampT = Math.min(1, elapsedSec / 0.55);
       const easeInFactor = 0.45 + 0.55 * (rampT * rampT * (3 - 2 * rampT));
-      const easeOutFactor = remaining < 160 ? Math.max(0.35, remaining / 160) : 1;
+      const easeOutFactor =
+        remaining < 240 ? Math.max(0.08, Math.pow(remaining / 240, 1.35)) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
       virtualY = Math.min(maxScrollY, virtualY + dt * currentSpeed);
       const targetIntY = Math.round(virtualY);
       if (targetIntY !== lastWrittenY) {
+        const beforeY = window.scrollY;
         lastWrittenY = targetIntY;
         document.documentElement.scrollTop = targetIntY;
+        const afterY = window.scrollY;
+        // Stop cleanly if browser subpixel clamp (125%/150% Windows DPI) reached true scroll bottom
+        if (Math.abs(afterY - beforeY) < 0.25 && Math.abs(afterY - lastActualY) < 0.25) {
+          stalledFrames += 1;
+          if (stalledFrames >= 4) {
+            setIsAutoScrolling(false);
+            return;
+          }
+        } else {
+          stalledFrames = 0;
+        }
+        lastActualY = afterY;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -2418,8 +2434,8 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           return wrapInteractive(
             <CardMotionReveal
               preset={resolvedAnimPreset}
-              role="zoom-blur"
-              bidirectional={enableBidirectionalScroll}
+              role="fade-blur"
+              bidirectional={false}
               replayNonce={animationReplayNonce}
             >
               <CardGiftBanner
@@ -2441,13 +2457,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         return null;
       })}
 
-      {/* FOOTER */}
-      <CardMotionReveal
-        preset={resolvedAnimPreset}
-        role="fade-blur"
-        bidirectional={enableBidirectionalScroll}
-        replayNonce={animationReplayNonce}
-      >
+      {/* FOOTER (Rendered directly without vertical translateY reveal so desktop scrollHeight never oscillates at page bottom) */}
       <footer
         data-card-section="footer"
         style={
@@ -2512,7 +2522,6 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
           </div>
         )}
       </footer>
-      </CardMotionReveal>
       </div>
       </div>
 

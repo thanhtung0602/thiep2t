@@ -138,6 +138,11 @@ export function useBidirectionalInView(
         (entries) => {
           const entry = entries[entries.length - 1];
           if (!entry || entry.isIntersecting) return;
+          // Never re-hide elements while scrolled near the page bottom (prevents desktop footer jitter!)
+          const remainingBottom = rootEl
+            ? rootEl.scrollHeight - rootEl.scrollTop - rootEl.clientHeight
+            : document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+          if (remainingBottom <= 240) return;
           const rootBounds = entry.rootBounds;
           const rootTop = rootBounds ? rootBounds.top : 0;
           const exitedAbove = entry.boundingClientRect.bottom <= rootTop + 2;

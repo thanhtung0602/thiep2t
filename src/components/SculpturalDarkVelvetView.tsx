@@ -1636,7 +1636,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           {wrapBlock(
             'gift',
             'Hộp mừng cưới VietQR',
-            <section className="px-4 pb-8 pt-7 text-center">
+            <section className="overflow-hidden px-4 pb-8 pt-7 text-center">
               <VelvetScrollReveal disabled={reducedMotion || isEditing} scrollRootRef={scrollContainerRef}>
                 <p
                   style={{ color: palette.gold }}

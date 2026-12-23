@@ -63,6 +63,8 @@ export function useCardAutoScroll({
     let lastTs = startTs;
     let virtualY = container ? container.scrollTop : window.scrollY;
     let lastWrittenY = Math.round(virtualY);
+    let lastActualY = virtualY;
+    let stalledFrames = 0;
 
     const prevScrollBehavior = container
       ? container.style.scrollBehavior
@@ -110,7 +112,7 @@ export function useCardAutoScroll({
         : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
       const remaining = maxScrollY - currentY;
-      if (maxScrollY <= 4 || remaining <= 2) {
+      if (maxScrollY <= 4 || remaining <= 4) {
         setIsAutoScrolling(false);
         return;
       }
@@ -122,22 +124,35 @@ export function useCardAutoScroll({
         return;
       }
 
-      // Gentle smoothstep ease-in over first 0.65s + soft ease-out over final 140px
+      // Gentle smoothstep ease-in over first 0.65s + feather-soft cubic ease-out over final 220px
       const elapsedSec = (now - startTs) / 1000;
       const rampT = Math.min(1, elapsedSec / 0.65);
       const easeInFactor = 0.4 + 0.6 * (rampT * rampT * (3 - 2 * rampT));
-      const easeOutFactor = remaining < 140 ? Math.max(0.35, remaining / 140) : 1;
+      const easeOutFactor =
+        remaining < 220 ? Math.max(0.08, Math.pow(remaining / 220, 1.35)) : 1;
       const currentSpeed = basePxPerSec * easeInFactor * easeOutFactor;
 
       virtualY = Math.min(maxScrollY, virtualY + currentSpeed * dt);
       const targetIntY = Math.round(virtualY);
       if (targetIntY !== lastWrittenY) {
+        const beforeY = container ? container.scrollTop : window.scrollY;
         lastWrittenY = targetIntY;
         if (container) {
           container.scrollTop = targetIntY;
         } else {
           window.scrollTo({ top: targetIntY, behavior: 'instant' as ScrollBehavior });
         }
+        const afterY = container ? container.scrollTop : window.scrollY;
+        if (Math.abs(afterY - beforeY) < 0.25 && Math.abs(afterY - lastActualY) < 0.25) {
+          stalledFrames += 1;
+          if (stalledFrames >= 4) {
+            setIsAutoScrolling(false);
+            return;
+          }
+        } else {
+          stalledFrames = 0;
+        }
+        lastActualY = afterY;
       }
 
       rafId = window.requestAnimationFrame(tick);

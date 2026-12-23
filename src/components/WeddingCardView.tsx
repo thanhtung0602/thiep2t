@@ -95,6 +95,7 @@ import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
 import { StorybookBearBunnyView } from './StorybookBearBunnyView';
+import { BotanicalChateauView } from './BotanicalChateauView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2712,6 +2713,14 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
   );
   const resolvedLayout =
     props.card.customDesign?.coverLayout || matchedCatalogItem?.coverLayout;
+
+  if (
+    resolvedLayout === 'vn-thiep-vuon-cam-tu-cau' ||
+    props.card.customDesign?.bespokeTemplateId === 'botanical-chateau' ||
+    props.card.templateName === 'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau'
+  ) {
+    return <BotanicalChateauView {...props} />;
+  }
 
   if (
     resolvedLayout === 'vn-thiep-gau-tho-mau-nuoc' ||

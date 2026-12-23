@@ -66,6 +66,20 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
       'minh-hoang-thao-nguyen-gau-tho',
     ],
   },
+  'botanical-chateau': {
+    id: 'botanical-chateau',
+    code: 'T2T023',
+    name: 'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau',
+    amountVnd: 199000,
+    aliases: [
+      'vườn cẩm tú cầu & biệt thự cổ — botanical chateau',
+      'vườn cẩm tú cầu & biệt thự cổ - botanical chateau',
+      'vườn cẩm tú cầu & biệt thự cổ',
+      'botanical chateau',
+      'vn-thiep-vuon-cam-tu-cau',
+      'gia-khang-minh-thu-cam-tu-cau',
+    ],
+  },
 };
 
 /**
@@ -94,6 +108,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'gia-huy-bao-ngoc-bo-bien-xanh',
   'gia-huy-khanh-linh-canh-luon',
   'gia-huy-ngoc-tram-son-mai',
+  'gia-khang-minh-thu-cam-tu-cau',
   'gia-khang-ngoc-diep-doi-thien-nga',
   'gia-khanh-quynh-anh',
   'hai-dang-thien-an',
@@ -279,6 +294,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
   'vn-thiep-vom-anh-kim-cao-ngay',
+  'vn-thiep-vuon-cam-tu-cau',
   'vn-vom-da-dia-trung-hai',
 ]);
 
@@ -310,6 +326,7 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
     'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
+    'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau',
     // Gen Z / Anime / Chibi VIP templates
     'Anime Bầu Trời Hoa Anh Đào',
     'Gen Z Y2K Đĩa CD & Hologram',

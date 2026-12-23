@@ -95,6 +95,21 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
       'Chỉnh sửa trực tiếp trong Studio, nhạc YouTube/Spotify, Google Maps & VietQR trọn đời',
     ],
   },
+  'botanical-chateau': {
+    id: 'botanical-chateau',
+    code: 'T2T-023',
+    name: 'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau',
+    tagline:
+      'Phong bì xanh chàm dập nổi mộc lan & dấu sáp vàng, vòm hoa cẩm tú cầu, thực đơn bàn tiệc lụa xanh, xe cổ điển, Q&A & VietQR',
+    coverLayout: 'vn-thiep-vuon-cam-tu-cau',
+    retailPriceVnd: 199000,
+    highlights: [
+      'Phong bì xanh chàm dập nổi hoa mộc lan & dấu sáp vàng champagne mở lật 3D mượt mà',
+      'Bố cục tạp chí kiến trúc 10 khối: vòm hoa đài phun nước, 3 địa điểm, lịch trình & thực đơn bàn tiệc',
+      'Minh họa xe cưới cổ điển xanh pastel, biệt thự cổ, Dress Code 6 khách mời & mục Hỏi đáp',
+      'Chỉnh sửa trực tiếp trong Studio, nhạc YouTube/Spotify, Google Maps, RSVP & VietQR trọn đời',
+    ],
+  },
 };
 
 const LAYOUT_TO_BESPOKE_ID: Partial<Record<TemplateCoverLayout, BespokeTemplateId>> = {
@@ -102,6 +117,7 @@ const LAYOUT_TO_BESPOKE_ID: Partial<Record<TemplateCoverLayout, BespokeTemplateI
   'vn-thiep-olive-dia-than': 'olive-vinyl-botanical',
   'vn-thiep-vom-anh-kim-cao-ngay': 'gilded-moonlight-arch',
   'vn-thiep-gau-tho-mau-nuoc': 'storybook-bear-bunny',
+  'vn-thiep-vuon-cam-tu-cau': 'botanical-chateau',
 };
 
 export function resolveBespokeTemplateId(

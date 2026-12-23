@@ -5876,7 +5876,7 @@ const StandardCreateEditorPage: React.FC = () => {
 export const CreateEditorPage: React.FC = () => {
   const { draft } = useWedding();
   const bespokeId = resolveBespokeTemplateId(draft);
-  if (bespokeId === 'storybook-bear-bunny') {
+  if (bespokeId === 'storybook-bear-bunny' || bespokeId === 'botanical-chateau') {
     return <StandardCreateEditorPage />;
   }
   if (bespokeId === 'gilded-moonlight-arch') {

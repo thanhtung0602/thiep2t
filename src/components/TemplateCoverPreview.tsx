@@ -58,7 +58,8 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         layout !== 'vn-thiep-giay-lua-ngoc-trai' &&
         layout !== 'vn-thiep-olive-dia-than' &&
         layout !== 'vn-thiep-vom-anh-kim-cao-ngay' &&
-        layout !== 'vn-thiep-gau-tho-mau-nuoc' && (
+        layout !== 'vn-thiep-gau-tho-mau-nuoc' &&
+        layout !== 'vn-thiep-vuon-cam-tu-cau' && (
         <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
           <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
           <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
@@ -4449,6 +4450,81 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               }`}
             >
               Mở thiệp • Storybook
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* T2T-023: Botanical Chateau — Vườn Cẩm Tú Cầu & Biệt Thự Cổ (Bán lẻ 199K) */}
+      {layout === 'vn-thiep-vuon-cam-tu-cau' && (
+        <div
+          style={{
+            background: 'linear-gradient(180deg, #F9F6EE 0%, #F5F0E4 62%, #EFE8D8 100%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#1A3D4C]"
+        >
+          {/* Top Arch Watercolor Hydrangea & Magnolia Florals */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-navy-floral.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-4 -top-4 w-[56%] -scale-x-100 object-contain opacity-90 mix-blend-multiply"
+          />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/stickers/vn-navy-floral.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-4 -top-4 w-[56%] object-contain opacity-90 mix-blend-multiply"
+          />
+
+          {/* Top Monogram & Names */}
+          <div className="relative z-10 mt-6 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Dancing Script", "Playfair Display", cursive' }}
+              className={`leading-none text-[#5A7FA3] ${compact ? 'text-[11px]' : 'text-[15px]'}`}
+            >
+              Botanical Chateau
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 font-semibold uppercase tracking-[0.16em] text-[#1A3D4C] ${
+                compact ? 'text-[8.5px]' : 'text-[12px]'
+              }`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+            <p
+              className={`mt-0.5 font-medium tracking-[0.22em] text-[#4A6B5D] ${
+                compact ? 'text-[5.5px]' : 'text-[7.5px]'
+              }`}
+            >
+              18 · 10 · 2026
+            </p>
+          </div>
+
+          {/* Center Watercolor Heritage Villa with Blue Shutters & Hydrangeas */}
+          <div className="relative z-10 my-1 w-[94%]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/botanical-chateau/09-gift-villa.webp"
+              alt="Biệt thự cổ vườn cẩm tú cầu"
+              className="mx-auto h-auto w-full object-contain mix-blend-multiply"
+            />
+          </div>
+
+          {/* Bottom Slate-Teal Wax Seal Pill */}
+          <div className="relative z-10 flex flex-col items-center">
+            <span
+              className={`inline-flex items-center rounded-full bg-[#1A3D4C] px-2.5 py-0.5 font-semibold text-[#F4DDA8] shadow-xs ${
+                compact ? 'text-[5.5px]' : 'text-[7.5px]'
+              }`}
+            >
+              Phong bì dập nổi • 10 khối
             </span>
           </div>
         </div>

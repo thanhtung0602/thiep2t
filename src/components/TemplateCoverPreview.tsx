@@ -4277,6 +4277,112 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
         </div>
       )}
+
+      {/* T2T-001 VIP: Sculptural Dark Velvet Luxury — Hộp Nhẫn Nhung Đỏ 3D */}
+      {layout === 'vn-nhung-do-hop-nhan-3d' && (
+        <div
+          style={{
+            background: 'radial-gradient(ellipse at 50% 24%, #4A1220 0%, #260910 74%, #18050A 100%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#F4ECE1]"
+        >
+          {/* Gold Hairline Inner Perimeter */}
+          <div className="pointer-events-none absolute inset-2 rounded-[12px] border border-[#D4AF6A]/40" />
+
+          {/* Top Eyebrow */}
+          <div className="relative z-10 mt-1 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.26em] text-[#D4AF6A] ${
+                compact ? 'text-[5.5px]' : 'text-[7.5px]'
+              }`}
+            >
+              LỄ THÀNH HÔN • DARK VELVET
+            </p>
+          </div>
+
+          {/* Center Double-Hairline Gold Arch Portrait + Mini Solitaire Ring Seal */}
+          <div className="relative z-10 my-1 flex w-[78%] flex-col items-center">
+            <div className="relative w-full rounded-t-[999px] rounded-b-[10px] border border-[#D4AF6A]/85 bg-black/25 p-1 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)]">
+              <div className="relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[7px] border border-[#D4AF6A]/45 bg-[#22070E]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.previewImage || '/images/vn-wedding/couple-aodai-red.webp'}
+                  alt=""
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(24,5,10,0) 52%, rgba(24,5,10,0.75) 100%)',
+                  }}
+                  className="absolute inset-0"
+                />
+                <div className="absolute inset-x-1 bottom-2 text-center">
+                  <p
+                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                    className={`font-semibold leading-tight text-[#F4ECE1] ${
+                      compact ? 'text-[10px]' : 'text-[14px]'
+                    }`}
+                  >
+                    {groomName}{' '}
+                    <span
+                      style={{ fontFamily: '"Dancing Script", cursive' }}
+                      className="text-[#D4AF6A]"
+                    >
+                      &amp;
+                    </span>{' '}
+                    {brideName}
+                  </p>
+                </div>
+              </div>
+
+              {/* Mini 3D Ring Box Emblem Overlapping Arch Base */}
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #5E182A 0%, #2D0812 100%)',
+                  boxShadow: '0 6px 14px rgba(0,0,0,0.65)',
+                }}
+                className={`absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center justify-center rounded-lg border border-[#D4AF6A]/85 ${
+                  compact ? 'h-5 w-6' : 'h-7 w-8'
+                }`}
+              >
+                <svg viewBox="0 0 28 28" fill="none" className="h-4 w-4" aria-hidden="true">
+                  <circle cx="14" cy="17" r="6.5" stroke="#F1D69C" strokeWidth="1.9" />
+                  <polygon points="14,5 17.5,8.5 16,12 12,12 10.5,8.5" fill="#FFFFFF" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Miniature Warm Cream Stationery Card Peek */}
+            <div className="mt-4 w-[90%] rounded-[8px] border border-[#D4AF6A]/55 bg-[#F4ECE1] px-2 py-1 text-center shadow-sm">
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`font-bold uppercase tracking-[0.16em] text-[#2B1D1B] ${
+                  compact ? 'text-[5.5px]' : 'text-[8px]'
+                }`}
+              >
+                20 . 12 . 2026
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom Signature Pill */}
+          <div className="relative z-10 flex flex-col items-center">
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #F1D69C 0%, #D4AF6A 55%, #B89352 100%)',
+              }}
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold text-[#251314] shadow-xs ${
+                compact ? 'text-[5.5px]' : 'text-[8px]'
+              }`}
+            >
+              Hộp Nhẫn Nhung 3D • VIP
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

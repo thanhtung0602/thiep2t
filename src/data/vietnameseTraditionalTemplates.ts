@@ -1746,6 +1746,59 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FAF6EE',
   },
 
+  // T2T-001 VIP: Sculptural Dark Velvet Luxury — Hộp Nhẫn Nhung Đỏ Bật Nắp 3D
+  {
+    id: 'tpl-vn-nhung-do-hop-nhan-3d',
+    slug: 'quoc-anh-minh-ngoc-nhung-do-hop-nhan',
+    templateName: 'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet',
+    subtitle:
+      'Phong cách nhung đỏ rượu vang sang trọng kết hợp giấy bông kem ấm, mở màn bằng hộp nhẫn kim cương bật nắp 3D, khung vòm vàng champagne, lịch tháng, timeline chuyện tình, album Lightbox & VietQR',
+    category: 'luxury-dark',
+    categoryLabel: 'Nhung Đỏ Hoàng Gia',
+    tags: ['Hộp nhẫn 3D', 'Nhung Đỏ', 'Vàng Champagne', 'VIP'],
+    coverLayout: 'vn-nhung-do-hop-nhan-3d',
+    themeId: 'royal-crimson',
+    isVip: true,
+    badge: 'VIP Độc Quyền',
+    envelopeStyle: 'cinema-wax-folio-letter',
+    groomFull: 'Nguyễn Quốc Anh',
+    groomShort: 'Quốc Anh',
+    groomFather: 'Ông Nguyễn Mạnh Hùng',
+    groomMother: 'Bà Trần Thị Thu Hà',
+    groomAddress: 'Quận Ba Đình, TP. Hà Nội',
+    brideFull: 'Lê Minh Ngọc',
+    brideShort: 'Minh Ngọc',
+    brideFather: 'Ông Lê Hoàng Nam',
+    brideMother: 'Bà Phạm Bích Thủy',
+    brideAddress: 'Quận Hoàn Kiếm, TP. Hà Nội',
+    heroPhoto: '/images/vn-wedding/couple-aodai-red.webp',
+    groomAvatar: '/images/vn-wedding/groom-vest-ivory.webp',
+    brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
+    gallery: [
+      '/images/vn-wedding/couple-aodai-red.webp',
+      '/images/vn-wedding/couple-studio-ivory.webp',
+      '/images/vn-wedding/couple-garden-sunlight.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-ivory.webp',
+      '/images/vn-wedding/couple-editorial-bw.webp',
+    ],
+    dateDisplay: 'Chủ Nhật, 20 Tháng 12, 2026',
+    timeDisplay: '18:00',
+    lunarDate: 'Tức ngày 12 tháng 11 năm Bính Ngọ',
+    targetIsoDate: '2026-12-20T18:00:00+07:00',
+    ceremonyTitle: 'Lễ Thành Hôn',
+    ceremonyTime: '17:00',
+    venueName: 'Grand Ballroom — JW Marriott Hanoi',
+    address: 'Số 8 Đỗ Đức Dục, Mễ Trì, Nam Từ Liêm, TP. Hà Nội',
+    storyTitle: 'Chuyện Tình Của Chúng Mình',
+    storyText:
+      'Từ ánh mắt chạm nhau lần đầu giữa mùa thu Hà Nội đến khoảnh khắc chiếc nhẫn hẹn ước tỏa sáng, chúng mình hạnh phúc mời bạn chung vui trong chương mới của cuộc đời.',
+    trackId: 'yt-em-dong-y-i-do',
+    trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
+    accentColor: '#D4AF6A',
+    bgColor: '#4A1220',
+  },
+
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)
   {
     id: 'tpl-vn-hoa-mau-don-vuon-xuan',
@@ -2447,6 +2500,7 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
   const isFlatLayPearl = seed.coverLayout === 'vn-thiep-giay-lua-ngoc-trai';
   const isOliveVinyl = seed.coverLayout === 'vn-thiep-olive-dia-than';
   const isGildedArch = seed.coverLayout === 'vn-thiep-vom-anh-kim-cao-ngay';
+  const isDarkVelvetRingBox = seed.coverLayout === 'vn-nhung-do-hop-nhan-3d';
   return {
     slug: seed.slug,
     themeId: seed.themeId,
@@ -2522,7 +2576,14 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
           { id: `${seed.id}-t5`, time: '18:30', title: 'Dạ tiệc tối thân mật', icon: 'utensils' },
           { id: `${seed.id}-t6`, time: '21:00', title: 'Khiêu vũ & Chung vui', icon: 'music' },
         ]
-      : isGildedArch
+      : isDarkVelvetRingBox
+        ? [
+            { id: `${seed.id}-t1`, time: '2022', title: 'Lần đầu gặp gỡ giữa chiều thu Hà Nội', icon: 'heart' },
+            { id: `${seed.id}-t2`, time: '2024', title: 'Chuyến du lịch đầu tiên & lời hứa đồng hành', icon: 'camera' },
+            { id: `${seed.id}-t3`, time: '2026', title: 'Khoảnh khắc mở hộp nhẫn cầu hôn ngọt ngào', icon: 'rings' },
+            { id: `${seed.id}-t4`, time: '20.12.2026', title: 'Chính thức về chung một nhà', icon: 'wine' },
+          ]
+        : isGildedArch
         ? [
             { id: `${seed.id}-t1`, time: '17:00', title: 'Đón Khách & Check-in Vòm Hoa', icon: 'camera' },
             { id: `${seed.id}-t2`, time: '18:00', title: 'Nghi Thức Lễ Thành Hôn', icon: 'rings' },
@@ -2557,6 +2618,12 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
       ...(isFlatLayPearl ? { bespokeTemplateId: 'flatlay-pearl-couture' as const } : {}),
       ...(isOliveVinyl ? { bespokeTemplateId: 'olive-vinyl-botanical' as const } : {}),
       ...(isGildedArch ? { bespokeTemplateId: 'gilded-moonlight-arch' as const } : {}),
+      ...(isDarkVelvetRingBox
+        ? {
+            coverLayout: 'vn-nhung-do-hop-nhan-3d' as const,
+            velvetConfig: { velvetAccent: 'burgundy' as const },
+          }
+        : {}),
       envelopeStyle: seed.envelopeStyle,
       customAccentColor: seed.accentColor,
     },

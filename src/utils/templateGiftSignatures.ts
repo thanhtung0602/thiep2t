@@ -896,6 +896,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Mừng Vòm Ánh Kim',
     ctaLabel: 'Mở Hộp Quà Mừng Cưới',
   },
+  'vn-nhung-do-hop-nhan-3d': {
+    vessel: 'double-gate-keepsake',
+    palette: 'imperial-crimson',
+    motif: 'cloud-filigree',
+    emblem: 'heart',
+    titleLabel: 'Hộp Mừng Cưới Nhung Đỏ',
+    ctaLabel: 'Mở Hộp Mừng Cưới',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

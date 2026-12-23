@@ -498,6 +498,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
   ]),
+  'vn-nhung-do-hop-nhan-3d': sig([
+    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.1,
+  ]),
 };
 
 /**

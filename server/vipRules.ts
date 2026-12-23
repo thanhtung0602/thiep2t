@@ -119,6 +119,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'quang-huy-ngoc-han-vuon-hong-nhung',
   'quang-khai-ngoc-han-champagne',
   'quang-vinh-khanh-ngoc-dong-son',
+  'quoc-anh-minh-ngoc-nhung-do-hop-nhan',
   'quoc-bao-minh-thu-truc-xanh',
   'quoc-dat-ngoc-han-chibi-aodai',
   'quoc-huy-bao-ngoc',
@@ -254,6 +255,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-luc-bao-vang-dong',
   'vn-nang-som-champagne',
   'vn-ngoi-nha-ren-hong',
+  'vn-nhung-do-hop-nhan-3d',
   'vn-thanh-am-xanh-su',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
@@ -264,6 +266,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
     // Active Curated Storefront VIP templates
+    'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet',
     'Phong Cách Cổ Điển 01',
     'Phong Cách Cổ Điển 02',
     'Ngọc Lục Bảo — Vàng Đồng Hoàng Kim',

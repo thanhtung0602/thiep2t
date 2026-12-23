@@ -911,6 +911,30 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         out.gildedArchData = cleanGa;
       }
     }
+    if (rawCustom.velvetConfig && typeof rawCustom.velvetConfig === 'object') {
+      const vc = rawCustom.velvetConfig as Record<string, unknown>;
+      const cleanVc: Record<string, unknown> = {};
+      if (
+        typeof vc.velvetAccent === 'string' &&
+        (vc.velvetAccent === 'burgundy' ||
+          vc.velvetAccent === 'emerald' ||
+          vc.velvetAccent === 'navy')
+      ) {
+        cleanVc.velvetAccent = vc.velvetAccent;
+      }
+      if (typeof vc.thankYouMessage === 'string' && vc.thankYouMessage.trim()) {
+        cleanVc.thankYouMessage = vc.thankYouMessage.slice(0, 500);
+      }
+      for (const k of ['ringImageUrl', 'floralCornerUrl'] as const) {
+        if (typeof vc[k] === 'string' && vc[k].trim()) {
+          const safeUrl = sanitizeCardUrl(vc[k]);
+          if (safeUrl) cleanVc[k] = safeUrl;
+        }
+      }
+      if (Object.keys(cleanVc).length > 0) {
+        out.velvetConfig = cleanVc;
+      }
+    }
 
     cleanCustomDesign = out;
   }

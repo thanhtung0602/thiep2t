@@ -639,6 +639,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'wax-round',
     revealTransition: 'zoom-portal',
   },
+  'vn-nhung-do-hop-nhan-3d': {
+    architecture: 'cinema-wax-folio-letter',
+    cameraEntry: 'hero-zoom-forward',
+    particleTheme: 'gold-sparks',
+    sealShape: 'diamond-gem',
+    revealTransition: 'zoom-portal',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',

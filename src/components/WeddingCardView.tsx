@@ -93,6 +93,7 @@ import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
+import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2700,5 +2701,19 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
       />
     );
   }
+
+  const matchedCatalogItem = FULL_TEMPLATE_CATALOG.find(
+    (tpl) =>
+      tpl.name === props.card.templateName || tpl.slug === props.card.slug
+  );
+  const resolvedLayout =
+    props.card.customDesign?.coverLayout || matchedCatalogItem?.coverLayout;
+  if (
+    resolvedLayout === 'vn-nhung-do-hop-nhan-3d' ||
+    props.card.templateName === 'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet'
+  ) {
+    return <SculpturalDarkVelvetView {...props} />;
+  }
+
   return <StandardWeddingCardView {...props} />;
 });

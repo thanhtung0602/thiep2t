@@ -482,11 +482,26 @@ export interface FlatLayPearlBespokeData {
   backToEnvelopeLabel?: string;
 }
 
+export type VelvetAccentPalette = 'burgundy' | 'emerald' | 'navy';
+
+export interface VelvetLuxuryConfig {
+  /** Optional transparent PNG/WebP solitaire ring photo overriding the built-in vector diamond ring */
+  ringImageUrl?: string;
+  /** CSS variable theme preset: burgundy (#4A1220), emerald (#0D241E), or navy (#10233F) */
+  velvetAccent?: VelvetAccentPalette;
+  /** Optional corner floral PNG/SVG artwork for the warm cream stationery cards */
+  floralCornerUrl?: string;
+  /** Optional bespoke closing gratitude note */
+  thankYouMessage?: string;
+}
+
 export interface CustomDesignConfig {
   bespokeTemplateId?: BespokeTemplateId;
+  coverLayout?: TemplateCoverLayout;
   bespokeData?: FlatLayPearlBespokeData;
   oliveVinylData?: OliveVinylBespokeData;
   gildedArchData?: GildedArchBespokeData;
+  velvetConfig?: VelvetLuxuryConfig;
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
   canvasMode?: CardCanvasMode;
@@ -671,7 +686,8 @@ export type TemplateCoverLayout =
   | 'vn-lua-trang-hoa-bi'
   | 'vn-thiep-giay-lua-ngoc-trai'
   | 'vn-thiep-olive-dia-than'
-  | 'vn-thiep-vom-anh-kim-cao-ngay';
+  | 'vn-thiep-vom-anh-kim-cao-ngay'
+  | 'vn-nhung-do-hop-nhan-3d';
 
 export interface TemplateItem {
   id: string;

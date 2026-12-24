@@ -29,7 +29,9 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
@@ -43,6 +45,7 @@ import {
   InkStitchDivider,
   InkWavyDivider,
   StorybookArtworkSlot,
+  StorybookFloralGateOverlay,
   StorybookMotionStyles,
 } from './StorybookBearBunnyDecor';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
@@ -192,12 +195,11 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
     isPreview && (blockControls?.enabled || subElementControls?.enabled || onSelectImageAsset)
   );
 
-  // Opening state: Gentle 3-beat stitched storybook envelope opening (~2.3s, pure GPU 60fps!)
+  // Opening state: Enchanted 3-beat Peony Bloom & Twin Butterfly Storybook Gate (~2.55s, pure GPU 60fps!)
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const [openingPhase, setOpeningPhase] = useState<
-    'sealed' | 'flap-open' | 'rising' | 'dissolve' | 'open'
+    'sealed' | 'bloom' | 'parting' | 'dissolve' | 'open'
   >(isPreview ? 'open' : 'sealed');
-  const [flapBehind, setFlapBehind] = useState(false);
   const openTimersRef = useRef<number[]>([]);
 
   const clearOpenTimers = useCallback(() => {
@@ -210,7 +212,6 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
   useEffect(() => {
     if (envelopeOpenExternal !== undefined) {
       clearOpenTimers();
-      setFlapBehind(false);
       setOpeningPhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
   }, [envelopeOpenExternal, clearOpenTimers]);
@@ -218,7 +219,6 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
   useEffect(() => {
     if (animationReplayNonce > 0) {
       clearOpenTimers();
-      setFlapBehind(false);
       setOpeningPhase('sealed');
       if (envelopeOpenExternal === undefined) setInternalOpen(false);
       onEnvelopeOpenChange?.(false);
@@ -322,20 +322,18 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
     }
 
     clearOpenTimers();
-    setFlapBehind(false);
-    // Beat 1: Terracotta heart wax seal lifts & stitched envelope V-flap hinges gently upward
-    setOpeningPhase('flap-open');
-    const tDepth = window.setTimeout(() => setFlapBehind(true), 480);
-    // Beat 2: Cream Bear & Bunny storybook letter glides smoothly upward out of pocket
-    const tRise = window.setTimeout(() => setOpeningPhase('rising'), 680);
-    // Beat 3: Ultra-gentle pure-GPU cross-dissolve into pre-mounted Hero
-    const tDissolve = window.setTimeout(() => setOpeningPhase('dissolve'), 1480);
+    // Beat 1: 12-petal Peony & Eucalyptus Crest blooms wide open + 12 watercolor petals burst outward
+    setOpeningPhase('bloom');
+    // Beat 2: Twin blush-porcelain storybook arch shutters glide smoothly apart revealing Bear & Bunny
+    const tPart = window.setTimeout(() => setOpeningPhase('parting'), 580);
+    // Beat 3: Ultra-gentle pure-GPU cross-dissolve straight into pre-mounted Hero
+    const tDissolve = window.setTimeout(() => setOpeningPhase('dissolve'), 1700);
     const tDone = window.setTimeout(() => {
       setOpeningPhase('open');
       setOpenState(true);
-    }, 2320);
+    }, 2540);
 
-    openTimersRef.current = [tDepth, tRise, tDissolve, tDone];
+    openTimersRef.current = [tPart, tDissolve, tDone];
   };
 
   const toggleMusic = () => {
@@ -487,6 +485,16 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [copiedAccountKey, setCopiedAccountKey] = useState<'groom' | 'bride' | null>(null);
 
+  // Gentle Auto-Scroll (pauses cleanly when lightbox or gift modal is open)
+  const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
+    enabled: isOpen,
+    isPreview,
+    isPaused: Boolean(giftModalOpen || lightboxIdx !== null),
+    speed: card.customDesign?.autoScrollSpeed || 'gentle',
+    scrollContainerRef,
+    startDelayMs: 1000,
+  });
+
   const copyAccountNumber = (side: 'groom' | 'bride', accountNumber: string) => {
     void navigator.clipboard.writeText(accountNumber);
     setCopiedAccountKey(side);
@@ -527,7 +535,6 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
     }
     window.setTimeout(() => {
       clearOpenTimers();
-      setFlapBehind(false);
       setOpeningPhase('sealed');
       setOpenState(false);
     }, 260);
@@ -593,236 +600,21 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
         }`}
       >
         {/* ================================================================
-            PHA 0: PHONG BÌ GIẤY SỨ PHẤN HỒNG KHÂU CHỈ — MỞ NHẸ NHÀNG 3 NHỊP (PURE GPU 60FPS!)
+            PHA 0: KHU VƯỜN HOA NỞ BỪNG 12 CÁNH & CỬA VÒM CỔ TÍCH GẤU – THỎ (60FPS GPU!)
            ================================================================ */}
         {!isOpen && (
-          <div
-            data-studio-ignore="true"
-            style={{
-              backgroundColor: '#FCF9FA',
-              backgroundImage: `${FINE_ART_PAPER_GRAIN}, linear-gradient(180deg, #FFFFFF 0%, #FAF3F6 55%, #F2F7F5 100%)`,
-              opacity: openingPhase === 'dissolve' ? 0 : 1,
-              pointerEvents: openingPhase !== 'sealed' ? 'none' : 'auto',
-              transition: reducedMotion
-                ? 'opacity 250ms ease-out'
-                : 'opacity 840ms cubic-bezier(0.22, 1, 0.36, 1)',
-              willChange: 'opacity',
-            }}
-            className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-between overflow-hidden px-5 py-7 text-center select-none"
-          >
-            {/* Delicate Inner Stitch Border */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-3.5 rounded-[22px] border border-[#2A2421]/12"
-            />
-
-            {/* Top Script Invitation Greeting */}
-            <div
-              style={{
-                opacity: openingPhase === 'sealed' ? 1 : 0,
-                transform: openingPhase === 'sealed' ? 'translate3d(0,0,0)' : 'translate3d(0,-10px,0)',
-                transition: 'opacity 520ms ease, transform 620ms ease',
-              }}
-              className="relative z-10 mt-1 flex flex-col items-center"
-            >
-              {guestName && (
-                <p className="mb-2 rounded-full border border-[#B85D43]/30 bg-white/80 px-3.5 py-0.5 text-[10.5px] font-semibold text-[#B85D43]">
-                  Kính gửi: {guestName}
-                </p>
-              )}
-              <p
-                style={{ fontFamily: scriptFont }}
-                className="px-2 text-[36px] font-semibold leading-[1.22] text-[#2A2421] sm:text-[40px]"
-              >
-                You are invited
-              </p>
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#4F6352]">
-                THIỆP MỜI CƯỚI
-              </p>
-            </div>
-
-            {/* CENTER 3D HAND-STITCHED STORYBOOK ENVELOPE WITH RISING BEAR & BUNNY LETTER */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={handleOpenCover}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleOpenCover();
-                }
-              }}
-              aria-label="Chạm phong bì Gấu Nâu & Thỏ Trắng để mở thiệp"
-              style={{ perspective: '1300px' }}
-              className="relative z-20 my-2 flex w-full max-w-[330px] cursor-pointer flex-col items-center justify-center"
-            >
-              {/* Soft Contact Shadow Beneath Envelope */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-3 h-6 w-[84%] rounded-full bg-[#2A2421]/14 blur-md"
-              />
-
-              {/* Envelope Outer Assembly (Aspect 1.38/1) */}
-              <div className="relative aspect-[1.36/1] w-full">
-                {/* 1. Envelope Back Interior Wall (Dusty Blush-Mist Linen — zero yellow!) */}
-                <div
-                  style={{
-                    background: 'linear-gradient(180deg, #EFE4E8 0%, #E6D6DC 100%)',
-                  }}
-                  className="absolute inset-0 rounded-[14px] border border-[#D8C5CC] shadow-[0_18px_38px_-14px_rgba(42,36,33,0.2)]"
-                />
-
-                {/* 2. Inner Crisp Porcelain Storybook Letter with Bear & Bunny (Glides gently upward!) */}
-                <div
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    transform:
-                      openingPhase === 'rising' || openingPhase === 'dissolve'
-                        ? 'translate3d(0, -82px, 0) scale(1.04)'
-                        : openingPhase === 'flap-open'
-                          ? 'translate3d(0, -14px, 0) scale(1)'
-                          : 'translate3d(0, 8px, 0) scale(0.97)',
-                    transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)',
-                    willChange: 'transform',
-                  }}
-                  className="absolute inset-x-3 bottom-3 top-2 z-[14] flex flex-col items-center justify-center overflow-hidden rounded-[10px] border border-[#E7DCE0] px-3 py-2 shadow-[0_10px_24px_-8px_rgba(42,36,33,0.18)]"
-                >
-                  <StorybookArtworkSlot
-                    scene="cover"
-                    src={sb?.coverImg}
-                    alt="Cô dâu Thỏ Trắng dắt tay chú rể Gấu Nâu"
-                    eager
-                    animated={!reducedMotion && openingPhase === 'sealed'}
-                    maxWidthClass="max-w-[218px]"
-                  />
-                </div>
-
-                {/* 3. Front Envelope Pocket Fold (Blush-Porcelain Paper) */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background: 'linear-gradient(180deg, #F8EFF2 0%, #F1E4E9 100%)',
-                    clipPath: 'polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%)',
-                  }}
-                  className="pointer-events-none absolute inset-x-0 bottom-0 top-[22%] z-[20] rounded-b-[14px] border-x border-b border-[#DFCDD3]"
-                />
-                {/* Delicate Hand-Stitched Pocket Lines */}
-                <svg
-                  viewBox="0 0 320 235"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[21] h-full w-full"
-                >
-                  <path
-                    d="M4 54 L160 156 L316 54"
-                    fill="none"
-                    stroke="#2A2421"
-                    strokeOpacity="0.16"
-                    strokeWidth="1.2"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    d="M6 230 L122 132 M314 230 L198 132"
-                    fill="none"
-                    stroke="#2A2421"
-                    strokeOpacity="0.1"
-                    strokeWidth="1"
-                  />
-                </svg>
-
-                {/* 4. Top Triangular Stitched Envelope Flap (Hinges gently open in 3D!) */}
-                <div
-                  style={{
-                    transformOrigin: 'center top',
-                    zIndex: flapBehind ? 8 : 26,
-                    transform:
-                      openingPhase !== 'sealed' && !reducedMotion
-                        ? 'rotateX(174deg)'
-                        : 'rotateX(0deg)',
-                    transition: reducedMotion
-                      ? 'none'
-                      : 'transform 960ms cubic-bezier(0.28, 0.06, 0.22, 1)',
-                    backfaceVisibility: 'hidden',
-                    WebkitBackfaceVisibility: 'hidden',
-                    willChange: 'transform',
-                  }}
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
-                >
-                  <div
-                    style={{
-                      background: 'linear-gradient(180deg, #FCF6F8 0%, #F2E4E9 100%)',
-                      clipPath: 'polygon(0 0, 100% 0, 50% 98%)',
-                    }}
-                    className="h-full w-full rounded-t-[14px] border-t border-[#E2CFD6]"
-                  >
-                    <svg
-                      viewBox="0 0 320 140"
-                      preserveAspectRatio="none"
-                      aria-hidden="true"
-                      className="h-full w-full"
-                    >
-                      <path
-                        d="M12 6 L160 128 L308 6"
-                        fill="none"
-                        stroke="#B85D43"
-                        strokeOpacity="0.4"
-                        strokeWidth="1.2"
-                        strokeDasharray="4 4"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                {/* 5. Sculpted Terracotta Heart Wax Seal at V-Apex (Lifts & fades gently!) */}
-                <div
-                  style={{
-                    transform:
-                      openingPhase !== 'sealed' && !reducedMotion
-                        ? 'translate3d(-50%, -62px, 0) scale(0.84)'
-                        : 'translate3d(-50%, -50%, 0) scale(1)',
-                    opacity: openingPhase !== 'sealed' ? 0 : 1,
-                    transition:
-                      'transform 720ms cubic-bezier(0.25, 0.08, 0.22, 1), opacity 460ms ease 140ms',
-                    willChange: 'transform, opacity',
-                  }}
-                  className="pointer-events-none absolute left-1/2 top-[56%] z-[30] flex h-12 w-12 items-center justify-center rounded-full border border-[#F6D9CC]/60 bg-gradient-to-br from-[#CA6E53] via-[#B85D43] to-[#8F422D] shadow-[0_8px_20px_-4px_rgba(143,66,45,0.55)]"
-                >
-                  <Heart className="h-5 w-5 fill-[#FAF6F0] text-[#FAF6F0]" />
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Couple Names + Date + Terracotta CTA Button */}
-            <div
-              style={{
-                opacity: openingPhase === 'sealed' ? 1 : 0,
-                transform: openingPhase === 'sealed' ? 'translate3d(0,0,0)' : 'translate3d(0,12px,0)',
-                transition: 'opacity 480ms ease, transform 560ms ease',
-              }}
-              className="relative z-10 mb-1 flex w-full flex-col items-center"
-            >
-              <InkStitchDivider className="mb-3" />
-              <p
-                style={{ fontFamily: serifFont }}
-                className="text-[22px] font-semibold uppercase tracking-[0.16em] text-[#2A2421]"
-              >
-                {card.groom.shortName} &amp; {card.bride.shortName}
-              </p>
-              <p className="mt-1 text-xs font-medium tracking-[0.24em] text-[#6B5E55]">
-                {dateParts.dotted}
-              </p>
-
-              <button
-                type="button"
-                onClick={handleOpenCover}
-                className="mt-4 inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#B85D43] px-8 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] shadow-[0_12px_26px_-10px_rgba(184,93,67,0.65)] transition duration-200 hover:bg-[#A14E36] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B85D43]"
-              >
-                <span>Mở phong bì</span>
-                <span className="opacity-75">•</span>
-                <span className="font-normal tracking-[0.12em]">Tap to open</span>
-              </button>
-            </div>
-          </div>
+          <StorybookFloralGateOverlay
+            groomShort={card.groom.shortName}
+            brideShort={card.bride.shortName}
+            dateLabel={dateParts.dotted}
+            guestName={guestName}
+            coverImg={sb?.coverImg}
+            scriptFont={scriptFont}
+            serifFont={serifFont}
+            phase={openingPhase}
+            reducedMotion={reducedMotion}
+            onOpen={handleOpenCover}
+          />
         )}
 
         {/* ================================================================
@@ -1744,26 +1536,41 @@ export const StorybookBearBunnyView: React.FC<StorybookBearBunnyViewProps> = ({
           syncKey={autoTextSyncKey}
         />
 
-        {/* FIXED CIRCULAR MUSIC CONTROL (Bottom-right with safe-area-inset-bottom, neutral label) */}
-        {isOpen && !isPreview && card.music?.enabled && musicSpec.source !== 'spotify' && (
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label="Bật/tắt nhạc nền"
-            title="Bật/tắt nhạc nền"
+        {/* COMPACT FLOATING CONTROLS: AUTO-SCROLL + MUSIC (Bottom-right with safe-area-inset-bottom) */}
+        {isOpen && !isPreview && (
+          <div
+            data-studio-ignore="true"
             style={{
-              bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))',
+              bottom: 'max(1.1rem, calc(env(safe-area-inset-bottom) + 0.65rem))',
             }}
-            className="fixed right-4 z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#B85D43]/40 bg-[#FAF6F0]/92 text-[#B85D43] shadow-[0_10px_26px_rgba(42,36,33,0.2)] backdrop-blur-md transition hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D43]"
+            className="fixed right-4 z-40 flex flex-col items-center gap-2"
           >
-            {isMusicPlaying ? (
-              <Music
-                className={`h-5 w-5 ${reducedMotion ? '' : 'animate-spin [animation-duration:6s]'}`}
+            {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
+              <CompactAutoScrollButton
+                isAutoScrolling={isAutoScrolling}
+                onToggle={toggleAutoScroll}
+                variant="blush-terracotta"
               />
-            ) : (
-              <VolumeX className="h-5 w-5 opacity-75" />
             )}
-          </button>
+
+            {card.music?.enabled && musicSpec.source !== 'spotify' && (
+              <button
+                type="button"
+                onClick={toggleMusic}
+                aria-label="Bật/tắt nhạc nền"
+                title="Bật/tắt nhạc nền"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#B85D43]/40 bg-white/92 text-[#B85D43] shadow-[0_8px_22px_rgba(42,36,33,0.18)] backdrop-blur-md transition hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85D43]"
+              >
+                {isMusicPlaying ? (
+                  <Music
+                    className={`h-4 w-4 ${reducedMotion ? '' : 'animate-spin [animation-duration:6s]'}`}
+                  />
+                ) : (
+                  <VolumeX className="h-4 w-4 opacity-75" />
+                )}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Official Spotify Mini-Player Dock */}

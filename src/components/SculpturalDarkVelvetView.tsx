@@ -35,7 +35,9 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
@@ -483,6 +485,16 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
   // Gift VietQR state & Copy feedback
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [copiedAccountKey, setCopiedAccountKey] = useState<'groom' | 'bride' | null>(null);
+
+  // Gentle Auto-Scroll (pauses cleanly when lightbox or gift modal is open)
+  const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
+    enabled: isOpen,
+    isPreview,
+    isPaused: Boolean(giftModalOpen || lightboxIdx !== null),
+    speed: card.customDesign?.autoScrollSpeed || 'gentle',
+    scrollContainerRef,
+    startDelayMs: 900,
+  });
 
   const copyAccountNumber = (side: 'groom' | 'bride', accountNumber: string) => {
     void navigator.clipboard.writeText(accountNumber);
@@ -1816,30 +1828,47 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           syncKey={autoTextSyncKey}
         />
 
-        {/* FIXED CIRCULAR MUSIC CONTROL (Bottom-Right with safe-area-inset-bottom, neutral label) */}
-        {isOpen && !isPreview && card.music?.enabled && musicSpec.source !== 'spotify' && (
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label="Bật/tắt nhạc nền"
-            title="Bật/tắt nhạc nền"
+        {/* COMPACT FLOATING CONTROLS: AUTO-SCROLL + MUSIC (Bottom-Right with safe-area-inset-bottom) */}
+        {isOpen && !isPreview && (
+          <div
+            data-studio-ignore="true"
             style={{
-              bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem))',
-              borderColor: palette.gold,
-              backgroundColor: 'rgba(26, 7, 12, 0.88)',
-              color: palette.goldBright,
-              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)',
+              bottom: 'max(1.1rem, calc(env(safe-area-inset-bottom) + 0.65rem))',
             }}
-            className="fixed right-4 z-40 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A]"
+            className="fixed right-4 z-40 flex flex-col items-center gap-2"
           >
-            {isMusicPlaying ? (
-              <Music
-                className={`h-5 w-5 ${reducedMotion ? '' : 'animate-spin [animation-duration:6s]'}`}
+            {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
+              <CompactAutoScrollButton
+                isAutoScrolling={isAutoScrolling}
+                onToggle={toggleAutoScroll}
+                variant="velvet-gold"
               />
-            ) : (
-              <VolumeX className="h-5 w-5 opacity-80" />
             )}
-          </button>
+
+            {card.music?.enabled && musicSpec.source !== 'spotify' && (
+              <button
+                type="button"
+                onClick={toggleMusic}
+                aria-label="Bật/tắt nhạc nền"
+                title="Bật/tắt nhạc nền"
+                style={{
+                  borderColor: palette.gold,
+                  backgroundColor: 'rgba(26, 7, 12, 0.88)',
+                  color: palette.goldBright,
+                  boxShadow: '0 8px 22px rgba(0, 0, 0, 0.5)',
+                }}
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A]"
+              >
+                {isMusicPlaying ? (
+                  <Music
+                    className={`h-4 w-4 ${reducedMotion ? '' : 'animate-spin [animation-duration:6s]'}`}
+                  />
+                ) : (
+                  <VolumeX className="h-4 w-4 opacity-80" />
+                )}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Official Spotify Mini-Player Dock (if Spotify embed is selected) */}

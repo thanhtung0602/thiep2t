@@ -4,7 +4,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  ChevronsDown,
   Copy,
   Disc3,
   Gift,
@@ -27,6 +26,7 @@ import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { buildVietQrUrl, sanitizeExternalUrl } from '../utils/slugify';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
@@ -210,12 +210,11 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
     isPreview && (blockControls?.enabled || subElementControls?.enabled || onSelectImageAsset)
   );
 
-  // Silky 3-beat gentle 60fps envelope opening into pre-mounted Hero
+  // Silky 3-beat Blooming Magnolia & 3D Porcelain Chateau Gate opening (~2.6s, pure GPU 60fps!)
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const [envelopePhase, setEnvelopePhase] = useState<
-    'sealed' | 'flap-open' | 'rising' | 'dissolve' | 'open'
+    'sealed' | 'bloom' | 'parting' | 'dissolve' | 'open'
   >(isPreview ? 'open' : 'sealed');
-  const [flapBehind, setFlapBehind] = useState(false);
   const openTimersRef = useRef<number[]>([]);
 
   const clearOpenTimers = useCallback(() => {
@@ -228,7 +227,6 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
   useEffect(() => {
     if (envelopeOpenExternal !== undefined) {
       clearOpenTimers();
-      setFlapBehind(false);
       setEnvelopePhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
   }, [envelopeOpenExternal, clearOpenTimers]);
@@ -236,7 +234,6 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
   useEffect(() => {
     if (animationReplayNonce > 0) {
       clearOpenTimers();
-      setFlapBehind(false);
       setEnvelopePhase('sealed');
       if (envelopeOpenExternal === undefined) setInternalOpen(false);
       onEnvelopeOpenChange?.(false);
@@ -337,17 +334,18 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
     }
 
     clearOpenTimers();
-    setFlapBehind(false);
-    setEnvelopePhase('flap-open');
-    const tDepth = window.setTimeout(() => setFlapBehind(true), 540);
-    const tRise = window.setTimeout(() => setEnvelopePhase('rising'), 720);
-    const tDissolve = window.setTimeout(() => setEnvelopePhase('dissolve'), 1600);
+    // Beat 1: 14-petal magnolia & hydrangea blossom bursts open + 12 drifting petals + 4 corner bouquets bloom
+    setEnvelopePhase('bloom');
+    // Beat 2: Twin Midnight Delft-Blue embossed porcelain doors swing gracefully open in 3D
+    const tPart = window.setTimeout(() => setEnvelopePhase('parting'), 620);
+    // Beat 3: Silky pure-GPU opacity handoff straight into pre-mounted Hero
+    const tDissolve = window.setTimeout(() => setEnvelopePhase('dissolve'), 1780);
     const tDone = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
-    }, 2480);
+    }, 2620);
 
-    openTimersRef.current = [tDepth, tRise, tDissolve, tDone];
+    openTimersRef.current = [tPart, tDissolve, tDone];
   };
 
   const toggleMusic = () => {
@@ -545,7 +543,6 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
     }
     window.setTimeout(() => {
       clearOpenTimers();
-      setFlapBehind(false);
       setEnvelopePhase('sealed');
       setOpenState(false);
     }, 260);
@@ -704,7 +701,6 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
             dateLabel={dateInfo.dotted}
             guestName={guestName}
             phase={envelopePhase}
-            flapBehind={flapBehind}
             reducedMotion={reducedMotion}
             onOpen={handleOpenEnvelope}
           />
@@ -1825,19 +1821,11 @@ export const BotanicalChateauView: React.FC<BotanicalChateauViewProps> = ({
             className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2"
           >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
-              <button
-                type="button"
-                data-autoscroll-control="true"
-                onClick={toggleAutoScroll}
-                aria-label={isAutoScrolling ? 'Tạm dừng tự động cuộn' : 'Bật tự động cuộn chậm'}
-                className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition active:scale-95 ${
-                  isAutoScrolling
-                    ? 'border-[#9EC2E2] bg-[#163344] text-white'
-                    : 'border-[#163344]/22 bg-white/92 text-[#163344]'
-                }`}
-              >
-                <ChevronsDown className={`h-4 w-4 ${isAutoScrolling ? 'animate-bounce' : ''}`} />
-              </button>
+              <CompactAutoScrollButton
+                isAutoScrolling={isAutoScrolling}
+                onToggle={toggleAutoScroll}
+                variant="delft-blue"
+              />
             )}
 
             {card.music?.enabled && musicSpec.source !== 'spotify' && (

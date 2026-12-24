@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ChevronsDown,
   Crown,
   Disc3,
   Gem,
@@ -33,6 +32,7 @@ import { useWedding } from '../context/WeddingContext';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import {
   DEFAULT_SECTION_ORDER,
   getSectionLabel,
@@ -1256,32 +1256,11 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             </button>
           )}
 
-          <button
-            type="button"
-            data-autoscroll-control="true"
-            onClick={toggleAutoScroll}
-            aria-label={isAutoScrolling ? 'Tạm dừng tự động cuộn' : 'Bật tự động cuộn chậm'}
-            title={
-              isAutoScrolling
-                ? 'Đang tự động cuộn chậm — Chạm để tạm dừng'
-                : 'Bật tự động cuộn chậm'
-            }
-            className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition active:scale-90 sm:h-11 sm:w-11 ${
-              isAutoScrolling
-                ? 'border-[#E2C275]/80 bg-[#141414]/90 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.38)]'
-                : 'border-white/25 bg-[#141414]/72 text-white/70 shadow-[0_6px_18px_rgba(0,0,0,0.28)] hover:border-[#E2C275]/60 hover:text-[#F5DFA9]'
-            }`}
-          >
-            <ChevronsDown
-              className={`h-4 w-4 sm:h-4.5 sm:w-4.5 ${isAutoScrolling ? 'animate-bounce' : ''}`}
-            />
-            {isAutoScrolling && (
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E2C275] opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E2C275]" />
-              </span>
-            )}
-          </button>
+          <CompactAutoScrollButton
+            isAutoScrolling={isAutoScrolling}
+            onToggle={toggleAutoScroll}
+            variant="dark-gold"
+          />
         </div>
       )}
 

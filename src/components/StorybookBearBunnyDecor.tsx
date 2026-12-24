@@ -675,3 +675,364 @@ export const StorybookArtworkSlot: React.FC<StorybookArtworkSlotProps> = ({
     </div>
   );
 };
+
+const SB_PEONY_OUTER_PETALS = [0, 60, 120, 180, 240, 300];
+const SB_PEONY_INNER_PETALS = [30, 90, 150, 210, 270, 330];
+const SB_BLOOM_SCATTER = [
+  { tx: -118, ty: -138, rot: -62, size: 12, delay: 70, color: '#F0B6A8' },
+  { tx: 126, ty: -132, rot: 70, size: 13, delay: 110, color: '#DF8B77' },
+  { tx: -148, ty: -32, rot: -84, size: 11, delay: 140, color: '#9EB7A4' },
+  { tx: 152, ty: -24, rot: 82, size: 12, delay: 100, color: '#F5CBBF' },
+  { tx: -132, ty: 108, rot: -52, size: 13, delay: 160, color: '#E49B88' },
+  { tx: 136, ty: 116, rot: 58, size: 12, delay: 130, color: '#B4C9B9' },
+  { tx: -68, ty: -168, rot: -34, size: 10, delay: 180, color: '#F6D7CE' },
+  { tx: 76, ty: -164, rot: 42, size: 11, delay: 190, color: '#D67C65' },
+  { tx: -82, ty: 154, rot: -44, size: 11, delay: 170, color: '#F0B6A8' },
+  { tx: 80, ty: 158, rot: 46, size: 10, delay: 150, color: '#9EB7A4' },
+  { tx: -164, ty: 44, rot: -96, size: 11, delay: 200, color: '#E8A594' },
+  { tx: 166, ty: 48, rot: 94, size: 11, delay: 210, color: '#F5CBBF' },
+];
+
+/**
+ * Phase 0 for T2T-022: Enchanted Storybook Blossom Gate — 12-Petal Peony Burst + Twin Arch Shutters (~2.55s, 60fps pure GPU!)
+ * - Beat 1 ('bloom'): 12 sculpted peach-rose peony petals bloom open + 12 watercolor petals burst outward + satin ribbon unties
+ * - Beat 2 ('parting'): Twin stitched porcelain-blush shutters glide open like butterfly storybook wings revealing Bear & Bunny rising softly
+ * - Beat 3 ('dissolve'): Silky opacity cross-dissolve directly into pre-mounted Hero underneath
+ */
+export const StorybookFloralGateOverlay: React.FC<{
+  groomShort: string;
+  brideShort: string;
+  dateLabel: string;
+  guestName?: string;
+  coverImg?: string;
+  scriptFont: string;
+  serifFont: string;
+  phase: 'sealed' | 'bloom' | 'parting' | 'dissolve' | 'open';
+  reducedMotion: boolean;
+  onOpen: () => void;
+}> = ({
+  groomShort,
+  brideShort,
+  dateLabel,
+  guestName,
+  coverImg,
+  scriptFont,
+  serifFont,
+  phase,
+  reducedMotion,
+  onOpen,
+}) => {
+  const isStarted = phase !== 'sealed';
+  const isParting = phase === 'parting' || phase === 'dissolve';
+  const isDissolving = phase === 'dissolve';
+
+  return (
+    <div
+      data-studio-ignore="true"
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      aria-label="Chạm bông hoa nở để mở thiệp cưới Gấu Nâu & Thỏ Trắng"
+      style={{
+        perspective: '1600px',
+        backgroundColor: '#FCF9FA',
+        backgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #FAF3F6 55%, #F2F7F5 100%)',
+        opacity: isDissolving ? 0 : 1,
+        pointerEvents: isStarted ? 'none' : 'auto',
+        transition: reducedMotion
+          ? 'opacity 250ms ease-out'
+          : 'opacity 840ms cubic-bezier(0.22, 1, 0.36, 1)',
+        willChange: 'opacity',
+      }}
+      className="absolute inset-0 z-50 flex h-full w-full cursor-pointer flex-col items-center justify-center overflow-hidden select-none"
+    >
+      {/* CENTER REVEAL LAYER: BEAR & BUNNY RISING INTO VIEW AS SHUTTERS PART */}
+      <div
+        style={{
+          transform: isParting
+            ? 'translate3d(0, -10px, 0) scale(1.05)'
+            : isStarted
+              ? 'translate3d(0, 4px, 0) scale(0.98)'
+              : 'translate3d(0, 14px, 0) scale(0.92)',
+          opacity: isParting ? 1 : isStarted ? 0.86 : 0.4,
+          transition: 'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 760ms ease',
+          willChange: 'transform, opacity',
+        }}
+        className="pointer-events-none relative z-[4] flex w-full flex-col items-center px-6 text-center"
+      >
+        {/* Warm Blush-Petal Halo Behind Characters */}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(244,196,184,0.46) 0%, rgba(244,196,184,0.14) 44%, transparent 72%)',
+            transform: isParting ? 'scale(1.38)' : 'scale(0.9)',
+            opacity: isParting ? 1 : 0.35,
+            transition: 'transform 1050ms ease, opacity 850ms ease',
+          }}
+          className="absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        />
+        <StorybookArtworkSlot
+          scene="cover"
+          src={coverImg}
+          alt="Cô dâu Thỏ Trắng dắt tay chú rể Gấu Nâu"
+          eager
+          animated={!reducedMotion && !isStarted}
+          maxWidthClass="max-w-[275px]"
+        />
+      </div>
+
+      {/* LEFT BUTTERFLY STORYBOOK SHUTTER WING */}
+      <div
+        aria-hidden="true"
+        style={{
+          transformOrigin: 'left center',
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
+          transform:
+            isParting && !reducedMotion
+              ? 'translate3d(-92%, 0, 0) rotateY(-44deg)'
+              : 'translate3d(0, 0, 0) rotateY(0deg)',
+          opacity: isParting ? 0.12 : 1,
+          transition: reducedMotion
+            ? 'none'
+            : 'transform 1180ms cubic-bezier(0.25, 0.06, 0.2, 1), opacity 920ms ease 240ms',
+          willChange: 'transform, opacity',
+          background: 'linear-gradient(110deg, #FFFFFF 0%, #FAF1F4 68%, #F3E5EA 100%)',
+        }}
+        className="pointer-events-none absolute inset-y-0 left-0 z-[12] w-[calc(50%+1px)] overflow-hidden border-r border-[#DFC7CF]/80"
+      >
+        <div className="absolute inset-y-4 left-4 right-0 rounded-tl-[160px] rounded-bl-[22px] border-y border-l border-dashed border-[#B85D43]/28" />
+        <img
+          src="/images/covers/floral-blush-peony.webp"
+          alt=""
+          className="absolute -left-8 -top-6 w-40 rotate-[12deg] object-contain opacity-88"
+        />
+        <img
+          src="/images/covers/floral-nordic-sage.webp"
+          alt=""
+          className="absolute -bottom-6 -left-7 w-40 rotate-[6deg] object-contain opacity-84"
+        />
+      </div>
+
+      {/* RIGHT BUTTERFLY STORYBOOK SHUTTER WING */}
+      <div
+        aria-hidden="true"
+        style={{
+          transformOrigin: 'right center',
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
+          transform:
+            isParting && !reducedMotion
+              ? 'translate3d(92%, 0, 0) rotateY(44deg)'
+              : 'translate3d(0, 0, 0) rotateY(0deg)',
+          opacity: isParting ? 0.12 : 1,
+          transition: reducedMotion
+            ? 'none'
+            : 'transform 1180ms cubic-bezier(0.25, 0.06, 0.2, 1), opacity 920ms ease 240ms',
+          willChange: 'transform, opacity',
+          background: 'linear-gradient(250deg, #FFFFFF 0%, #FAF1F4 68%, #F3E5EA 100%)',
+        }}
+        className="pointer-events-none absolute inset-y-0 right-0 z-[12] w-[calc(50%+1px)] overflow-hidden border-l border-[#DFC7CF]/80"
+      >
+        <div className="absolute inset-y-4 left-0 right-4 rounded-tr-[160px] rounded-br-[22px] border-y border-r border-dashed border-[#B85D43]/28" />
+        <img
+          src="/images/covers/floral-blush-peony.webp"
+          alt=""
+          className="absolute -right-8 -top-6 w-40 -scale-x-100 -rotate-[12deg] object-contain opacity-88"
+        />
+        <img
+          src="/images/covers/floral-nordic-sage.webp"
+          alt=""
+          className="absolute -bottom-6 -right-7 w-40 -scale-x-100 -rotate-[6deg] object-contain opacity-84"
+        />
+      </div>
+
+      {/* HORIZONTAL STITCHED TERRACOTTA-BLUSH RIBBON (UNTIES SMOOTHLY APART ON TAP) */}
+      <div className="pointer-events-none absolute inset-x-0 top-[49%] z-[18] flex -translate-y-1/2 items-center">
+        <div
+          style={{
+            transformOrigin: 'left center',
+            transform: isStarted ? 'scaleX(0)' : 'scaleX(1)',
+            opacity: isStarted ? 0 : 0.92,
+            transition: 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+            willChange: 'transform, opacity',
+            background: 'linear-gradient(180deg, #E29B89 0%, #C66D55 52%, #AA533C 100%)',
+          }}
+          className="h-[11px] w-1/2 border-y border-[#F7D7CD]/75"
+        />
+        <div
+          style={{
+            transformOrigin: 'right center',
+            transform: isStarted ? 'scaleX(0)' : 'scaleX(1)',
+            opacity: isStarted ? 0 : 0.92,
+            transition: 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+            willChange: 'transform, opacity',
+            background: 'linear-gradient(180deg, #E29B89 0%, #C66D55 52%, #AA533C 100%)',
+          }}
+          className="h-[11px] w-1/2 border-y border-[#F7D7CD]/75"
+        />
+      </div>
+
+      {/* TOP SCRIPT INVITATION HEADER */}
+      <div
+        style={{
+          opacity: isStarted ? 0 : 1,
+          transform: isStarted ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'opacity 480ms ease, transform 560ms ease',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-10 z-[22] flex flex-col items-center px-6 text-center"
+      >
+        {guestName && (
+          <p className="mb-2 rounded-full border border-[#B85D43]/30 bg-white/85 px-3.5 py-0.5 text-[10.5px] font-semibold text-[#B85D43]">
+            Kính gửi: {guestName}
+          </p>
+        )}
+        <p
+          style={{ fontFamily: scriptFont }}
+          className="px-2 text-[36px] font-semibold leading-[1.2] text-[#2A2421] sm:text-[40px]"
+        >
+          You are invited
+        </p>
+        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#4F6352]">
+          CHUYỆN TÌNH GẤU NÂU &amp; THỎ TRẮNG
+        </p>
+      </div>
+
+      {/* CENTER BLOOMING 12-PETAL PEONY & SAGE LEAF CREST */}
+      <div className="pointer-events-none absolute left-1/2 top-[49%] z-[28] -translate-x-1/2 -translate-y-1/2">
+        {/* 4 Eucalyptus Sage Leaves Spreading Behind Peony */}
+        {[45, 135, 225, 315].map((deg, idx) => (
+          <span
+            key={`leaf-${deg}`}
+            aria-hidden="true"
+            style={{
+              background: 'linear-gradient(180deg, #86A28B 0%, #4F6B56 100%)',
+              borderRadius: '70% 10% 70% 10%',
+              transform: isParting
+                ? `translate(-50%, -50%) rotate(${deg + 18}deg) translate3d(0, -96px, 0) scale(1.22)`
+                : isStarted
+                  ? `translate(-50%, -50%) rotate(${deg + 8}deg) translate3d(0, -60px, 0) scale(1.12)`
+                  : `translate(-50%, -50%) rotate(${deg}deg) translate3d(0, -34px, 0) scale(0.9)`,
+              opacity: isParting ? 0 : 0.88,
+              transition: `transform 860ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 24}ms, opacity 620ms ease ${isParting ? 160 : 0}ms`,
+              willChange: 'transform, opacity',
+            }}
+            className="absolute left-1/2 top-1/2 h-[42px] w-[22px]"
+          />
+        ))}
+
+        {/* 6 OUTER BLUSH-CREAM PEONY PETALS (BLOOM OUTWARD 360°!) */}
+        {SB_PEONY_OUTER_PETALS.map((deg, idx) => (
+          <span
+            key={`sb-outer-${deg}`}
+            aria-hidden="true"
+            style={{
+              background: 'linear-gradient(180deg, #FFFDFC 0%, #F8DCD4 58%, #E49A88 100%)',
+              borderRadius: '54% 54% 46% 46% / 74% 74% 26% 26%',
+              transform: isParting
+                ? `translate(-50%, -50%) rotate(${deg + 26}deg) translate3d(0, -108px, 0) scale(1.25)`
+                : isStarted
+                  ? `translate(-50%, -50%) rotate(${deg + 10}deg) translate3d(0, -58px, 0) scale(1.16)`
+                  : `translate(-50%, -50%) rotate(${deg}deg) translate3d(0, -28px, 0) scale(0.86)`,
+              opacity: isParting ? 0 : 0.96,
+              transition: `transform ${isParting ? 920 : 700}ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 22}ms, opacity 640ms ease ${isParting ? 150 : 0}ms`,
+              willChange: 'transform, opacity',
+            }}
+            className="absolute left-1/2 top-1/2 h-[54px] w-[34px] border border-white/80 shadow-xs"
+          />
+        ))}
+
+        {/* 6 INNER CORAL-TERRACOTTA PETALS */}
+        {SB_PEONY_INNER_PETALS.map((deg, idx) => (
+          <span
+            key={`sb-inner-${deg}`}
+            aria-hidden="true"
+            style={{
+              background: 'linear-gradient(180deg, #FCEAE4 0%, #EAA390 62%, #C96F56 100%)',
+              borderRadius: '52% 52% 48% 48% / 72% 72% 28% 28%',
+              transform: isParting
+                ? `translate(-50%, -50%) rotate(${deg - 24}deg) translate3d(0, -86px, 0) scale(1.18)`
+                : isStarted
+                  ? `translate(-50%, -50%) rotate(${deg - 10}deg) translate3d(0, -44px, 0) scale(1.1)`
+                  : `translate(-50%, -50%) rotate(${deg}deg) translate3d(0, -18px, 0) scale(0.76)`,
+              opacity: isParting ? 0 : 0.94,
+              transition: `transform ${isParting ? 880 : 680}ms cubic-bezier(0.22, 1, 0.36, 1) ${35 + idx * 24}ms, opacity 600ms ease ${isParting ? 120 : 0}ms`,
+              willChange: 'transform, opacity',
+            }}
+            className="absolute left-1/2 top-1/2 h-[40px] w-[25px] border border-white/70"
+          />
+        ))}
+
+        {/* 12 WATERCOLOR ROSE & SAGE PETALS BURSTING OUTWARD */}
+        {!reducedMotion &&
+          SB_BLOOM_SCATTER.map((petal, idx) => (
+            <span
+              key={`sb-scatter-${idx}`}
+              aria-hidden="true"
+              style={{
+                width: petal.size,
+                height: petal.size * 0.72,
+                backgroundColor: petal.color,
+                borderRadius: '72% 14% 72% 14%',
+                transform: isStarted
+                  ? `translate(-50%, -50%) translate3d(${petal.tx}px, ${petal.ty}px, 0) rotate(${petal.rot}deg) scale(1.05)`
+                  : 'translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg) scale(0.2)',
+                opacity: isParting ? 0 : isStarted ? 0.92 : 0,
+                transition: `transform 1260ms cubic-bezier(0.16, 1, 0.3, 1) ${petal.delay}ms, opacity 760ms ease ${isParting ? 240 : petal.delay}ms`,
+                willChange: 'transform, opacity',
+              }}
+              className="absolute left-1/2 top-1/2"
+            />
+          ))}
+
+        {/* CENTRAL SCULPTED TERRACOTTA HEART SEAL */}
+        <div
+          style={{
+            transform: isParting
+              ? 'scale(1.22) rotate(-14deg)'
+              : isStarted
+                ? 'scale(1.08)'
+                : 'scale(1)',
+            opacity: isParting ? 0 : 1,
+            transition: 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease 120ms',
+            willChange: 'transform, opacity',
+          }}
+          className="relative z-10 flex h-[62px] w-[62px] items-center justify-center rounded-full border-2 border-[#FCEAE4] bg-gradient-to-br from-[#D67A61] via-[#B85D43] to-[#8C412B] shadow-[0_12px_26px_-6px_rgba(140,65,43,0.52)]"
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6 fill-[#FFFDFB]" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+      </div>
+
+      {/* BOTTOM COUPLE NAMES + CTA BUTTON */}
+      <div
+        style={{
+          opacity: isStarted ? 0 : 1,
+          transform: isStarted ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'opacity 460ms ease, transform 540ms ease',
+        }}
+        className="pointer-events-none absolute inset-x-0 bottom-8 z-[24] flex w-full flex-col items-center px-6 text-center"
+      >
+        <InkStitchDivider className="mb-3" />
+        <p
+          style={{ fontFamily: serifFont }}
+          className="text-[22px] font-semibold uppercase tracking-[0.16em] text-[#2A2421]"
+        >
+          {groomShort} &amp; {brideShort}
+        </p>
+        <p className="mt-1 text-xs font-medium tracking-[0.24em] text-[#6B5E55]">{dateLabel}</p>
+        <span className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#B85D43] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#FFFDFB] shadow-[0_12px_26px_-10px_rgba(184,93,67,0.65)]">
+          <span>Chạm nở hoa mở thiệp</span>
+        </span>
+      </div>
+    </div>
+  );
+};

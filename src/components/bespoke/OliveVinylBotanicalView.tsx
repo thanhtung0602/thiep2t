@@ -4,7 +4,6 @@ import {
   ArrowUp,
   Camera,
   CheckCircle2,
-  ChevronsDown,
   Heart,
   Loader2,
   MapPin,
@@ -29,6 +28,7 @@ import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
 import { SmartFittedImage } from '../../utils/smartImageFraming';
 import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
+import { CompactAutoScrollButton } from '../CompactAutoScrollButton';
 import { BespokeDraggableItem, BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 
@@ -2582,30 +2582,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           {isOpen && (
             <div className="pointer-events-auto flex items-center gap-2">
               {!isPreview && (card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
-                <button
-                  type="button"
-                  data-autoscroll-control="true"
-                  onClick={toggleAutoScroll}
-                  aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
-                  title={isAutoScrolling ? 'Đang tự cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}
-                  className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[10.5px] font-semibold shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95 ${
-                    isAutoScrolling
-                      ? 'border-[#3E5030] bg-[#3E5030]/95 text-[#FAF6EE]'
-                      : 'border-[#D8CEBC] bg-white/92 text-[#3E5030]'
-                  }`}
-                >
-                  {isAutoScrolling ? (
-                    <>
-                      <Pause className="h-3.5 w-3.5" />
-                      <span>Đang cuộn</span>
-                    </>
-                  ) : (
-                    <>
-                      <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
-                      <span>Tự cuộn</span>
-                    </>
-                  )}
-                </button>
+                <CompactAutoScrollButton
+                  isAutoScrolling={isAutoScrolling}
+                  onToggle={toggleAutoScroll}
+                  variant="olive"
+                />
               )}
 
               <button

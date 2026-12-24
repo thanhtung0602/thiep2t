@@ -5,14 +5,12 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ChevronsDown,
   Gift,
   Heart,
   Loader2,
   MapPin,
   MessageCircleHeart,
   Music,
-  Pause,
   Send,
   VolumeX,
   X,
@@ -35,6 +33,7 @@ import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
 import { SmartFittedImage } from '../../utils/smartImageFraming';
 import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
+import { CompactAutoScrollButton } from '../CompactAutoScrollButton';
 import { BespokeDraggableItem, BespokeLayerControls } from './BespokeDraggableItem';
 import {
   FloralEnvelopeLinerPattern,
@@ -1738,30 +1737,11 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         {isOpen && !isPreview && (
           <div className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2">
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
-              <button
-                type="button"
-                data-autoscroll-control="true"
-                onClick={toggleAutoScroll}
-                aria-label={isAutoScrolling ? 'Tạm dừng tự cuộn' : 'Tự động cuộn xuống'}
-                title={isAutoScrolling ? 'Đang tự động cuộn — chạm để tạm dừng' : 'Bật tự động cuộn xuống'}
-                className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[10.5px] font-semibold shadow-[0_8px_22px_rgba(36,30,24,0.16)] backdrop-blur-md transition hover:scale-105 active:scale-95 ${
-                  isAutoScrolling
-                    ? 'border-[#C5A059] bg-[#24211E]/92 text-[#F5DFA9]'
-                    : 'border-[#E2DBD0] bg-white/92 text-[#5D544A]'
-                }`}
-              >
-                {isAutoScrolling ? (
-                  <>
-                    <Pause className="h-3.5 w-3.5" />
-                    <span>Đang cuộn</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronsDown className="h-3.5 w-3.5 animate-bounce" />
-                    <span>Tự cuộn</span>
-                  </>
-                )}
-              </button>
+              <CompactAutoScrollButton
+                isAutoScrolling={isAutoScrolling}
+                onToggle={toggleAutoScroll}
+                variant="ivory-gold"
+              />
             )}
 
             {card.music.enabled && (

@@ -710,15 +710,36 @@ export const ChateauMonogramCrest: React.FC<{
   );
 };
 
-/** Full-Screen Midnight Delft-Blue Porcelain-Embossed Envelope Overlay (Phase 0 — 3-Beat Gentle 60fps Open!) */
+const CHATEAU_BLOOM_PETALS_OUTER = Array.from({ length: 8 }, (_, idx) => idx * 45);
+const CHATEAU_BLOOM_PETALS_INNER = Array.from({ length: 6 }, (_, idx) => idx * 60 + 22);
+const CHATEAU_DRIFT_PETALS = [
+  { tx: -125, ty: -148, rot: -68, size: 13, delay: 90, color: '#8BB4D9' },
+  { tx: 132, ty: -142, rot: 74, size: 12, delay: 130, color: '#D8E9F7' },
+  { tx: -158, ty: -38, rot: -92, size: 14, delay: 160, color: '#5A87B2' },
+  { tx: 162, ty: -26, rot: 88, size: 13, delay: 120, color: '#FFFFFF' },
+  { tx: -136, ty: 112, rot: -54, size: 12, delay: 180, color: '#B4D0E8' },
+  { tx: 144, ty: 124, rot: 62, size: 14, delay: 150, color: '#79A5CE' },
+  { tx: -72, ty: -178, rot: -36, size: 10, delay: 200, color: '#FFFFFF' },
+  { tx: 84, ty: -172, rot: 44, size: 11, delay: 220, color: '#9AC0E2' },
+  { tx: -86, ty: 164, rot: -48, size: 11, delay: 210, color: '#D8E9F7' },
+  { tx: 78, ty: 168, rot: 52, size: 10, delay: 190, color: '#5A87B2' },
+  { tx: -172, ty: 42, rot: -110, size: 11, delay: 240, color: '#A9C8E4' },
+  { tx: 174, ty: 54, rot: 105, size: 12, delay: 230, color: '#FFFFFF' },
+];
+
+/**
+ * Phase 0 — Royal Porcelain Blue Blooming Magnolia & Hydrangea Chateau Gate (~2.6s, 100% Pure GPU 60fps!)
+ * Beat 1 ('bloom'): 14 sculpted magnolia petals unfurl radially + 4 watercolor corner bouquets burst outward + 12 hydrangea petals drift
+ * Beat 2 ('parting'): Twin Midnight Delft-Blue embossed porcelain gates swing open smoothly in 3D (rotateY ±106deg)
+ * Beat 3 ('dissolve'): Silky opacity handoff directly into pre-mounted Hero Arch underneath (0px jump, 0ms stutter!)
+ */
 export const ChateauEmbossedEnvelopeOverlay: React.FC<{
   monogram: string;
   groomShort: string;
   brideShort: string;
   dateLabel: string;
   guestName?: string;
-  phase: 'sealed' | 'flap-open' | 'rising' | 'dissolve' | 'open';
-  flapBehind: boolean;
+  phase: 'sealed' | 'bloom' | 'parting' | 'dissolve' | 'open';
   reducedMotion: boolean;
   onOpen: () => void;
 }> = ({
@@ -728,12 +749,11 @@ export const ChateauEmbossedEnvelopeOverlay: React.FC<{
   dateLabel,
   guestName,
   phase,
-  flapBehind,
   reducedMotion,
   onOpen,
 }) => {
   const isStarted = phase !== 'sealed';
-  const isRising = phase === 'rising' || phase === 'dissolve';
+  const isParting = phase === 'parting' || phase === 'dissolve';
   const isDissolving = phase === 'dissolve';
 
   return (
@@ -748,193 +768,320 @@ export const ChateauEmbossedEnvelopeOverlay: React.FC<{
           onOpen();
         }
       }}
-      aria-label="Chạm phong bì xanh sứ dập nổi để mở thiệp cưới"
+      aria-label="Chạm đóa hoa mộc lan sứ xanh để mở cổng thiệp cưới"
       style={{
-        perspective: '1600px',
+        perspective: '1800px',
         pointerEvents: isStarted ? 'none' : 'auto',
         opacity: isDissolving ? 0 : 1,
         transition: reducedMotion
           ? 'opacity 260ms ease-out'
-          : 'opacity 880ms cubic-bezier(0.22, 1, 0.36, 1)',
+          : 'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1)',
         willChange: 'opacity',
       }}
       className="absolute inset-0 z-50 cursor-pointer overflow-hidden select-none"
     >
-      {/* Envelope Body: Deep Midnight Delft Blue (#153245) — ZERO yellow! */}
+      {/* Subtle Porcelain Silver Mist Veil Behind Parting Doors (melts smoothly into Hero!) */}
       <div
+        aria-hidden="true"
         style={{
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(249,251,253,0.92) 0%, rgba(232,242,250,0.68) 55%, rgba(21,50,69,0.28) 100%)',
+          opacity: isParting ? 0 : isStarted ? 0.82 : 0,
+          transition: 'opacity 950ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="pointer-events-none absolute inset-0 z-[2]"
+      />
+
+      {/* LEFT 3D DELFT-BLUE PORCELAIN CHATEAU DOOR */}
+      <div
+        aria-hidden="true"
+        style={{
+          transformOrigin: 'left center',
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
+          transform:
+            isParting && !reducedMotion
+              ? 'rotateY(-106deg) translate3d(-6%, 0, 0)'
+              : 'rotateY(0deg) translate3d(0, 0, 0)',
+          transition: reducedMotion
+            ? 'none'
+            : 'transform 1320ms cubic-bezier(0.26, 0.05, 0.2, 1)',
+          willChange: 'transform',
           backgroundColor: '#153245',
           backgroundImage:
-            'radial-gradient(circle at 50% 26%, rgba(114,160,198,0.26) 0%, rgba(16,38,54,0.95) 78%)',
+            'linear-gradient(108deg, #1E455E 0%, #153245 64%, #102736 100%)',
         }}
-        className="relative h-full w-full overflow-hidden"
+        className="pointer-events-none absolute inset-y-0 left-0 z-[10] w-[calc(50%+1px)] overflow-hidden"
       >
-        {/* Subtle Silver-Blue Toile Magnolia Relief Pattern */}
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.15]">
+        {/* Embossed Silver-Blue Toile Magnolia Relief */}
+        <svg aria-hidden="true" className="h-full w-full opacity-[0.16]">
           <defs>
-            <pattern id="chateau-emboss-pattern" width="140" height="140" patternUnits="userSpaceOnUse">
+            <pattern id="chateau-gate-left-pat" width="140" height="140" patternUnits="userSpaceOnUse">
               <circle cx="38" cy="40" r="18" stroke="#CFE3F4" strokeWidth="1" fill="none" />
               <circle cx="38" cy="40" r="10" stroke="#CFE3F4" strokeWidth="0.7" fill="none" />
-              <path d="M38 22 C44 10, 56 12, 54 24 M20 40 C8 34, 10 22, 22 24" stroke="#CFE3F4" strokeWidth="0.8" fill="none" />
               <circle cx="106" cy="102" r="22" stroke="#CFE3F4" strokeWidth="1" fill="none" />
-              <circle cx="106" cy="102" r="12" stroke="#CFE3F4" strokeWidth="0.7" fill="none" />
-              <path d="M84 102 C74 96, 76 82, 88 86 M106 80 C112 68, 124 72, 120 84" stroke="#CFE3F4" strokeWidth="0.8" fill="none" />
               <path d="M12 118 Q40 94 64 114 M76 26 Q104 42 130 22" stroke="#CFE3F4" strokeWidth="0.75" fill="none" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#chateau-emboss-pattern)" />
+          <rect width="100%" height="100%" fill="url(#chateau-gate-left-pat)" />
         </svg>
+        {/* Left Half of Sculpted Double Porcelain Arch Frame */}
+        <div className="absolute inset-y-5 left-4 right-0 rounded-tl-[180px] rounded-bl-[22px] border-y border-l border-[#A9C8E4]/45" />
+        <div className="absolute inset-y-7 left-6 right-0 rounded-tl-[168px] rounded-bl-[16px] border-y border-l border-[#CFE3F4]/25" />
+        {/* Silver Seam Highlight */}
+        <div className="absolute inset-y-0 right-0 w-px bg-[#CFE3F4]/40" />
+      </div>
 
-        {/* Cool Pearl Moonlight Glow inside Envelope Pocket */}
+      {/* RIGHT 3D DELFT-BLUE PORCELAIN CHATEAU DOOR */}
+      <div
+        aria-hidden="true"
+        style={{
+          transformOrigin: 'right center',
+          backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
+          transform:
+            isParting && !reducedMotion
+              ? 'rotateY(106deg) translate3d(6%, 0, 0)'
+              : 'rotateY(0deg) translate3d(0, 0, 0)',
+          transition: reducedMotion
+            ? 'none'
+            : 'transform 1320ms cubic-bezier(0.26, 0.05, 0.2, 1)',
+          willChange: 'transform',
+          backgroundColor: '#153245',
+          backgroundImage:
+            'linear-gradient(252deg, #1E455E 0%, #153245 64%, #102736 100%)',
+        }}
+        className="pointer-events-none absolute inset-y-0 right-0 z-[10] w-[calc(50%+1px)] overflow-hidden"
+      >
+        <svg aria-hidden="true" className="h-full w-full opacity-[0.16]">
+          <defs>
+            <pattern id="chateau-gate-right-pat" width="140" height="140" patternUnits="userSpaceOnUse">
+              <circle cx="38" cy="40" r="18" stroke="#CFE3F4" strokeWidth="1" fill="none" />
+              <circle cx="38" cy="40" r="10" stroke="#CFE3F4" strokeWidth="0.7" fill="none" />
+              <circle cx="106" cy="102" r="22" stroke="#CFE3F4" strokeWidth="1" fill="none" />
+              <path d="M12 118 Q40 94 64 114 M76 26 Q104 42 130 22" stroke="#CFE3F4" strokeWidth="0.75" fill="none" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#chateau-gate-right-pat)" />
+        </svg>
+        <div className="absolute inset-y-5 left-0 right-4 rounded-tr-[180px] rounded-br-[22px] border-y border-r border-[#A9C8E4]/45" />
+        <div className="absolute inset-y-7 left-0 right-6 rounded-tr-[168px] rounded-br-[16px] border-y border-r border-[#CFE3F4]/25" />
+        <div className="absolute inset-y-0 left-0 w-px bg-[#CFE3F4]/40" />
+      </div>
+
+      {/* 4 REAL WATERCOLOR CORNER BOUQUETS THAT BLOOM & EXPAND OUTWARD ON OPEN! */}
+      <img
+        src="/images/stickers/vn-navy-floral.webp"
+        alt=""
+        aria-hidden="true"
+        style={{
+          transform: isParting
+            ? 'translate3d(-34%, -26%, 0) scale(1.22) rotate(-18deg) scaleX(-1)'
+            : isStarted
+              ? 'translate3d(-6%, -6%, 0) scale(1.12) rotate(-6deg) scaleX(-1)'
+              : 'translate3d(0, 0, 0) scale(1) rotate(0deg) scaleX(-1)',
+          opacity: isParting ? 0 : 0.92,
+          transition: 'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 720ms ease 260ms',
+          willChange: 'transform, opacity',
+        }}
+        className="pointer-events-none absolute -left-8 -top-6 z-[18] w-[52%] max-w-[215px] object-contain"
+      />
+      <img
+        src="/images/stickers/vn-navy-floral.webp"
+        alt=""
+        aria-hidden="true"
+        style={{
+          transform: isParting
+            ? 'translate3d(34%, -26%, 0) scale(1.22) rotate(18deg)'
+            : isStarted
+              ? 'translate3d(6%, -6%, 0) scale(1.12) rotate(6deg)'
+              : 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
+          opacity: isParting ? 0 : 0.92,
+          transition: 'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 720ms ease 260ms',
+          willChange: 'transform, opacity',
+        }}
+        className="pointer-events-none absolute -right-8 -top-6 z-[18] w-[52%] max-w-[215px] object-contain"
+      />
+      <img
+        src="/images/covers/floral-nordic-sage.webp"
+        alt=""
+        aria-hidden="true"
+        style={{
+          transform: isParting
+            ? 'translate3d(-34%, 24%, 0) scale(1.22) rotate(-14deg)'
+            : isStarted
+              ? 'translate3d(-6%, 5%, 0) scale(1.12) rotate(-4deg)'
+              : 'translate3d(0, 0, 0) scale(1) rotate(8deg)',
+          opacity: isParting ? 0 : 0.88,
+          transition: 'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 720ms ease 260ms',
+          willChange: 'transform, opacity',
+        }}
+        className="pointer-events-none absolute -bottom-7 -left-9 z-[18] w-[48%] max-w-[205px] object-contain"
+      />
+      <img
+        src="/images/stickers/vn-navy-floral.webp"
+        alt=""
+        aria-hidden="true"
+        style={{
+          transform: isParting
+            ? 'translate3d(34%, 24%, 0) scale(1.22) rotate(186deg)'
+            : isStarted
+              ? 'translate3d(6%, 5%, 0) scale(1.12) rotate(174deg)'
+              : 'translate3d(0, 0, 0) scale(1) rotate(168deg)',
+          opacity: isParting ? 0 : 0.88,
+          transition: 'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 720ms ease 260ms',
+          willChange: 'transform, opacity',
+        }}
+        className="pointer-events-none absolute -bottom-8 -right-9 z-[18] w-[48%] max-w-[205px] object-contain"
+      />
+
+      {/* TOP GUEST / EYEBROW HEADER */}
+      <div
+        style={{
+          opacity: isStarted ? 0 : 1,
+          transform: isStarted ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'opacity 480ms ease, transform 560ms ease',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-12 z-[22] flex flex-col items-center px-6 text-center"
+      >
+        {guestName ? (
+          <p className="rounded-full border border-[#B7D2E8]/42 bg-[#0E2434]/58 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#E6F2FC]">
+            Trân trọng kính mời: {guestName}
+          </p>
+        ) : (
+          <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#BDD6EA]">
+            CHATEAU PORCELAINE • SAVE THE DATE
+          </p>
+        )}
+      </div>
+
+      {/* CENTERPIECE: 14-PETAL BLOOMING MAGNOLIA & HYDRANGEA MEDALLION + SILVER SEAL */}
+      <div className="pointer-events-none absolute left-1/2 top-[48%] z-[30] -translate-x-1/2 -translate-y-1/2">
+        {/* Radiant Silver-Pearl Halo Pulse */}
         <div
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(circle at 50% 40%, rgba(226, 240, 252, 0.36) 0%, rgba(132, 174, 212, 0.14) 40%, transparent 72%)',
-            opacity: isStarted ? 1 : 0,
-            transform: isRising ? 'scale(1.25)' : 'scale(0.9)',
-            transition: 'opacity 850ms ease, transform 1200ms cubic-bezier(0.22, 1, 0.36, 1)',
+              'radial-gradient(circle, rgba(235,246,255,0.72) 0%, rgba(143,178,209,0.28) 42%, transparent 72%)',
+            transform: isParting
+              ? 'translate(-50%, -50%) scale(2.4)'
+              : isStarted
+                ? 'translate(-50%, -50%) scale(1.75)'
+                : 'translate(-50%, -50%) scale(1)',
+            opacity: isParting ? 0 : isStarted ? 0.95 : 0.36,
+            transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1), opacity 820ms ease',
+            willChange: 'transform, opacity',
           }}
-          className="pointer-events-none absolute inset-0 z-[8]"
+          className="absolute left-1/2 top-1/2 h-[220px] w-[220px] rounded-full"
         />
 
-        {/* RISING CRISP ALABASTER PORCELAIN INNER CARD */}
-        <div
-          aria-hidden="true"
-          style={{
-            backgroundColor: '#F9FBFD',
-            backgroundImage: `${CHATEAU_PORCELAIN_GRAIN_URI}, linear-gradient(180deg, #FFFFFF 0%, #EFF5FA 100%)`,
-            transform: isRising
-              ? 'translate3d(-50%, -92px, 0) scale(1.03)'
-              : isStarted
-                ? 'translate3d(-50%, -18px, 0) scale(0.99)'
-                : 'translate3d(-50%, 42px, 0) scale(0.96)',
-            opacity: isStarted ? 1 : 0,
-            transition:
-              'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease 180ms',
-            willChange: 'transform, opacity',
-          }}
-          className="pointer-events-none absolute left-1/2 top-[30%] z-[15] flex w-[80%] max-w-[310px] flex-col items-center rounded-[6px] border border-[#8FB2D1]/55 px-5 py-7 text-center shadow-[0_24px_48px_-14px_rgba(8,22,34,0.52)]"
-        >
-          <div className="pointer-events-none absolute inset-2 rounded-[3px] border border-[#163344]/16" />
-          <p className="text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#4E7BA7]">
-            LỄ THÀNH HÔN
-          </p>
-          <p
-            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-            className="mt-2 text-[22px] font-semibold uppercase tracking-[0.14em] text-[#163344]"
-          >
-            {groomShort} &amp; {brideShort}
-          </p>
-          <div className="my-2 h-px w-10 bg-[#8FB2D1]/70" />
-          <p className="text-[9.5px] font-medium tracking-[0.26em] text-[#5D6E7B]">{dateLabel}</p>
-        </div>
-
-        {/* FRONT ENVELOPE POCKET */}
-        <div
-          aria-hidden="true"
-          style={{
-            backgroundColor: '#132D3E',
-            backgroundImage:
-              'linear-gradient(180deg, rgba(28,62,84,0.94) 0%, rgba(18,44,61,0.98) 55%, rgba(12,32,45,1) 100%)',
-            clipPath: 'polygon(0 0, 50% 34%, 100% 0, 100% 100%, 0 100%)',
-          }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-[24%] z-[22]"
-        >
-          <svg aria-hidden="true" className="h-full w-full opacity-[0.15]">
-            <rect width="100%" height="100%" fill="url(#chateau-emboss-pattern)" />
-          </svg>
-        </div>
-
-        {/* Lower Pocket Crease Highlights */}
-        <svg
-          viewBox="0 0 430 844"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[23] h-full w-full"
-        >
-          <path d="M0 202 L215 418 L430 202" stroke="rgba(6,16,24,0.48)" strokeWidth="3.5" fill="none" />
-          <path d="M0 205 L215 421 L430 205" stroke="rgba(196,220,242,0.24)" strokeWidth="1" fill="none" />
-        </svg>
-
-        {/* TOP TRIANGULAR V-FLAP */}
-        <div
-          style={{
-            transformOrigin: 'center top',
-            zIndex: flapBehind ? 10 : 28,
-            transform:
-              isStarted && !reducedMotion
-                ? 'rotateX(176deg) translate3d(0, -6px, 0)'
-                : 'rotateX(0deg) translate3d(0, 0, 0)',
-            transition: reducedMotion
-              ? 'none'
-              : 'transform 1080ms cubic-bezier(0.28, 0.06, 0.22, 1)',
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            willChange: 'transform',
-          }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-[50%]"
-        >
-          <div
+        {/* OUTER 8 SCULPTED ALABASTER-BLUE MAGNOLIA PETALS (UNFURL & BLOOM WIDE 360°!) */}
+        {CHATEAU_BLOOM_PETALS_OUTER.map((deg, idx) => (
+          <span
+            key={`outer-${deg}`}
+            aria-hidden="true"
             style={{
               background:
-                'linear-gradient(178deg, #214964 0%, #193A50 64%, #132D3E 100%)',
-              clipPath: 'polygon(0 0, 100% 0, 50% 99%)',
-              boxShadow: 'inset 0 -18px 34px rgba(6,16,24,0.38)',
+                idx % 2 === 0
+                  ? 'linear-gradient(180deg, #FFFFFF 0%, #D9EAF8 58%, #7FA8CE 100%)'
+                  : 'linear-gradient(180deg, #F4F9FD 0%, #BED9EE 55%, #5683AD 100%)',
+              borderRadius: '54% 54% 48% 48% / 74% 74% 26% 26%',
+              boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.85)',
+              transform: isParting
+                ? `translate(-50%, -50%) rotate(${deg + 24}deg) translate3d(0, -118px, 0) scale(1.24)`
+                : isStarted
+                  ? `translate(-50%, -50%) rotate(${deg + 10}deg) translate3d(0, -68px, 0) scale(1.16)`
+                  : `translate(-50%, -50%) rotate(${deg}deg) translate3d(0, -34px, 0) scale(0.84)`,
+              opacity: isParting ? 0 : isStarted ? 0.96 : 0.78,
+              transition: `transform ${isParting ? 980 : 760}ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 22}ms, opacity 680ms ease ${isParting ? 180 : 0}ms`,
+              willChange: 'transform, opacity',
             }}
-            className="h-full w-full"
-          >
-            <svg aria-hidden="true" className="h-full w-full opacity-[0.17]">
-              <rect width="100%" height="100%" fill="url(#chateau-emboss-pattern)" />
-            </svg>
-          </div>
-        </div>
+            className="absolute left-1/2 top-1/2 h-[66px] w-[36px] border border-white/75"
+          />
+        ))}
 
-        {/* SCULPTED PORCELAIN-SILVER WAX SEAL AT V-APEX */}
+        {/* INNER 6 HYDRANGEA ICE-PETALS (BLOOM STAGGERED IN COUNTER-ROTATION!) */}
+        {CHATEAU_BLOOM_PETALS_INNER.map((deg, idx) => (
+          <span
+            key={`inner-${deg}`}
+            aria-hidden="true"
+            style={{
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #E7F2FB 52%, #9BC0E0 100%)',
+              borderRadius: '52% 52% 48% 48% / 72% 72% 28% 28%',
+              transform: isParting
+                ? `translate(-50%, -50%) rotate(${deg - 28}deg) translate3d(0, -96px, 0) scale(1.18)`
+                : isStarted
+                  ? `translate(-50%, -50%) rotate(${deg - 12}deg) translate3d(0, -52px, 0) scale(1.08)`
+                  : `translate(-50%, -50%) rotate(${deg}deg) translate3d(0, -24px, 0) scale(0.76)`,
+              opacity: isParting ? 0 : isStarted ? 0.95 : 0.72,
+              transition: `transform ${isParting ? 940 : 720}ms cubic-bezier(0.22, 1, 0.36, 1) ${40 + idx * 24}ms, opacity 640ms ease ${isParting ? 140 : 0}ms`,
+              willChange: 'transform, opacity',
+            }}
+            className="absolute left-1/2 top-1/2 h-[50px] w-[28px] border border-white/80"
+          />
+        ))}
+
+        {/* 12 DRIFTING HYDRANGEA PETALS BURSTING OUTWARD ON BLOOM */}
+        {!reducedMotion &&
+          CHATEAU_DRIFT_PETALS.map((petal, idx) => (
+            <span
+              key={`drift-${idx}`}
+              aria-hidden="true"
+              style={{
+                width: petal.size,
+                height: petal.size * 0.72,
+                backgroundColor: petal.color,
+                borderRadius: '72% 14% 72% 14%',
+                transform: isStarted
+                  ? `translate(-50%, -50%) translate3d(${petal.tx}px, ${petal.ty}px, 0) rotate(${petal.rot}deg) scale(1.05)`
+                  : 'translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg) scale(0.2)',
+                opacity: isParting ? 0 : isStarted ? 0.92 : 0,
+                transition: `transform 1350ms cubic-bezier(0.16, 1, 0.3, 1) ${petal.delay}ms, opacity 780ms ease ${isParting ? 260 : petal.delay}ms`,
+                willChange: 'transform, opacity',
+              }}
+              className="absolute left-1/2 top-1/2"
+            />
+          ))}
+
+        {/* CENTRAL SCULPTED PORCELAIN-SILVER WAX SEAL */}
         <div
           style={{
-            transform:
-              isStarted && !reducedMotion
-                ? 'translate3d(-50%, -98px, 0) scale(0.9)'
-                : 'translate3d(-50%, -50%, 0) scale(1)',
-            opacity: isStarted ? 0 : 1,
-            transition: reducedMotion
-              ? 'opacity 200ms ease'
-              : 'transform 820ms cubic-bezier(0.25, 0.08, 0.22, 1), opacity 520ms ease 180ms',
+            transform: isParting
+              ? 'scale(1.22) rotate(14deg)'
+              : isStarted
+                ? 'scale(1.08) rotate(4deg)'
+                : 'scale(1) rotate(0deg)',
+            opacity: isParting ? 0 : 1,
+            transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease 120ms',
             willChange: 'transform, opacity',
           }}
-          className="pointer-events-none absolute left-1/2 top-[49.5%] z-[32]"
+          className="relative z-10"
         >
-          <ChateauWaxSeal monogram={monogram} size={86} variant="silver" />
+          <ChateauWaxSeal monogram={monogram} size={88} variant="silver" />
         </div>
+      </div>
 
-        {/* Bottom Invitation Cue */}
-        <div
-          style={{
-            opacity: isStarted ? 0 : 1,
-            transform: isStarted ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
-            transition: 'opacity 460ms ease, transform 520ms ease',
-          }}
-          className="pointer-events-none absolute inset-x-0 bottom-10 z-[30] flex flex-col items-center px-6 text-center"
+      {/* BOTTOM COUPLE NAMES & INVITATION CUE */}
+      <div
+        style={{
+          opacity: isStarted ? 0 : 1,
+          transform: isStarted ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
+          transition: 'opacity 460ms ease, transform 540ms ease',
+        }}
+        className="pointer-events-none absolute inset-x-0 bottom-10 z-[24] flex flex-col items-center px-6 text-center"
+      >
+        <p
+          style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+          className="text-[23px] font-medium uppercase tracking-[0.16em] text-[#F4F8FC]"
         >
-          {guestName && (
-            <p className="mb-2.5 rounded-full border border-[#B7D2E8]/40 bg-[#0E2434]/55 px-3.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#E3F0FA]">
-              Kính mời: {guestName}
-            </p>
-          )}
-          <p
-            style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-            className="text-[22px] font-medium tracking-[0.16em] text-[#F4F8FC] uppercase"
-          >
-            {groomShort} &amp; {brideShort}
-          </p>
-          <p className="mt-1 text-[10px] tracking-[0.26em] text-[#BFD6E8]/82 uppercase">
-            {dateLabel}
-          </p>
-          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#B7D2E8]/48 bg-[#0E2434]/62 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#EAF4FC]">
-            Chạm dấu sáp để mở thiệp
-          </span>
-        </div>
+          {groomShort} &amp; {brideShort}
+        </p>
+        <p className="mt-1 text-[10px] tracking-[0.26em] text-[#BFD6E8]/85 uppercase">
+          {dateLabel}
+        </p>
+        <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#B7D2E8]/52 bg-[#0E2434]/68 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#EAF4FC] shadow-sm">
+          Chạm đóa hoa để mở thiệp
+        </span>
       </div>
     </div>
   );

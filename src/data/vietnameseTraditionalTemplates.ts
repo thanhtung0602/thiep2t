@@ -1851,7 +1851,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
     accentColor: '#B85D43',
-    bgColor: '#FAF6F0',
+    bgColor: '#FCF9FA',
   },
 
   // T2T-023 RETAIL EXCLUSIVE: Botanical Chateau — Vườn Cẩm Tú Cầu & Biệt Thự Cổ (Bán lẻ 199K)
@@ -1905,8 +1905,8 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Một băng ghế dưới tán cây xanh, một cuốn sách bỏ quên cùng nhành cẩm tú cầu ép khô ở trang 112. Anh mất ba tuần để tìm lại chủ nhân cuốn sách, còn em chỉ mất ba giây để biết đây là định mệnh của đời mình.',
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#1A3D4C',
-    bgColor: '#F7F3EA',
+    accentColor: '#163344',
+    bgColor: '#F9FBFD',
   },
 
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)

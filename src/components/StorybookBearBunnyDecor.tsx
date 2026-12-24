@@ -653,7 +653,7 @@ export const StorybookArtworkSlot: React.FC<StorybookArtworkSlotProps> = ({
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             onError={() => setFailed(true)}
-            className="h-auto w-full select-none object-contain mix-blend-multiply"
+            className="h-auto w-full select-none object-contain"
           />
         )}
       </div>

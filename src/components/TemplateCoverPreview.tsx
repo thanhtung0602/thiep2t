@@ -4390,7 +4390,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
       {layout === 'vn-thiep-gau-tho-mau-nuoc' && (
         <div
           style={{
-            background: 'linear-gradient(180deg, #FCF9F4 0%, #FAF6F0 58%, #F4ECE1 100%)',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FCF6F8 55%, #F2F7F5 100%)',
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#2A2421]"
         >
@@ -4416,14 +4416,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </p>
           </div>
 
-          {/* Center Hand-Drawn Watercolor Illustration (Seamless on Cream Paper) */}
+          {/* Center Hand-Drawn Watercolor Illustration (True Transparent Alpha RGBA WebP) */}
           <div className="relative z-10 my-1 flex w-[92%] flex-col items-center">
             <img
               loading="lazy"
               decoding="async"
               src="/images/storybook-bear-bunny/01-cover.webp"
               alt="Gấu Nâu và Thỏ Trắng"
-              className="h-auto w-full object-contain mix-blend-multiply"
+              className="h-auto w-full object-contain"
             />
           </div>
 
@@ -4455,13 +4455,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-023: Botanical Chateau — Vườn Cẩm Tú Cầu & Biệt Thự Cổ (Bán lẻ 199K) */}
+      {/* T2T-023: Botanical Chateau — Vườn Cẩm Tú Cầu & Biệt Thự Cổ (Porcelain Blue — ZERO Yellow!) */}
       {layout === 'vn-thiep-vuon-cam-tu-cau' && (
         <div
           style={{
-            background: 'linear-gradient(180deg, #F9F6EE 0%, #F5F0E4 62%, #EFE8D8 100%)',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #F4F8FC 58%, #E7F0F8 100%)',
           }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#1A3D4C]"
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#163344]"
         >
           {/* Top Arch Watercolor Hydrangea & Magnolia Florals */}
           <img
@@ -4470,7 +4470,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             src="/images/stickers/vn-navy-floral.webp"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -left-4 -top-4 w-[56%] -scale-x-100 object-contain opacity-90 mix-blend-multiply"
+            className="pointer-events-none absolute -left-4 -top-4 w-[56%] -scale-x-100 object-contain opacity-95"
           />
           <img
             loading="lazy"
@@ -4478,27 +4478,27 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             src="/images/stickers/vn-navy-floral.webp"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute -right-4 -top-4 w-[56%] object-contain opacity-90 mix-blend-multiply"
+            className="pointer-events-none absolute -right-4 -top-4 w-[56%] object-contain opacity-95"
           />
 
           {/* Top Monogram & Names */}
           <div className="relative z-10 mt-6 flex flex-col items-center">
             <p
               style={{ fontFamily: '"Dancing Script", "Playfair Display", cursive' }}
-              className={`leading-none text-[#5A7FA3] ${compact ? 'text-[11px]' : 'text-[15px]'}`}
+              className={`leading-none text-[#4E7BA7] ${compact ? 'text-[11px]' : 'text-[15px]'}`}
             >
-              Botanical Chateau
+              Chateau Porcelaine
             </p>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-1 font-semibold uppercase tracking-[0.16em] text-[#1A3D4C] ${
+              className={`mt-1 font-semibold uppercase tracking-[0.16em] text-[#163344] ${
                 compact ? 'text-[8.5px]' : 'text-[12px]'
               }`}
             >
               {groomName} &amp; {brideName}
             </p>
             <p
-              className={`mt-0.5 font-medium tracking-[0.22em] text-[#4A6B5D] ${
+              className={`mt-0.5 font-medium tracking-[0.22em] text-[#3D6862] ${
                 compact ? 'text-[5.5px]' : 'text-[7.5px]'
               }`}
             >
@@ -4513,18 +4513,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/botanical-chateau/09-gift-villa.webp"
               alt="Biệt thự cổ vườn cẩm tú cầu"
-              className="mx-auto h-auto w-full object-contain mix-blend-multiply"
+              className="mx-auto h-auto w-full object-contain"
             />
           </div>
 
-          {/* Bottom Slate-Teal Wax Seal Pill */}
+          {/* Bottom Delft-Blue Wax Seal Pill */}
           <div className="relative z-10 flex flex-col items-center">
             <span
-              className={`inline-flex items-center rounded-full bg-[#1A3D4C] px-2.5 py-0.5 font-semibold text-[#F4DDA8] shadow-xs ${
+              className={`inline-flex items-center rounded-full bg-[#163344] px-2.5 py-0.5 font-semibold text-[#EAF4FC] shadow-xs ${
                 compact ? 'text-[5.5px]' : 'text-[7.5px]'
               }`}
             >
-              Phong bì dập nổi • 10 khối
+              Sứ Xanh • Phong bì 3D
             </span>
           </div>
         </div>

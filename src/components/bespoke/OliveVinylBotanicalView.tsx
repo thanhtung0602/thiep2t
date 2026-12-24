@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Camera,
   CheckCircle2,
+  Gift,
   Heart,
   Loader2,
   MapPin,
@@ -2519,9 +2520,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         e.stopPropagation();
                         setGiftModalOpen(true);
                       }}
-                      className="mt-2.5 cursor-pointer rounded-md border border-[#475C37]/70 bg-white px-5 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
+                      className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#475C37]/55 bg-[#FAF6EE] px-4 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
                     >
-                      Mừng cưới
+                      <Gift className="h-3.5 w-3.5" />
+                      <span>Mở thư mừng cưới</span>
                     </button>
                   </div>
 
@@ -2552,9 +2554,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         e.stopPropagation();
                         setGiftModalOpen(true);
                       }}
-                      className="mt-2.5 cursor-pointer rounded-md border border-[#475C37]/70 bg-white px-5 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
+                      className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#475C37]/55 bg-[#FAF6EE] px-4 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
                     >
-                      Mừng cưới
+                      <Gift className="h-3.5 w-3.5" />
+                      <span>Mở thư mừng cưới</span>
                     </button>
                   </div>
                 </div>

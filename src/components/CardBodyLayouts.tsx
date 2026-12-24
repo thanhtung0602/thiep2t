@@ -1687,8 +1687,8 @@ export const CardGiftBanner: React.FC<{
           {stickerPack?.genzGiftNote
             ? stickerPack.genzGiftNote
             : isBirthday
-              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và lì xì sinh nhật tới ${card.groom.shortName} qua hộp quà VietQR bên dưới.`
-              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc phúc và quà mừng cưới đến Cô dâu & Chú rể qua mã VietQR bên dưới.'}
+              ? `Nếu bạn ở xa hoặc chưa thể tới dự tiệc trực tiếp, bạn vẫn có thể gửi lời chúc và quà mừng sinh nhật tới ${card.groom.shortName} qua hộp quà bên dưới.`
+              : 'Nếu bạn ở xa hoặc chưa thể sắp xếp tham dự trực tiếp, bạn vẫn có thể gửi lời chúc phúc và chút tâm ý mừng cưới đến Cô dâu & Chú rể qua hộp quà bên dưới.'}
         </p>
 
         <div className="mt-2">

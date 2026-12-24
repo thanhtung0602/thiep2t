@@ -2,12 +2,10 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import {
   CalendarPlus,
   Camera,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Download,
   Gift,
   Heart,
@@ -26,7 +24,6 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import {
-  buildVietQrUrl,
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
@@ -476,10 +473,9 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     }
   }, [card.slug, isPreview, syncCardFeedback]);
 
-  // Modals & Lightbox
+  // Modals & Lightbox (QR stays gracefully hidden inside the sealed blessing letter until tapped)
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [copiedBankKey, setCopiedBankKey] = useState<'groom' | 'bride' | null>(null);
 
   // Auto-scroll
   const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
@@ -628,17 +624,6 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     targetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleCopyAccount = async (side: 'groom' | 'bride', accountNumber: string) => {
-    if (!accountNumber.trim()) return;
-    try {
-      await navigator.clipboard.writeText(accountNumber.trim());
-      setCopiedBankKey(side);
-      window.setTimeout(() => setCopiedBankKey(null), 2200);
-    } catch {
-      // Ignore unsupported clipboard contexts
-    }
-  };
-
   const handleSubmitRsvp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (rsvpSubmitting) return;
@@ -736,25 +721,6 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     }
     return <React.Fragment key={key}>{content}</React.Fragment>;
   };
-
-  const groomQrUrl =
-    card.bankGroom.customQrImageUrl ||
-    buildVietQrUrl(
-      card.bankGroom.bankId,
-      card.bankGroom.accountNumber,
-      card.bankGroom.accountHolder,
-      undefined,
-      `Mung cuoi ${groomShort} ${brideShort}`
-    );
-  const brideQrUrl =
-    card.bankBride.customQrImageUrl ||
-    buildVietQrUrl(
-      card.bankBride.bankId,
-      card.bankBride.accountNumber,
-      card.bankBride.accountHolder,
-      undefined,
-      `Mung cuoi ${groomShort} ${brideShort}`
-    );
 
   return (
     <div
@@ -1165,7 +1131,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                   >
                     Mừng cưới
                     <br />
-                    <span className="font-normal text-[#7B6650]">VietQR</span>
+                    <span className="font-normal text-[#7B6650]">Gửi tâm ý</span>
                   </span>
                 </button>
 
@@ -1895,12 +1861,12 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 9 — HỘP MỪNG CƯỚI VIETQR & LỜI CẢM ƠN CUỐI THIỆP
+              KHỐI 9 — BỨC THƯ MỪNG CƯỚI DẤU SÁP (ẨN MÃ QR TINH TẾ) & LỜI CẢM ƠN
              -------------------------------------------------------------------- */}
           {renderSection(
             'gift',
             <SunlitReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="px-5 py-6 text-center">
+              <section className="px-5 py-7 text-center">
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
                   className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8E7458]"
@@ -1914,69 +1880,79 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                   Hộp Mừng Cưới
                 </h2>
                 <p className="mx-auto mt-1.5 max-w-[310px] text-[12.5px] leading-relaxed text-[#6E5B48]">
-                  Tình cảm và lời chúc phúc của bạn là món quà quý giá nhất đối với chúng mình.
+                  Tình cảm và lời chúc phúc của bạn là món quà quý giá nhất. Nếu muốn gửi chút tâm ý
+                  từ xa, bạn chạm nhẹ vào bức thư nhỏ bên dưới nhé.
                 </p>
 
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  {(
-                    [
-                      { key: 'groom', title: 'Mừng Chú Rể', info: card.bankGroom, qr: groomQrUrl },
-                      { key: 'bride', title: 'Mừng Cô Dâu', info: card.bankBride, qr: brideQrUrl },
-                    ] as const
-                  ).map((item) => (
+                {/* Sunlit Ivory Wax-Sealed Blessing Letter (Hides raw QR gracefully until tapped!) */}
+                <div className="mt-6 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setGiftModalOpen(true)}
+                    aria-label="Chạm mở bức thư mừng cưới"
+                    className="group relative w-full max-w-[316px] cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9B7F5E]"
+                  >
                     <div
-                      key={item.key}
-                      className="flex flex-col items-center rounded-[18px] border border-[#DDD0BD] bg-[#FFFDF9] p-3.5 shadow-xs"
+                      style={{
+                        background:
+                          'linear-gradient(155deg, #FFFDF9 0%, #F7EFE3 62%, #EFE3D2 100%)',
+                        boxShadow:
+                          '0 22px 46px -18px rgba(78,58,36,0.28), 0 4px 12px rgba(78,58,36,0.08)',
+                      }}
+                      className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[18px] border border-[#D8C7AF] transition-transform duration-500 ease-out group-hover:-translate-y-1"
                     >
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8E7458]">
-                        {item.title}
-                      </span>
-                      <div className="mt-2.5 aspect-square w-full overflow-hidden rounded-xl border border-[#EAE0D0] bg-white p-1.5">
-                        <img
-                          src={item.qr}
-                          alt={`Mã VietQR ${item.title}`}
-                          loading="lazy"
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      <p className="mt-2.5 text-[11px] font-semibold text-[#453425]">
-                        {item.info.bankName}
-                      </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-[#6E5B48]">
-                        {item.info.accountNumber}
-                      </p>
-                      <p className="mt-0.5 line-clamp-1 text-[10.5px] uppercase text-[#8A745D]">
-                        {item.info.accountHolder}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyAccount(item.key, item.info.accountNumber)}
-                        className="mt-2.5 inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1 rounded-full border border-[#D4C3AC] bg-[#FAF6EF] px-2.5 py-1 text-[10.5px] font-semibold text-[#554230] transition hover:bg-[#F2E9DB]"
-                      >
-                        {copiedBankKey === item.key ? (
-                          <>
-                            <Check className="h-3 w-3 text-emerald-700" />
-                            <span>Đã sao chép</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" />
-                            <span>Sao chép STK</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                      {/* Delicate Inner Hairline Frame */}
+                      <div className="pointer-events-none absolute inset-2.5 rounded-[12px] border border-[#DFD0BA]/80" />
 
-                <button
-                  type="button"
-                  onClick={() => setGiftModalOpen(true)}
-                  className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#B99E7D] bg-[#FFFDF9] px-6 py-2 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[#4E3B2A] transition hover:bg-white"
-                >
-                  <Gift className="h-4 w-4 text-[#8E7151]" />
-                  <span>Phóng To Mã VietQR</span>
-                </button>
+                      {/* Folded Envelope Flap & Pocket Lines */}
+                      <svg
+                        viewBox="0 0 320 210"
+                        fill="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full"
+                      >
+                        <path
+                          d="M0 210 L118 118 M320 210 L202 118"
+                          stroke="#D8C7B0"
+                          strokeWidth="1"
+                        />
+                        <path
+                          d="M0 0 L160 124 L320 0 Z"
+                          fill="#FFFDF9"
+                          fillOpacity="0.88"
+                          stroke="#D5C2A9"
+                          strokeWidth="1.2"
+                        />
+                        <path
+                          d="M2 2 L160 126 L318 2"
+                          stroke="rgba(116,90,62,0.08)"
+                          strokeWidth="3.5"
+                        />
+                      </svg>
+
+                      {/* Embossed Champagne-Bronze Wax Seal with Twin Hearts */}
+                      <div
+                        style={{
+                          background:
+                            'radial-gradient(circle at 32% 26%, #F6E9D5 0%, #D9BE99 54%, #A8875E 100%)',
+                          boxShadow:
+                            '0 10px 20px -6px rgba(84,60,34,0.38), inset 0 1.5px 4px rgba(255,255,255,0.85)',
+                        }}
+                        className="absolute left-1/2 top-[56%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#EFE0C9] transition-transform duration-500 group-hover:scale-108"
+                      >
+                        <TinyLineHeart className="h-5 w-5 text-[#4B3623]" />
+                      </div>
+
+                      {/* Subtle Bottom Prompt Inside the Letter */}
+                      <div className="absolute inset-x-0 bottom-3.5 z-20 flex flex-col items-center">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C2AA] bg-[#FFFDF9]/92 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#554230] shadow-xs transition group-hover:border-[#8E7151] group-hover:bg-[#6D563F] group-hover:text-[#FFFDF9]">
+                          <Gift className="h-3 w-3" />
+                          <span>Chạm mở thư mừng cưới</span>
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                </div>
               </section>
             </SunlitReveal>
           )}

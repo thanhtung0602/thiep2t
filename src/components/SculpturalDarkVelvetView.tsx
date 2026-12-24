@@ -2,13 +2,11 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import {
   CalendarPlus,
   Camera,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Download,
   Gift,
   Heart,
@@ -31,7 +29,6 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import {
-  buildVietQrUrl,
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
@@ -482,9 +479,8 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     }
   };
 
-  // Gift VietQR state & Copy feedback
+  // Gift Keepsake Box modal state (QR stays gracefully hidden inside the velvet gift box until tapped)
   const [giftModalOpen, setGiftModalOpen] = useState(false);
-  const [copiedAccountKey, setCopiedAccountKey] = useState<'groom' | 'bride' | null>(null);
 
   // Gentle Auto-Scroll (pauses cleanly when lightbox or gift modal is open)
   const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
@@ -495,38 +491,6 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     scrollContainerRef,
     startDelayMs: 900,
   });
-
-  const copyAccountNumber = (side: 'groom' | 'bride', accountNumber: string) => {
-    void navigator.clipboard.writeText(accountNumber);
-    setCopiedAccountKey(side);
-    window.setTimeout(() => {
-      setCopiedAccountKey((prev) => (prev === side ? null : prev));
-    }, 2000);
-  };
-
-  const groomQrUrl = useMemo(
-    () =>
-      buildVietQrUrl(
-        card.bankGroom.bankId,
-        card.bankGroom.accountNumber,
-        card.bankGroom.accountHolder,
-        undefined,
-        `Mung cuoi ${card.groom.shortName} ${card.bride.shortName}`
-      ),
-    [card.bankGroom, card.groom.shortName, card.bride.shortName]
-  );
-
-  const brideQrUrl = useMemo(
-    () =>
-      buildVietQrUrl(
-        card.bankBride.bankId,
-        card.bankBride.accountNumber,
-        card.bankBride.accountHolder,
-        undefined,
-        `Mung cuoi ${card.groom.shortName} ${card.bride.shortName}`
-      ),
-    [card.bankBride, card.groom.shortName, card.bride.shortName]
-  );
 
   const primaryEvent = card.events[0];
   const calendarPayload = useMemo(
@@ -1643,18 +1607,18 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           )}
 
           {/* --------------------------------------------------------------
-              KHỐI 8: HỘP MỪNG CƯỚI VIETQR & LỜI CẢM ƠN CUỐI THIỆP
+              KHỐI 8: HỘP QUÀ NHUNG MỪNG CƯỚI (ẨN MÃ QR TINH TẾ) & LỜI CẢM ƠN
              -------------------------------------------------------------- */}
           {wrapBlock(
             'gift',
-            'Hộp mừng cưới VietQR',
+            'Hộp quà mừng cưới',
             <section className="overflow-hidden px-4 pb-8 pt-7 text-center">
               <VelvetScrollReveal disabled={reducedMotion || isEditing} scrollRootRef={scrollContainerRef}>
                 <p
                   style={{ color: palette.gold }}
                   className="text-[10px] font-semibold uppercase tracking-[0.3em]"
                 >
-                  HỘP MỪNG CƯỚI
+                  HỘP QUÀ MỪNG CƯỚI
                 </p>
                 <h2
                   style={{ fontFamily: serifFont, color: palette.cream }}
@@ -1663,99 +1627,143 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                   Gửi Trao Lời Chúc Phúc
                 </h2>
                 <p className="mx-auto mt-1.5 max-w-[310px] text-xs leading-relaxed text-[#EFE2CC]/80">
-                  Nếu không thể đến dự trực tiếp, bạn có thể gửi chút tâm ý mừng hạnh phúc tới hai
-                  vợ chồng qua mã VietQR bên dưới.
+                  Sự hiện diện và lời chúc phúc của Quý vị là món quà trân quý nhất. Nếu ở xa và
+                  muốn gửi chút tâm ý mừng hạnh phúc, xin mời chạm nhẹ vào hộp quà nhung bên dưới.
                 </p>
 
-                {/* Two Compact VietQR Cards (Nhà Trai / Nhà Gái) */}
-                <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {(
-                    [
-                      {
-                        side: 'groom' as const,
-                        title: 'Mừng Cưới Nhà Trai',
-                        bank: card.bankGroom,
-                        qr: groomQrUrl,
-                      },
-                      {
-                        side: 'bride' as const,
-                        title: 'Mừng Cưới Nhà Gái',
-                        bank: card.bankBride,
-                        qr: brideQrUrl,
-                      },
-                    ] as const
-                  ).map((box) => {
-                    const isCopied = copiedAccountKey === box.side;
-                    return (
+                {/* Sculptural Dark Velvet Keepsake Gift Box (Hides QR gracefully until tapped!) */}
+                <div className="mt-7 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setGiftModalOpen(true)}
+                    aria-label="Chạm mở hộp quà mừng cưới"
+                    className="group relative flex w-full max-w-[310px] cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF6A]"
+                  >
+                    {/* Sculpted Gold Ribbon Bow Resting Gently on the Velvet Lid */}
+                    <svg
+                      viewBox="0 0 140 52"
+                      fill="none"
+                      aria-hidden="true"
+                      className="relative z-20 -mb-3.5 h-12 w-32 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+                    >
+                      <defs>
+                        <linearGradient id="velvet-bow-gold" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#F8E3AE" />
+                          <stop offset="52%" stopColor="#D4AF6A" />
+                          <stop offset="100%" stopColor="#9D7737" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M68 38 C52 14, 24 8, 22 24 C20 36, 44 40, 68 38 Z"
+                        fill="url(#velvet-bow-gold)"
+                        stroke="#FCEBC2"
+                        strokeWidth="1"
+                      />
+                      <path
+                        d="M72 38 C88 14, 116 8, 118 24 C120 36, 96 40, 72 38 Z"
+                        fill="url(#velvet-bow-gold)"
+                        stroke="#FCEBC2"
+                        strokeWidth="1"
+                      />
+                      <path
+                        d="M64 38 L46 50 L56 49 L68 41 Z M76 38 L94 50 L84 49 L72 41 Z"
+                        fill="#B8914A"
+                      />
+                      <rect
+                        x="62"
+                        y="29"
+                        width="16"
+                        height="14"
+                        rx="5"
+                        fill="url(#velvet-bow-gold)"
+                        stroke="#FFF2CF"
+                        strokeWidth="1"
+                      />
+                    </svg>
+
+                    {/* Velvet Gift Box Lid (Slightly Lifts on Hover) */}
+                    <div
+                      style={{
+                        background: `linear-gradient(180deg, ${palette.bgTop} 0%, ${palette.bgBottom} 100%)`,
+                        borderColor: palette.gold,
+                        boxShadow: '0 10px 24px -8px rgba(0,0,0,0.6)',
+                      }}
+                      className="relative z-10 h-9 w-[104%] overflow-hidden rounded-t-[16px] rounded-b-[6px] border transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+                    >
                       <div
-                        key={box.side}
                         style={{
-                          backgroundColor: palette.cream,
-                          color: palette.ink,
-                          borderColor: 'rgba(212, 175, 106, 0.55)',
+                          background:
+                            'linear-gradient(90deg, #B58E47 0%, #F4DCA0 50%, #B58E47 100%)',
                         }}
-                        className="flex flex-col items-center rounded-[22px] border p-4 shadow-lg"
+                        className="mx-auto h-full w-7 opacity-90"
+                      />
+                    </div>
+
+                    {/* Velvet Gift Box Body */}
+                    <div
+                      style={{
+                        background: `radial-gradient(ellipse at 50% 15%, ${palette.bgTop} 0%, ${palette.bgDeep} 92%)`,
+                        borderColor: palette.line,
+                        boxShadow:
+                          '0 26px 52px -16px rgba(0,0,0,0.72), inset 0 1px 0 rgba(241,214,156,0.2)',
+                      }}
+                      className="relative -mt-1 flex w-full flex-col items-center overflow-hidden rounded-b-[22px] border border-t-0 px-6 pb-6 pt-7 transition-shadow duration-500 group-hover:shadow-[0_30px_58px_-14px_rgba(0,0,0,0.82)]"
+                    >
+                      {/* Crossed Champagne-Gold Satin Ribbons */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(181,142,71,0.72) 0%, rgba(244,220,160,0.92) 50%, rgba(181,142,71,0.72) 100%)',
+                        }}
+                        className="pointer-events-none absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 opacity-80"
+                      />
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, rgba(181,142,71,0.65) 0%, rgba(244,220,160,0.85) 50%, rgba(181,142,71,0.65) 100%)',
+                        }}
+                        className="pointer-events-none absolute inset-x-0 top-[42%] h-5 -translate-y-1/2 opacity-70"
+                      />
+
+                      {/* Embossed Gold Monogram Medallion Sealing the Gift Box */}
+                      <div
+                        style={{
+                          background:
+                            'radial-gradient(circle at 30% 25%, #FFF3CF 0%, #DFBA72 56%, #9E7836 100%)',
+                          boxShadow:
+                            '0 10px 22px rgba(0,0,0,0.52), inset 0 1px 3px rgba(255,255,255,0.85)',
+                        }}
+                        className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FCEAC0] transition-transform duration-500 group-hover:scale-105"
                       >
                         <span
-                          style={{ color: palette.bronze }}
-                          className="text-[10px] font-bold uppercase tracking-[0.2em]"
+                          style={{ fontFamily: scriptFont }}
+                          className="text-[22px] font-bold leading-none text-[#311216]"
                         >
-                          {box.title}
+                          {monogram}
                         </span>
-                        <div className="mt-2.5 overflow-hidden rounded-xl border border-[#DFD1BC] bg-white p-1.5 shadow-xs">
-                          <img
-                            src={box.qr}
-                            alt={`Mã VietQR ${box.title}`}
-                            loading="lazy"
-                            className="h-36 w-36 object-contain"
-                          />
-                        </div>
-                        <p className="mt-2.5 text-xs font-bold text-[#2B1D1B]">
-                          {box.bank.bankName}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[13px] font-bold tracking-wider text-[#4A1220]">
-                          {box.bank.accountNumber}
-                        </p>
-                        <p className="text-[11px] font-medium text-[#6B5652]">
-                          {box.bank.accountHolder}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => copyAccountNumber(box.side, box.bank.accountNumber)}
-                          style={
-                            isCopied
-                              ? { backgroundColor: '#166534', color: '#FFFFFF' }
-                              : { backgroundColor: palette.bgTop, color: palette.goldBright }
-                          }
-                          className="mt-3 inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition hover:brightness-110"
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="h-3.5 w-3.5" />
-                              <span>Đã sao chép</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" />
-                              <span>Sao chép số tài khoản</span>
-                            </>
-                          )}
-                        </button>
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* Expandable Full VietQR Modal Button */}
-                <button
-                  type="button"
-                  onClick={() => setGiftModalOpen(true)}
-                  style={{ borderColor: palette.line, color: palette.goldBright }}
-                  className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border bg-black/25 px-6 py-2 text-xs font-semibold transition hover:bg-white/10"
-                >
-                  <Gift className="h-4 w-4" />
-                  <span>Phóng to mã VietQR mừng cưới</span>
-                </button>
+                      {/* Refined Call-to-Action Pill */}
+                      <span
+                        style={{
+                          backgroundColor: 'rgba(20, 6, 10, 0.78)',
+                          borderColor: palette.gold,
+                          color: palette.goldBright,
+                        }}
+                        className="relative z-10 mt-5 inline-flex min-h-[38px] items-center gap-2 rounded-full border px-5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] backdrop-blur-xs transition group-hover:bg-[#D4AF6A] group-hover:text-[#230A0E]"
+                      >
+                        <Gift className="h-3.5 w-3.5" />
+                        <span>Chạm mở hộp quà</span>
+                      </span>
+
+                      <p className="relative z-10 mt-2.5 rounded-full bg-black/35 px-3 py-0.5 text-[10px] tracking-wide text-[#F4ECE1]/85">
+                        Nhà Trai &amp; Nhà Gái
+                      </p>
+                    </div>
+                  </button>
+                </div>
 
                 {/* CLOSING THANK-YOU FINALE WITH SOFT-VEILED PORTRAIT & MONOGRAM */}
                 <div

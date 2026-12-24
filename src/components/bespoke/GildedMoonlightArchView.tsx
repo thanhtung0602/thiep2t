@@ -2269,10 +2269,10 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   )}
                 </div>
 
-                {/* VietQR Gift Box CTA */}
+                {/* Gilded Silk Keepsake Envelope Gift Box (Hides QR gracefully until tapped!) */}
                 <div
                   onClick={() => onSelectEditSection?.('gifts')}
-                  className="mx-auto mt-6 max-w-[376px] rounded-[24px] border border-[#E5CFA2] bg-[#FFFDF8]/95 px-5 py-6 text-center shadow-xs"
+                  className="mx-auto mt-6 max-w-[376px] text-center"
                 >
                   <h3
                     style={{ fontFamily: SCRIPT_FONT }}
@@ -2280,19 +2280,87 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   >
                     {data.giftSectionTitle}
                   </h3>
-                  <p className="mx-auto mt-2 max-w-[270px] text-xs leading-relaxed text-[#6E5637]">
+                  <p className="mx-auto mt-1.5 max-w-[280px] text-xs leading-relaxed text-[#6E5637]">
                     {data.giftSectionSubtitle}
                   </p>
+
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setGiftModalOpen(true);
                     }}
-                    className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#C69C4B] bg-[#FAF4E8] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#7D5A22] transition hover:bg-[#9B722E] hover:text-white"
+                    aria-label="Chạm mở phong thư lụa ánh kim mừng cưới"
+                    className="group relative mx-auto mt-5 block w-full max-w-[310px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69C4B]"
                   >
-                    <Gift className="h-4 w-4" />
-                    <span>Mở Hộp Mừng Cưới VietQR</span>
+                    <div
+                      style={{
+                        background:
+                          'linear-gradient(145deg, #FFFDF8 0%, #F7EEDB 58%, #EAD9B8 100%)',
+                        boxShadow:
+                          '0 20px 42px -16px rgba(108,74,22,0.28), 0 4px 12px rgba(108,74,22,0.08)',
+                      }}
+                      className="relative aspect-[1.54/1] w-full overflow-hidden rounded-[20px] border border-[#DEC493] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+                    >
+                      <div className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-[#D4AF62]/55" />
+
+                      {/* Silk Envelope Fold Lines */}
+                      <svg
+                        viewBox="0 0 320 208"
+                        fill="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full"
+                      >
+                        <path
+                          d="M0 208 L118 118 M320 208 L202 118"
+                          stroke="#D5B26E"
+                          strokeWidth="1"
+                          strokeOpacity="0.65"
+                        />
+                        <path
+                          d="M0 0 L160 120 L320 0 Z"
+                          fill="#FFFDF9"
+                          fillOpacity="0.82"
+                          stroke="#D5B26E"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+
+                      {/* Horizontal Champagne Satin Ribbon Sash */}
+                      <div
+                        aria-hidden="true"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, rgba(226,196,132,0.26) 0%, rgba(250,240,214,0.85) 50%, rgba(206,166,88,0.34) 100%)',
+                        }}
+                        className="pointer-events-none absolute inset-x-0 top-[54%] h-3 -translate-y-1/2 border-y border-[#D4AF62]/60"
+                      />
+
+                      {/* Pearl-Gold Wax Seal Medallion */}
+                      <div
+                        style={{
+                          background:
+                            'radial-gradient(circle at 30% 24%, #FFFDF8 0%, #EFE2C6 52%, #CFA65B 100%)',
+                          boxShadow:
+                            '0 10px 20px -6px rgba(108,74,22,0.38), inset 0 1.5px 4px rgba(255,255,255,0.9)',
+                        }}
+                        className="absolute left-1/2 top-[54%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#F1DDA9] transition-transform duration-500 group-hover:scale-108"
+                      >
+                        <span
+                          style={{ fontFamily: SCRIPT_FONT }}
+                          className="text-[18px] font-bold leading-none text-[#8B601B]"
+                        >
+                          {monogram}
+                        </span>
+                      </div>
+
+                      <div className="absolute inset-x-0 bottom-3.5 z-20 flex justify-center">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF62] bg-[#FFFDF8]/95 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7D5A22] shadow-xs transition group-hover:bg-[#9B722E] group-hover:text-white">
+                          <Gift className="h-3 w-3" />
+                          <span>Chạm mở hộp quà mừng cưới</span>
+                        </span>
+                      </div>
+                    </div>
                   </button>
                 </div>
 

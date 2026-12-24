@@ -462,6 +462,25 @@ const ENVELOPE_SPARK_DOTS = [
   { x: 0, y: 88, size: 5.5, delay: 0.07 },
 ];
 
+/** 8 sculpted ivory-champagne magnolia petals unfurling radially when the pearl-gold seal unlocks */
+const GILDED_MAGNOLIA_PETALS: ReadonlyArray<{
+  x: number;
+  y: number;
+  rotate: number;
+  size: number;
+  delay: number;
+  color: string;
+}> = [
+  { x: -108, y: -118, rotate: -42, size: 14, delay: 0.04, color: '#FFFDF7' },
+  { x: 112, y: -112, rotate: 46, size: 13, delay: 0.08, color: '#F7ECD4' },
+  { x: -136, y: -24, rotate: -76, size: 12, delay: 0.12, color: '#F0DFB7' },
+  { x: 138, y: -18, rotate: 72, size: 12, delay: 0.1, color: '#FFFDF8' },
+  { x: -94, y: 82, rotate: -124, size: 11, delay: 0.16, color: '#F5E7C6' },
+  { x: 96, y: 76, rotate: 128, size: 11, delay: 0.14, color: '#EAD3A0' },
+  { x: -42, y: -152, rotate: -18, size: 10, delay: 0.18, color: '#FFFDF7' },
+  { x: 46, y: -148, rotate: 22, size: 10, delay: 0.2, color: '#F4E4BE' },
+];
+
 export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = ({
   card,
   isPreview = false,
@@ -469,6 +488,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
   envelopeOpenExternal,
   onEnvelopeOpenChange,
   guestName,
+  animationReplayNonce = 0,
   scrollContainerRef,
   onSelectEditSection,
   layerControls,
@@ -522,6 +542,43 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
       clearEnvelopeTimers();
     };
   }, [clearEnvelopeTimers]);
+
+  // Replay envelope animation when Studio triggers animationReplayNonce
+  const prevReplayRef = useRef(animationReplayNonce);
+  useEffect(() => {
+    if (animationReplayNonce !== prevReplayRef.current) {
+      prevReplayRef.current = animationReplayNonce;
+      clearEnvelopeTimers();
+      setEnvelopePhase('sealed');
+      if (envelopeOpenExternal === undefined) {
+        setInternalOpen(false);
+      }
+    }
+  }, [animationReplayNonce, envelopeOpenExternal, clearEnvelopeTimers]);
+
+  // Prevent accidental background wheel/touch scrolling on desktop while sealed WITHOUT toggling overflow/scrollbar
+  useEffect(() => {
+    if (isOpen || isMobileFrame || typeof window === 'undefined') return;
+    const preventScroll = (e: Event) => {
+      e.preventDefault();
+    };
+    const preventKeyScroll = (e: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventKeyScroll, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventKeyScroll);
+    };
+  }, [isOpen, isMobileFrame]);
 
   // Load selected Google Fonts
   const customScriptFontId = card.customDesign?.scriptFontFamily || card.customDesign?.fontFamily;
@@ -646,6 +703,12 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
       });
     }
 
+    if (!isMobileFrame && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
     if (reducedMotion) {
       setEnvelopePhase('open');
       setOpenState(true);
@@ -656,7 +719,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     setEnvelopePhase('unlocking');
     openTimer1Ref.current = window.setTimeout(() => {
       setEnvelopePhase('opening');
-    }, 620);
+    }, 640);
     openTimer2Ref.current = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
@@ -804,39 +867,71 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
   return (
     <div
       className={`relative w-full overflow-x-clip ${
-        !isOpen
-          ? isMobileFrame
+        isMobileFrame
+          ? !isOpen
             ? 'h-full overflow-hidden bg-[#F6F0E4]'
-            : 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#E7DECE] sm:px-4 sm:py-6'
-          : isMobileFrame
-            ? 'min-h-full bg-[#FAF6EE]'
-            : 'min-h-[100dvh] bg-[#E7DECE] sm:px-4 sm:py-6'
+            : 'min-h-full bg-[#FAF6EE]'
+          : 'min-h-[100dvh] bg-[#E7DECE] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Centered Luxury Column (identical top & horizontal anchor before/after open = 0px jump!) */}
+      {/* Centered Luxury Column (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
       <div
         style={silkPaperStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
-          !isOpen
-            ? isMobileFrame
+          isMobileFrame
+            ? !isOpen
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[820px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.34)] sm:ring-1 sm:ring-[#E5D3AF]'
-            : isMobileFrame
-              ? 'min-h-full'
-              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.34)] sm:ring-1 sm:ring-[#E5D3AF]'
+              : 'min-h-full'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.34)] sm:ring-1 sm:ring-[#E5D3AF]'
         }`}
       >
         {/* ================================================================
-            SCENE 0 OVERLAY: 60FPS 3D FRENCH SILK DOUBLE-DOOR ARCHWAY ENVELOPE
-            Sits cleanly ON TOP of the real invitation (zero cut / zero flash!)
+            SCENE 0 OVERLAY: VIEWPORT-LOCKED 3D FRENCH SILK DOUBLE-DOOR ARCHWAY
+            On live desktop, anchored at the EXACT top & width of the real card
+            underneath so swinging doors reveal the invitation with 0px layout shift!
            ================================================================ */}
         {!isOpen && (
-          <section
-            aria-label="Phong bì thiệp cưới Vòm Lụa Ánh Kim"
-            onClick={() => onSelectEditSection?.('envelope')}
-            style={{ perspective: '1600px' }}
-            className="absolute inset-0 z-50 flex h-full w-full items-center justify-center overflow-hidden select-none"
+          <div
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+            }
+            style={{
+              pointerEvents: envelopePhase !== 'sealed' ? 'none' : 'auto',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
+            }}
           >
+            <section
+              aria-label="Phong bì thiệp cưới Vòm Lụa Ánh Kim"
+              onClick={() => onSelectEditSection?.('envelope')}
+              style={{ perspective: '1600px' }}
+              className={`relative flex h-full w-full items-center justify-center overflow-hidden select-none ${
+                isMobileFrame ? '' : 'max-w-[440px] sm:rounded-t-[30px]'
+              }`}
+            >
+              {/* Soft Moonlight Champagne Ambient Bloom Behind Seam During Unlock */}
+              <motion.div
+                aria-hidden="true"
+                initial={false}
+                animate={
+                  envelopePhase === 'unlocking'
+                    ? { opacity: 0.72, scale: 1.05 }
+                    : envelopePhase === 'opening'
+                      ? { opacity: 0, scale: 1.32 }
+                      : { opacity: 0, scale: 0.65 }
+                }
+                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  width: '320px',
+                  height: '320px',
+                  background:
+                    'radial-gradient(circle, rgba(255,249,228,0.82) 0%, rgba(230,192,110,0.22) 48%, transparent 74%)',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute z-[18] rounded-full"
+              />
             {/* LEFT 3D SILK DOOR (Holds left half of Indochine Gilded Arch) */}
             <motion.div
               initial={false}
@@ -1006,24 +1101,58 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
               </p>
             </motion.div>
 
-            {/* LIGHTWEIGHT GPU-ONLY GOLDEN SPARKS ON UNLOCK */}
+            {/* LIGHTWEIGHT GPU-ONLY GOLDEN SPARKS + BLOOMING MAGNOLIA PETALS ON UNLOCK */}
             {envelopePhase !== 'sealed' && !reducedMotion && (
               <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
                 <motion.span
                   initial={{ scale: 0.55, opacity: 0.85 }}
                   animate={{ scale: 2.35, opacity: 0 }}
-                  transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
                   style={{ willChange: 'transform, opacity' }}
                   className="absolute h-24 w-24 rounded-full border border-[#DFB65F]"
+                />
+                <motion.span
+                  initial={{ scale: 0.45, opacity: 0.65 }}
+                  animate={{ scale: 2.85, opacity: 0 }}
+                  transition={{ duration: 1.18, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ willChange: 'transform, opacity' }}
+                  className="absolute h-20 w-20 rounded-full border border-[#EDD39B]"
                 />
                 {ENVELOPE_SPARK_DOTS.map((p, idx) => (
                   <motion.span
                     key={idx}
                     initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
                     animate={{ x: p.x, y: p.y, scale: [0.3, 1.15, 0], opacity: [0, 0.95, 0] }}
-                    transition={{ duration: 0.78, delay: p.delay, ease: 'easeOut' }}
+                    transition={{ duration: 0.9, delay: p.delay, ease: 'easeOut' }}
                     style={{ width: p.size, height: p.size, willChange: 'transform, opacity' }}
                     className="absolute rounded-full bg-[#F5D689]"
+                  />
+                ))}
+                {GILDED_MAGNOLIA_PETALS.map((petal, idx) => (
+                  <motion.span
+                    key={`mag-${idx}`}
+                    initial={{ x: 0, y: 0, scale: 0.3, rotate: 0, opacity: 0 }}
+                    animate={{
+                      x: petal.x,
+                      y: petal.y,
+                      scale: [0.3, 1.05, 0.72],
+                      rotate: petal.rotate,
+                      opacity: [0, 0.94, 0],
+                    }}
+                    transition={{
+                      duration: 1.62,
+                      delay: petal.delay,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    style={{
+                      width: petal.size,
+                      height: petal.size * 0.6,
+                      backgroundColor: petal.color,
+                      borderRadius: '72% 14% 72% 14%',
+                      boxShadow: '0 2px 6px rgba(138,100,32,0.16)',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="absolute"
                   />
                 ))}
               </div>
@@ -1115,7 +1244,8 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 <span>{data.envelopeHintText}</span>
               </span>
             </motion.div>
-          </section>
+            </section>
+          </div>
         )}
 
         {/* ================================================================

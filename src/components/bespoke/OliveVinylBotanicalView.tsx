@@ -454,6 +454,27 @@ const FLOATING_PETALS = [
   { left: '48%', delay: '-9s', dur: '17s', color: '#F4DFB0', size: 6 },
 ];
 
+/** Delicate ivory blossom & sage-leaf petals drifting gently outward when the bronze seal releases */
+const OLIVE_OPENING_PETALS: ReadonlyArray<{
+  x: number;
+  y: number;
+  rotate: number;
+  size: number;
+  delay: number;
+  color: string;
+}> = [
+  { x: -116, y: -102, rotate: -46, size: 12, delay: 0.04, color: '#FFFDF7' },
+  { x: 118, y: -96, rotate: 54, size: 11, delay: 0.08, color: '#EAE2CF' },
+  { x: -140, y: -20, rotate: -78, size: 10, delay: 0.12, color: '#C5D2B5' },
+  { x: 144, y: -24, rotate: 72, size: 11, delay: 0.1, color: '#FFFDF8' },
+  { x: -86, y: -138, rotate: -26, size: 10, delay: 0.16, color: '#DCE4CE' },
+  { x: 88, y: -144, rotate: 32, size: 9, delay: 0.14, color: '#F6EEDF' },
+  { x: -94, y: 62, rotate: -105, size: 9, delay: 0.18, color: '#B7C7A3' },
+  { x: 96, y: 58, rotate: 112, size: 9, delay: 0.2, color: '#FFFDF7' },
+  { x: -34, y: -152, rotate: -14, size: 8, delay: 0.22, color: '#E2D0A4' },
+  { x: 38, y: -148, rotate: 18, size: 8, delay: 0.24, color: '#F7F0E3' },
+];
+
 export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = ({
   card,
   isPreview = false,
@@ -477,10 +498,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   const calendar = useMemo(() => parseWeddingCalendar(card.targetIsoDate), [card.targetIsoDate]);
 
   const [internalOpen, setInternalOpen] = useState(false);
-  const [openPhase, setOpenPhase] = useState<'sealed' | 'flap-open' | 'rising'>('sealed');
+  const [openPhase, setOpenPhase] = useState<'sealed' | 'flap-open' | 'rising' | 'dissolve'>(
+    'sealed'
+  );
   const [flapBehind, setFlapBehind] = useState(false);
-  const [lockedExitHeight, setLockedExitHeight] = useState<number | null>(null);
-  const coverSectionRef = useRef<HTMLElement | null>(null);
   const openTimersRef = useRef<number[]>([]);
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
@@ -491,15 +512,38 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
 
   useEffect(() => () => clearOpenTimers(), []);
 
-  // Only reset envelope phase when explicitly closed again (never during exit fade-out!)
+  // Only reset envelope phase when explicitly closed again (never during dissolve fade-out!)
   useEffect(() => {
     if (!isOpen) {
       clearOpenTimers();
       setOpenPhase('sealed');
       setFlapBehind(false);
-      setLockedExitHeight(null);
     }
   }, [isOpen]);
+
+  // Prevent accidental background wheel/touch scrolling on desktop while sealed WITHOUT toggling overflow/scrollbar
+  useEffect(() => {
+    if (isOpen || isMobileFrame || typeof window === 'undefined') return;
+    const preventScroll = (e: Event) => {
+      e.preventDefault();
+    };
+    const preventKeyScroll = (e: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventKeyScroll, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventKeyScroll);
+    };
+  }, [isOpen, isMobileFrame]);
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
@@ -689,7 +733,6 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       clearOpenTimers();
       setOpenPhase('sealed');
       setFlapBehind(false);
-      setLockedExitHeight(null);
       if (envelopeOpenExternal === undefined) {
         setInternalOpen(false);
       }
@@ -746,22 +789,26 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       );
     }
 
+    if (!isMobileFrame && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
     if (prefersReduced) {
-      if (onEnvelopeOpenChange) {
-        onEnvelopeOpenChange(true);
-      } else {
-        setInternalOpen(true);
-      }
+      setOpenPhase('dissolve');
+      const tReduced = window.setTimeout(() => {
+        if (onEnvelopeOpenChange) {
+          onEnvelopeOpenChange(true);
+        } else {
+          setInternalOpen(true);
+        }
+      }, 180);
+      openTimersRef.current = [tReduced];
       return;
     }
 
-    // Lock exact pixel height of closed cover so exit cross-dissolve has 0px layout shift
-    const measuredHeight = coverSectionRef.current?.offsetHeight || 0;
-    if (measuredHeight > 0) {
-      setLockedExitHeight(measuredHeight);
-    }
-
-    // Beat 1: Break wax seal & smoothly hinge olive V-flap open in 3D (0° -> 180°)
+    // Beat 1: Break wax seal with antique-gold ripple & smoothly hinge olive V-flap open in 3D (0° -> 180°)
     setOpenPhase('flap-open');
 
     // Mid-hinge (~90°): smoothly drop flap behind interior pocket so Polaroids rise cleanly with ZERO z-pop
@@ -774,21 +821,21 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       setOpenPhase('rising');
     }, 740);
 
-    // Beat 3: Seamless cross-dissolve handoff directly into Scene 1 (NEVER snap openPhase back to 'sealed'!)
+    // Beat 3: Ultra-silky pure-GPU opacity cross-dissolve directly into pre-mounted Scene 1 underneath (0px jump!)
+    const tDissolve = window.setTimeout(() => {
+      setOpenPhase('dissolve');
+    }, 2280);
+
+    // Finalize silently ONLY after overlay opacity has already reached 0
     const tDone = window.setTimeout(() => {
-      if (scrollContainerRef?.current) {
-        scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-      } else {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-      }
       if (onEnvelopeOpenChange) {
         onEnvelopeOpenChange(true);
       } else {
         setInternalOpen(true);
       }
-    }, 2920);
+    }, 3140);
 
-    openTimersRef.current = [tFlapDepth, tRise, tDone];
+    openTimersRef.current = [tFlapDepth, tRise, tDissolve, tDone];
   };
 
   const handleScrollTop = () => {
@@ -879,8 +926,9 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
       ? formatTrackSeconds(realDurationSec)
       : matchedBuiltInTrack?.duration || formatTrackSeconds(totalDurationSec);
 
-  const isFlapOpen = openPhase === 'flap-open' || openPhase === 'rising';
-  const isRising = openPhase === 'rising';
+  const isFlapOpen = openPhase === 'flap-open' || openPhase === 'rising' || openPhase === 'dissolve';
+  const isRising = openPhase === 'rising' || openPhase === 'dissolve';
+  const isDissolving = openPhase === 'dissolve';
 
   return (
     <div
@@ -897,28 +945,24 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         } as React.CSSProperties
       }
       className={`relative w-full ${
-        !isOpen
-          ? isMobileFrame
+        isMobileFrame
+          ? !isOpen
             ? 'h-full overflow-hidden'
-            : 'flex h-[100dvh] max-h-[100dvh] flex-col items-center justify-start overflow-hidden sm:px-4 sm:py-6'
-          : isMobileFrame
-            ? 'flex min-h-full flex-col items-center justify-start'
-            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
+            : 'flex min-h-full flex-col items-center justify-start'
+          : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
       }`}
     >
-      {/* MAIN PORTRAIT EDITORIAL SHEET (Identical top anchor before/after open = 0px layout jump!) */}
+      {/* MAIN PORTRAIT EDITORIAL SHEET (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
       <div
         style={{
           background: 'linear-gradient(180deg, #FCF9F3 0%, #FAF5EB 50%, #F7F1E5 100%)',
         }}
         className={`relative w-full ${
-          !isOpen
-            ? isMobileFrame
+          isMobileFrame
+            ? !isOpen
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[460px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[800px] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
-            : isMobileFrame
-              ? 'min-h-full overflow-x-clip'
-              : 'max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+              : 'min-h-full overflow-x-clip'
+            : 'min-h-[100dvh] max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
         }`}
       >
         {/* Ultra-fine 350gsm Cotton Paper Fiber Micro-Grain */}
@@ -953,30 +997,40 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         )}
 
         {/* ====================================================================
-            SCENE 0: CLOSED 1-SCREEN SEALED OLIVE ENVELOPE + SILKY CROSS-DISSOLVE
-            Mounted as an overlay veil during exit so Scene 1 reveals underneath
-            with ZERO blank frame, ZERO snap-back, and pure GPU 60fps transforms.
+            SCENE 0: VIEWPORT-LOCKED OLIVE ENVELOPE OVERLAY + SILKY CROSS-DISSOLVE
+            On live desktop, locked to viewport at exact top & width anchor of the sheet
+            underneath so dissolve reveals Scene 1 at 1:1 scale with ZERO box-height jolt.
            ==================================================================== */}
-        <AnimatePresence initial={false}>
-          {!isOpen && (
+        {!isOpen && (
+          <div
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+            }
+            style={{
+              pointerEvents: openPhase !== 'sealed' ? 'none' : 'auto',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
+            }}
+          >
             <motion.section
-              ref={coverSectionRef}
               key="olive-closed-cover"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.78, ease: [0.22, 1, 0.36, 1] },
+              initial={false}
+              animate={{ opacity: isDissolving ? 0 : 1 }}
+              transition={{
+                duration: prefersReduced ? 0.16 : isDissolving ? 0.84 : 0.42,
+                ease: [0.22, 1, 0.36, 1],
               }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => onSelectEditSection?.('envelope')}
               style={{
                 background: 'linear-gradient(180deg, #FCF9F3 0%, #FAF5EB 50%, #F7F1E5 100%)',
-                height: lockedExitHeight ? `${lockedExitHeight}px` : '100%',
-                willChange: 'transform, opacity',
+                willChange: 'opacity',
               }}
-              className={`absolute inset-x-0 top-0 z-40 flex w-full flex-col items-center justify-center overflow-hidden px-5 py-4 text-center ${
-                openPhase !== 'sealed' ? 'pointer-events-none' : ''
+              className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 py-4 text-center ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[460px] sm:rounded-t-[26px] sm:border-x sm:border-t sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
               }`}
             >
               {/* Soft Studio Sunlight Vignette */}
@@ -1007,6 +1061,49 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                 }}
                 className="pointer-events-none absolute z-[3] rounded-full"
               />
+
+              {/* Delicate Ivory Blossom & Sage Petals Drifting Softly When Bronze Seal Releases */}
+              {isFlapOpen && !prefersReduced && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+                >
+                  <motion.span
+                    initial={{ scale: 0.55, opacity: 0.72 }}
+                    animate={{ scale: 2.1, opacity: 0 }}
+                    transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ willChange: 'transform, opacity' }}
+                    className="absolute h-20 w-20 rounded-full border border-[#C9A86A]"
+                  />
+                  {OLIVE_OPENING_PETALS.map((petal, idx) => (
+                    <motion.span
+                      key={idx}
+                      initial={{ x: 0, y: 4, scale: 0.35, rotate: 0, opacity: 0 }}
+                      animate={{
+                        x: petal.x,
+                        y: petal.y,
+                        scale: [0.35, 1, 0.72],
+                        rotate: petal.rotate,
+                        opacity: [0, 0.9, 0],
+                      }}
+                      transition={{
+                        duration: 1.52,
+                        delay: petal.delay,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      style={{
+                        width: petal.size,
+                        height: petal.size * 0.62,
+                        backgroundColor: petal.color,
+                        borderRadius: '72% 14% 72% 14%',
+                        boxShadow: '0 2px 6px rgba(42,54,32,0.14)',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="absolute"
+                    />
+                  ))}
+                </div>
+              )}
 
               {guestName && (
                 <motion.p
@@ -1330,22 +1427,19 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                 )}
               </div>
             </motion.section>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
 
         {/* ====================================================================
             OPENED FULL SCROLLABLE WEDDING INVITATION (8 SEAMLESS SCENES)
-            Reveals simultaneously underneath the dissolving cover veil!
+            Pre-mounted underneath the viewport-locked cover for 0px desktop jolt!
            ==================================================================== */}
-        {isOpen && (
-            <motion.div
-              key="olive-opened-body"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-              style={{ willChange: 'transform, opacity' }}
-              className="relative z-10 flex w-full flex-col items-center pb-10"
-            >
+        <div
+          aria-hidden={!isOpen}
+          className={`relative z-10 flex w-full flex-col items-center pb-10 ${
+            !isOpen ? 'pointer-events-none select-none' : ''
+          }`}
+        >
               {/* --------------------------------------------------------------
                   SCENE 1: OPENED OLIVE ENVELOPE + 2 POLAROIDS + VINYL + TORN NOTE
                  -------------------------------------------------------------- */}
@@ -2553,18 +2647,17 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   </div>
                 </div>
               </section>
-            </motion.div>
-        )}
+            </div>
 
-        {/* FLOATING BOTTOM CONTROLS (Absolute on closed cover so ZERO scroll height is added!) */}
+        {/* FLOATING BOTTOM CONTROLS */}
         <div
           className={`${
-            !isOpen
-              ? 'absolute inset-x-0 bottom-4'
-              : isMobileFrame
-                ? 'sticky bottom-3'
-                : 'fixed bottom-5'
-          } pointer-events-none z-40 flex w-full max-w-[460px] items-center justify-between px-4`}
+            isMobileFrame
+              ? !isOpen
+                ? 'absolute inset-x-0 bottom-4 z-[55]'
+                : 'sticky bottom-3 z-40'
+              : 'fixed bottom-5 left-1/2 z-[55] -translate-x-1/2'
+          } pointer-events-none flex w-full max-w-[460px] items-center justify-between px-4`}
         >
           <button
             type="button"

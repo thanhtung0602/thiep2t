@@ -245,6 +245,27 @@ const FocusBlurReveal: React.FC<{
   );
 };
 
+/** Whisper-light GPU-only ivory & champagne jasmine petals drifting outward when the couture seal releases */
+const COUTURE_JASMINE_PETALS: ReadonlyArray<{
+  x: number;
+  y: number;
+  rotate: number;
+  size: number;
+  delay: number;
+  color: string;
+}> = [
+  { x: -112, y: -96, rotate: -48, size: 12, delay: 0.04, color: '#FFFDF8' },
+  { x: 108, y: -88, rotate: 52, size: 11, delay: 0.08, color: '#F6EDE0' },
+  { x: -136, y: -18, rotate: -74, size: 10, delay: 0.12, color: '#F1E3CC' },
+  { x: 138, y: -24, rotate: 68, size: 11, delay: 0.1, color: '#FFFDF9' },
+  { x: -86, y: -132, rotate: -24, size: 9, delay: 0.16, color: '#EAE0CE' },
+  { x: 82, y: -138, rotate: 34, size: 10, delay: 0.14, color: '#FAF3E7' },
+  { x: -96, y: 66, rotate: -110, size: 9, delay: 0.18, color: '#F4E8D4' },
+  { x: 98, y: 58, rotate: 115, size: 9, delay: 0.2, color: '#FFFDF8' },
+  { x: -32, y: -146, rotate: -14, size: 8, delay: 0.22, color: '#E6D6BC' },
+  { x: 38, y: -142, rotate: 22, size: 8, delay: 0.24, color: '#F7EFE2' },
+];
+
 export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProps> = ({
   card,
   isPreview = false,
@@ -301,10 +322,53 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const isOpen =
     typeof envelopeOpenExternal === 'boolean' ? envelopeOpenExternal : internalOpen;
 
-  const [isOpeningEnvelope, setIsOpeningEnvelope] = useState(false);
+  const [envelopePhase, setEnvelopePhase] = useState<
+    'sealed' | 'unsealing' | 'rising' | 'dissolve' | 'open'
+  >(isPreview ? 'open' : 'sealed');
+  const [flapBehind, setFlapBehind] = useState(false);
   const [carDriving, setCarDriving] = useState(false);
   const carTimerRef = useRef<number | null>(null);
-  const openTimerRef = useRef<number | null>(null);
+  const openTimersRef = useRef<number[]>([]);
+
+  const clearOpenTimers = () => {
+    openTimersRef.current.forEach((id) => window.clearTimeout(id));
+    openTimersRef.current = [];
+  };
+
+  // Sync envelope phase when Studio toggles envelopeOpenExternal or when re-closed
+  useEffect(() => {
+    if (isOpen) {
+      setEnvelopePhase('open');
+    } else {
+      clearOpenTimers();
+      setEnvelopePhase('sealed');
+      setFlapBehind(false);
+    }
+  }, [isOpen]);
+
+  // Prevent accidental background wheel/touch scrolling on desktop while sealed WITHOUT toggling overflow/scrollbar
+  useEffect(() => {
+    if (isOpen || isMobileFrame || typeof window === 'undefined') return;
+    const preventScroll = (e: Event) => {
+      e.preventDefault();
+    };
+    const preventKeyScroll = (e: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventKeyScroll, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventKeyScroll);
+    };
+  }, [isOpen, isMobileFrame]);
 
   // Interactive modals (RSVP + Wishes, VietQR Gifts, Polaroid Lightbox)
   const [rsvpModalOpen, setRsvpModalOpen] = useState(false);
@@ -384,11 +448,14 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   useEffect(() => {
     if (animationReplayNonce !== prevReplayRef.current) {
       prevReplayRef.current = animationReplayNonce;
-      setIsOpeningEnvelope(false);
+      clearOpenTimers();
       if (isOpen && bespoke.showVintageCarTransition && !reducedMotion) {
         setCarDriving(true);
         if (carTimerRef.current) window.clearTimeout(carTimerRef.current);
         carTimerRef.current = window.setTimeout(() => setCarDriving(false), 2400);
+      } else if (!isOpen) {
+        setEnvelopePhase('sealed');
+        setFlapBehind(false);
       }
     }
   }, [animationReplayNonce, isOpen, bespoke.showVintageCarTransition, reducedMotion]);
@@ -396,7 +463,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   useEffect(() => {
     return () => {
       if (carTimerRef.current) window.clearTimeout(carTimerRef.current);
-      if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+      clearOpenTimers();
     };
   }, []);
 
@@ -408,8 +475,8 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   };
 
   const handleOpenEnvelope = () => {
-    if (isOpeningEnvelope) return;
-    setIsOpeningEnvelope(true);
+    if (envelopePhase !== 'sealed' || isOpen) return;
+    clearOpenTimers();
 
     if (!isPreview && card.music.enabled && musicSpec.source !== 'spotify') {
       // Synchronous user-gesture playback (triggers YT.Player.playVideo() immediately on iOS/Android)
@@ -419,17 +486,52 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
       });
     }
 
-    const revealDelay = reducedMotion ? 80 : 600;
-    if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
-    openTimerRef.current = window.setTimeout(() => {
+    if (!isMobileFrame && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
+    if (reducedMotion) {
+      setEnvelopePhase('dissolve');
+      const tReduced = window.setTimeout(() => {
+        setEnvelopePhase('open');
+        setOpenState(true);
+      }, 180);
+      openTimersRef.current = [tReduced];
+      return;
+    }
+
+    // Beat 1: Pearl wax seal lifts with gentle champagne halo & 3D white cotton flap opens gracefully
+    setEnvelopePhase('unsealing');
+
+    // Mid-hinge (~90°): smoothly drop V-flap behind front pocket so inner keepsake glides out cleanly
+    const tFlapDepth = window.setTimeout(() => {
+      setFlapBehind(true);
+    }, 520);
+
+    // Beat 2: Arched cotton inner card rises softly from inside the envelope
+    const tRise = window.setTimeout(() => {
+      setEnvelopePhase('rising');
+    }, 660);
+
+    // Beat 3: Pure-GPU silky cross-dissolve straight onto pre-mounted Scene 1 underneath (0px jump!)
+    const tDissolve = window.setTimeout(() => {
+      setEnvelopePhase('dissolve');
+    }, 1680);
+
+    // Finalize silently after opacity has already reached 0
+    const tDone = window.setTimeout(() => {
+      setEnvelopePhase('open');
       setOpenState(true);
-      setIsOpeningEnvelope(false);
       if (bespoke.showVintageCarTransition && !reducedMotion) {
         setCarDriving(true);
         if (carTimerRef.current) window.clearTimeout(carTimerRef.current);
         carTimerRef.current = window.setTimeout(() => setCarDriving(false), 2150);
       }
-    }, revealDelay);
+    }, 2560);
+
+    openTimersRef.current = [tFlapDepth, tRise, tDissolve, tDone];
   };
 
   const handleBackToEnvelope = () => {
@@ -639,174 +741,391 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
   const groomName = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Minh Khôi';
   const brideName = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Thảo Nhi';
+  const isUnsealing = envelopePhase !== 'sealed';
+  const isRising = envelopePhase === 'rising' || envelopePhase === 'dissolve';
+  const isDissolving = envelopePhase === 'dissolve';
 
   return (
     <div
       className={`relative w-full overflow-x-clip ${
-        !isOpen
-          ? isMobileFrame
+        isMobileFrame
+          ? !isOpen
             ? 'h-full overflow-hidden bg-[#F7F5F2]'
-            : 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#EAE6DF] sm:px-4 sm:py-6'
-          : isMobileFrame
-            ? 'min-h-full bg-[#F7F5F2]'
-            : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
+            : 'min-h-full bg-[#F7F5F2]'
+          : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Centered Flat-Lay Cotton Paper Column (identical top & horizontal anchor before/after open = 0px jump!) */}
+      {/* Centered Flat-Lay Cotton Paper Column (ALWAYS stable natural height on desktop = 0px expansion jolt!) */}
       <div
         style={cottonPaperStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
-          !isOpen
-            ? isMobileFrame
+          isMobileFrame
+            ? !isOpen
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
-            : isMobileFrame
-              ? 'min-h-full'
-              : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+              : 'min-h-full'
+            : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
         }`}
       >
         {/* ========================================================================
-            SCENE 0: SINGLE-SCREEN FIT-TO-VIEWPORT CLOSED ENVELOPE OVERLAY (ZERO BLANK FRAME!)
-            Sits cleanly on top of pre-mounted Scene 1 so opening cross-dissolves at 60fps.
+            SCENE 0: VIEWPORT-LOCKED COUTURE ENVELOPE OVERLAY (ZERO DESKTOP JOLT!)
+            On live desktop, locked to viewport at the EXACT top & width anchor of the card
+            underneath so cross-dissolve reveals Scene 1 at 1:1 scale with 0px layout shift.
            ======================================================================== */}
         {!isOpen && (
-          <motion.section
-            key="flatlay-envelope-cover"
-            initial={false}
-            animate={{
-              opacity: isOpeningEnvelope ? 0 : 1,
-            }}
-            transition={{ duration: isOpeningEnvelope ? 0.56 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+            }
             style={{
-              backgroundColor: '#F7F5F2',
-              backgroundImage:
-                'radial-gradient(rgba(165,152,135,0.09) 0.75px, transparent 0.75px), radial-gradient(rgba(255,255,255,0.7) 0.75px, #F7F5F2 0.75px)',
-              backgroundSize: '18px 18px',
-              backgroundPosition: '0 0, 9px 9px',
-              willChange: 'opacity',
-              pointerEvents: isOpeningEnvelope ? 'none' : 'auto',
+              pointerEvents: isUnsealing ? 'none' : 'auto',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
             }}
-            onClick={() => {
-              if (onSelectEditSection) onSelectEditSection('envelope');
-            }}
-            className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden px-5 pb-4 pt-12 text-center sm:gap-3.5 sm:pt-8"
           >
+            <motion.section
+              key="flatlay-envelope-cover"
+              initial={false}
+              animate={{
+                opacity: isDissolving ? 0 : 1,
+              }}
+              transition={{
+                duration: reducedMotion ? 0.16 : isDissolving ? 0.84 : 0.45,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{
+                backgroundColor: '#F7F5F2',
+                backgroundImage:
+                  'radial-gradient(rgba(165,152,135,0.09) 0.75px, transparent 0.75px), radial-gradient(rgba(255,255,255,0.7) 0.75px, #F7F5F2 0.75px)',
+                backgroundSize: '18px 18px',
+                backgroundPosition: '0 0, 9px 9px',
+                willChange: 'opacity',
+              }}
+              onClick={() => {
+                if (onSelectEditSection) onSelectEditSection('envelope');
+              }}
+              className={`relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden px-5 pb-4 pt-12 text-center sm:gap-3.5 sm:pt-8 ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-t-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+              }`}
+            >
               {renderStudioBadge('envelope', 'Chạm chữ để sửa')}
 
-              {guestName && (
-                <p className="rounded-full border border-[#DFD8CC] bg-white/75 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6B6257]">
-                  Kính gửi: {guestName}
-                </p>
-              )}
-
-              {/* Top Minimalist Eyebrow (Inline Editable in Studio) */}
-              <InlineFlatLayText
-                value={bespoke.envelopeIntroText}
-                editable={canDirectEdit}
-                onActivate={() => onSelectEditSection?.('envelope')}
-                onCommit={(v) => onInlinePatchBespoke?.({ envelopeIntroText: v })}
-                className="max-w-[320px] text-[9.5px] font-normal uppercase tracking-[0.24em] text-[#2B2723] sm:text-[10.5px]"
+              {/* Soft Warm Champagne Ambient Halo Blooming on Unseal (pure GPU scale + opacity) */}
+              <motion.div
+                aria-hidden="true"
+                initial={false}
+                animate={{
+                  opacity: isRising ? 0.82 : isUnsealing ? 0.56 : 0,
+                  scale: isRising ? 1.24 : isUnsealing ? 0.96 : 0.62,
+                }}
+                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  left: '50%',
+                  top: '54%',
+                  width: '340px',
+                  height: '340px',
+                  x: '-50%',
+                  y: '-50%',
+                  background:
+                    'radial-gradient(circle, rgba(255,251,242,0.88) 0%, rgba(232,213,178,0.26) 44%, transparent 72%)',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute z-[2] rounded-full"
               />
 
-              {/* Stacked 3-Line Editorial Calligraphy Couple Names (Fluid vh sizing so zero overflow!) */}
-              <div className="flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
+              {/* Top Editorial Copy (Gently softens upward when unsealing) */}
+              <motion.div
+                initial={false}
+                animate={{
+                  opacity: isRising ? 0.15 : isUnsealing ? 0.55 : 1,
+                  y: isRising ? -16 : isUnsealing ? -6 : 0,
+                }}
+                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                style={{ willChange: 'transform, opacity' }}
+                className="relative z-10 flex flex-col items-center gap-2 sm:gap-2.5"
+              >
+                {guestName && (
+                  <p className="rounded-full border border-[#DFD8CC] bg-white/75 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6B6257]">
+                    Kính gửi: {guestName}
+                  </p>
+                )}
+
+                {/* Top Minimalist Eyebrow (Inline Editable in Studio) */}
                 <InlineFlatLayText
-                  as="span"
-                  value={groomName}
-                  editable={Boolean(onInlinePatchCouple)}
-                  onActivate={() => onSelectEditSection?.('envelope')}
-                  onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
-                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
-                  className="font-normal"
-                />
-                <InlineFlatLayText
-                  as="span"
-                  value={bespoke.connectorWord}
+                  value={bespoke.envelopeIntroText}
                   editable={canDirectEdit}
                   onActivate={() => onSelectEditSection?.('envelope')}
-                  onCommit={(v) => onInlinePatchBespoke?.({ connectorWord: v })}
-                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(20px, 3.2vh, 28px)' }}
-                  className="-my-0.5 font-normal text-[#38332E]"
+                  onCommit={(v) => onInlinePatchBespoke?.({ envelopeIntroText: v })}
+                  className="max-w-[320px] text-[9.5px] font-normal uppercase tracking-[0.24em] text-[#2B2723] sm:text-[10.5px]"
                 />
-                <InlineFlatLayText
-                  as="span"
-                  value={brideName}
-                  editable={Boolean(onInlinePatchCouple)}
-                  onActivate={() => onSelectEditSection?.('envelope')}
-                  onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
-                  style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
-                  className="font-normal"
-                />
-              </div>
 
-              {/* Crisp White Cotton Horizontal Envelope sized responsively to BOTH width & viewport height */}
+                {/* Stacked 3-Line Editorial Calligraphy Couple Names (Fluid vh sizing so zero overflow!) */}
+                <div className="flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
+                  <InlineFlatLayText
+                    as="span"
+                    value={groomName}
+                    editable={Boolean(onInlinePatchCouple)}
+                    onActivate={() => onSelectEditSection?.('envelope')}
+                    onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
+                    style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
+                    className="font-normal"
+                  />
+                  <InlineFlatLayText
+                    as="span"
+                    value={bespoke.connectorWord}
+                    editable={canDirectEdit}
+                    onActivate={() => onSelectEditSection?.('envelope')}
+                    onCommit={(v) => onInlinePatchBespoke?.({ connectorWord: v })}
+                    style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(20px, 3.2vh, 28px)' }}
+                    className="-my-0.5 font-normal text-[#38332E]"
+                  />
+                  <InlineFlatLayText
+                    as="span"
+                    value={brideName}
+                    editable={Boolean(onInlinePatchCouple)}
+                    onActivate={() => onSelectEditSection?.('envelope')}
+                    onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
+                    style={{ fontFamily: SCRIPT_FONT, fontSize: 'clamp(32px, 5.8vh, 48px)' }}
+                    className="font-normal"
+                  />
+                </div>
+              </motion.div>
+
+              {/* 3D White Cotton Couture Envelope with True Flap Hinge + Rising Arched Keepsake Card */}
               <motion.button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleOpenEnvelope();
                 }}
-                whileHover={reducedMotion ? undefined : { scale: 1.018 }}
-                whileTap={{ scale: 0.985 }}
+                whileHover={reducedMotion || isUnsealing ? undefined : { scale: 1.015 }}
+                whileTap={isUnsealing ? undefined : { scale: 0.988 }}
+                animate={{
+                  y: isRising ? 22 : isUnsealing ? 8 : 0,
+                  scale: isRising ? 0.985 : 1,
+                }}
+                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                style={{ perspective: '1250px', willChange: 'transform' }}
                 aria-label="Mở phong bì thiệp cưới"
-                className="group relative my-1 w-[min(86%,312px)] cursor-pointer text-left focus:outline-none"
+                className="group relative z-20 my-1 w-[min(86%,312px)] cursor-pointer text-left focus:outline-none"
               >
+                {/* Whisper-Light Jasmine Petals Drifting Outward on Unseal (pure GPU transform + opacity) */}
+                {isUnsealing && !reducedMotion && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center"
+                  >
+                    <motion.span
+                      initial={{ scale: 0.48, opacity: 0.72 }}
+                      animate={{ scale: 2.15, opacity: 0 }}
+                      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ willChange: 'transform, opacity' }}
+                      className="absolute h-20 w-20 rounded-full border border-[#D8C5A2]"
+                    />
+                    {COUTURE_JASMINE_PETALS.map((petal, idx) => (
+                      <motion.span
+                        key={idx}
+                        initial={{ x: 0, y: 12, scale: 0.35, rotate: 0, opacity: 0 }}
+                        animate={{
+                          x: petal.x,
+                          y: petal.y,
+                          scale: [0.35, 1, 0.75],
+                          rotate: petal.rotate,
+                          opacity: [0, 0.92, 0],
+                        }}
+                        transition={{
+                          duration: 1.48,
+                          delay: petal.delay,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{
+                          width: petal.size,
+                          height: petal.size * 0.62,
+                          backgroundColor: petal.color,
+                          borderRadius: '72% 14% 72% 14%',
+                          boxShadow: '0 2px 6px rgba(120,104,82,0.14)',
+                          willChange: 'transform, opacity',
+                        }}
+                        className="absolute"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Envelope Cavity & Folded Pocket */}
                 <div
-                  className="relative aspect-[1.46/1] max-h-[33dvh] w-full rounded-[3px] bg-gradient-to-br from-[#FFFFFF] via-[#FBF9F6] to-[#F2EEE7] shadow-[0_18px_36px_-10px_rgba(36,30,24,0.22),0_4px_10px_rgba(36,30,24,0.08)]"
+                  className="relative aspect-[1.46/1] max-h-[33dvh] w-full overflow-visible rounded-[3px] bg-gradient-to-br from-[#F4EFE7] via-[#EFE9DF] to-[#E6DFD3] shadow-[0_18px_36px_-10px_rgba(36,30,24,0.22),0_4px_10px_rgba(36,30,24,0.08)]"
                   style={{ border: '1px solid rgba(226, 220, 210, 0.85)' }}
                 >
+                  {/* 1. 3D Hinged Top White Cotton V-Flap */}
+                  <motion.div
+                    initial={false}
+                    animate={{ rotateX: isUnsealing ? 176 : 0 }}
+                    transition={{ duration: 1.12, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      transformOrigin: '50% 0%',
+                      transformStyle: 'preserve-3d',
+                      zIndex: flapBehind ? 4 : 25,
+                      willChange: 'transform',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[63%]"
+                  >
+                    <svg viewBox="0 0 340 146" fill="none" aria-hidden="true" className="h-full w-full">
+                      <defs>
+                        <linearGradient id="fl-cotton-flap" x1="0.5" y1="0" x2="0.5" y2="1">
+                          <stop offset="0%" stopColor="#FFFFFF" />
+                          <stop offset="72%" stopColor="#FBF9F5" />
+                          <stop offset="100%" stopColor="#F2ECE2" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M1 1 L170 145 L339 1" stroke="rgba(38,32,26,0.07)" strokeWidth="3.5" />
+                      <path
+                        d="M0 0 L170 142 L340 0 Z"
+                        fill="url(#fl-cotton-flap)"
+                        stroke="#E2DBD0"
+                        strokeWidth="1.2"
+                      />
+                    </svg>
+                  </motion.div>
+
+                  {/* 2. Rising Arched Couture Inner Keepsake Card (Glides gently out during Beat 2) */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isRising
+                        ? { y: -74, opacity: 1, scale: 1 }
+                        : { y: 12, opacity: 0, scale: 0.93 }
+                    }
+                    transition={{ duration: 1.18, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ willChange: 'transform, opacity' }}
+                    className="pointer-events-none absolute inset-x-[13%] top-3 z-[12] flex flex-col items-center rounded-t-[90px] rounded-b-[4px] border border-[#E5DDD0] bg-gradient-to-b from-[#FFFFFF] via-[#FDFBF8] to-[#F6F1E9] px-4 pb-5 pt-6 text-center shadow-[0_14px_28px_-10px_rgba(40,32,22,0.22)]"
+                  >
+                    <span className="h-1 w-1 rounded-full bg-[#C7B08A]" />
+                    <p className="mt-1.5 text-[7.5px] uppercase tracking-[0.26em] text-[#8B7D6B]">
+                      Save The Date
+                    </p>
+                    <p
+                      style={{ fontFamily: SCRIPT_FONT }}
+                      className="mt-1 text-[22px] leading-tight text-[#24211E]"
+                    >
+                      {groomName} &amp; {brideName}
+                    </p>
+                    <p className="mt-1 text-[8.5px] tracking-[0.2em] text-[#6E6356]">
+                      {card.weddingDateDisplay}
+                    </p>
+                  </motion.div>
+
+                  {/* 3. Front Folded White Cotton Pocket (z-20 so rising arched card emerges FROM INSIDE) */}
                   <svg
                     viewBox="0 0 340 232"
                     fill="none"
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    className="pointer-events-none absolute inset-0 z-20 h-full w-full"
                   >
-                    <path d="M0 232 L132 132 M340 232 L208 132" stroke="#E4DED4" strokeWidth="1" />
+                    <defs>
+                      <linearGradient id="fl-pocket-left" x1="0" y1="0" x2="1" y2="0.6">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="100%" stopColor="#F5F0E8" />
+                      </linearGradient>
+                      <linearGradient id="fl-pocket-right" x1="1" y1="0" x2="0" y2="0.6">
+                        <stop offset="0%" stopColor="#FDFBF8" />
+                        <stop offset="100%" stopColor="#F1ECE3" />
+                      </linearGradient>
+                      <linearGradient id="fl-pocket-bottom" x1="0.5" y1="0" x2="0.5" y2="1">
+                        <stop offset="0%" stopColor="#FFFFFF" />
+                        <stop offset="100%" stopColor="#F4EFE7" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="0,0 132,132 0,232" fill="url(#fl-pocket-left)" />
+                    <polygon points="340,0 208,132 340,232" fill="url(#fl-pocket-right)" />
+                    <polygon points="0,232 132,126 208,126 340,232" fill="url(#fl-pocket-bottom)" />
                     <path
-                      d="M0 0 L170 144 L340 0 Z"
-                      fill="#FDFCF9"
-                      fillOpacity="0.65"
-                      stroke="#E2DBD0"
-                      strokeWidth="1.2"
+                      d="M0 232 L132 126 L208 126 L340 232"
+                      stroke="#E4DED4"
+                      strokeWidth="1.1"
                     />
-                    <path d="M1 1 L170 145 L339 1" stroke="rgba(38,32,26,0.06)" strokeWidth="3" />
                   </svg>
 
                   {/* Tiny White Jasmine Sprig tucked right behind Wax Seal */}
-                  <div className="pointer-events-none absolute left-1/2 top-[43%] z-10 -translate-x-1/2 -translate-y-1/2 -rotate-12">
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isUnsealing
+                        ? { x: -12, y: -6, rotate: -26, opacity: 0.15 }
+                        : { x: 0, y: 0, rotate: -12, opacity: 1 }
+                    }
+                    transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ willChange: 'transform, opacity' }}
+                    className="pointer-events-none absolute left-1/2 top-[43%] z-[26] -translate-x-1/2 -translate-y-1/2"
+                  >
                     <WhiteJasmineSprig className="w-11 sm:w-13" />
-                  </div>
+                  </motion.div>
 
                   {/* Matte Embossed Pearl-Ivory Botanical Wax Seal */}
                   <motion.div
-                    animate={reducedMotion ? undefined : { scale: [1, 1.04, 1] }}
-                    transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="pointer-events-none absolute left-1/2 top-[63%] z-20 -translate-x-1/2 -translate-y-1/2"
+                    animate={
+                      isUnsealing
+                        ? { scale: 0.88, y: -16, opacity: 0 }
+                        : reducedMotion
+                          ? undefined
+                          : { scale: [1, 1.035, 1] }
+                    }
+                    transition={
+                      isUnsealing
+                        ? { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
+                        : { duration: 3.1, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    style={{ willChange: 'transform, opacity' }}
+                    className="pointer-events-none absolute left-1/2 top-[63%] z-[28] -translate-x-1/2 -translate-y-1/2"
                   >
                     <PearlWaxSeal className="h-[52px] w-[52px] sm:h-[58px] sm:w-[58px]" />
                   </motion.div>
                 </div>
 
                 {/* Lush Haute Couture White Rose, Calla Lily & Trailing Olive Amaranthus Bouquet (Top-Right Corner) */}
-                <BespokeDraggableItem
-                  slotId="fl-envelope-bouquet"
-                  label="Bó hoa phong bì"
-                  baseZIndex={30}
-                  baseRotateDeg={6}
-                  controls={effectiveLayerControls}
-                  className="pointer-events-none absolute -right-7 -top-11 w-32 sm:w-36"
+                <motion.div
+                  initial={false}
+                  animate={
+                    isRising
+                      ? { x: 6, y: -5, rotate: 4 }
+                      : { x: 0, y: 0, rotate: 0 }
+                  }
+                  transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ willChange: 'transform' }}
+                  className="pointer-events-none absolute -right-7 -top-11 z-30 w-32 sm:w-36"
                 >
-                  <img
-                    src="/images/covers/couture-white-rose-bouquet.webp"
-                    alt=""
-                    aria-hidden="true"
-                    className="w-full object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)]"
-                  />
-                </BespokeDraggableItem>
+                  <BespokeDraggableItem
+                    slotId="fl-envelope-bouquet"
+                    label="Bó hoa phong bì"
+                    baseZIndex={30}
+                    baseRotateDeg={6}
+                    controls={effectiveLayerControls}
+                    className="w-full"
+                  >
+                    <img
+                      src="/images/covers/couture-white-rose-bouquet.webp"
+                      alt=""
+                      aria-hidden="true"
+                      className="w-full object-contain drop-shadow-[0_12px_18px_rgba(32,26,20,0.2)]"
+                    />
+                  </BespokeDraggableItem>
+                </motion.div>
               </motion.button>
 
               {/* Clickable "OPEN THE ENVELOPE" Text */}
-              <div className="mt-1">
+              <motion.div
+                initial={false}
+                animate={{
+                  opacity: isUnsealing ? 0 : 1,
+                  y: isUnsealing ? 10 : 0,
+                }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                style={{ willChange: 'transform, opacity' }}
+                className="relative z-10 mt-1"
+              >
                 {canDirectEdit ? (
                   <div className="flex flex-col items-center gap-1.5">
                     <InlineFlatLayText
@@ -840,13 +1159,19 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     {bespoke.envelopeOpenLabel}
                   </button>
                 )}
-              </div>
+              </motion.div>
 
               {/* Subtle Couture Footer Credit */}
-              <p className="text-[8px] font-light uppercase tracking-[0.22em] text-[#8E867B]">
+              <motion.p
+                initial={false}
+                animate={{ opacity: isUnsealing ? 0 : 1 }}
+                transition={{ duration: 0.35 }}
+                className="relative z-10 text-[8px] font-light uppercase tracking-[0.22em] text-[#8E867B]"
+              >
                 {bespoke.envelopeCreditText}
-              </p>
+              </motion.p>
             </motion.section>
+          </div>
         )}
 
         {/* ========================================================================

@@ -4384,6 +4384,114 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* VIP Độc Quyền: Vườn Hồng Nắng Mai — Sunlit Garden Gazebo Editorial */}
+      {layout === 'vn-vuon-hong-nang-mai' && (
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#FAF6EF] text-center text-[#4A3828]">
+          {/* Full-Bleed Sunlit Garden Gazebo Portrait */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src={template.previewImage || '/images/vn-wedding/sunlit-garden-gazebo-hero.jpg'}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(250,246,239,0.94) 0%, rgba(250,246,239,0.72) 24%, rgba(250,246,239,0) 48%)',
+            }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[48%]"
+          />
+          <div
+            style={{
+              background:
+                'linear-gradient(0deg, #FAF6EF 0%, rgba(250,246,239,0.94) 30%, rgba(250,246,239,0) 72%)',
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]"
+          />
+          {/* Hairline Editorial Border */}
+          <div className="pointer-events-none absolute inset-1.5 border border-[#9B8366]/45" />
+
+          {/* Top Twin Hearts + Title + Signature Calligraphy */}
+          <div className="relative z-10 flex flex-col items-center px-2 pt-2.5">
+            <svg viewBox="0 0 64 42" fill="none" className={compact ? 'h-3 w-5' : 'h-4 w-6'} aria-hidden="true">
+              <path
+                d="M24.5 34.5 C24.5 34.5 11.5 25.5 11.5 16.8 C11.5 12.2 15.1 9 19.3 9 C22 9 24.3 10.6 25.4 12.9 C26.6 10.4 29 8.8 31.8 8.8 C36 8.8 39.2 12 39.2 16.5 C39.2 25 24.5 34.5 24.5 34.5 Z"
+                stroke="#6C553E"
+                strokeWidth="2"
+              />
+              <path
+                d="M39.5 28.5 C39.5 28.5 51.5 20.5 51.5 13 C51.5 9.1 48.5 6.4 45 6.4 C42.6 6.4 40.6 7.8 39.6 9.8"
+                stroke="#856B50"
+                strokeWidth="1.8"
+              />
+            </svg>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-0.5 font-semibold uppercase tracking-[0.22em] text-[#5C4A38] ${
+                compact ? 'text-[5px]' : 'text-[6.5px]'
+              }`}
+            >
+              LỄ THÀNH HÔN
+            </p>
+            <p
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={`leading-[1.08] text-[#4A3625] ${
+                compact ? 'text-[14px]' : 'text-[19px]'
+              }`}
+            >
+              {groomName} ♡ {brideName}
+            </p>
+          </div>
+
+          {/* Bottom 3-Column Editorial Strip */}
+          <div className="relative z-10 px-2 pb-2.5">
+            <div className="grid grid-cols-3 items-center border-b border-[#C6B196]/60 pb-1.5 text-center">
+              <div style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }} className="leading-none">
+                <p className={compact ? 'text-[4.5px] uppercase text-[#76604B]' : 'text-[5.5px] uppercase text-[#76604B]'}>
+                  THỨ BẢY
+                </p>
+                <p className={compact ? 'text-[12px] font-semibold text-[#4A3625]' : 'text-[16px] font-semibold text-[#4A3625]'}>
+                  24
+                </p>
+                <p className={compact ? 'text-[4.5px] text-[#76604B]' : 'text-[5.5px] text-[#76604B]'}>
+                  10 • 2026
+                </p>
+              </div>
+              <div
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="border-x border-[#9A8266]/55 px-1 leading-tight"
+              >
+                <p className={compact ? 'text-[5px] font-semibold text-[#4A3625]' : 'text-[6.5px] font-semibold text-[#4A3625]'}>
+                  16H30
+                </p>
+                <p className={compact ? 'mt-0.5 text-[4.5px] uppercase text-[#6A5745]' : 'mt-0.5 text-[5.5px] uppercase text-[#6A5745]'}>
+                  Villa Giardino
+                </p>
+              </div>
+              <p
+                style={{ fontFamily: '"Dancing Script", cursive' }}
+                className={compact ? 'px-0.5 text-[6px] leading-tight text-[#594430]' : 'px-1 text-[7.5px] leading-tight text-[#594430]'}
+              >
+                Sự hiện diện của bạn thật quý giá ♡
+              </p>
+            </div>
+            <div
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 flex items-center justify-around uppercase tracking-[0.1em] text-[#6B5642] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              <span>Trang phục</span>
+              <span>•</span>
+              <span>Mừng cưới</span>
+              <span>•</span>
+              <span>Xác nhận</span>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

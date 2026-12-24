@@ -236,6 +236,7 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
  */
 const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-nhung-do-hop-nhan-3d',
+  'vn-vuon-hong-nang-mai',
   'vn-phong-cach-don-gian',
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',

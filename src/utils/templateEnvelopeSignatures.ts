@@ -646,6 +646,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'diamond-gem',
     revealTransition: 'zoom-portal',
   },
+  'vn-vuon-hong-nang-mai': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'heart-locket',
+    revealTransition: 'rise-float',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',

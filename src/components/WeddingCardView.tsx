@@ -94,6 +94,7 @@ import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
+import { SunlitGardenGazeboView } from './SunlitGardenGazeboView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2696,6 +2697,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
     props.card.templateName === 'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet'
   ) {
     return <SculpturalDarkVelvetView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-vuon-hong-nang-mai' ||
+    props.card.templateName === 'Vườn Hồng Nắng Mai — Sunlit Garden Gazebo'
+  ) {
+    return <SunlitGardenGazeboView {...props} />;
   }
 
   const bespokeId = resolveBespokeTemplateId(props.card);

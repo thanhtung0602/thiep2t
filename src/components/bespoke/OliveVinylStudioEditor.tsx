@@ -48,7 +48,11 @@ import { renderQrSvgToPng, saveQrPngBlob } from '../../utils/qrImageDownload';
 import { usePageSeo } from '../../utils/seo';
 import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
 import { sanitizeExternalUrl, slugifyVietnamese } from '../../utils/slugify';
-import { formatLunarFromYmd } from '../../utils/vietnameseLunar';
+import {
+  computeCleanLunarDisplay,
+  extractYmdHmFromIso,
+  syncEventsWithSchedule,
+} from '../../utils/weddingDateSync';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
 import { BespokeLayerSlotMeta, StudioFontAndScrollPanel } from '../StudioFontAndScrollPanel';
@@ -56,6 +60,7 @@ import { TemplateCoverPreview } from '../TemplateCoverPreview';
 import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
+import { RetailPersonalizedInvitePanel } from './RetailPersonalizedInvitePanel';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
 type OliveEditorTab = 'cover' | 'photos' | 'style' | 'family' | 'venue' | 'rsvp' | 'templates';
@@ -334,32 +339,42 @@ export const OliveVinylStudioEditor: React.FC = () => {
   };
 
   const parsedTargetDate = useMemo(() => {
-    const m = draft.targetIsoDate?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+    const p = extractYmdHmFromIso(draft.targetIsoDate, '2026-07-19', '11:00');
     return {
-      date: m ? m[1] : '2026-07-19',
-      time: m ? m[2] : '11:00',
+      date: p.ymd,
+      time: p.hm,
     };
   }, [draft.targetIsoDate]);
 
   const handleDateChange = (dateYmd: string, timeHm: string) => {
     const cleanDate = dateYmd || '2026-07-19';
     const cleanTime = timeHm || '11:00';
-    const [y, m, d] = cleanDate.split('-');
-    const dotted = d && m && y ? `${d}.${m}.${y}` : olive.receptionDateLine;
-    const jsDate = new Date(`${cleanDate}T12:00:00+07:00`);
-    const weekday = !Number.isNaN(jsDate.getTime()) ? WEEKDAY_VN[jsDate.getDay()] : 'Chủ Nhật';
-    const displayLong = d && m && y ? `${weekday}, ${d} Tháng ${m}, ${y}` : draft.weddingDateDisplay;
-    const [hh, mm] = cleanTime.split(':');
-    const timeVn = hh && mm ? `${hh} giờ ${mm}` : cleanTime;
-    const autoLunar = formatLunarFromYmd(cleanDate) || draft.lunarDateDisplay;
-    const iso = `${cleanDate}T${cleanTime}:00+07:00`;
+    const parsed = extractYmdHmFromIso(`${cleanDate}T${cleanTime}:00+07:00`, '2026-07-19', '11:00');
+    const dd = String(parsed.day).padStart(2, '0');
+    const mm = String(parsed.month).padStart(2, '0');
+    const dotted = `${dd}.${mm}.${parsed.year}`;
+    const weekday = WEEKDAY_VN[parsed.weekdayIndex] || 'Chủ Nhật';
+    const displayLong = `${weekday}, ${dd} Tháng ${mm}, ${parsed.year}`;
+    const [hh, min] = parsed.hm.split(':');
+    const timeVn = `${hh} giờ ${min}`;
+    const autoLunar = computeCleanLunarDisplay(parsed.ymd) || draft.lunarDateDisplay;
+    const iso = `${parsed.ymd}T${parsed.hm}:00+07:00`;
 
     updateDraft((prev) => ({
       ...prev,
       targetIsoDate: iso,
       weddingDateDisplay: displayLong,
-      weddingTimeDisplay: cleanTime,
+      weddingTimeDisplay: parsed.hm,
       lunarDateDisplay: autoLunar,
+      events: syncEventsWithSchedule(prev.events, {
+        prevDate: prev.weddingDateDisplay,
+        prevTime: prev.weddingTimeDisplay,
+        prevLunar: prev.lunarDateDisplay,
+        nextDate: displayLong,
+        nextTime: parsed.hm,
+        nextLunar: autoLunar,
+        forceUpdateMainEventTime: true,
+      }),
       customDesign: {
         ...prev.customDesign,
         bespokeTemplateId: bespokeId,
@@ -493,7 +508,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
     { id: 'style', label: 'Phông & Lớp', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'family', label: 'Hai Họ & Lễ', icon: <Heart className="h-3.5 w-3.5" /> },
     { id: 'venue', label: 'Tiệc & Bản Đồ', icon: <MapPin className="h-3.5 w-3.5" /> },
-    { id: 'rsvp', label: 'Lưu Bút & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
+    { id: 'rsvp', label: 'Mời Khách & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
     { id: 'templates', label: 'Đổi Mẫu', icon: <LayoutTemplate className="h-3.5 w-3.5" /> },
   ];
 
@@ -639,9 +654,25 @@ export const OliveVinylStudioEditor: React.FC = () => {
               <input
                 type="text"
                 value={draft.lunarDateDisplay}
-                onChange={(e) =>
-                  updateDraft((p) => ({ ...p, lunarDateDisplay: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextLunar = e.target.value;
+                  updateDraft((p) => ({
+                    ...p,
+                    lunarDateDisplay: nextLunar,
+                    events: syncEventsWithSchedule(p.events, {
+                      prevLunar: p.lunarDateDisplay,
+                      nextLunar,
+                    }),
+                    customDesign: {
+                      ...p.customDesign,
+                      bespokeTemplateId: bespokeId,
+                      oliveVinylData: {
+                        ...p.customDesign?.oliveVinylData,
+                        receptionLunarLine: nextLunar ? `(${nextLunar})` : '',
+                      },
+                    },
+                  }));
+                }}
                 className="w-full rounded-xl border border-[#DCE3D5] bg-[#FAFBF8] px-3 py-2 text-xs text-[#283320] outline-none focus:border-[#4A5E39]"
               />
             </div>
@@ -1100,10 +1131,22 @@ export const OliveVinylStudioEditor: React.FC = () => {
       )}
 
       {/* ====================================================================
-          TAB 5: SỔ LƯU BÚT VÒM XANH, MỪNG CƯỚI VIETQR & ẢNH KẾT
+          TAB 5: MỜI TỪNG NGƯỜI, SỔ LƯU BÚT VÒM XANH, MỪNG CƯỚI & ẢNH KẾT
          ==================================================================== */}
       {activeTab === 'rsvp' && (
         <>
+          <RetailPersonalizedInvitePanel
+            card={draft}
+            accentVariant="olive"
+            onUpdateCustomDesign={(updater) =>
+              updateDraft((p) => ({
+                ...p,
+                customDesign: updater(p.customDesign || {}),
+              }))
+            }
+            onPreviewEnvelope={() => setEnvelopeOpen(false)}
+          />
+
           <div className="rounded-2xl border border-[#DFE6D8] bg-white p-4 shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#3B4E2D]">
               1. Vòm Sổ Lưu Bút &amp; Xác Nhận Tham Dự
@@ -1522,6 +1565,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
                 card={draft}
                 isPreview
                 isMobileFrame
+                guestName={draft.customDesign?.vipGuestPreviewName || undefined}
                 envelopeOpenExternal={envelopeOpen}
                 onEnvelopeOpenChange={setEnvelopeOpen}
                 animationReplayNonce={replayNonce}

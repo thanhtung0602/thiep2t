@@ -35,6 +35,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalo
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
 import { sanitizeExternalUrl } from '../../utils/slugify';
+import { extractYmdHmFromIso, parseVietnameseDateToYmd } from '../../utils/weddingDateSync';
 import { SmartFittedImage } from '../../utils/smartImageFraming';
 import { OfficialSpotifyDock } from '../OfficialSpotifyDock';
 import { CompactAutoScrollButton } from '../CompactAutoScrollButton';
@@ -100,15 +101,13 @@ function computeCountdown(iso: string): CountdownParts {
 }
 
 function parseDateTriplet(card: WeddingCardData): { day: string; month: string; year: string } {
-  const parsed = card.targetIsoDate ? new Date(card.targetIsoDate) : null;
-  if (parsed && !Number.isNaN(parsed.getTime())) {
-    return {
-      day: String(parsed.getDate()).padStart(2, '0'),
-      month: `Tháng ${String(parsed.getMonth() + 1).padStart(2, '0')}`,
-      year: String(parsed.getFullYear()),
-    };
-  }
-  return { day: '18', month: 'Tháng 10', year: '2026' };
+  const fromDisplay = parseVietnameseDateToYmd(card.weddingDateDisplay);
+  const parsed = extractYmdHmFromIso(card.targetIsoDate, fromDisplay || '2026-10-18', '18:00');
+  return {
+    day: String(parsed.day).padStart(2, '0'),
+    month: `Tháng ${String(parsed.month).padStart(2, '0')}`,
+    year: String(parsed.year),
+  };
 }
 
 /** Inline click-to-edit text helper (active only inside Studio) */

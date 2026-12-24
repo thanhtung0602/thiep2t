@@ -32,6 +32,10 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import {
+  extractYmdHmFromIso,
+  resolveFeaturedWeddingEvent,
+} from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
@@ -352,11 +356,10 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
 
   // Calendar calculation for exact wedding month
   const calendarInfo = useMemo(() => {
-    const parsed = new Date(card.targetIsoDate);
-    const valid = !Number.isNaN(parsed.getTime()) ? parsed : new Date('2026-12-20T11:30:00+07:00');
-    const year = valid.getFullYear();
-    const monthIndex = valid.getMonth(); // 0..11
-    const dayOfMonth = valid.getDate();
+    const parsed = extractYmdHmFromIso(card.targetIsoDate, '2026-12-20', '18:00');
+    const year = parsed.year;
+    const monthIndex = parsed.month - 1; // 0..11
+    const dayOfMonth = parsed.day;
     const firstDayJs = new Date(year, monthIndex, 1).getDay(); // 0=Sun..6=Sat
     const leadingBlanks = firstDayJs === 0 ? 6 : firstDayJs - 1;
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -492,7 +495,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     startDelayMs: 900,
   });
 
-  const primaryEvent = card.events[0];
+  const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
   const calendarPayload = useMemo(
     () => ({
       title: `Lễ Thành Hôn ${card.groom.shortName} & ${card.bride.shortName}`,

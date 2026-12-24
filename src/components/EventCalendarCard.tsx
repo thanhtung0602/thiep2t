@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Cake, CalendarPlus, ChevronLeft, ChevronRight, Download, Heart } from 'lucide-react';
 import { CardVisualStyle } from '../utils/cardDesignSystem';
 import { downloadIcsFile } from '../utils/calendarExport';
+import { extractYmdHmFromIso } from '../utils/weddingDateSync';
 import { BidirectionalRevealBox } from './CardMotionReveal';
 import { ThemeVisualTokens } from './ThemeTokens';
 import { getStyleSurfaceClass, StyleCardDecor } from './CardStyleOrnaments';
@@ -47,11 +48,11 @@ export const EventCalendarCard: React.FC<EventCalendarCardProps> = React.memo(({
   const isEditable = Boolean(onSelectDate);
 
   const calendarInfo = useMemo(() => {
-    const parsed = new Date(targetIsoDate);
-    const valid = !Number.isNaN(parsed.getTime()) ? parsed : new Date('2027-02-14T11:30:00+07:00');
-    const year = valid.getFullYear();
-    const monthIndex = valid.getMonth(); // 0..11
-    const dayOfMonth = valid.getDate();
+    const extracted = extractYmdHmFromIso(targetIsoDate, '2027-02-14', '11:30');
+    const year = extracted.year;
+    const monthIndex = extracted.month - 1; // 0..11
+    const dayOfMonth = extracted.day;
+    const valid = new Date(`${extracted.ymd}T${extracted.hm}:00+07:00`);
 
     const firstDayJs = new Date(year, monthIndex, 1).getDay(); // 0=Sun..6=Sat
     const leadingBlanks = firstDayJs === 0 ? 6 : firstDayJs - 1; // Monday-first calendar

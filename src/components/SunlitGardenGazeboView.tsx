@@ -27,6 +27,12 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import {
+  extractYmdHmFromIso,
+  formatViTimeLabel,
+  parseVietnameseDateToYmd,
+  resolveFeaturedWeddingEvent,
+} from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
@@ -60,15 +66,6 @@ export interface SunlitGardenGazeboViewProps {
 }
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const WEEKDAY_NAMES_FULL = [
-  'CHỦ NHẬT',
-  'THỨ HAI',
-  'THỨ BA',
-  'THỨ TƯ',
-  'THỨ NĂM',
-  'THỨ SÁU',
-  'THỨ BẢY',
-];
 
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/sunlit-garden-gazebo-hero.jpg';
 
@@ -275,13 +272,10 @@ function computeCountdown(iso: string): CountdownParts {
   };
 }
 
-function parseDateParts(iso: string) {
-  const d = new Date(iso);
-  const valid = !Number.isNaN(d.getTime()) ? d : new Date('2026-10-24T16:30:00+07:00');
-  const year = valid.getFullYear();
-  const month = valid.getMonth() + 1;
-  const day = valid.getDate();
-  const weekday = WEEKDAY_NAMES_FULL[valid.getDay()] || 'THỨ BẢY';
+function parseDateParts(iso: string, fallbackDisplayDate?: string) {
+  const fromDisplay = parseVietnameseDateToYmd(fallbackDisplayDate);
+  const parsed = extractYmdHmFromIso(iso, fromDisplay || '2026-10-24', '16:30');
+  const { year, month, day, weekdayUpper } = parsed;
 
   const firstDay = new Date(year, month - 1, 1);
   const leadingBlanks = (firstDay.getDay() + 6) % 7; // Monday = 0
@@ -296,7 +290,7 @@ function parseDateParts(iso: string) {
     day,
     dayPadded: String(day).padStart(2, '0'),
     monthLabel: `THÁNG ${String(month).padStart(2, '0')}`,
-    weekday,
+    weekday: weekdayUpper,
     cells,
   };
 }
@@ -501,7 +495,10 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
   const lastSubmitAtRef = useRef(0);
 
   const wishes = getWishesBySlug(card.slug);
-  const dateParts = useMemo(() => parseDateParts(card.targetIsoDate), [card.targetIsoDate]);
+  const dateParts = useMemo(
+    () => parseDateParts(card.targetIsoDate, card.weddingDateDisplay),
+    [card.targetIsoDate, card.weddingDateDisplay]
+  );
   const timelineItems = useMemo(
     () => (card.timeline && card.timeline.length > 0 ? card.timeline : DEFAULT_WEDDING_TIMELINE),
     [card.timeline]
@@ -513,12 +510,13 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     return base.length > 0 ? base : [heroPhoto];
   }, [card.gallery, heroPhoto]);
 
-  const primaryEvent = card.events?.[0];
+  const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
   const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Gia Huy';
   const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Bảo Ngọc';
-  const timeDisplayFormatted = (card.weddingTimeDisplay || primaryEvent?.time || '16:30')
-    .replace(':', 'H')
-    .trim();
+  const timeDisplayFormatted = formatViTimeLabel(
+    card.weddingTimeDisplay || primaryEvent?.time || '16:30',
+    'h-upper'
+  );
 
   const hiddenSections = useMemo(
     () => new Set<CardSectionKey>(card.customDesign?.hiddenSections || []),
@@ -961,14 +959,14 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                 }}
                 className="pointer-events-none absolute inset-x-0 top-0 h-[44%]"
               />
-              {/* Soft Bottom Ivory Mist Veil for 3-Column Date/Venue & 3-Icon Footer Legibility */}
+              {/* Soft Bottom Ivory Mist Veil for Crisp 3-Column Date/Venue & 3-Icon Footer Legibility */}
               <div
                 aria-hidden="true"
                 style={{
                   background:
-                    'linear-gradient(0deg, #FAF6EF 0%, rgba(250,246,239,0.95) 28%, rgba(250,246,239,0.72) 50%, rgba(250,246,239,0.16) 72%, rgba(250,246,239,0) 88%)',
+                    'linear-gradient(0deg, #FAF6EF 0%, rgba(250,246,239,0.97) 34%, rgba(250,246,239,0.88) 58%, rgba(250,246,239,0.44) 78%, rgba(250,246,239,0) 94%)',
                 }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%]"
               />
             </div>
 

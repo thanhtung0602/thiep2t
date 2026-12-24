@@ -57,6 +57,15 @@ import {
 } from '../utils/googleMapsSmartLink';
 import { formatLunarFromYmd } from '../utils/vietnameseLunar';
 import {
+  computeCleanLunarDisplay,
+  extractYmdHmFromIso,
+  formatYmdToViDateDisplay,
+  parseVietnameseDateToYmd,
+  parseVietnameseTimeToHm,
+  resolveFeaturedWeddingEvent,
+  syncEventsWithSchedule,
+} from '../utils/weddingDateSync';
+import {
   buildInvitationPreviewMeta,
   buildMessengerZaloShareMessage,
   SHARE_PREVIEW_PRESETS,
@@ -128,49 +137,8 @@ function deriveShortName(fullName: string): string {
   return parts.slice(-2).join(' ');
 }
 
-const VI_WEEKDAYS = [
-  'Chủ Nhật',
-  'Thứ Hai',
-  'Thứ Ba',
-  'Thứ Tư',
-  'Thứ Năm',
-  'Thứ Sáu',
-  'Thứ Bảy',
-];
-
 function formatDateTimeLocalToViDate(dateTimeLocal: string): string | null {
-  const match = dateTimeLocal.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const d = new Date(year, month - 1, day);
-  if (Number.isNaN(d.getTime())) return null;
-  const weekday = VI_WEEKDAYS[d.getDay()];
-  const dd = String(day).padStart(2, '0');
-  const mm = String(month).padStart(2, '0');
-  return `${weekday}, ${dd} Tháng ${mm}, ${year}`;
-}
-
-function parseVietnameseDateToYmd(text: string): string | null {
-  const m1 = text.match(/(\d{1,2})\s*tháng\s*(\d{1,2})[,\s/.-]+(\d{4})/i);
-  const m2 = m1 ? null : text.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
-  const m = m1 || m2;
-  if (!m) return null;
-  const day = Number(m[1]);
-  const month = Number(m[2]);
-  const year = Number(m[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2000 || year > 2100) return null;
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-function parseTimeToHm(text: string): string | null {
-  const m = text.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
-  if (!m) return null;
-  const hh = Number(m[1]);
-  const mm = Number(m[2]);
-  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  return formatYmdToViDateDisplay(dateTimeLocal);
 }
 
 const BIRTHDAY_PARTY_TIMELINE = [
@@ -795,36 +763,25 @@ const StandardCreateEditorPage: React.FC = () => {
     const mm = String(month).padStart(2, '0');
     const dd = String(day).padStart(2, '0');
     const existingTime =
-      parseTimeToHm(draft.weddingTimeDisplay) ||
-      (draft.targetIsoDate.includes('T') ? draft.targetIsoDate.split('T')[1].slice(0, 5) : '') ||
+      parseVietnameseTimeToHm(draft.weddingTimeDisplay) ||
+      extractYmdHmFromIso(draft.targetIsoDate).hm ||
       '11:00';
     const localVal = `${year}-${mm}-${dd}T${existingTime}`;
     const nextIso = `${localVal}:00+07:00`;
     const nextDateDisplay = formatDateTimeLocalToViDate(localVal);
-    const nextLunar = !isDraftBirthday ? formatLunarFromYmd(`${year}-${mm}-${dd}`) : null;
+    const nextLunar = !isDraftBirthday ? computeCleanLunarDisplay(`${year}-${mm}-${dd}`) : null;
 
     updateDraft((prev) => ({
       ...prev,
       targetIsoDate: nextIso,
       weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
       lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
-      events: prev.events.map((ev) => ({
-        ...ev,
-        date:
-          nextDateDisplay &&
-          (prev.events.length === 1 ||
-            !ev.date.trim() ||
-            ev.date === prev.weddingDateDisplay)
-            ? nextDateDisplay
-            : ev.date,
-        lunarDate:
-          nextLunar &&
-          (prev.events.length === 1 ||
-            !ev.lunarDate.trim() ||
-            ev.lunarDate === prev.lunarDateDisplay)
-            ? nextLunar
-            : ev.lunarDate,
-      })),
+      events: syncEventsWithSchedule(prev.events, {
+        prevDate: prev.weddingDateDisplay,
+        prevLunar: prev.lunarDateDisplay,
+        nextDate: nextDateDisplay || undefined,
+        nextLunar: nextLunar || undefined,
+      }),
     }));
 
     if (nextDateDisplay) {
@@ -839,10 +796,50 @@ const StandardCreateEditorPage: React.FC = () => {
     field: 'title' | 'time' | 'date' | 'lunarDate' | 'venueName' | 'address' | 'mapUrl',
     value: string
   ) => {
-    updateDraft((prev) => ({
-      ...prev,
-      events: prev.events.map((ev) => (ev.id === eventId ? { ...ev, [field]: value } : ev)),
-    }));
+    updateDraft((prev) => {
+      const nextEvents = prev.events.map((ev) =>
+        ev.id === eventId ? { ...ev, [field]: value } : ev
+      );
+      const featured = resolveFeaturedWeddingEvent(prev.events);
+      const isMainEvent = prev.events.length === 1 || featured?.id === eventId;
+
+      if (!isMainEvent) {
+        return { ...prev, events: nextEvents };
+      }
+
+      if (field === 'time') {
+        const parsedHm = parseVietnameseTimeToHm(value);
+        const currentYmd = extractYmdHmFromIso(prev.targetIsoDate).ymd;
+        return {
+          ...prev,
+          weddingTimeDisplay: value,
+          targetIsoDate: parsedHm ? `${currentYmd}T${parsedHm}:00+07:00` : prev.targetIsoDate,
+          events: nextEvents,
+        };
+      }
+
+      if (field === 'date') {
+        const parsedYmd = parseVietnameseDateToYmd(value);
+        const nextLunar = !isDraftBirthday && parsedYmd ? computeCleanLunarDisplay(parsedYmd) : null;
+        const currentHm =
+          parseVietnameseTimeToHm(prev.weddingTimeDisplay) ||
+          extractYmdHmFromIso(prev.targetIsoDate).hm;
+        return {
+          ...prev,
+          weddingDateDisplay: value,
+          targetIsoDate: parsedYmd ? `${parsedYmd}T${currentHm}:00+07:00` : prev.targetIsoDate,
+          lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
+          events: nextLunar
+            ? nextEvents.map((ev) => (ev.id === eventId ? { ...ev, lunarDate: nextLunar } : ev))
+            : nextEvents,
+        };
+      }
+
+      return {
+        ...prev,
+        events: nextEvents,
+      };
+    });
   };
 
   const timelineList =
@@ -2801,44 +2798,32 @@ const StandardCreateEditorPage: React.FC = () => {
                             </label>
                             <input
                               type="datetime-local"
-                              value={draft.targetIsoDate.slice(0, 16)}
+                              value={(() => {
+                                const p = extractYmdHmFromIso(draft.targetIsoDate);
+                                return `${p.ymd}T${p.hm}`;
+                              })()}
                               onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (!rawVal) return;
                                 const nextIso = `${rawVal}:00+07:00`;
                                 const nextDateDisplay = formatDateTimeLocalToViDate(rawVal);
                                 const timePart = rawVal.includes('T') ? rawVal.split('T')[1].slice(0, 5) : '';
-                                const nextLunar = !isDraftBirthday ? formatLunarFromYmd(rawVal) : null;
+                                const nextLunar = !isDraftBirthday ? computeCleanLunarDisplay(rawVal) : null;
                                 updateDraft((prev) => ({
                                   ...prev,
                                   targetIsoDate: nextIso,
                                   weddingDateDisplay: nextDateDisplay || prev.weddingDateDisplay,
                                   weddingTimeDisplay: timePart || prev.weddingTimeDisplay,
                                   lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
-                                  events: prev.events.map((ev, idx) => ({
-                                    ...ev,
-                                    date:
-                                      nextDateDisplay &&
-                                      (prev.events.length === 1 ||
-                                        !ev.date.trim() ||
-                                        ev.date === prev.weddingDateDisplay)
-                                        ? nextDateDisplay
-                                        : ev.date,
-                                    lunarDate:
-                                      nextLunar &&
-                                      (prev.events.length === 1 ||
-                                        !ev.lunarDate.trim() ||
-                                        ev.lunarDate === prev.lunarDateDisplay)
-                                        ? nextLunar
-                                        : ev.lunarDate,
-                                    time:
-                                      timePart &&
-                                      (prev.events.length === 1 ||
-                                        ev.time === prev.weddingTimeDisplay ||
-                                        idx === prev.events.length - 1)
-                                        ? timePart
-                                        : ev.time,
-                                  })),
+                                  events: syncEventsWithSchedule(prev.events, {
+                                    prevDate: prev.weddingDateDisplay,
+                                    prevTime: prev.weddingTimeDisplay,
+                                    prevLunar: prev.lunarDateDisplay,
+                                    nextDate: nextDateDisplay || undefined,
+                                    nextTime: timePart || undefined,
+                                    nextLunar: nextLunar || undefined,
+                                    forceUpdateMainEventTime: true,
+                                  }),
                                 }));
                               }}
                               className={inputClass}
@@ -2861,11 +2846,13 @@ const StandardCreateEditorPage: React.FC = () => {
                                   const nextDateText = e.target.value;
                                   const parsedYmd = parseVietnameseDateToYmd(nextDateText);
                                   const nextLunar =
-                                    !isDraftBirthday && parsedYmd ? formatLunarFromYmd(parsedYmd) : null;
+                                    !isDraftBirthday && parsedYmd
+                                      ? computeCleanLunarDisplay(parsedYmd)
+                                      : null;
                                   updateDraft((prev) => {
                                     const currentTimePart =
-                                      prev.targetIsoDate.match(/T(\d{2}:\d{2})/)?.[1] ||
-                                      parseTimeToHm(prev.weddingTimeDisplay) ||
+                                      extractYmdHmFromIso(prev.targetIsoDate).hm ||
+                                      parseVietnameseTimeToHm(prev.weddingTimeDisplay) ||
                                       '11:00';
                                     return {
                                       ...prev,
@@ -2874,22 +2861,12 @@ const StandardCreateEditorPage: React.FC = () => {
                                         ? `${parsedYmd}T${currentTimePart}:00+07:00`
                                         : prev.targetIsoDate,
                                       lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
-                                      events: prev.events.map((ev) => ({
-                                        ...ev,
-                                        date:
-                                          prev.events.length === 1 ||
-                                          !ev.date.trim() ||
-                                          ev.date === prev.weddingDateDisplay
-                                            ? nextDateText
-                                            : ev.date,
-                                        lunarDate:
-                                          nextLunar &&
-                                          (prev.events.length === 1 ||
-                                            !ev.lunarDate.trim() ||
-                                            ev.lunarDate === prev.lunarDateDisplay)
-                                            ? nextLunar
-                                            : ev.lunarDate,
-                                      })),
+                                      events: syncEventsWithSchedule(prev.events, {
+                                        prevDate: prev.weddingDateDisplay,
+                                        prevLunar: prev.lunarDateDisplay,
+                                        nextDate: nextDateText,
+                                        nextLunar: nextLunar || undefined,
+                                      }),
                                     };
                                   });
                                 }}
@@ -2905,25 +2882,20 @@ const StandardCreateEditorPage: React.FC = () => {
                                 value={draft.weddingTimeDisplay}
                                 onChange={(e) => {
                                   const nextTimeText = e.target.value;
-                                  const parsedHm = parseTimeToHm(nextTimeText);
+                                  const parsedHm = parseVietnameseTimeToHm(nextTimeText);
                                   updateDraft((prev) => {
-                                    const currentYmd =
-                                      prev.targetIsoDate.match(/^(\d{4}-\d{2}-\d{2})/)?.[1] ||
-                                      '2027-02-14';
+                                    const currentYmd = extractYmdHmFromIso(prev.targetIsoDate).ymd;
                                     return {
                                       ...prev,
                                       weddingTimeDisplay: nextTimeText,
                                       targetIsoDate: parsedHm
                                         ? `${currentYmd}T${parsedHm}:00+07:00`
                                         : prev.targetIsoDate,
-                                      events: prev.events.map((ev) => ({
-                                        ...ev,
-                                        time:
-                                          prev.events.length === 1 ||
-                                          ev.time === prev.weddingTimeDisplay
-                                            ? nextTimeText
-                                            : ev.time,
-                                      })),
+                                      events: syncEventsWithSchedule(prev.events, {
+                                        prevTime: prev.weddingTimeDisplay,
+                                        nextTime: nextTimeText,
+                                        forceUpdateMainEventTime: true,
+                                      }),
                                     };
                                   });
                                 }}

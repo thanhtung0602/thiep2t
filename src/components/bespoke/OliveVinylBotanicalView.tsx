@@ -24,6 +24,7 @@ import { useCardAutoScroll } from '../../hooks/useCardAutoScroll';
 import { OliveVinylBespokeData, SubElementOverride, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
 import { sanitizeExternalUrl } from '../../utils/slugify';
+import { extractYmdHmFromIso } from '../../utils/weddingDateSync';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
@@ -95,11 +96,10 @@ function parseWeddingCalendar(iso: string): {
   dotted: string;
   cells: Array<number | null>;
 } {
-  const d = new Date(iso);
-  const valid = !Number.isNaN(d.getTime()) ? d : new Date('2026-07-19T11:00:00+07:00');
-  const year = valid.getFullYear();
-  const month = valid.getMonth() + 1;
-  const day = valid.getDate();
+  const parsed = extractYmdHmFromIso(iso, '2026-07-19', '11:00');
+  const year = parsed.year;
+  const month = parsed.month;
+  const day = parsed.day;
   const dotted = `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`;
 
   const firstDayJs = new Date(year, month - 1, 1).getDay(); // 0=Sun..6=Sat

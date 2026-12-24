@@ -62,6 +62,13 @@ import { usePageSeo } from '../../utils/seo';
 import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
 import { slugifyVietnamese } from '../../utils/slugify';
 import { getCardVipRestriction } from '../../utils/vipRules';
+import {
+  computeCleanLunarDisplay,
+  extractYmdHmFromIso,
+  parseVietnameseDateToYmd,
+  parseVietnameseTimeToHm,
+  syncEventsWithSchedule,
+} from '../../utils/weddingDateSync';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
 import { BespokeLayerSlotMeta, StudioFontAndScrollPanel } from '../StudioFontAndScrollPanel';
@@ -70,6 +77,7 @@ import { VipUpgradeModal } from '../VipUpgradeModal';
 import { BespokeCardRenderer } from './BespokeCardRenderer';
 import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
+import { RetailPersonalizedInvitePanel } from './RetailPersonalizedInvitePanel';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
 type BespokeEditorTab = 'cover' | 'photos' | 'style' | 'story' | 'info' | 'rsvp' | 'templates';
@@ -393,12 +401,23 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
     const [y, m, d] = cleanDate.split('-');
     const displayLine = d && m && y ? `${d} THÁNG ${m}, ${y}` : bespoke.heroDateLine;
     const dottedLine = d && m && y ? `${d}.${m}.${y}` : oliveData.receptionDateLine;
+    const autoLunar = computeCleanLunarDisplay(cleanDate);
     const iso = `${cleanDate}T${cleanTime}:00+07:00`;
     updateDraft((prev) => ({
       ...prev,
       targetIsoDate: iso,
       weddingDateDisplay: displayLine,
       weddingTimeDisplay: cleanTime,
+      lunarDateDisplay: autoLunar || prev.lunarDateDisplay,
+      events: syncEventsWithSchedule(prev.events, {
+        prevDate: prev.weddingDateDisplay,
+        prevTime: prev.weddingTimeDisplay,
+        prevLunar: prev.lunarDateDisplay,
+        nextDate: displayLine,
+        nextTime: cleanTime,
+        nextLunar: autoLunar || undefined,
+        forceUpdateMainEventTime: true,
+      }),
       customDesign: {
         ...prev.customDesign,
         bespokeTemplateId: bespokeId,
@@ -421,10 +440,10 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   };
 
   const parsedTargetDate = useMemo(() => {
-    const m = draft.targetIsoDate?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+    const p = extractYmdHmFromIso(draft.targetIsoDate, '2027-08-08', '15:30');
     return {
-      date: m ? m[1] : '2027-08-08',
-      time: m ? m[2] : '15:30',
+      date: p.ymd,
+      time: p.hm,
     };
   }, [draft.targetIsoDate]);
 
@@ -557,7 +576,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
     { id: 'style', label: 'Phông & Lớp', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'story', label: 'Chuyện & Lịch', icon: <Calendar className="h-3.5 w-3.5" /> },
     { id: 'info', label: 'Tròn & Bản đồ', icon: <MapPin className="h-3.5 w-3.5" /> },
-    { id: 'rsvp', label: 'RSVP & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
+    { id: 'rsvp', label: 'Mời khách & RSVP', icon: <Gift className="h-3.5 w-3.5" /> },
     { id: 'templates', label: 'Đổi mẫu', icon: <LayoutTemplate className="h-3.5 w-3.5" /> },
   ];
 
@@ -789,7 +808,36 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 <input
                   type="text"
                   value={bespoke.heroDateLine}
-                  onChange={(e) => patchBespoke({ heroDateLine: e.target.value })}
+                  onChange={(e) => {
+                    const nextText = e.target.value;
+                    const parsedYmd = parseVietnameseDateToYmd(nextText);
+                    const autoLunar = parsedYmd ? computeCleanLunarDisplay(parsedYmd) : null;
+                    updateDraft((prev) => {
+                      const currentHm = extractYmdHmFromIso(prev.targetIsoDate, '2027-08-08', '15:30').hm;
+                      return {
+                        ...prev,
+                        weddingDateDisplay: nextText,
+                        targetIsoDate: parsedYmd
+                          ? `${parsedYmd}T${currentHm}:00+07:00`
+                          : prev.targetIsoDate,
+                        lunarDateDisplay: autoLunar || prev.lunarDateDisplay,
+                        events: syncEventsWithSchedule(prev.events, {
+                          prevDate: prev.weddingDateDisplay,
+                          prevLunar: prev.lunarDateDisplay,
+                          nextDate: nextText,
+                          nextLunar: autoLunar || undefined,
+                        }),
+                        customDesign: {
+                          ...prev.customDesign,
+                          bespokeTemplateId: bespokeId,
+                          bespokeData: {
+                            ...prev.customDesign?.bespokeData,
+                            heroDateLine: nextText,
+                          },
+                        },
+                      };
+                    });
+                  }}
                   className="w-full rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#24211E] outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -800,7 +848,33 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 <input
                   type="text"
                   value={bespoke.heroTimeLine}
-                  onChange={(e) => patchBespoke({ heroTimeLine: e.target.value })}
+                  onChange={(e) => {
+                    const nextText = e.target.value;
+                    const parsedHm = parseVietnameseTimeToHm(nextText);
+                    updateDraft((prev) => {
+                      const currentYmd = extractYmdHmFromIso(prev.targetIsoDate, '2027-08-08', '15:30').ymd;
+                      return {
+                        ...prev,
+                        weddingTimeDisplay: parsedHm || nextText,
+                        targetIsoDate: parsedHm
+                          ? `${currentYmd}T${parsedHm}:00+07:00`
+                          : prev.targetIsoDate,
+                        events: syncEventsWithSchedule(prev.events, {
+                          prevTime: prev.weddingTimeDisplay,
+                          nextTime: parsedHm || nextText,
+                          forceUpdateMainEventTime: true,
+                        }),
+                        customDesign: {
+                          ...prev.customDesign,
+                          bespokeTemplateId: bespokeId,
+                          bespokeData: {
+                            ...prev.customDesign?.bespokeData,
+                            heroTimeLine: nextText,
+                          },
+                        },
+                      };
+                    });
+                  }}
                   className="w-full rounded-xl border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#24211E] outline-none focus:border-[#C5A059]"
                 />
               </div>
@@ -1187,9 +1261,21 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
         </>
       )}
 
-      {/* TAB 5: RSVP ENVELOPE, VIETQR GIFTS, MUSIC & GUEST LIST */}
+      {/* TAB 5: MỜI TỪNG NGƯỜI, RSVP ENVELOPE, VIETQR GIFTS, MUSIC & GUEST LIST */}
       {activeTab === 'rsvp' && (
         <>
+          <RetailPersonalizedInvitePanel
+            card={draft}
+            accentVariant="pearl"
+            onUpdateCustomDesign={(updater) =>
+              updateDraft((p) => ({
+                ...p,
+                customDesign: updater(p.customDesign || {}),
+              }))
+            }
+            onPreviewEnvelope={() => setEnvelopeOpen(false)}
+          />
+
           <div className="rounded-2xl border border-[#EAE2D6] bg-white p-4 shadow-sm">
             <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#4A4035]">
               Phong Bì RSVP Trượt Ngang
@@ -1603,6 +1689,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 card={draft}
                 isPreview
                 isMobileFrame
+                guestName={draft.customDesign?.vipGuestPreviewName || undefined}
                 envelopeOpenExternal={envelopeOpen}
                 onEnvelopeOpenChange={setEnvelopeOpen}
                 animationReplayNonce={replayNonce}

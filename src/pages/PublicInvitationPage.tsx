@@ -7,6 +7,7 @@ import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { ALL_SEED_CARDS, FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient, ApiError } from '../services/apiClient';
 import { WeddingCardData } from '../types/wedding';
+import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { applyPageSeo } from '../utils/seo';
 import { buildInvitationPreviewMeta } from '../utils/sharePreview';
 import { musicPlayer } from '../utils/musicPlayer';
@@ -326,7 +327,11 @@ export const PublicInvitationPage: React.FC = () => {
       <WeddingCardView
         card={resolvedCard}
         isPreview={false}
-        guestName={resolvedCard.isVip ? guestNameParam : undefined}
+        guestName={
+          resolvedCard.isVip || Boolean(resolveBespokeTemplateId(resolvedCard))
+            ? guestNameParam
+            : undefined
+        }
       />
     </>
   );

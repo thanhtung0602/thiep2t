@@ -54,7 +54,12 @@ import { renderQrSvgToPng, saveQrPngBlob } from '../../utils/qrImageDownload';
 import { usePageSeo } from '../../utils/seo';
 import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
 import { copyTextSafely, sanitizeExternalUrl, slugifyVietnamese } from '../../utils/slugify';
-import { formatLunarFromYmd } from '../../utils/vietnameseLunar';
+import {
+  computeCleanLunarDisplay,
+  extractYmdHmFromIso,
+  parseVietnameseTimeToHm,
+  syncEventsWithSchedule,
+} from '../../utils/weddingDateSync';
 import { BrandLogo } from '../BrandLogo';
 import { OfficialMusicPickerPanel } from '../OfficialMusicPickerPanel';
 import { BespokeLayerSlotMeta, StudioFontAndScrollPanel } from '../StudioFontAndScrollPanel';
@@ -62,6 +67,7 @@ import { TemplateCoverPreview } from '../TemplateCoverPreview';
 import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { GildedMoonlightArchView } from './GildedMoonlightArchView';
+import { RetailPersonalizedInvitePanel } from './RetailPersonalizedInvitePanel';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
 type GildedEditorTab =
@@ -293,22 +299,47 @@ export const GildedArchStudioEditor: React.FC = () => {
 
   const handleDateChange = (ymd: string) => {
     if (!ymd) return;
-    const [yStr, mStr, dStr] = ymd.split('-');
-    const y = Number(yStr);
-    const m = Number(mStr);
-    const d = Number(dStr);
-    if (!y || !m || !d) return;
-    const dt = new Date(y, m - 1, d);
-    const weekday = WEEKDAYS_VI[dt.getDay()] || 'Chủ Nhật';
-    const timePart = (draft.weddingTimeDisplay || '18:00').replace(/[^0-9:]/g, '') || '18:00';
-    const lunar = formatLunarFromYmd(ymd);
+    const parsed = extractYmdHmFromIso(`${ymd}T18:00:00+07:00`, '2026-10-18', '18:00');
+    const yStr = String(parsed.year);
+    const mStr = String(parsed.month).padStart(2, '0');
+    const dStr = String(parsed.day).padStart(2, '0');
+    const weekday = WEEKDAYS_VI[parsed.weekdayIndex] || 'Chủ Nhật';
+    const timePart =
+      parseVietnameseTimeToHm(draft.weddingTimeDisplay) ||
+      extractYmdHmFromIso(draft.targetIsoDate, '2026-10-18', '18:00').hm ||
+      '18:00';
+    const lunar = computeCleanLunarDisplay(`${yStr}-${mStr}-${dStr}`);
+    const nextDisplay = `${weekday}, ${dStr} Tháng ${mStr}, ${yStr}`;
 
     updateDraft((prev) => ({
       ...prev,
       targetIsoDate: `${yStr}-${mStr}-${dStr}T${timePart}:00+07:00`,
-      weddingDateDisplay: `${weekday}, ${dStr} Tháng ${mStr}, ${yStr}`,
-      lunarDateDisplay: lunar ? `Tức ${lunar}` : prev.lunarDateDisplay,
+      weddingDateDisplay: nextDisplay,
+      lunarDateDisplay: lunar || prev.lunarDateDisplay,
+      events: syncEventsWithSchedule(prev.events, {
+        prevDate: prev.weddingDateDisplay,
+        prevLunar: prev.lunarDateDisplay,
+        nextDate: nextDisplay,
+        nextLunar: lunar || undefined,
+      }),
     }));
+  };
+
+  const handleTimeChange = (nextTimeText: string) => {
+    const parsedHm = parseVietnameseTimeToHm(nextTimeText);
+    updateDraft((prev) => {
+      const currentYmd = extractYmdHmFromIso(prev.targetIsoDate, '2026-10-18', '18:00').ymd;
+      return {
+        ...prev,
+        weddingTimeDisplay: nextTimeText,
+        targetIsoDate: parsedHm ? `${currentYmd}T${parsedHm}:00+07:00` : prev.targetIsoDate,
+        events: syncEventsWithSchedule(prev.events, {
+          prevTime: prev.weddingTimeDisplay,
+          nextTime: nextTimeText,
+          forceUpdateMainEventTime: true,
+        }),
+      };
+    });
   };
 
   const handleUpdateTimelineItem = (idx: number, patch: Partial<WeddingTimelineItem>) => {
@@ -411,7 +442,7 @@ export const GildedArchStudioEditor: React.FC = () => {
     { id: 'style', label: 'Chữ & Lớp', icon: <Layers className="h-3.5 w-3.5" /> },
     { id: 'family', label: 'Gia đình & Lịch', icon: <Calendar className="h-3.5 w-3.5" /> },
     { id: 'venue', label: 'Địa điểm & Dress', icon: <MapPin className="h-3.5 w-3.5" /> },
-    { id: 'rsvp', label: 'Nhạc, RSVP & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
+    { id: 'rsvp', label: 'Mời khách, Nhạc & Quà', icon: <Gift className="h-3.5 w-3.5" /> },
     { id: 'templates', label: 'Đổi mẫu', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
   ];
 
@@ -646,7 +677,7 @@ export const GildedArchStudioEditor: React.FC = () => {
                       <input
                         type="text"
                         value={draft.weddingTimeDisplay}
-                        onChange={(e) => updateDraft({ weddingTimeDisplay: e.target.value })}
+                        onChange={(e) => handleTimeChange(e.target.value)}
                         placeholder="18:00"
                         className="w-full rounded-xl border border-[#E2D6BE] bg-[#FAF8F4] px-3 py-2 text-xs"
                       />
@@ -659,7 +690,17 @@ export const GildedArchStudioEditor: React.FC = () => {
                     <input
                       type="text"
                       value={draft.lunarDateDisplay}
-                      onChange={(e) => updateDraft({ lunarDateDisplay: e.target.value })}
+                      onChange={(e) => {
+                        const nextLunar = e.target.value;
+                        updateDraft((prev) => ({
+                          ...prev,
+                          lunarDateDisplay: nextLunar,
+                          events: syncEventsWithSchedule(prev.events, {
+                            prevLunar: prev.lunarDateDisplay,
+                            nextLunar,
+                          }),
+                        }));
+                      }}
                       className="w-full rounded-xl border border-[#E2D6BE] bg-[#FAF8F4] px-3 py-2 text-xs"
                     />
                   </label>
@@ -1075,9 +1116,21 @@ export const GildedArchStudioEditor: React.FC = () => {
               </>
             )}
 
-            {/* TAB 6: MUSIC, VIETQR & GUEST LIST */}
+            {/* TAB 6: PERSONALIZED INVITES, MUSIC, VIETQR & GUEST LIST */}
             {activeTab === 'rsvp' && (
               <>
+                <RetailPersonalizedInvitePanel
+                  card={draft}
+                  accentVariant="gold"
+                  onUpdateCustomDesign={(updater) =>
+                    updateDraft((p) => ({
+                      ...p,
+                      customDesign: updater(p.customDesign || {}),
+                    }))
+                  }
+                  onPreviewEnvelope={() => setPreviewEnvelopeOpen(false)}
+                />
+
                 <OfficialMusicPickerPanel
                   music={draft.music}
                   onChangeMusic={(nextMusic) => updateDraft((p) => ({ ...p, music: nextMusic }))}
@@ -1272,6 +1325,7 @@ export const GildedArchStudioEditor: React.FC = () => {
                 card={draft}
                 isPreview
                 isMobileFrame
+                guestName={draft.customDesign?.vipGuestPreviewName || undefined}
                 envelopeOpenExternal={previewEnvelopeOpen}
                 onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                 scrollContainerRef={previewScrollRef}

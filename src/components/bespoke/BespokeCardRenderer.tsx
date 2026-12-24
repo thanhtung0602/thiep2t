@@ -15,7 +15,6 @@ import {
 import { BespokeLayerControls } from './BespokeDraggableItem';
 import { GildedMoonlightArchView } from './GildedMoonlightArchView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
-import { StorybookBearBunnyView } from '../StorybookBearBunnyView';
 
 export interface BespokeCardRendererProps {
   bespokeId: BespokeTemplateId;
@@ -68,8 +67,6 @@ export const BespokeCardRenderer: React.FC<BespokeCardRendererProps> = ({
   ...rest
 }) => {
   switch (bespokeId) {
-    case 'storybook-bear-bunny':
-      return <StorybookBearBunnyView {...rest} />;
     case 'gilded-moonlight-arch':
       return <GildedMoonlightArchView {...rest} />;
     case 'olive-vinyl-botanical':

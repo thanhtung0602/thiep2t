@@ -748,22 +748,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-thiep-gau-tho-mau-nuoc': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'overlapping-polaroids',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'timeline-rail',
-    galleryLayout: 'polaroid-scatter',
-    countdownLayout: 'minimal-hairline',
-  },
-  'vn-thiep-vuon-cam-tu-cau': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'overlapping-polaroids',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'timeline-rail',
-    galleryLayout: 'polaroid-scatter',
-    countdownLayout: 'minimal-hairline',
-  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

@@ -935,43 +935,6 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         out.velvetConfig = cleanVc;
       }
     }
-    if (rawCustom.storybookConfig && typeof rawCustom.storybookConfig === 'object') {
-      const sb = rawCustom.storybookConfig as Record<string, unknown>;
-      const cleanSb: Record<string, unknown> = {};
-      const sbUrlFields = [
-        'coverImg',
-        'heroImg',
-        'familyImg',
-        'countdownImg',
-        'timelineImg',
-        'storyImg',
-        'dressCodeImg',
-        'galleryImg',
-        'rsvpImg',
-        'thankYouImg',
-      ] as const;
-      for (const k of sbUrlFields) {
-        if (typeof sb[k] === 'string' && sb[k].trim()) {
-          const safeUrl = sanitizeCardUrl(sb[k]);
-          if (safeUrl) cleanSb[k] = safeUrl;
-        }
-      }
-      if (typeof sb.dressCodeNote === 'string' && sb.dressCodeNote.trim()) {
-        cleanSb.dressCodeNote = sb.dressCodeNote.slice(0, 500);
-      }
-      if (Array.isArray(sb.dressCodeColors)) {
-        const cleanColors = sb.dressCodeColors
-          .filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim()))
-          .map((c) => c.trim().toUpperCase())
-          .slice(0, 6);
-        if (cleanColors.length > 0) {
-          cleanSb.dressCodeColors = cleanColors;
-        }
-      }
-      if (Object.keys(cleanSb).length > 0) {
-        out.storybookConfig = cleanSb;
-      }
-    }
 
     cleanCustomDesign = out;
   }
@@ -2157,7 +2120,6 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     delete sanitized.customDesign.bespokeData;
     delete sanitized.customDesign.oliveVinylData;
     delete sanitized.customDesign.gildedArchData;
-    delete sanitized.customDesign.storybookConfig;
   }
   if (sanitized.customDesign) {
     const customSize = Buffer.byteLength(JSON.stringify(sanitized.customDesign), 'utf8');
@@ -2662,7 +2624,7 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
   if (!cleanId || specsToGrant.length === 0) {
     res.status(400).json({
       error:
-        'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ (flatlay-pearl-couture, olive-vinyl-botanical, gilded-moonlight-arch, storybook-bear-bunny, hoặc all).',
+        'Thiếu email/SĐT tài khoản hoặc mã mẫu thiệp hợp lệ (flatlay-pearl-couture, olive-vinyl-botanical, gilded-moonlight-arch, hoặc all).',
     });
     return;
   }

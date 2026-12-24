@@ -52,34 +52,6 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
       'minh-duc-ngoc-anh-vom-anh-kim',
     ],
   },
-  'storybook-bear-bunny': {
-    id: 'storybook-bear-bunny',
-    code: 'T2T022',
-    name: 'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
-    amountVnd: 149000,
-    aliases: [
-      'chuyện tình gấu nâu & thỏ trắng — storybook watercolor',
-      'chuyện tình gấu nâu & thỏ trắng - storybook watercolor',
-      'chuyện tình gấu nâu & thỏ trắng',
-      'gấu nâu & thỏ trắng',
-      'vn-thiep-gau-tho-mau-nuoc',
-      'minh-hoang-thao-nguyen-gau-tho',
-    ],
-  },
-  'botanical-chateau': {
-    id: 'botanical-chateau',
-    code: 'T2T023',
-    name: 'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau',
-    amountVnd: 199000,
-    aliases: [
-      'vườn cẩm tú cầu & biệt thự cổ — botanical chateau',
-      'vườn cẩm tú cầu & biệt thự cổ - botanical chateau',
-      'vườn cẩm tú cầu & biệt thự cổ',
-      'botanical chateau',
-      'vn-thiep-vuon-cam-tu-cau',
-      'gia-khang-minh-thu-cam-tu-cau',
-    ],
-  },
 };
 
 /**
@@ -108,7 +80,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'gia-huy-bao-ngoc-bo-bien-xanh',
   'gia-huy-khanh-linh-canh-luon',
   'gia-huy-ngoc-tram-son-mai',
-  'gia-khang-minh-thu-cam-tu-cau',
   'gia-khang-ngoc-diep-doi-thien-nga',
   'gia-khanh-quynh-anh',
   'hai-dang-thien-an',
@@ -128,7 +99,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'meo-may-canh-cua-hanh-phuc',
   'minh-duc-ngoc-anh-vom-anh-kim',
   'minh-duc-phuong-anh-hoi-an',
-  'minh-hoang-thao-nguyen-gau-tho',
   'minh-khanh-tuong-vy-hong-dao',
   'minh-khoi-ha-anh-thu-tinh-hoa-sao',
   'minh-khoi-ha-vy-suong-reu',
@@ -290,11 +260,9 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-ngoi-nha-ren-hong',
   'vn-nhung-do-hop-nhan-3d',
   'vn-thanh-am-xanh-su',
-  'vn-thiep-gau-tho-mau-nuoc',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
   'vn-thiep-vom-anh-kim-cao-ngay',
-  'vn-thiep-vuon-cam-tu-cau',
   'vn-vom-da-dia-trung-hai',
 ]);
 
@@ -325,8 +293,6 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
-    'Chuyện Tình Gấu Nâu & Thỏ Trắng — Storybook Watercolor',
-    'Vườn Cẩm Tú Cầu & Biệt Thự Cổ — Botanical Chateau',
     // Gen Z / Anime / Chibi VIP templates
     'Anime Bầu Trời Hoa Anh Đào',
     'Gen Z Y2K Đĩa CD & Hologram',

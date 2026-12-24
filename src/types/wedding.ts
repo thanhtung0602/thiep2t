@@ -363,9 +363,7 @@ export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'fast' | 'off';
 export type BespokeTemplateId =
   | 'flatlay-pearl-couture'
   | 'olive-vinyl-botanical'
-  | 'gilded-moonlight-arch'
-  | 'storybook-bear-bunny'
-  | 'botanical-chateau';
+  | 'gilded-moonlight-arch';
 
 export interface GildedArchBespokeData {
   envelopeHintText?: string;
@@ -497,54 +495,6 @@ export interface VelvetLuxuryConfig {
   thankYouMessage?: string;
 }
 
-export interface StorybookBearBunnyConfig {
-  /** Phase 0 cover illustration (Bunny Bride leading Bear Groom) */
-  coverImg?: string;
-  /** Phase 1 Hero illustration (Bear & Bunny on wooden bench) */
-  heroImg?: string;
-  /** Phase 2 Family illustration (Peeking behind rustic garden fence) */
-  familyImg?: string;
-  /** Phase 3 Countdown illustration (Bear checking watch + hourglass) */
-  countdownImg?: string;
-  /** Phase 4 Timeline illustration (Bear carrying gift boxes + Bunny leading) */
-  timelineImg?: string;
-  /** Phase 5 Love Story illustration (Bear kneeling proposing with ring box) */
-  storyImg?: string;
-  /** Phase 6 Dress Code illustration (Bunny twirling + Bear adjusting bowtie) */
-  dressCodeImg?: string;
-  /** Phase 7 Gallery illustration (Bear & Bunny holding wooden picture frame) */
-  galleryImg?: string;
-  /** Phase 8 RSVP illustration (Bear lifting Bunny beside wooden mailbox) */
-  rsvpImg?: string;
-  /** Phase 9 Thank You illustration (Bunny raising bouquet & Bear waving in petals) */
-  thankYouImg?: string;
-  /** Optional dress code swatch hex colors */
-  dressCodeColors?: string[];
-  /** Optional dress code guidance note */
-  dressCodeNote?: string;
-}
-
-export interface BotanicalChateauConfig {
-  /** Optional custom Hero arch & fountain watercolor illustration */
-  heroArchImg?: string;
-  /** Optional custom Story scalloped corner floral spray */
-  storyFloralImg?: string;
-  /** Optional custom Venue 1 (Heritage Villa) watercolor vignette */
-  venue1Img?: string;
-  /** Optional custom Venue 2 (Glass Conservatory) watercolor vignette */
-  venue2Img?: string;
-  /** Optional custom Venue 3 (Lakeside Garden) watercolor vignette */
-  venue3Img?: string;
-  /** Optional custom Vintage Wedding Car watercolor illustration */
-  vintageCarImg?: string;
-  /** Optional custom Honeymoon Villa / Wedding Gifts watercolor vignette */
-  giftVillaImg?: string;
-  /** Optional custom Q&A Bouquet & Gold Rings illustration */
-  qaBouquetImg?: string;
-  /** Optional custom dress code hex palette */
-  dressCodeColors?: string[];
-}
-
 export interface CustomDesignConfig {
   bespokeTemplateId?: BespokeTemplateId;
   coverLayout?: TemplateCoverLayout;
@@ -552,8 +502,6 @@ export interface CustomDesignConfig {
   oliveVinylData?: OliveVinylBespokeData;
   gildedArchData?: GildedArchBespokeData;
   velvetConfig?: VelvetLuxuryConfig;
-  storybookConfig?: StorybookBearBunnyConfig;
-  chateauConfig?: BotanicalChateauConfig;
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
   canvasMode?: CardCanvasMode;
@@ -739,9 +687,7 @@ export type TemplateCoverLayout =
   | 'vn-thiep-giay-lua-ngoc-trai'
   | 'vn-thiep-olive-dia-than'
   | 'vn-thiep-vom-anh-kim-cao-ngay'
-  | 'vn-nhung-do-hop-nhan-3d'
-  | 'vn-thiep-gau-tho-mau-nuoc'
-  | 'vn-thiep-vuon-cam-tu-cau';
+  | 'vn-nhung-do-hop-nhan-3d';
 
 export interface TemplateItem {
   id: string;

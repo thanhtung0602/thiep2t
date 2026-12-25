@@ -772,14 +772,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-moc-lan-khung-cheo-thiep-in': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'magazine-monogram',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'featured-split',
-    galleryLayout: 'museum-frames',
-    countdownLayout: 'minimal-hairline',
-  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

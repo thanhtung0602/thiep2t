@@ -1106,14 +1106,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Vòm Hoa Hồng Đào',
     intervalMs: 4400,
   },
-  'vn-moc-lan-khung-cheo-thiep-in': {
-    transition: 'silk-crossfade',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'breathe-soft',
-    indicator: 'gold-capsules',
-    captionLabel: 'Khoảnh Khắc Hoa Mộc Lan',
-    intervalMs: 4600,
-  },
   'vn-hoa-mau-don-vuon-xuan': {
     transition: 'curtain-split',
     frame: 'oval-cameo',
@@ -1276,7 +1268,6 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-vuon-hong-nang-mai': 'editorial-masonry-grid',
   'vn-le-duong-hoa-hong-mau-nuoc': 'editorial-masonry-grid',
   'vn-vom-hoa-hong-dao-anh-kim': 'arch-gallery-colonade',
-  'vn-moc-lan-khung-cheo-thiep-in': 'editorial-masonry-grid',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

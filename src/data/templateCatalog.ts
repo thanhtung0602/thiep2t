@@ -244,7 +244,6 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-nhung-do-hop-nhan-3d',
   'vn-vuon-hong-nang-mai',
   'vn-le-duong-hoa-hong-mau-nuoc',
-  'vn-moc-lan-khung-cheo-thiep-in',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [

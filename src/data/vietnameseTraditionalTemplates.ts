@@ -1911,7 +1911,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'hoang-tuan-quynh-nga-moc-lan-thiep-in',
     templateName: 'Mộc Lan Khung Chéo — Thiệp In Song Cột',
     subtitle:
-      'Thiệp cưới phong cách ấn phẩm in giấy cotton hai tờ độc bản: nền linen xanh xô thơm, bìa ngang Save the Date khung kẻ chéo lệch với tranh màu nước hoa Mộc Lan vàng kem, trang mời song cột kẻ dọc chuẩn thiệp Việt, lịch ngang tối giản và hiệu ứng nhấc tờ bìa mở thiệp — Miễn phí',
+      'Thiệp cưới khung liền một tờ giấy cotton xuyên suốt không chia hộp rời: bìa ngang Save the Date khung kẻ chéo lệch với tranh màu nước hoa Mộc Lan vàng kem, trang mời song cột kẻ dọc chuẩn thiệp Việt, lịch ngang tối giản và hiệu ứng nhấc tờ bìa mở thiệp — Miễn phí',
     category: 'floral',
     categoryLabel: 'Thiệp In Mộc Lan',
     tags: ['Miễn phí', 'Hoa Mộc Lan', 'Thiệp In Song Cột', 'Khung Chéo', 'Mới'],

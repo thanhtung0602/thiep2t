@@ -88,6 +88,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'het-e-roi-may-ni-hoa-don-chot-don',
   'hoang-bach-khanh-chi-khuynh-diep',
   'hoang-long-minh-chau-hoang-hon',
+  'hoang-minh-bao-anh-vom-hoa-hong-dao',
   'hoang-nam-khanh-vy-suong-mai-mau-nuoc',
   'hoang-nam-minh-anh',
   'hoang-phuc-kieu-trinh-hoa-mai',

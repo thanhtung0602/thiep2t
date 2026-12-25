@@ -764,6 +764,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-vom-hoa-hong-dao-anh-kim': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'arch-pillars',
+    galleryLayout: 'museum-frames',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

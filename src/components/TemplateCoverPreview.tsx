@@ -4554,6 +4554,109 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 (MIỄN PHÍ): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ */}
+      {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
+        <div
+          style={{
+            background:
+              'radial-gradient(ellipse at 25% 55%, rgba(247,216,184,0.42) 0%, transparent 50%), radial-gradient(ellipse at 78% 48%, rgba(246,214,182,0.4) 0%, transparent 50%), #FDF8F5',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#967546]"
+        >
+          {/* Stepped Champagne-Gold Arch Border */}
+          <svg
+            viewBox="0 0 240 360"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+          >
+            <path
+              d="M 16 112 A 104 104 0 0 1 224 112 L 224 342 L 26 342 L 26 334 L 16 334 Z"
+              stroke="#C9A875"
+              strokeWidth="1.2"
+            />
+          </svg>
+
+          {/* Top-Left & Bottom-Right Watercolor Peach Rose Bouquets */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-blush-peony.webp"
+            alt=""
+            className="pointer-events-none absolute -left-2 -top-2 z-20 w-24 mix-blend-multiply"
+          />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/covers/floral-champagne-rose.webp"
+            alt=""
+            className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-24 rotate-180 mix-blend-multiply"
+          />
+
+          {/* Top Calligraphy */}
+          <div className="relative z-30 mt-2 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={compact ? 'text-[7px] text-[#A28153]' : 'text-[9px] text-[#A28153]'}
+            >
+              Cùng gia đình hai bên
+            </p>
+            <p
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={`leading-[1.08] text-[#A07D4B] ${
+                compact ? 'text-[14px]' : 'text-[19px]'
+              }`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-0.5 font-semibold uppercase tracking-[0.26em] text-[#AD8B58] ${
+                compact ? 'text-[6px]' : 'text-[8px]'
+              }`}
+            >
+              LỄ THÀNH HÔN
+            </p>
+          </div>
+
+          {/* Center Misty-Feathered Couple Portrait */}
+          <div
+            style={{
+              maskImage:
+                'radial-gradient(ellipse 74% 74% at 50% 48%, #000 54%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 74% 74% at 50% 48%, #000 54%, transparent 100%)',
+            }}
+            className="relative z-20 my-0.5 aspect-[3/3.4] w-[72%] overflow-hidden"
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              src={template.previewImage || '/images/vn-wedding/couple-studio-ivory.webp'}
+              alt=""
+              className="h-full w-full object-cover object-top"
+            />
+          </div>
+
+          {/* Bottom Date */}
+          <div className="relative z-30 pb-1">
+            <p
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={compact ? 'text-[8.5px] text-[#9B7A4B]' : 'text-[11px] text-[#9B7A4B]'}
+            >
+              Chủ Nhật, 15 Tháng 09, 2026
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={compact ? 'text-[5.5px] text-[#8E714B]' : 'text-[7px] text-[#8E714B]'}
+            >
+              vào lúc 17:00
+            </p>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

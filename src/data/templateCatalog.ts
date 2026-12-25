@@ -234,9 +234,19 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
  * 2 Classical Editorial Suites + 3 High-Saturation Metallic Gold Luxury Suites
  * (Đỏ Rượu Vang Vàng Kim, Xanh Lục Bảo Vàng Đồng, Hồng Đào Đậm Kem Ánh Nhũ).
  */
-const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
+/**
+ * NEWEST-FIRST AUTO-001 REGISTRY:
+ * Append every newly added template layout to the END of `NEW_TEMPLATES_CHRONOLOGICAL`.
+ * It is reversed automatically and placed at index 0 so the newest template ALWAYS
+ * becomes `T2T-001` instead of being pushed to the bottom of the catalog.
+ */
+const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-nhung-do-hop-nhan-3d',
   'vn-vuon-hong-nang-mai',
+  'vn-le-duong-hoa-hong-mau-nuoc',
+];
+
+const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-phong-cach-don-gian',
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
@@ -258,6 +268,11 @@ const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
   'vn-thiep-vom-anh-kim-cao-ngay',
+];
+
+const CURATED_6_LUXURY_LAYOUT_ORDER: TemplateCoverLayout[] = [
+  ...[...NEW_TEMPLATES_CHRONOLOGICAL].reverse(),
+  ...LEGACY_CURATED_LAYOUT_ORDER,
 ];
 
 const CANDIDATES_BY_LAYOUT = new Map<TemplateCoverLayout, TemplateItem>(

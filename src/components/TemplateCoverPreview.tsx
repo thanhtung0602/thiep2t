@@ -4492,6 +4492,68 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 (MIỄN PHÍ): Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi */}
+      {layout === 'vn-le-duong-hoa-hong-mau-nuoc' && (
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-white text-center text-[#243824]">
+          {/* Top Hanging Watercolor Blush-Rose Canopy */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/watercolor-blush-canopy-top.jpg"
+            alt=""
+            className="pointer-events-none relative z-10 w-full object-contain mix-blend-multiply"
+          />
+
+          {/* Center Airy Diagonal Calligraphy + Date */}
+          <div className="relative z-20 -mt-6 flex flex-col items-center px-2">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.26em] text-[#556B52] ${
+                compact ? 'text-[4.8px]' : 'text-[6px]'
+              }`}
+            >
+              THE WEDDING OF
+            </p>
+            <div
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={`mt-0.5 flex flex-col items-center leading-[0.92] text-[#223522] ${
+                compact ? 'text-[14px]' : 'text-[19px]'
+              }`}
+            >
+              <span className="-translate-x-1.5">
+                {groomName} <span className="text-[0.65em] text-[#7D977A]">&amp;</span>
+              </span>
+              <span className="translate-x-2">{brideName}</span>
+            </div>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1.5 font-semibold uppercase tracking-[0.16em] text-[#4C6149] ${
+                compact ? 'text-[4.5px]' : 'text-[5.8px]'
+              }`}
+            >
+              30 THÁNG 10, 2026 • 18:00
+            </p>
+            <p
+              style={{ fontFamily: '"Dancing Script", cursive' }}
+              className={`mt-0.5 italic text-[#6B8268] ${
+                compact ? 'text-[7px]' : 'text-[9px]'
+              }`}
+            >
+              tiệc cưới chung vui
+            </p>
+          </div>
+
+          {/* Bottom Watercolor Ceremony Aisle Painting */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/watercolor-ceremony-aisle-bottom.jpg"
+            alt=""
+            className="pointer-events-none relative z-10 w-full object-contain mix-blend-multiply"
+          />
+        </div>
+      )}
+
     </div>
   );
 });

@@ -1090,6 +1090,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Vườn Hồng Nắng Mai',
     intervalMs: 4400,
   },
+  'vn-le-duong-hoa-hong-mau-nuoc': {
+    transition: 'silk-crossfade',
+    frame: 'bridal-gold-mat',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Khoảnh Khắc Lễ Đường Hoa Hồng',
+    intervalMs: 4400,
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     transition: 'curtain-split',
     frame: 'oval-cameo',
@@ -1250,6 +1258,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-thiep-vom-anh-kim-cao-ngay': 'arch-gallery-colonade',
   'vn-nhung-do-hop-nhan-3d': 'arch-gallery-colonade',
   'vn-vuon-hong-nang-mai': 'editorial-masonry-grid',
+  'vn-le-duong-hoa-hong-mau-nuoc': 'editorial-masonry-grid',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

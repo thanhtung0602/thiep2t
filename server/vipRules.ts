@@ -108,6 +108,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'minh-khoi-thao-vy-mau-don',
   'minh-nhat-tra-my-chibi',
   'minh-quan-ha-vy-ky-uc-film',
+  'minh-quan-khanh-linh-le-duong-hoa-hong',
   'minh-quan-thao-nhi-hong-phai',
   'minh-tri-ha-an-webtoon',
   'minh-triet-ngoc-mai-sen-hong',

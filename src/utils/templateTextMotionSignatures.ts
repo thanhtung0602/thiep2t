@@ -506,6 +506,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.2,
   ]),
+  'vn-le-duong-hoa-hong-mau-nuoc': sig([
+    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.3,
+  ]),
 };
 
 /**

@@ -912,6 +912,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Mừng Cưới Nắng Mai',
     ctaLabel: 'Mở Hộp Mừng Cưới',
   },
+  'vn-le-duong-hoa-hong-mau-nuoc': {
+    vessel: 'double-gate-keepsake',
+    palette: 'blush-peony',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Thư Mừng Cưới Hoa Hồng',
+    ctaLabel: 'Mở Thư Mừng Cưới',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

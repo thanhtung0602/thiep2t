@@ -4554,16 +4554,19 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (MIỄN PHÍ): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ */}
+      {/* T2T-001 (MIỄN PHÍ): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div
           style={{
             background:
-              'radial-gradient(ellipse 58% 44% at 16% 52%, rgba(242,208,154,0.36) 0%, transparent 72%), radial-gradient(ellipse 58% 44% at 84% 48%, rgba(242,208,154,0.36) 0%, transparent 72%), #FDF8F5',
+              'radial-gradient(ellipse 68% 52% at 50% 48%, rgba(255,252,246,0.92) 0%, rgba(242,216,174,0.34) 44%, rgba(230,239,234,0) 76%), #E6EFEA',
           }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#9E7E50]"
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#17382F]"
         >
-          {/* Stepped Champagne-Gold Geometric Arch Frame */}
+          {/* Top & Bottom Emerald Couture Accent Bars (High contrast against ivory website!) */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-[#17382F] via-[#CCA767] to-[#17382F]" />
+
+          {/* Stepped Champagne-Gold Geometric Arch & Outer Emerald Perimeter */}
           <svg
             viewBox="0 0 240 360"
             fill="none"
@@ -4571,18 +4574,28 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-10 h-full w-full"
           >
+            <rect
+              x="8"
+              y="8"
+              width="224"
+              height="344"
+              rx="10"
+              stroke="#1E443A"
+              strokeWidth="1"
+              strokeOpacity="0.34"
+            />
             <path
               d="M 18 102 A 102 102 0 0 1 222 102 L 222 110 L 227 114 L 222 118 L 222 338 L 32 338 L 26 332 L 18 332 Z"
-              stroke="#C9A66F"
-              strokeWidth="1.2"
+              stroke="#C19A59"
+              strokeWidth="1.25"
             />
             <path
               d="M 22 328 L 22 336 L 30 336 L 36 342 L 136 342"
-              stroke="#C9A66F"
+              stroke="#C19A59"
               strokeWidth="0.9"
-              strokeOpacity="0.85"
+              strokeOpacity="0.88"
             />
-            <polygon points="18,220 22,225 18,230 14,225" stroke="#C9A66F" strokeWidth="0.9" fill="#FDF8F5" />
+            <polygon points="18,220 22,225 18,230 14,225" stroke="#B89151" strokeWidth="0.9" fill="#E6EFEA" />
           </svg>
 
           {/* Peach-Blush Austin Rose Corner Bouquets & Lower-Left Sage Sprig */}
@@ -4598,7 +4611,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             decoding="async"
             src="/images/vn-wedding/peach-arch-floral-bl.jpg"
             alt=""
-            className="pointer-events-none absolute bottom-5 left-0 z-20 w-12 opacity-85 mix-blend-multiply"
+            className="pointer-events-none absolute bottom-5 left-0 z-20 w-12 opacity-88 mix-blend-multiply"
           />
           <img
             loading="lazy"
@@ -4608,26 +4621,26 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             className="pointer-events-none absolute -bottom-3 -right-3 z-20 w-24 mix-blend-multiply"
           />
 
-          {/* Top Champagne-Gold Calligraphy Stack */}
+          {/* Top Forest Jade & Antique Gold Calligraphy Stack */}
           <div className="relative z-30 mt-2 flex flex-col items-center">
             <p
               style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`leading-tight text-[#9D7E51] ${compact ? 'text-[6.5px]' : 'text-[8.5px]'}`}
+              className={`leading-tight text-[#355A50] ${compact ? 'text-[6.5px]' : 'text-[8.5px]'}`}
             >
               Cùng gia đình hai bên
             </p>
             <p
               style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`leading-[1.08] text-[#AB8854] ${
+              className={`leading-[1.08] text-[#17382F] ${
                 compact ? 'text-[14px]' : 'text-[19px]'
               }`}
             >
               {groomName}{' '}
-              <span className="text-[#C29F6A]">&amp;</span> {brideName}
+              <span className="text-[#B68F50]">&amp;</span> {brideName}
             </p>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-0.5 font-medium uppercase tracking-[0.2em] text-[#B8955E] ${
+              className={`mt-0.5 font-semibold uppercase tracking-[0.2em] text-[#A27B3F] ${
                 compact ? 'text-[6.5px]' : 'text-[9.5px]'
               }`}
             >
@@ -4654,20 +4667,21 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
           </div>
 
-          {/* Bottom Script Date & Serif Time */}
+          {/* Bottom Deep Jade Pill Date & Venue */}
           <div className="relative z-30 flex flex-col items-center pb-1">
             <p
               style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`leading-tight text-[#9D7E50] ${compact ? 'text-[7.5px]' : 'text-[10px]'}`}
+              className={`leading-tight text-[#17382F] ${compact ? 'text-[7.5px]' : 'text-[10px]'}`}
             >
               Chủ Nhật, 15 Tháng 09, 2026
             </p>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-medium text-[#9A7C50] ${compact ? 'text-[5.5px]' : 'text-[7px]'}`}
+            <span
+              className={`mt-0.5 inline-flex rounded-full bg-[#17382F] px-2 py-0.5 font-semibold tracking-[0.12em] text-[#F7E5BF] ${
+                compact ? 'text-[4.5px]' : 'text-[5.8px]'
+              }`}
             >
-              vào lúc 17:00
-            </p>
+              NGỌC BÍCH • HỒNG ĐÀO
+            </span>
           </div>
         </div>
       )}

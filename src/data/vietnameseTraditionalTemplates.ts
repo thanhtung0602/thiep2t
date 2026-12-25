@@ -1905,16 +1905,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FFFFFF',
   },
 
-  // T2T-001 (MIỄN PHÍ): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ
+  // T2T-001 (MIỄN PHÍ): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim
   {
     id: 'tpl-vn-vom-hoa-hong-dao-anh-kim',
     slug: 'hoang-minh-bao-anh-vom-hoa-hong-dao',
-    templateName: 'Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ',
+    templateName: 'Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào',
     subtitle:
-      'Phong cách Màu Nước Hồng Đào & Vòm Ánh Kim Giật Cấp mộng mơ, cụm hoa hồng Austin đào phớt & lá sage thanh thoát, chân dung cặp đôi hòa mây bokeh vàng ấm và hiệu ứng mở khóa Locket Ánh Kim tách chéo độc bản — Miễn phí',
+      'Bảng màu Ngọc Bích Sương Mai & Xanh Lục Bảo tách biệt hoàn toàn nền website, kết hợp cụm hoa hồng Austin đào phớt, vòm ánh kim giật cấp 18K, chân dung hòa mây sáng và hiệu ứng tháo dải lụa nở 4 cánh lụa Ngọc Bích chậm rãi độc bản — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Hoa Hồng Đào Ánh Kim',
-    tags: ['Miễn phí', 'Hoa Hồng Đào', 'Vòm Ánh Kim', 'Mộng Mơ', 'Mới'],
+    categoryLabel: 'Ngọc Bích Hoa Hồng Đào',
+    tags: ['Miễn phí', 'Ngọc Bích', 'Hoa Hồng Đào', 'Vòm Ánh Kim', 'Mới'],
     coverLayout: 'vn-vom-hoa-hong-dao-anh-kim',
     themeId: 'modern-ivory',
     isVip: false,
@@ -1947,15 +1947,15 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     targetIsoDate: '2026-09-15T17:00:00+07:00',
     ceremonyTitle: 'Lễ Thành Hôn',
     ceremonyTime: '17:00',
-    venueName: 'Sảnh Hồng Đào — White Palace Phạm Văn Đồng',
+    venueName: 'Sảnh Ngọc Bích — White Palace Phạm Văn Đồng',
     address: '108 Phạm Văn Đồng, TP. Thủ Đức, TP. HCM',
-    storyTitle: 'Chuyện Tình Hồng Đào',
+    storyTitle: 'Duyên Ngọc Hồng Đào',
     storyText:
-      'Giữa sắc hồng đào dịu ngọt và ánh vàng mộng mơ, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn đến chung vui và chúc phúc.',
+      'Giữa sắc ngọc bích sương mai dịu mát và những cánh hồng đào ánh kim, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn đến chung vui và chúc phúc.',
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#B8955E',
-    bgColor: '#FDF8F5',
+    accentColor: '#17382F',
+    bgColor: '#E6EFEA',
   },
 
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)

@@ -629,69 +629,100 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     };
 
-    // === NEW MODERN LAYOUT 1: EDITORIAL MASONRY GRID (Lưới Nghệ Thuật Masonry) ===
+    // Shared mathematical zero-orphan grid helper: guarantees balanced rows for ANY photo count
+    // on both 2-column mobile (`grid-cols-2`) and 6-column desktop (`sm:grid-cols-6`)!
+    const getBalancedTileClasses = (
+      idx: number,
+      count: number,
+      opts?: { portraitAspect?: string; wideAspect?: string; desktopTwoColAspect?: string }
+    ): { spanClass: string; aspectClass: string } => {
+      const portraitAspect = opts?.portraitAspect || 'aspect-[3/4]';
+      const wideAspect = opts?.wideAspect || 'aspect-[16/10]';
+      const desktopTwoColAspect = opts?.desktopTwoColAspect || 'sm:aspect-[4/3.8]';
+
+      const isMobileOrphan = count === 1 || (count % 2 === 1 && idx === count - 1);
+      const mobileSpan = isMobileOrphan ? 'col-span-2' : 'col-span-1';
+      const mobileAspect = isMobileOrphan ? wideAspect : portraitAspect;
+
+      if (isMobileFrame) {
+        return { spanClass: mobileSpan, aspectClass: mobileAspect };
+      }
+
+      if (count === 1) {
+        return { spanClass: 'col-span-2 sm:col-span-6', aspectClass: wideAspect };
+      }
+      if (count === 2 || count === 4) {
+        return {
+          spanClass: `${mobileSpan} sm:col-span-3`,
+          aspectClass: `${mobileAspect} ${desktopTwoColAspect}`,
+        };
+      }
+      if (count % 3 === 0) {
+        return {
+          spanClass: `${mobileSpan} sm:col-span-2`,
+          aspectClass: `${mobileAspect} sm:${portraitAspect}`,
+        };
+      }
+      if (count % 3 === 2) {
+        const inBottomPair = idx >= count - 2;
+        return {
+          spanClass: `${mobileSpan} ${inBottomPair ? 'sm:col-span-3' : 'sm:col-span-2'}`,
+          aspectClass: `${mobileAspect} ${inBottomPair ? desktopTwoColAspect : `sm:${portraitAspect}`}`,
+        };
+      }
+      // count % 3 === 1 (e.g. 7, 10): top rows 3-wide, bottom 2 rows 2x2 balanced
+      const inBottomFour = idx >= count - 4;
+      return {
+        spanClass: `${mobileSpan} ${inBottomFour ? 'sm:col-span-3' : 'sm:col-span-2'}`,
+        aspectClass: `${mobileAspect} ${inBottomFour ? desktopTwoColAspect : `sm:${portraitAspect}`}`,
+      };
+    };
+
+    // === NEW MODERN LAYOUT 1: EDITORIAL MASONRY GRID (Lưới Nghệ Thuật Cân Đối) ===
     if (signature.stageMode === 'editorial-masonry-grid') {
-      const colCount = isMobileFrame ? 2 : 3;
-      const columns: { url: string; idx: number }[][] = Array.from({ length: colCount }, () => []);
-      gallery.forEach((url, idx) => {
-        columns[idx % colCount].push({ url, idx });
-      });
-      const aspectCycle = [
-        'aspect-[3/4.25]',
-        'aspect-[4/4.2]',
-        'aspect-[3/3.7]',
-        'aspect-[4/4.85]',
-        'aspect-[1/1.05]',
-        'aspect-[3/4]',
-      ];
       return (
         <div className="mx-auto mt-6 w-full max-w-4xl select-none">
           <div
             className={`grid gap-2.5 sm:gap-3.5 ${
-              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-6'
             }`}
           >
-            {columns.map((colItems, colIdx) => (
-              <div
-                key={`masonry-col-${colIdx}`}
-                className={`flex flex-col gap-2.5 sm:gap-3.5 ${
-                  colIdx === 1 ? 'pt-3 sm:pt-6' : colIdx === 2 ? 'pt-1.5 sm:pt-3' : ''
-                }`}
-              >
-                {colItems.map(({ url, idx }) => {
-                  const focal = focalPoints?.[url] || { x: 50, y: 50 };
-                  const aspectClass = aspectCycle[idx % aspectCycle.length];
-                  return (
-                    <div
-                      key={`masonry-${idx}-${url.slice(0, 24)}`}
+            {gallery.map((url, idx) => {
+              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
+                portraitAspect: 'aspect-[3/4]',
+                wideAspect: 'aspect-[16/10]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.2]',
+              });
+              return (
+                <div
+                  key={`masonry-${idx}-${url.slice(0, 24)}`}
+                  data-image-asset={`gallery:${idx}`}
+                  onClick={(e) => {
+                    if (isPreview) e.stopPropagation();
+                    onSelectPhoto(idx);
+                  }}
+                  style={creativeShapeCenter.shellStyle}
+                  className={`group relative cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 ${spanClass} ${creativeShapeCenter.shellClass}`}
+                >
+                  <div
+                    style={creativeShapeCenter.innerStyle}
+                    className={`relative w-full overflow-hidden bg-black/5 ${aspectClass} ${creativeShapeCenter.innerClass}`}
+                  >
+                    <img
+                      src={url}
                       data-image-asset={`gallery:${idx}`}
-                      onClick={(e) => {
-                        if (isPreview) e.stopPropagation();
-                        onSelectPhoto(idx);
-                      }}
-                      style={creativeShapeCenter.shellStyle}
-                      className={`group relative cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 ${creativeShapeCenter.shellClass}`}
-                    >
-                      <div
-                        style={creativeShapeCenter.innerStyle}
-                        className={`relative w-full overflow-hidden bg-black/5 ${aspectClass} ${creativeShapeCenter.innerClass}`}
-                      >
-                        <img
-                          src={url}
-                          data-image-asset={`gallery:${idx}`}
-                          alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
-                          draggable={false}
-                          loading="lazy"
-                          decoding="async"
-                          style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
-                          className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                      alt={`${isBirthday ? 'Ảnh kỷ niệm' : 'Ảnh cưới'} ${idx + 1}`}
+                      draggable={false}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: `${focal.x}% ${focal.y}%` }}
+                      className="h-full w-full select-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
           <p className={`mt-3.5 text-center text-[11px] font-medium ${tokens.mutedColor}`}>
             {isPreview
@@ -744,9 +775,18 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
           {/* Primary Asymmetric Bento Mosaic */}
           {isMobileFrame ? (
             <div className="grid grid-cols-2 gap-2.5">
-              {topHero[0] && renderBentoTile(topHero[0], 0, 'col-span-2 aspect-[16/11]')}
-              {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/3.7]')}
-              {topHero[2] && renderBentoTile(topHero[2], 2, 'aspect-[3/3.7]')}
+              {topHero.length === 2 ? (
+                <>
+                  {topHero[0] && renderBentoTile(topHero[0], 0, 'aspect-[3/4]')}
+                  {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/4]')}
+                </>
+              ) : (
+                <>
+                  {topHero[0] && renderBentoTile(topHero[0], 0, 'col-span-2 aspect-[16/11]')}
+                  {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/3.7]')}
+                  {topHero[2] && renderBentoTile(topHero[2], 2, 'aspect-[3/3.7]')}
+                </>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
@@ -770,28 +810,25 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             </div>
           )}
 
-          {/* Secondary Clean Bento Row */}
+          {/* Secondary Clean Bento Row (Balanced for ANY count on mobile & desktop) */}
           {restPhotos.length > 0 && (
             <div
               className={`grid gap-2.5 sm:gap-3 ${
-                isMobileFrame
-                  ? 'grid-cols-2'
-                  : restPhotos.length === 1
-                    ? 'grid-cols-1'
-                    : restPhotos.length === 2
-                      ? 'grid-cols-2'
-                      : 'grid-cols-2 sm:grid-cols-3'
+                isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-6'
               }`}
             >
               {restPhotos.map((url, offset) => {
                 const idx = offset + 3;
-                const isWideFinisher =
-                  isMobileFrame && restPhotos.length % 2 === 1 && offset === restPhotos.length - 1;
-                return renderBentoTile(
-                  url,
-                  idx,
-                  isWideFinisher ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/4.6]'
+                const { spanClass, aspectClass } = getBalancedTileClasses(
+                  offset,
+                  restPhotos.length,
+                  {
+                    portraitAspect: 'aspect-[4/4.6]',
+                    wideAspect: 'aspect-[16/10]',
+                    desktopTwoColAspect: 'sm:aspect-[4/3.8]',
+                  }
                 );
+                return renderBentoTile(url, idx, `${spanClass} ${aspectClass}`);
               })}
             </div>
           )}
@@ -811,12 +848,18 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
         <div className="mx-auto mt-6 w-full max-w-4xl select-none">
           <div
             className={`grid gap-3 sm:gap-5 ${
-              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-6'
             }`}
           >
             {gallery.map((url, idx) => {
               const focal = focalPoints?.[url] || { x: 50, y: 50 };
-              const centerElevate = !isMobileFrame && idx % 3 === 1 ? 'sm:-translate-y-2' : '';
+              const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
+                portraitAspect: 'aspect-[3/4.35]',
+                wideAspect: 'aspect-[16/10]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.5]',
+              });
+              const centerElevate =
+                !isMobileFrame && total % 3 === 0 && idx % 3 === 1 ? 'sm:-translate-y-2' : '';
               return (
                 <div
                   key={`arch-col-${idx}-${url.slice(0, 24)}`}
@@ -825,7 +868,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                     if (isPreview) e.stopPropagation();
                     onSelectPhoto(idx);
                   }}
-                  className={`group flex cursor-pointer flex-col items-center transition duration-300 hover:-translate-y-1.5 ${centerElevate}`}
+                  className={`group flex cursor-pointer flex-col items-center transition duration-300 hover:-translate-y-1.5 ${spanClass} ${centerElevate}`}
                 >
                   <div
                     style={creativeShapeCenter.shellStyle}
@@ -833,7 +876,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   >
                     <div
                       style={creativeShapeCenter.innerStyle}
-                      className={`relative aspect-[3/4.35] w-full overflow-hidden bg-black/5 ${creativeShapeCenter.innerClass}`}
+                      className={`relative w-full overflow-hidden bg-black/5 ${aspectClass} ${creativeShapeCenter.innerClass}`}
                     >
                       <img
                         src={url}
@@ -872,12 +915,17 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
         <div className="mx-auto mt-6 w-full max-w-4xl select-none px-1">
           <div
             className={`grid gap-4 sm:gap-6 ${
-              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+              isMobileFrame ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-6'
             }`}
           >
             {gallery.map((url, idx) => {
               const focal = focalPoints?.[url] || { x: 50, y: 50 };
               const tiltClass = tilts[idx % tilts.length];
+              const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
+                portraitAspect: 'aspect-[4/4.7]',
+                wideAspect: 'aspect-[16/10]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.3]',
+              });
               return (
                 <div
                   key={`pol-wall-${idx}-${url.slice(0, 24)}`}
@@ -886,14 +934,14 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                     if (isPreview) e.stopPropagation();
                     onSelectPhoto(idx);
                   }}
-                  className={`group relative cursor-pointer ${tiltClass} rounded-[6px] border border-[#E7DEC9] bg-[#FFFDF9] p-2 pb-7 shadow-[0_14px_30px_-10px_rgba(38,28,18,0.28)] transition duration-300 hover:z-20 hover:rotate-0 hover:-translate-y-1 sm:p-2.5 sm:pb-8`}
+                  className={`group relative cursor-pointer ${spanClass} ${tiltClass} rounded-[6px] border border-[#E7DEC9] bg-[#FFFDF9] p-2 pb-7 shadow-[0_14px_30px_-10px_rgba(38,28,18,0.28)] transition duration-300 hover:z-20 hover:rotate-0 hover:-translate-y-1 sm:p-2.5 sm:pb-8`}
                 >
                   {/* Translucent Champagne Gold Washi Tape Pin */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-2.5 left-1/2 z-10 h-4 w-12 -translate-x-1/2 -rotate-2 rounded-[2px] border border-[#D4B475]/45 bg-[#F2DFB4]/75 shadow-2xs"
                   />
-                  <div className="relative aspect-[4/4.7] w-full overflow-hidden rounded-[2px] bg-[#F3EFE8]">
+                  <div className={`relative w-full overflow-hidden rounded-[2px] bg-[#F3EFE8] ${aspectClass}`}>
                     <img
                       src={url}
                       data-image-asset={`gallery:${idx}`}
@@ -1026,16 +1074,33 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
               )}
             </div>
 
-            {/* Companion Interactive Mini-Grid */}
+            {/* Companion Interactive Mini-Grid (Zero-orphan balanced rows) */}
             {total > 1 && (
               <div
                 className={`grid content-start gap-2 sm:gap-2.5 ${
-                  isMobileFrame ? 'grid-cols-3' : 'grid-cols-3 md:col-span-5 md:grid-cols-2'
+                  isMobileFrame
+                    ? total === 2 || total === 4
+                      ? 'grid-cols-2'
+                      : 'grid-cols-6'
+                    : 'grid-cols-6 md:col-span-5 md:grid-cols-2'
                 }`}
               >
                 {gallery.map((thumbUrl, idx) => {
                   const active = idx === safeIndex;
                   const f = focalPoints?.[thumbUrl] || { x: 50, y: 50 };
+                  const isMdOrphan = !isMobileFrame && total % 2 === 1 && idx === total - 1;
+                  const mobileColsClass =
+                    isMobileFrame && (total === 2 || total === 4)
+                      ? 'col-span-1 aspect-[4/4.2]'
+                      : total === 2 || total === 4
+                        ? 'col-span-3 aspect-[4/4.2]'
+                        : total % 3 === 0
+                          ? 'col-span-2 aspect-[4/4.2]'
+                          : total % 3 === 2 && idx >= total - 2
+                            ? 'col-span-3 aspect-[16/11]'
+                            : total % 3 === 1 && idx >= total - 4
+                              ? 'col-span-3 aspect-[16/11]'
+                              : 'col-span-2 aspect-[4/4.2]';
                   return (
                     <button
                       key={`split-thumb-${idx}-${thumbUrl.slice(0, 20)}`}
@@ -1046,7 +1111,11 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                         jumpToIndex(idx);
                       }}
                       aria-label={`Chọn ảnh ${idx + 1}`}
-                      className={`group relative aspect-[4/4.2] w-full cursor-pointer overflow-hidden rounded-[14px] border p-1 transition-all duration-300 ${
+                      className={`group relative w-full cursor-pointer overflow-hidden rounded-[14px] border p-1 transition-all duration-300 ${mobileColsClass} ${
+                        isMdOrphan
+                          ? 'md:col-span-2 md:aspect-[16/8.2]'
+                          : 'md:col-span-1 md:aspect-[4/4.2]'
+                      } ${
                         active
                           ? 'border-[#C5A059] bg-white shadow-md ring-2 ring-[#C5A059]/45'
                           : 'border-white/70 bg-white/45 opacity-80 hover:border-[#C5A059]/70 hover:opacity-100'

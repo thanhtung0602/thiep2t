@@ -1239,51 +1239,57 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    {galleryPhotos.slice(1).map((src, i) => {
-                      const realIdx = i + 1;
-                      const isTallArch = i === 1 || i === 4;
-                      return (
-                        <div
-                          key={`${src}-${realIdx}`}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() =>
-                            isEditing && onSelectImageAsset
-                              ? onSelectImageAsset(`gallery:${realIdx}`)
-                              : setLightboxIdx(realIdx)
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setLightboxIdx(realIdx);
+                  {galleryPhotos.length > 1 && (
+                    <div className="grid grid-cols-2 gap-3">
+                      {galleryPhotos.slice(1).map((src, i, restArr) => {
+                        const realIdx = i + 1;
+                        const isOddFinisher =
+                          restArr.length % 2 === 1 && i === restArr.length - 1;
+                        const isTallArch = !isOddFinisher && (i === 1 || i === 4);
+                        return (
+                          <div
+                            key={`${src}-${realIdx}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() =>
+                              isEditing && onSelectImageAsset
+                                ? onSelectImageAsset(`gallery:${realIdx}`)
+                                : setLightboxIdx(realIdx)
                             }
-                          }}
-                          style={{ borderColor: palette.line }}
-                          className={`group relative aspect-[3/4] cursor-pointer overflow-hidden border bg-black/25 shadow-md ${
-                            isTallArch
-                              ? 'rounded-t-[84px] rounded-b-[16px]'
-                              : 'rounded-[18px]'
-                          }`}
-                        >
-                          <img
-                            src={src}
-                            alt={`Ảnh cưới ${realIdx + 1}`}
-                            loading="lazy"
-                            className="wedding-photo-vivid h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
-                          />
-                          {isEditing && onSelectImageAsset && (
-                            <span
-                              data-studio-chrome="true"
-                              className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-[#F1D69C]"
-                            >
-                              <Camera className="h-2.5 w-2.5" /> Ảnh {realIdx + 1}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setLightboxIdx(realIdx);
+                              }
+                            }}
+                            style={{ borderColor: palette.line }}
+                            className={`group relative cursor-pointer overflow-hidden border bg-black/25 shadow-md ${
+                              isOddFinisher
+                                ? 'col-span-2 aspect-[16/10] rounded-[18px]'
+                                : isTallArch
+                                  ? 'aspect-[3/4] rounded-t-[84px] rounded-b-[16px]'
+                                  : 'aspect-[3/4] rounded-[18px]'
+                            }`}
+                          >
+                            <img
+                              src={src}
+                              alt={`Ảnh cưới ${realIdx + 1}`}
+                              loading="lazy"
+                              className="wedding-photo-vivid h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+                            />
+                            {isEditing && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-[#F1D69C]"
+                              >
+                                <Camera className="h-2.5 w-2.5" /> Ảnh {realIdx + 1}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </VelvetScrollReveal>
             </section>

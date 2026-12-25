@@ -1881,8 +1881,10 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
                     {galleryPhotos.length > 1 && (
                       <div className="grid grid-cols-2 gap-3">
-                        {galleryPhotos.slice(1).map((url, offset) => {
+                        {galleryPhotos.slice(1).map((url, offset, restArr) => {
                           const realIdx = offset + 1;
+                          const isOddFinisher =
+                            restArr.length % 2 === 1 && offset === restArr.length - 1;
                           return (
                             <button
                               key={`${url}-${realIdx}`}
@@ -1892,7 +1894,11 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                                   ? onSelectImageAsset?.(`gallery:${realIdx}`)
                                   : setLightboxIdx(realIdx)
                               }
-                              className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs"
+                              className={`group relative w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs ${
+                                isOddFinisher
+                                  ? 'col-span-2 aspect-[16/10]'
+                                  : 'aspect-[3/4]'
+                              }`}
                             >
                               <img
                                 src={url}

@@ -2072,28 +2072,34 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 </h2>
 
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  {galleryPhotos.map((src, idx) => (
-                    <div
-                      key={idx}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setLightboxIdx(idx);
-                      }}
-                      className={`group relative cursor-pointer overflow-hidden border border-[#E6D1A6] bg-[#EFE6D6] shadow-xs ${
-                        idx === 0 || idx === 3
-                          ? 'aspect-[3/4] rounded-t-[80px] rounded-b-[14px]'
-                          : 'aspect-[3/4] rounded-[16px]'
-                      }`}
-                    >
-                      {renderUploadPhotoOverlay(`gallery:${idx}`, `Ảnh ${idx + 1}`)}
-                      <SmartFittedImage
-                        src={src}
-                        alt={`Khoảnh khắc cưới ${idx + 1}`}
-                        override={card.customDesign?.subElementOverrides?.[`ga-gallery-${idx}`]}
-                        className="h-full w-full transition duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  ))}
+                  {galleryPhotos.map((src, idx) => {
+                    const isOddFinisher =
+                      galleryPhotos.length % 2 === 1 && idx === galleryPhotos.length - 1;
+                    return (
+                      <div
+                        key={idx}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLightboxIdx(idx);
+                        }}
+                        className={`group relative cursor-pointer overflow-hidden border border-[#E6D1A6] bg-[#EFE6D6] shadow-xs ${
+                          isOddFinisher
+                            ? 'col-span-2 aspect-[16/10] rounded-[18px]'
+                            : idx === 0 || idx === 3
+                              ? 'aspect-[3/4] rounded-t-[80px] rounded-b-[14px]'
+                              : 'aspect-[3/4] rounded-[16px]'
+                        }`}
+                      >
+                        {renderUploadPhotoOverlay(`gallery:${idx}`, `Ảnh ${idx + 1}`)}
+                        <SmartFittedImage
+                          src={src}
+                          alt={`Khoảnh khắc cưới ${idx + 1}`}
+                          override={card.customDesign?.subElementOverrides?.[`ga-gallery-${idx}`]}
+                          className="h-full w-full transition duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 

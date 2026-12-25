@@ -2717,7 +2717,8 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
 
   if (
     resolvedLayout === 'vn-vom-hoa-hong-dao-anh-kim' ||
-    props.card.templateName === 'Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ'
+    props.card.templateName === 'Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ' ||
+    props.card.templateName === 'Sương Mai Cẩm Tú Cầu — Porcelain Couture'
   ) {
     return <PeachRoseGoldArchView {...props} />;
   }

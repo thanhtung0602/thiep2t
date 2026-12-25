@@ -1905,16 +1905,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FFFFFF',
   },
 
-  // T2T-001 (MIỄN PHÍ — MỚI NHẤT): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ
+  // T2T-001 (MIỄN PHÍ — REDESIGNED): Sương Mai Cẩm Tú Cầu — Porcelain Hydrangea Couture
   {
     id: 'tpl-vn-vom-hoa-hong-dao-anh-kim',
     slug: 'hoang-minh-bao-anh-vom-hoa-hong-dao',
-    templateName: 'Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ',
+    templateName: 'Sương Mai Cẩm Tú Cầu — Porcelain Couture',
     subtitle:
-      'Phong cách vòm ánh kim giật cấp thanh mảnh đồng bộ từ đầu đến cuối thiệp, hoa hồng đào & lá khuynh diệp màu nước ôm góc, hào quang bokeh ánh sao lãng mạn và hiệu ứng mở khóa locket xoay tách màn lụa chéo độc bản — hoàn toàn Miễn phí',
+      'Phong cách Sứ Xanh Wedgwood & Vòm Kiến Trúc Ánh Kim thanh lịch, tranh màu nước Cẩm Tú Cầu xanh Pháp & Lan Hồ Điệp trắng thiết kế riêng, khung ảnh vòm triển lãm, dải đếm ngược Sapphire tương phản và hiệu ứng mở khóa Locket Sứ Xanh tách chéo độc bản — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Vòm Hoa Hồng Đào',
-    tags: ['Miễn phí', 'Hoa Hồng Đào', 'Vòm Ánh Kim', 'Mới'],
+    categoryLabel: 'Sứ Xanh Cẩm Tú Cầu',
+    tags: ['Miễn phí', 'Cẩm Tú Cầu', 'Lan Trắng', 'Sứ Xanh', 'Mới'],
     coverLayout: 'vn-vom-hoa-hong-dao-anh-kim',
     themeId: 'modern-ivory',
     isVip: false,
@@ -1947,15 +1947,15 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     targetIsoDate: '2026-09-15T17:00:00+07:00',
     ceremonyTitle: 'Lễ Thành Hôn',
     ceremonyTime: '17:00',
-    venueName: 'Sảnh Hồng Đào — White Palace Phạm Văn Đồng',
+    venueName: 'Sảnh Cẩm Tú Cầu — White Palace Phạm Văn Đồng',
     address: '108 Phạm Văn Đồng, TP. Thủ Đức, TP. HCM',
-    storyTitle: 'Duyên Hoa Nở Rộ',
+    storyTitle: 'Duyên Hoa Sương Mai',
     storyText:
-      'Giữa ánh nắng chiều dịu dàng và hương hoa hồng đào ngọt ngào, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn cùng đến chung vui và chúc phúc.',
+      'Giữa sắc xanh dịu dàng của hoa cẩm tú cầu và hương lan trắng tinh khôi, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn đến chung vui và chúc phúc.',
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#B9945C',
-    bgColor: '#FDF8F5',
+    accentColor: '#1E3349',
+    bgColor: '#FBFBF9',
   },
 
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)

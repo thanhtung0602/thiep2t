@@ -4554,16 +4554,16 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (MIỄN PHÍ): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ */}
+      {/* T2T-001 (MIỄN PHÍ — REDESIGNED): Sương Mai Cẩm Tú Cầu — Porcelain Hydrangea Couture */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div
           style={{
             background:
-              'radial-gradient(ellipse at 25% 55%, rgba(247,216,184,0.42) 0%, transparent 50%), radial-gradient(ellipse at 78% 48%, rgba(246,214,182,0.4) 0%, transparent 50%), #FDF8F5',
+              'radial-gradient(ellipse at 20% 22%, rgba(168,195,222,0.32) 0%, transparent 50%), radial-gradient(ellipse at 82% 80%, rgba(168,195,222,0.3) 0%, transparent 50%), #FBFBF9',
           }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#967546]"
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#1E3349]"
         >
-          {/* Stepped Champagne-Gold Arch Border */}
+          {/* Architectural Cathedral Champagne-Gold Arch Border */}
           <svg
             viewBox="0 0 240 360"
             fill="none"
@@ -4571,88 +4571,93 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-10 h-full w-full"
           >
+            <rect
+              x="9"
+              y="9"
+              width="222"
+              height="342"
+              rx="12"
+              stroke="#C5D5E4"
+              strokeWidth="0.8"
+            />
             <path
               d="M 16 112 A 104 104 0 0 1 224 112 L 224 342 L 26 342 L 26 334 L 16 334 Z"
-              stroke="#C9A875"
+              stroke="#C5AB7E"
               strokeWidth="1.2"
             />
           </svg>
 
-          {/* Top-Left & Bottom-Right Watercolor Peach Rose Bouquets */}
+          {/* Brand-New Blue Hydrangea & White Orchid Corner Bouquets */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/covers/floral-blush-peony.webp"
+            src="/images/vn-wedding/hydrangea-orchid-tl.jpg"
             alt=""
             className="pointer-events-none absolute -left-2 -top-2 z-20 w-24 mix-blend-multiply"
           />
           <img
             loading="lazy"
             decoding="async"
-            src="/images/covers/floral-champagne-rose.webp"
+            src="/images/vn-wedding/hydrangea-orchid-br.jpg"
             alt=""
-            className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-24 rotate-180 mix-blend-multiply"
+            className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-24 mix-blend-multiply"
           />
 
-          {/* Top Calligraphy */}
+          {/* Top Editorial Typography */}
           <div className="relative z-30 mt-2 flex flex-col items-center">
             <p
-              style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={compact ? 'text-[7px] text-[#A28153]' : 'text-[9px] text-[#A28153]'}
-            >
-              Cùng gia đình hai bên
-            </p>
-            <p
-              style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`leading-[1.08] text-[#A07D4B] ${
-                compact ? 'text-[14px]' : 'text-[19px]'
-              }`}
-            >
-              {groomName} &amp; {brideName}
-            </p>
-            <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-0.5 font-semibold uppercase tracking-[0.26em] text-[#AD8B58] ${
-                compact ? 'text-[6px]' : 'text-[8px]'
+              className={`font-semibold uppercase tracking-[0.26em] text-[#5F7C99] ${
+                compact ? 'text-[5px]' : 'text-[6.5px]'
               }`}
             >
               LỄ THÀNH HÔN
             </p>
-          </div>
-
-          {/* Center Misty-Feathered Couple Portrait */}
-          <div
-            style={{
-              maskImage:
-                'radial-gradient(ellipse 74% 74% at 50% 48%, #000 54%, transparent 100%)',
-              WebkitMaskImage:
-                'radial-gradient(ellipse 74% 74% at 50% 48%, #000 54%, transparent 100%)',
-            }}
-            className="relative z-20 my-0.5 aspect-[3/3.4] w-[72%] overflow-hidden"
-          >
-            <img
-              loading="lazy"
-              decoding="async"
-              src={template.previewImage || '/images/vn-wedding/couple-studio-ivory.webp'}
-              alt=""
-              className="h-full w-full object-cover object-top"
-            />
-          </div>
-
-          {/* Bottom Date */}
-          <div className="relative z-30 pb-1">
             <p
               style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={compact ? 'text-[8.5px] text-[#9B7A4B]' : 'text-[11px] text-[#9B7A4B]'}
+              className={`leading-[1.08] text-[#1E3349] ${
+                compact ? 'text-[14px]' : 'text-[19px]'
+              }`}
             >
-              Chủ Nhật, 15 Tháng 09, 2026
+              {groomName}{' '}
+              <span className="text-[#B89B6B]">&amp;</span> {brideName}
             </p>
-            <p
+          </div>
+
+          {/* Center Crisp Cathedral-Arch Framed Couple Portrait */}
+          <div className="relative z-20 my-0.5 w-[66%] rounded-t-[100px] rounded-b-[10px] border border-[#C5AB7E] bg-white p-1 shadow-sm">
+            <div className="aspect-[3/3.6] w-full overflow-hidden rounded-t-[94px] rounded-b-[7px] bg-[#EEF3F7]">
+              <img
+                loading="lazy"
+                decoding="async"
+                src={template.previewImage || '/images/vn-wedding/couple-studio-ivory.webp'}
+                alt=""
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+          </div>
+
+          {/* Bottom Wedgwood Date Strip */}
+          <div className="relative z-30 flex flex-col items-center pb-1">
+            <div
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={compact ? 'text-[5.5px] text-[#8E714B]' : 'text-[7px] text-[#8E714B]'}
+              className={`flex items-center gap-1.5 font-semibold text-[#1E3349] ${
+                compact ? 'text-[6px]' : 'text-[8px]'
+              }`}
             >
-              vào lúc 17:00
-            </p>
+              <span>15</span>
+              <span className="text-[#B89B6B]">|</span>
+              <span>THÁNG 09</span>
+              <span className="text-[#B89B6B]">|</span>
+              <span>2026</span>
+            </div>
+            <span
+              className={`mt-1 inline-flex rounded-full bg-[#1E3349] px-2 py-0.5 font-semibold tracking-[0.14em] text-[#F7ECD6] ${
+                compact ? 'text-[4.5px]' : 'text-[5.8px]'
+              }`}
+            >
+              SỨ XANH CẨM TÚ CẦU
+            </span>
           </div>
         </div>
       )}

@@ -65,17 +65,17 @@ export interface PeachRoseGoldArchViewProps {
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-/** Brand-new exclusive French Blue Hydrangea & White Phalaenopsis Orchid watercolor artwork */
-const HYDRANGEA_TL_ART = '/images/vn-wedding/hydrangea-orchid-tl.jpg';
-const HYDRANGEA_BR_ART = '/images/vn-wedding/hydrangea-orchid-br.jpg';
-const DEFAULT_HERO_PORTRAIT = '/images/vn-wedding/couple-studio-ivory.webp';
+/** Brand-new exclusive Peach-Blush Austin Rose & Dreamy Bridal Bokeh assets for T2T-001 */
+const PEACH_ROSE_CORNER_ART = '/images/vn-wedding/peach-arch-floral-br.jpg';
+const PEACH_SAGE_SPRIG_ART = '/images/vn-wedding/peach-arch-floral-bl.jpg';
+const DEFAULT_HERO_PORTRAIT = '/images/vn-wedding/peach-arch-couple-portrait.jpg';
 
-/** Ultra-fine porcelain stardust & silver-champagne micro texture (static SVG, 0 CPU cost) */
-const PORCELAIN_STARDUST_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Ccircle cx='28' cy='34' r='1.1' fill='%2388A6C4' opacity='0.28'/%3E%3Ccircle cx='146' cy='46' r='1.2' fill='%23C7AD80' opacity='0.34'/%3E%3Ccircle cx='88' cy='116' r='0.9' fill='%2388A6C4' opacity='0.24'/%3E%3Ccircle cx='158' cy='148' r='1.1' fill='%23C7AD80' opacity='0.32'/%3E%3Cpath d='M116 26 L117.5 30 L121.5 31.5 L117.5 33 L116 37 L114.5 33 L110.5 31.5 L114.5 30 Z' fill='%23C7AD80' opacity='0.32'/%3E%3C/svg%3E\")";
+/** Ultra-fine blush-pearl & warm champagne stardust texture (static SVG, 0 CPU cost) */
+const PEARL_STARDUST_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Ccircle cx='28' cy='34' r='1.1' fill='%23E5C794' opacity='0.36'/%3E%3Ccircle cx='144' cy='48' r='1.3' fill='%23FFFBF4' opacity='0.82'/%3E%3Ccircle cx='90' cy='116' r='0.95' fill='%23E7C5B3' opacity='0.34'/%3E%3Ccircle cx='158' cy='148' r='1.15' fill='%23DFC18D' opacity='0.36'/%3E%3Ccircle cx='54' cy='144' r='1.0' fill='%23FFFDF9' opacity='0.72'/%3E%3Cpath d='M116 26 L117.5 30 L121.5 31.5 L117.5 33 L116 37 L114.5 33 L110.5 31.5 L114.5 30 Z' fill='%23DEC08B' opacity='0.44'/%3E%3C/svg%3E\")";
 
-/** 12 French blue hydrangea petals, white orchid flecks & champagne stardust spiraling on unlock */
-const HYDRANGEA_LOCKET_PARTICLES: ReadonlyArray<{
+/** 12 blush-peach rose petals & champagne stardust sparkles spiraling on locket unlock */
+const PEACH_LOCKET_PARTICLES: ReadonlyArray<{
   x: number;
   y: number;
   rotate: number;
@@ -84,18 +84,18 @@ const HYDRANGEA_LOCKET_PARTICLES: ReadonlyArray<{
   color: string;
   isStar?: boolean;
 }> = [
-  { x: -128, y: -116, rotate: -52, size: 13, delay: 0.03, color: '#9CB9D6' },
-  { x: 126, y: -108, rotate: 48, size: 12, delay: 0.06, color: '#FFFFFF' },
-  { x: -146, y: -18, rotate: -74, size: 11, delay: 0.1, color: '#B8CDE2' },
-  { x: 148, y: -22, rotate: 72, size: 12, delay: 0.08, color: '#8AA8C7' },
-  { x: -98, y: 102, rotate: -124, size: 11, delay: 0.14, color: '#DCE8F3' },
-  { x: 104, y: 98, rotate: 128, size: 11, delay: 0.16, color: '#9FB8B5' },
-  { x: -64, y: -148, rotate: -26, size: 8, delay: 0.05, color: '#D6BC8B', isStar: true },
-  { x: 68, y: -144, rotate: 32, size: 9, delay: 0.09, color: '#E8D3A8', isStar: true },
-  { x: -122, y: 46, rotate: -92, size: 8, delay: 0.12, color: '#CBB07E', isStar: true },
-  { x: 124, y: 42, rotate: 96, size: 8, delay: 0.15, color: '#E3CDA2', isStar: true },
-  { x: -34, y: 138, rotate: -148, size: 10, delay: 0.18, color: '#A6C0DA' },
-  { x: 38, y: 134, rotate: 152, size: 10, delay: 0.2, color: '#FFFFFF' },
+  { x: -126, y: -116, rotate: -52, size: 13, delay: 0.03, color: '#F5C9BB' },
+  { x: 128, y: -108, rotate: 48, size: 12, delay: 0.06, color: '#FCE2D8' },
+  { x: -146, y: -18, rotate: -74, size: 11, delay: 0.1, color: '#F0B8A8' },
+  { x: 148, y: -22, rotate: 72, size: 12, delay: 0.08, color: '#FFF4E8' },
+  { x: -98, y: 102, rotate: -124, size: 11, delay: 0.14, color: '#E8C5B8' },
+  { x: 104, y: 98, rotate: 128, size: 11, delay: 0.16, color: '#C6D2B8' },
+  { x: -64, y: -148, rotate: -26, size: 8, delay: 0.05, color: '#DFC18A', isStar: true },
+  { x: 68, y: -144, rotate: 32, size: 9, delay: 0.09, color: '#F2DCAD', isStar: true },
+  { x: -122, y: 46, rotate: -92, size: 8, delay: 0.12, color: '#D4B074', isStar: true },
+  { x: 124, y: 42, rotate: 96, size: 8, delay: 0.15, color: '#EAD19F', isStar: true },
+  { x: -34, y: 138, rotate: -148, size: 10, delay: 0.18, color: '#F7D2C5' },
+  { x: 38, y: 134, rotate: 152, size: 10, delay: 0.2, color: '#FFF7EE' },
 ];
 
 function usePrefersReducedMotion(): boolean {
@@ -111,47 +111,66 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** French Porcelain Cathedral Arch & Stepped Champagne-Gold Frame */
-const PorcelainCathedralArchFrame: React.FC<{ className?: string }> = ({ className = '' }) => (
+/**
+ * Iconic Stepped Champagne-Gold Hairline Arch Frame faithful to reference poster:
+ * - Semicircle tall champagne-gold arch
+ * - Right shoulder subtle outward triangular notch
+ * - Lower-left tiny diamond ornament on left rail
+ * - Bottom-left double-stepped geometric corner notch
+ */
+const SteppedGoldArchFrame: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg
-    viewBox="0 0 400 700"
+    viewBox="0 0 400 720"
     fill="none"
     preserveAspectRatio="none"
     aria-hidden="true"
     className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
   >
     <defs>
-      <linearGradient id="porcelain-arch-gold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#D6C098" />
-        <stop offset="50%" stopColor="#B89B6B" />
-        <stop offset="100%" stopColor="#D5BE94" />
+      <linearGradient id="peach-arch-gold-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#E4CAA0" />
+        <stop offset="32%" stopColor="#C19D66" />
+        <stop offset="68%" stopColor="#E5CD9F" />
+        <stop offset="100%" stopColor="#B8935B" />
       </linearGradient>
     </defs>
-    {/* Outer Fine Powder-Blue Architectural Perimeter */}
-    <rect
-      x="14"
-      y="14"
-      width="372"
-      height="672"
-      rx="18"
-      stroke="#C4D4E4"
-      strokeWidth="0.9"
-      strokeOpacity="0.85"
-    />
-    {/* Inner Tall Cathedral Champagne-Gold Arch with Stepped Corner Notches */}
+
+    {/* Primary Tall Arch with Right-Shoulder Triangular Notch & Bottom-Left Stepped Corner */}
     <path
-      d="M 26 208 A 174 174 0 0 1 374 208 L 374 662 L 42 662 L 42 650 L 26 650 Z"
-      stroke="url(#porcelain-arch-gold)"
-      strokeWidth="1.2"
+      d="M 30 202 A 170 170 0 0 1 370 202 L 370 218 L 378 224 L 370 230 L 370 676 L 54 676 L 44 666 L 30 666 Z"
+      stroke="url(#peach-arch-gold-grad)"
+      strokeWidth="1.35"
     />
-    {/* Right & Left Minimalist Diamond Accent Notches */}
-    <polygon points="374,204 380,210 374,216 368,210" stroke="#BFA273" strokeWidth="1" fill="#FBFBF9" />
-    <polygon points="26,440 32,446 26,452 20,446" stroke="#BFA273" strokeWidth="1" fill="#FBFBF9" />
+
+    {/* Bottom-Left Double-Stepped Geometric Echo Line */}
+    <path
+      d="M 36 656 L 36 671 L 49 671 L 59 682 L 222 682"
+      stroke="url(#peach-arch-gold-grad)"
+      strokeWidth="1.05"
+      strokeOpacity="0.88"
+    />
+
+    {/* Subtle Outer Right Shoulder Echo Hairline */}
+    <path
+      d="M 364 198 L 364 670"
+      stroke="#DFC597"
+      strokeWidth="0.6"
+      strokeOpacity="0.45"
+    />
+
+    {/* Lower-Left Outline Diamond Accent on Left Rail */}
+    <polygon
+      points="30,434 36,442 30,450 24,442"
+      stroke="#C9A56F"
+      strokeWidth="1.05"
+      fill="#FDF8F5"
+      fillOpacity="0.72"
+    />
   </svg>
 );
 
-/** Cohesive French Porcelain Stationery Plaque with Alternating Blue Hydrangea Corner Sprays */
-const PorcelainBotanicalCard: React.FC<{
+/** Cohesive Blush-Pearl & Peach-Rose Stationery Plaque for All Inner Sections */
+const PeachBotanicalCard: React.FC<{
   children: React.ReactNode;
   floralCorner?: 'tl' | 'br' | 'both' | 'none';
   className?: string;
@@ -159,58 +178,58 @@ const PorcelainBotanicalCard: React.FC<{
   <div
     style={{
       background:
-        'linear-gradient(168deg, rgba(255,255,255,0.98) 0%, rgba(249,251,253,0.96) 58%, rgba(242,247,251,0.95) 100%)',
-      boxShadow: '0 18px 44px -26px rgba(30,51,73,0.22)',
+        'linear-gradient(168deg, rgba(255,253,251,0.97) 0%, rgba(253,247,243,0.96) 56%, rgba(251,241,235,0.95) 100%)',
+      boxShadow: '0 20px 48px -28px rgba(154,116,74,0.28)',
     }}
-    className={`relative overflow-hidden rounded-[22px] border border-[#D4E0EC] px-5 py-7 ${className}`}
+    className={`relative overflow-hidden rounded-[22px] border border-[#E7D4B6] px-5 py-7 ${className}`}
   >
     {/* Inner Champagne-Gold Hairline Border */}
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#D4BF99]/55"
+      className="pointer-events-none absolute inset-2 rounded-[16px] border border-[#DFC69C]/55"
     />
-    {/* Subtle Porcelain Blue Ambient Wash */}
+    {/* Warm Golden-Peach Bokeh Ambient Mist */}
     <div
       aria-hidden="true"
       style={{
         background:
-          'radial-gradient(circle at 86% 12%, rgba(168,195,220,0.2) 0%, transparent 52%), radial-gradient(circle at 12% 88%, rgba(206,184,142,0.14) 0%, transparent 50%)',
+          'radial-gradient(circle at 86% 14%, rgba(244,210,164,0.26) 0%, transparent 52%), radial-gradient(circle at 12% 86%, rgba(245,204,188,0.24) 0%, transparent 52%)',
       }}
       className="pointer-events-none absolute inset-0"
     />
     {(floralCorner === 'tl' || floralCorner === 'both') && (
       <img
-        src={HYDRANGEA_TL_ART}
+        src={PEACH_ROSE_CORNER_ART}
         alt=""
         aria-hidden="true"
         loading="lazy"
-        className="pointer-events-none absolute -left-3 -top-3 z-0 w-28 opacity-90 mix-blend-multiply sm:w-32"
+        className="pointer-events-none absolute -left-3 -top-3 z-0 w-32 rotate-180 opacity-92 mix-blend-multiply sm:w-36"
       />
     )}
     {(floralCorner === 'br' || floralCorner === 'both') && (
       <img
-        src={HYDRANGEA_BR_ART}
+        src={PEACH_ROSE_CORNER_ART}
         alt=""
         aria-hidden="true"
         loading="lazy"
-        className="pointer-events-none absolute -bottom-3 -right-3 z-0 w-28 opacity-90 mix-blend-multiply sm:w-32"
+        className="pointer-events-none absolute -bottom-3 -right-3 z-0 w-32 opacity-92 mix-blend-multiply sm:w-36"
       />
     )}
     <div className="relative z-10">{children}</div>
   </div>
 );
 
-/** Subtle Porcelain & Champagne-Gold Diamond Divider */
-const PorcelainDivider: React.FC<{ className?: string }> = ({ className = 'my-2' }) => (
-  <div className={`flex items-center justify-center gap-2.5 px-8 text-[#BFA273] ${className}`}>
-    <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#C6D5E4] to-transparent" />
-    <span className="h-1.5 w-1.5 rotate-45 border border-[#BFA273] bg-[#FBFBF9]" />
-    <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#C6D5E4] to-transparent" />
+/** Refined Champagne-Gold Diamond Hairline Divider */
+const GoldDiamondDivider: React.FC<{ className?: string }> = ({ className = 'my-2' }) => (
+  <div className={`flex items-center justify-center gap-2.5 px-8 text-[#C5A26B] ${className}`}>
+    <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#DFC498] to-transparent" />
+    <span className="h-1.5 w-1.5 rotate-45 border border-[#C5A26B] bg-[#FDF8F5]" />
+    <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#DFC498] to-transparent" />
   </div>
 );
 
 /** One-shot IntersectionObserver reveal (pure GPU transform & opacity) */
-const PorcelainReveal: React.FC<{
+const PeachReveal: React.FC<{
   children: React.ReactNode;
   disabled?: boolean;
   scrollRootRef?: React.RefObject<HTMLDivElement | null>;
@@ -349,11 +368,11 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
     [subElementControls, card.customDesign?.subElementOverrides]
   );
 
-  const autoTextSyncKey = `porcelain-hydrangea|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `peach-rose-gold-arch|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // ============================================================================
-  // UNIQUE OPENING: "WEDGWOOD SAPPHIRE CAMEO LOCKET & DIAGONAL HYDRANGEA SPLIT"
+  // UNIQUE OPENING: "CHAMPAGNE-GOLD CAMEO LOCKET & DIAGONAL PEACH-ROSE SILK SPLIT"
   // ============================================================================
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview));
   const isOpen =
@@ -483,7 +502,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
     }
   }, [card.slug, isPreview, syncCardFeedback]);
 
-  // Modals & Lightbox (QR stays concealed inside the Wedgwood Porcelain Sealed Letter!)
+  // Modals & Lightbox (QR stays concealed inside the Peach-Rose Champagne Wax-Sealed Letter!)
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -578,15 +597,15 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       return;
     }
 
-    // Beat 1: Sapphire-Gold Cameo Locket turns 90deg + hydrangea petals spiral outward
+    // Beat 1: Champagne-Gold Cameo Locket turns 90deg + peach-rose petals & stardust bloom
     setLocketPhase('unlock');
 
-    // Beat 2: Diagonal opposing porcelain-silk panels glide smoothly UP-LEFT & DOWN-RIGHT
+    // Beat 2: Opposing diagonal blush-pearl silk panels glide gracefully UP-LEFT & DOWN-RIGHT
     const tPart = window.setTimeout(() => {
       setLocketPhase('diagonal-part');
     }, 420);
 
-    // Beat 3: Silky pure-GPU cross-dissolve onto pre-mounted Hero underneath (0px desktop jolt!)
+    // Beat 3: Pure-GPU cross-dissolve onto pre-mounted Hero underneath (0px desktop jolt!)
     const tDissolve = window.setTimeout(() => {
       setLocketPhase('dissolve');
     }, 1620);
@@ -694,7 +713,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       title: `Lễ Thành Hôn ${groomShort} & ${brideShort}`,
       targetIsoDate: card.targetIsoDate,
       eventTime: primaryEvent?.time || card.weddingTimeDisplay,
-      venueName: primaryEvent?.venueName || 'Sảnh Cẩm Tú Cầu — White Palace',
+      venueName: primaryEvent?.venueName || 'Sảnh Hồng Đào — White Palace',
       address: primaryEvent?.address || '',
     }),
     [groomShort, brideShort, card.targetIsoDate, card.weddingTimeDisplay, primaryEvent]
@@ -742,25 +761,25 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       className={`relative w-full overflow-x-clip ${
         isMobileFrame
           ? !isOpen
-            ? 'h-full overflow-hidden bg-[#FBFBF9]'
-            : 'min-h-full bg-[#FBFBF9]'
-          : 'min-h-[100dvh] bg-[#E3EAF0] sm:px-4 sm:py-6'
+            ? 'h-full overflow-hidden bg-[#FDF8F5]'
+            : 'min-h-full bg-[#FDF8F5]'
+          : 'min-h-[100dvh] bg-[#EFE5DE] sm:px-4 sm:py-6'
       }`}
     >
-      {/* MAIN FRENCH PORCELAIN & HYDRANGEA EDITORIAL SHEET (ALWAYS stable full height = 0px jolt!) */}
+      {/* MAIN BLUSH-PEARL & PEACH-ROSE WATERCOLOR SHEET (ALWAYS stable full height = 0px jolt!) */}
       <div
         ref={cardRootRef}
         style={{
-          backgroundColor: '#FBFBF9',
-          backgroundImage: `${PORCELAIN_STARDUST_URI}, radial-gradient(circle at 12% 20%, rgba(168,195,220,0.22) 0%, transparent 45%), radial-gradient(circle at 88% 60%, rgba(196,214,232,0.24) 0%, transparent 46%)`,
-          color: '#1E3349',
+          backgroundColor: '#FDF8F5',
+          backgroundImage: `${PEARL_STARDUST_URI}, radial-gradient(circle at 12% 20%, rgba(246,214,174,0.24) 0%, transparent 46%), radial-gradient(circle at 88% 58%, rgba(246,204,190,0.24) 0%, transparent 46%)`,
+          color: '#5C4630',
         }}
         className={`relative mx-auto w-full overflow-x-clip ${
           isMobileFrame
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[28px] sm:shadow-[0_32px_88px_-24px_rgba(30,51,73,0.24)] sm:ring-1 sm:ring-[#D0DDE9]'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[28px] sm:shadow-[0_32px_88px_-24px_rgba(128,92,58,0.26)] sm:ring-1 sm:ring-[#E7D4B8]'
         }`}
       >
         {/* Studio Direct Text Edit Layer (invisible for guests) */}
@@ -775,7 +794,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
         />
 
         {/* ========================================================================
-            PHA 0 — UNIQUE OPENING: WEDGWOOD SAPPHIRE CAMEO LOCKET & DIAGONAL SPLIT
+            PHA 0 — UNIQUE OPENING: CHAMPAGNE-GOLD LOCKET & DIAGONAL PEACH-ROSE SPLIT
            ======================================================================== */}
         {!isOpen && (
           <div
@@ -791,7 +810,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
             }}
           >
             <section
-              aria-label="Màn mở khóa sứ xanh Cẩm Tú Cầu"
+              aria-label="Màn mở khóa ánh kim hoa hồng đào"
               style={{
                 opacity: isDissolving ? 0 : 1,
                 transition: reducedMotion
@@ -802,16 +821,16 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               className={`relative flex h-full w-full items-center justify-center overflow-hidden select-none ${
                 isMobileFrame
                   ? ''
-                  : 'max-w-[440px] sm:rounded-t-[28px] sm:shadow-[0_32px_88px_-24px_rgba(30,51,73,0.24)] sm:ring-1 sm:ring-[#D0DDE9]'
+                  : 'max-w-[440px] sm:rounded-t-[28px] sm:shadow-[0_32px_88px_-24px_rgba(128,92,58,0.26)] sm:ring-1 sm:ring-[#E7D4B8]'
               }`}
             >
-              {/* UPPER-LEFT DIAGONAL PORCELAIN SILK PANEL (Blue Hydrangea & White Orchid Bouquet!) */}
+              {/* UPPER-LEFT DIAGONAL BLUSH-PEARL SILK PANEL (Lush Peach-Blush Rose Bouquet!) */}
               <div
                 aria-hidden="true"
                 style={{
                   clipPath: 'polygon(0 0, 100% 0, 0 100%)',
                   background:
-                    'linear-gradient(135deg, #FFFFFF 0%, #F7FAFC 56%, #EAF1F7 100%)',
+                    'linear-gradient(135deg, #FFFCFA 0%, #FDF6F1 56%, #F8EAE2 100%)',
                   transform: isParting
                     ? 'translate3d(-104%, -104%, 0)'
                     : 'translate3d(0, 0, 0)',
@@ -820,21 +839,21 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 }}
                 className="pointer-events-none absolute inset-0 z-20"
               >
-                <PorcelainCathedralArchFrame />
+                <SteppedGoldArchFrame />
                 <img
-                  src={HYDRANGEA_TL_ART}
+                  src={PEACH_ROSE_CORNER_ART}
                   alt=""
-                  className="absolute -left-2 -top-2 w-52 mix-blend-multiply sm:w-56"
+                  className="absolute -left-4 -top-4 w-56 rotate-180 mix-blend-multiply sm:w-60"
                 />
               </div>
 
-              {/* LOWER-RIGHT DIAGONAL PORCELAIN SILK PANEL (Blue Hydrangea & White Orchid Bouquet!) */}
+              {/* LOWER-RIGHT DIAGONAL BLUSH-PEARL SILK PANEL (Lush Peach-Blush Rose Bouquet!) */}
               <div
                 aria-hidden="true"
                 style={{
                   clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
                   background:
-                    'linear-gradient(315deg, #FFFFFF 0%, #F7FAFC 56%, #E8EFF6 100%)',
+                    'linear-gradient(315deg, #FFFCFA 0%, #FDF6F1 56%, #F7E7DF 100%)',
                   transform: isParting
                     ? 'translate3d(104%, 104%, 0)'
                     : 'translate3d(0, 0, 0)',
@@ -843,11 +862,11 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 }}
                 className="pointer-events-none absolute inset-0 z-20"
               >
-                <PorcelainCathedralArchFrame />
+                <SteppedGoldArchFrame />
                 <img
-                  src={HYDRANGEA_BR_ART}
+                  src={PEACH_ROSE_CORNER_ART}
                   alt=""
-                  className="absolute -bottom-2 -right-2 w-52 mix-blend-multiply sm:w-56"
+                  className="absolute -bottom-4 -right-4 w-56 mix-blend-multiply sm:w-60"
                 />
               </div>
 
@@ -858,13 +877,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                   width: '165%',
                   height: '2px',
                   background:
-                    'linear-gradient(90deg, transparent 5%, #C9B182 30%, #FFFBF2 50%, #C9B182 70%, transparent 95%)',
+                    'linear-gradient(90deg, transparent 5%, #D3B47E 30%, #FFFDF8 50%, #D3B47E 70%, transparent 95%)',
                   transform: isParting
                     ? 'rotate(-58deg) scaleX(0)'
                     : isUnlocking
                       ? 'rotate(-58deg) scaleX(1.06)'
                       : 'rotate(-58deg) scaleX(0.95)',
-                  opacity: isParting ? 0 : isUnlocking ? 1 : 0.7,
+                  opacity: isParting ? 0 : isUnlocking ? 1 : 0.72,
                   transition:
                     'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease-out',
                   willChange: 'transform, opacity',
@@ -872,15 +891,15 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 className="pointer-events-none absolute z-30"
               />
 
-              {/* SOFT PORCELAIN-BLUE & GOLD AMBIENT HALO ON UNLOCK */}
+              {/* SOFT GOLDEN-PEACH BOKEH HALO ON UNLOCK */}
               <div
                 aria-hidden="true"
                 style={{
                   width: '340px',
                   height: '340px',
                   background:
-                    'radial-gradient(circle, rgba(255,253,248,0.92) 0%, rgba(168,195,222,0.34) 46%, transparent 72%)',
-                  opacity: isParting ? 0 : isUnlocking ? 0.92 : 0,
+                    'radial-gradient(circle, rgba(255,252,245,0.94) 0%, rgba(242,208,158,0.42) 46%, transparent 72%)',
+                  opacity: isParting ? 0 : isUnlocking ? 0.94 : 0,
                   transform: isParting
                     ? 'scale(1.5)'
                     : isUnlocking
@@ -893,7 +912,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 className="pointer-events-none absolute z-[32] rounded-full"
               />
 
-              {/* 12 SPIRALING HYDRANGEA PETALS & CHAMPAGNE STARDUST */}
+              {/* 12 SPIRALING PEACH-ROSE PETALS & GOLDEN STARDUST */}
               {isUnlocking && !reducedMotion && (
                 <div
                   aria-hidden="true"
@@ -901,12 +920,12 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 >
                   <span
                     style={{
-                      animation: 'porcelainRingBloom 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                      animation: 'peachRingBloom 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
                       willChange: 'transform, opacity',
                     }}
-                    className="absolute h-24 w-24 rounded-full border border-[#8BA9C7]"
+                    className="absolute h-24 w-24 rounded-full border border-[#D4B37A]"
                   />
-                  {HYDRANGEA_LOCKET_PARTICLES.map((pt, idx) => (
+                  {PEACH_LOCKET_PARTICLES.map((pt, idx) => (
                     <span
                       key={idx}
                       style={{
@@ -915,9 +934,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         backgroundColor: pt.color,
                         borderRadius: pt.isStar ? '999px' : '72% 14% 72% 14%',
                         boxShadow: pt.isStar
-                          ? '0 0 8px rgba(198,172,122,0.75)'
-                          : '0 2px 6px rgba(30,51,73,0.16)',
-                        animation: `porcelainLocketSpiral 1480ms cubic-bezier(0.22, 1, 0.36, 1) ${pt.delay}s forwards`,
+                          ? '0 0 8px rgba(212,175,112,0.8)'
+                          : '0 2px 6px rgba(154,116,74,0.18)',
+                        animation: `peachLocketSpiral 1480ms cubic-bezier(0.22, 1, 0.36, 1) ${pt.delay}s forwards`,
                         ['--px' as string]: `${pt.x}px`,
                         ['--py' as string]: `${pt.y}px`,
                         ['--pr' as string]: `${pt.rotate}deg`,
@@ -929,7 +948,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 </div>
               )}
 
-              {/* CENTER COUPLE INVITATION & WEDGWOOD SAPPHIRE CAMEO LOCKET */}
+              {/* CENTER COUPLE INVITATION & CHAMPAGNE-GOLD CAMEO LOCKET */}
               <div
                 style={{
                   opacity: isParting ? 0 : 1,
@@ -940,38 +959,38 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 className="relative z-40 flex max-w-[330px] flex-col items-center px-6 text-center"
               >
                 {guestName && (
-                  <p className="mb-3 rounded-full border border-[#C6D5E4] bg-white/95 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#49637C] shadow-xs">
-                    Kính mời: <strong className="font-semibold text-[#1E3349]">{guestName}</strong>
+                  <p className="mb-3 rounded-full border border-[#E5CFAD] bg-white/95 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#8E7047] shadow-xs">
+                    Kính mời: <strong className="font-semibold text-[#5C4328]">{guestName}</strong>
                   </p>
                 )}
 
                 <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#66829E]"
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="text-[17px] text-[#9E7E51]"
                 >
-                  LỄ THÀNH HÔN • SAVE THE DATE
+                  Cùng gia đình hai bên
                 </p>
 
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-1.5 text-[42px] leading-[1.1] text-[#1E3349]"
+                  className="mt-1 text-[42px] leading-[1.12] text-[#A88450]"
                 >
-                  {groomShort} <span className="text-[28px] text-[#B89B6B]">&amp;</span> {brideShort}
+                  {groomShort} <span className="text-[28px] text-[#C4A16D]">&amp;</span> {brideShort}
                 </p>
 
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1.5 text-[11.5px] font-semibold tracking-[0.26em] text-[#5B7590]"
+                  className="mt-1.5 text-[11.5px] font-semibold uppercase tracking-[0.26em] text-[#A88959]"
                 >
-                  {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
+                  LỄ THÀNH HÔN • {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year}
                 </p>
 
-                {/* Rotating Wedgwood Sapphire & Champagne-Gold Cameo Locket Button */}
+                {/* Rotating Champagne-Gold Cameo Locket Button */}
                 <button
                   type="button"
                   onClick={handleUnlockLocket}
-                  aria-label="Chạm khóa sứ xanh để mở thiệp cưới"
-                  className="group relative mt-7 flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5C7C9C]"
+                  aria-label="Chạm khóa ánh kim để mở thiệp cưới"
+                  className="group relative mt-7 flex cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8935A]"
                 >
                   <div
                     style={{
@@ -986,7 +1005,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     <span
                       style={{
                         background:
-                          'radial-gradient(circle, rgba(132,165,198,0.42) 0%, rgba(132,165,198,0) 70%)',
+                          'radial-gradient(circle, rgba(226,192,136,0.48) 0%, rgba(226,192,136,0) 70%)',
                       }}
                       className="pointer-events-none absolute -inset-4 animate-pulse rounded-full"
                     />
@@ -1002,34 +1021,34 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         cy="60"
                         r="53"
                         fill="none"
-                        stroke="#C2A676"
+                        stroke="#CCA974"
                         strokeWidth="1"
                         strokeDasharray="3 4"
                       />
-                      <polygon points="60,3 63,8 60,13 57,8" fill="#6F8FAD" />
-                      <polygon points="60,107 63,112 60,117 57,112" fill="#6F8FAD" />
+                      <polygon points="60,3 63,8 60,13 57,8" fill="#C29B63" />
+                      <polygon points="60,107 63,112 60,117 57,112" fill="#C29B63" />
                     </svg>
 
-                    {/* Deep Wedgwood Sapphire Cameo Center Framed in Champagne Gold */}
+                    {/* Champagne-Gold Monogram Cameo Seal */}
                     <span
                       style={{
                         background:
-                          'radial-gradient(circle at 30% 24%, #EFE1C3 0%, #C7AA77 56%, #9E804E 100%)',
+                          'radial-gradient(circle at 30% 24%, #FFF9EE 0%, #DFC18F 54%, #B58F56 100%)',
                         boxShadow:
-                          '0 14px 28px -8px rgba(30,51,73,0.42), inset 0 2px 5px rgba(255,255,255,0.9)',
+                          '0 14px 28px -8px rgba(154,114,66,0.42), inset 0 2px 5px rgba(255,255,255,0.92)',
                       }}
                       className="flex h-[84px] w-[84px] items-center justify-center rounded-full p-[5px] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
                     >
                       <span
                         style={{
                           background:
-                            'radial-gradient(circle at 34% 28%, #314F6E 0%, #1E3349 68%, #152536 100%)',
+                            'radial-gradient(circle at 36% 28%, #FFFDF9 0%, #FBF0E4 72%, #F1DFCD 100%)',
                         }}
-                        className="flex h-full w-full items-center justify-center rounded-full border border-[#F1E2C4]/70"
+                        className="flex h-full w-full items-center justify-center rounded-full border border-[#D4B47F]"
                       >
                         <span
                           style={{ fontFamily: resolvedScriptFont }}
-                          className="text-[22px] font-bold leading-none text-[#F7ECD6]"
+                          className="text-[22px] font-bold leading-none text-[#9B7847]"
                         >
                           {monogram}
                         </span>
@@ -1037,9 +1056,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     </span>
                   </div>
 
-                  <span className="mt-4 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#B8CBE0] bg-white/95 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1E3349] shadow-xs transition group-hover:border-[#1E3349] group-hover:bg-[#1E3349] group-hover:text-white">
-                    <Sparkles className="h-3.5 w-3.5 text-[#B89B6B]" />
-                    <span>Chạm Mở Khóa Sứ Xanh</span>
+                  <span className="mt-4 inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#DFC69E] bg-white/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8E6D41] shadow-xs transition group-hover:border-[#B69057] group-hover:bg-[#A88450] group-hover:text-white">
+                    <Sparkles className="h-3.5 w-3.5 text-[#C5A067] group-hover:text-white" />
+                    <span>Chạm Mở Thiệp</span>
                   </span>
                 </button>
               </div>
@@ -1048,43 +1067,52 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
         )}
 
         {/* ========================================================================
-            MAIN PORCELAIN BLUE HYDRANGEA & WHITE ORCHID EDITORIAL SUITE
+            MAIN PEACH-BLUSH ROSE & STEPPED CHAMPAGNE-GOLD EDITORIAL SUITE
            ======================================================================== */}
         <main
           aria-hidden={!isOpen}
           className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
         >
           {/* --------------------------------------------------------------------
-              KHỐI 1 — HERO COUTURE CATHEDRAL ARCH (PORCELAIN HYDRANGEA & ORCHID)
+              KHỐI 1 — HERO POSTER (FAITHFUL TO REFERENCE: STEPPED GOLD ARCH +
+              LUSH PEACH ROSES + DREAMY MISTY BOKEH COUPLE + GOLD CALLIGRAPHY)
              -------------------------------------------------------------------- */}
-          <section className="relative flex min-h-[770px] w-full flex-col items-center justify-between overflow-hidden px-5 pb-11 pt-11 text-center sm:min-h-[800px]">
-            {/* Subtle Powder-Blue & Champagne Sunlight Glow */}
+          <section className="relative flex min-h-[760px] w-full flex-col items-center justify-between overflow-hidden px-5 pb-12 pt-12 text-center sm:min-h-[810px]">
+            {/* Warm Golden-Peach Floral Bokeh & Stardust Cloud Inside the Arch */}
             <div
               aria-hidden="true"
               style={{
                 background:
-                  'radial-gradient(ellipse at 18% 18%, rgba(168,195,222,0.28) 0%, transparent 48%), radial-gradient(ellipse at 86% 84%, rgba(168,195,222,0.28) 0%, transparent 48%)',
+                  'radial-gradient(ellipse 52% 42% at 18% 49%, rgba(242,208,154,0.38) 0%, rgba(246,204,186,0.22) 48%, transparent 74%), radial-gradient(ellipse 52% 42% at 84% 46%, rgba(242,208,154,0.38) 0%, rgba(246,204,186,0.2) 48%, transparent 74%), radial-gradient(ellipse 46% 36% at 14% 68%, rgba(196,206,184,0.24) 0%, transparent 70%)',
               }}
               className="pointer-events-none absolute inset-0 z-0"
             />
 
-            {/* Architectural Cathedral Champagne-Gold Arch Frame */}
-            <PorcelainCathedralArchFrame className="z-10" />
+            {/* Iconic Stepped Champagne-Gold Geometric Arch Frame */}
+            <SteppedGoldArchFrame className="z-10" />
 
-            {/* Lush Blue Hydrangea & White Orchid Spray — TOP-LEFT */}
+            {/* Lush Peach-Blush Austin Rose & Cream Peony Bouquet — TOP-LEFT */}
             <img
-              src={HYDRANGEA_TL_ART}
+              src={PEACH_ROSE_CORNER_ART}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -left-2 -top-2 z-20 w-48 mix-blend-multiply sm:w-52"
+              className="pointer-events-none absolute -left-5 -top-5 z-20 w-52 rotate-180 mix-blend-multiply sm:w-56"
             />
 
-            {/* Lush Blue Hydrangea & White Orchid Spray — BOTTOM-RIGHT */}
+            {/* Ethereal Pale Sage & Whisper-Blush Botanical Sprig — LOWER-LEFT RAIL */}
             <img
-              src={HYDRANGEA_BR_ART}
+              src={PEACH_SAGE_SPRIG_ART}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -right-2 z-20 w-48 mix-blend-multiply sm:w-52"
+              className="pointer-events-none absolute bottom-10 left-0 z-20 w-28 opacity-85 mix-blend-multiply sm:w-32"
+            />
+
+            {/* Lush 3-Rose Peach-Blush & Sage Arching Bouquet — BOTTOM-RIGHT */}
+            <img
+              src={PEACH_ROSE_CORNER_ART}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-4 -right-4 z-20 w-56 mix-blend-multiply sm:w-60"
             />
 
             {/* Studio Freeform Canvas Elements Layer */}
@@ -1104,49 +1132,65 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               />
             )}
 
-            {/* TOP EDITORIAL HEADER */}
-            <div className="relative z-30 mt-6 flex flex-col items-center px-6">
+            {/* TOP CALLIGRAPHY TYPOGRAPHY STACK (MATCHING REFERENCE PROPORTIONS) */}
+            <div className="relative z-30 mt-7 flex flex-col items-center px-6">
               {guestName && (
-                <p className="mb-2.5 rounded-full border border-[#C6D5E4] bg-white/95 px-3.5 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#4C6782] shadow-xs">
-                  Kính mời: <strong className="font-semibold text-[#1E3349]">{guestName}</strong>
+                <p className="mb-2 rounded-full border border-[#E5CFAD] bg-white/90 px-3.5 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#8E7047] shadow-xs">
+                  Kính mời: <strong className="font-semibold text-[#5C4328]">{guestName}</strong>
                 </p>
               )}
 
               <p
-                style={{ fontFamily: resolvedHeadingFont }}
-                className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#607D9A]"
+                style={{ fontFamily: resolvedScriptFont }}
+                className="text-[18px] leading-snug text-[#9C7D50] sm:text-[19px]"
               >
-                LỄ THÀNH HÔN • SAVE THE DATE
+                Cùng gia đình hai bên
               </p>
 
               <h1
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-1.5 px-2 text-[44px] font-normal leading-[1.1] text-[#1E3349] sm:text-[50px]"
+                className="mt-0.5 px-1 text-[44px] font-normal leading-[1.12] text-[#AB8854] sm:text-[50px]"
               >
-                {groomShort} <span className="text-[30px] text-[#B89B6B]">&amp;</span> {brideShort}
+                {groomShort}{' '}
+                <span className="text-[31px] text-[#C29F6A]">&amp;</span> {brideShort}
               </h1>
 
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
-                className="mt-1 text-[12.5px] font-medium italic tracking-[0.06em] text-[#5B7590]"
+                className="mt-1 text-[13.5px] font-medium tracking-[0.04em] text-[#9A7C50]"
               >
-                Cùng gia đình hai bên trân trọng kính mời
+                trân trọng kính mời bạn chung vui
+              </p>
+
+              <p
+                style={{ fontFamily: resolvedHeadingFont }}
+                className="mt-1.5 text-[27px] font-medium uppercase tracking-[0.2em] text-[#B8955E] sm:text-[31px]"
+              >
+                LỄ THÀNH HÔN
               </p>
             </div>
 
-            {/* CENTER CRISP CATHEDRAL-ARCH MUSEUM MAT PORTRAIT */}
+            {/* CENTER DREAMY FEATHERED COUPLE PORTRAIT (MELTS SEAMLESSLY INTO GOLDEN BOKEH!) */}
             <div
               onClick={isEditing ? () => onSelectImageAsset?.('hero') : undefined}
-              className={`relative z-20 my-3 w-full max-w-[274px] ${isEditing ? 'cursor-pointer' : ''}`}
+              className={`relative z-20 -my-2 flex w-full max-w-[332px] items-center justify-center ${
+                isEditing ? 'cursor-pointer' : ''
+              }`}
             >
-              <div className="relative rounded-t-[160px] rounded-b-[18px] border border-[#C5AB7E] bg-white p-2 shadow-[0_22px_50px_-20px_rgba(30,51,73,0.3)]">
-                <div className="relative aspect-[3/3.85] w-full overflow-hidden rounded-t-[152px] rounded-b-[12px] border border-[#DCE6F0] bg-[#EEF3F7]">
-                  <img
-                    src={heroPhoto}
-                    alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
+              <div
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 84% 84% at 50% 48%, #000 54%, rgba(0,0,0,0.82) 69%, transparent 96%)',
+                  maskImage:
+                    'radial-gradient(ellipse 84% 84% at 50% 48%, #000 54%, rgba(0,0,0,0.82) 69%, transparent 96%)',
+                }}
+                className="relative aspect-[3/3.45] w-full overflow-hidden"
+              >
+                <img
+                  src={heroPhoto}
+                  alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
+                  className="h-full w-full object-cover object-center"
+                />
               </div>
 
               {isEditing && onSelectImageAsset && (
@@ -1156,7 +1200,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     e.stopPropagation();
                     onSelectImageAsset('hero');
                   }}
-                  className="absolute right-3 top-3 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C6D5E4] bg-white/95 px-3 py-1 text-[10.5px] font-semibold text-[#1E3349] shadow-xs hover:bg-white"
+                  className="absolute right-4 top-4 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E5CFAD] bg-white/95 px-3 py-1 text-[10.5px] font-semibold text-[#8C6A3D] shadow-xs hover:bg-white"
                 >
                   <Camera className="h-3 w-3" />
                   <span>Đổi ảnh</span>
@@ -1164,119 +1208,109 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               )}
             </div>
 
-            {/* BOTTOM ARCHITECTURAL DATE STRIP + VENUE */}
-            <div className="relative z-30 flex max-w-[310px] flex-col items-center px-4 pb-3">
-              <div
-                style={{ fontFamily: resolvedHeadingFont }}
-                className="flex items-center justify-center gap-3 text-[#1E3349]"
-              >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5D7A96]">
-                  {dateParts.weekdayUpper}
-                </span>
-                <span className="h-5 w-[1px] bg-[#C5AB7E]" />
-                <span className="text-[28px] font-semibold leading-none tracking-tight">
-                  {dateParts.dayPadded}
-                </span>
-                <span className="h-5 w-[1px] bg-[#C5AB7E]" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5D7A96]">
-                  THÁNG {dateParts.monthPadded}, {dateParts.year}
-                </span>
-              </div>
-
+            {/* BOTTOM SCRIPT DATE + CLEAN SERIF TIME & VENUE (FAITHFUL TO REFERENCE FOOTER) */}
+            <div className="relative z-30 flex max-w-[268px] flex-col items-center px-3 pb-3">
               <p
-                style={{ fontFamily: resolvedHeadingFont }}
-                className="mt-1.5 text-[12.5px] font-semibold uppercase tracking-[0.2em] text-[#9E8151]"
+                style={{ fontFamily: resolvedScriptFont }}
+                className="text-[22px] leading-snug text-[#9D7E50] sm:text-[24px]"
               >
-                VÀO LÚC {timeFormatted}
+                {card.weddingDateDisplay}
               </p>
 
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
-                className="mt-1 text-[13.5px] font-semibold leading-snug text-[#273E56]"
+                className="mt-1 text-[14.5px] font-medium tracking-[0.06em] text-[#9A7C50]"
               >
-                {primaryEvent?.venueName || 'Sảnh Cẩm Tú Cầu — White Palace'}
+                vào lúc {timeFormatted}
+              </p>
+
+              <p
+                style={{ fontFamily: resolvedHeadingFont }}
+                className="mt-1 text-[14px] font-medium leading-snug text-[#94764B]"
+              >
+                Địa điểm: {primaryEvent?.venueName || 'Sảnh Hồng Đào — White Palace'}
               </p>
               {primaryEvent?.address && (
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#5C748C]">
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#8E7454]">
                   {primaryEvent.address}
                 </p>
               )}
             </div>
           </section>
 
-          <PorcelainDivider />
+          <GoldDiamondDivider />
 
           {/* --------------------------------------------------------------------
-              KHỐI 2 — GIA ĐÌNH HAI BÊN & ẢNH CHÂN DUNG VÒM SỨ XANH
+              KHỐI 2 — GIA ĐÌNH HAI BÊN & CHÂN DUNG CÔ DÂU CHÚ RỂ
              -------------------------------------------------------------------- */}
           {renderSection(
             'couple',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6">
-                <PorcelainBotanicalCard floralCorner="tl" className="text-center">
+                <PeachBotanicalCard floralCorner="tl" className="text-center">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                   >
                     Trân Trọng Báo Tin
                   </p>
                   <h2
-                    style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-1 text-[23px] font-semibold text-[#1E3349]"
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                   >
                     Gia Đình Hai Bên
                   </h2>
 
-                  <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[#DCE6F0] py-5">
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[#ECDCC2] py-5">
                     <div className="flex flex-col items-center px-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9D8051]">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#AD8A56]">
                         Nhà Trai
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#1E3349]"
+                        className="mt-2 text-[14.5px] font-semibold leading-snug text-[#5A432C]"
                       >
                         {card.groom.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#1E3349]"
+                        className="text-[14.5px] font-semibold leading-snug text-[#5A432C]"
                       >
                         {card.groom.motherName}
                       </p>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#587088]">
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#7F674E]">
                         {card.groom.familyAddress}
                       </p>
                     </div>
 
-                    <div className="flex flex-col items-center border-l border-[#DCE6F0] px-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9D8051]">
+                    <div className="flex flex-col items-center border-l border-[#ECDCC2] px-1">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#AD8A56]">
                         Nhà Gái
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#1E3349]"
+                        className="mt-2 text-[14.5px] font-semibold leading-snug text-[#5A432C]"
                       >
                         {card.bride.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#1E3349]"
+                        className="text-[14.5px] font-semibold leading-snug text-[#5A432C]"
                       >
                         {card.bride.motherName}
                       </p>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#587088]">
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#7F674E]">
                         {card.bride.familyAddress}
                       </p>
                     </div>
                   </div>
 
-                  {/* Cathedral-Arch Framed Couple Avatars */}
+                  {/* Stepped Champagne-Gold Arch Framed Couple Avatars */}
                   <div className="mt-6 grid grid-cols-2 gap-4">
                     <div className="flex flex-col items-center">
                       <div
                         onClick={isEditing ? () => onSelectImageAsset?.('groom-avatar') : undefined}
-                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#C6D5E4] bg-white p-1.5 shadow-xs ${
+                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#DEC49A] bg-white p-1.5 shadow-xs ${
                           isEditing ? 'cursor-pointer' : ''
                         }`}
                       >
@@ -1287,17 +1321,17 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                           className="h-full w-full rounded-t-[999px] rounded-b-[10px] object-cover object-top"
                         />
                         {isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2 top-2 rounded-full bg-white/95 p-1 text-[#1E3349] shadow-xs">
+                          <span className="absolute right-2 top-2 rounded-full bg-white/95 p-1 text-[#8F6D3F] shadow-xs">
                             <Camera className="h-3 w-3" />
                           </span>
                         )}
                       </div>
-                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#66829E]">
+                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A88653]">
                         {card.groom.roleTitle || 'Chú Rể'}
                       </span>
                       <p
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[25px] leading-tight text-[#1E3349]"
+                        className="mt-0.5 text-[25px] leading-tight text-[#7C5D34]"
                       >
                         {card.groom.fullName}
                       </p>
@@ -1306,7 +1340,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     <div className="flex flex-col items-center">
                       <div
                         onClick={isEditing ? () => onSelectImageAsset?.('bride-avatar') : undefined}
-                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#D4BF99] bg-white p-1.5 shadow-xs ${
+                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#DEC49A] bg-white p-1.5 shadow-xs ${
                           isEditing ? 'cursor-pointer' : ''
                         }`}
                       >
@@ -1317,77 +1351,77 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                           className="h-full w-full rounded-t-[999px] rounded-b-[10px] object-cover object-top"
                         />
                         {isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2 top-2 rounded-full bg-white/95 p-1 text-[#9E8050] shadow-xs">
+                          <span className="absolute right-2 top-2 rounded-full bg-white/95 p-1 text-[#8F6D3F] shadow-xs">
                             <Camera className="h-3 w-3" />
                           </span>
                         )}
                       </div>
-                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9E8050]">
+                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A88653]">
                         {card.bride.roleTitle || 'Cô Dâu'}
                       </span>
                       <p
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[25px] leading-tight text-[#1E3349]"
+                        className="mt-0.5 text-[25px] leading-tight text-[#7C5D34]"
                       >
                         {card.bride.fullName}
                       </p>
                     </div>
                   </div>
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 3 — LỊCH THÁNG SỨ XANH & DẢI ĐẾM NGƯỢC SAPPHIRE CONTRAST BAND
+              KHỐI 3 — LỊCH THÁNG & ĐỒNG HỒ ĐẾM NGƯỢC ÁNH KIM
              -------------------------------------------------------------------- */}
           {renderSection(
             'countdown',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6 text-center">
-                <PorcelainBotanicalCard floralCorner="br">
+                <PeachBotanicalCard floralCorner="br">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                   >
                     Save The Date
                   </p>
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                    className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                   >
                     Ngày Chung Đôi
                   </h2>
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-1 text-[14px] font-medium text-[#3B556F]"
+                    className="mt-1 text-[14.5px] font-semibold text-[#664D34]"
                   >
                     {card.weddingDateDisplay}
                   </p>
                   {card.lunarDateDisplay && (
-                    <p className="mt-0.5 text-[11.5px] italic text-[#68819A]">
+                    <p className="mt-0.5 text-[11.5px] italic text-[#8D7458]">
                       ({card.lunarDateDisplay})
                     </p>
                   )}
 
-                  {/* Porcelain Calendar Grid */}
-                  <div className="mt-5 rounded-[16px] border border-[#DCE6F0] bg-white/95 px-3.5 py-4">
-                    <div className="flex items-center justify-between border-b border-[#E7EEF5] pb-2.5">
+                  {/* Blush-Ivory Monthly Calendar Grid */}
+                  <div className="mt-5 rounded-[16px] border border-[#EAD9BE] bg-white/92 px-3.5 py-4">
+                    <div className="flex items-center justify-between border-b border-[#F2E5D2] pb-2.5">
                       <span
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-sm font-semibold uppercase tracking-[0.22em] text-[#1E3349]"
+                        className="text-sm font-semibold uppercase tracking-[0.22em] text-[#8F6D3F]"
                       >
                         THÁNG {dateParts.monthPadded}
                       </span>
                       <span
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-sm font-medium tracking-[0.22em] text-[#708BA6]"
+                        className="text-sm font-medium tracking-[0.22em] text-[#A98B5E]"
                       >
                         {dateParts.year}
                       </span>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-7 gap-1 text-[10.5px] font-semibold text-[#6F8BA7]">
+                    <div className="mt-3 grid grid-cols-7 gap-1 text-[10.5px] font-semibold text-[#A5875A]">
                       {WEEKDAYS_VI.map((wd) => (
                         <div key={wd} className="py-1">
                           {wd}
@@ -1415,15 +1449,15 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                             }}
                             className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full transition ${
                               isWeddingDay
-                                ? 'bg-[#1E3349] font-semibold text-[#F7ECD6] shadow-[0_6px_14px_-4px_rgba(30,51,73,0.55)]'
+                                ? 'bg-gradient-to-br from-[#C49D63] to-[#9E7843] font-semibold text-white shadow-[0_6px_14px_-4px_rgba(158,120,67,0.58)]'
                                 : isEditing && onCalendarDateChange
-                                  ? 'cursor-pointer text-[#354E68] hover:bg-[#EAF1F7]'
-                                  : 'cursor-default text-[#354E68]'
+                                  ? 'cursor-pointer text-[#654E37] hover:bg-[#FAF1E6]'
+                                  : 'cursor-default text-[#654E37]'
                             }`}
                           >
                             <span>{dayNum}</span>
                             {isWeddingDay && (
-                              <Heart className="absolute -right-1 -top-1 h-3 w-3 fill-[#C8AC7B] text-white" />
+                              <Heart className="absolute -right-1 -top-1 h-3 w-3 fill-[#E89B8B] text-white" />
                             )}
                           </button>
                         );
@@ -1431,12 +1465,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Architectural Wedgwood Sapphire Countdown Band (Editorial Contrast Break!) */}
+                  {/* Warm Antique-Bronze & Champagne-Gold Countdown Strip */}
                   <div
                     style={{
-                      background: 'linear-gradient(135deg, #253E59 0%, #1B2F44 100%)',
+                      background:
+                        'linear-gradient(135deg, #8E6C3E 0%, #6F522C 56%, #5B4223 100%)',
                     }}
-                    className="mt-5 grid grid-cols-4 gap-2 rounded-[16px] border border-[#C6AB7B]/55 p-3 shadow-md"
+                    className="mt-5 grid grid-cols-4 gap-2 rounded-[16px] border border-[#E2C694]/70 p-3 shadow-md"
                   >
                     {[
                       { value: countdown.days, label: 'Ngày' },
@@ -1446,15 +1481,15 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     ].map((item, i) => (
                       <div
                         key={item.label}
-                        className={`py-1.5 ${i > 0 ? 'border-l border-white/15' : ''}`}
+                        className={`py-1.5 ${i > 0 ? 'border-l border-[#F4E3C5]/20' : ''}`}
                       >
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[25px] font-semibold leading-none text-[#F4E4C4]"
+                          className="text-[25px] font-semibold leading-none text-[#FFF6E5]"
                         >
                           {String(item.value).padStart(2, '0')}
                         </p>
-                        <p className="mt-1.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-[#B9CDE0]">
+                        <p className="mt-1.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-[#EAD6B2]">
                           {item.label}
                         </p>
                       </div>
@@ -1466,65 +1501,65 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       href={buildGoogleCalendarUrl(calendarPayload)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#C6D5E4] bg-white px-4 py-2 text-[11.5px] font-medium text-[#1E3349] transition hover:border-[#6685A4] hover:bg-[#F3F7FB]"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2CCA8] bg-white px-4 py-2 text-[11.5px] font-medium text-[#755733] transition hover:border-[#B8935B] hover:bg-[#FCF6EE]"
                     >
-                      <CalendarPlus className="h-3.5 w-3.5 text-[#5D7E9E]" />
+                      <CalendarPlus className="h-3.5 w-3.5 text-[#B48E57]" />
                       <span>Google Calendar</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => downloadIcsFile(calendarPayload)}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C6D5E4] bg-white px-4 py-2 text-[11.5px] font-medium text-[#1E3349] transition hover:border-[#6685A4] hover:bg-[#F3F7FB]"
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#E2CCA8] bg-white px-4 py-2 text-[11.5px] font-medium text-[#755733] transition hover:border-[#B8935B] hover:bg-[#FCF6EE]"
                     >
-                      <Download className="h-3.5 w-3.5 text-[#5D7E9E]" />
+                      <Download className="h-3.5 w-3.5 text-[#B48E57]" />
                       <span>Tải lịch (.ics)</span>
                     </button>
                   </div>
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 4 — CHUYỆN TÌNH & LỊCH TRÌNH HÔN LỄ
+              KHỐI 4 — CHUYỆN TÌNH & CỘT MỐC THỜI GIAN
              -------------------------------------------------------------------- */}
           {renderSection(
             'story',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6">
-                <PorcelainBotanicalCard floralCorner="tl">
+                <PeachBotanicalCard floralCorner="tl">
                   <div className="text-center">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                     >
                       Our Love Story
                     </p>
                     <h2
                       style={{ fontFamily: resolvedScriptFont }}
-                      className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                      className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                     >
-                      {card.loveStoryTitle || 'Duyên Hoa Sương Mai'}
+                      {card.loveStoryTitle || 'Chuyện Tình Hồng Đào'}
                     </h2>
-                    <p className="mt-3 text-[13px] leading-[1.82] text-[#455E77]">
+                    <p className="mt-3 text-[13px] leading-[1.82] text-[#66503C]">
                       {card.loveStoryText}
                     </p>
                   </div>
 
                   {timelineItems.length > 0 && (
-                    <div className="relative mt-6 space-y-5 border-l border-[#C5D5E4] pl-5">
+                    <div className="relative mt-6 space-y-5 border-l border-[#E2C9A2] pl-5">
                       {timelineItems.map((item, idx) => (
                         <div key={item.id || idx} className="relative">
-                          <span className="absolute -left-[25px] top-1.5 flex h-2.5 w-2.5 rotate-45 border border-[#C0A271] bg-white" />
+                          <span className="absolute -left-[25px] top-1.5 flex h-2.5 w-2.5 rotate-45 border border-[#C19B62] bg-[#FDF8F5]" />
                           <p
                             style={{ fontFamily: resolvedHeadingFont }}
-                            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9E8050]"
+                            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A88551]"
                           >
                             {item.time}
                           </p>
                           <h3
                             style={{ fontFamily: resolvedHeadingFont }}
-                            className="mt-0.5 text-[16px] font-semibold text-[#1E3349]"
+                            className="mt-0.5 text-[16px] font-semibold text-[#5E452C]"
                           >
                             {item.title}
                           </h3>
@@ -1532,9 +1567,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       ))}
                     </div>
                   )}
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
@@ -1542,18 +1577,18 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
              -------------------------------------------------------------------- */}
           {renderSection(
             'events',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6">
                 <div className="text-center">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                   >
                     Wedding Ceremony
                   </p>
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                    className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                   >
                     Chương Trình Hôn Lễ
                   </h2>
@@ -1563,19 +1598,19 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                   {(card.events || []).map((ev, idx) => {
                     const safeMapUrl = sanitizeExternalUrl(ev.mapUrl);
                     return (
-                      <PorcelainBotanicalCard
+                      <PeachBotanicalCard
                         key={ev.id || idx}
                         floralCorner={idx % 2 === 0 ? 'br' : 'tl'}
                         className="py-6 text-center"
                       >
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[18px] font-semibold uppercase tracking-[0.16em] text-[#1E3349]"
+                          className="text-[18px] font-semibold uppercase tracking-[0.16em] text-[#7D5E36]"
                         >
                           {ev.title}
                         </p>
 
-                        <div className="mt-2.5 flex items-center justify-center gap-2 text-[12.5px] font-medium text-[#5A7896]">
+                        <div className="mt-2.5 flex items-center justify-center gap-2 text-[12.5px] font-medium text-[#9A7A4E]">
                           <Clock className="h-3.5 w-3.5" />
                           <span>{ev.time}</span>
                           <span>•</span>
@@ -1583,20 +1618,20 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         </div>
 
                         {ev.lunarDate && (
-                          <p className="mt-0.5 text-[11px] italic text-[#7088A0]">
+                          <p className="mt-0.5 text-[11px] italic text-[#93795C]">
                             ({ev.lunarDate})
                           </p>
                         )}
 
-                        <PorcelainDivider className="my-3" />
+                        <GoldDiamondDivider className="my-3" />
 
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[15.5px] font-semibold text-[#1E3349]"
+                          className="text-[15.5px] font-semibold text-[#5C432B]"
                         >
                           {ev.venueName}
                         </p>
-                        <p className="mt-1 text-[12px] leading-relaxed text-[#526A82]">
+                        <p className="mt-1 text-[12px] leading-relaxed text-[#7A634C]">
                           {ev.address}
                         </p>
 
@@ -1605,38 +1640,38 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                             href={safeMapUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#B8CBE0] bg-white px-5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#1E3349] transition hover:border-[#1E3349] hover:bg-[#1E3349] hover:text-white"
+                            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#DFC69E] bg-white px-5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#836238] transition hover:border-[#A47E49] hover:bg-[#9D7844] hover:text-white"
                           >
                             <MapPin className="h-3.5 w-3.5" />
                             <span>Xem Chỉ Đường</span>
                           </a>
                         )}
-                      </PorcelainBotanicalCard>
+                      </PeachBotanicalCard>
                     );
                   })}
                 </div>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 6 — ALBUM KHOẢNH KHẮC SỨ XANH + LIGHTBOX
+              KHỐI 6 — ALBUM KHOẢNH KHẮC HỒNG ĐÀO + LIGHTBOX
              -------------------------------------------------------------------- */}
           {renderSection(
             'gallery',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6">
-                <PorcelainBotanicalCard floralCorner="both">
+                <PeachBotanicalCard floralCorner="both">
                   <div className="text-center">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                     >
                       Our Moments
                     </p>
                     <h2
                       style={{ fontFamily: resolvedScriptFont }}
-                      className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                      className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                     >
                       Album Khoảnh Khắc
                     </h2>
@@ -1649,7 +1684,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         onClick={() =>
                           isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
                         }
-                        className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#C5AB7E] bg-white p-1.5 shadow-xs"
+                        className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#DFC498] bg-white p-1.5 shadow-xs"
                       >
                         <img
                           src={galleryPhotos[0]}
@@ -1673,7 +1708,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                                   ? onSelectImageAsset?.(`gallery:${realIdx}`)
                                   : setLightboxIdx(realIdx)
                               }
-                              className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#D4E0EC] bg-white p-1 shadow-xs"
+                              className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#EAD8BB] bg-white p-1 shadow-xs"
                             >
                               <img
                                 src={url}
@@ -1687,9 +1722,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       </div>
                     )}
                   </div>
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
@@ -1697,23 +1732,23 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
              -------------------------------------------------------------------- */}
           {renderSection(
             'rsvp',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6">
-                <PorcelainBotanicalCard floralCorner="tl">
+                <PeachBotanicalCard floralCorner="tl">
                   <div className="text-center">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                     >
                       Kindly Reply
                     </p>
                     <h2
                       style={{ fontFamily: resolvedScriptFont }}
-                      className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                      className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                     >
                       Xác Nhận &amp; Lời Chúc
                     </h2>
-                    <p className="mt-1.5 text-[12.5px] text-[#526A82]">
+                    <p className="mt-1.5 text-[12.5px] text-[#7D654E]">
                       Rất mong nhận được xác nhận tham dự và lời chúc phúc từ bạn!
                     </p>
                   </div>
@@ -1725,7 +1760,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       value={rsvpName}
                       onChange={(e) => setRsvpName(e.target.value)}
                       placeholder="Họ và tên của bạn *"
-                      className="w-full rounded-xl border border-[#CFDCE8] bg-white px-3.5 py-2.5 text-[13px] text-[#1E3349] placeholder:text-[#869CB2] focus:border-[#5D7E9E] focus:outline-none"
+                      className="w-full rounded-xl border border-[#E5D2B5] bg-white px-3.5 py-2.5 text-[13px] text-[#5A432C] placeholder:text-[#AE9880] focus:border-[#B8935A] focus:outline-none"
                     />
 
                     <input
@@ -1733,7 +1768,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       value={rsvpPhone}
                       onChange={(e) => setRsvpPhone(e.target.value)}
                       placeholder="Số điện thoại (không bắt buộc)"
-                      className="w-full rounded-xl border border-[#CFDCE8] bg-white px-3.5 py-2.5 text-[13px] text-[#1E3349] placeholder:text-[#869CB2] focus:border-[#5D7E9E] focus:outline-none"
+                      className="w-full rounded-xl border border-[#E5D2B5] bg-white px-3.5 py-2.5 text-[13px] text-[#5A432C] placeholder:text-[#AE9880] focus:border-[#B8935A] focus:outline-none"
                     />
 
                     <div className="grid grid-cols-2 gap-2">
@@ -1749,8 +1784,8 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                           onClick={() => setRsvpSide(opt.id)}
                           className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
                             rsvpSide === opt.id
-                              ? 'border-[#1E3349] bg-[#1E3349] text-white'
-                              : 'border-[#CFDCE8] bg-white text-[#3F5872] hover:bg-[#F1F6FA]'
+                              ? 'border-[#8D6B3E] bg-[#8D6B3E] text-white'
+                              : 'border-[#E5D2B5] bg-white text-[#72593E] hover:bg-[#FCF5EC]'
                           }`}
                         >
                           {opt.label}
@@ -1764,8 +1799,8 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         onClick={() => setRsvpStatus('attending')}
                         className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
                           rsvpStatus === 'attending'
-                            ? 'border-[#5D7F9F] bg-[#5D7F9F] text-white'
-                            : 'border-[#CFDCE8] bg-white text-[#3F5872] hover:bg-[#F1F6FA]'
+                            ? 'border-[#B68F56] bg-[#B68F56] text-white'
+                            : 'border-[#E5D2B5] bg-white text-[#72593E] hover:bg-[#FCF5EC]'
                         }`}
                       >
                         Sẽ đến chung vui
@@ -1775,8 +1810,8 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         onClick={() => setRsvpStatus('declined')}
                         className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
                           rsvpStatus === 'declined'
-                            ? 'border-[#7E8C9A] bg-[#7E8C9A] text-white'
-                            : 'border-[#CFDCE8] bg-white text-[#3F5872] hover:bg-[#F1F6FA]'
+                            ? 'border-[#9B8570] bg-[#9B8570] text-white'
+                            : 'border-[#E5D2B5] bg-white text-[#72593E] hover:bg-[#FCF5EC]'
                         }`}
                       >
                         Tiếc quá, bận mất rồi
@@ -1784,23 +1819,23 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     </div>
 
                     {rsvpStatus === 'attending' && (
-                      <div className="flex items-center justify-between rounded-xl border border-[#CFDCE8] bg-white px-3.5 py-2">
-                        <span className="text-[12.5px] text-[#3F5872]">Số người tham dự</span>
+                      <div className="flex items-center justify-between rounded-xl border border-[#E5D2B5] bg-white px-3.5 py-2">
+                        <span className="text-[12.5px] text-[#72593E]">Số người tham dự</span>
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.max(1, c - 1))}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#C6D5E4] bg-[#F5F9FC] text-sm font-semibold text-[#1E3349]"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E2CCA8] bg-[#FDF8F2] text-sm font-semibold text-[#7A5B34]"
                           >
                             -
                           </button>
-                          <span className="min-w-[24px] text-center text-sm font-semibold text-[#1E3349]">
+                          <span className="min-w-[24px] text-center text-sm font-semibold text-[#5C432B]">
                             {rsvpCount}
                           </span>
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.min(20, c + 1))}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#C6D5E4] bg-[#F5F9FC] text-sm font-semibold text-[#1E3349]"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E2CCA8] bg-[#FDF8F2] text-sm font-semibold text-[#7A5B34]"
                           >
                             +
                           </button>
@@ -1813,7 +1848,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       value={rsvpWish}
                       onChange={(e) => setRsvpWish(e.target.value)}
                       placeholder="Gửi lời chúc ngọt ngào đến cô dâu & chú rể..."
-                      className="w-full resize-none rounded-xl border border-[#CFDCE8] bg-white px-3.5 py-2.5 text-[13px] text-[#1E3349] placeholder:text-[#869CB2] focus:border-[#5D7E9E] focus:outline-none"
+                      className="w-full resize-none rounded-xl border border-[#E5D2B5] bg-white px-3.5 py-2.5 text-[13px] text-[#5A432C] placeholder:text-[#AE9880] focus:border-[#B8935A] focus:outline-none"
                     />
 
                     {rsvpError && (
@@ -1832,7 +1867,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     <button
                       type="submit"
                       disabled={rsvpSubmitting}
-                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1E3349] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#F7ECD6] shadow-sm transition hover:bg-[#152638] disabled:opacity-60"
+                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A9844E] via-[#987440] to-[#866434] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#FFFBF4] shadow-sm transition hover:brightness-105 disabled:opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi Xác Nhận & Lời Chúc'}</span>
@@ -1840,25 +1875,25 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                   </form>
 
                   {wishes.length > 0 && (
-                    <div className="mt-6 border-t border-[#DCE6F0] pt-5">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#66829E]">
+                    <div className="mt-6 border-t border-[#ECDCC2] pt-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A88653]">
                         Lời Chúc Mới Nhất ({wishes.length})
                       </p>
                       <div className="mt-3 max-h-[240px] space-y-2.5 overflow-y-auto pr-1">
                         {wishes.slice(0, 12).map((w) => (
                           <div
                             key={w.id}
-                            className="rounded-xl border border-[#DCE6F0] bg-white p-3"
+                            className="rounded-xl border border-[#ECDCC2] bg-white p-3"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12.5px] font-semibold text-[#1E3349]">
+                              <span className="text-[12.5px] font-semibold text-[#5C432B]">
                                 {w.authorName}
                               </span>
-                              <span className="text-[10px] text-[#7D94AB]">
+                              <span className="text-[10px] text-[#A38A6E]">
                                 {formatRelativeDateVi(w.createdAt)}
                               </span>
                             </div>
-                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#465F78]">
+                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#6E563F]">
                               {w.message}
                             </p>
                           </div>
@@ -1866,54 +1901,54 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       </div>
                     </div>
                   )}
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 8 — PHONG THƯ SỨ XANH DẤU SÁP ÁNH KIM MỪNG CƯỚI (ẨN HOÀN TOÀN QR!)
+              KHỐI 8 — PHONG THƯ LỤA HỒNG ĐÀO DẤU SÁP ÁNH KIM MỪNG CƯỚI (ẨN QR!)
              -------------------------------------------------------------------- */}
           {renderSection(
             'gift',
-            <PorcelainReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PeachReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="px-5 py-6 text-center">
-                <PorcelainBotanicalCard floralCorner="br">
+                <PeachBotanicalCard floralCorner="br">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#66829E]"
+                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#A88653]"
                   >
                     Wedding Gift
                   </p>
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-1 text-[34px] leading-tight text-[#1E3349]"
+                    className="mt-1 text-[34px] leading-tight text-[#8F6D3F]"
                   >
                     Hộp Mừng Cưới
                   </h2>
-                  <p className="mx-auto mt-1.5 max-w-[300px] text-[12.5px] leading-relaxed text-[#526A82]">
+                  <p className="mx-auto mt-1.5 max-w-[300px] text-[12.5px] leading-relaxed text-[#7D654E]">
                     Tình cảm và lời chúc phúc của bạn là món quà quý giá nhất. Nếu muốn gửi chút
-                    tâm ý từ xa, chạm nhẹ vào phong thư sứ xanh bên dưới nhé.
+                    tâm ý từ xa, chạm nhẹ vào phong thư hồng đào bên dưới nhé.
                   </p>
 
-                  {/* Wedgwood Sapphire & Porcelain Sealed Blessing Envelope (Zero Exposed QR!) */}
+                  {/* Concealed QR: Blush-Peach & Champagne-Gold Wax-Sealed Blessing Envelope */}
                   <div className="mt-6 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setGiftModalOpen(true)}
-                      aria-label="Chạm mở phong thư sứ xanh mừng cưới"
-                      className="group relative w-full max-w-[306px] cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5D7E9E]"
+                      aria-label="Chạm mở phong thư hồng đào mừng cưới"
+                      className="group relative w-full max-w-[306px] cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8935A]"
                     >
                       <div
                         style={{
                           background:
-                            'linear-gradient(155deg, #27425E 0%, #1D334A 60%, #152536 100%)',
+                            'linear-gradient(155deg, #FFFDFB 0%, #FBEEE6 58%, #F4DFD3 100%)',
                           boxShadow:
-                            '0 22px 44px -18px rgba(24,42,60,0.48), 0 4px 12px rgba(24,42,60,0.16)',
+                            '0 22px 44px -18px rgba(154,114,66,0.34), 0 4px 12px rgba(154,114,66,0.12)',
                         }}
-                        className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[18px] border border-[#C6AB7B]/75 transition-transform duration-500 ease-out group-hover:-translate-y-1"
+                        className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[18px] border border-[#DFC498] transition-transform duration-500 ease-out group-hover:-translate-y-1"
                       >
-                        <div className="pointer-events-none absolute inset-2.5 rounded-[12px] border border-[#D8C299]/40" />
+                        <div className="pointer-events-none absolute inset-2.5 rounded-[12px] border border-[#D4B582]/55" />
 
                         <svg
                           viewBox="0 0 320 210"
@@ -1923,17 +1958,17 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         >
                           <path
                             d="M0 210 L118 118 M320 210 L202 118"
-                            stroke="#C8AE80"
+                            stroke="#CFAF7A"
                             strokeWidth="1"
-                            strokeOpacity="0.45"
+                            strokeOpacity="0.55"
                           />
                           <path
                             d="M0 0 L160 124 L320 0 Z"
-                            fill="#2E4C6B"
-                            fillOpacity="0.88"
-                            stroke="#D4BC91"
+                            fill="#F9EAE1"
+                            fillOpacity="0.92"
+                            stroke="#D4B582"
                             strokeWidth="1.2"
-                            strokeOpacity="0.65"
+                            strokeOpacity="0.8"
                           />
                         </svg>
 
@@ -1941,22 +1976,22 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                         <div
                           style={{
                             background:
-                              'radial-gradient(circle at 30% 24%, #FFF8EC 0%, #DFC699 54%, #AE8E57 100%)',
+                              'radial-gradient(circle at 30% 24%, #FFF9EC 0%, #E1C391 54%, #B28B52 100%)',
                             boxShadow:
-                              '0 10px 20px -6px rgba(10,18,28,0.55), inset 0 1.5px 4px rgba(255,255,255,0.9)',
+                              '0 10px 20px -6px rgba(130,94,48,0.45), inset 0 1.5px 4px rgba(255,255,255,0.9)',
                           }}
-                          className="absolute left-1/2 top-[56%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#F5E7CE] transition-transform duration-500 group-hover:scale-108"
+                          className="absolute left-1/2 top-[56%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FFF4E0] transition-transform duration-500 group-hover:scale-108"
                         >
                           <span
                             style={{ fontFamily: resolvedScriptFont }}
-                            className="text-[17px] font-bold leading-none text-[#1E3349]"
+                            className="text-[17px] font-bold leading-none text-[#6C4D27]"
                           >
                             {monogram}
                           </span>
                         </div>
 
                         <div className="absolute inset-x-0 bottom-3.5 z-20 flex justify-center">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4BC91]/70 bg-black/35 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F7ECD6] backdrop-blur-xs transition group-hover:bg-[#D4BC91] group-hover:text-[#1A2D41]">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC69E] bg-white/92 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#836238] backdrop-blur-xs transition group-hover:bg-[#9D7844] group-hover:text-white">
                             <Gift className="h-3 w-3" />
                             <span>Chạm mở thư mừng cưới</span>
                           </span>
@@ -1964,28 +1999,28 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       </div>
                     </button>
                   </div>
-                </PorcelainBotanicalCard>
+                </PeachBotanicalCard>
               </section>
-            </PorcelainReveal>
+            </PeachReveal>
           )}
 
-          {/* COHESIVE PORCELAIN HYDRANGEA CLOSING FOOTER */}
+          {/* COHESIVE PEACH-ROSE & CHAMPAGNE-GOLD CLOSING FOOTER */}
           <footer className="px-5 pb-6 pt-3 text-center">
-            <PorcelainBotanicalCard floralCorner="both" className="py-9">
+            <PeachBotanicalCard floralCorner="both" className="py-9">
               <p
                 style={{ fontFamily: resolvedScriptFont }}
-                className="text-[40px] leading-none text-[#1E3349]"
+                className="text-[40px] leading-none text-[#9B7949]"
               >
                 Thank You
               </p>
-              <p className="mx-auto mt-2.5 max-w-[285px] text-[12.5px] leading-relaxed text-[#526A82]">
+              <p className="mx-auto mt-2.5 max-w-[285px] text-[12.5px] leading-relaxed text-[#7D654E]">
                 Cảm ơn bạn đã dành thời gian quý báu đến chung vui và chúc phúc cho ngày trọng đại
                 của chúng mình!
               </p>
-              <PorcelainDivider className="my-4" />
+              <GoldDiamondDivider className="my-4" />
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
-                className="text-[13.5px] font-semibold uppercase tracking-[0.24em] text-[#9D8051]"
+                className="text-[13.5px] font-semibold uppercase tracking-[0.24em] text-[#A3814E]"
               >
                 {groomShort} &amp; {brideShort}
               </p>
@@ -1993,12 +2028,12 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               <button
                 type="button"
                 onClick={handleReplayOpening}
-                className="mt-5 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C6D5E4] bg-white px-4 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#1E3349] transition hover:bg-[#F2F7FB]"
+                className="mt-5 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#E2CCA8] bg-white px-4 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#84643A] transition hover:bg-[#FCF5EC]"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>Xem lại mở khóa sứ xanh</span>
+                <span>Xem lại mở thiệp</span>
               </button>
-            </PorcelainBotanicalCard>
+            </PeachBotanicalCard>
           </footer>
         </main>
 
@@ -2017,7 +2052,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               onClick={toggleMusic}
               aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
               title={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6D5E4] bg-white/94 text-[#1E3349] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2CCA8] bg-white/94 text-[#8C6A3D] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
             >
               {isMusicPlaying ? (
                 <Music className="h-4 w-4 animate-spin" style={{ animationDuration: '5s' }} />
@@ -2034,7 +2069,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               <CompactAutoScrollButton
                 isAutoScrolling={isAutoScrolling}
                 onToggle={toggleAutoScroll}
-                variant="delft-blue"
+                variant="ivory-gold"
               />
             </div>
           )}
@@ -2051,7 +2086,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
         />
       )}
 
-      {/* VIETQR GIFT MODAL (Opens ONLY when guest taps the sealed porcelain letter) */}
+      {/* VIETQR GIFT MODAL (Opens ONLY when guest taps the sealed blush-peach letter) */}
       <Suspense fallback={null}>
         {giftModalOpen && (
           <DigitalGiftModal
@@ -2123,7 +2158,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       )}
 
       <style>{`
-        @keyframes porcelainRingBloom {
+        @keyframes peachRingBloom {
           0% {
             opacity: 0.85;
             transform: scale(0.5);
@@ -2133,7 +2168,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
             transform: scale(2.8);
           }
         }
-        @keyframes porcelainLocketSpiral {
+        @keyframes peachLocketSpiral {
           0% {
             opacity: 0;
             transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);

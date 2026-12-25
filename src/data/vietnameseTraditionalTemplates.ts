@@ -1905,16 +1905,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FFFFFF',
   },
 
-  // T2T-001 (MIỄN PHÍ — REDESIGNED): Sương Mai Cẩm Tú Cầu — Porcelain Hydrangea Couture
+  // T2T-001 (MIỄN PHÍ): Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ
   {
     id: 'tpl-vn-vom-hoa-hong-dao-anh-kim',
     slug: 'hoang-minh-bao-anh-vom-hoa-hong-dao',
-    templateName: 'Sương Mai Cẩm Tú Cầu — Porcelain Couture',
+    templateName: 'Vòm Hoa Hồng Đào — Ánh Kim Mộng Mơ',
     subtitle:
-      'Phong cách Sứ Xanh Wedgwood & Vòm Kiến Trúc Ánh Kim thanh lịch, tranh màu nước Cẩm Tú Cầu xanh Pháp & Lan Hồ Điệp trắng thiết kế riêng, khung ảnh vòm triển lãm, dải đếm ngược Sapphire tương phản và hiệu ứng mở khóa Locket Sứ Xanh tách chéo độc bản — Miễn phí',
+      'Phong cách Màu Nước Hồng Đào & Vòm Ánh Kim Giật Cấp mộng mơ, cụm hoa hồng Austin đào phớt & lá sage thanh thoát, chân dung cặp đôi hòa mây bokeh vàng ấm và hiệu ứng mở khóa Locket Ánh Kim tách chéo độc bản — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Sứ Xanh Cẩm Tú Cầu',
-    tags: ['Miễn phí', 'Cẩm Tú Cầu', 'Lan Trắng', 'Sứ Xanh', 'Mới'],
+    categoryLabel: 'Hoa Hồng Đào Ánh Kim',
+    tags: ['Miễn phí', 'Hoa Hồng Đào', 'Vòm Ánh Kim', 'Mộng Mơ', 'Mới'],
     coverLayout: 'vn-vom-hoa-hong-dao-anh-kim',
     themeId: 'modern-ivory',
     isVip: false,
@@ -1930,15 +1930,15 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideFather: 'Ông Vũ Đình Khôi',
     brideMother: 'Bà Trần Thị Thu Hương',
     brideAddress: 'Quận 7, TP. Hồ Chí Minh',
-    heroPhoto: '/images/vn-wedding/couple-studio-ivory.webp',
+    heroPhoto: '/images/vn-wedding/peach-arch-couple-portrait.jpg',
     groomAvatar: '/images/vn-wedding/groom-vest-classic.webp',
     brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
     gallery: [
+      '/images/vn-wedding/peach-arch-couple-portrait.jpg',
       '/images/vn-wedding/couple-studio-ivory.webp',
       '/images/vn-wedding/couple-garden-sunlight.webp',
       '/images/vn-wedding/couple-dalat-pine.webp',
       '/images/vn-wedding/couple-aodai-ivory.webp',
-      '/images/vn-wedding/couple-editorial-bw.webp',
       '/images/vn-wedding/couple-aodai-red.webp',
     ],
     dateDisplay: 'Chủ Nhật, 15 Tháng 09, 2026',
@@ -1947,15 +1947,15 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     targetIsoDate: '2026-09-15T17:00:00+07:00',
     ceremonyTitle: 'Lễ Thành Hôn',
     ceremonyTime: '17:00',
-    venueName: 'Sảnh Cẩm Tú Cầu — White Palace Phạm Văn Đồng',
+    venueName: 'Sảnh Hồng Đào — White Palace Phạm Văn Đồng',
     address: '108 Phạm Văn Đồng, TP. Thủ Đức, TP. HCM',
-    storyTitle: 'Duyên Hoa Sương Mai',
+    storyTitle: 'Chuyện Tình Hồng Đào',
     storyText:
-      'Giữa sắc xanh dịu dàng của hoa cẩm tú cầu và hương lan trắng tinh khôi, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn đến chung vui và chúc phúc.',
+      'Giữa sắc hồng đào dịu ngọt và ánh vàng mộng mơ, chúng mình hạnh phúc nắm tay nhau bước vào hành trình trăm năm — trân trọng kính mời bạn đến chung vui và chúc phúc.',
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#1E3349',
-    bgColor: '#FBFBF9',
+    accentColor: '#B8955E',
+    bgColor: '#FDF8F5',
   },
 
   // 3. Thiệp Mẫu Đơn Hồng Phấn — Vườn Xuân Lãng Mạn (Free)

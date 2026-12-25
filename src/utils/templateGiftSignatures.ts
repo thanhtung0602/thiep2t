@@ -928,6 +928,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Thư Mừng Cưới Hồng Đào',
     ctaLabel: 'Mở Thư Mừng Cưới',
   },
+  'vn-moc-lan-khung-cheo-thiep-in': {
+    vessel: 'double-gate-keepsake',
+    palette: 'sage-botanical',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Thư Mộc Lan Mừng Cưới',
+    ctaLabel: 'Mở Phong Thư Mừng Cưới',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     vessel: 'double-gate-keepsake',
     palette: 'blush-peony',

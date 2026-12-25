@@ -667,6 +667,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'heart-locket',
     revealTransition: 'zoom-portal',
   },
+  'vn-moc-lan-khung-cheo-thiep-in': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     architecture: 'cover-velvet-blossom',
     cameraEntry: 'orbital-sweep-left',

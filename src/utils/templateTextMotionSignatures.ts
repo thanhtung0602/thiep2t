@@ -514,6 +514,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.4,
   ]),
+  'vn-moc-lan-khung-cheo-thiep-in': sig([
+    'calligraphy-ink-reveal', 'gold-shimmer', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.6,
+  ]),
 };
 
 /**

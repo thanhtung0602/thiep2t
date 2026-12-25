@@ -4554,7 +4554,137 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (MIỄN PHÍ): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
+      {/* T2T-001 (MIỄN PHÍ — ĐỘC BẢN MỚI): Mộc Lan Khung Chéo — Thiệp In Song Cột */}
+      {layout === 'vn-moc-lan-khung-cheo-thiep-in' && (
+        <div
+          style={{
+            backgroundColor: '#DDE4D7',
+            backgroundImage:
+              'radial-gradient(circle at 18% 18%, rgba(255,255,255,0.45) 0%, transparent 55%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden p-2.5 text-center text-[#2F3624]"
+        >
+          {/* TOP MINIATURE SHEET: LANDSCAPE "SAVE THE DATE" DUAL-TILTED FRAME */}
+          <div className="relative flex aspect-[1.45/1] w-full flex-col items-center justify-center overflow-hidden rounded-[2px] border border-[#CFD7C5] bg-white px-2.5 py-2 shadow-[0_8px_18px_-8px_rgba(40,50,30,0.28)]">
+            <svg
+              viewBox="0 0 220 152"
+              fill="none"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+            >
+              <rect x="11" y="11" width="198" height="130" stroke="#5C5C44" strokeWidth="0.9" />
+              <rect
+                x="11"
+                y="11"
+                width="198"
+                height="130"
+                transform="rotate(-2.1 110 76)"
+                stroke="#6C6A4E"
+                strokeWidth="0.9"
+              />
+            </svg>
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/magnolia-corner-tl.jpg"
+              alt=""
+              className="pointer-events-none absolute -left-1.5 -top-1.5 z-20 w-[44%] mix-blend-multiply"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/magnolia-corner-br.jpg"
+              alt=""
+              className="pointer-events-none absolute -bottom-1.5 -right-1.5 z-20 w-[42%] mix-blend-multiply"
+            />
+            <div className="relative z-30 flex flex-col items-center">
+              <p
+                style={{ fontFamily: '"Dancing Script", cursive' }}
+                className={`leading-none text-[#444D31] ${compact ? 'text-[14px]' : 'text-[19px]'}`}
+              >
+                Save the Date
+              </p>
+              <p
+                className={`mt-1 font-medium uppercase tracking-[0.12em] text-[#323926] ${
+                  compact ? 'text-[4.8px]' : 'text-[6px]'
+                }`}
+              >
+                {groomName} <span className="text-[#A38B49]">&amp;</span> {brideName}
+              </p>
+              <p
+                className={`mt-0.5 tracking-[0.18em] text-[#60694F] ${
+                  compact ? 'text-[4.5px]' : 'text-[5.5px]'
+                }`}
+              >
+                24 / 11 / 2026
+              </p>
+            </div>
+          </div>
+
+          {/* BOTTOM MINIATURE SHEET: TWO-COLUMN VERTICAL RULE PRINTED SPREAD */}
+          <div className="relative grid aspect-[1.45/1] w-full grid-cols-2 divide-x divide-[#747E5E]/55 overflow-hidden rounded-[2px] border border-[#CFD7C5] bg-white px-2 py-2 shadow-[0_8px_18px_-8px_rgba(40,50,30,0.28)]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/magnolia-corner-br.jpg"
+              alt=""
+              className="pointer-events-none absolute -right-2 -top-2 z-0 w-14 -scale-y-100 opacity-90 mix-blend-multiply"
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/magnolia-corner-tl.jpg"
+              alt=""
+              className="pointer-events-none absolute -bottom-2 -left-2 z-0 w-14 -scale-y-100 opacity-90 mix-blend-multiply"
+            />
+
+            <div className="relative z-10 flex flex-col items-center justify-center pr-1">
+              <span
+                style={{ fontFamily: '"Dancing Script", cursive' }}
+                className={`leading-none text-[#3C4230] ${compact ? 'text-[11px]' : 'text-[14px]'}`}
+              >
+                T/N
+              </span>
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`mt-1 font-semibold text-[#A68B46] ${compact ? 'text-[5.5px]' : 'text-[7px]'}`}
+              >
+                Vào hồi 11h00
+              </span>
+              <span
+                style={{ fontFamily: '"Dancing Script", cursive' }}
+                className={`mt-1 text-[#454E33] ${compact ? 'text-[8px]' : 'text-[10px]'}`}
+              >
+                Kính gửi
+              </span>
+            </div>
+
+            <div className="relative z-10 flex flex-col items-center justify-center pl-1">
+              <span
+                className={`font-semibold uppercase tracking-[0.1em] text-[#353D29] ${
+                  compact ? 'text-[4.2px]' : 'text-[5.2px]'
+                }`}
+              >
+                TRÂN TRỌNG KÍNH MỜI
+              </span>
+              <span
+                style={{ fontFamily: '"Dancing Script", cursive' }}
+                className={`mt-1 leading-tight text-[#434C32] ${compact ? 'text-[7px]' : 'text-[9px]'}`}
+              >
+                {groomName} ♥ {brideName}
+              </span>
+              <span
+                className={`mt-1 font-semibold text-[#A68B46] ${compact ? 'text-[4.5px]' : 'text-[5.5px]'}`}
+              >
+                24 - 11 - 2026
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div
           style={{

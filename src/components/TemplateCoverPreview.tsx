@@ -4686,33 +4686,44 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Phấn Cô Dâu Màu Nước — Bướm Ánh Kim & Linh Lan */}
+      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước */}
       {layout === 'vn-hong-phan-co-dau-mau-nuoc' && (
         <div
           style={{
-            backgroundColor: '#E6D2C9',
-            backgroundImage: 'url("/images/vn-wedding/blush-watercolor-paper-bg.webp")',
+            backgroundColor: '#E5D0C6',
+            backgroundImage: 'url("/images/vn-wedding/blush-pearl-champagne-bg-v2.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'top center',
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#5B2230]"
         >
-          {/* Soft Pearl Arch Inner Outline Letting Natural Pearlescent Blush-Champagne Paper Shine Through */}
-          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#C49A8E]/80 bg-[#F7EDE8]/22" />
+          {/* Soft Pearl Arch Inner Outline Letting Natural Pearlescent Embossed Shell Paper Shine Through */}
+          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#BFA095]/85 bg-[#FFF9F6]/14" />
 
-          {/* Top-Right Champagne-Gold Watercolor Butterflies & White Lily-of-the-Valley */}
+          {/* Top-Center Couture Blush Satin Silk Bow & Magnolia Pearl Bud */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/blush-pearl-satin-bow.webp"
+            alt=""
+            className={`pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 object-contain drop-shadow-[0_3px_6px_rgba(91,34,48,0.16)] ${
+              compact ? 'w-7' : 'w-10'
+            }`}
+          />
+
+          {/* Top-Right Airy Champagne-Gold Butterflies & Slender Lily Sprig */}
           <img
             loading="lazy"
             decoding="async"
             src="/images/vn-wedding/blush-butterfly-lily.webp"
             alt=""
-            className={`pointer-events-none absolute -right-1 top-0 z-20 object-contain ${
-              compact ? 'w-14' : 'w-20'
+            className={`pointer-events-none absolute -right-1 top-2 z-20 object-contain opacity-90 ${
+              compact ? 'w-11' : 'w-16'
             }`}
           />
 
           {/* Top "THE WEDDING OF" + "THIỆP MỜI" + Script Couple Names + Date */}
-          <div className="relative z-30 mt-3 flex flex-col items-center">
+          <div className={`relative z-30 flex flex-col items-center ${compact ? 'mt-5' : 'mt-7'}`}>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
               className={`font-semibold uppercase tracking-[0.22em] text-[#A26578] ${

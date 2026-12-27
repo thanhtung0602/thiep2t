@@ -65,7 +65,8 @@ const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 /** Bespoke watercolor & fine-art transparent WebP assets */
 const BLUSH_COUPLE_WATERCOLOR = '/images/vn-wedding/blush-watercolor-couple.webp';
 const BLUSH_BUTTERFLY_LILY = '/images/vn-wedding/blush-butterfly-lily.webp';
-const BLUSH_WATERCOLOR_PAPER_BG = '/images/vn-wedding/blush-watercolor-paper-bg.webp';
+const BLUSH_PEARL_SATIN_BOW = '/images/vn-wedding/blush-pearl-satin-bow.webp';
+const BLUSH_WATERCOLOR_PAPER_BG = '/images/vn-wedding/blush-pearl-champagne-bg-v2.webp';
 const BLUSH_GIFT_ENVELOPES = '/images/vn-wedding/blush-watercolor-gifts.webp';
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
 const DEFAULT_GALLERY_FALLBACK = [
@@ -137,23 +138,33 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** Signature Reference Flourish Divider (Fine Rose-Gold Scrollwork Directly on Blush Paper) */
+/** Signature Pearlescent Scallop-Shell & Diamond Filigree Divider (Echoes Embossed Cardstock — Zero Wreaths!) */
 const BlushFlourishDivider: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div
     aria-hidden="true"
-    className={`pointer-events-none mx-auto flex max-w-[230px] items-center justify-center gap-2.5 py-2 ${className}`}
+    className={`pointer-events-none mx-auto flex max-w-[240px] items-center justify-center gap-2.5 py-2.5 ${className}`}
   >
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#CFA2B1]/60 to-[#C88EA0]" />
-    <svg viewBox="0 0 44 16" fill="none" className="h-4 w-11 text-[#B7778B]">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B8887F]/55 to-[#B6827B]" />
+    <svg viewBox="0 0 56 20" fill="none" className="h-5 w-14 text-[#9B6369]">
+      {/* Embossed miniature Art-Deco pearl scallop fan */}
       <path
-        d="M2 8 C8 3, 14 3, 19 8 C14 13, 8 13, 2 8 Z M42 8 C36 3, 30 3, 25 8 C30 13, 36 13, 42 8 Z"
+        d="M28 16 L28 4 M28 16 L21 6.5 M28 16 L35 6.5 M28 16 L16.5 11.5 M28 16 L39.5 11.5"
         stroke="currentColor"
         strokeWidth="0.9"
+        strokeLinecap="round"
         strokeOpacity="0.82"
       />
-      <circle cx="22" cy="8" r="2.2" fill="#D5AD6F" />
+      <path
+        d="M15.5 13 C18 6.5, 22.5 3.5, 28 3.5 C33.5 3.5, 38 6.5, 40.5 13"
+        stroke="#C89B62"
+        strokeWidth="0.95"
+        strokeLinecap="round"
+      />
+      <circle cx="28" cy="16.2" r="2.1" fill="#D5AD6F" />
+      <circle cx="9" cy="10" r="1.4" fill="#B8887F" fillOpacity="0.7" />
+      <circle cx="47" cy="10" r="1.4" fill="#B8887F" fillOpacity="0.7" />
     </svg>
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#CFA2B1]/60 to-[#C88EA0]" />
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#B8887F]/55 to-[#B6827B]" />
   </div>
 );
 
@@ -755,9 +766,9 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   const isGliding = openPhase === 'gliding' || openPhase === 'open';
   const showOpeningOverlay = !isOpen && openPhase !== 'open';
 
-  /** Continuous unbroken pearlescent blush-champagne cotton paper canvas */
+  /** Continuous unbroken pearlescent blush-champagne embossed scalloped shell cardstock */
   const seamlessBlushCanvasStyle: React.CSSProperties = {
-    backgroundColor: '#E6D2C9',
+    backgroundColor: '#E5D0C6',
     backgroundImage: `url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
     backgroundSize: '100% auto',
     backgroundRepeat: 'repeat-y',
@@ -774,7 +785,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
         fontSize: `${14 * fontScale}px`,
       }}
       className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#4A2E35] ${
-        isMobileFrame ? 'bg-[#E6D2C9]' : 'bg-[#D7C1B7] sm:py-6'
+        isMobileFrame ? 'bg-[#E5D0C6]' : 'bg-[#F2ECE7] sm:py-6'
       }`}
     >
       {/* Pure GPU keyframes for pearl wax seal pulse, rose-gold ripple & watercolor petals */}
@@ -1111,15 +1122,15 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 <defs>
                   <path id={archCurveUid} d="M 46,162 A 144,144 0 0,1 190,26" />
                 </defs>
-                {/* Soft luminous veil inside arch letting real pearlescent blush-champagne paper breathe through */}
+                {/* Soft luminous veil inside arch letting real pearlescent embossed shell paper shine through */}
                 <rect
                   x="30"
                   y="14"
                   width="320"
                   height="472"
                   rx="160"
-                  fill="rgba(247, 237, 232, 0.22)"
-                  stroke="#C49A8E"
+                  fill="rgba(255, 250, 247, 0.14)"
+                  stroke="#BFA095"
                   strokeWidth="1.25"
                 />
                 <rect
@@ -1145,40 +1156,51 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 </text>
               </svg>
 
-              {/* Top-Right Ethereal Champagne-Gold Butterflies & White Lily-of-the-Valley (Replaces Old Floral Wreath!) */}
+              {/* Top-Center Couture Blush Satin Silk Bow & Magnolia Pearl Bud (ZERO Floral Wreath!) */}
+              <img
+                src={BLUSH_PEARL_SATIN_BOW}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="pointer-events-none absolute left-1/2 top-0 z-30 w-[68px] -translate-x-1/2 drop-shadow-[0_6px_12px_rgba(91,34,48,0.16)] sm:w-[74px]"
+              />
+
+              {/* Top-Right Airy Champagne-Gold Butterflies & Slender Lily Sprig */}
               <img
                 src={BLUSH_BUTTERFLY_LILY}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -right-2 -top-1 z-20 w-36 sm:w-40"
+                className="pointer-events-none absolute -right-1 top-5 z-20 w-28 opacity-90 sm:w-32"
               />
 
-              {/* Subtle Bottom-Left Minimal Rose-Gold Starburst & Diamond Ornament */}
+              {/* Bottom-Left Delicate Pearl Heart & Champagne Starburst Icon */}
               <svg
                 viewBox="0 0 64 64"
                 fill="none"
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-6 left-2 z-20 h-14 w-14 text-[#CFA2B1] opacity-85"
+                className="pointer-events-none absolute bottom-6 left-2 z-20 h-14 w-14 opacity-90"
               >
                 <path
-                  d="M20 8 L22.5 18.5 L33 21 L22.5 23.5 L20 34 L17.5 23.5 L7 21 L17.5 18.5 Z"
+                  d="M20 10 L22.2 19.2 L31.5 21.5 L22.2 23.8 L20 33 L17.8 23.8 L8.5 21.5 L17.8 19.2 Z"
                   fill="#E4C18A"
-                  fillOpacity="0.45"
-                  stroke="#CFA166"
+                  fillOpacity="0.48"
+                  stroke="#BA8C55"
                   strokeWidth="0.9"
                 />
                 <path
-                  d="M42 36 L43.4 42 L49 43.4 L43.4 44.8 L42 50.8 L40.6 44.8 L35 43.4 L40.6 42 Z"
-                  fill="#DFB1C0"
-                  fillOpacity="0.65"
+                  d="M42 42 C42 42, 34.5 36.8, 34.5 31.8 C34.5 29.2, 36.6 27.4, 39 27.4 C40.5 27.4, 41.5 28.2, 42 29.3 C42.5 28.2, 43.5 27.4, 45 27.4 C47.4 27.4, 49.5 29.2, 49.5 31.8 C49.5 36.8, 42 42, 42 42 Z"
+                  fill="#DFB6AE"
+                  fillOpacity="0.42"
+                  stroke="#A86D73"
+                  strokeWidth="1"
                 />
-                <circle cx="38" cy="18" r="1.8" fill="#D5AD6F" />
-                <circle cx="14" cy="46" r="1.5" fill="#CFA2B1" />
+                <circle cx="38" cy="18" r="1.9" fill="#D5AD6F" />
+                <circle cx="14" cy="46" r="1.6" fill="#C4968C" />
               </svg>
 
               {/* Center Typography Matching Reference Cover */}
-              <div className="relative z-30 mt-3 flex w-full flex-col items-center">
+              <div className="relative z-30 mt-10 flex w-full flex-col items-center">
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
                   className="text-[20px] font-bold uppercase tracking-[0.22em] text-[#C86B82] sm:text-[22px]"
@@ -1243,8 +1265,16 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               />
             </div>
 
-            {/* Open-Air Arch-Masked Real Couple Portrait Directly on Blush Paper */}
-            <div className="relative mx-auto mt-6 max-w-[292px]">
+            {/* Open-Air Arch-Masked Real Couple Portrait Directly on Pearlescent Blush Paper */}
+            <div className="relative mx-auto mt-8 max-w-[292px]">
+              {/* Couture Miniature Blush Satin Silk Bow Crowning Portrait Arch */}
+              <img
+                src={BLUSH_PEARL_SATIN_BOW}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="pointer-events-none absolute -top-7 left-1/2 z-30 w-16 -translate-x-1/2 drop-shadow-[0_6px_12px_rgba(91,34,48,0.18)]"
+              />
               <div
                 data-image-asset="hero"
                 role="button"
@@ -2105,13 +2135,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
             </BlushReveal>
           )}
 
-          {/* Watercolor "Thank you" Footer Matching Back Panel of Reference Card */}
+          {/* Couture Satin Bow & "Thank you" Footer Directly on Pearlescent Blush Paper */}
           <footer className="relative overflow-hidden px-5 pt-4 text-center">
             <img
-              src={BLUSH_BUTTERFLY_LILY}
+              src={BLUSH_PEARL_SATIN_BOW}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -left-2 w-24 -scale-x-100 opacity-75"
+              className="pointer-events-none mx-auto mb-1 w-14 drop-shadow-[0_4px_10px_rgba(91,34,48,0.14)]"
             />
 
             <BlushFlourishDivider />

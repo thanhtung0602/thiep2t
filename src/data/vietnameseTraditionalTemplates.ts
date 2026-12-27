@@ -1798,16 +1798,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#F2F0E8',
   },
 
-  // T2T-001 MỚI NHẤT (MIỄN PHÍ — LIỀN MẠCH KHÔNG KHUNG): Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào
+  // T2T-001 MỚI NHẤT (MIỄN PHÍ — LIỀN MẠCH KHÔNG KHUNG): Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước
   {
     id: 'tpl-vn-hong-phan-co-dau-mau-nuoc',
     slug: 'bao-tram-trung-thanh-hong-phan-mau-nuoc',
-    templateName: 'Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào',
+    templateName: 'Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước',
     subtitle:
-      'Thiệp cưới trên nền giấy cotton màu nước loang hồng đào – kem ngọc trai thủ công liền mạch không chia khung, điểm tranh màu nước cô dâu váy hồng & chú rể, đôi bướm ánh kim cùng hoa linh lan trắng và hiệu ứng mở phong bì nắp V 2D đóng dấu sáp ngọc trai siêu mượt — Miễn phí',
+      'Thiệp cưới trên nền giấy ánh ngọc trai hồng champagne dập nổi họa tiết vỏ sò liền mạch từ đầu đến cuối, điểm nơ lụa satin đính nụ hoa mộc lan ngọc trai, tranh màu nước cô dâu chú rể, bướm ánh kim & hiệu ứng mở phong bì nắp V 2D đóng dấu sáp ngọc trai siêu mượt — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Màu Nước & Bướm Ánh Kim',
-    tags: ['Miễn phí', 'Màu Nước', 'Bướm Ánh Kim', 'Hoa Linh Lan', 'Nắp V Ngọc Trai'],
+    categoryLabel: 'Ánh Ngọc Trai & Nơ Lụa Satin',
+    tags: ['Miễn phí', 'Ánh Ngọc Trai', 'Nơ Lụa Satin', 'Vỏ Sò Dập Nổi', 'Màu Nước'],
     coverLayout: 'vn-hong-phan-co-dau-mau-nuoc',
     themeId: 'lotus-pastel',
     isVip: false,
@@ -1848,7 +1848,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
     accentColor: '#8E3449',
-    bgColor: '#E6D2C9',
+    bgColor: '#E5D0C6',
   },
 
   // T2T-002 (MIỄN PHÍ — LIỀN MẠCH KHÔNG KHUNG): The Wedding Post — Tờ Báo Cưới Cổ Điển & Bưu Thiếp

@@ -442,12 +442,12 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
         <section
           ref={sectionRef}
           aria-label="Triển lãm 3D mẫu thiệp cưới Thiệp 2T"
-          className="relative overflow-hidden border-t border-white/45 bg-transparent py-14 sm:py-20 lg:py-24"
+          className="relative overflow-hidden border-t border-[#E7DEC9] bg-[#FAF7F2] py-16 sm:py-20 lg:py-24"
         >
-          {/* Subtle Warm Atelier Spotlight Glow (Lets transparent blurred venue backdrop shine through) */}
+          {/* Subtle Warm Atelier Spotlight Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,255,255,0.42)_0%,transparent_72%)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,255,255,0.85)_0%,transparent_72%)]"
           />
 
           <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
@@ -473,7 +473,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
 
               {/* Curated Quick Filter Strip + Mode Toggle */}
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:items-center">
-                <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-white/75 bg-white/60 p-1 shadow-2xs backdrop-blur-md">
+                <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#E5DACB] bg-white p-1 shadow-2xs">
                   {ATELIER_CURATED_TABS.filter(
                     (tab) =>
                       tab.id === 'all' ||
@@ -524,14 +524,8 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                   onPointerCancel={finalizeStageDrag}
                   onPointerLeave={finalizeStageDrag}
                   style={{ perspective: viewportTier === 'mobile' ? undefined : '1400px' }}
-                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-white/75 shadow-[0_28px_70px_-34px_rgba(73,60,48,0.22)] sm:h-[490px] lg:h-[545px]"
+                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-[#E5DACB] bg-gradient-to-b from-white via-[#FCF9F4] to-[#F5EFE5] shadow-[0_26px_64px_-32px_rgba(38,30,25,0.2)] sm:h-[490px] lg:h-[545px]"
                 >
-                  {/* Isolated static frosted backdrop layer — GPU caches blur ONCE, zero re-blur during card animation */}
-                  <div
-                    aria-hidden="true"
-                    style={{ transform: 'translateZ(0)', contain: 'strict' }}
-                    className="pointer-events-none absolute inset-0 z-0 bg-white/46 backdrop-blur-md"
-                  />
                   {/* Architectural Gallery Hairline Frame & Floor Pedestal Glow */}
                   <div
                     aria-hidden="true"
@@ -740,7 +734,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
 
               {/* RIGHT / BELOW: INDEPENDENT EDITORIAL INFORMATION PANEL (FIXED MIN-HEIGHT — ZERO VERTICAL JUMP!) */}
               <div className="lg:col-span-4">
-                <div className="flex flex-col justify-between rounded-[24px] border border-white/75 bg-white/72 p-6 shadow-[0_20px_50px_-28px_rgba(73,60,48,0.18)] backdrop-blur-md sm:p-7 lg:min-h-[545px]">
+                <div className="flex flex-col justify-between rounded-[24px] border border-[#E5DACB] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(38,30,25,0.18)] sm:p-7 lg:min-h-[545px]">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={activeTemplate.id}
@@ -941,9 +935,9 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
         </section>
       ) : (
         /* ALL TEMPLATES GRID GALLERY MODE (FULL SEARCH, FILTERS, SORTING, FAVORITES & PAGINATION) */
-        <div ref={gridAnchorRef} className="relative bg-transparent">
+        <div ref={gridAnchorRef} className="relative bg-[#FAF7F2]">
           {/* Compact Top Return Banner back to 3D Atelier */}
-          <div className="border-t border-white/55 bg-white/42 py-3 backdrop-blur-lg">
+          <div className="border-t border-[#E7DEC9] bg-white/92 py-3 backdrop-blur-md">
             <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
               <div className="flex items-center gap-2 text-xs font-medium text-[#493C30]">
                 <LayoutGrid className="h-4 w-4 text-[#C6A35B]" />

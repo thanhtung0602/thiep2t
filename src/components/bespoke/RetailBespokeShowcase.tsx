@@ -48,7 +48,7 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
   return (
     <section
       id="thiep-ban-le"
-      className="relative z-10 border-t border-[#E6DCCB]/70 bg-gradient-to-b from-[#FAF7F1]/85 via-[#F6F1E7]/75 to-transparent py-14 sm:py-20"
+      className="relative z-10 border-t border-[#E7DEC9] bg-gradient-to-b from-[#F5EFE5] via-[#F7F2E9] to-[#FAF7F2] py-16 sm:py-22"
     >
       <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
         {/* Refined Atelier Couture Section Header */}

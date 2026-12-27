@@ -4608,7 +4608,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): The Wedding Post — Tờ Báo Cưới Cổ Điển & Bưu Thiếp */}
+      {/* T2T-002 (MIỄN PHÍ): The Wedding Post — Tờ Báo Cưới Cổ Điển & Bưu Thiếp */}
       {layout === 'vn-bao-cuoi-the-wedding-post' && (
         <div
           style={{
@@ -4647,15 +4647,15 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           </div>
 
           {/* Center Editorial Couple Photograph with Front-Page Headline Overlay */}
-          <div className="relative z-10 my-1.5 flex-1 overflow-hidden bg-[#22211F]">
+          <div className="relative z-10 my-1.5 flex-1 overflow-hidden bg-[#E9E4DA]">
             <img
               loading="lazy"
               decoding="async"
               src={photo}
               alt={template.name}
-              className="h-full w-full object-cover object-top grayscale-[22%] contrast-[1.05]"
+              className="h-full w-full object-cover object-top"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/78 via-black/30 to-transparent px-1.5 pb-1.5 pt-5 text-center">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/72 via-black/26 to-transparent px-1.5 pb-1.5 pt-5 text-center">
               <p
                 style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                 className={`font-bold uppercase tracking-[0.1em] text-[#FAF8F4] ${
@@ -4667,14 +4667,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
           </div>
 
-          {/* Photographed White Orchid Corner Accent */}
+          {/* Photographed White Orchid Corner Accent (Upper-right edge, clear of couple names) */}
           <img
             loading="lazy"
             decoding="async"
             src="/images/vn-wedding/newspaper-orchid-blossom.webp"
             alt=""
-            className={`pointer-events-none absolute -right-2.5 bottom-5 z-20 object-contain ${
-              compact ? 'w-11' : 'w-16'
+            className={`pointer-events-none absolute -right-2 z-20 object-contain ${
+              compact ? 'top-[46px] w-10' : 'top-[62px] w-14'
             }`}
           />
 

@@ -74,9 +74,9 @@ const WEEKDAYS_EN_UPPER = [
 
 const ORCHID_PROP_ART = '/images/vn-wedding/newspaper-orchid-blossom.webp';
 const POSTAL_GIFT_ENVELOPES_ART = '/images/vn-wedding/newspaper-gift-envelope.webp';
-const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-editorial-bw.webp';
-const DEFAULT_SECOND_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
-const DEFAULT_THIRD_PHOTO = '/images/vn-wedding/couple-garden-sunlight.webp';
+const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-garden-sunlight.webp';
+const DEFAULT_SECOND_PHOTO = '/images/vn-wedding/couple-dalat-pine.webp';
+const DEFAULT_THIRD_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
 
 /** Fine archival matte newsprint paper micro-fiber SVG data URI (zero runtime cost) */
 const NEWSPRINT_PAPER_FIBER_URI =
@@ -677,8 +677,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
       DEFAULT_SECOND_PHOTO,
       DEFAULT_THIRD_PHOTO,
       '/images/vn-wedding/couple-aodai-ivory.webp',
-      '/images/vn-wedding/couple-dalat-pine.webp',
       '/images/vn-wedding/couple-aodai-red.webp',
+      '/images/vn-wedding/bride-gown-garden.webp',
     ];
   }, [card.gallery]);
 
@@ -1019,7 +1019,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                     <img
                       src={heroPhoto}
                       alt=""
-                      className="h-full w-full object-cover object-top grayscale contrast-[1.08]"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
                 </div>
@@ -1345,7 +1345,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                     <img
                       src={featureSecondPhoto}
                       alt={`${groomShort} & ${brideShort}`}
-                      className="h-full w-full object-cover object-center grayscale-[28%] contrast-[1.05] transition duration-500 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
                     />
                     {isEditing && (
                       <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-semibold text-white">
@@ -1951,7 +1951,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                       src={venueMapEmbedUrl}
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
-                      className="h-[220px] w-full grayscale-[20%]"
+                      className="h-[220px] w-full"
                     />
                   </div>
                 )}

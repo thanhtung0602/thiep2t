@@ -98,6 +98,7 @@ import { SunlitGardenGazeboView } from './SunlitGardenGazeboView';
 import { WatercolorAltarCanopyView } from './WatercolorAltarCanopyView';
 import { PeachRoseGoldArchView } from './PeachRoseGoldArchView';
 import { QuartzAgatePearlCardView } from './QuartzAgatePearlCardView';
+import { PorcelainHydrangeaOrchidView } from './PorcelainHydrangeaOrchidView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2711,9 +2712,18 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
 
   if (
     resolvedLayout === 'vn-le-duong-hoa-hong-mau-nuoc' ||
-    props.card.templateName === 'Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi'
+    props.card.templateName === 'Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi' ||
+    props.card.templateName === 'Lễ Đường Hoa Hồng — Pha Lê & Lụa Champagne'
   ) {
     return <WatercolorAltarCanopyView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-phong-cach-don-gian' ||
+    props.card.templateName === 'Phong Cách Đơn Giản' ||
+    props.card.templateName === 'Thanh Sắc Cẩm Tú Cầu — Lan Hồ Điệp & Kính Sương'
+  ) {
+    return <PorcelainHydrangeaOrchidView {...props} />;
   }
 
   if (

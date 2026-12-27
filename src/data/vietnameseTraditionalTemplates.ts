@@ -313,16 +313,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     accentColor: '#DFB464',
     bgColor: '#0D3328',
   },
-  // M4. Phong Cách Đơn Giản — Thiệp Giấy Kem Hoa Màu Nước & Phong Bì Dấu Sáp Đỏ (Free)
+  // M4 (T2T-005 — MIỄN PHÍ): Thanh Sắc Cẩm Tú Cầu — Lan Hồ Điệp & Kính Sương Hiện Đại
   {
     id: 'tpl-vn-phong-cach-don-gian',
     slug: 'quoc-viet-minh-anh-phong-cach-don-gian',
-    templateName: 'Phong Cách Đơn Giản',
+    templateName: 'Thanh Sắc Cẩm Tú Cầu — Lan Hồ Điệp & Kính Sương',
     subtitle:
-      'Thiệp giấy kem mộc mạc trên nền giấy kraft ấm, họa tiết mẫu đơn màu nước tinh tế, ảnh Polaroid dán washi tape & phong bì dấu sáp đỏ',
+      'Phong cách tạp chí Vogue hiện đại trên nền sứ xanh sương mai & kính mờ băng tuyết, điểm hoa cẩm tú cầu xanh và lan hồ điệp trắng, khung ảnh vòm lệch viền vàng kim và hiệu ứng trượt đôi vách kính sương dấu sáp sứ xanh — Miễn phí',
     category: 'modern',
-    categoryLabel: 'Phong cách đơn giản',
-    tags: ['Phong cách đơn giản', 'Giấy Kem', 'Hoa Màu Nước', 'Polaroid Washi Tape'],
+    categoryLabel: 'Kính sương hiện đại',
+    tags: ['Miễn phí', 'Cẩm Tú Cầu Xanh', 'Lan Hồ Điệp', 'Kính Sương Hiện Đại'],
     coverLayout: 'vn-phong-cach-don-gian',
     themeId: 'modern-ivory',
     isVip: false,
@@ -357,13 +357,13 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     ceremonyTime: '11:00',
     venueName: 'Trung Tâm Tiệc Cưới Trống Đồng Palace',
     address: '40 Hàng Cót, Phường Hàng Mã, Quận Hoàn Kiếm, Hà Nội',
-    storyTitle: 'Lễ Thành Hôn',
+    storyTitle: 'Hành Trình Chung Đôi',
     storyText:
-      'Hân hạnh được đón tiếp quý khách đến chung vui và chứng kiến giây phút trọng đại của đôi trẻ cùng gia đình chúng tôi.',
+      'Giữa sắc xanh thanh khiết của cẩm tú cầu và nét kiêu sa của lan hồ điệp trắng, chúng mình trân trọng kính mời bạn cùng gia đình đến sẻ chia khoảnh khắc thiêng liêng nhất.',
     trackId: 'until-i-found-you-vocal',
     trackTitle: 'Until I Found You (Acoustic Có Lời)',
-    accentColor: '#26402F',
-    bgColor: '#D3C9B7',
+    accentColor: '#1B324D',
+    bgColor: '#EEF4FA',
   },
   // Y1. Hiện Đại 01 — Ký Ức Phim Nhựa 35mm (Modern Youth Editorial — Free)
   {
@@ -1852,16 +1852,16 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FAF6EF',
   },
 
-  // T2T-001 (MIỄN PHÍ — MỚI NHẤT): Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi
+  // T2T-002 (MIỄN PHÍ — COUTURE UPGRADE): Lễ Đường Hoa Hồng — Pha Lê & Lụa Champagne
   {
     id: 'tpl-vn-le-duong-hoa-hong-mau-nuoc',
     slug: 'minh-quan-khanh-linh-le-duong-hoa-hong',
-    templateName: 'Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi',
+    templateName: 'Lễ Đường Hoa Hồng — Pha Lê & Lụa Champagne',
     subtitle:
-      'Phong cách tranh màu nước tinh khôi với giàn hoa hồng phấn rủ đỉnh thiệp, chữ ký thư pháp xanh rêu thanh thoát, tranh cô dâu chú rể bước lên lễ đường hoa và hiệu ứng vén màn voan lễ đường độc bản — hoàn toàn Miễn phí',
+      'Nền lụa Champagne ánh hồng đan sợi mịn, vòm kiến trúc dát vàng 18K kết giàn hoa hồng phấn, khung chân dung vòm cameo, tranh màu nước cô dâu chú rể bước lên lễ đường và hiệu ứng mở đôi cửa kính sương cài trâm ngọc trai 3D — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Lễ Đường Màu Nước',
-    tags: ['Miễn phí', 'Màu Nước', 'Lễ Đường Hoa', 'Mới'],
+    categoryLabel: 'Lụa Champagne & Lễ Đường',
+    tags: ['Miễn phí', 'Lụa Champagne', 'Cửa Kính Sương', 'Lễ Đường Hoa'],
     coverLayout: 'vn-le-duong-hoa-hong-mau-nuoc',
     themeId: 'modern-ivory',
     isVip: false,
@@ -1877,7 +1877,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideFather: 'Ông Trần Quốc Bảo',
     brideMother: 'Bà Lê Thị Thu Thảo',
     brideAddress: 'Quận Bình Thạnh, TP. Hồ Chí Minh',
-    heroPhoto: '/images/vn-wedding/watercolor-ceremony-aisle-bottom.jpg',
+    heroPhoto: '/images/vn-wedding/couple-garden-sunlight.webp',
     groomAvatar: '/images/vn-wedding/groom-vest-classic.webp',
     brideAvatar: '/images/vn-wedding/bride-gown-garden.webp',
     gallery: [
@@ -1901,8 +1901,8 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
       'Giữa khu vườn ngập sắc hoa hồng phấn và nắng sớm dịu dàng, chúng mình hạnh phúc nắm tay nhau tiến bước lên lễ đường trăm năm — mong được đón bạn đến chung vui và chúc phúc.',
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#5D7A59',
-    bgColor: '#FFFFFF',
+    accentColor: '#C59F64',
+    bgColor: '#FBF4EF',
   },
 
   // T2T-001 (MIỄN PHÍ — ĐỘC BẢN MỚI): Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối

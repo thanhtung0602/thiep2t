@@ -112,6 +112,7 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
   const theme = tpl.themeId;
   if (
     layout.includes('navy') ||
+    layout === 'vn-phong-cach-don-gian' ||
     layout.includes('santorini') ||
     layout.includes('royal-blue') ||
     layout.includes('trau-cau') ||
@@ -232,6 +233,8 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.categoryLabel === 'Phong cách đơn giản' ||
     tpl.categoryLabel === 'Phong cách hiện đại' ||
     tpl.categoryLabel === 'Kính mờ tinh khôi' ||
+    tpl.categoryLabel === 'Kính sương hiện đại' ||
+    tpl.categoryLabel === 'Lụa Champagne & Lễ Đường' ||
     tpl.categoryLabel === 'Tranh minh họa cổ tích' ||
     tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
     tpl.coverLayout === 'vn-luc-bao-vang-dong' ||

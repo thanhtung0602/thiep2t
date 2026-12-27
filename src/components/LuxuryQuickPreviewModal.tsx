@@ -47,8 +47,13 @@ export function resolveBespokeFeatureLabels(
       };
     case 'vn-le-duong-hoa-hong-mau-nuoc':
       return {
-        envelopeLabel: 'Vén đôi màn voan lễ đường màu nước thanh khôi',
-        galleryLabel: 'Khung ảnh lễ đường màu nước & Lightbox mượt',
+        envelopeLabel: 'Mở đôi cửa vòm kính sương lễ đường & trâm ngọc trai 3D',
+        galleryLabel: 'Vòm ánh kim lớn kết hợp lưới album tạp chí & Lightbox',
+      };
+    case 'vn-phong-cach-don-gian':
+      return {
+        envelopeLabel: 'Trượt đôi vách kính sương lan hồ điệp & dấu sáp sứ xanh',
+        galleryLabel: 'Bố cục Bento tạp chí hiện đại & xem phóng to Lightbox',
       };
     case 'vn-vom-hoa-hong-dao-anh-kim':
       return {

@@ -13,6 +13,7 @@ import {
   Music,
   RotateCcw,
   Send,
+  Sparkles,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -64,30 +65,62 @@ export interface WatercolorAltarCanopyViewProps {
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-const CANOPY_TOP_ART = '/images/vn-wedding/watercolor-blush-canopy-top.jpg';
-const CEREMONY_AISLE_ART = '/images/vn-wedding/watercolor-ceremony-aisle-bottom.jpg';
+/** True alpha-transparent WebP botanical & ceremony illustrations (zero white-box blending issues) */
+const CANOPY_TOP_ART = '/images/vn-wedding/watercolor-blush-canopy-top.webp';
+const CEREMONY_AISLE_ART = '/images/vn-wedding/watercolor-ceremony-aisle-bottom.webp';
+const CHAMPAGNE_ROSE_CORNER_ART = '/images/covers/floral-champagne-rose.webp';
+const DEFAULT_COUPLE_PORTRAIT = '/images/vn-wedding/couple-garden-sunlight.webp';
 
-/** 12 blush-rose petals & tiny eucalyptus leaves cascading smoothly when the ceremony ribbon unties */
-const WATERCOLOR_CANOPY_PETALS: ReadonlyArray<{
+/** Ultra-fine woven raw-silk micro-grain (static data-URI SVG, 0 runtime CPU cost) */
+const RAW_SILK_TEXTURE_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M0 16 H96 M0 48 H96 M0 80 H96' stroke='%23C9A98D' stroke-width='0.45' opacity='0.18'/%3E%3Cpath d='M20 0 V96 M56 0 V96 M84 0 V96' stroke='%23FFFFFF' stroke-width='0.5' opacity='0.34'/%3E%3Ccircle cx='34' cy='28' r='0.65' fill='%23C8A26A' opacity='0.22'/%3E%3Ccircle cx='74' cy='66' r='0.75' fill='%23D99BAE' opacity='0.2'/%3E%3C/svg%3E\")";
+
+/** Ambient champagne foil motes drifting softly behind the frosted conservatory arch while sealed */
+const CONSERVATORY_SUN_MOTES: ReadonlyArray<{
+  left: string;
+  top: string;
+  size: number;
+  dur: number;
+  delay: number;
+}> = [
+  { left: '16%', top: '24%', size: 4, dur: 6.4, delay: 0.2 },
+  { left: '82%', top: '22%', size: 3.5, dur: 7.2, delay: 1.1 },
+  { left: '26%', top: '46%', size: 5, dur: 8.1, delay: 0.6 },
+  { left: '74%', top: '42%', size: 4, dur: 6.9, delay: 1.8 },
+  { left: '18%', top: '68%', size: 3.5, dur: 7.6, delay: 0.9 },
+  { left: '80%', top: '70%', size: 4.5, dur: 8.4, delay: 1.5 },
+  { left: '48%', top: '30%', size: 3.5, dur: 6.8, delay: 2.1 },
+  { left: '54%', top: '76%', size: 4, dur: 7.5, delay: 0.4 },
+];
+
+/** 18 blush-rose petals, eucalyptus leaves & champagne sparks floating outward when the glass arch swings open */
+const CONSERVATORY_BLOOM_PARTICLES: ReadonlyArray<{
   x: number;
   y: number;
   rotate: number;
   size: number;
   delay: number;
   color: string;
+  kind: 'petal' | 'leaf' | 'spark';
 }> = [
-  { x: -124, y: -112, rotate: -48, size: 13, delay: 0.03, color: '#F3C8D3' },
-  { x: 122, y: -104, rotate: 54, size: 12, delay: 0.06, color: '#E8B0C0' },
-  { x: -148, y: -16, rotate: -72, size: 11, delay: 0.1, color: '#9AB396' },
-  { x: 150, y: -20, rotate: 68, size: 12, delay: 0.09, color: '#FCE8EE' },
-  { x: -94, y: -146, rotate: -24, size: 10, delay: 0.14, color: '#F8D7E0' },
-  { x: 96, y: -148, rotate: 28, size: 10, delay: 0.12, color: '#B4C9AE' },
-  { x: -106, y: 88, rotate: -118, size: 11, delay: 0.16, color: '#F2C1CE' },
-  { x: 110, y: 84, rotate: 124, size: 11, delay: 0.18, color: '#E9B5C3' },
-  { x: -46, y: 124, rotate: -140, size: 9, delay: 0.2, color: '#8FA88B' },
-  { x: 48, y: 120, rotate: 146, size: 9, delay: 0.22, color: '#FBE5EC' },
-  { x: -34, y: -158, rotate: -16, size: 9, delay: 0.24, color: '#E4A7B8' },
-  { x: 38, y: -154, rotate: 20, size: 9, delay: 0.26, color: '#A5BD9F' },
+  { x: -136, y: -118, rotate: -52, size: 15, delay: 0.04, color: '#F2C1CF', kind: 'petal' },
+  { x: 138, y: -112, rotate: 58, size: 14, delay: 0.08, color: '#E8A8BA', kind: 'petal' },
+  { x: -158, y: -18, rotate: -76, size: 13, delay: 0.12, color: '#8CA889', kind: 'leaf' },
+  { x: 162, y: -22, rotate: 72, size: 14, delay: 0.1, color: '#FBE4EC', kind: 'petal' },
+  { x: -102, y: -162, rotate: -28, size: 12, delay: 0.16, color: '#F7D3DE', kind: 'petal' },
+  { x: 106, y: -164, rotate: 32, size: 12, delay: 0.14, color: '#A5BE9F', kind: 'leaf' },
+  { x: -124, y: 94, rotate: -124, size: 13, delay: 0.2, color: '#EEB7C7', kind: 'petal' },
+  { x: 128, y: 92, rotate: 128, size: 13, delay: 0.22, color: '#E4A3B6', kind: 'petal' },
+  { x: -58, y: 142, rotate: -146, size: 11, delay: 0.26, color: '#7E9B7B', kind: 'leaf' },
+  { x: 62, y: 138, rotate: 150, size: 11, delay: 0.28, color: '#FCE7EE', kind: 'petal' },
+  { x: -42, y: -176, rotate: -18, size: 10, delay: 0.3, color: '#DF9EB1', kind: 'petal' },
+  { x: 46, y: -172, rotate: 22, size: 10, delay: 0.32, color: '#9AB495', kind: 'leaf' },
+  { x: -86, y: -64, rotate: 45, size: 6, delay: 0.08, color: '#E2BE7E', kind: 'spark' },
+  { x: 92, y: -58, rotate: -45, size: 6, delay: 0.12, color: '#E2BE7E', kind: 'spark' },
+  { x: -144, y: 46, rotate: 30, size: 5.5, delay: 0.18, color: '#F3D8A3', kind: 'spark' },
+  { x: 146, y: 42, rotate: -30, size: 5.5, delay: 0.2, color: '#F3D8A3', kind: 'spark' },
+  { x: -26, y: -96, rotate: 15, size: 5, delay: 0.24, color: '#D4AC6A', kind: 'spark' },
+  { x: 30, y: 98, rotate: -20, size: 5, delay: 0.26, color: '#D4AC6A', kind: 'spark' },
 ];
 
 function usePrefersReducedMotion(): boolean {
@@ -103,34 +136,78 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** Delicate hand-drawn botanical sprig divider */
-const BotanicalLeafSprig: React.FC<{ className?: string }> = ({ className = 'h-5 w-24' }) => (
-  <svg viewBox="0 0 120 24" fill="none" className={className} aria-hidden="true">
+/** Architectural Champagne-Gold Filigree & Blush-Diamond Divider */
+const GildedBotanicalDivider: React.FC<{ className?: string }> = ({ className = 'h-6 w-44' }) => (
+  <svg viewBox="0 0 180 26" fill="none" className={className} aria-hidden="true">
+    <line x1="8" y1="13" x2="68" y2="13" stroke="url(#wcGoldLineL)" strokeWidth="0.9" />
+    <line x1="112" y1="13" x2="172" y2="13" stroke="url(#wcGoldLineR)" strokeWidth="0.9" />
     <path
-      d="M8 12 H48 M72 12 H112"
-      stroke="#A7BBA3"
-      strokeWidth="0.9"
-      strokeLinecap="round"
-    />
-    <path
-      d="M60 12 C56 7, 50 6, 48 12 C50 18, 56 17, 60 12 Z"
-      fill="#E9B8C5"
+      d="M78 13 C73 8, 66 8, 63 13 C66 18, 73 18, 78 13 Z"
+      fill="#ECC1CD"
       fillOpacity="0.65"
-      stroke="#8CA488"
-      strokeWidth="0.9"
+      stroke="#C59F64"
+      strokeWidth="0.8"
     />
     <path
-      d="M60 12 C64 7, 70 6, 72 12 C70 18, 64 17, 60 12 Z"
-      fill="#E9B8C5"
+      d="M102 13 C107 8, 114 8, 117 13 C114 18, 107 18, 102 13 Z"
+      fill="#ECC1CD"
       fillOpacity="0.65"
-      stroke="#8CA488"
-      strokeWidth="0.9"
+      stroke="#C59F64"
+      strokeWidth="0.8"
     />
-    <circle cx="60" cy="12" r="2.2" fill="#5D7858" />
+    <polygon
+      points="90,5 96,13 90,21 84,13"
+      fill="#FAF2EA"
+      stroke="#C59F64"
+      strokeWidth="1"
+    />
+    <circle cx="90" cy="13" r="2" fill="#C59F64" />
+    <defs>
+      <linearGradient id="wcGoldLineL" x1="8" y1="13" x2="68" y2="13" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#C59F64" stopOpacity="0" />
+        <stop offset="100%" stopColor="#C59F64" stopOpacity="0.8" />
+      </linearGradient>
+      <linearGradient id="wcGoldLineR" x1="112" y1="13" x2="172" y2="13" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#C59F64" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#C59F64" stopOpacity="0" />
+      </linearGradient>
+    </defs>
   </svg>
 );
 
-/** One-shot IntersectionObserver reveal (pure GPU transform & opacity) */
+/** Art-Deco Champagne-Gold Corner Flourish for Couture Glass Pavilions */
+const GoldCornerFiligree: React.FC<{ position: 'tl' | 'tr' | 'bl' | 'br' }> = ({ position }) => {
+  const rot =
+    position === 'tl'
+      ? ''
+      : position === 'tr'
+        ? 'scale-x-[-1]'
+        : position === 'bl'
+          ? 'scale-y-[-1]'
+          : 'scale-[-1]';
+  const posCls =
+    position === 'tl'
+      ? 'left-2.5 top-2.5'
+      : position === 'tr'
+        ? 'right-2.5 top-2.5'
+        : position === 'bl'
+          ? 'bottom-2.5 left-2.5'
+          : 'bottom-2.5 right-2.5';
+  return (
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${posCls} h-6 w-6 ${rot} opacity-75`}
+    >
+      <path d="M2 24 V5 A3 3 0 0 1 5 2 H24" stroke="#C59F64" strokeWidth="1" />
+      <path d="M6 16 V7 H16" stroke="#C59F64" strokeWidth="0.7" strokeOpacity="0.65" />
+      <polygon points="5,5 8,6.5 5,8 3.5,6.5" fill="#C59F64" />
+    </svg>
+  );
+};
+
+/** One-shot IntersectionObserver reveal (clears transform to 'none' after settling to prevent stacking artifacts) */
 const WatercolorReveal: React.FC<{
   children: React.ReactNode;
   disabled?: boolean;
@@ -161,7 +238,7 @@ const WatercolorReveal: React.FC<{
       {
         root: scrollRootRef?.current || null,
         threshold: 0.08,
-        rootMargin: '0px 0px -30px 0px',
+        rootMargin: '0px 0px -28px 0px',
       }
     );
     observer.observe(el);
@@ -173,7 +250,7 @@ const WatercolorReveal: React.FC<{
       ref={ref}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 18px, 0)',
+        transform: visible ? 'none' : 'translate3d(0, 18px, 0)',
         transition: disabled
           ? 'none'
           : `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
@@ -264,21 +341,22 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     [subElementControls, card.customDesign?.subElementOverrides]
   );
 
-  const autoTextSyncKey = `watercolor-altar|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `watercolor-altar-v2|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // ============================================================================
-  // UNIQUE OPENING STATE: "BOTANICAL ORGANZA ALTAR DRAPE LIFT & CANOPY BLOOM"
-  // 'sealed' -> 'untie' (emerald ribbon unties + blush petals cascade)
-  //          -> 'lift-drapes' (sheer organza drapes sweep UPWARD-OUTWARD along arc)
-  //          -> 'dissolve' (silky pure-GPU cross-dissolve onto Hero underneath)
+  // PHA 0 OPENING STATE:
+  // "FROSTED ROSE-QUARTZ CONSERVATORY ARCH DOORS & PEARL MONOGRAM CLASP"
+  // 'sealed' -> 'unclasp' (0–460ms: pearl brooch glows, silk tassel unties)
+  //          -> 'swing-doors' (460–2180ms: twin 3D frosted cathedral glass doors swing open + 18 petals/sparks)
+  //          -> 'dissolve' (2180–3380ms: silky sunbeam dissolve onto pre-mounted Couture Hero)
   //          -> 'open'
   // ============================================================================
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview));
   const isOpen =
     typeof envelopeOpenExternal === 'boolean' ? envelopeOpenExternal : internalOpen;
-  const [drapePhase, setDrapePhase] = useState<
-    'sealed' | 'untie' | 'lift-drapes' | 'dissolve' | 'open'
+  const [gatePhase, setGatePhase] = useState<
+    'sealed' | 'unclasp' | 'swing-doors' | 'dissolve' | 'open'
   >(isPreview ? 'open' : 'sealed');
   const openTimersRef = useRef<number[]>([]);
 
@@ -291,10 +369,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
 
   useEffect(() => {
     if (isOpen) {
-      setDrapePhase('open');
+      setGatePhase('open');
     } else {
       clearOpenTimers();
-      setDrapePhase('sealed');
+      setGatePhase('sealed');
     }
   }, [isOpen, clearOpenTimers]);
 
@@ -303,14 +381,14 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     if (animationReplayNonce !== prevReplayRef.current) {
       prevReplayRef.current = animationReplayNonce;
       clearOpenTimers();
-      setDrapePhase('sealed');
+      setGatePhase('sealed');
       if (typeof envelopeOpenExternal !== 'boolean') {
         setInternalOpen(false);
       }
     }
   }, [animationReplayNonce, envelopeOpenExternal, clearOpenTimers]);
 
-  // Prevent background desktop wheel/touch scroll while sealed WITHOUT toggling scrollbar/overflow
+  // Lock wheel/touch scroll while sealed WITHOUT changing body overflow (0px desktop jolt!)
   useEffect(() => {
     if (isOpen || isMobileFrame || typeof window === 'undefined') return;
     const preventScroll = (e: Event) => {
@@ -402,7 +480,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     }
   }, [card.slug, isPreview, syncCardFeedback]);
 
-  // Modals & Lightbox (QR stays concealed inside the watercolor blush-floral letter until tapped!)
+  // Modals & Lightbox (QR remains 100% concealed inside the blush-silk clutch until tapped!)
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -442,15 +520,27 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
   const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
   const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Minh Quân';
   const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Khánh Linh';
+  const groomInitial = groomShort.charAt(0).toUpperCase() || 'M';
+  const brideInitial = brideShort.charAt(0).toUpperCase() || 'K';
   const timeFormatted = formatViTimeLabel(
     card.weddingTimeDisplay || primaryEvent?.time || '18:00',
     'colon'
   );
 
+  // Resolve a real couple photo for the Hero cameo arch (avoid repeating the watercolor aisle drawing inside the cameo)
+  const heroPortraitPhoto = useMemo(() => {
+    const rawHero = card.heroPhotoUrl || '';
+    if (rawHero && !rawHero.includes('watercolor-ceremony-aisle')) {
+      return rawHero;
+    }
+    const firstGal = card.gallery?.find((g) => g && !g.includes('watercolor-ceremony-aisle'));
+    return firstGal || DEFAULT_COUPLE_PORTRAIT;
+  }, [card.heroPhotoUrl, card.gallery]);
+
   const galleryPhotos = useMemo(() => {
     const base = Array.isArray(card.gallery) ? card.gallery.filter(Boolean) : [];
-    return base.length > 0 ? base : [card.heroPhotoUrl || '/images/vn-wedding/couple-garden-sunlight.webp'];
-  }, [card.gallery, card.heroPhotoUrl]);
+    return base.length > 0 ? base : [heroPortraitPhoto];
+  }, [card.gallery, heroPortraitPhoto]);
 
   const hiddenSections = useMemo(
     () => new Set<CardSectionKey>(card.customDesign?.hiddenSections || []),
@@ -467,11 +557,11 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     [envelopeOpenExternal, onEnvelopeOpenChange]
   );
 
-  const handleOpenAltarDrape = useCallback(() => {
-    if (drapePhase !== 'sealed' || isOpen) return;
+  const handleOpenConservatoryGate = useCallback(() => {
+    if (gatePhase !== 'sealed' || isOpen) return;
     clearOpenTimers();
 
-    // Synchronous user-gesture music start (iOS Safari / Android Chrome autoplay compliance)
+    // Synchronous user-gesture audio start (iOS Safari / Android Chrome autoplay compliant)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
@@ -486,36 +576,36 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     }
 
     if (reducedMotion) {
-      setDrapePhase('dissolve');
+      setGatePhase('dissolve');
       const tReduced = window.setTimeout(() => {
-        setDrapePhase('open');
+        setGatePhase('open');
         setOpenState(true);
-      }, 200);
+      }, 280);
       openTimersRef.current = [tReduced];
       return;
     }
 
-    // Beat 1: Untie emerald-sage ribbon bow + cascade blush rose petals
-    setDrapePhase('untie');
+    // Beat 1 (0–460ms): Pearl monogram clasp glows & blush silk tassel unties
+    setGatePhase('unclasp');
 
-    // Beat 2: Sweep sheer bridal organza drapes UPWARD & OUTWARD into the hanging floral arch
-    const tLift = window.setTimeout(() => {
-      setDrapePhase('lift-drapes');
-    }, 340);
+    // Beat 2 (460–2180ms): Twin 3D frosted cathedral glass doors swing open outward
+    const tSwing = window.setTimeout(() => {
+      setGatePhase('swing-doors');
+    }, 460);
 
-    // Beat 3: Pure-GPU cross-dissolve straight into the Watercolor Ceremony Altar Hero underneath
+    // Beat 3 (2180–3380ms): Silky morning sunbeam dissolve into the Couture Hero
     const tDissolve = window.setTimeout(() => {
-      setDrapePhase('dissolve');
-    }, 1580);
+      setGatePhase('dissolve');
+    }, 2180);
 
     const tDone = window.setTimeout(() => {
-      setDrapePhase('open');
+      setGatePhase('open');
       setOpenState(true);
-    }, 2420);
+    }, 3380);
 
-    openTimersRef.current = [tLift, tDissolve, tDone];
+    openTimersRef.current = [tSwing, tDissolve, tDone];
   }, [
-    drapePhase,
+    gatePhase,
     isOpen,
     clearOpenTimers,
     isPreview,
@@ -535,7 +625,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     }
     window.setTimeout(() => {
       clearOpenTimers();
-      setDrapePhase('sealed');
+      setGatePhase('sealed');
       setOpenState(false);
     }, 260);
   };
@@ -611,7 +701,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
       title: `Lễ Thành Hôn ${groomShort} & ${brideShort}`,
       targetIsoDate: card.targetIsoDate,
       eventTime: primaryEvent?.time || card.weddingTimeDisplay,
-      venueName: primaryEvent?.venueName || 'Vườn Hồng Lễ Đường',
+      venueName: primaryEvent?.venueName || 'Sảnh Vườn Hồng Lễ Đường',
       address: primaryEvent?.address || '',
     }),
     [groomShort, brideShort, card.targetIsoDate, card.weddingTimeDisplay, primaryEvent]
@@ -624,7 +714,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     events: 'Chương trình hôn lễ',
     gallery: 'Album ảnh cưới',
     rsvp: 'Xác nhận & Lời chúc',
-    gift: 'Bức thư mừng cưới',
+    gift: 'Tráp thư mừng cưới',
   };
 
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
@@ -646,40 +736,88 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
     return <React.Fragment key={key}>{content}</React.Fragment>;
   };
 
-  const isUntying = drapePhase !== 'sealed';
-  const isLiftingDrapes = drapePhase === 'lift-drapes' || drapePhase === 'dissolve';
-  const isDissolving = drapePhase === 'dissolve';
+  const isUnclasping = gatePhase !== 'sealed';
+  const isSwingingDoors = gatePhase === 'swing-doors' || gatePhase === 'dissolve';
+  const isDissolving = gatePhase === 'dissolve';
 
   return (
     <div
       style={{
         fontFamily: resolvedBodyFont,
         ...(fontSizeScale !== 1 ? { fontSize: `${Math.round(fontSizeScale * 100)}%` } : {}),
+        background: isMobileFrame
+          ? '#FBF6F3'
+          : 'linear-gradient(145deg, #EDE3DD 0%, #E5ECE5 50%, #F0E4DF 100%)',
       }}
       className={`relative w-full overflow-x-clip ${
         isMobileFrame
           ? !isOpen
-            ? 'h-full overflow-hidden bg-white'
-            : 'min-h-full bg-white'
-          : 'min-h-[100dvh] bg-[#EDF1EC] sm:px-4 sm:py-6'
+            ? 'h-full overflow-hidden'
+            : 'min-h-full'
+          : 'min-h-[100dvh] sm:px-4 sm:py-6'
       }`}
     >
-      {/* MAIN PURE-WHITE WATERCOLOR PAPER COLUMN (ALWAYS stable natural height on desktop = 0px jolt!) */}
+      {/* MAIN SEAMLESS CHAMPAGNE-BLUSH RAW-SILK COUTURE SHEET (Pre-mounted = 0px desktop jolt!) */}
       <div
         ref={cardRootRef}
         style={{
-          backgroundColor: '#FFFFFF',
-          color: '#2B3D2B',
+          background:
+            'linear-gradient(180deg, #FDF9F6 0%, #F9EFEA 22%, #F4F7F2 48%, #FAF0EB 76%, #FDF9F6 100%)',
+          color: '#253627',
         }}
         className={`relative mx-auto w-full overflow-x-clip ${
           isMobileFrame
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[28px] sm:shadow-[0_32px_88px_-24px_rgba(38,56,38,0.22)] sm:ring-1 sm:ring-[#DFE6DC]'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-26px_rgba(52,38,34,0.28)] sm:ring-1 sm:ring-[#D7BE9C]/65'
         }`}
       >
-        {/* Studio Direct Text Edit Layer (invisible for guests) */}
+        {/* Continuous Woven Raw-Silk Micro-Grain + Diagonal Golden-Hour Conservatory Glow */}
+        <div
+          aria-hidden="true"
+          style={{ backgroundImage: RAW_SILK_TEXTURE_URI, backgroundRepeat: 'repeat' }}
+          className="pointer-events-none absolute inset-0 z-0 opacity-85"
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 420px at 85% 8%, rgba(235,193,205,0.26) 0%, transparent 68%), radial-gradient(ellipse 85% 460px at 12% 38%, rgba(197,159,100,0.14) 0%, transparent 66%), radial-gradient(ellipse 88% 420px at 88% 72%, rgba(235,193,205,0.22) 0%, transparent 68%)',
+          }}
+          className="pointer-events-none absolute inset-0 z-0"
+        />
+
+        {/* Continuous Outer Architectural Champagne-Gold Filigree Rail */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2.5 z-[2] rounded-[22px] border border-[#C8A46B]/38"
+        />
+
+        {/* Ambient Floating Champagne-Rose Botanical Watermarks along the Seamless Monolith */}
+        <img
+          src={CHAMPAGNE_ROSE_CORNER_ART}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute -right-14 top-[31%] z-[1] w-56 rotate-90 opacity-[0.16]"
+        />
+        <img
+          src={CHAMPAGNE_ROSE_CORNER_ART}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute -left-14 top-[62%] z-[1] w-56 -rotate-90 opacity-[0.16]"
+        />
+        <img
+          src={CHAMPAGNE_ROSE_CORNER_ART}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="pointer-events-none absolute -right-12 bottom-[11%] z-[1] w-52 rotate-180 opacity-[0.15]"
+        />
+
+        {/* Studio Direct Text Edit Layer */}
         <UniversalTextEditLayer
           rootRef={cardRootRef}
           controls={
@@ -691,159 +829,242 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
         />
 
         {/* ========================================================================
-            PHA 0 — UNIQUE OPENING: BOTANICAL ORGANZA ALTAR DRAPE LIFT & CANOPY BLOOM
-            Sheer white bridal organza drapes tied at the waist with an emerald-sage
-            silk bow SWEEP UPWARD & OUTWARD along a curved arc into the floral arch!
+            PHA 0 — FROSTED ROSE-QUARTZ CONSERVATORY ARCH DOORS & PEARL CLASP
+            3D Cathedral Glass French Doors with Champagne-Gold Mullions swinging open!
            ======================================================================== */}
         {!isOpen && (
           <div
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:py-6'
             }
             style={{
-              pointerEvents: isUntying ? 'none' : 'auto',
+              pointerEvents: isUnclasping ? 'none' : 'auto',
               touchAction: 'none',
               overscrollBehavior: 'none',
             }}
           >
             <section
-              aria-label="Màn mở rèm voan lễ đường hoa hồng màu nước"
+              aria-label="Mở cổng vòm kính sương lễ đường hoa hồng"
+              onClick={handleOpenConservatoryGate}
               style={{
-                backgroundColor: '#FFFFFF',
+                background:
+                  'linear-gradient(180deg, #FDF9F6 0%, #F9EFEA 46%, #F4F7F2 100%)',
                 opacity: isDissolving ? 0 : 1,
                 transition: reducedMotion
-                  ? 'opacity 200ms ease-out'
-                  : 'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  ? 'opacity 260ms ease-out'
+                  : 'opacity 1050ms cubic-bezier(0.22, 1, 0.36, 1)',
                 willChange: 'opacity',
               }}
-              className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden select-none ${
+              className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-center overflow-hidden select-none ${
                 isMobileFrame
                   ? ''
-                  : 'max-w-[440px] sm:rounded-t-[28px] sm:shadow-[0_32px_88px_-24px_rgba(38,56,38,0.22)] sm:ring-1 sm:ring-[#DFE6DC]'
+                  : 'max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-26px_rgba(52,38,34,0.32)] sm:ring-1 sm:ring-[#D7BE9C]/75'
               }`}
             >
-              {/* Soft Watercolor Ceremony Aisle Peeking Gently Below Behind the Sheer Drapes */}
+              {/* Raw Silk Grain & Morning Sunbeam Diagonal Wash */}
+              <div
+                aria-hidden="true"
+                style={{ backgroundImage: RAW_SILK_TEXTURE_URI }}
+                className="pointer-events-none absolute inset-0 opacity-80"
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(125deg, rgba(255,255,255,0.72) 0%, rgba(246,216,225,0.22) 38%, transparent 66%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              {/* Ambient Floating Champagne Sun Motes */}
+              {!reducedMotion && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6]">
+                  {CONSERVATORY_SUN_MOTES.map((m, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        left: m.left,
+                        top: m.top,
+                        width: `${m.size}px`,
+                        height: `${m.size}px`,
+                        background:
+                          'radial-gradient(circle, #FFFDF9 0%, #E5C27F 58%, rgba(229,194,127,0) 100%)',
+                        animation: `wcSunMoteFloat ${m.dur}s ease-in-out ${m.delay}s infinite`,
+                      }}
+                      className="absolute rounded-full opacity-70"
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Dreamy Ceremony Aisle Glow Behind the Frosted Conservatory Doors */}
               <img
                 src={CEREMONY_AISLE_ART}
                 alt=""
                 aria-hidden="true"
                 style={{
-                  opacity: isLiftingDrapes ? 0.92 : 0.24,
-                  transform: isLiftingDrapes
+                  opacity: isSwingingDoors ? 0.96 : 0.38,
+                  transform: isSwingingDoors
                     ? 'translate3d(0, 0, 0) scale(1)'
-                    : 'translate3d(0, 26px, 0) scale(0.97)',
-                  transition: 'opacity 1150ms ease-out, transform 1280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    : 'translate3d(0, 18px, 0) scale(0.95)',
+                  transition:
+                    'opacity 1350ms ease-out, transform 1480ms cubic-bezier(0.22, 1, 0.36, 1)',
                   willChange: 'transform, opacity',
                 }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] w-full object-contain mix-blend-multiply"
+                className="pointer-events-none absolute inset-x-0 bottom-2 z-[5] w-full object-contain"
               />
 
-              {/* LEFT SHEER BRIDAL ORGANZA ALTAR DRAPE — Sweeps UPWARD & OUTWARD along curved arc! */}
+              {/* Fixed Gilded Cathedral Arch Outer Conservatory Frame */}
               <div
                 aria-hidden="true"
-                style={{
-                  transformOrigin: '0% 0%',
-                  background:
-                    'linear-gradient(108deg, rgba(255,255,255,0.97) 0%, rgba(252,248,250,0.94) 68%, rgba(242,235,238,0.92) 100%)',
-                  boxShadow: 'inset -18px 0 32px -18px rgba(72,96,72,0.16)',
-                  transform: isLiftingDrapes
-                    ? 'rotate(28deg) translate3d(-44%, -46%, 0) scaleY(0.68)'
-                    : 'rotate(0deg) translate3d(0, 0, 0) scaleY(1)',
-                  opacity: isLiftingDrapes ? 0.08 : 1,
-                  transition:
-                    'transform 1320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 1100ms ease-out',
-                  willChange: 'transform, opacity',
-                }}
-                className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[52%] rounded-br-[90px] border-r border-[#DCE5DA]"
-              >
-                {/* Delicate Vertical Sheer Organza Folds */}
-                <div
-                  style={{
-                    background:
-                      'repeating-linear-gradient(90deg, transparent 0px, transparent 18px, rgba(164,184,160,0.08) 20px, transparent 24px)',
-                  }}
-                  className="h-full w-full"
-                />
-              </div>
+                className="pointer-events-none absolute inset-x-4 bottom-4 top-12 z-[12] rounded-t-[220px] rounded-b-[22px] border border-[#C59F64]/65 shadow-[inset_0_0_0_4px_rgba(255,255,255,0.45)]"
+              />
 
-              {/* RIGHT SHEER BRIDAL ORGANZA ALTAR DRAPE — Sweeps UPWARD & OUTWARD along curved arc! */}
+              {/* 3D PERSPECTIVE STAGE FOR TWIN FROSTED ROSE-GLASS FRENCH DOORS */}
               <div
                 aria-hidden="true"
-                style={{
-                  transformOrigin: '100% 0%',
-                  background:
-                    'linear-gradient(252deg, rgba(255,255,255,0.97) 0%, rgba(252,248,250,0.94) 68%, rgba(242,235,238,0.92) 100%)',
-                  boxShadow: 'inset 18px 0 32px -18px rgba(72,96,72,0.16)',
-                  transform: isLiftingDrapes
-                    ? 'rotate(-28deg) translate3d(44%, -46%, 0) scaleY(0.68)'
-                    : 'rotate(0deg) translate3d(0, 0, 0) scaleY(1)',
-                  opacity: isLiftingDrapes ? 0.08 : 1,
-                  transition:
-                    'transform 1320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 1100ms ease-out',
-                  willChange: 'transform, opacity',
-                }}
-                className="pointer-events-none absolute inset-y-0 right-0 z-20 w-[52%] rounded-bl-[90px] border-l border-[#DCE5DA]"
+                style={{ perspective: '1350px' }}
+                className="pointer-events-none absolute inset-x-5 bottom-5 top-14 z-20 flex overflow-hidden rounded-t-[212px] rounded-b-[18px]"
               >
+                {/* LEFT FROSTED GLASS CATHEDRAL DOOR */}
                 <div
                   style={{
+                    transformOrigin: '0% 50%',
+                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
                     background:
-                      'repeating-linear-gradient(90deg, transparent 0px, transparent 18px, rgba(164,184,160,0.08) 20px, transparent 24px)',
+                      'linear-gradient(135deg, rgba(255,252,250,0.88) 0%, rgba(250,238,236,0.78) 54%, rgba(243,247,241,0.82) 100%)',
+                    boxShadow:
+                      'inset -12px 0 28px -14px rgba(168,128,92,0.22), 8px 0 24px -12px rgba(45,35,30,0.16)',
+                    transform: isSwingingDoors
+                      ? 'rotateY(-68deg) translate3d(-6%, 0, 0)'
+                      : 'rotateY(0deg) translate3d(0, 0, 0)',
+                    opacity: isSwingingDoors ? 0.14 : 1,
+                    transition:
+                      'transform 1560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 1320ms ease-out',
+                    willChange: 'transform, opacity',
                   }}
-                  className="h-full w-full"
-                />
+                  className="relative h-full w-1/2 border-r border-[#C59F64]/70 backdrop-blur-[5px]"
+                >
+                  {/* Gold Gothic Lattice Mullions */}
+                  <div className="absolute inset-2.5 border border-[#C59F64]/40 rounded-tl-[195px]" />
+                  <div className="absolute inset-x-2.5 top-[34%] h-px bg-[#C59F64]/35" />
+                  <div className="absolute inset-x-2.5 top-[66%] h-px bg-[#C59F64]/35" />
+                  <div className="absolute inset-y-6 left-1/2 w-px bg-[#C59F64]/25" />
+                  {/* Frosted Glass Diagonal Shimmer */}
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.65) 46%, transparent 72%)',
+                    }}
+                    className="absolute inset-0"
+                  />
+                </div>
+
+                {/* RIGHT FROSTED GLASS CATHEDRAL DOOR */}
+                <div
+                  style={{
+                    transformOrigin: '100% 50%',
+                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    background:
+                      'linear-gradient(225deg, rgba(255,252,250,0.88) 0%, rgba(250,238,236,0.78) 54%, rgba(243,247,241,0.82) 100%)',
+                    boxShadow:
+                      'inset 12px 0 28px -14px rgba(168,128,92,0.22), -8px 0 24px -12px rgba(45,35,30,0.16)',
+                    transform: isSwingingDoors
+                      ? 'rotateY(68deg) translate3d(6%, 0, 0)'
+                      : 'rotateY(0deg) translate3d(0, 0, 0)',
+                    opacity: isSwingingDoors ? 0.14 : 1,
+                    transition:
+                      'transform 1560ms cubic-bezier(0.22, 1, 0.36, 1) 45ms, opacity 1320ms ease-out 45ms',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="relative h-full w-1/2 border-l border-[#C59F64]/70 backdrop-blur-[5px]"
+                >
+                  <div className="absolute inset-2.5 border border-[#C59F64]/40 rounded-tr-[195px]" />
+                  <div className="absolute inset-x-2.5 top-[34%] h-px bg-[#C59F64]/35" />
+                  <div className="absolute inset-x-2.5 top-[66%] h-px bg-[#C59F64]/35" />
+                  <div className="absolute inset-y-6 left-1/2 w-px bg-[#C59F64]/25" />
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(245deg, transparent 20%, rgba(255,255,255,0.6) 48%, transparent 74%)',
+                    }}
+                    className="absolute inset-0"
+                  />
+                </div>
               </div>
 
-              {/* Top Watercolor Blush-Rose Canopy Overhead (Breathes gently open when drapes lift!) */}
+              {/* Overhead True-Alpha Blush-Rose & Eucalyptus Canopy Crowning the Arch */}
               <img
                 src={CANOPY_TOP_ART}
                 alt=""
                 aria-hidden="true"
                 style={{
-                  transform: isLiftingDrapes ? 'scale(1.05) translate3d(0, -4px, 0)' : 'scale(1)',
-                  transition: 'transform 1300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transform: isSwingingDoors
+                    ? 'scale(1.06) translate3d(0, -6px, 0)'
+                    : 'scale(1)',
+                  transition: 'transform 1480ms cubic-bezier(0.22, 1, 0.36, 1)',
                   willChange: 'transform',
                 }}
-                className="pointer-events-none absolute inset-x-0 top-0 z-30 w-full object-contain mix-blend-multiply"
+                className="pointer-events-none absolute inset-x-0 top-0 z-30 w-full object-contain drop-shadow-[0_10px_18px_rgba(68,48,42,0.1)]"
               />
 
-              {/* Soft Blush Watercolor Wash Halo Blooming on Untie */}
+              {/* Warm Golden-Blush Sunburst Blooming as Doors Swing Open */}
               <div
                 aria-hidden="true"
                 style={{
-                  width: '320px',
-                  height: '320px',
+                  width: '340px',
+                  height: '340px',
                   background:
-                    'radial-gradient(circle, rgba(246,216,225,0.62) 0%, rgba(214,230,210,0.22) 48%, transparent 72%)',
-                  opacity: isUntying ? 0.85 : 0,
-                  transform: isLiftingDrapes ? 'scale(1.36)' : isUntying ? 'scale(0.95)' : 'scale(0.5)',
+                    'radial-gradient(circle, rgba(255,248,236,0.9) 0%, rgba(244,205,216,0.48) 44%, transparent 72%)',
+                  opacity: isUnclasping ? 0.92 : 0,
+                  transform: isSwingingDoors
+                    ? 'scale(1.45)'
+                    : isUnclasping
+                      ? 'scale(0.96)'
+                      : 'scale(0.5)',
                   transition:
-                    'opacity 880ms ease-out, transform 1180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    'opacity 920ms ease-out, transform 1360ms cubic-bezier(0.22, 1, 0.36, 1)',
                   willChange: 'transform, opacity',
                 }}
                 className="pointer-events-none absolute z-[32] rounded-full"
               />
 
-              {/* 12 Blush-Rose Petals & Sage Leaves Cascading Outward on Untie */}
-              {isUntying && !reducedMotion && (
+              {/* 18 Blush Petals, Sage Leaves & Champagne Foil Sparks */}
+              {isUnclasping && !reducedMotion && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center"
+                  className="pointer-events-none absolute inset-0 z-[36] flex items-center justify-center"
                 >
-                  {WATERCOLOR_CANOPY_PETALS.map((petal, idx) => (
+                  {CONSERVATORY_BLOOM_PARTICLES.map((p, idx) => (
                     <span
                       key={idx}
                       style={{
-                        width: `${petal.size}px`,
-                        height: `${Math.round(petal.size * 0.62)}px`,
-                        backgroundColor: petal.color,
-                        borderRadius: '72% 14% 72% 14%',
-                        boxShadow: '0 2px 6px rgba(56,78,56,0.12)',
-                        animation: `wcAltarPetalDrift 1480ms cubic-bezier(0.22, 1, 0.36, 1) ${petal.delay}s forwards`,
-                        ['--wx' as string]: `${petal.x}px`,
-                        ['--wy' as string]: `${petal.y}px`,
-                        ['--wr' as string]: `${petal.rotate}deg`,
+                        width: `${p.size}px`,
+                        height:
+                          p.kind === 'spark'
+                            ? `${p.size}px`
+                            : `${Math.round(p.size * 0.64)}px`,
+                        backgroundColor: p.color,
+                        borderRadius:
+                          p.kind === 'spark'
+                            ? '2px'
+                            : p.kind === 'leaf'
+                              ? '80% 10% 80% 10%'
+                              : '72% 18% 72% 18%',
+                        boxShadow:
+                          p.kind === 'spark'
+                            ? '0 0 10px rgba(226,190,126,0.85)'
+                            : '0 3px 8px rgba(64,46,42,0.12)',
+                        animation: `wcConservatoryBloom 1780ms cubic-bezier(0.22, 1, 0.36, 1) ${p.delay}s forwards`,
+                        ['--wx' as string]: `${p.x}px`,
+                        ['--wy' as string]: `${p.y}px`,
+                        ['--wr' as string]: `${p.rotate}deg`,
                         willChange: 'transform, opacity',
                       }}
                       className="absolute opacity-0"
@@ -852,117 +1073,149 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                 </div>
               )}
 
-              {/* Horizontal Emerald-Sage Ribbon Band Cinching the Organza Drapes (Unties on Tap!) */}
+              {/* Horizontal Blush-Champagne Satin Ribbon Band Across the Glass Doors */}
               <div
                 aria-hidden="true"
                 style={{
-                  transform: isUntying ? 'scaleX(0.18)' : 'scaleX(1)',
-                  opacity: isUntying ? 0 : 0.88,
+                  transform: isUnclasping ? 'scaleX(0.12)' : 'scaleX(1)',
+                  opacity: isUnclasping ? 0 : 0.94,
                   transition:
-                    'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
-                  willChange: 'transform, opacity',
+                    'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
                   background:
-                    'linear-gradient(90deg, rgba(132,160,128,0.16) 0%, rgba(98,130,95,0.52) 50%, rgba(132,160,128,0.16) 100%)',
+                    'linear-gradient(90deg, rgba(228,184,196,0.22) 0%, rgba(235,196,207,0.78) 32%, rgba(201,162,103,0.68) 50%, rgba(235,196,207,0.78) 68%, rgba(228,184,196,0.22) 100%)',
                 }}
-                className="pointer-events-none absolute inset-x-0 top-1/2 z-[34] h-[14px] -translate-y-1/2 border-y border-[#88A385]/45"
+                className="pointer-events-none absolute inset-x-6 top-[54%] z-[33] h-[16px] -translate-y-1/2 border-y border-[#C59F64]/50 shadow-xs"
               />
 
-              {/* Center Couple Preview & Pressed-Rose Ribbon Medallion Trigger */}
+              {/* Center Frosted Cameo Plaque + 3D Pearl-Gold Monogram Brooch & Silk Tassel */}
               <div
                 style={{
-                  opacity: isUntying ? 0 : 1,
-                  transform: isUntying
-                    ? 'translate3d(0, -14px, 0) scale(0.94)'
-                    : 'translate3d(0, 0, 0) scale(1)',
+                  opacity: isSwingingDoors ? 0 : 1,
+                  transform: isSwingingDoors
+                    ? 'translate3d(0, -16px, 0) scale(0.92)'
+                    : isUnclasping
+                      ? 'translate3d(0, -4px, 0) scale(1.02)'
+                      : 'translate3d(0, 0, 0) scale(1)',
                   transition:
-                    'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    'opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1)',
                   willChange: 'transform, opacity',
                 }}
-                className="relative z-40 flex max-w-[330px] flex-col items-center px-6 pt-16 text-center"
+                className="relative z-40 flex max-w-[332px] flex-col items-center px-5 pt-14 text-center"
               >
-                {guestName && (
-                  <p className="mb-3 rounded-full border border-[#DCE5DA] bg-white/95 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#4C6449] shadow-xs">
-                    Kính mời: <strong className="font-semibold text-[#243824]">{guestName}</strong>
-                  </p>
-                )}
-
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#5B7058]"
-                >
-                  THE WEDDING OF
-                </p>
-
+                {/* Frosted Pearl Nameplate */}
                 <div
-                  style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-2 flex flex-col items-center text-[42px] leading-[0.95] text-[#223522]"
+                  style={{
+                    background:
+                      'linear-gradient(165deg, rgba(255,254,252,0.92) 0%, rgba(251,242,238,0.88) 100%)',
+                    boxShadow:
+                      '0 22px 48px -20px rgba(68,48,42,0.24), inset 0 0 0 1px rgba(197,159,100,0.42)',
+                  }}
+                  className="w-full rounded-[26px] px-6 py-5 backdrop-blur-md"
                 >
-                  <span className="-translate-x-3">
-                    {groomShort} <span className="text-[28px] text-[#7D977A]">&amp;</span>
-                  </span>
-                  <span className="translate-x-4">{brideShort}</span>
+                  {guestName && (
+                    <p className="mb-2.5 inline-block rounded-full border border-[#DFC6A2]/80 bg-[#FDF8F4] px-3.5 py-0.5 text-[10.5px] font-medium tracking-[0.12em] text-[#5B4636]">
+                      Kính mời: <strong className="font-semibold text-[#243626]">{guestName}</strong>
+                    </p>
+                  )}
+
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.34em] text-[#8E6F43]"
+                  >
+                    THE WEDDING OF
+                  </p>
+
+                  <div
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-1.5 flex flex-col items-center text-[40px] leading-[0.98] text-[#243626]"
+                  >
+                    <span className="-translate-x-2">
+                      {groomShort}{' '}
+                      <span className="text-[26px] text-[#B88852]">&amp;</span>
+                    </span>
+                    <span className="translate-x-3">{brideShort}</span>
+                  </div>
+
+                  <div className="mx-auto my-2.5 h-px w-20 bg-gradient-to-r from-transparent via-[#C59F64] to-transparent" />
+
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[11.5px] font-semibold uppercase tracking-[0.26em] text-[#5E6E5B]"
+                  >
+                    {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
+                  </p>
                 </div>
 
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#667B63]"
-                >
-                  {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
-                </p>
-
-                {/* Sculpted Emerald Silk Bow & Blush-Rose Pressed-Flower Medallion Button */}
+                {/* 3D Mother-of-Pearl & Champagne-Gold Monogram Brooch Trigger + Silk Tassel */}
                 <button
                   type="button"
-                  onClick={handleOpenAltarDrape}
-                  aria-label="Chạm vén màn lễ đường mở thiệp cưới"
-                  className="group relative mt-7 flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#698766]"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenConservatoryGate();
+                  }}
+                  aria-label="Chạm mở khóa ngọc trai và cửa kính lễ đường"
+                  className="group relative -mt-4 flex cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C59F64]"
                 >
-                  {/* Hand-drawn Emerald Silk Ribbon Bow SVG */}
+                  {/* Gold Brooch Outer Bezel + 4 Compass Pearls */}
+                  <span
+                    style={{
+                      background:
+                        'conic-gradient(from 40deg, #B58C4F, #F3DFB4, #C59F64, #FFF5DC, #A77E43, #E8CB92, #B58C4F)',
+                      boxShadow:
+                        '0 16px 32px -10px rgba(96,68,42,0.42), 0 0 0 3px rgba(255,255,255,0.85)',
+                    }}
+                    className="relative flex h-[78px] w-[78px] items-center justify-center rounded-full p-[3px] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                  >
+                    {/* Inner Blush Mother-of-Pearl Cabochon */}
+                    <span
+                      style={{
+                        background:
+                          'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FBF0F3 46%, #EAD0D8 82%, #D7B3BF 100%)',
+                        boxShadow: 'inset 0 2px 6px rgba(255,255,255,0.95)',
+                      }}
+                      className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#C59F64]/60"
+                    >
+                      <span
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[17px] font-semibold tracking-[0.06em] text-[#7D5E34]"
+                      >
+                        {groomInitial}
+                        <span className="mx-0.5 text-[12px] text-[#C27D92]">&amp;</span>
+                        {brideInitial}
+                      </span>
+                    </span>
+
+                    {/* 4 Tiny 3D Seed Pearls on Bezel */}
+                    <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-br from-white via-[#FBF4EA] to-[#CBB99E] shadow-xs" />
+                    <span className="absolute -bottom-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-br from-white via-[#FBF4EA] to-[#CBB99E] shadow-xs" />
+                    <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-gradient-to-br from-white via-[#FBF4EA] to-[#CBB99E] shadow-xs" />
+                    <span className="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-gradient-to-br from-white via-[#FBF4EA] to-[#CBB99E] shadow-xs" />
+                  </span>
+
+                  {/* Delicate Hanging Golden-Blush Silk Tassel */}
                   <svg
-                    viewBox="0 0 110 42"
+                    viewBox="0 0 36 34"
                     fill="none"
                     aria-hidden="true"
-                    className="-mb-3 h-9 w-24 transition-transform duration-300 group-hover:scale-105"
+                    style={{
+                      transform: isUnclasping ? 'translateY(10px) scaleY(0.7)' : 'none',
+                      opacity: isUnclasping ? 0 : 1,
+                      transition: 'transform 420ms ease-out, opacity 380ms ease-out',
+                    }}
+                    className="-mt-0.5 h-7 w-7"
                   >
+                    <circle cx="18" cy="5" r="3" fill="#C59F64" />
                     <path
-                      d="M52 28 C38 8, 12 6, 12 20 C12 31, 34 33, 52 28 Z"
-                      fill="#7D9A79"
-                      fillOpacity="0.28"
-                      stroke="#597655"
-                      strokeWidth="1.2"
-                    />
-                    <path
-                      d="M58 28 C72 8, 98 6, 98 20 C98 31, 76 33, 58 28 Z"
-                      fill="#7D9A79"
-                      fillOpacity="0.28"
-                      stroke="#597655"
-                      strokeWidth="1.2"
-                    />
-                    <path
-                      d="M49 28 L34 40 M61 28 L76 40"
-                      stroke="#597655"
-                      strokeWidth="1.35"
+                      d="M15 8 C13 18, 11 25, 10 32 M18 8 V33 M21 8 C23 18, 25 25, 26 32 M16.5 8 C15.5 19, 14.5 26, 14 32.5 M19.5 8 C20.5 19, 21.5 26, 22 32.5"
+                      stroke="#C59F64"
+                      strokeWidth="1"
                       strokeLinecap="round"
                     />
                   </svg>
 
-                  {/* Blush-Rose Pressed Wax Medallion */}
-                  <span
-                    style={{
-                      background:
-                        'radial-gradient(circle at 30% 26%, #FFF8FA 0%, #F4D5DF 55%, #D9A2B3 100%)',
-                      boxShadow:
-                        '0 12px 26px -8px rgba(154,94,114,0.38), inset 0 1.5px 4px rgba(255,255,255,0.9)',
-                    }}
-                    className="flex h-[76px] w-[76px] items-center justify-center rounded-full border-2 border-white transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
-                  >
-                    <span className="flex h-[62px] w-[62px] items-center justify-center rounded-full border border-white/75">
-                      <Heart className="h-5 w-5 fill-[#FFFDFD]/85 text-[#8E4B60]" />
-                    </span>
-                  </span>
-
-                  <span className="mt-3.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#B9CBB6] bg-white/95 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2F462F] shadow-xs transition group-hover:border-[#5D7A59] group-hover:bg-[#344B34] group-hover:text-white">
-                    <span>Chạm Vén Màn Mở Thiệp</span>
+                  <span className="mt-1.5 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#C59F64]/75 bg-white/95 px-5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#3A4D39] shadow-sm transition group-hover:border-[#3A4D39] group-hover:bg-[#3A4D39] group-hover:text-[#FAF3EB]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#C59F64]" />
+                    <span>Chạm Mở Lễ Đường Hoa</span>
                   </span>
                 </button>
               </div>
@@ -971,20 +1224,19 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
         )}
 
         {/* ========================================================================
-            MAIN WATERCOLOR WEDDING INVITATION BODY (PRE-MOUNTED = 0px DESKTOP JOLT!)
+            MAIN COUTURE WEDDING INVITATION BODY
            ======================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
         >
           {/* --------------------------------------------------------------------
-              KHỐI 1 — HERO POSTER (WATERCOLOR BLUSH CANOPY + CEREMONY ALTAR AISLE)
-              Đúng tinh thần thanh thoát của ảnh mẫu: giấy trắng tinh khôi, giàn hoa
-              màu nước hồng phấn – lá xanh ôm đỉnh, tên chữ ký nghiêng thanh mảnh,
-              ngày/giờ/địa điểm thoáng đãng, và tranh màu nước cô dâu chú rể bước lên
-              lễ đường hoa rèm voan bên dưới.
+              KHỐI 1 — HERO COUTURE CATHEDRAL ARCH POSTER
+              Stepped Double Champagne-Gold Cathedral Arch + Overhead Blush-Rose Canopy +
+              Gilded Monogram + Calligraphy Names + Arched Couple Portrait Cameo +
+              3-Column Editorial Schedule Plinth + Watercolor Ceremony Aisle Panorama
              -------------------------------------------------------------------- */}
-          <section className="relative flex min-h-[750px] w-full flex-col justify-between overflow-hidden bg-white sm:min-h-[790px]">
+          <section className="relative flex w-full flex-col justify-between overflow-hidden pt-0">
             {/* Studio Freeform Canvas Elements Layer */}
             {canvasOverlay && (
               <CanvasElementsLayer
@@ -1002,207 +1254,287 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
               />
             )}
 
-            {/* Top Hanging Blush-Rose & Eucalyptus Watercolor Canopy */}
+            {/* Stepped Double Champagne-Gold Cathedral Arch Framing the Entire Hero */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 bottom-8 top-14 z-[4] rounded-t-[220px] rounded-b-[24px] border border-[#C59F64]/65"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-[22px] bottom-10 top-[62px] z-[4] rounded-t-[214px] rounded-b-[20px] border border-[#C59F64]/32"
+            />
+
+            {/* Overhead True-Alpha Blush-Rose & Eucalyptus Canopy */}
             <div className="pointer-events-none relative z-10 w-full">
               <img
                 src={CANOPY_TOP_ART}
                 alt=""
                 aria-hidden="true"
-                className="w-full object-contain mix-blend-multiply"
+                className="w-full object-contain drop-shadow-[0_10px_20px_rgba(74,50,45,0.08)]"
               />
             </div>
 
-            {/* Center Airy Editorial Calligraphy & Schedule Block */}
+            {/* Center Haute-Couture Calligraphy, Cameo Portrait & Schedule Block */}
             <div className="relative z-20 -mt-20 flex flex-col items-center px-6 text-center sm:-mt-24">
               {guestName && (
-                <p className="mb-2.5 rounded-full border border-[#DCE5DA] bg-[#F8FBF7] px-3.5 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#4C6449]">
-                  Kính mời: <strong className="font-semibold text-[#243824]">{guestName}</strong>
+                <p className="mb-2.5 rounded-full border border-[#D8BE98]/85 bg-white/90 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#5B4737] shadow-2xs backdrop-blur-xs">
+                  Trân trọng kính mời:{' '}
+                  <strong className="font-semibold text-[#243626]">{guestName}</strong>
                 </p>
               )}
 
+              {/* Champagne-Gold Monogram Crest */}
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#C59F64]/75 bg-white/85 shadow-[0_6px_18px_-6px_rgba(168,128,76,0.35)]">
+                <span
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="text-[13px] font-semibold tracking-wider text-[#8C6C3E]"
+                >
+                  {groomInitial}&amp;{brideInitial}
+                </span>
+              </div>
+
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
-                className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#4C5F49]"
+                className="mt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.34em] text-[#7D633B]"
               >
                 THE WEDDING OF • LỄ THÀNH HÔN
               </p>
 
-              {/* Diagonal Stacked Forest-Green Signature Calligraphy Couple Names */}
+              {/* Diagonal Stacked Signature Calligraphy Couple Names */}
               <h1
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-4 flex flex-col items-center text-[46px] font-normal leading-[0.96] text-[#223522] sm:text-[52px]"
+                className="mt-2.5 flex flex-col items-center text-[46px] font-normal leading-[0.96] text-[#223523] drop-shadow-[0_2px_10px_rgba(255,255,255,0.8)] sm:text-[52px]"
               >
-                <span className="-translate-x-4">
+                <span className="-translate-x-3">
                   {groomShort}{' '}
-                  <span className="ml-1 text-[30px] text-[#6B8568]">&amp;</span>
+                  <span className="ml-1 text-[30px] text-[#B8894F]">&amp;</span>
                 </span>
-                <span className="mt-1 translate-x-5">{brideShort}</span>
+                <span className="mt-1 translate-x-4">{brideShort}</span>
               </h1>
 
-              {/* Clean Spaced Uppercase Date, Time & Venue Lines */}
-              <div
-                style={{ fontFamily: resolvedHeadingFont }}
-                className="mt-6 space-y-1 text-[#3B4C39]"
-              >
-                <p className="text-[12px] font-semibold uppercase tracking-[0.2em]">
-                  {dateParts.weekdayUpper}, {dateParts.dayPadded} THÁNG {dateParts.monthPadded},{' '}
-                  {dateParts.year} • LÚC {timeFormatted}
-                </p>
-                <p className="text-[11.5px] font-medium uppercase tracking-[0.16em] text-[#556953]">
-                  {primaryEvent?.venueName || 'Vườn Hồng Lễ Đường'}
-                </p>
-                {primaryEvent?.address && (
-                  <p className="mx-auto max-w-[310px] text-[10.5px] tracking-[0.1em] text-[#6E806C]">
-                    {primaryEvent.address}
-                  </p>
-                )}
+              {/* Arched Couple Portrait Cameo Window with Double Gold Rim */}
+              <div className="relative mt-5 flex flex-col items-center">
+                <div
+                  onClick={isEditing ? () => onSelectImageAsset?.('hero') : undefined}
+                  className={`group relative h-[204px] w-[158px] rounded-t-[999px] rounded-b-[20px] border border-[#C59F64] bg-white/90 p-1.5 shadow-[0_20px_44px_-18px_rgba(58,44,38,0.32)] ${
+                    isEditing ? 'cursor-pointer ring-2 ring-[#C59F64]/45' : ''
+                  }`}
+                >
+                  <div className="h-full w-full overflow-hidden rounded-t-[999px] rounded-b-[14px]">
+                    <img
+                      src={heroPortraitPhoto}
+                      alt={`${groomShort} & ${brideShort}`}
+                      className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  {isEditing && onSelectImageAsset && (
+                    <span className="absolute right-2.5 top-3 rounded-full bg-white/95 p-1.5 text-[#7D5E34] shadow-sm">
+                      <Camera className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                </div>
+
+                {/* Overlapping Champagne Date Ribbon Pill */}
+                <span
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="-mt-3.5 relative z-10 inline-flex items-center gap-2 rounded-full border border-[#C59F64]/80 bg-[#FFFDFB] px-4 py-1 text-[11.5px] font-semibold tracking-[0.22em] text-[#354935] shadow-sm"
+                >
+                  <span>{dateParts.dayPadded}</span>
+                  <span className="text-[#C59F64]">•</span>
+                  <span>{dateParts.monthPadded}</span>
+                  <span className="text-[#C59F64]">•</span>
+                  <span>{dateParts.year}</span>
+                </span>
               </div>
 
-              <p
-                style={{ fontFamily: resolvedScriptFont }}
-                className="mt-4 text-[22px] italic text-[#5B7258]"
+              {/* Architectural 3-Column Editorial Date / Time / Venue Strip */}
+              <div
+                style={{ fontFamily: resolvedHeadingFont }}
+                className="mt-5 grid w-full max-w-[356px] grid-cols-3 items-center rounded-2xl border border-[#DFC9A8]/75 bg-white/76 px-2.5 py-3 shadow-[0_12px_28px_-18px_rgba(74,56,42,0.22)] backdrop-blur-xs"
               >
-                tiệc cưới chung vui
-              </p>
+                <div className="px-1">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8E6F43]">
+                    {dateParts.weekdayUpper}
+                  </p>
+                  <p className="mt-0.5 text-[22px] font-bold leading-none text-[#243626]">
+                    {dateParts.dayPadded}
+                  </p>
+                  <p className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-[#5B6D59]">
+                    THÁNG {dateParts.monthPadded}
+                  </p>
+                </div>
+
+                <div className="border-x border-[#DFC9A8]/80 px-1.5">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8E6F43]">
+                    KHAI TIỆC
+                  </p>
+                  <p className="mt-1 text-[16px] font-bold leading-none text-[#243626]">
+                    {timeFormatted}
+                  </p>
+                  <p className="mt-1 text-[9.5px] font-medium tracking-[0.12em] text-[#5B6D59]">
+                    NĂM {dateParts.year}
+                  </p>
+                </div>
+
+                <div className="px-1">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#B57388]">
+                    ĐỊA ĐIỂM
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[10.5px] font-bold uppercase leading-snug text-[#243626]">
+                    {primaryEvent?.venueName || 'Sảnh Vườn Hồng'}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            {/* Bottom Watercolor Wedding Ceremony Aisle Illustration */}
+            {/* Bottom True-Alpha Watercolor Ceremony Aisle Panorama */}
             <div className="relative z-10 mt-2 w-full">
               <img
                 src={CEREMONY_AISLE_ART}
                 alt={`Lễ đường hoa hồng ${groomShort} & ${brideShort}`}
-                className="w-full object-contain mix-blend-multiply"
+                className="w-full object-contain drop-shadow-[0_12px_22px_rgba(62,48,42,0.08)]"
               />
             </div>
           </section>
 
-          {/* Subtle Botanical Sprig Divider */}
-          <div className="flex justify-center py-3">
-            <BotanicalLeafSprig className="h-5 w-28" />
+          {/* Gilded Botanical Filigree Divider */}
+          <div className="flex justify-center py-2">
+            <GildedBotanicalDivider />
           </div>
 
           {/* --------------------------------------------------------------------
-              KHỐI 2 — GIA ĐÌNH HAI BÊN & ẢNH CHÂN DUNG CÔ DÂU – CHÚ RỂ
+              KHỐI 2 — GIA ĐÌNH HAI BÊN & CHÂN DUNG VÒM KÉP SO LE HIỆN ĐẠI
              -------------------------------------------------------------------- */}
           {renderSection(
             'couple',
             <WatercolorReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="px-5 py-6">
-                <div className="relative rounded-[22px] border border-[#E3EAE1] bg-[#FCFDFB] px-5 py-7 text-center shadow-[0_14px_38px_-26px_rgba(38,56,38,0.18)]">
+              <section className="px-5 py-5">
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(165deg, rgba(255,253,251,0.84) 0%, rgba(251,243,239,0.78) 100%)',
+                  }}
+                  className="relative overflow-hidden rounded-[26px] border border-[#DFC9A8]/80 px-5 py-7 text-center shadow-[0_20px_48px_-28px_rgba(58,44,38,0.22)] backdrop-blur-xs"
+                >
+                  <GoldCornerFiligree position="tl" />
+                  <GoldCornerFiligree position="tr" />
+                  <GoldCornerFiligree position="bl" />
+                  <GoldCornerFiligree position="br" />
+
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                   >
-                    Trân Trọng Báo Tin
+                    Together With Our Families
                   </p>
                   <h2
-                    style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-1 text-[24px] font-semibold text-[#263926]"
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-1 text-[34px] leading-tight text-[#243626]"
                   >
                     Gia Đình Hai Bên
                   </h2>
 
-                  <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[#E6ECE4] py-5">
+                  <div className="relative mt-5 grid grid-cols-2 gap-3 border-y border-[#E6D6BE]/80 py-5">
                     <div className="flex flex-col items-center px-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#7D947A]">
+                      <span className="rounded-full border border-[#D8C29D]/70 bg-[#FAF5EE] px-3 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#7D6138]">
                         Nhà Trai
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#263926]"
+                        className="mt-2.5 text-[14.5px] font-bold leading-snug text-[#243626]"
                       >
                         {card.groom.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#263926]"
+                        className="text-[14.5px] font-bold leading-snug text-[#243626]"
                       >
                         {card.groom.motherName}
                       </p>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#677A65]">
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#5E6D5C]">
                         {card.groom.familyAddress}
                       </p>
                     </div>
 
-                    <div className="flex flex-col items-center border-l border-[#E6ECE4] px-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#7D947A]">
+                    <div className="flex flex-col items-center border-l border-[#E6D6BE]/80 px-1">
+                      <span className="rounded-full border border-[#E8C5D0]/80 bg-[#FDF6F8] px-3 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#A85F75]">
                         Nhà Gái
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#263926]"
+                        className="mt-2.5 text-[14.5px] font-bold leading-snug text-[#243626]"
                       >
                         {card.bride.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#263926]"
+                        className="text-[14.5px] font-bold leading-snug text-[#243626]"
                       >
                         {card.bride.motherName}
                       </p>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#677A65]">
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#5E6D5C]">
                         {card.bride.familyAddress}
                       </p>
                     </div>
                   </div>
 
-                  {/* Arched Couple Portraits */}
-                  <div className="mt-6 grid grid-cols-2 gap-4">
+                  {/* Staggered Asymmetric Double-Arch Couture Couple Portraits */}
+                  <div className="mt-6 grid grid-cols-2 items-start gap-4">
                     <div className="flex flex-col items-center">
                       <div
                         onClick={isEditing ? () => onSelectImageAsset?.('groom-avatar') : undefined}
-                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#DAE4D8] bg-[#F5F8F4] p-1 ${
+                        className={`group relative aspect-[3/3.9] w-full overflow-hidden rounded-t-[999px] rounded-b-[16px] border border-[#C59F64]/85 bg-white p-1.5 shadow-[0_14px_30px_-16px_rgba(42,58,42,0.28)] ${
                           isEditing ? 'cursor-pointer' : ''
                         }`}
                       >
                         <img
-                          src={card.groom.avatarUrl || card.heroPhotoUrl}
+                          src={card.groom.avatarUrl || heroPortraitPhoto}
                           alt={card.groom.fullName}
                           loading="lazy"
-                          className="h-full w-full rounded-t-[999px] rounded-b-[10px] object-cover object-top"
+                          className="h-full w-full rounded-t-[999px] rounded-b-[11px] object-cover object-top transition duration-500 group-hover:scale-104"
                         />
                         {isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2 top-2 rounded-full bg-white/90 p-1 text-[#3A5138] shadow-xs">
+                          <span className="absolute right-2 top-2.5 rounded-full bg-white/95 p-1 text-[#3A5138] shadow-xs">
                             <Camera className="h-3 w-3" />
                           </span>
                         )}
                       </div>
-                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#7D947A]">
+                      <span className="mt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#7D6138]">
                         {card.groom.roleTitle || 'Chú Rể'}
                       </span>
                       <p
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[24px] leading-tight text-[#243824]"
+                        className="mt-0.5 text-[24px] leading-tight text-[#243626]"
                       >
                         {card.groom.fullName}
                       </p>
                     </div>
 
-                    <div className="flex flex-col items-center">
+                    <div className="mt-4 flex flex-col items-center">
                       <div
                         onClick={isEditing ? () => onSelectImageAsset?.('bride-avatar') : undefined}
-                        className={`relative aspect-[3/3.8] w-full overflow-hidden rounded-t-[999px] rounded-b-[14px] border border-[#F0D9E0] bg-[#FDF8FA] p-1 ${
+                        className={`group relative aspect-[3/3.9] w-full overflow-hidden rounded-t-[999px] rounded-b-[16px] border border-[#DDA5B6] bg-white p-1.5 shadow-[0_14px_30px_-16px_rgba(148,88,106,0.28)] ${
                           isEditing ? 'cursor-pointer' : ''
                         }`}
                       >
                         <img
-                          src={card.bride.avatarUrl || card.heroPhotoUrl}
+                          src={card.bride.avatarUrl || heroPortraitPhoto}
                           alt={card.bride.fullName}
                           loading="lazy"
-                          className="h-full w-full rounded-t-[999px] rounded-b-[10px] object-cover object-top"
+                          className="h-full w-full rounded-t-[999px] rounded-b-[11px] object-cover object-top transition duration-500 group-hover:scale-104"
                         />
                         {isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2 top-2 rounded-full bg-white/90 p-1 text-[#A45C72] shadow-xs">
+                          <span className="absolute right-2 top-2.5 rounded-full bg-white/95 p-1 text-[#A45C72] shadow-xs">
                             <Camera className="h-3 w-3" />
                           </span>
                         )}
                       </div>
-                      <span className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B07184]">
+                      <span className="mt-2.5 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-[#A85F75]">
                         {card.bride.roleTitle || 'Cô Dâu'}
                       </span>
                       <p
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[24px] leading-tight text-[#243824]"
+                        className="mt-0.5 text-[24px] leading-tight text-[#243626]"
                       >
                         {card.bride.fullName}
                       </p>
@@ -1214,53 +1546,76 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 3 — LỊCH THÁNG CƯỚI & ĐẾM NGƯỢC
+              KHỐI 3 — LỊCH PHA LÊ ÁNH KIM & ĐỒNG HỒ ĐẾM NGƯỢC VÒM
              -------------------------------------------------------------------- */}
           {renderSection(
             'countdown',
             <WatercolorReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="px-5 py-6 text-center">
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+              <section className="relative px-5 py-6 text-center">
+                {/* Editorial Giant Outlined Champagne-Gold Date Watermark */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    fontFamily: resolvedHeadingFont,
+                    WebkitTextStroke: '1px rgba(197,159,100,0.24)',
+                    color: 'transparent',
+                  }}
+                  className="pointer-events-none select-none text-[64px] font-bold leading-none tracking-[0.12em]"
                 >
-                  Save The Date
-                </p>
-                <h2
-                  style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-1 text-[34px] leading-tight text-[#243824]"
-                >
-                  Ngày Chung Đôi
-                </h2>
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1 text-[14px] font-medium text-[#4A5E48]"
-                >
-                  {card.weddingDateDisplay}
-                </p>
-                {card.lunarDateDisplay && (
-                  <p className="mt-0.5 text-[11.5px] italic text-[#7B8E78]">
-                    ({card.lunarDateDisplay})
-                  </p>
-                )}
+                  {dateParts.dayPadded}.{dateParts.monthPadded}
+                </div>
 
-                <div className="mt-5 rounded-[20px] border border-[#E3EAE1] bg-[#FCFDFB] px-4 py-5 shadow-xs">
-                  <div className="flex items-center justify-between border-b border-[#E8EFE6] pb-3">
+                <div className="-mt-6 relative z-10">
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
+                  >
+                    Save The Date
+                  </p>
+                  <h2
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-0.5 text-[35px] leading-tight text-[#243626]"
+                  >
+                    Ngày Chung Đôi
+                  </h2>
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-1 text-[14.5px] font-semibold text-[#3F533E]"
+                  >
+                    {card.weddingDateDisplay}
+                  </p>
+                  {card.lunarDateDisplay && (
+                    <p className="mt-0.5 text-[11.5px] italic text-[#7B6B58]">
+                      ({card.lunarDateDisplay})
+                    </p>
+                  )}
+                </div>
+
+                {/* Frosted Pearl-Silk Calendar Pavilion */}
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(165deg, rgba(255,253,251,0.88) 0%, rgba(251,243,239,0.82) 100%)',
+                  }}
+                  className="relative mt-5 overflow-hidden rounded-[24px] border border-[#DFC9A8]/85 px-4 py-5 shadow-[0_18px_42px_-26px_rgba(58,44,38,0.22)] backdrop-blur-xs"
+                >
+                  <div className="flex items-center justify-between border-b border-[#E7D8C3] pb-3 px-2">
                     <span
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-sm font-semibold uppercase tracking-[0.22em] text-[#2D432D]"
+                      className="text-sm font-bold uppercase tracking-[0.24em] text-[#243626]"
                     >
                       THÁNG {dateParts.monthPadded}
                     </span>
+                    <Heart className="h-3.5 w-3.5 fill-[#E5A7B9] text-[#C59F64]" />
                     <span
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-sm font-medium tracking-[0.22em] text-[#7D947A]"
+                      className="text-sm font-semibold tracking-[0.22em] text-[#8E6F43]"
                     >
                       {dateParts.year}
                     </span>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-7 gap-1 text-[10.5px] font-semibold text-[#7A9077]">
+                  <div className="mt-3 grid grid-cols-7 gap-1 text-[10.5px] font-semibold text-[#8A7559]">
                     {WEEKDAYS_VI.map((wd) => (
                       <div key={wd} className="py-1">
                         {wd}
@@ -1288,15 +1643,15 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                           }}
                           className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full transition ${
                             isWeddingDay
-                              ? 'bg-[#D68FA4] font-semibold text-white shadow-[0_6px_14px_-4px_rgba(196,112,138,0.55)]'
+                              ? 'bg-gradient-to-br from-[#D6899F] to-[#B76880] font-bold text-white ring-2 ring-[#C59F64]/65 ring-offset-1 shadow-[0_6px_16px_-4px_rgba(183,104,128,0.6)]'
                               : isEditing && onCalendarDateChange
-                                ? 'cursor-pointer text-[#3C503A] hover:bg-[#EDF3EC]'
-                                : 'cursor-default text-[#3C503A]'
+                                ? 'cursor-pointer text-[#344634] hover:bg-[#F3EAE2]'
+                                : 'cursor-default text-[#344634]'
                           }`}
                         >
                           <span>{dayNum}</span>
                           {isWeddingDay && (
-                            <Heart className="absolute -right-1 -top-1 h-3 w-3 fill-[#4F6E4C] text-white" />
+                            <Heart className="absolute -right-1 -top-1 h-3 w-3 fill-[#C59F64] text-white" />
                           )}
                         </button>
                       );
@@ -1304,7 +1659,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                   </div>
                 </div>
 
-                {/* 4-Unit Botanical Countdown */}
+                {/* 4 Sculpted Arch-Pill Couture Countdown Dials */}
                 <div className="mt-5 grid grid-cols-4 gap-2.5">
                   {[
                     { value: countdown.days, label: 'Ngày' },
@@ -1314,15 +1669,20 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-[16px] border border-[#E3EAE1] bg-[#FCFDFB] py-3 shadow-xs"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(255,254,252,0.92) 0%, rgba(250,240,235,0.85) 100%)',
+                      }}
+                      className="relative overflow-hidden rounded-t-[28px] rounded-b-[16px] border border-[#DFC9A8]/85 pb-3 pt-4 shadow-[0_10px_24px_-16px_rgba(68,48,40,0.25)]"
                     >
+                      <span className="mx-auto mb-1.5 block h-1 w-1 rotate-45 bg-[#C59F64]" />
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[26px] font-semibold leading-none text-[#263926]"
+                        className="text-[26px] font-bold leading-none text-[#243626]"
                       >
                         {String(item.value).padStart(2, '0')}
                       </p>
-                      <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#7A9077]">
+                      <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8E6F43]">
                         {item.label}
                       </p>
                     </div>
@@ -1334,18 +1694,18 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                     href={buildGoogleCalendarUrl(calendarPayload)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#CFDACA] bg-white px-4 py-2 text-[11.5px] font-medium text-[#354B35] transition hover:border-[#6F8B6C] hover:bg-[#F7FAF6]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D8C29D] bg-white/90 px-4 py-2 text-[11.5px] font-semibold text-[#354935] shadow-2xs transition hover:border-[#C59F64] hover:bg-[#354935] hover:text-white"
                   >
-                    <CalendarPlus className="h-3.5 w-3.5 text-[#5D7A59]" />
+                    <CalendarPlus className="h-3.5 w-3.5 text-[#C59F64]" />
                     <span>Google Calendar</span>
                   </a>
                   <button
                     type="button"
                     onClick={() => downloadIcsFile(calendarPayload)}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CFDACA] bg-white px-4 py-2 text-[11.5px] font-medium text-[#354B35] transition hover:border-[#6F8B6C] hover:bg-[#F7FAF6]"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#D8C29D] bg-white/90 px-4 py-2 text-[11.5px] font-semibold text-[#354935] shadow-2xs transition hover:border-[#C59F64] hover:bg-[#354935] hover:text-white"
                   >
-                    <Download className="h-3.5 w-3.5 text-[#5D7A59]" />
-                    <span>Tải lịch (.ics)</span>
+                    <Download className="h-3.5 w-3.5 text-[#C59F64]" />
+                    <span>Lưu lịch (.ics)</span>
                   </button>
                 </div>
               </section>
@@ -1353,45 +1713,66 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 4 — CHUYỆN TÌNH & LỊCH TRÌNH HÔN LỄ (TIMELINE)
+              KHỐI 4 — CHUYỆN TÌNH & LỊCH TRÌNH NGÀY CƯỚI (GILDED VINE TIMELINE)
              -------------------------------------------------------------------- */}
           {renderSection(
             'story',
             <WatercolorReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="px-5 py-6">
-                <div className="rounded-[22px] border border-[#E3EAE1] bg-[#FCFDFB] px-5 py-7 shadow-xs">
+              <section className="px-5 py-5">
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(165deg, rgba(255,253,251,0.84) 0%, rgba(250,242,238,0.78) 100%)',
+                  }}
+                  className="relative overflow-hidden rounded-[26px] border border-[#DFC9A8]/80 px-5 py-7 shadow-[0_18px_44px_-26px_rgba(58,44,38,0.2)] backdrop-blur-xs"
+                >
+                  <GoldCornerFiligree position="tl" />
+                  <GoldCornerFiligree position="tr" />
+
                   <div className="text-center">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                      className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                     >
                       Our Love Story
                     </p>
                     <h2
                       style={{ fontFamily: resolvedScriptFont }}
-                      className="mt-1 text-[34px] leading-tight text-[#243824]"
+                      className="mt-1 text-[35px] leading-tight text-[#243626]"
                     >
                       {card.loveStoryTitle || 'Bước Chung Một Lối'}
                     </h2>
-                    <p className="mt-3 text-[13px] leading-[1.8] text-[#4E614C]">
-                      {card.loveStoryText}
+                    <p className="mt-3 text-[13px] leading-[1.85] text-[#4A5B49]">
+                      “{card.loveStoryText}”
                     </p>
                   </div>
 
                   {timelineItems.length > 0 && (
-                    <div className="relative mt-6 space-y-5 border-l border-[#CFE0CC] pl-5">
+                    <div className="relative mt-7 space-y-4 pl-6">
+                      {/* Champagne Gold Vertical Spine */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-3 left-[9px] top-2 w-px bg-gradient-to-b from-[#C59F64] via-[#DFB2C0] to-[#C59F64]"
+                      />
+
                       {timelineItems.map((item, idx) => (
-                        <div key={item.id || idx} className="relative">
-                          <span className="absolute -left-[25px] top-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-[#D48B9F] bg-white" />
-                          <p
-                            style={{ fontFamily: resolvedHeadingFont }}
-                            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B36D81]"
-                          >
-                            {item.time}
-                          </p>
+                        <div
+                          key={item.id || idx}
+                          className="relative rounded-2xl border border-[#E7D8C3]/85 bg-white/80 px-4 py-3 shadow-2xs"
+                        >
+                          {/* Diamond Gold & Blush Node */}
+                          <span className="absolute -left-[21px] top-4 flex h-3 w-3 rotate-45 items-center justify-center border border-[#C59F64] bg-[#FDF5F7]">
+                            <span className="h-1 w-1 bg-[#C2788E]" />
+                          </span>
+
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="rounded-full bg-[#FAF2EC] px-2.5 py-0.5 text-[10.5px] font-bold tracking-[0.14em] text-[#9E6275]">
+                              {item.time}
+                            </span>
+                          </div>
                           <h3
                             style={{ fontFamily: resolvedHeadingFont }}
-                            className="mt-0.5 text-[16px] font-semibold text-[#263926]"
+                            className="mt-1 text-[16px] font-bold text-[#243626]"
                           >
                             {item.title}
                           </h3>
@@ -1405,7 +1786,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 5 — CHƯƠNG TRÌNH HÔN LỄ & CHỈ ĐƯỜNG GOOGLE MAPS
+              KHỐI 5 — CHƯƠNG TRÌNH HÔN LỄ & CHỈ ĐƯỜNG (COUTURE ARCH CEREMONY PASSES)
              -------------------------------------------------------------------- */}
           {renderSection(
             'events',
@@ -1414,13 +1795,13 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                 <div className="text-center">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                   >
-                    Wedding Events
+                    Wedding Celebration
                   </p>
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-1 text-[34px] leading-tight text-[#243824]"
+                    className="mt-1 text-[35px] leading-tight text-[#243626]"
                   >
                     Chương Trình Hôn Lễ
                   </h2>
@@ -1432,37 +1813,53 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                     return (
                       <div
                         key={ev.id || idx}
-                        className="rounded-[20px] border border-[#E3EAE1] bg-[#FCFDFB] p-5 text-center shadow-xs"
+                        style={{
+                          background:
+                            'linear-gradient(165deg, rgba(255,254,252,0.92) 0%, rgba(251,242,238,0.86) 100%)',
+                        }}
+                        className="relative overflow-hidden rounded-[24px] border border-[#DFC9A8]/90 p-5 text-center shadow-[0_18px_40px_-26px_rgba(58,44,38,0.24)]"
                       >
+                        {/* Inner Hairline Frame */}
+                        <div className="pointer-events-none absolute inset-2 rounded-[18px] border border-[#C59F64]/28" />
+
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7C9D3] bg-[#FDF6F8] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A45D73]">
+                          <Sparkles className="h-2.5 w-2.5 text-[#C59F64]" />
+                          <span>Sự kiện {String(idx + 1).padStart(2, '0')}</span>
+                        </span>
+
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[18px] font-semibold uppercase tracking-[0.14em] text-[#263926]"
+                          className="mt-2 text-[20px] font-bold uppercase tracking-[0.14em] text-[#243626]"
                         >
                           {ev.title}
                         </p>
 
-                        <div className="mt-2.5 flex items-center justify-center gap-2 text-[12.5px] font-medium text-[#5A7557]">
-                          <Clock className="h-3.5 w-3.5" />
+                        <div className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-[#FAF4EC] px-4 py-1 text-[12px] font-semibold text-[#6E5634]">
+                          <Clock className="h-3.5 w-3.5 text-[#C59F64]" />
                           <span>{ev.time}</span>
-                          <span>•</span>
+                          <span className="text-[#C59F64]">•</span>
                           <span>{ev.date}</span>
                         </div>
 
                         {ev.lunarDate && (
-                          <p className="mt-0.5 text-[11px] italic text-[#7B8E78]">
+                          <p className="mt-1 text-[11px] italic text-[#7B6B58]">
                             ({ev.lunarDate})
                           </p>
                         )}
 
-                        <div className="mx-auto my-3 h-[1px] w-16 bg-[#EED6DE]" />
+                        <div className="mx-auto my-3.5 flex items-center justify-center gap-2">
+                          <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#C59F64]/70" />
+                          <span className="h-1.5 w-1.5 rotate-45 bg-[#C59F64]" />
+                          <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#C59F64]/70" />
+                        </div>
 
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[15px] font-semibold text-[#263926]"
+                          className="text-[16px] font-bold text-[#243626]"
                         >
                           {ev.venueName}
                         </p>
-                        <p className="mt-1 text-[12px] leading-relaxed text-[#5E705C]">
+                        <p className="mx-auto mt-1 max-w-[300px] text-[12px] leading-relaxed text-[#596857]">
                           {ev.address}
                         </p>
 
@@ -1471,10 +1868,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                             href={safeMapUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#B8CCB5] bg-white px-5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#2E452E] transition hover:border-[#5D7A59] hover:bg-[#344B34] hover:text-white"
+                            className="relative z-10 mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#C59F64] bg-[#2D412E] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF3EB] shadow-sm transition hover:bg-[#1F2F20]"
                           >
-                            <MapPin className="h-3.5 w-3.5" />
-                            <span>Xem Chỉ Đường</span>
+                            <MapPin className="h-3.5 w-3.5 text-[#E5C27F]" />
+                            <span>Xem Bản Đồ Chỉ Đường</span>
                           </a>
                         )}
                       </div>
@@ -1486,7 +1883,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 6 — ALBUM ẢNH CƯỚI (WATERCOLOR EDITORIAL GALLERY + LIGHTBOX)
+              KHỐI 6 — ALBUM KHOẢNH KHẮC (CATHEDRAL ARCH + STAGGERED FILM GRID)
              -------------------------------------------------------------------- */}
           {renderSection(
             'gallery',
@@ -1495,33 +1892,35 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                 <div className="text-center">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                   >
-                    Our Moments
+                    Editorial Moments
                   </p>
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-1 text-[34px] leading-tight text-[#243824]"
+                    className="mt-1 text-[35px] leading-tight text-[#243626]"
                   >
                     Album Khoảnh Khắc
                   </h2>
                 </div>
 
-                <div className="mt-5 space-y-3">
+                <div className="mt-5 space-y-3.5">
                   {galleryPhotos[0] && (
                     <button
                       type="button"
                       onClick={() =>
                         isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
                       }
-                      className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#E3EAE1] bg-[#F7FAF6] p-1.5 shadow-xs"
+                      className="group relative block aspect-[4/4.8] w-full cursor-pointer overflow-hidden rounded-t-[180px] rounded-b-[22px] border border-[#C59F64]/85 bg-white p-2 shadow-[0_20px_46px_-22px_rgba(58,44,38,0.28)]"
                     >
-                      <img
-                        src={galleryPhotos[0]}
-                        alt="Ảnh cưới nổi bật"
-                        loading="lazy"
-                        className="h-full w-full rounded-[14px] object-cover object-top transition duration-500 group-hover:scale-[1.02]"
-                      />
+                      <div className="h-full w-full overflow-hidden rounded-t-[172px] rounded-b-[16px]">
+                        <img
+                          src={galleryPhotos[0]}
+                          alt="Ảnh cưới nổi bật"
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
+                        />
+                      </div>
                     </button>
                   )}
 
@@ -1540,7 +1939,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                                 ? onSelectImageAsset?.(`gallery:${realIdx}`)
                                 : setLightboxIdx(realIdx)
                             }
-                            className={`group relative w-full cursor-pointer overflow-hidden rounded-[16px] border border-[#E3EAE1] bg-[#F7FAF6] p-1 shadow-xs ${
+                            className={`group relative w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#DFC9A8]/90 bg-white p-1.5 shadow-[0_14px_30px_-18px_rgba(58,44,38,0.22)] ${
                               isOddFinisher ? 'col-span-2 aspect-[16/10]' : 'aspect-[3/4]'
                             }`}
                           >
@@ -1548,7 +1947,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                               src={url}
                               alt={`Khoảnh khắc cưới ${realIdx + 1}`}
                               loading="lazy"
-                              className="h-full w-full rounded-[11px] object-cover object-top transition duration-500 group-hover:scale-[1.03]"
+                              className="h-full w-full rounded-[14px] object-cover object-top transition duration-500 group-hover:scale-[1.04]"
                             />
                           </button>
                         );
@@ -1566,23 +1965,32 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           {renderSection(
             'rsvp',
             <WatercolorReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="px-5 py-6">
-                <div className="rounded-[22px] border border-[#E3EAE1] bg-[#FCFDFB] px-5 py-7 shadow-xs">
+              <section className="px-5 py-5">
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(165deg, rgba(255,254,252,0.88) 0%, rgba(251,242,238,0.82) 100%)',
+                  }}
+                  className="relative overflow-hidden rounded-[26px] border border-[#DFC9A8]/85 px-5 py-7 shadow-[0_18px_44px_-26px_rgba(58,44,38,0.22)] backdrop-blur-xs"
+                >
+                  <GoldCornerFiligree position="tl" />
+                  <GoldCornerFiligree position="tr" />
+
                   <div className="text-center">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                      className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                     >
                       Kindly Reply
                     </p>
                     <h2
                       style={{ fontFamily: resolvedScriptFont }}
-                      className="mt-1 text-[34px] leading-tight text-[#243824]"
+                      className="mt-1 text-[35px] leading-tight text-[#243626]"
                     >
                       Xác Nhận &amp; Lời Chúc
                     </h2>
-                    <p className="mt-1.5 text-[12.5px] text-[#5E705C]">
-                      Sự hiện diện của bạn là niềm hạnh phúc lớn nhất của chúng mình!
+                    <p className="mt-1.5 text-[12.5px] text-[#5B6A59]">
+                      Sự hiện diện của bạn là niềm hạnh phúc trọn vẹn nhất của gia đình!
                     </p>
                   </div>
 
@@ -1593,7 +2001,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                       value={rsvpName}
                       onChange={(e) => setRsvpName(e.target.value)}
                       placeholder="Họ và tên của bạn *"
-                      className="w-full rounded-xl border border-[#DCE5DA] bg-white px-3.5 py-2.5 text-[13px] text-[#263926] placeholder:text-[#8E9F8B] focus:border-[#6F8B6C] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DFC9A8] bg-white/95 px-3.5 py-2.5 text-[13px] text-[#243626] placeholder:text-[#978877] focus:border-[#C59F64] focus:outline-none"
                     />
 
                     <input
@@ -1601,7 +2009,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                       value={rsvpPhone}
                       onChange={(e) => setRsvpPhone(e.target.value)}
                       placeholder="Số điện thoại (không bắt buộc)"
-                      className="w-full rounded-xl border border-[#DCE5DA] bg-white px-3.5 py-2.5 text-[13px] text-[#263926] placeholder:text-[#8E9F8B] focus:border-[#6F8B6C] focus:outline-none"
+                      className="w-full rounded-xl border border-[#DFC9A8] bg-white/95 px-3.5 py-2.5 text-[13px] text-[#243626] placeholder:text-[#978877] focus:border-[#C59F64] focus:outline-none"
                     />
 
                     <div className="grid grid-cols-2 gap-2">
@@ -1615,10 +2023,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                           key={opt.id}
                           type="button"
                           onClick={() => setRsvpSide(opt.id)}
-                          className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
+                          className={`min-h-[44px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${
                             rsvpSide === opt.id
-                              ? 'border-[#3E583C] bg-[#3E583C] text-white'
-                              : 'border-[#DCE5DA] bg-white text-[#465A44] hover:bg-[#F3F7F2]'
+                              ? 'border-[#2D412E] bg-[#2D412E] text-[#FAF3EB]'
+                              : 'border-[#DFC9A8] bg-white/90 text-[#465745] hover:bg-[#FAF4EE]'
                           }`}
                         >
                           {opt.label}
@@ -1630,10 +2038,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                       <button
                         type="button"
                         onClick={() => setRsvpStatus('attending')}
-                        className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
+                        className={`min-h-[44px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${
                           rsvpStatus === 'attending'
-                            ? 'border-[#D48A9F] bg-[#D48A9F] text-white'
-                            : 'border-[#DCE5DA] bg-white text-[#465A44] hover:bg-[#FDF6F8]'
+                            ? 'border-[#C8778E] bg-gradient-to-r from-[#D4879D] to-[#BC6D84] text-white shadow-xs'
+                            : 'border-[#DFC9A8] bg-white/90 text-[#465745] hover:bg-[#FDF6F8]'
                         }`}
                       >
                         Sẽ đến chung vui
@@ -1641,10 +2049,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                       <button
                         type="button"
                         onClick={() => setRsvpStatus('declined')}
-                        className={`min-h-[42px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-medium transition ${
+                        className={`min-h-[44px] cursor-pointer rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${
                           rsvpStatus === 'declined'
-                            ? 'border-[#738471] bg-[#738471] text-white'
-                            : 'border-[#DCE5DA] bg-white text-[#465A44] hover:bg-[#F3F7F2]'
+                            ? 'border-[#7C6D5E] bg-[#7C6D5E] text-white'
+                            : 'border-[#DFC9A8] bg-white/90 text-[#465745] hover:bg-[#FAF4EE]'
                         }`}
                       >
                         Tiếc quá, bận mất rồi
@@ -1652,23 +2060,25 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                     </div>
 
                     {rsvpStatus === 'attending' && (
-                      <div className="flex items-center justify-between rounded-xl border border-[#DCE5DA] bg-white px-3.5 py-2">
-                        <span className="text-[12.5px] text-[#465A44]">Số người tham dự</span>
+                      <div className="flex items-center justify-between rounded-xl border border-[#DFC9A8] bg-white/95 px-3.5 py-2">
+                        <span className="text-[12.5px] font-medium text-[#465745]">
+                          Số người tham dự
+                        </span>
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.max(1, c - 1))}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#CFDACA] bg-[#F8FBF7] text-sm font-semibold text-[#2E452E]"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFC9A8] bg-[#FAF4EE] text-sm font-bold text-[#2D412E]"
                           >
                             -
                           </button>
-                          <span className="min-w-[24px] text-center text-sm font-semibold text-[#243824]">
+                          <span className="min-w-[24px] text-center text-sm font-bold text-[#243626]">
                             {rsvpCount}
                           </span>
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.min(20, c + 1))}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#CFDACA] bg-[#F8FBF7] text-sm font-semibold text-[#2E452E]"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFC9A8] bg-[#FAF4EE] text-sm font-bold text-[#2D412E]"
                           >
                             +
                           </button>
@@ -1680,8 +2090,8 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                       rows={3}
                       value={rsvpWish}
                       onChange={(e) => setRsvpWish(e.target.value)}
-                      placeholder="Gửi lời chúc ngọt ngào đến cô dâu & chú rể..."
-                      className="w-full resize-none rounded-xl border border-[#DCE5DA] bg-white px-3.5 py-2.5 text-[13px] text-[#263926] placeholder:text-[#8E9F8B] focus:border-[#6F8B6C] focus:outline-none"
+                      placeholder="Gửi lời chúc tốt đẹp đến cô dâu & chú rể..."
+                      className="w-full resize-none rounded-xl border border-[#DFC9A8] bg-white/95 px-3.5 py-2.5 text-[13px] text-[#243626] placeholder:text-[#978877] focus:border-[#C59F64] focus:outline-none"
                     />
 
                     {rsvpError && (
@@ -1700,33 +2110,33 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                     <button
                       type="submit"
                       disabled={rsvpSubmitting}
-                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#3A5238] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white shadow-sm transition hover:bg-[#2C402A] disabled:opacity-60"
+                      className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C59F64] bg-[#2D412E] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#FAF3EB] shadow-sm transition hover:bg-[#1F2F20] disabled:opacity-60"
                     >
-                      <Send className="h-3.5 w-3.5" />
+                      <Send className="h-3.5 w-3.5 text-[#E5C27F]" />
                       <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi Xác Nhận & Lời Chúc'}</span>
                     </button>
                   </form>
 
                   {wishes.length > 0 && (
-                    <div className="mt-6 border-t border-[#E6ECE4] pt-5">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6C8469]">
-                        Lời Chúc Mới Nhất ({wishes.length})
+                    <div className="mt-6 border-t border-[#E7D8C3] pt-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8E6F43]">
+                        Sổ Lưu Bút ({wishes.length})
                       </p>
                       <div className="mt-3 max-h-[240px] space-y-2.5 overflow-y-auto pr-1">
                         {wishes.slice(0, 12).map((w) => (
                           <div
                             key={w.id}
-                            className="rounded-xl border border-[#E6ECE4] bg-white p-3"
+                            className="rounded-xl border border-[#E7D8C3] bg-white/90 p-3.5 shadow-2xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12.5px] font-semibold text-[#263926]">
+                              <span className="text-[12.5px] font-bold text-[#243626]">
                                 {w.authorName}
                               </span>
-                              <span className="text-[10px] text-[#849881]">
+                              <span className="text-[10px] text-[#8E7B64]">
                                 {formatRelativeDateVi(w.createdAt)}
                               </span>
                             </div>
-                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#4E614C]">
+                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#4C5C4B]">
                               {w.message}
                             </p>
                           </div>
@@ -1740,7 +2150,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
           )}
 
           {/* --------------------------------------------------------------------
-              KHỐI 8 — BỨC THƯ HOA HỒNG MÀU NƯỚC MỪNG CƯỚI (ẨN HOÀN TOÀN MÃ QR!)
+              KHỐI 8 — TRÁP THƯ LỤA HỒNG ÁNH KIM MỪNG CƯỚI (ẨN HOÀN TOÀN MÃ QR!)
              -------------------------------------------------------------------- */}
           {renderSection(
             'gift',
@@ -1748,76 +2158,110 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
               <section className="px-5 py-7 text-center">
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#6C8469]"
+                  className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6F43]"
                 >
-                  Wedding Gift
+                  Blessing Keepsake
                 </p>
                 <h2
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-1 text-[34px] leading-tight text-[#243824]"
+                  className="mt-1 text-[35px] leading-tight text-[#243626]"
                 >
                   Hộp Mừng Cưới
                 </h2>
-                <p className="mx-auto mt-1.5 max-w-[310px] text-[12.5px] leading-relaxed text-[#5E705C]">
-                  Sự hiện diện của bạn là món quà quý giá nhất. Nếu muốn gửi chút tâm ý mừng hạnh
-                  phúc từ xa, chạm nhẹ vào bức thư hoa hồng bên dưới nhé.
+                <p className="mx-auto mt-1.5 max-w-[310px] text-[12.5px] leading-relaxed text-[#596857]">
+                  Sự hiện diện của bạn là món quà trân quý nhất. Nếu muốn gửi tâm ý mừng cưới từ xa,
+                  hãy chạm nhẹ vào phong thư lụa ánh kim bên dưới nhé.
                 </p>
 
-                {/* Watercolor Blush-Rose Wax-Sealed Blessing Envelope (Zero Exposed QR!) */}
+                {/* 3D Blush-Champagne Silk Clutch with Gold Filigree & Pearl Brooch (Zero Exposed QR!) */}
                 <div className="mt-6 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setGiftModalOpen(true)}
-                    aria-label="Chạm mở bức thư hoa hồng mừng cưới"
-                    className="group relative w-full max-w-[316px] cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#698766]"
+                    aria-label="Chạm mở phong thư lụa hồng mừng cưới"
+                    className="group relative w-full max-w-[324px] cursor-pointer text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C59F64]"
                   >
                     <div
                       style={{
                         background:
-                          'linear-gradient(155deg, #FFFFFF 0%, #FDF8FA 56%, #F6F9F5 100%)',
+                          'linear-gradient(150deg, #FFFDFB 0%, #FBEFF2 52%, #F6EFE7 100%)',
                         boxShadow:
-                          '0 22px 44px -18px rgba(48,72,48,0.22), 0 4px 12px rgba(48,72,48,0.06)',
+                          '0 24px 48px -18px rgba(74,48,42,0.26), 0 4px 12px rgba(74,48,42,0.08)',
                       }}
-                      className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[20px] border border-[#DCE5DA] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+                      className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[22px] border border-[#D8BE96] transition-transform duration-500 ease-out group-hover:-translate-y-1"
                     >
-                      <div className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-[#F0D9E1]" />
+                      {/* Peeking Champagne-Rose Watercolor Florals at Envelope Corners */}
+                      <img
+                        src={CHAMPAGNE_ROSE_CORNER_ART}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-3 -top-3 z-10 w-28 opacity-85"
+                      />
+                      <img
+                        src={CHAMPAGNE_ROSE_CORNER_ART}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-3 -right-3 z-10 w-24 rotate-180 opacity-75"
+                      />
 
+                      <div className="pointer-events-none absolute inset-2.5 z-10 rounded-[16px] border border-[#C59F64]/45" />
+
+                      {/* Sculpted Silk Envelope Flap with Gold Foil Edge */}
                       <svg
                         viewBox="0 0 320 210"
                         fill="none"
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 h-full w-full"
+                        className="pointer-events-none absolute inset-0 z-[12] h-full w-full"
                       >
                         <path
-                          d="M0 210 L118 118 M320 210 L202 118"
-                          stroke="#D6E1D3"
+                          d="M0 210 L122 118 M320 210 L198 118"
+                          stroke="#D8BE96"
                           strokeWidth="1"
                         />
                         <path
                           d="M0 0 L160 124 L320 0 Z"
-                          fill="#FFFFFF"
-                          fillOpacity="0.9"
-                          stroke="#D6E1D3"
+                          fill="url(#wcClutchFlap)"
+                          stroke="#C59F64"
                           strokeWidth="1.2"
                         />
+                        <defs>
+                          <linearGradient
+                            id="wcClutchFlap"
+                            x1="160"
+                            y1="0"
+                            x2="160"
+                            y2="124"
+                            gradientUnits="userSpaceOnUse"
+                          >
+                            <stop offset="0%" stopColor="#FFFDFB" stopOpacity="0.96" />
+                            <stop offset="100%" stopColor="#F8E7EC" stopOpacity="0.94" />
+                          </linearGradient>
+                        </defs>
                       </svg>
 
-                      {/* Blush-Rose Pressed Wax Seal */}
+                      {/* 3D Gold-Rimmed Mother-of-Pearl Heart Clasp */}
                       <div
                         style={{
                           background:
-                            'radial-gradient(circle at 30% 26%, #FFF8FA 0%, #F4D4DF 54%, #D79EB1 100%)',
-                          boxShadow:
-                            '0 10px 20px -6px rgba(154,94,114,0.36), inset 0 1.5px 4px rgba(255,255,255,0.9)',
+                            'conic-gradient(from 40deg, #B58C4F, #F3DFB4, #C59F64, #FFF5DC, #A77E43, #B58C4F)',
+                          boxShadow: '0 12px 24px -6px rgba(96,64,48,0.4)',
                         }}
-                        className="absolute left-1/2 top-[56%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white transition-transform duration-500 group-hover:scale-108"
+                        className="absolute left-1/2 top-[55%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full p-[2.5px] transition-transform duration-500 group-hover:scale-108"
                       >
-                        <Heart className="h-5 w-5 fill-white/85 text-[#8E4B60]" />
+                        <span
+                          style={{
+                            background:
+                              'radial-gradient(circle at 30% 28%, #FFFFFF 0%, #F9E5EC 58%, #DFA7B8 100%)',
+                          }}
+                          className="flex h-full w-full items-center justify-center rounded-full"
+                        >
+                          <Heart className="h-5 w-5 fill-white/90 text-[#9B5168]" />
+                        </span>
                       </div>
 
                       <div className="absolute inset-x-0 bottom-3.5 z-20 flex justify-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFDACA] bg-white/95 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#324932] shadow-xs transition group-hover:border-[#3A5238] group-hover:bg-[#3A5238] group-hover:text-white">
-                          <Gift className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C59F64]/80 bg-white/96 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#2D412E] shadow-xs transition group-hover:border-[#2D412E] group-hover:bg-[#2D412E] group-hover:text-[#FAF3EB]">
+                          <Gift className="h-3 w-3 text-[#C59F64]" />
                           <span>Chạm mở thư mừng cưới</span>
                         </span>
                       </div>
@@ -1828,23 +2272,29 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
             </WatercolorReveal>
           )}
 
-          {/* WATERCOLOR CLOSING THANK-YOU FOOTER */}
-          <footer className="px-5 pb-6 pt-4 text-center">
-            <div className="relative overflow-hidden rounded-[22px] border border-[#E3EAE1] bg-[#FCFDFB] px-6 py-8">
-              <BotanicalLeafSprig className="mx-auto h-5 w-28" />
+          {/* COUTURE CLOSING THANK-YOU FOOTER */}
+          <footer className="px-5 pb-6 pt-3 text-center">
+            <div
+              style={{
+                background:
+                  'linear-gradient(165deg, rgba(255,253,251,0.86) 0%, rgba(250,240,236,0.82) 100%)',
+              }}
+              className="relative overflow-hidden rounded-[26px] border border-[#DFC9A8]/85 px-6 py-8 shadow-xs"
+            >
+              <GildedBotanicalDivider className="mx-auto h-6 w-40" />
               <p
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-3 text-[38px] leading-none text-[#243824]"
+                className="mt-2.5 text-[40px] leading-none text-[#243626]"
               >
                 Thank You
               </p>
-              <p className="mx-auto mt-2 max-w-[290px] text-[12.5px] leading-relaxed text-[#586B56]">
-                Cảm ơn bạn đã dành thời gian quý báu để đến chung vui và chúc phúc cho ngày trọng
-                đại của chúng mình!
+              <p className="mx-auto mt-2 max-w-[290px] text-[12.5px] leading-relaxed text-[#586857]">
+                Cảm ơn bạn đã dành tình cảm và thời gian quý báu để đến chung vui, chúc phúc cho
+                ngày trọng đại của chúng mình!
               </p>
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
-                className="mt-3 text-[13px] font-semibold uppercase tracking-[0.24em] text-[#6C8469]"
+                className="mt-3 text-[13px] font-bold uppercase tracking-[0.26em] text-[#8E6F43]"
               >
                 {groomShort} &amp; {brideShort}
               </p>
@@ -1852,10 +2302,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
               <button
                 type="button"
                 onClick={handleReplayOpening}
-                className="mt-5 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CFDACA] bg-white px-4 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#3B5239] transition hover:bg-[#F4F8F3]"
+                className="mt-5 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#D8C29D] bg-white/95 px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#354935] transition hover:border-[#C59F64] hover:bg-[#FAF4EC]"
               >
-                <RotateCcw className="h-3 w-3" />
-                <span>Xem lại vén màn lễ đường</span>
+                <RotateCcw className="h-3 w-3 text-[#C59F64]" />
+                <span>Xem lại mở cửa lễ đường</span>
               </button>
             </div>
           </footer>
@@ -1876,10 +2326,10 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
               onClick={toggleMusic}
               aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
               title={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#CFDACA] bg-white/94 text-[#344B34] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D8C29D] bg-white/94 text-[#2D412E] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
             >
               {isMusicPlaying ? (
-                <Music className="h-4 w-4 animate-spin" style={{ animationDuration: '5s' }} />
+                <Music className="h-4 w-4 animate-spin text-[#9A743B]" style={{ animationDuration: '5s' }} />
               ) : (
                 <VolumeX className="h-4 w-4" />
               )}
@@ -1893,7 +2343,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
               <CompactAutoScrollButton
                 isAutoScrolling={isAutoScrolling}
                 onToggle={toggleAutoScroll}
-                variant="olive"
+                variant="ivory-gold"
               />
             </div>
           )}
@@ -1910,7 +2360,7 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
         />
       )}
 
-      {/* VIETQR GIFT MODAL (Opens ONLY when guest taps the sealed floral letter) */}
+      {/* VIETQR GIFT MODAL */}
       <Suspense fallback={null}>
         {giftModalOpen && (
           <DigitalGiftModal
@@ -1982,17 +2432,27 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
       )}
 
       <style>{`
-        @keyframes wcAltarPetalDrift {
+        @keyframes wcConservatoryBloom {
           0% {
             opacity: 0;
             transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
           }
-          26% {
-            opacity: 0.94;
+          22% {
+            opacity: 0.96;
           }
           100% {
             opacity: 0;
-            transform: translate3d(var(--wx), var(--wy), 0) scale(0.76) rotate(var(--wr));
+            transform: translate3d(var(--wx), var(--wy), 0) scale(0.82) rotate(var(--wr));
+          }
+        }
+        @keyframes wcSunMoteFloat {
+          0%, 100% {
+            opacity: 0.25;
+            transform: translate3d(0, 0, 0) scale(0.85);
+          }
+          50% {
+            opacity: 0.85;
+            transform: translate3d(6px, -14px, 0) scale(1.2);
           }
         }
       `}</style>

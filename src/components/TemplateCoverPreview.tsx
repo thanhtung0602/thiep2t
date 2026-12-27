@@ -3142,96 +3142,98 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* M4: Phong Cách Đơn Giản — Giấy Kem Hoa Màu Nước & Viền Vàng Kép */}
+      {/* T2T-005 (MIỄN PHÍ): Thanh Sắc Cẩm Tú Cầu — Lan Hồ Điệp & Kính Sương Hiện Đại */}
       {layout === 'vn-phong-cach-don-gian' && (
         <div
-          className={`relative flex h-full w-full items-center justify-center overflow-hidden bg-[#D3C9B7] p-2.5 ${bottomSafe || ''}`}
+          style={{
+            background:
+              'linear-gradient(165deg, #F5F9FE 0%, #EAF2FA 46%, #F9F7F1 100%)',
+          }}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#172C43] ${bottomSafe || ''}`}
         >
-          <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#FBF8F1] px-3 py-5 text-center shadow-[0_10px_22px_-8px_rgba(40,30,20,0.45)]">
-            {/* Double Gold Border */}
-            <div className="pointer-events-none absolute inset-[5px] border border-[#B79B5C]" />
-            <div className="pointer-events-none absolute inset-[8px] border border-[#B79B5C]/50" />
+          {/* Stepped Slate-Blue & Brushed-Gold Margin Hairlines */}
+          <div className="pointer-events-none absolute inset-[5px] rounded-[10px] border border-[#B89758]/45" />
+          <div className="pointer-events-none absolute inset-[8px] rounded-[8px] border border-[#6E93BC]/25" />
 
-            {/* Top-Left & Bottom-Right Watercolor Peony Accent SVGs */}
-            <svg
-              viewBox="0 0 120 90"
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-2 -top-1 w-[58%] opacity-85"
-            >
-              <path d="M8 85C30 62 50 44 82 14" fill="none" stroke="#6E8B6A" strokeWidth="1.4" />
-              <ellipse cx="42" cy="34" rx="18" ry="15" fill="#EBA9A2" opacity="0.65" />
-              <ellipse cx="42" cy="34" rx="11" ry="9" fill="#D98C88" opacity="0.72" />
-              <circle cx="42" cy="34" r="3.2" fill="#E3B24F" />
-              <ellipse cx="74" cy="22" rx="12" ry="10" fill="#F0BBB3" opacity="0.65" />
-              <circle cx="74" cy="22" r="2.2" fill="#E3B24F" />
-              <ellipse cx="22" cy="64" rx="11" ry="5" transform="rotate(-48 22 64)" fill="#789675" opacity="0.78" />
-              <ellipse cx="56" cy="54" rx="12" ry="5" transform="rotate(-18 56 54)" fill="#789675" opacity="0.72" />
-            </svg>
-            <svg
-              viewBox="0 0 120 90"
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 -right-2 w-[58%] rotate-180 opacity-85"
-            >
-              <path d="M8 85C30 62 50 44 82 14" fill="none" stroke="#6E8B6A" strokeWidth="1.4" />
-              <ellipse cx="42" cy="34" rx="18" ry="15" fill="#EBA9A2" opacity="0.65" />
-              <ellipse cx="42" cy="34" rx="11" ry="9" fill="#D98C88" opacity="0.72" />
-              <circle cx="42" cy="34" r="3.2" fill="#E3B24F" />
-              <ellipse cx="74" cy="22" rx="12" ry="10" fill="#F0BBB3" opacity="0.65" />
-              <circle cx="74" cy="22" r="2.2" fill="#E3B24F" />
-              <ellipse cx="22" cy="64" rx="11" ry="5" transform="rotate(-48 22 64)" fill="#789675" opacity="0.78" />
-              <ellipse cx="56" cy="54" rx="12" ry="5" transform="rotate(-18 56 54)" fill="#789675" opacity="0.72" />
-            </svg>
+          {/* Top-Left & Bottom-Right True-Alpha Blue Hydrangea & White Orchid Cascades */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/hydrangea-orchid-tl.webp"
+            alt=""
+            className="pointer-events-none absolute -left-2 -top-1.5 z-10 w-[56%] drop-shadow-[0_4px_8px_rgba(24,45,70,0.1)]"
+          />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/hydrangea-orchid-br.webp"
+            alt=""
+            className="pointer-events-none absolute -bottom-1.5 -right-2 z-10 w-[56%] drop-shadow-[0_4px_8px_rgba(24,45,70,0.1)]"
+          />
 
-            <p className="relative z-10 mt-3 text-[5.5px] font-semibold uppercase tracking-[0.28em] text-[#7A5C1E]">
-              THIỆP MỜI CƯỚI
+          {/* Top-Right Asymmetric SAVE THE DATE Pill */}
+          <div className="relative z-20 flex w-full justify-end pr-0.5 pt-0.5">
+            <span
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`rounded-full border border-[#B89758]/60 bg-white/85 px-1.5 py-0.5 font-bold uppercase tracking-[0.2em] text-[#8A6D39] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              SAVE THE DATE
+            </span>
+          </div>
+
+          {/* Center Flowing Script Names + Offset-Gold Oval Portrait */}
+          <div className="relative z-20 mt-1 flex flex-col items-center">
+            <p
+              style={{ fontFamily: "'Great Vibes', 'Dancing Script', cursive" }}
+              className={`leading-[1.04] text-[#162A40] ${compact ? 'text-[14px]' : 'text-[18px]'}`}
+            >
+              {groomName} <span className="text-[0.7em] text-[#B89758]">&amp;</span> {brideName}
             </p>
 
-            <div className="relative z-10 flex flex-col items-center">
-              <p
-                style={{
-                  fontFamily: "'Great Vibes', cursive",
-                  background:
-                    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  color: 'transparent',
-                }}
-                className={`px-1 leading-[1.12] ${compact ? 'text-[17px]' : 'text-[22px]'}`}
+            <div className="relative mt-1.5">
+              <div className="pointer-events-none absolute inset-0 translate-x-1 translate-y-1 rounded-[999px] border border-[#B89758]/80" />
+              <div
+                className={`relative overflow-hidden rounded-[999px] border border-white bg-white p-0.5 shadow-md ${
+                  compact ? 'h-[82px] w-[62px]' : 'h-[104px] w-[78px]'
+                }`}
               >
-                {groomName}
-              </p>
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src="/images/vn-wedding/couple-studio-ivory.webp"
+                  alt=""
+                  className="h-full w-full rounded-[999px] object-cover object-top"
+                />
+              </div>
               <span
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                className="text-[10px] italic leading-none text-[#2A2A24]"
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`relative z-10 -mt-2 inline-block rounded-full border border-[#B89758]/75 bg-white/95 px-2 py-0.5 font-bold tracking-[0.18em] text-[#172C43] shadow-2xs ${
+                  compact ? 'text-[5px]' : 'text-[6px]'
+                }`}
               >
-                &amp;
+                20 . 03 . 2027
               </span>
-              <p
-                style={{
-                  fontFamily: "'Great Vibes', cursive",
-                  background:
-                    'linear-gradient(120deg,#7A5C1E 0%,#C9A24E 28%,#F0DCA0 48%,#B08A38 68%,#7A5C1E 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  color: 'transparent',
-                }}
-                className={`px-1 leading-[1.12] ${compact ? 'text-[17px]' : 'text-[22px]'}`}
-              >
-                {brideName}
-              </p>
             </div>
+          </div>
 
-            <div className="relative z-10 mb-2 flex flex-col items-center">
-              <p
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                className={`tracking-[0.08em] text-[#2A2A24] ${compact ? 'text-[10px]' : 'text-[12px]'}`}
-              >
-                20 · 03 · 2027
-              </p>
-              <p className="text-[5px] font-medium uppercase tracking-[0.22em] text-[#7A5C1E]">
-                THỨ BẢY · 11:00
-              </p>
-            </div>
+          {/* Bottom Left Frosted Glass Venue Plinth */}
+          <div className="relative z-20 mr-auto rounded-lg border border-[#C7D8EA]/85 bg-white/85 px-2 py-1 text-left shadow-2xs backdrop-blur-2xs">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-bold uppercase tracking-[0.14em] text-[#8E713D] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              THỨ BẢY • 11:00
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-bold text-[#172C43] ${compact ? 'text-[5.5px]' : 'text-[6.8px]'}`}
+            >
+              Trống Đồng Palace
+            </p>
           </div>
         </div>
       )}
@@ -4492,64 +4494,81 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (MIỄN PHÍ): Lễ Đường Hoa Hồng — Màu Nước Thanh Khôi */}
+      {/* T2T-002 (MIỄN PHÍ): Lễ Đường Hoa Hồng — Pha Lê & Lụa Champagne */}
       {layout === 'vn-le-duong-hoa-hong-mau-nuoc' && (
-        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-white text-center text-[#243824]">
-          {/* Top Hanging Watercolor Blush-Rose Canopy */}
+        <div
+          style={{
+            background:
+              'linear-gradient(180deg, #FDF9F6 0%, #F9EFEA 45%, #F4F7F2 100%)',
+          }}
+          className="relative flex h-full w-full flex-col justify-between overflow-hidden text-center text-[#243626]"
+        >
+          {/* Stepped Champagne-Gold Cathedral Arch Frame */}
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 top-5 z-[4] rounded-t-[110px] rounded-b-[10px] border border-[#C59F64]/60" />
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 top-6 z-[4] rounded-t-[104px] rounded-b-[8px] border border-[#C59F64]/28" />
+
+          {/* Top True-Alpha Watercolor Blush-Rose Canopy */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/watercolor-blush-canopy-top.jpg"
+            src="/images/vn-wedding/watercolor-blush-canopy-top.webp"
             alt=""
-            className="pointer-events-none relative z-10 w-full object-contain mix-blend-multiply"
+            className="pointer-events-none relative z-10 w-full object-contain drop-shadow-[0_4px_8px_rgba(68,48,42,0.08)]"
           />
 
-          {/* Center Airy Diagonal Calligraphy + Date */}
-          <div className="relative z-20 -mt-6 flex flex-col items-center px-2">
+          {/* Center Calligraphy + Mini Gold-Rimmed Arched Cameo Portrait */}
+          <div className="relative z-20 -mt-5 flex flex-col items-center px-2">
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-semibold uppercase tracking-[0.26em] text-[#556B52] ${
-                compact ? 'text-[4.8px]' : 'text-[6px]'
+              className={`font-bold uppercase tracking-[0.26em] text-[#8E6F43] ${
+                compact ? 'text-[4.5px]' : 'text-[5.8px]'
               }`}
             >
               THE WEDDING OF
             </p>
             <div
               style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`mt-0.5 flex flex-col items-center leading-[0.92] text-[#223522] ${
-                compact ? 'text-[14px]' : 'text-[19px]'
+              className={`mt-0.5 flex items-center gap-1 leading-[0.95] text-[#223523] ${
+                compact ? 'text-[12.5px]' : 'text-[16px]'
               }`}
             >
-              <span className="-translate-x-1.5">
-                {groomName} <span className="text-[0.65em] text-[#7D977A]">&amp;</span>
-              </span>
-              <span className="translate-x-2">{brideName}</span>
+              <span>{groomName}</span>
+              <span className="text-[0.72em] text-[#B8894F]">&amp;</span>
+              <span>{brideName}</span>
             </div>
-            <p
+
+            {/* Mini Gold-Framed Arched Couple Cameo */}
+            <div
+              className={`mt-1 overflow-hidden rounded-t-[999px] rounded-b-[6px] border border-[#C59F64] bg-white p-0.5 shadow-sm ${
+                compact ? 'h-[48px] w-[38px]' : 'h-[62px] w-[48px]'
+              }`}
+            >
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/vn-wedding/couple-garden-sunlight.webp"
+                alt=""
+                className="h-full w-full rounded-t-[999px] rounded-b-[4px] object-cover object-top"
+              />
+            </div>
+
+            <span
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-1.5 font-semibold uppercase tracking-[0.16em] text-[#4C6149] ${
-                compact ? 'text-[4.5px]' : 'text-[5.8px]'
+              className={`-mt-1.5 relative z-10 rounded-full border border-[#C59F64]/75 bg-[#FFFDFB] px-1.5 py-0.5 font-bold tracking-[0.16em] text-[#354935] shadow-2xs ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
               }`}
             >
-              30 THÁNG 10, 2026 • 18:00
-            </p>
-            <p
-              style={{ fontFamily: '"Dancing Script", cursive' }}
-              className={`mt-0.5 italic text-[#6B8268] ${
-                compact ? 'text-[7px]' : 'text-[9px]'
-              }`}
-            >
-              tiệc cưới chung vui
-            </p>
+              30 • 10 • 2026
+            </span>
           </div>
 
-          {/* Bottom Watercolor Ceremony Aisle Painting */}
+          {/* Bottom True-Alpha Watercolor Ceremony Aisle Painting */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/watercolor-ceremony-aisle-bottom.jpg"
+            src="/images/vn-wedding/watercolor-ceremony-aisle-bottom.webp"
             alt=""
-            className="pointer-events-none relative z-10 w-full object-contain mix-blend-multiply"
+            className="pointer-events-none relative z-10 -mt-1 w-full object-contain"
           />
         </div>
       )}

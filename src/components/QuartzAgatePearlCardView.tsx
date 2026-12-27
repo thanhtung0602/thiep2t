@@ -62,8 +62,8 @@ const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bespoke high-resolution Alabaster Marble, Sage Agate, Pearl & Brocade Gift Envelope assets */
 const ALABASTER_MARBLE_BG = '/images/vn-wedding/alabaster-marble-bg.jpg';
-const AGATE_PEARL_RIGHT_ART = '/images/vn-wedding/agate-pearl-right.jpg';
-const BROCADE_ENVELOPES_ART = '/images/vn-wedding/brocade-gift-envelopes.jpg';
+const AGATE_PEARL_RIGHT_ART = '/images/vn-wedding/agate-pearl-right.png';
+const BROCADE_ENVELOPES_ART = '/images/vn-wedding/brocade-gift-envelopes.png';
 const DEFAULT_GROOM_PHOTO = '/images/vn-wedding/groom-vest-classic.webp';
 const DEFAULT_BRIDE_PHOTO = '/images/vn-wedding/bride-gown-garden.webp';
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-garden-sunlight.webp';
@@ -321,7 +321,7 @@ const QuartzReveal: React.FC<{
       ref={ref}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 16px, 0)',
+        transform: visible ? 'none' : 'translate3d(0, 16px, 0)',
         transition: disabled
           ? 'none'
           : `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
@@ -963,7 +963,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 src={AGATE_PEARL_RIGHT_ART}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-6 -right-4 z-10 w-52 mix-blend-multiply"
+                className="pointer-events-none absolute -bottom-6 -right-4 z-10 w-52"
               />
               <LustrousPearlBead size={17} className="absolute left-16 top-20 z-10" />
 
@@ -1285,7 +1285,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
               src={AGATE_PEARL_RIGHT_ART}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -right-4 top-0 z-10 w-56 mix-blend-multiply sm:w-64"
+              className="pointer-events-none absolute -right-4 top-0 z-10 w-56 sm:w-64"
             />
 
             {/* Lower-Left Rose-Clear Quartz Crystal Point & Gold Berry Sprig */}
@@ -1773,7 +1773,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   src={AGATE_PEARL_RIGHT_ART}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-6 bottom-6 z-0 w-52 mix-blend-multiply"
+                  className="pointer-events-none absolute -right-6 bottom-6 z-0 w-52"
                 />
 
                 <div className="relative z-10">
@@ -2314,7 +2314,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                       src={BROCADE_ENVELOPES_ART}
                       alt="Phong bao gấm mừng cưới"
                       loading="lazy"
-                      className="mx-auto w-full mix-blend-multiply"
+                      className="mx-auto w-full"
                     />
                   </button>
                 </div>

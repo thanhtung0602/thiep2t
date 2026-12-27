@@ -4580,9 +4580,9 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/agate-pearl-right.jpg"
+            src="/images/vn-wedding/agate-pearl-right.png"
             alt=""
-            className="pointer-events-none absolute -right-2 top-0 z-10 w-28 mix-blend-multiply"
+            className="pointer-events-none absolute -right-2 top-0 z-10 w-28"
           />
 
           {/* Top SAVE THE DATE */}

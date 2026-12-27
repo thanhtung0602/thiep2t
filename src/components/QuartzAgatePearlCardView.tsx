@@ -88,7 +88,31 @@ const DRESS_CODE_SWATCHES = [
   { hex: '#B5DFC5', label: 'Xanh Ngọc Nhạt' },
 ] as const;
 
-/** 16 drifting crystal petals, eucalyptus leaves & pearl sparkles during 3D envelope opening */
+/** Fine natural cotton-vellum paper fiber micro-grain (static SVG, 0 CPU cost) */
+const VELLUM_FIBER_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M8 22 Q24 18 38 25 M72 14 Q88 20 104 15 M18 68 Q34 74 52 66 M66 92 Q86 86 108 95' stroke='%23FFFFFF' stroke-width='0.7' fill='none' opacity='0.42'/%3E%3Ccircle cx='32' cy='44' r='0.7' fill='%23C2B89F' opacity='0.24'/%3E%3Ccircle cx='88' cy='56' r='0.8' fill='%23FFFFFF' opacity='0.5'/%3E%3C/svg%3E\")";
+
+/** 10 lazy morning dust motes floating through the window sunbeams while sealed */
+const SUNBEAM_AMBIENT_MOTES: ReadonlyArray<{
+  leftPct: number;
+  topPct: number;
+  size: number;
+  delay: number;
+  duration: number;
+}> = [
+  { leftPct: 14, topPct: 16, size: 4, delay: 0, duration: 7.4 },
+  { leftPct: 32, topPct: 26, size: 3, delay: 1.2, duration: 8.6 },
+  { leftPct: 78, topPct: 20, size: 5, delay: 0.7, duration: 8.1 },
+  { leftPct: 88, topPct: 44, size: 4, delay: 2.1, duration: 7.8 },
+  { leftPct: 18, topPct: 68, size: 5, delay: 1.6, duration: 9.0 },
+  { leftPct: 68, topPct: 76, size: 4, delay: 0.4, duration: 8.3 },
+  { leftPct: 46, topPct: 14, size: 3, delay: 2.7, duration: 7.6 },
+  { leftPct: 12, topPct: 44, size: 4, delay: 3.1, duration: 8.8 },
+  { leftPct: 84, topPct: 70, size: 4, delay: 1.9, duration: 8.4 },
+  { leftPct: 54, topPct: 84, size: 3, delay: 0.9, duration: 7.9 },
+];
+
+/** 22 gentle floating eucalyptus leaves, translucent ivory petals & sunlit pearl motes on vellum unfold */
 const QUARTZ_OPEN_PARTICLES: ReadonlyArray<{
   startX: number;
   startY: number;
@@ -101,22 +125,28 @@ const QUARTZ_OPEN_PARTICLES: ReadonlyArray<{
   color: string;
   isPearl?: boolean;
 }> = [
-  { startX: -16, startY: -6, endX: -142, endY: -172, rotate: -56, size: 13, delay: 0.06, duration: 2.8, color: '#FAF6EA' },
-  { startX: 18, startY: -8, endX: 146, endY: -166, rotate: 52, size: 13, delay: 0.12, duration: 2.9, color: '#DCE6D8' },
-  { startX: -28, startY: 4, endX: -158, endY: -44, rotate: -82, size: 12, delay: 0.18, duration: 2.75, color: '#869D7A' },
-  { startX: 28, startY: 2, endX: 160, endY: -48, rotate: 76, size: 12, delay: 0.15, duration: 2.85, color: '#EAD9A8' },
-  { startX: -12, startY: -14, endX: -80, endY: -208, rotate: -34, size: 11, delay: 0.1, duration: 2.65, color: '#F3EDE0' },
-  { startX: 14, startY: -12, endX: 86, endY: -202, rotate: 40, size: 11, delay: 0.16, duration: 2.75, color: '#9DB290' },
-  { startX: -22, startY: 16, endX: -132, endY: 114, rotate: -110, size: 12, delay: 0.24, duration: 3.05, color: '#EFE6CC' },
-  { startX: 22, startY: 14, endX: 136, endY: 110, rotate: 106, size: 12, delay: 0.28, duration: 3.1, color: '#839B76' },
-  { startX: -6, startY: 18, endX: -54, endY: 162, rotate: -134, size: 11, delay: 0.32, duration: 3.15, color: '#FFFDF7' },
-  { startX: 8, startY: 20, endX: 60, endY: 158, rotate: 130, size: 11, delay: 0.36, duration: 3.2, color: '#E2CEA0' },
-  { startX: -36, startY: -4, endX: -120, endY: -114, rotate: 0, size: 8, delay: 0.08, duration: 2.6, color: '#FFFDF8', isPearl: true },
-  { startX: 36, startY: -6, endX: 124, endY: -108, rotate: 0, size: 9, delay: 0.14, duration: 2.65, color: '#F6EFE0', isPearl: true },
-  { startX: -14, startY: 6, endX: -102, endY: 44, rotate: 0, size: 7, delay: 0.22, duration: 2.7, color: '#EAD6A2', isPearl: true },
-  { startX: 16, startY: 8, endX: 106, endY: 40, rotate: 0, size: 8, delay: 0.25, duration: 2.75, color: '#FFFDF9', isPearl: true },
-  { startX: 0, startY: -16, endX: -26, endY: -216, rotate: 0, size: 6, delay: 0.04, duration: 2.5, color: '#E5CE94', isPearl: true },
-  { startX: 4, startY: -16, endX: 32, endY: -212, rotate: 0, size: 7, delay: 0.15, duration: 2.55, color: '#FFFDF8', isPearl: true },
+  { startX: -14, startY: -6, endX: -148, endY: -178, rotate: -58, size: 14, delay: 0.04, duration: 2.95, color: '#FAF6EA' },
+  { startX: 16, startY: -8, endX: 152, endY: -172, rotate: 54, size: 13, delay: 0.1, duration: 3.05, color: '#DCE6D8' },
+  { startX: -28, startY: 4, endX: -166, endY: -48, rotate: -84, size: 13, delay: 0.16, duration: 2.85, color: '#7E9672' },
+  { startX: 28, startY: 2, endX: 168, endY: -52, rotate: 78, size: 12, delay: 0.14, duration: 2.95, color: '#EAD8A6' },
+  { startX: -10, startY: -14, endX: -84, endY: -214, rotate: -34, size: 11, delay: 0.08, duration: 2.75, color: '#F5EFE2' },
+  { startX: 12, startY: -12, endX: 90, endY: -208, rotate: 42, size: 12, delay: 0.15, duration: 2.85, color: '#97AE8A' },
+  { startX: -22, startY: 16, endX: -138, endY: 118, rotate: -112, size: 13, delay: 0.22, duration: 3.2, color: '#EFE6CC' },
+  { startX: 22, startY: 14, endX: 142, endY: 114, rotate: 108, size: 12, delay: 0.26, duration: 3.25, color: '#839B76' },
+  { startX: -6, startY: 18, endX: -58, endY: 170, rotate: -136, size: 11, delay: 0.3, duration: 3.3, color: '#FFFDF7' },
+  { startX: 8, startY: 20, endX: 64, endY: 166, rotate: 132, size: 11, delay: 0.34, duration: 3.35, color: '#E2CEA0' },
+  { startX: -26, startY: -20, endX: -116, endY: -142, rotate: -48, size: 12, delay: 0.2, duration: 3.1, color: '#A9BEA0' },
+  { startX: 26, startY: -18, endX: 122, endY: -138, rotate: 50, size: 12, delay: 0.24, duration: 3.15, color: '#FBF7EC' },
+  { startX: -30, startY: 26, endX: -98, endY: 152, rotate: -94, size: 11, delay: 0.38, duration: 3.45, color: '#8FA582' },
+  { startX: 30, startY: 24, endX: 102, endY: 148, rotate: 92, size: 11, delay: 0.42, duration: 3.5, color: '#F4EBCE' },
+  { startX: -36, startY: -4, endX: -124, endY: -116, rotate: 0, size: 8, delay: 0.06, duration: 2.7, color: '#FFFDF8', isPearl: true },
+  { startX: 36, startY: -6, endX: 128, endY: -110, rotate: 0, size: 9, delay: 0.12, duration: 2.75, color: '#F6EFE0', isPearl: true },
+  { startX: -14, startY: 6, endX: -106, endY: 46, rotate: 0, size: 7, delay: 0.2, duration: 2.8, color: '#EAD6A2', isPearl: true },
+  { startX: 16, startY: 8, endX: 110, endY: 42, rotate: 0, size: 8, delay: 0.23, duration: 2.85, color: '#FFFDF9', isPearl: true },
+  { startX: 0, startY: -16, endX: -28, endY: -222, rotate: 0, size: 6, delay: 0.03, duration: 2.6, color: '#E5CE94', isPearl: true },
+  { startX: 4, startY: -16, endX: 34, endY: -218, rotate: 0, size: 7, delay: 0.13, duration: 2.65, color: '#FFFDF8', isPearl: true },
+  { startX: -18, startY: 12, endX: -74, endY: 128, rotate: 0, size: 7, delay: 0.28, duration: 2.95, color: '#FFF9E8', isPearl: true },
+  { startX: 18, startY: 10, endX: 78, endY: 124, rotate: 0, size: 7, delay: 0.31, duration: 3.0, color: '#EAD59E', isPearl: true },
 ];
 
 function usePrefersReducedMotion(): boolean {
@@ -422,13 +452,15 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
   useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // ============================================================================
-  // GENTLE 3D ENVELOPE OPENING: "PHONG BÌ CẨM THẠCH ĐÁ MÃ NÃO & NGỌC TRAI 3D"
+  // TACTILE FLAT-LAY OPENING: "ÁNH NẮNG QUA GIẤY CAN VELLUM & THÁO ĐAI LỤA NGỌC TRAI"
+  // 5 lifelike beats (~4.05s): pickup -> satin ribbon untie & slip -> supple frosted
+  // vellum wings part with sunbeam flare & 22 floating leaves/pearls -> sunlit emerge!
   // ============================================================================
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview));
   const isOpen =
     typeof envelopeOpenExternal === 'boolean' ? envelopeOpenExternal : internalOpen;
   const [envelopePhase, setEnvelopePhase] = useState<
-    'sealed' | 'unseal' | 'flap-open' | 'card-rise' | 'veil-fade' | 'open'
+    'sealed' | 'pickup' | 'ribbon-slip' | 'vellum-part' | 'sunlit-emerge' | 'open'
   >(isPreview ? 'open' : 'sealed');
   const openTimersRef = useRef<number[]>([]);
 
@@ -690,7 +722,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     }
 
     if (reducedMotion) {
-      setEnvelopePhase('veil-fade');
+      setEnvelopePhase('sunlit-emerge');
       const tReduced = window.setTimeout(() => {
         setEnvelopePhase('open');
         setOpenState(true);
@@ -699,16 +731,20 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
       return;
     }
 
-    setEnvelopePhase('unseal');
-    const tFlap = window.setTimeout(() => setEnvelopePhase('flap-open'), 620);
-    const tRise = window.setTimeout(() => setEnvelopePhase('card-rise'), 1540);
-    const tFade = window.setTimeout(() => setEnvelopePhase('veil-fade'), 2740);
+    // Beat 1 (0 -> 540ms): Gentle hand pickup alignment & agate-pearl brooch warm light ripple
+    setEnvelopePhase('pickup');
+    // Beat 2 (540 -> 1360ms): Organza bow loosens & woven sage-silk satin bands glide off smoothly
+    const tRibbon = window.setTimeout(() => setEnvelopePhase('ribbon-slip'), 540);
+    // Beat 3 (1360 -> 2820ms): Frosted vellum tracing-paper wings peel softly apart in warm sunbeam
+    const tVellum = window.setTimeout(() => setEnvelopePhase('vellum-part'), 1360);
+    // Beat 4 (2820 -> 4040ms): Unveiled portrait breathes upward into seamless marble canvas
+    const tEmerge = window.setTimeout(() => setEnvelopePhase('sunlit-emerge'), 2820);
     const tDone = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
-    }, 3720);
+    }, 4040);
 
-    openTimersRef.current = [tFlap, tRise, tFade, tDone];
+    openTimersRef.current = [tRibbon, tVellum, tEmerge, tDone];
   }, [
     envelopePhase,
     isOpen,
@@ -868,13 +904,14 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     return diff;
   };
 
-  const isUnsealing = envelopePhase !== 'sealed';
-  const isFlapOpen =
-    envelopePhase === 'flap-open' ||
-    envelopePhase === 'card-rise' ||
-    envelopePhase === 'veil-fade';
-  const isCardRising = envelopePhase === 'card-rise' || envelopePhase === 'veil-fade';
-  const isVeilFading = envelopePhase === 'veil-fade';
+  const isPickedUp = envelopePhase !== 'sealed';
+  const isRibbonSlipping =
+    envelopePhase === 'ribbon-slip' ||
+    envelopePhase === 'vellum-part' ||
+    envelopePhase === 'sunlit-emerge';
+  const isVellumParting =
+    envelopePhase === 'vellum-part' || envelopePhase === 'sunlit-emerge';
+  const isSunlitEmerging = envelopePhase === 'sunlit-emerge';
 
   return (
     <div
@@ -921,7 +958,8 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
         />
 
         {/* ========================================================================
-            PHA 0 — PHONG BÌ CẨM THẠCH ĐÁ MÃ NÃO & NGỌC TRAI 3D (MƯỢT ~3.7s)
+            PHA 0 — TACTILE FLAT-LAY OPENING: DAPPLED SUNLIGHT + FROSTED VELLUM JACKET
+            + WOVEN SAGE SILK RIBBON UNTIE & BANDED AGATE-PEARL BROOCH (~4.05s)
            ======================================================================== */}
         {!isOpen && (
           <div
@@ -931,21 +969,21 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
             }
             style={{
-              pointerEvents: isUnsealing ? 'none' : 'auto',
+              pointerEvents: isPickedUp ? 'none' : 'auto',
               touchAction: 'none',
               overscrollBehavior: 'none',
             }}
           >
             <section
-              aria-label="Màn mở phong bì Đá Thạch Anh & Ngọc Trai"
+              aria-label="Màn mở áo giấy can vellum và dải lụa ngọc trai"
               style={{
                 backgroundColor: '#F2F0E8',
                 backgroundImage: `url('${ALABASTER_MARBLE_BG}')`,
                 backgroundSize: 'cover',
-                opacity: isVeilFading ? 0 : 1,
+                opacity: isSunlitEmerging ? 0 : 1,
                 transition: reducedMotion
                   ? 'opacity 320ms ease-out'
-                  : 'opacity 980ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  : 'opacity 1220ms cubic-bezier(0.22, 1, 0.36, 1)',
                 willChange: 'opacity',
               }}
               className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 select-none ${
@@ -954,10 +992,68 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   : 'max-w-[440px] sm:rounded-t-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
               }`}
             >
-              {/* Flat-Lay Quartz & Sage Agate Corner Ornaments on Envelope Stage */}
+              {/* 1. NATURAL DAPPLED MORNING WINDOW SUNBEAMS & SWAYING LEAF SHADOWS */}
+              {!reducedMotion && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    opacity: isVellumParting ? 0.32 : 0.92,
+                    transition: 'opacity 1200ms ease-out',
+                  }}
+                  className="pointer-events-none absolute inset-0 z-[4] overflow-hidden"
+                >
+                  {/* Diagonal Warm Morning Window Light Beams */}
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(124deg, transparent 8%, rgba(255,251,238,0.68) 24%, transparent 38%, rgba(255,250,234,0.56) 56%, transparent 74%)',
+                      animation: 'qzWindowBeamSway 10.5s ease-in-out infinite alternate',
+                    }}
+                    className="absolute -inset-16"
+                  />
+                  {/* Soft Out-of-Focus Botanical Leaf Shadow Cast Across the Marble Table */}
+                  <svg
+                    viewBox="0 0 400 700"
+                    fill="none"
+                    style={{
+                      animation: 'qzLeafShadowSway 8.8s ease-in-out infinite alternate',
+                    }}
+                    className="absolute -left-10 -top-8 h-[112%] w-[116%] opacity-[0.085]"
+                  >
+                    <path
+                      d="M-10 40 Q110 120 220 250 M80 95 C115 70, 155 82, 140 116 C125 145, 85 130, 80 95 Z M138 158 C178 134, 218 148, 202 182 C185 212, 145 196, 138 158 Z M52 142 C22 162, 18 202, 54 206 C88 210, 84 166, 52 142 Z"
+                      fill="#3B4529"
+                      stroke="#3B4529"
+                      strokeWidth="3"
+                    />
+                  </svg>
+                  {/* Floating Sunlit Dust Motes */}
+                  {SUNBEAM_AMBIENT_MOTES.map((m, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        left: `${m.leftPct}%`,
+                        top: `${m.topPct}%`,
+                        width: `${m.size}px`,
+                        height: `${m.size}px`,
+                        backgroundColor: '#FFFDF5',
+                        boxShadow: '0 0 10px 2px rgba(226,204,142,0.82)',
+                        animation: `qzSunMoteFloat ${m.duration}s ease-in-out ${m.delay}s infinite alternate`,
+                      }}
+                      className="absolute rounded-full opacity-70"
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* 2. PHOTOREALISTIC FLAT-LAY QUARTZ CRYSTALS, SAGE AGATE & 3D PEARLS ON MARBLE */}
               <RawQuartzCrystalCluster
                 variant="clear-moss"
                 className="absolute -left-5 -top-4 z-10 w-36"
+              />
+              <RawQuartzCrystalCluster
+                variant="rose-quartz"
+                className="absolute -bottom-8 -left-7 z-10 w-30 opacity-90"
               />
               <img
                 src={AGATE_PEARL_RIGHT_ART}
@@ -966,38 +1062,42 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 className="pointer-events-none absolute -bottom-6 -right-4 z-10 w-52"
               />
               <LustrousPearlBead size={17} className="absolute left-16 top-20 z-10" />
+              <LustrousPearlBead size={12} className="absolute bottom-24 left-12 z-10" />
 
-              {/* Top Editorial Header */}
+              {/* 3. TOP SAVE-THE-DATE EDITORIAL HEADER */}
               <div
                 style={{
-                  opacity: isCardRising ? 0 : 1,
-                  transform: isCardRising ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 720ms ease-out, transform 780ms ease-out',
+                  opacity: isVellumParting ? 0 : 1,
+                  transform: isVellumParting ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
+                  transition:
+                    'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 880ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="relative z-20 mb-6 flex flex-col items-center text-center"
+                className="relative z-20 mb-5 flex flex-col items-center text-center"
               >
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#70755C]"
+                  className="text-[10.5px] font-medium uppercase tracking-[0.3em] text-[#70755C]"
                 >
                   SAVE THE DATE
                 </p>
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1.5 text-[30px] font-normal leading-tight text-[#58613B] sm:text-[34px]"
+                  className="mt-1 text-[28px] font-normal leading-tight text-[#545D38] sm:text-[31px]"
                 >
                   {groomShort}{' '}
-                  <span style={{ fontFamily: resolvedScriptFont }} className="text-[26px] text-[#8E7C4E]">
+                  <span style={{ fontFamily: resolvedScriptFont }} className="text-[24px] text-[#968250]">
                     &amp;
                   </span>{' '}
                   {brideShort}
                 </p>
-                <p className="mt-1 text-[11px] tracking-[0.24em] text-[#737860]">
+                <p className="mt-0.5 text-[10.5px] tracking-[0.24em] text-[#757A62]">
                   {dateParts.dayPadded} . {dateParts.monthPadded} . {dateParts.year}
                 </p>
               </div>
 
-              {/* 3D ALABASTER-PEARL ENVELOPE WITH GOLD-RIMMED SAGE AGATE SEAL */}
+              {/* =================================================================
+                  4. TACTILE FROSTED VELLUM JACKET + SILK RIBBON + AGATE-PEARL CLASP
+                 ================================================================= */}
               <div
                 role="button"
                 tabIndex={0}
@@ -1008,50 +1108,49 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                     handleOpenEnvelope();
                   }
                 }}
-                aria-label="Chạm nhẹ để mở phong bì thiệp cưới"
-                style={{ perspective: '1400px' }}
-                className="group relative z-30 w-full max-w-[348px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-[#697248]"
+                aria-label="Chạm nhẹ vào khuy đá mã não & dải lụa để mở thiệp cưới"
+                className="group relative z-30 w-full max-w-[292px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-[#697248]"
               >
-                {/* Light Ripples & 16 Floating Crystal Petals / Pearls on Unseal */}
-                {isUnsealing && !reducedMotion && (
+                {/* WARM SUNBEAM BLOOM, GOSSAMER LIGHT RINGS & 22 DRIFTING LEAVES/PEARLS */}
+                {isPickedUp && !reducedMotion && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center overflow-visible"
+                    className="pointer-events-none absolute inset-0 z-[55] flex items-center justify-center overflow-visible"
                   >
                     <span
                       style={{
-                        width: '290px',
-                        height: '290px',
+                        width: '320px',
+                        height: '320px',
                         background:
-                          'radial-gradient(circle, rgba(255,253,245,0.92) 0%, rgba(226,214,174,0.44) 45%, transparent 72%)',
-                        animation: 'qzLightBloom 2200ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                          'radial-gradient(circle, rgba(255,253,245,0.92) 0%, rgba(232,216,170,0.44) 46%, transparent 72%)',
+                        animation: 'qzLightBloom 2600ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
                       }}
                       className="absolute rounded-full"
                     />
                     <span
                       style={{
-                        animation: 'qzRippleRing 1900ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        animation: 'qzRippleRing 2050ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
                       }}
-                      className="absolute h-20 w-20 rounded-full border border-[#BFA86E]"
+                      className="absolute h-20 w-20 rounded-full border border-[#C6AF73]"
                     />
                     <span
                       style={{
                         animation:
-                          'qzRippleRing 2300ms cubic-bezier(0.16, 1, 0.3, 1) 220ms forwards',
+                          'qzRippleRing 2450ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards',
                       }}
-                      className="absolute h-16 w-16 rounded-full border border-[#84997B]"
+                      className="absolute h-16 w-16 rounded-full border border-[#8BA082]"
                     />
                     {QUARTZ_OPEN_PARTICLES.map((pt, idx) => (
                       <span
                         key={idx}
                         style={{
                           width: `${pt.size}px`,
-                          height: pt.isPearl ? `${pt.size}px` : `${Math.round(pt.size * 0.66)}px`,
+                          height: pt.isPearl ? `${pt.size}px` : `${Math.round(pt.size * 0.65)}px`,
                           backgroundColor: pt.color,
                           borderRadius: pt.isPearl ? '999px' : '74% 16% 74% 16%',
                           boxShadow: pt.isPearl
-                            ? '0 2px 8px rgba(176,158,108,0.65), inset 1px 1px 2px #FFF'
-                            : '0 3px 8px rgba(58,64,42,0.16)',
+                            ? '0 2px 8px rgba(176,158,108,0.68), inset 1.5px 1.5px 2px #FFF'
+                            : '0 3px 9px rgba(52,58,38,0.16)',
                           animation: `qzPetalDrift ${pt.duration}s cubic-bezier(0.16, 1, 0.3, 1) ${pt.delay}s forwards`,
                           ['--sx' as string]: `${pt.startX}px`,
                           ['--sy' as string]: `${pt.startY}px`,
@@ -1065,187 +1164,313 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   </div>
                 )}
 
+                {/* CARD SUITE CONTAINER (Rests naturally at -1.6deg, straightens & lifts gently on touch!) */}
                 <div
                   style={{
-                    transform: isCardRising
-                      ? 'translate3d(0, 42px, 0) scale(0.95)'
-                      : 'translate3d(0, 0, 0) scale(1)',
-                    transition: 'transform 1360ms cubic-bezier(0.19, 1, 0.22, 1)',
+                    transform: isVellumParting
+                      ? 'translate3d(0, -10px, 0) rotate(0deg) scale(1.035)'
+                      : isPickedUp
+                        ? 'translate3d(0, -6px, 0) rotate(0deg) scale(1.015)'
+                        : 'translate3d(0, 0, 0) rotate(-1.6deg) scale(1)',
+                    boxShadow: isPickedUp
+                      ? '0 34px 68px -18px rgba(38, 44, 28, 0.42), 0 8px 20px -6px rgba(38, 44, 28, 0.18)'
+                      : '0 24px 50px -16px rgba(38, 44, 28, 0.34), 0 5px 14px -4px rgba(38, 44, 28, 0.15)',
+                    transition:
+                      'transform 1180ms cubic-bezier(0.19, 1, 0.22, 1), box-shadow 960ms ease-out',
+                    willChange: 'transform',
                   }}
-                  className="relative aspect-[1.38/1] w-full"
+                  className="relative aspect-[3/4.05] w-full rounded-[6px] bg-[#FAF9F4]"
                 >
-                  {/* Envelope Back Liner */}
+                  {/* LAYER A: INNER COTTON CARD WITH COUPLE'S REAL GOLD-TRIMMED PORTRAIT */}
                   <div
                     style={{
-                      background: 'linear-gradient(180deg, #FAF8F2 0%, #ECE9DE 100%)',
+                      backgroundImage: VELLUM_FIBER_URI,
                     }}
-                    className="absolute inset-0 z-10 overflow-hidden rounded-[8px] border border-[#C8C3AF] shadow-[0_22px_48px_-18px_rgba(48,52,36,0.34)]"
-                  />
-
-                  {/* Rising Inner Save-the-Date Portrait Card */}
-                  <div
-                    style={{
-                      transform: isCardRising
-                        ? 'translate3d(0, -54%, 0) scale(1.03)'
-                        : isFlapOpen
-                          ? 'translate3d(0, -14%, 0) scale(1)'
-                          : 'translate3d(0, 5%, 0) scale(0.94)',
-                      transition: isCardRising
-                        ? 'transform 1340ms cubic-bezier(0.19, 1, 0.22, 1)'
-                        : 'transform 1040ms cubic-bezier(0.22, 1, 0.36, 1) 160ms',
-                    }}
-                    className={`absolute inset-x-4 top-2.5 bottom-3 flex flex-col items-center justify-center overflow-hidden rounded-[5px] border border-[#C7B482] bg-[#FAF9F4] px-4 py-3 text-center shadow-md ${
-                      isFlapOpen ? 'z-[24]' : 'z-[15]'
-                    }`}
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-between overflow-hidden rounded-[6px] border border-[#D4CEBC] bg-[#FCFBF7] p-3.5 text-center"
                   >
+                    {/* Fine Brushed Champagne-Gold Inner Hairline */}
+                    <div className="pointer-events-none absolute inset-2 rounded-[3px] border border-[#C6B075]/65" />
+
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[9.5px] uppercase tracking-[0.26em] text-[#787C64]"
+                      className="relative z-10 mt-1 text-[8.5px] font-semibold uppercase tracking-[0.26em] text-[#7A7E66]"
                     >
-                      LỄ THÀNH HÔN
+                      TRÂN TRỌNG KÍNH MỜI
                     </p>
-                    <p
-                      style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1 text-[22px] leading-tight text-[#58613B]"
-                    >
-                      {groomShort} &amp; {brideShort}
-                    </p>
-                    <p className="mt-1 text-[10px] tracking-[0.2em] text-[#8B7B4F]">
-                      {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
-                    </p>
+
+                    {/* Couple's Real Portrait Glowing Through the Vellum -> Crystal Clear on Unfold! */}
+                    <div className="relative z-10 my-1.5 aspect-[3/3.6] w-[78%] overflow-hidden rounded-[3px] border border-[#BFA86D] bg-[#ECEAE0] shadow-sm">
+                      <img
+                        src={heroPhoto}
+                        alt={`${groomShort} & ${brideShort}`}
+                        className="h-full w-full object-cover object-top transition-transform duration-[1800ms] ease-out"
+                        style={{
+                          transform: isVellumParting ? 'scale(1)' : 'scale(1.05)',
+                        }}
+                      />
+                      {/* Warm Sunbeam Wash Across Portrait When Vellum Opens */}
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          background:
+                            'linear-gradient(125deg, transparent 20%, rgba(255,251,235,0.52) 50%, transparent 80%)',
+                          transform: isVellumParting
+                            ? 'translate3d(130%, 0, 0)'
+                            : 'translate3d(-130%, 0, 0)',
+                          transition: 'transform 1650ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
+                        }}
+                        className="pointer-events-none absolute inset-0"
+                      />
+                    </div>
+
+                    <div className="relative z-10 mb-1">
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[16px] font-medium leading-tight text-[#545D38]"
+                      >
+                        {groomShort} <span className="text-[#9B8650]">&amp;</span> {brideShort}
+                      </p>
+                      <p className="mt-0.5 text-[8.5px] tracking-[0.22em] text-[#7B7F68]">
+                        {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Front Alabaster Silk Pocket */}
+                  {/* LAYER B: LEFT TRANSLUCENT FROSTED VELLUM WING (Peels softly open leftward) */}
                   <div
                     aria-hidden="true"
                     style={{
-                      opacity: isCardRising ? 0.38 : 1,
-                      transition: 'opacity 1100ms ease-out',
+                      background:
+                        'linear-gradient(115deg, rgba(250,249,243,0.92) 0%, rgba(242,240,231,0.87) 58%, rgba(248,247,240,0.9) 100%)',
+                      backgroundImage: VELLUM_FIBER_URI,
+                      boxShadow: '6px 0 18px -6px rgba(46,50,34,0.14)',
+                      transformOrigin: 'left center',
+                      transform: isVellumParting
+                        ? 'translate3d(-96%, 4px, 0) scaleX(0.76) skewY(2.5deg)'
+                        : 'translate3d(0, 0, 0) scaleX(1) skewY(0deg)',
+                      opacity: isVellumParting ? 0 : 1,
+                      transition:
+                        'transform 1560ms cubic-bezier(0.16, 1, 0.3, 1) 130ms, opacity 1260ms ease-out 260ms',
+                      willChange: 'transform, opacity',
                     }}
-                    className="pointer-events-none absolute inset-0 z-[28] overflow-hidden rounded-[8px]"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[56%] overflow-hidden rounded-l-[6px] border-r border-white/85"
                   >
+                    {/* Delicate Gold-Foil Botanical Filigree Printed on Left Vellum Fold */}
                     <svg
-                      viewBox="0 0 360 260"
+                      viewBox="0 0 140 320"
                       fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
+                      className="absolute bottom-3 left-2 h-44 w-28 opacity-45"
                     >
-                      <path d="M0 0 L180 142 L0 260 Z" fill="#EFECE2" />
-                      <path d="M360 0 L180 142 L360 260 Z" fill="#EAE7DC" />
                       <path
-                        d="M0 260 L166 130 Q180 119 194 130 L360 260 Z"
-                        fill="#F6F4EC"
-                        stroke="#C2AE78"
-                        strokeWidth="1.05"
-                        strokeOpacity="0.65"
+                        d="M16 300 C32 246, 56 196, 86 142"
+                        stroke="#AD9558"
+                        strokeWidth="1"
+                        strokeLinecap="round"
                       />
+                      <ellipse cx="38" cy="242" rx="11" ry="5.5" transform="rotate(-32 38 242)" stroke="#AD9558" strokeWidth="0.9" />
+                      <ellipse cx="60" cy="204" rx="10" ry="5" transform="rotate(18 60 204)" stroke="#AD9558" strokeWidth="0.9" />
+                      <ellipse cx="68" cy="170" rx="9" ry="4.5" transform="rotate(-26 68 170)" stroke="#AD9558" strokeWidth="0.9" />
                     </svg>
                   </div>
 
-                  {/* 3D Hinged Top Flap */}
+                  {/* LAYER C: RIGHT OVERLAPPING TRANSLUCENT FROSTED VELLUM WING (Peels open first!) */}
                   <div
                     aria-hidden="true"
                     style={{
-                      transformOrigin: 'top center',
-                      transformStyle: 'preserve-3d',
-                      transform: isFlapOpen ? 'rotateX(174deg)' : 'rotateX(0deg)',
-                      transition: 'transform 1220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      background:
+                        'linear-gradient(245deg, rgba(251,250,245,0.93) 0%, rgba(244,242,233,0.88) 55%, rgba(252,251,247,0.94) 100%)',
+                      backgroundImage: VELLUM_FIBER_URI,
+                      boxShadow: '-10px 0 24px -6px rgba(42,48,32,0.18)',
+                      transformOrigin: 'right center',
+                      transform: isVellumParting
+                        ? 'translate3d(96%, -4px, 0) scaleX(0.76) skewY(-2.5deg)'
+                        : 'translate3d(0, 0, 0) scaleX(1) skewY(0deg)',
+                      opacity: isVellumParting ? 0 : 1,
+                      transition:
+                        'transform 1520ms cubic-bezier(0.16, 1, 0.3, 1) 0ms, opacity 1220ms ease-out 200ms',
+                      willChange: 'transform, opacity',
                     }}
-                    className={`pointer-events-none absolute inset-x-0 top-0 h-[58%] ${
-                      isFlapOpen ? 'z-[18]' : 'z-[34]'
-                    }`}
+                    className="pointer-events-none absolute inset-y-0 right-0 z-[22] w-[58%] overflow-hidden rounded-r-[6px] border-l border-white/95"
                   >
-                    <div
-                      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                      className="absolute inset-0"
+                    {/* Delicate Gold-Foil Botanical Filigree Printed on Right Vellum Fold */}
+                    <svg
+                      viewBox="0 0 140 320"
+                      fill="none"
+                      className="absolute right-2 top-3 h-44 w-28 opacity-45"
                     >
-                      <svg
-                        viewBox="0 0 360 154"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        className="h-full w-full drop-shadow-[0_8px_16px_rgba(48,52,36,0.14)]"
-                      >
-                        <path
-                          d="M0 0 L360 0 L194 138 Q180 149 166 138 Z"
-                          fill="#FAF8F1"
-                          stroke="#C2AE78"
-                          strokeWidth="1.1"
-                        />
-                      </svg>
-                    </div>
-                    <div
-                      style={{
-                        transform: 'rotateX(180deg)',
-                        backfaceVisibility: 'hidden',
-                        WebkitBackfaceVisibility: 'hidden',
-                      }}
-                      className="absolute inset-0"
-                    >
-                      <svg
-                        viewBox="0 0 360 154"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        className="h-full w-full"
-                      >
-                        <path
-                          d="M0 154 L360 154 L194 16 Q180 5 166 16 Z"
-                          fill="#F7F5ED"
-                          stroke="#CCC6B2"
-                          strokeWidth="1"
-                        />
-                      </svg>
-                    </div>
+                      <path
+                        d="M122 22 C104 76, 80 126, 48 178"
+                        stroke="#AD9558"
+                        strokeWidth="1"
+                        strokeLinecap="round"
+                      />
+                      <ellipse cx="98" cy="76" rx="11" ry="5.5" transform="rotate(-28 98 76)" stroke="#AD9558" strokeWidth="0.9" />
+                      <ellipse cx="76" cy="116" rx="10" ry="5" transform="rotate(20 76 116)" stroke="#AD9558" strokeWidth="0.9" />
+                      <ellipse cx="66" cy="150" rx="9" ry="4.5" transform="rotate(-24 66 150)" stroke="#AD9558" strokeWidth="0.9" />
+                    </svg>
+
+                    {/* Gentle Luminous Sheen Drifting Across Sealed Frosted Vellum */}
+                    {!reducedMotion && !isPickedUp && (
+                      <span
+                        style={{
+                          background:
+                            'linear-gradient(115deg, transparent 24%, rgba(255,253,245,0.62) 50%, transparent 76%)',
+                          animation: 'qzVellumSheen 7.2s ease-in-out infinite',
+                        }}
+                        className="pointer-events-none absolute inset-0"
+                      />
+                    )}
                   </div>
 
-                  {/* Gold-Rimmed Sage Agate & Pearl Seal Medallion */}
+                  {/* LAYER D: WOVEN SAGE-OLIVE SILK SATIN BELLY-BAND (Unties & slips off both sides!) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-[52%] z-30 flex -translate-y-1/2 items-center overflow-visible"
+                  >
+                    {/* Left Woven Silk Satin Band */}
+                    <div
+                      style={{
+                        background:
+                          'linear-gradient(180deg, #5A643D 0%, #7A8659 36%, #647045 72%, #4E5835 100%)',
+                        boxShadow: '0 8px 16px -4px rgba(36,42,24,0.34)',
+                        transform: isRibbonSlipping
+                          ? 'translate3d(-118%, 12px, 0) rotate(-4deg)'
+                          : 'translate3d(0, 0, 0) rotate(0deg)',
+                        opacity: isRibbonSlipping ? 0 : 1,
+                        transition:
+                          'transform 1060ms cubic-bezier(0.22, 1, 0.36, 1), opacity 860ms ease-out 120ms',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="h-[26px] w-1/2 border-y border-[#C7B072]/75"
+                    />
+                    {/* Right Woven Silk Satin Band */}
+                    <div
+                      style={{
+                        background:
+                          'linear-gradient(180deg, #5A643D 0%, #7A8659 36%, #647045 72%, #4E5835 100%)',
+                        boxShadow: '0 8px 16px -4px rgba(36,42,24,0.34)',
+                        transform: isRibbonSlipping
+                          ? 'translate3d(118%, 12px, 0) rotate(4deg)'
+                          : 'translate3d(0, 0, 0) rotate(0deg)',
+                        opacity: isRibbonSlipping ? 0 : 1,
+                        transition:
+                          'transform 1060ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, opacity 860ms ease-out 150ms',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="h-[26px] w-1/2 border-y border-[#C7B072]/75"
+                    />
+                  </div>
+
+                  {/* LAYER E: SHEER ORGANZA BOW + BANDED SAGE-AGATE & 3D PEARL BROOCH CLASP */}
                   <div
                     style={{
-                      transform: isUnsealing
-                        ? 'translate(-50%, -62%) scale(1.15) rotate(10deg)'
-                        : 'translate(-50%, -50%) scale(1) rotate(0deg)',
-                      opacity: isUnsealing ? 0 : 1,
-                      transition: 'transform 660ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms ease-out',
+                      transform: isRibbonSlipping
+                        ? 'translate(-32%, 18%) scale(0.88) rotate(12deg)'
+                        : isPickedUp
+                          ? 'translate(-50%, -54%) scale(1.08) rotate(2deg)'
+                          : 'translate(-50%, -50%) scale(1) rotate(0deg)',
+                      opacity: isRibbonSlipping ? 0 : 1,
+                      transition:
+                        'transform 880ms cubic-bezier(0.22, 1, 0.36, 1), opacity 720ms ease-out',
+                      willChange: 'transform, opacity',
                     }}
-                    className="pointer-events-none absolute left-1/2 top-[54%] z-[40] flex h-[70px] w-[70px] items-center justify-center"
+                    className="pointer-events-none absolute left-1/2 top-[52%] z-40 flex h-[96px] w-[184px] items-center justify-center"
                   >
-                    <span
+                    {/* Sheer Translucent Champagne Organza Bow Loops & Fluttering Tails */}
+                    <svg
+                      viewBox="0 0 190 116"
+                      fill="none"
+                      aria-hidden="true"
                       style={{
-                        background:
-                          'radial-gradient(circle, rgba(196,174,116,0.48) 0%, rgba(196,174,116,0) 72%)',
-                        animation: reducedMotion ? 'none' : 'qzSealBreathe 4.6s ease-in-out infinite',
+                        animation:
+                          reducedMotion || isPickedUp
+                            ? 'none'
+                            : 'qzRibbonBreeze 5.4s ease-in-out infinite alternate',
                       }}
-                      className="absolute -inset-3.5 rounded-full"
-                    />
-                    <span
-                      style={{
-                        background:
-                          'radial-gradient(circle at 35% 30%, #B8CBB9 0%, #86A089 48%, #5D7661 84%, #C7AC68 100%)',
-                        boxShadow:
-                          '0 10px 22px -6px rgba(46,52,36,0.45), inset 0 1.5px 4px rgba(255,255,255,0.65)',
-                      }}
-                      className="relative flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-[#D4BA76] transition-transform duration-500 group-hover:scale-108"
+                      className="absolute inset-0 h-full w-full drop-shadow-[0_8px_12px_rgba(40,46,28,0.18)]"
                     >
-                      <span
-                        style={{ fontFamily: resolvedScriptFont }}
-                        className="text-[19px] font-bold leading-none text-[#FFFDF6]"
-                      >
-                        {groomInitial}&amp;{brideInitial}
+                      {/* Left & Right Translucent Organza Loops */}
+                      <path
+                        d="M88 52 C56 14, 10 22, 16 54 C21 82, 62 72, 88 56 Z"
+                        fill="#FAF6EB"
+                        fillOpacity="0.78"
+                        stroke="#CBB57C"
+                        strokeWidth="1.05"
+                      />
+                      <path
+                        d="M102 52 C134 14, 180 22, 174 54 C169 82, 128 72, 102 56 Z"
+                        fill="#FAF6EB"
+                        fillOpacity="0.78"
+                        stroke="#CBB57C"
+                        strokeWidth="1.05"
+                      />
+                      {/* Flowing Soft Organza Ribbon Tails */}
+                      <path
+                        d="M88 58 C72 80, 56 96, 36 110 L50 112 C68 98, 80 82, 92 60 Z"
+                        fill="#F5EFE0"
+                        fillOpacity="0.82"
+                        stroke="#C7B177"
+                        strokeWidth="0.85"
+                      />
+                      <path
+                        d="M102 58 C118 80, 134 96, 154 110 L140 112 C122 98, 110 82, 98 60 Z"
+                        fill="#F5EFE0"
+                        fillOpacity="0.82"
+                        stroke="#C7B177"
+                        strokeWidth="0.85"
+                      />
+                    </svg>
+
+                    {/* Breathing Warm Sunlight Halo Around Agate-Pearl Brooch */}
+                    <span
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(212,188,122,0.52) 0%, rgba(212,188,122,0) 72%)',
+                        animation: reducedMotion
+                          ? 'none'
+                          : 'qzSealBreathe 4.6s ease-in-out infinite',
+                      }}
+                      className="absolute h-24 w-24 rounded-full"
+                    />
+
+                    {/* Banded Sage-Agate Stone Brooch Framed in Electroplated Gold + 3 Mini 3D Pearls */}
+                    <span
+                      style={{
+                        background:
+                          'radial-gradient(circle at 38% 34%, #DCE7DC 0%, #9FB6A1 28%, #6D8871 54%, #9AB19D 68%, #506854 88%, #CBB06A 100%)',
+                        boxShadow:
+                          '0 14px 26px -6px rgba(38,44,28,0.48), inset 0 2px 5px rgba(255,255,255,0.75)',
+                      }}
+                      className="relative flex h-[66px] w-[66px] items-center justify-center rounded-[52%_48%_49%_51%/48%_53%_47%_52%] border-[2.5px] border-[#DFC47D] transition-transform duration-500 group-hover:scale-108"
+                    >
+                      <span className="flex h-[50px] w-[50px] items-center justify-center rounded-full border border-white/45">
+                        <span
+                          style={{ fontFamily: resolvedScriptFont }}
+                          className="text-[20px] font-bold leading-none text-[#FFFDF8] drop-shadow-xs"
+                        >
+                          {groomInitial}&amp;{brideInitial}
+                        </span>
                       </span>
+                      {/* 3 Real 3D Satellite Mother-of-Pearl Beads Mounted on Brooch Rim */}
+                      <LustrousPearlBead size={10} className="absolute -top-1.5 left-1/2 -translate-x-1/2" />
+                      <LustrousPearlBead size={9} className="absolute -bottom-1 -left-0.5" />
+                      <LustrousPearlBead size={9} className="absolute -bottom-1 -right-0.5" />
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Guest Greeting & Olive Pill Open CTA */}
+              {/* 5. GUEST GREETING & TACTILE PILL CTA */}
               <div
                 style={{
-                  opacity: isUnsealing ? 0 : 1,
-                  transition: 'opacity 540ms ease-out',
+                  opacity: isPickedUp ? 0 : 1,
+                  transform: isPickedUp ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 540ms ease-out, transform 620ms ease-out',
                 }}
-                className="relative z-20 mt-8 flex flex-col items-center text-center"
+                className="relative z-20 mt-6 flex flex-col items-center text-center"
               >
                 {guestName && (
-                  <p className="mb-3 rounded-full border border-[#C6C9B4] bg-[#FAF9F3]/90 px-4 py-1 text-[11px] text-[#555D3D]">
+                  <p className="mb-3 rounded-full border border-[#C6C9B4] bg-[#FAF9F3]/92 px-4 py-1 text-[11px] text-[#555D3D] shadow-2xs">
                     Kính mời: <strong className="font-semibold text-[#3D442A]">{guestName}</strong>
                   </p>
                 )}
@@ -1253,9 +1478,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 <button
                   type="button"
                   onClick={handleOpenEnvelope}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#6C7647] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFFDF8] shadow-md transition hover:bg-[#5B643B] active:scale-97"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#8A9368] bg-[#6C7647] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FFFDF8] shadow-[0_10px_24px_-8px_rgba(68,78,42,0.55)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#5B643B] active:scale-97"
                 >
-                  <span>Chạm Để Mở Thiệp</span>
+                  <span>Chạm Nhẹ Tháo Dải Lụa Mở Thiệp</span>
                 </button>
               </div>
             </section>
@@ -2456,6 +2681,52 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
       )}
 
       <style>{`
+        @keyframes qzWindowBeamSway {
+          0% {
+            transform: translate3d(-18px, -10px, 0) rotate(-1.2deg);
+          }
+          100% {
+            transform: translate3d(22px, 14px, 0) rotate(1.4deg);
+          }
+        }
+        @keyframes qzLeafShadowSway {
+          0% {
+            transform: translate3d(0, 0, 0) rotate(-1.4deg) scale(1);
+          }
+          100% {
+            transform: translate3d(16px, 10px, 0) rotate(1.6deg) scale(1.03);
+          }
+        }
+        @keyframes qzSunMoteFloat {
+          0% {
+            opacity: 0.3;
+            transform: translate3d(0, 0, 0) scale(0.85);
+          }
+          50% {
+            opacity: 0.86;
+            transform: translate3d(12px, -16px, 0) scale(1.15);
+          }
+          100% {
+            opacity: 0.36;
+            transform: translate3d(-10px, -28px, 0) scale(0.92);
+          }
+        }
+        @keyframes qzVellumSheen {
+          0%, 60% {
+            transform: translate3d(-130%, 0, 0);
+          }
+          100% {
+            transform: translate3d(140%, 0, 0);
+          }
+        }
+        @keyframes qzRibbonBreeze {
+          0% {
+            transform: rotate(-1.2deg) scaleX(0.99);
+          }
+          100% {
+            transform: rotate(1.2deg) scaleX(1.015);
+          }
+        }
         @keyframes qzSealBreathe {
           0%, 100% {
             opacity: 0.5;

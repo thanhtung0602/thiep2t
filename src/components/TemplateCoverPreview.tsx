@@ -4447,28 +4447,34 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
           </svg>
 
-          {/* Distinct Top-Right Ivory Orchid Cascade & Bottom-Left Pearl Magnolia Spray */}
+          {/* Top Metallic Rose-Gold Interlocking Wedding Rings Crest */}
+          <div className="pointer-events-none absolute left-1/2 top-2.5 z-20 -translate-x-1/2 rounded-full bg-[#470A14] px-1.5">
+            <svg
+              viewBox="0 0 120 44"
+              fill="none"
+              aria-hidden="true"
+              className={compact ? 'h-4 w-11' : 'h-5 w-14'}
+            >
+              <path d="M14 24 H35 M85 24 H106" stroke="#E5BC9B" strokeWidth="1" strokeOpacity="0.75" />
+              <circle cx="53.5" cy="24" r="10.5" stroke="#E5BC9B" strokeWidth="1.6" />
+              <circle cx="66.5" cy="24" r="10.5" stroke="#E5BC9B" strokeWidth="1.6" />
+              <polygon points="60,5 63.5,9.5 60,13.5 56.5,9.5" stroke="#FCE6CF" strokeWidth="1.2" fill="#E5BC9B" fillOpacity="0.3" />
+            </svg>
+          </div>
+
+          {/* Bottom Sculptural Ivory Calla Lily & Champagne Silk Ribbon Bouquet */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/burgundy-orchid-magnolia-tr.webp"
+            src="/images/vn-wedding/burgundy-calla-bouquet.webp"
             alt=""
-            className={`pointer-events-none absolute -right-1.5 -top-1.5 z-20 object-contain ${
-              compact ? 'w-24' : 'w-36'
-            }`}
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/vn-wedding/burgundy-orchid-magnolia-bl.webp"
-            alt=""
-            className={`pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 object-contain ${
+            className={`pointer-events-none absolute bottom-1.5 left-1/2 z-20 -translate-x-1/2 object-contain ${
               compact ? 'w-24' : 'w-36'
             }`}
           />
 
           {/* Center Frameless Calligraphy & Venue Info */}
-          <div className="relative z-30 flex flex-col items-center px-2">
+          <div className={`relative z-30 flex flex-col items-center px-2 ${compact ? 'pb-5' : 'pb-9'}`}>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
               className={`font-semibold uppercase tracking-[0.3em] text-[#E5BC9B] ${

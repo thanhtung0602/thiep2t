@@ -62,8 +62,7 @@ export interface BurgundyPolygonFloralCardViewProps {
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bespoke studio-photographed & true-alpha deep burgundy (#470A14) assets */
-const BURGUNDY_ORCHID_MAGNOLIA_TR = '/images/vn-wedding/burgundy-orchid-magnolia-tr.webp';
-const BURGUNDY_ORCHID_MAGNOLIA_BL = '/images/vn-wedding/burgundy-orchid-magnolia-bl.webp';
+const BURGUNDY_CALLA_BOUQUET = '/images/vn-wedding/burgundy-calla-bouquet.webp';
 const BURGUNDY_BROCADE_GIFTS_ART = '/images/vn-wedding/burgundy-brocade-gifts.webp';
 const BURGUNDY_ENV_CAVITY = '/images/vn-wedding/burgundy-cotton-env-cavity.webp';
 const BURGUNDY_ENV_POCKET = '/images/vn-wedding/burgundy-cotton-env-pocket.webp';
@@ -194,6 +193,40 @@ const DoubleRoseGoldPolygonWireframe: React.FC<{
       stroke="url(#bgPolyRoseGoldB)"
       strokeWidth={compact ? '1.4' : '1.15'}
     />
+  </svg>
+);
+
+/** Refined Metallic Rose-Gold Interlocking Wedding Rings & Botanical Laurel Crest SVG (Top Crown Accent) */
+const RoseGoldWeddingCrest: React.FC<{ className?: string }> = ({ className = 'h-9 w-24' }) => (
+  <svg
+    viewBox="0 0 120 44"
+    fill="none"
+    aria-hidden="true"
+    className={`pointer-events-none ${className}`}
+  >
+    <defs>
+      <linearGradient id="bgCrestGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#FCE6CF" />
+        <stop offset="48%" stopColor="#E5BC9B" />
+        <stop offset="100%" stopColor="#C48D6A" />
+      </linearGradient>
+    </defs>
+    {/* Subtle left & right filigree rays */}
+    <path d="M12 24 H34 M86 24 H108" stroke="url(#bgCrestGold)" strokeWidth="0.9" strokeOpacity="0.7" />
+    <path
+      d="M25 24 C29 19, 34 18, 38 22 M95 24 C91 19, 86 18, 82 22"
+      stroke="url(#bgCrestGold)"
+      strokeWidth="0.9"
+      strokeOpacity="0.82"
+    />
+    <circle cx="10" cy="24" r="1.4" fill="#E5BC9B" />
+    <circle cx="110" cy="24" r="1.4" fill="#E5BC9B" />
+    {/* Interlocking wedding rings */}
+    <circle cx="53.5" cy="24" r="10.5" stroke="url(#bgCrestGold)" strokeWidth="1.45" />
+    <circle cx="66.5" cy="24" r="10.5" stroke="url(#bgCrestGold)" strokeWidth="1.45" />
+    {/* Solitaire diamond crown & starburst sparkle above rings */}
+    <polygon points="60,5 63.5,9.5 60,13.5 56.5,9.5" stroke="#FCE6CF" strokeWidth="1.1" fill="#E5BC9B" fillOpacity="0.28" />
+    <path d="M60 1 V3.5 M52.5 9.5 H55 M65 9.5 H67.5" stroke="#FCE6CF" strokeWidth="0.9" strokeLinecap="round" />
   </svg>
 );
 
@@ -934,33 +967,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               {/* Double Rose-Gold Geometric Polygon Framing Scene 0 (Matches Body 1:1!) */}
               <DoubleRoseGoldPolygonWireframe className="absolute inset-x-3 inset-y-4 z-[2] h-[calc(100%-32px)] w-[calc(100%-24px)] opacity-75" />
 
-              {/* Distinct Asymmetric Ivory Orchid (TR) & Pearl Magnolia (BL) Clusters Embracing Polygon */}
-              <img
-                src={BURGUNDY_ORCHID_MAGNOLIA_TR}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                style={{
-                  transform: isUntying
-                    ? 'translate3d(4px, -4px, 0) scale(1.02)'
-                    : 'translate3d(0, 0, 0) scale(1)',
-                  transition: 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="pointer-events-none absolute -right-3 -top-2 z-[3] w-48 opacity-95 sm:w-52"
-              />
-              <img
-                src={BURGUNDY_ORCHID_MAGNOLIA_BL}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                style={{
-                  transform: isUntying
-                    ? 'translate3d(-4px, 4px, 0) scale(1.02)'
-                    : 'translate3d(0, 0, 0) scale(1)',
-                  transition: 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="pointer-events-none absolute -bottom-2 -left-3 z-[3] w-48 opacity-95 sm:w-52"
-              />
+              {/* Top Rose-Gold Interlocking Rings Crest Breaking Top Polygon Edge */}
+              <div className="pointer-events-none absolute left-1/2 top-4 z-[3] -translate-x-1/2 rounded-full bg-[#470A14] px-2.5">
+                <RoseGoldWeddingCrest className="h-7 w-20 opacity-95" />
+              </div>
 
               {/* Ambient Floating Rose-Gold Candlelight Motes */}
               {!reducedMotion &&
@@ -1142,15 +1152,13 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                     >
                       {/* Double Rose-Gold Geometric Polygon Inside Rising Card! */}
                       <DoubleRoseGoldPolygonWireframe compact className="absolute inset-2 h-[calc(100%-16px)] w-[calc(100%-16px)]" />
+                      <div className="pointer-events-none absolute left-1/2 top-2.5 z-10 -translate-x-1/2 rounded-full bg-[#470A14] px-1.5">
+                        <RoseGoldWeddingCrest className="h-5 w-14 opacity-95" />
+                      </div>
                       <img
-                        src={BURGUNDY_ORCHID_MAGNOLIA_TR}
+                        src={BURGUNDY_CALLA_BOUQUET}
                         alt=""
-                        className="pointer-events-none absolute -right-1.5 -top-1.5 w-24 opacity-95"
-                      />
-                      <img
-                        src={BURGUNDY_ORCHID_MAGNOLIA_BL}
-                        alt=""
-                        className="pointer-events-none absolute -bottom-1.5 -left-1.5 w-24 opacity-95"
+                        className="pointer-events-none absolute -bottom-1 left-1/2 w-28 -translate-x-1/2 opacity-95"
                       />
 
                       <span
@@ -1303,14 +1311,14 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                 </button>
               </div>
 
-              {/* 3. MINIMALIST ROSE-GOLD HAIRLINE OPEN PROMPT DIRECTLY ON BURGUNDY CANVAS */}
+              {/* 3. MINIMALIST ROSE-GOLD HAIRLINE OPEN PROMPT & CALLA LILY BASE BOUQUET */}
               <div
                 style={{
                   opacity: isUntying ? 0 : 1,
                   transform: isUntying ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
                   transition: 'opacity 380ms ease-out, transform 460ms ease-out',
                 }}
-                className="relative z-20 mb-2 flex flex-col items-center text-center"
+                className="relative z-20 flex flex-col items-center text-center"
               >
                 <button
                   type="button"
@@ -1320,6 +1328,13 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   <Sparkles className="h-3.5 w-3.5 text-[#E5BC9B]" />
                   <span>Chạm Mở Phong Bì Thiệp</span>
                 </button>
+                <img
+                  src={BURGUNDY_CALLA_BOUQUET}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="pointer-events-none mt-2 w-44 opacity-95 sm:w-48"
+                />
               </div>
             </section>
           </div>
@@ -1355,26 +1370,22 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             )}
 
             {/* Geometric Double Rose-Gold Polygon Stage */}
-            <div className="relative mx-auto flex min-h-[540px] max-w-[392px] flex-col items-center justify-center px-7 py-16">
+            <div className="relative mx-auto flex min-h-[565px] max-w-[392px] flex-col items-center justify-center px-7 pb-28 pt-16">
               {/* Double Intersecting 7-Faceted Rose-Gold Polygon Wireframe */}
               <DoubleRoseGoldPolygonWireframe className="absolute inset-0 z-10 h-full w-full" />
 
-              {/* Top-Right True-Alpha Ivory Phalaenopsis Orchid & Magnolia Cascade Overlapping Polygon */}
-              <img
-                src={BURGUNDY_ORCHID_MAGNOLIA_TR}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none absolute -right-3 -top-3 z-20 w-56 sm:w-60"
-              />
+              {/* Crown Emblem: Metallic Rose-Gold Interlocking Wedding Rings & Diamond Starburst */}
+              <div className="pointer-events-none absolute left-1/2 top-[11px] z-20 -translate-x-1/2 rounded-full bg-[#470A14] px-3">
+                <RoseGoldWeddingCrest className="h-9 w-24" />
+              </div>
 
-              {/* Bottom-Left True-Alpha Pearl Magnolia & Orchid Spray Overlapping Polygon */}
+              {/* Base Focal Bouquet: Photorealistic Sculptural Ivory Calla Lilies & Champagne Satin Ribbon */}
               <img
-                src={BURGUNDY_ORCHID_MAGNOLIA_BL}
+                src={BURGUNDY_CALLA_BOUQUET}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -bottom-3 -left-3 z-20 w-56 sm:w-60"
+                className="pointer-events-none absolute -bottom-2 left-1/2 z-20 w-[264px] -translate-x-1/2 drop-shadow-[0_10px_22px_rgba(18,2,5,0.45)] sm:w-[284px]"
               />
 
               {/* Center Typography Directly on Deep Burgundy #470A14 */}
@@ -1489,14 +1500,6 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             'couple',
             <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative overflow-hidden px-5 py-8 text-center">
-                {/* Soft Edge Floral Whisper */}
-                <img
-                  src={BURGUNDY_ORCHID_MAGNOLIA_TR}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 top-12 z-0 w-52 opacity-40"
-                />
-
                 <div className="relative z-10">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
@@ -1687,13 +1690,6 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             'countdown',
             <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative overflow-hidden px-5 py-8 text-center">
-                <img
-                  src={BURGUNDY_ORCHID_MAGNOLIA_BL}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -left-24 top-20 z-0 w-52 opacity-40"
-                />
-
                 <div className="relative z-10">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
@@ -2018,13 +2014,6 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             'story',
             <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative overflow-hidden px-5 py-8">
-                <img
-                  src={BURGUNDY_ORCHID_MAGNOLIA_TR}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 bottom-4 z-0 w-52 opacity-40"
-                />
-
                 <div className="relative z-10">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
@@ -2187,13 +2176,6 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             <div ref={guestbookSectionRef}>
               <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
                 <section className="relative overflow-hidden px-6 py-8">
-                  <img
-                    src={BURGUNDY_ORCHID_MAGNOLIA_BL}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -left-24 top-32 z-0 w-48 opacity-36"
-                  />
-
                   <div className="relative z-10 mx-auto max-w-[348px]">
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}

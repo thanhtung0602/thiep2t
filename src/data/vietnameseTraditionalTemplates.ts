@@ -1857,10 +1857,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'huyen-trang-anh-tuan-do-ruou-da-giac',
     templateName: 'Hoa Hồng Đỏ Rượu — Khung Đa Giác Vàng Hồng',
     subtitle:
-      'Thiệp cưới nền đỏ rượu vang nhung lì liền mạch không chia khung từ đầu đến cuối, khung đa giác đôi ánh vàng hồng đan cụm Lan Hồ Điệp trắng kem & Hoa Mộc Lan ngọc trai bất đối xứng, mở bằng phong bì giấy cotton đỏ rượu buộc voan lụa vàng hồng & dấu sáp nhẫn cưới chân thật — Miễn phí',
+      'Thiệp cưới nền đỏ rượu vang nhung lì liền mạch không chia khung từ đầu đến cuối, khung đa giác đôi ánh vàng hồng gắn biểu tượng nhẫn cưới ép kim trên đỉnh & bó hoa Calla Lily trắng kem buộc nơ lụa champagne tinh tế ở chân khung, mở bằng phong bì giấy cotton đỏ rượu buộc voan lụa & dấu sáp thật — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Đỏ Rượu & Lan Mộc Lan',
-    tags: ['Miễn phí', 'Lan Hồ Điệp', 'Hoa Mộc Lan', 'Đỏ Rượu Vang', 'Khung Đa Giác'],
+    categoryLabel: 'Đỏ Rượu & Bó Hoa Calla',
+    tags: ['Miễn phí', 'Hoa Calla Lily', 'Nhẫn Ánh Kim', 'Đỏ Rượu Vang', 'Khung Đa Giác'],
     coverLayout: 'vn-do-ruou-khung-da-giac-hoa-hong',
     themeId: 'modern-ivory',
     isVip: false,

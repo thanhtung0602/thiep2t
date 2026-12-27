@@ -1062,7 +1062,9 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       }
       data-wedding-card-root="true"
       className={`relative w-full overflow-x-clip ${
-        !isPreview && !isEnvelopeOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-full'
+        !isPreview && !isEnvelopeOpen
+          ? 'h-[100lvh] max-h-[100lvh] overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh]'
+          : 'min-h-full'
       } ${
         isPurePaperSheet ? '' : 'bg-[#121014]'
       } ${tokens.bodyColor}`}

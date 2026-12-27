@@ -784,8 +784,14 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
         fontFamily: resolvedBodyFont,
         fontSize: `${14 * fontScale}px`,
       }}
-      className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#4A2E35] ${
-        isMobileFrame ? 'bg-[#E5D0C6]' : 'bg-[#F2ECE7] sm:py-6'
+      className={`relative w-full overflow-x-clip text-[#4A2E35] ${
+        isMobileFrame
+          ? !isOpen
+            ? 'h-full overflow-hidden bg-[#E5D0C6]'
+            : 'min-h-full bg-[#E5D0C6]'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#E5D0C6] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#F2ECE7] sm:py-6'
+            : 'min-h-[100dvh] bg-[#F2ECE7] sm:py-6'
       }`}
     >
       {/* Pure GPU keyframes for pearl wax seal pulse, rose-gold ripple & watercolor petals */}
@@ -813,8 +819,12 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
         style={seamlessBlushCanvasStyle}
         className={`relative mx-auto w-full ${
           isMobileFrame
-            ? ''
-            : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
+            ? !isOpen
+              ? 'h-full overflow-hidden'
+              : 'min-h-full'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
+              : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
         }`}
       >
         <UniversalTextEditLayer
@@ -836,8 +846,8 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
             style={{
               pointerEvents: isGliding ? 'none' : 'auto',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex max-h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? 'h-[min(100dvh,736px)]' : 'h-[100dvh] sm:rounded-t-[24px]'
+            className={`absolute inset-x-0 top-0 z-50 flex w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+              isMobileFrame ? 'h-full' : 'h-[100lvh] min-h-[100dvh] sm:h-full sm:rounded-[24px]'
             }`}
           >
             {/* LOWER LAYER — LEFT PEARLESCENT BLUSH-CHAMPAGNE ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
@@ -1029,7 +1039,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 transform: isGliding ? 'translate3d(0, 10px, 0)' : 'translate3d(0, 0, 0)',
                 transition: 'opacity 320ms ease-out, transform 380ms ease-out',
               }}
-              className="relative z-30 mt-auto flex w-full flex-col items-center px-6 pb-8 text-center sm:pb-12"
+              className="relative z-30 mt-auto flex w-full flex-col items-center px-6 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+5rem))] text-center sm:pb-12"
             >
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
@@ -1087,7 +1097,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
            ====================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative z-10 pb-24 ${
+            !isOpen && openPhase === 'sealed'
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
+          }`}
         >
           {/* --------------------------------------------------------------------
               ZONE 1: ICONIC WATERCOLOR CAPSULE ARCH, "THIỆP MỜI" & BRIDAL COUPLE

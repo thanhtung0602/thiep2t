@@ -881,7 +881,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
           ? !isOpen
             ? 'h-full overflow-hidden'
             : 'min-h-full'
-          : 'min-h-[100dvh] sm:px-4 sm:py-6'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh] sm:px-4 sm:py-6'
+            : 'min-h-[100dvh] sm:px-4 sm:py-6'
       }`}
     >
       {/* ONE UNBROKEN CONTINUOUS ALABASTER-PEARL MARBLE FLAT-LAY CANVAS */}
@@ -899,7 +901,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
+              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
         }`}
       >
         {/* Studio Direct Text Edit Layer (invisible for guests) */}
@@ -923,7 +927,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUnsealing ? 'none' : 'auto',
@@ -1256,7 +1260,13 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
            ======================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative z-10 pb-24 ${
+            !isOpen && !isCrossfading
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
+          }`}
         >
           {/* --------------------------------------------------------------------
               ZONE 1 (IMAGE 1 TOP) — SAVE THE DATE & OVERLAPPING TILTED PORTRAITS

@@ -788,7 +788,9 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#ECE9E2]'
             : 'min-h-full bg-[#ECE9E2]'
-          : 'min-h-[100dvh] bg-[#DDD9D0] sm:px-4 sm:py-6'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#ECE9E2] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#DDD9D0] sm:px-4 sm:py-6'
+            : 'min-h-[100dvh] bg-[#DDD9D0] sm:px-4 sm:py-6'
       }`}
     >
       {/* Subtle GPU keyframes for silky bow breathe & gentle morning light glint */}
@@ -816,7 +818,9 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[20px] sm:shadow-[0_32px_88px_-24px_rgba(38,38,34,0.28)] sm:ring-1 sm:ring-white/80'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[20px] sm:shadow-[0_32px_88px_-24px_rgba(38,38,34,0.28)] sm:ring-1 sm:ring-white/80'
+              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[20px] sm:shadow-[0_32px_88px_-24px_rgba(38,38,34,0.28)] sm:ring-1 sm:ring-white/80'
         }`}
       >
         <UniversalTextEditLayer
@@ -838,7 +842,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',
@@ -1154,7 +1158,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
            ====================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative z-10 pb-24 ${
+            !isOpen && openPhase === 'sealed'
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
+          }`}
         >
           {/* --------------------------------------------------------------------
               ZONE 1: ICONIC MINIMALIST ORGANZA BOW COVER HERO + EDITORIAL PORTRAIT

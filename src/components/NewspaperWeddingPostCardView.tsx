@@ -861,8 +861,14 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
         fontFamily: resolvedBodyFont,
         fontSize: `${14 * fontScale}px`,
       }}
-      className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#181715] ${
-        isMobileFrame ? 'bg-[#F4F1EA]' : 'bg-[#DED9CE] sm:py-6'
+      className={`relative w-full overflow-x-clip text-[#181715] ${
+        isMobileFrame
+          ? !isOpen
+            ? 'h-full overflow-hidden bg-[#F4F1EA]'
+            : 'min-h-full bg-[#F4F1EA]'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#F4F1EA] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#DED9CE] sm:py-6'
+            : 'min-h-[100dvh] bg-[#DED9CE] sm:py-6'
       }`}
     >
       {/* Lightweight GPU-only keyframes for postal stamp pulse & floating petals */}
@@ -890,8 +896,12 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
         style={seamlessNewsprintStyle}
         className={`relative mx-auto w-full ${
           isMobileFrame
-            ? ''
-            : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+            ? !isOpen
+              ? 'h-full overflow-hidden'
+              : 'min-h-full'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+              : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
         }`}
       >
         <UniversalTextEditLayer
@@ -912,8 +922,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             style={{
               pointerEvents: isParting ? 'none' : 'auto',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex max-h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? 'h-[min(100dvh,736px)]' : 'h-[100dvh] sm:rounded-t-[22px]'
+            className={`absolute inset-x-0 top-0 z-50 flex w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+              isMobileFrame ? 'h-full' : 'h-[100lvh] min-h-[100dvh] sm:h-full sm:rounded-[22px]'
             }`}
           >
             {/* LEFT MATTE CREAM COTTON POSTAL WING — Glides smoothly off left edge (Pure 2D GPU translate3d) */}
@@ -1160,7 +1170,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 transform: isStamping ? 'translate3d(0, 8px, 0)' : 'translate3d(0, 0, 0)',
                 transition: 'opacity 300ms ease-out, transform 360ms ease-out',
               }}
-              className="relative z-30 pb-8 text-center sm:pb-14"
+              className="relative z-30 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+5rem))] text-center sm:pb-14"
             >
               <button
                 type="button"
@@ -1185,7 +1195,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
            ====================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative z-10 pb-24 ${
+            !isOpen && openPhase === 'sealed'
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
+          }`}
         >
           {/* --------------------------------------------------------------------
               ZONE 1: FRONT PAGE MASTHEAD — "The Wedding Post • THE BEST DAY EVER"

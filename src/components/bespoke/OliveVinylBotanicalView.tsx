@@ -952,7 +952,9 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           ? !isOpen
             ? 'h-full overflow-hidden'
             : 'flex min-h-full flex-col items-center justify-start'
-          : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
+          : !isOpen
+            ? 'flex h-[100lvh] max-h-[100lvh] flex-col items-center justify-start overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh] sm:px-4 sm:py-6'
+            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
       }`}
     >
       {/* MAIN PORTRAIT EDITORIAL SHEET (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
@@ -965,7 +967,9 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full overflow-x-clip'
-            : 'min-h-[100dvh] max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[460px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+              : 'min-h-[100dvh] max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
         }`}
       >
         {/* Ultra-fine 350gsm Cotton Paper Fiber Micro-Grain */}
@@ -1009,7 +1013,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: openPhase !== 'sealed' ? 'none' : 'auto',
@@ -1440,7 +1444,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
         <div
           aria-hidden={!isOpen}
           className={`relative z-10 flex w-full flex-col items-center pb-10 ${
-            !isOpen ? 'pointer-events-none select-none' : ''
+            !isOpen && !isDissolving
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
           }`}
         >
               {/* --------------------------------------------------------------

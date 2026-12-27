@@ -875,7 +875,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#470A14]'
             : 'min-h-full bg-[#470A14]'
-          : 'min-h-[100dvh] bg-[#28050B] sm:px-4 sm:py-6'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#470A14] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#28050B] sm:px-4 sm:py-6'
+            : 'min-h-[100dvh] bg-[#28050B] sm:px-4 sm:py-6'
       }`}
     >
       {/* Keyframes for subtle candlelight dust motes & rose-gold shimmer (GPU opacity + transform only) */}
@@ -903,7 +905,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
+              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
         }`}
       >
         <UniversalTextEditLayer
@@ -925,7 +929,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:py-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:py-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',

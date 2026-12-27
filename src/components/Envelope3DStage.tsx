@@ -2518,7 +2518,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           className={
             contained
               ? 'absolute inset-0 z-40'
-              : `fixed inset-0 z-50 overflow-x-hidden ${
+              : `fixed inset-0 z-50 h-[100lvh] overflow-x-hidden sm:h-auto ${
                   isFullOverlayStyle ? 'overflow-hidden' : 'overflow-y-auto'
                 }`
           }

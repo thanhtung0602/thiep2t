@@ -752,7 +752,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#F7F5F2]'
             : 'min-h-full bg-[#F7F5F2]'
-          : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
+          : !isOpen
+            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#F7F5F2] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#EAE6DF] sm:px-4 sm:py-6'
+            : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
       }`}
     >
       {/* Centered Flat-Lay Cotton Paper Column (ALWAYS stable natural height on desktop = 0px expansion jolt!) */}
@@ -763,7 +765,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+            : !isOpen
+              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+              : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
         }`}
       >
         {/* ========================================================================
@@ -776,7 +780,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUnsealing ? 'none' : 'auto',
@@ -1179,7 +1183,13 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
            ======================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative pb-16 pt-14 sm:pt-16 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          className={`relative pb-16 pt-14 sm:pt-16 ${
+            !isOpen && !isDissolving
+              ? 'pointer-events-none invisible opacity-0 select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : ''
+          }`}
         >
               {/* SIGNATURE VINTAGE BRIDAL CAR OVERHEAD SWEEP (Frames 4 -> 5 -> 6!) */}
               <AnimatePresence>

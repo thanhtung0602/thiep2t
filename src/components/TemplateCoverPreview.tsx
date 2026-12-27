@@ -4564,16 +4564,54 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#58613B]"
         >
-          {/* Top-Left Quartz Crystal Prism SVG */}
+          {/* Top-Left Translucent Faceted Quartz Crystal & Gold-Beaded Sprig SVG */}
           <svg
-            viewBox="0 0 110 120"
+            viewBox="0 0 120 130"
             fill="none"
             aria-hidden="true"
-            className="pointer-events-none absolute -left-3 -top-2 z-10 w-16 drop-shadow-xs"
+            className="pointer-events-none absolute -left-2.5 -top-2 z-10 w-16 opacity-90 drop-shadow-[0_4px_8px_rgba(74,80,56,0.14)]"
           >
-            <polygon points="8,76 38,10 56,22 46,90 14,96" fill="#FFFFFF" fillOpacity="0.9" />
-            <polygon points="28,88 64,38 78,52 56,106 30,104" fill="#E8E7DF" fillOpacity="0.85" />
-            <polygon points="4,86 28,74 44,90 36,114 10,116" fill="#596E52" fillOpacity="0.9" />
+            <defs>
+              <linearGradient id="qzPreviewFacetA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+                <stop offset="55%" stopColor="#EDEBE2" stopOpacity="0.68" />
+                <stop offset="100%" stopColor="#D6D3C4" stopOpacity="0.46" />
+              </linearGradient>
+              <linearGradient id="qzPreviewFacetB" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FAFAF6" stopOpacity="0.86" />
+                <stop offset="100%" stopColor="#C9C7B7" stopOpacity="0.38" />
+              </linearGradient>
+              <radialGradient id="qzPreviewMoss" cx="40%" cy="40%" r="65%">
+                <stop offset="0%" stopColor="#8A9C78" stopOpacity="0.82" />
+                <stop offset="100%" stopColor="#556649" stopOpacity="0.78" />
+              </radialGradient>
+            </defs>
+            {/* Translucent main quartz prism */}
+            <polygon
+              points="10,76 38,10 58,24 46,90 16,94"
+              fill="url(#qzPreviewFacetA)"
+              stroke="#FFFFFF"
+              strokeOpacity="0.85"
+              strokeWidth="0.8"
+            />
+            <polygon points="38,10 58,24 43,54 25,46" fill="#FFFFFF" fillOpacity="0.52" />
+            <line x1="38" y1="10" x2="31" y2="91" stroke="#FFFFFF" strokeOpacity="0.75" strokeWidth="0.7" />
+            {/* Secondary side quartz point */}
+            <polygon
+              points="28,88 66,36 80,50 56,104 32,102"
+              fill="url(#qzPreviewFacetB)"
+              stroke="#FFFFFF"
+              strokeOpacity="0.75"
+              strokeWidth="0.7"
+            />
+            <line x1="66" y1="36" x2="45" y2="102" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="0.6" />
+            {/* Soft organic sage-moss mineral cluster at base */}
+            <path
+              d="M2,88 C8,76 22,72 34,79 C43,84 46,96 39,107 C31,116 14,117 4,108 Z"
+              fill="url(#qzPreviewMoss)"
+            />
+            <circle cx="22" cy="88" r="4" fill="#B69F66" fillOpacity="0.38" />
+            <circle cx="64" cy="22" r="5.5" fill="#FFFFFF" fillOpacity="0.65" stroke="#E4E1D5" strokeWidth="0.6" />
           </svg>
 
           {/* Right Eucalyptus, Gold-Rimmed Sage Agate Geode & Pearls */}

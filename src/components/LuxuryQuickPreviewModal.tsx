@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
   Crown,
+  Eye,
   ExternalLink,
   Heart,
   Images,
@@ -12,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { TemplateItem } from '../types/wedding';
+import { TemplateCoverLayout, TemplateItem } from '../types/wedding';
 import { LuxuryTemplateMetadata } from '../utils/luxuryGalleryMeta';
 import { resolveTemplateEnvelopeSignature } from '../utils/templateEnvelopeSignatures';
 import {
@@ -22,6 +23,45 @@ import {
 import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
 import { TemplateCoverPreview } from './TemplateCoverPreview';
 import { THEME_TOKENS } from './ThemeTokens';
+
+export function resolveBespokeFeatureLabels(
+  coverLayout: TemplateCoverLayout | undefined,
+  fallbackEnvelope: string,
+  fallbackGallery: string
+): { envelopeLabel: string; galleryLabel: string } {
+  switch (coverLayout) {
+    case 'vn-thach-anh-ngoc-trai-cam-thach':
+      return {
+        envelopeLabel: 'Áo giấy can mờ buộc lụa ô-liu & cài ngọc trai dưới nắng sớm',
+        galleryLabel: 'Album quạt 3D Coverflow & xem phóng to Lightbox',
+      };
+    case 'vn-nhung-do-hop-nhan-3d':
+      return {
+        envelopeLabel: 'Hộp nhẫn nhung đỏ bật nắp 3D & tia kim cương lấp lánh',
+        galleryLabel: 'Album tạp chí bất đối xứng & Lightbox toàn màn hình',
+      };
+    case 'vn-vuon-hong-nang-mai':
+      return {
+        envelopeLabel: 'Mở cổng vòm vườn hồng nắng mai & cánh hoa bay nhẹ',
+        galleryLabel: 'Khung vòm lớn kết hợp lưới đôi đồng điệu',
+      };
+    case 'vn-le-duong-hoa-hong-mau-nuoc':
+      return {
+        envelopeLabel: 'Vén đôi màn voan lễ đường màu nước thanh khôi',
+        galleryLabel: 'Khung ảnh lễ đường màu nước & Lightbox mượt',
+      };
+    case 'vn-vom-hoa-hong-dao-anh-kim':
+      return {
+        envelopeLabel: 'Tháo nơ nở 4 cánh lụa Ngọc Bích Sương Mai chậm rãi',
+        galleryLabel: 'Vòm ánh kim lớn kết hợp lưới album cân đối',
+      };
+    default:
+      return {
+        envelopeLabel: fallbackEnvelope,
+        galleryLabel: fallbackGallery,
+      };
+  }
+}
 
 interface LuxuryQuickPreviewModalProps {
   template: TemplateItem | null;
@@ -65,13 +105,18 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
   }, [template, onClose]);
 
   const envelopeSig = template ? resolveTemplateEnvelopeSignature(template.coverLayout) : null;
-  const envelopeLabel =
+  const rawEnvelopeLabel =
     ENVELOPE_3D_STYLE_OPTIONS.find((opt) => opt.id === envelopeSig?.architecture)?.label ||
     'Phong bì 3D tương tác';
   const gallerySig = template ? resolveTemplateGallerySignature(template.coverLayout) : null;
-  const galleryLabel =
+  const rawGalleryLabel =
     GALLERY_STYLE_OPTIONS.find((opt) => opt.id === gallerySig?.stageMode)?.label ||
     'Album ảnh 3D chuyển mượt';
+  const { envelopeLabel, galleryLabel } = resolveBespokeFeatureLabels(
+    template?.coverLayout,
+    rawEnvelopeLabel,
+    rawGalleryLabel
+  );
   const themeTokens = template ? THEME_TOKENS[template.themeId] : null;
   const isDarkTheme = Boolean(themeTokens?.isDark);
   const insideBgColor = themeTokens?.swatchPrimary || '#F7F4ED';
@@ -99,7 +144,7 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
           role="dialog"
           aria-modal="true"
           aria-labelledby="quick-preview-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 backdrop-blur-[3px] sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-2.5 backdrop-blur-[3px] sm:p-5"
         >
           <motion.div
             key={`luxury-quick-preview-card-${template.id}`}
@@ -108,7 +153,7 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: 'spring', stiffness: 330, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative grid max-h-[92dvh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-[24px] border border-[#EDE5D8] bg-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(32,24,18,0.42)] md:grid-cols-12 md:overflow-hidden"
+            className="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-y-auto rounded-[24px] border border-[#EDE5D8] bg-[#FFFFFF] shadow-[0_32px_80px_-18px_rgba(32,24,18,0.42)] md:grid md:max-h-[90dvh] md:grid-cols-12 md:grid-rows-[minmax(0,1fr)] md:overflow-hidden"
           >
             {/* Top-Right Close Button */}
             <button
@@ -121,8 +166,8 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
             </button>
 
             {/* LEFT SHOWCASE STAGE: LARGE FULL-PROPORTION MULTI-FACE INVITATION ARTWORK */}
-            <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-[#F7F4ED] via-[#FAF7F1] to-[#EDE5D8] p-5 sm:p-7 md:col-span-6">
-              <div className="w-full max-w-[260px] overflow-hidden rounded-[18px] border border-[#DFC79A]/70 bg-white p-2 shadow-[0_24px_56px_-16px_rgba(73,60,48,0.28)] sm:max-w-[300px]">
+            <div className="relative flex min-h-0 flex-col items-center justify-center bg-gradient-to-br from-[#F7F4ED] via-[#FAF7F1] to-[#EDE5D8] p-4 sm:p-6 md:col-span-6 md:max-h-[90dvh] md:overflow-y-auto">
+              <div className="w-full max-w-[240px] overflow-hidden rounded-[18px] border border-[#DFC79A]/70 bg-white p-2 shadow-[0_24px_56px_-16px_rgba(73,60,48,0.28)] sm:max-w-[276px]">
                 <div className="relative overflow-hidden rounded-[12px]">
                   <AnimatePresence mode="wait">
                     {activeFace === 'cover' ? (
@@ -209,36 +254,47 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                 </div>
               </div>
 
-              {/* Multi-Face Switcher Pills */}
-              <div className="mt-4 inline-flex items-center rounded-full border border-[#DFC79A]/70 bg-white/90 p-1 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setActiveFace('cover')}
-                  className={`cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
-                    activeFace === 'cover'
-                      ? 'bg-[#493C30] text-[#F7F4ED]'
-                      : 'text-[#8D7650] hover:text-[#493C30]'
-                  }`}
+              {/* Multi-Face Switcher Pills + Instant Live Card Pill */}
+              <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                <div className="inline-flex items-center rounded-full border border-[#DFC79A]/70 bg-white/90 p-1 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setActiveFace('cover')}
+                    className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      activeFace === 'cover'
+                        ? 'bg-[#493C30] text-[#F7F4ED]'
+                        : 'text-[#8D7650] hover:text-[#493C30]'
+                    }`}
+                  >
+                    Mặt bìa thiệp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveFace('inside')}
+                    className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                      activeFace === 'inside'
+                        ? 'bg-[#493C30] text-[#F7F4ED]'
+                        : 'text-[#8D7650] hover:text-[#493C30]'
+                    }`}
+                  >
+                    Mặt trong thiệp
+                  </button>
+                </div>
+
+                <Link
+                  to={`/cuoi/${template.slug}?mau=1`}
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#C6A35B]/80 bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#493C30] shadow-2xs transition hover:bg-[#493C30] hover:text-[#F7F4ED]"
                 >
-                  Mặt bìa thiệp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveFace('inside')}
-                  className={`cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-semibold transition ${
-                    activeFace === 'inside'
-                      ? 'bg-[#493C30] text-[#F7F4ED]'
-                      : 'text-[#8D7650] hover:text-[#493C30]'
-                  }`}
-                >
-                  Mặt trong thiệp
-                </button>
+                  <Eye className="h-3.5 w-3.5 text-[#C6A35B]" />
+                  <span>Xem thiệp thật</span>
+                </Link>
               </div>
             </div>
 
-            {/* RIGHT EDITORIAL DETAIL PANEL */}
-            <div className="flex flex-col justify-between p-5 sm:p-7 md:col-span-6 md:overflow-y-auto">
-              <div>
+            {/* RIGHT EDITORIAL DETAIL PANEL: SCROLLABLE BODY + ALWAYS-PINNED ACTION FOOTER */}
+            <div className="flex min-h-0 flex-col md:col-span-6 md:max-h-[90dvh] md:overflow-hidden">
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
                 <div className="flex flex-wrap items-center gap-2 pr-10">
                   <span className="rounded-full border border-[#EDE5D8] bg-[#F7F4ED] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#8D7650]">
                     {meta.code}
@@ -261,23 +317,23 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                 <h2
                   id="quick-preview-title"
                   style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
-                  className="mt-3 text-2xl font-semibold leading-tight text-[#493C30] sm:text-3xl"
+                  className="mt-2.5 text-2xl font-semibold leading-tight text-[#493C30] sm:text-[28px]"
                 >
                   {template.name}
                 </h2>
 
-                <div className="my-3.5 h-px w-14 bg-gradient-to-r from-[#C6A35B] to-transparent" />
+                <div className="my-3 h-px w-14 bg-gradient-to-r from-[#C6A35B] to-transparent" />
 
-                <p className="text-xs leading-relaxed text-[#6E5F51] sm:text-[13.5px]">
+                <p className="text-xs leading-relaxed text-[#6E5F51] sm:text-[13px]">
                   {template.subtitle}
                 </p>
 
                 {/* Real Interactive Signature Highlights */}
-                <div className="mt-5 space-y-2.5 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/70 p-3.5">
+                <div className="mt-4 space-y-2 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/70 p-3.5">
                   <div className="flex items-start gap-2.5 text-xs text-[#493C30]">
                     <MailOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
                     <div>
-                      <p className="font-semibold">Phong bì 3D đi kèm</p>
+                      <p className="font-semibold">Hiệu ứng mở thiệp đi kèm</p>
                       <p className="text-[11px] text-[#8D7650]">{envelopeLabel}</p>
                     </div>
                   </div>
@@ -301,11 +357,11 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
 
                 {/* Tags */}
                 {template.tags.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
                     {template.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#EDE5D8] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#6E5F51]"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#EDE5D8] bg-white px-2.5 py-0.5 text-[10.5px] font-medium text-[#6E5F51]"
                       >
                         <Check className="h-2.5 w-2.5 text-[#C6A35B]" />
                         <span>{tag}</span>
@@ -315,8 +371,8 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                 )}
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 space-y-2.5 border-t border-[#EDE5D8] pt-4">
+              {/* ALWAYS-VISIBLE PINNED ACTION FOOTER (NEVER CLIPPED ON ANY SCREEN HEIGHT) */}
+              <div className="shrink-0 space-y-2 border-t border-[#EDE5D8] bg-white px-5 py-3.5 sm:px-7 sm:py-4">
                 <div className="flex items-center gap-2">
                   <motion.button
                     type="button"
@@ -325,7 +381,7 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                       onClose();
                       onUseTemplate(template);
                     }}
-                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A35B] to-[#A6823B] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition hover:brightness-105 sm:text-[13px]"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A35B] to-[#A6823B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition hover:brightness-105 sm:py-3 sm:text-[13px]"
                   >
                     <Wand2 className="h-4 w-4" />
                     <span>Sử dụng mẫu này</span>
@@ -337,7 +393,7 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                     onClick={() => onToggleFavorite(template)}
                     aria-label={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích mẫu này'}
                     title={isFavorite ? 'Bỏ yêu thích' : 'Lưu vào yêu thích'}
-                    className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
+                    className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition sm:h-11 sm:w-11 ${
                       isFavorite
                         ? 'border-rose-200 bg-rose-50 text-rose-500'
                         : 'border-[#EDE5D8] bg-[#F7F4ED] text-[#8D7650] hover:border-[#C6A35B] hover:text-rose-500'
@@ -351,10 +407,11 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                   <Link
                     to={`/cuoi/${template.slug}?mau=1`}
                     onClick={onClose}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#F7F4ED] py-2.5 text-xs font-semibold text-[#493C30] transition hover:border-[#C6A35B] hover:bg-white"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#C6A35B]/80 bg-[#FAF6ED] py-2.5 text-xs font-semibold text-[#493C30] transition hover:border-[#493C30] hover:bg-[#493C30] hover:text-white"
                   >
-                    <ExternalLink className="h-3.5 w-3.5 text-[#8D7650]" />
-                    <span>Mở xem thiệp tương tác đầy đủ</span>
+                    <Eye className="h-3.5 w-3.5 text-[#C6A35B]" />
+                    <span>Xem thiệp tương tác đầy đủ</span>
+                    <ExternalLink className="h-3 w-3 opacity-70" />
                   </Link>
                   <button
                     type="button"

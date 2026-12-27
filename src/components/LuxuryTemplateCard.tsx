@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { Crown, Eye, Heart, Sparkles, Wand2 } from 'lucide-react';
+import { Crown, Eye, Heart, Sparkles, Wand2, ZoomIn } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { TemplateItem } from '../types/wedding';
 import { LuxuryTemplateMetadata } from '../utils/luxuryGalleryMeta';
 import { TemplateCoverPreview } from './TemplateCoverPreview';
@@ -190,8 +191,17 @@ export const LuxuryTemplateCard: React.FC<LuxuryTemplateCardProps> = React.memo(
             </motion.button>
 
             {/* Desktop Hover Editorial Action Overlay (Buttons fade in cleanly) */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden flex-col gap-1.5 bg-gradient-to-t from-[#241C16]/72 via-[#241C16]/28 to-transparent p-2.5 pt-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden flex-col gap-1.5 bg-gradient-to-t from-[#241C16]/76 via-[#241C16]/32 to-transparent p-2.5 pt-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
               <div className="pointer-events-auto flex items-center gap-1.5">
+                <Link
+                  to={`/cuoi/${template.slug}?mau=1`}
+                  onClick={(e) => e.stopPropagation()}
+                  title="Mở xem trực tiếp toàn bộ thiệp và hiệu ứng mở thiệp"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#493C30] shadow-md transition hover:bg-white"
+                >
+                  <Eye className="h-3.5 w-3.5 text-[#8D7650]" />
+                  <span>Xem thiệp</span>
+                </Link>
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.96 }}
@@ -199,11 +209,11 @@ export const LuxuryTemplateCard: React.FC<LuxuryTemplateCardProps> = React.memo(
                     e.stopPropagation();
                     onQuickPreview(template);
                   }}
-                  title="Mở xem trước nhanh"
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-full bg-white/95 px-2.5 py-2 text-[11px] font-semibold text-[#493C30] shadow-md transition hover:bg-white"
+                  title="Xem nhanh thông tin mẫu thiệp"
+                  aria-label={`Xem nhanh thông tin mẫu ${template.name}`}
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/92 text-[#493C30] shadow-md transition hover:bg-white"
                 >
-                  <Eye className="h-3.5 w-3.5 text-[#8D7650]" />
-                  <span>Xem trước</span>
+                  <ZoomIn className="h-3.5 w-3.5 text-[#8D7650]" />
                 </motion.button>
                 <motion.button
                   type="button"
@@ -243,15 +253,14 @@ export const LuxuryTemplateCard: React.FC<LuxuryTemplateCardProps> = React.memo(
 
             {/* Always-Visible Crisp Action Bar (Accessible on Mobile & Desktop) */}
             <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#F4EFE6] pt-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => onQuickPreview(template)}
-                className="inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EDE5D8] bg-[#FAF8F3] px-2 py-1.5 text-[10.5px] font-semibold text-[#493C30] transition hover:border-[#C6A35B] hover:bg-white sm:text-[11px]"
+              <Link
+                to={`/cuoi/${template.slug}?mau=1`}
+                title={`Xem thiệp thực tế: ${template.name}`}
+                className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#DFC79A] bg-[#FAF6ED] px-2 py-1.5 text-[10.5px] font-semibold text-[#493C30] transition hover:border-[#C6A35B] hover:bg-white sm:text-[11px]"
               >
                 <Eye className="h-3 w-3 shrink-0 text-[#8D7650]" />
-                <span>Xem trước</span>
-              </motion.button>
+                <span>Xem thiệp</span>
+              </Link>
 
               <motion.button
                 type="button"

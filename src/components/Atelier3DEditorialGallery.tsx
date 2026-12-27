@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Crown,
   Eye,
+  ExternalLink,
   Heart,
   Images,
   LayoutGrid,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Wand2,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { TemplateItem } from '../types/wedding';
 import {
@@ -29,7 +31,10 @@ import {
   resolveTemplateGallerySignature,
 } from '../utils/templateGallerySignatures';
 import { ENVELOPE_3D_STYLE_OPTIONS } from './Envelope3DStage';
-import { LuxuryQuickPreviewModal } from './LuxuryQuickPreviewModal';
+import {
+  LuxuryQuickPreviewModal,
+  resolveBespokeFeatureLabels,
+} from './LuxuryQuickPreviewModal';
 import { LuxuryWeddingShowroom } from './LuxuryWeddingShowroom';
 import { TemplateCoverPreview } from './TemplateCoverPreview';
 
@@ -384,13 +389,18 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
 
   // Resolved real signatures for the active invitation's information plinth
   const envelopeSig = resolveTemplateEnvelopeSignature(activeTemplate.coverLayout);
-  const envelopeLabel =
+  const rawEnvelopeLabel =
     ENVELOPE_3D_STYLE_OPTIONS.find((opt) => opt.id === envelopeSig?.architecture)?.label ||
     'Phong bì 3D tương tác';
   const gallerySig = resolveTemplateGallerySignature(activeTemplate.coverLayout);
-  const galleryLabel =
+  const rawGalleryLabel =
     GALLERY_STYLE_OPTIONS.find((opt) => opt.id === gallerySig?.stageMode)?.label ||
     'Album ảnh 3D chuyển mượt';
+  const { envelopeLabel, galleryLabel } = resolveBespokeFeatureLabels(
+    activeTemplate.coverLayout,
+    rawEnvelopeLabel,
+    rawGalleryLabel
+  );
 
   const handleOpenAllTemplates = () => {
     setViewMode('all-grid');
@@ -774,16 +784,16 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                       <div className="my-4 h-px w-16 bg-gradient-to-r from-[#C6A35B] to-transparent" />
 
                       {/* Real Short Description */}
-                      <p className="text-sm leading-relaxed text-[#6B5B4A]">
+                      <p className="line-clamp-4 text-sm leading-relaxed text-[#6B5B4A]">
                         {activeTemplate.subtitle}
                       </p>
 
                       {/* Real Interactive Specifications */}
-                      <div className="mt-5 space-y-2.5 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/75 p-4">
+                      <div className="mt-4 space-y-2 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/75 p-3.5">
                         <div className="flex items-start gap-2.5 text-xs text-[#493C30]">
                           <MailOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
                           <div>
-                            <p className="font-semibold">Phong bì 3D</p>
+                            <p className="font-semibold">Hiệu ứng mở thiệp</p>
                             <p className="text-[11.5px] text-[#8D7650]">{envelopeLabel}</p>
                           </div>
                         </div>
@@ -798,7 +808,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
 
                       {/* Real Style Tags */}
                       {activeTemplate.tags.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5">
+                        <div className="mt-3.5 flex flex-wrap gap-1.5">
                           {activeTemplate.tags.slice(0, 4).map((tag) => (
                             <span
                               key={tag}
@@ -811,14 +821,14 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                       )}
 
                       {/* Editorial Action Buttons */}
-                      <div className="mt-6 space-y-2.5 border-t border-[#EDE5D8] pt-5">
+                      <div className="mt-5 space-y-2.5 border-t border-[#EDE5D8] pt-4">
                         <div className="flex items-center gap-2">
                           <motion.button
                             type="button"
                             whileTap={{ scale: 0.97 }}
                             onClick={() => onUseTemplate(activeTemplate)}
                             onMouseEnter={onPrefetchStudio}
-                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#493C30] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] shadow-[0_12px_28px_-12px_rgba(73,60,48,0.48)] transition hover:bg-[#3A2F25]"
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#493C30] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] shadow-[0_12px_28px_-12px_rgba(73,60,48,0.48)] transition hover:bg-[#3A2F25]"
                           >
                             <Wand2 className="h-4 w-4 text-[#C6A35B]" />
                             <span>Sử dụng mẫu</span>
@@ -838,7 +848,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                                 ? 'Bỏ khỏi mục yêu thích'
                                 : 'Lưu vào yêu thích'
                             }
-                            className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
+                            className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition ${
                               favoriteSet.has(activeTemplate.id)
                                 ? 'border-rose-200 bg-rose-50 text-rose-500'
                                 : 'border-[#EDE5D8] bg-[#F7F4ED] text-[#8D7650] hover:border-[#C6A35B] hover:text-rose-500'
@@ -852,15 +862,26 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                           </motion.button>
                         </div>
 
-                        <motion.button
-                          type="button"
-                          whileTap={{ scale: 0.98 }}
-                          onClick={() => setPreviewTemplate(activeTemplate)}
-                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#C6A35B]/75 bg-[#FFFFFF] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#493C30] transition hover:border-[#C6A35B] hover:bg-[#F7F4ED]"
-                        >
-                          <Eye className="h-4 w-4 text-[#C6A35B]" />
-                          <span>Xem chi tiết</span>
-                        </motion.button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Link
+                            to={`/cuoi/${activeTemplate.slug}?mau=1`}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C6A35B] bg-[#FAF6ED] px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#493C30] transition hover:bg-[#493C30] hover:text-[#FFFFFF]"
+                          >
+                            <Eye className="h-3.5 w-3.5 shrink-0 text-[#C6A35B]" />
+                            <span>Xem thiệp</span>
+                            <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
+                          </Link>
+
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => setPreviewTemplate(activeTemplate)}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#EDE5D8] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#493C30] transition hover:border-[#C6A35B] hover:bg-[#F7F4ED]"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C6A35B]" />
+                            <span>Chi tiết</span>
+                          </motion.button>
+                        </div>
                       </div>
                     </motion.div>
                   </AnimatePresence>

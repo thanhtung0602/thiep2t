@@ -4554,6 +4554,132 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 (MIỄN PHÍ — ĐỘC BẢN MỚI): Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối */}
+      {layout === 'vn-thach-anh-ngoc-trai-cam-thach' && (
+        <div
+          style={{
+            backgroundColor: '#F2F0E8',
+            backgroundImage: "url('/images/vn-wedding/alabaster-marble-bg.jpg')",
+            backgroundSize: 'cover',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#58613B]"
+        >
+          {/* Top-Left Quartz Crystal Prism SVG */}
+          <svg
+            viewBox="0 0 110 120"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-3 -top-2 z-10 w-16 drop-shadow-xs"
+          >
+            <polygon points="8,76 38,10 56,22 46,90 14,96" fill="#FFFFFF" fillOpacity="0.9" />
+            <polygon points="28,88 64,38 78,52 56,106 30,104" fill="#E8E7DF" fillOpacity="0.85" />
+            <polygon points="4,86 28,74 44,90 36,114 10,116" fill="#596E52" fillOpacity="0.9" />
+          </svg>
+
+          {/* Right Eucalyptus, Gold-Rimmed Sage Agate Geode & Pearls */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/agate-pearl-right.jpg"
+            alt=""
+            className="pointer-events-none absolute -right-2 top-0 z-10 w-28 mix-blend-multiply"
+          />
+
+          {/* Top SAVE THE DATE */}
+          <p
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+            className={`relative z-20 font-medium uppercase tracking-[0.24em] text-[#73775E] ${
+              compact ? 'text-[5px]' : 'text-[6.5px]'
+            }`}
+          >
+            SAVE THE DATE
+          </p>
+
+          {/* Center Overlapping Tilted Gold-Bordered Groom & Bride Portraits */}
+          <div className="relative z-20 my-1 w-full max-w-[170px]">
+            <div className="flex items-start justify-between">
+              <div className="ml-1 w-[49%] -rotate-[11deg] border border-[#B69F66] bg-white shadow-md">
+                <div className="aspect-[3/4.1] w-full overflow-hidden">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src="/images/vn-wedding/groom-vest-classic.webp"
+                    alt=""
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+              <div className="mt-3 w-[45%] text-center">
+                <p className={`italic text-[#767A62] ${compact ? 'text-[5px]' : 'text-[6px]'}`}>
+                  Chú Rể
+                </p>
+                <p
+                  style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                  className={`font-semibold uppercase text-[#58613B] ${
+                    compact ? 'text-[6.5px]' : 'text-[8px]'
+                  }`}
+                >
+                  {groomName}
+                </p>
+              </div>
+            </div>
+
+            <div className="-mt-5 flex items-end justify-between">
+              <div className="mb-3 w-[45%] text-center">
+                <p className={`italic text-[#767A62] ${compact ? 'text-[5px]' : 'text-[6px]'}`}>
+                  Cô Dâu
+                </p>
+                <p
+                  style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                  className={`font-semibold uppercase text-[#58613B] ${
+                    compact ? 'text-[6.5px]' : 'text-[8px]'
+                  }`}
+                >
+                  {brideName}
+                </p>
+              </div>
+              <div className="z-10 mr-1 w-[50%] rotate-[10deg] border border-[#B69F66] bg-white shadow-md">
+                <div className="aspect-[3/4.1] w-full overflow-hidden">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src="/images/vn-wedding/bride-gown-garden.webp"
+                    alt=""
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Ceremony Date Summary */}
+          <div className="relative z-20 flex flex-col items-center pb-0.5">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-bold uppercase tracking-[0.1em] text-[#59623A] ${
+                compact ? 'text-[5.5px]' : 'text-[7px]'
+              }`}
+            >
+              THÔNG TIN LỄ CƯỚI
+            </p>
+            <div
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className="mt-0.5 flex items-center gap-1.5 text-[#5B653C]"
+            >
+              <span className={`font-semibold leading-none ${compact ? 'text-[13px]' : 'text-[16px]'}`}>
+                29
+              </span>
+              <span className="h-3 w-px bg-[#757E58]" />
+              <span className={`text-left leading-tight ${compact ? 'text-[4.8px]' : 'text-[5.8px]'}`}>
+                THÁNG 01
+                <br />
+                2027
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

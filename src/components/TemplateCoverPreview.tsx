@@ -4686,6 +4686,112 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào */}
+      {layout === 'vn-hong-phan-co-dau-mau-nuoc' && (
+        <div
+          style={{
+            backgroundColor: '#FCEFF2',
+            backgroundImage:
+              'linear-gradient(180deg, #FDF4F6 0%, #FCEBF0 52%, #F8E3EA 100%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#5B2230]"
+        >
+          {/* Soft Pearl-White Rounded Arch Inner Outline */}
+          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#E0B1BF] bg-white/60" />
+
+          {/* Top-Right Watercolor Peach-Blush & Mauve Floral Garland */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/blush-floral-garland.webp"
+            alt=""
+            className={`pointer-events-none absolute -right-2 -top-1.5 z-20 object-contain ${
+              compact ? 'w-20' : 'w-28'
+            }`}
+          />
+
+          {/* Bottom-Left Subtle Mirrored Watercolor Floral Sprig */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/blush-floral-garland.webp"
+            alt=""
+            className={`pointer-events-none absolute -bottom-2 -left-3 z-20 rotate-180 object-contain opacity-85 ${
+              compact ? 'w-14' : 'w-20'
+            }`}
+          />
+
+          {/* Top "THE WEDDING OF" + "THIỆP MỜI" + Script Couple Names */}
+          <div className="relative z-30 mt-3 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.22em] text-[#A26578] ${
+                compact ? 'text-[4.8px]' : 'text-[6.2px]'
+              }`}
+            >
+              THE WEDDING OF
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-0.5 font-bold uppercase tracking-[0.18em] text-[#C86B82] ${
+                compact ? 'text-[8px]' : 'text-[11px]'
+              }`}
+            >
+              THIỆP MỜI
+            </p>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`mt-1.5 leading-[1.1] text-[#5B2230] ${
+                compact ? 'text-[13px]' : 'text-[18px]'
+              }`}
+            >
+              {brideName}
+            </p>
+            <span
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-none text-[#C5768C] ${compact ? 'text-[9px]' : 'text-[12px]'}`}
+            >
+              &amp;
+            </span>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-[1.1] text-[#5B2230] ${
+                compact ? 'text-[13px]' : 'text-[18px]'
+              }`}
+            >
+              {groomName}
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 font-bold tracking-[0.18em] text-[#8E3449] ${
+                compact ? 'text-[6px]' : 'text-[8.5px]'
+              }`}
+            >
+              18.05.2027
+            </p>
+          </div>
+
+          {/* Signature Watercolor Bride in Billowing Blush Gown & Groom at Bottom-Right */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/blush-watercolor-couple.webp"
+            alt=""
+            className={`pointer-events-none absolute -bottom-1 right-0 z-30 object-contain ${
+              compact ? 'w-20' : 'w-28'
+            }`}
+          />
+
+          {/* Bottom-Left Subtle Guest Line */}
+          <div className="relative z-30 mb-1.5 self-start pl-3 text-left">
+            <p className={`text-[#7E525E] ${compact ? 'text-[4.8px]' : 'text-[6.2px]'}`}>
+              Kính mời:
+            </p>
+            <div className={`mt-0.5 border-b border-dotted border-[#C08295] ${compact ? 'w-12' : 'w-16'}`} />
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

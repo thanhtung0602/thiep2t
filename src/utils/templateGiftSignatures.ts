@@ -912,6 +912,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bao Gấm Mừng Cưới',
     ctaLabel: 'Mở Hộp Quà Mừng',
   },
+  'vn-hong-phan-co-dau-mau-nuoc': {
+    vessel: 'red-packet-diamond',
+    palette: 'blush-peony',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bao Hồng Phấn Màu Nước',
+    ctaLabel: 'Mở Phong Bao Mừng Cưới',
+  },
   'vn-bao-cuoi-the-wedding-post': {
     vessel: 'red-packet-diamond',
     palette: 'ivory-champagne',

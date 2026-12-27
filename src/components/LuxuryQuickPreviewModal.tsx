@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-hong-phan-co-dau-mau-nuoc':
+      return {
+        envelopeLabel: 'Phong bì nắp V hồng phấn màu nước đóng dấu sáp ngọc trai & rẽ mở 1:1 siêu mượt',
+        galleryLabel: 'Nền giấy hồng phấn liền mạch không khung & Album ảnh cưới',
+      };
     case 'vn-bao-cuoi-the-wedding-post':
       return {
         envelopeLabel: 'Áo thư bưu thiếp 2 cánh giấy cotton đóng dấu đỏ đất & rẽ mở 1:1 siêu mượt',

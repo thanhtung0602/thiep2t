@@ -764,6 +764,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-do-ruou-khung-da-giac-hoa-hong': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'magazine-monogram',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'polaroid-scatter',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

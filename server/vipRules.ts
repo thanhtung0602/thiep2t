@@ -93,6 +93,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'hoang-nam-minh-anh',
   'hoang-phuc-kieu-trinh-hoa-mai',
   'hoang-son-mie-y2k',
+  'huyen-trang-anh-tuan-do-ruou-da-giac',
   'huu-phuoc-diem-my',
   'khac-viet-minh-chau',
   'khanh-duy-phuong-thao-dia-than',
@@ -135,6 +136,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'sinh-nhat-thao-vy-sweet-18',
   'sit-rit-hoi-ban-than-thang-nay-tui-cuoi',
   'thanh-tung-ngoc-diep',
+  'thanh-tung-ngoc-han-thach-anh-ngoc-trai',
   'thoi-noi-be-mochi-1-tuoi',
   'tin-nong-het-e-breaking-news-24h',
   'tran-dat-nguyen-hang-vu-quy',
@@ -214,6 +216,7 @@ export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
   'vn-vu-quy-hoa-hong',
   'vn-ao-dai-do-son',
   'vn-hoa-mai-nam-bo',
+  'vn-do-ruou-khung-da-giac-hoa-hong',
 ]);
 
 export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
@@ -224,6 +227,7 @@ export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
     'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
     'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',
     'Vu Quy Hoa Mai Vàng - Rộn Ràng Nam Bộ',
+    'Hoa Hồng Đỏ Rượu — Khung Đa Giác Vàng Hồng',
   ].map((n) => n.trim().toLowerCase())
 );
 

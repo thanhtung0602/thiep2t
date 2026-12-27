@@ -4537,6 +4537,100 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 MỚI (MIỄN PHÍ): Hoa Hồng Đỏ Rượu — Khung Đa Giác Vàng Hồng Liền Mạch */}
+      {layout === 'vn-do-ruou-khung-da-giac-hoa-hong' && (
+        <div
+          style={{
+            backgroundColor: '#470A14',
+            backgroundImage:
+              'radial-gradient(ellipse at 50% 48%, rgba(126,22,42,0.34) 0%, rgba(71,10,20,0) 68%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-3 py-4 text-center text-[#FFF9F8]"
+        >
+          {/* Double Intersecting 7-Faceted Rose-Gold Geometric Polygon Wireframe */}
+          <svg
+            viewBox="0 0 240 340"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 z-10 h-[calc(100%-16px)] w-[calc(100%-16px)]"
+          >
+            <polygon
+              points="92,16 158,16 216,84 202,276 92,324 24,278 38,72"
+              stroke="#E5BC9B"
+              strokeWidth="1.25"
+            />
+            <polygon
+              points="46,58 150,18 208,110 222,244 148,320 30,260 18,136"
+              stroke="#D29E7C"
+              strokeOpacity="0.88"
+              strokeWidth="1"
+            />
+          </svg>
+
+          {/* Top-Right & Bottom-Left True-Alpha Crimson & Blush Rose Clusters */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/burgundy-rose-cluster.webp"
+            alt=""
+            className={`pointer-events-none absolute -right-2.5 -top-2 z-20 rotate-180 object-contain ${
+              compact ? 'w-24' : 'w-36'
+            }`}
+          />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/burgundy-rose-cluster.webp"
+            alt=""
+            className={`pointer-events-none absolute -bottom-2 -left-2.5 z-20 object-contain ${
+              compact ? 'w-24' : 'w-36'
+            }`}
+          />
+
+          {/* Center Frameless Calligraphy & Venue Info */}
+          <div className="relative z-30 flex flex-col items-center px-2">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.3em] text-[#E5BC9B] ${
+                compact ? 'text-[5.5px]' : 'text-[7.5px]'
+              }`}
+            >
+              SAVE THE DATE
+            </p>
+
+            <div
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className="mt-2.5 flex flex-col items-center leading-[1.18] text-[#FFF9F8]"
+            >
+              <span className={compact ? 'text-[14px]' : 'text-[20px]'}>{brideName}</span>
+              <span className={`text-[#E5BC9B] ${compact ? 'text-[10px]' : 'text-[14px]'}`}>
+                &amp;
+              </span>
+              <span className={compact ? 'text-[14px]' : 'text-[20px]'}>{groomName}</span>
+            </div>
+
+            <div className="mt-3 space-y-0.5">
+              <p
+                className={`font-bold uppercase tracking-[0.08em] text-[#FFFDFC] ${
+                  compact ? 'text-[4.8px]' : 'text-[6.2px]'
+                }`}
+              >
+                TRỐNG ĐỒNG PALACE
+              </p>
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`font-semibold tracking-[0.12em] text-[#FFF9F8] ${
+                  compact ? 'text-[7.5px]' : 'text-[10px]'
+                }`}
+              >
+                25/04/2027
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

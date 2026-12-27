@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-do-ruou-khung-da-giac-hoa-hong':
+      return {
+        envelopeLabel: 'Phong bì giấy cotton đỏ rượu buộc voan lụa vàng hồng & dấu sáp nhẫn cưới thật',
+        galleryLabel: 'Nền đỏ rượu liền mạch không khung & Album quạt Coverflow',
+      };
     case 'vn-thach-anh-ngoc-trai-cam-thach':
       return {
         envelopeLabel: 'Phong bì giấy cotton xé mép thủ công & dấu sáp đồng thật giấu kín thiệp',

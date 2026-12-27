@@ -502,14 +502,14 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
     resolveCardFontCss(customBodyFontId) || '"Be Vietnam Pro", system-ui, sans-serif';
   const fontScale = card.customDesign?.fontSizeScale ?? 1;
 
-  // Pure-2D Photorealistic Postal Letter & Newspaper Pull-Out Opening Choreography:
-  // 'sealed' -> 'stamping' (terracotta postmark stamps + ink ripple + tear-strip slides right + 14 delicate petals)
-  // -> 'sliding' (folded "The Wedding Post" glides smoothly UP out of cream mailing envelope while envelope glides DOWN)
-  // -> 'dissolving' (silky GPU cross-dissolve directly onto continuous #F4F1EA newspaper front page) -> 'open'
+  // Zero-Jump 1:1 Pure-2D Two-Wing Vintage Postal Jacket Opening:
+  // 'sealed' -> 'stamping' (terracotta circular postmark stamps + ink ripple + AIR MAIL strip glides + 14 delicate petals)
+  // -> 'parting' (left & right matte cream cotton postal wings glide smoothly apart to ±104%, directly revealing the real live 1:1 front page underneath with ZERO zoom/scale jump!)
+  // -> 'open' (wings are already off-screen; clean unmount with 0px layout shift)
   const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview || isEditing));
-  const [openPhase, setOpenPhase] = useState<
-    'sealed' | 'stamping' | 'sliding' | 'dissolving' | 'open'
-  >(isPreview || isEditing ? 'open' : 'sealed');
+  const [openPhase, setOpenPhase] = useState<'sealed' | 'stamping' | 'parting' | 'open'>(
+    isPreview || isEditing ? 'open' : 'sealed'
+  );
   const timersRef = useRef<number[]>([]);
 
   const isOpen =
@@ -623,24 +623,23 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
 
     if (reducedMotion) {
       clearTimers();
-      setOpenPhase('dissolving');
+      setOpenPhase('parting');
       const t = window.setTimeout(() => {
         setOpenPhase('open');
         setOpenState(true);
-      }, 220);
+      }, 260);
       timersRef.current = [t];
       return;
     }
 
     clearTimers();
     setOpenPhase('stamping');
-    const tSlide = window.setTimeout(() => setOpenPhase('sliding'), 480);
-    const tDissolve = window.setTimeout(() => setOpenPhase('dissolving'), 1880);
+    const tPart = window.setTimeout(() => setOpenPhase('parting'), 340);
     const tOpen = window.setTimeout(() => {
       setOpenPhase('open');
       setOpenState(true);
-    }, 2660);
-    timersRef.current = [tSlide, tDissolve, tOpen];
+    }, 1780);
+    timersRef.current = [tPart, tOpen];
   };
 
   const handleReplayEnvelope = () => {
@@ -834,8 +833,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   };
 
   const isStamping = openPhase !== 'sealed';
-  const isSliding = openPhase === 'sliding' || openPhase === 'dissolving' || openPhase === 'open';
-  const isDissolving = openPhase === 'dissolving' || openPhase === 'open';
+  const isParting = openPhase === 'parting' || openPhase === 'open';
   const showOpeningOverlay = !isOpen && openPhase !== 'open';
 
   /** Continuous unbroken archival matte newsprint paper canvas */
@@ -891,91 +889,203 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
         />
 
         {/* ======================================================================
-            SCENE 0: PHOTOREALISTIC PURE-2D POSTAL LETTER & NEWSPAPER PULL-OUT
-            Matches uploaded reference envelope 1:1 — ZERO fake 3D!
+            SCENE 0: ZERO-JUMP 1:1 PURE-2D TWO-WING VINTAGE POSTAL JACKET
+            Aligned pixel-for-pixel inside the exact 440px column directly over
+            the real live "The Wedding Post" front page — ZERO scale/zoom jolt!
            ====================================================================== */}
         {showOpeningOverlay && (
-          <div
-            className={`${
-              isMobileFrame ? 'absolute' : 'fixed'
-            } inset-0 z-50 flex h-[100dvh] w-full items-center justify-center overflow-hidden ${
-              isMobileFrame ? 'bg-[#F4F1EA]' : 'bg-[#DED9CE]/96'
-            }`}
+          <section
+            aria-label="Mở phong bì thư báo cưới The Wedding Post"
+            onClick={handleOpenEnvelope}
             style={{
-              pointerEvents: isDissolving ? 'none' : 'auto',
-              opacity: isDissolving ? 0 : 1,
-              transition: reducedMotion ? 'opacity 200ms ease-out' : 'opacity 760ms ease-out',
+              pointerEvents: isParting ? 'none' : 'auto',
             }}
+            className={`absolute inset-x-0 top-0 z-50 flex h-[100dvh] max-h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+              isMobileFrame ? '' : 'sm:rounded-t-[22px]'
+            }`}
           >
-            <section
-              aria-label="Mở phong bì thư báo cưới The Wedding Post"
+            {/* LEFT MATTE CREAM COTTON POSTAL WING — Glides smoothly off left edge (Pure 2D GPU translate3d) */}
+            <div
+              aria-hidden="true"
               style={{
-                ...seamlessNewsprintStyle,
-                opacity: isDissolving ? 0 : 1,
-                transform: isDissolving ? 'scale(1.015)' : 'scale(1)',
+                backgroundColor: '#FAF8F3',
+                backgroundImage: `${NEWSPRINT_PAPER_FIBER_URI}, linear-gradient(90deg, #F5F2EA 0%, #FAF8F3 84%, #EFECE3 100%)`,
+                transform: reducedMotion
+                  ? 'translate3d(0, 0, 0)'
+                  : isParting
+                    ? 'translate3d(-104%, 0, 0)'
+                    : 'translate3d(0, 0, 0)',
+                opacity: reducedMotion && isParting ? 0 : 1,
                 transition: reducedMotion
-                  ? 'opacity 200ms ease-out'
-                  : 'opacity 780ms cubic-bezier(0.22, 1, 0.36, 1), transform 840ms cubic-bezier(0.22, 1, 0.36, 1)',
-                willChange: 'opacity, transform',
+                  ? 'opacity 240ms ease-out'
+                  : 'transform 1380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                willChange: 'transform',
               }}
-              className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-5 pb-7 pt-7 select-none sm:pb-8 sm:pt-8 ${
-                isMobileFrame
-                  ? ''
-                  : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
-              }`}
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[50.4%] border-r border-[#181715]/12 shadow-[8px_0_24px_-8px_rgba(24,23,21,0.16)]"
             >
-              {/* Photographed White Phalaenopsis Orchid Prop Resting on Top-Right Edge (Exact from Reference Photo!) */}
-              <img
-                src={ORCHID_PROP_ART}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                style={{
-                  transform: isSliding
-                    ? 'translate3d(18px, -14px, 0) rotate(6deg)'
-                    : 'translate3d(0, 0, 0) rotate(0deg)',
-                  transition: 'transform 1300ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="pointer-events-none absolute -right-10 -top-6 z-[3] w-40 opacity-95 sm:w-44"
-              />
+              {/* Subtle Inner Hairline Stationery Margin on Left Wing */}
+              <div className="absolute inset-y-5 left-5 right-0 border-y border-l border-[#181715]/12" />
 
-              {/* 1. TOP ARCHIVAL NEWSPAPER MASTHEAD HEADER */}
-              <div
-                style={{
-                  opacity: isSliding ? 0.12 : 1,
-                  transform: isSliding ? 'translate3d(0, -10px, 0)' : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 560ms ease-out, transform 720ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="relative z-10 w-full text-center"
-              >
-                <div className="flex items-center justify-between text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#5B564E]">
-                  <span>SPECIAL EDITION</span>
-                  <span>
-                    {dateParts.monthEnShort} {dateParts.dayPadded}, {dateParts.year}
-                  </span>
-                </div>
-                <EditorialDoubleRule className="mt-1.5" />
-                <p
-                  style={{ fontFamily: mastheadFont }}
-                  className="mt-2.5 text-[30px] leading-none text-[#181715] sm:text-[34px]"
-                >
-                  The Wedding Post
+              {/* Left Wing Top-Left Postal Return Mark */}
+              <div className="relative z-10 px-6 pt-10 text-left">
+                <p className="text-[7.5px] font-semibold uppercase tracking-[0.26em] text-[#7A756D]">
+                  SPECIAL EDITION
                 </p>
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#4C4944]"
-                >
-                  THE BEST DAY EVER
+                <p className="mt-0.5 text-[7px] uppercase tracking-[0.2em] text-[#8E887D]">
+                  NO. {dateParts.dayPadded} • {dateParts.year}
                 </p>
               </div>
 
-              {/* 2. CENTER INTERACTIVE PURE-2D VINTAGE POSTAL LETTER & EMERGING NEWSPAPER */}
-              <div className="relative z-20 my-auto flex w-full max-w-[336px] items-center justify-center py-4">
-                {/* 14 delicate orchid micro-petals bursting out smoothly when stamped */}
+              {/* Left Wing Bottom-Left Handwritten "To:" Addressee Line */}
+              <div className="absolute bottom-24 left-6 right-2 z-10 text-left">
+                <p
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="text-[19px] leading-none text-[#5B564E]"
+                >
+                  To:
+                </p>
+                <p
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="mt-0.5 truncate text-[21px] leading-tight text-[#181715]"
+                >
+                  {guestName || 'Quý Khách & Gia Đình'}
+                </p>
+                <div className="mt-1 w-[92%] border-b border-dotted border-[#181715]/38" />
+              </div>
+            </div>
+
+            {/* RIGHT MATTE CREAM COTTON POSTAL WING — Carries Postage Stamp, Cancellation Waves & White Orchid */}
+            <div
+              aria-hidden="true"
+              style={{
+                backgroundColor: '#FAF8F3',
+                backgroundImage: `${NEWSPRINT_PAPER_FIBER_URI}, linear-gradient(270deg, #F5F2EA 0%, #FAF8F3 84%, #EFECE3 100%)`,
+                transform: reducedMotion
+                  ? 'translate3d(0, 0, 0)'
+                  : isParting
+                    ? 'translate3d(104%, 0, 0)'
+                    : 'translate3d(0, 0, 0)',
+                opacity: reducedMotion && isParting ? 0 : 1,
+                transition: reducedMotion
+                  ? 'opacity 240ms ease-out'
+                  : 'transform 1380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                willChange: 'transform',
+              }}
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[50.4%] border-l border-[#181715]/10 shadow-[-8px_0_24px_-8px_rgba(24,23,21,0.16)]"
+            >
+              {/* Subtle Inner Hairline Stationery Margin on Right Wing */}
+              <div className="absolute inset-y-5 left-0 right-5 border-y border-r border-[#181715]/12" />
+
+              {/* Photographed White Phalaenopsis Orchid Resting Naturally on Upper-Right Wing */}
+              <img
+                src={ORCHID_PROP_ART}
+                alt=""
+                draggable={false}
+                className="pointer-events-none absolute -right-10 -top-6 z-20 w-36 opacity-95 sm:w-40"
+              />
+
+              {/* Top-Right Perforated Vintage B&W Couple Postage Stamp + Wavy Ink Cancellation Lines */}
+              <div className="relative z-10 flex items-start justify-end pr-6 pt-14">
+                <svg
+                  viewBox="0 0 96 38"
+                  fill="none"
+                  className="pointer-events-none absolute right-[72px] top-[66px] z-20 h-9 w-24 text-[#181715]/68"
+                >
+                  {[6, 12, 18, 24, 30].map((y) => (
+                    <path
+                      key={y}
+                      d={`M2 ${y} Q 16 ${y - 4}, 30 ${y} T 58 ${y} T 90 ${y}`}
+                      stroke="currentColor"
+                      strokeWidth="1.05"
+                      strokeLinecap="round"
+                    />
+                  ))}
+                </svg>
+
+                <div className="relative z-10 bg-white p-[5px] shadow-[0_3px_10px_rgba(24,23,21,0.16)] ring-1 ring-dashed ring-[#181715]/32">
+                  <div className="h-[72px] w-[56px] overflow-hidden bg-[#242321]">
+                    <img
+                      src={heroPhoto}
+                      alt=""
+                      className="h-full w-full object-cover object-top grayscale contrast-[1.08]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Wing Bottom-Right Archival Postal Date */}
+              <div className="absolute bottom-24 right-6 z-10 text-right">
+                <p className="text-[7.5px] font-semibold uppercase tracking-[0.22em] text-[#7A756D]">
+                  {dateParts.monthEnShort} {dateParts.dayPadded}, {dateParts.year}
+                </p>
+                <p className="mt-0.5 text-[7px] uppercase tracking-[0.18em] text-[#8E887D]">
+                  PAR AVION • SAIGON
+                </p>
+              </div>
+            </div>
+
+            {/* TOP PERFORATED AIR MAIL TEAR-STRIP (Glides cleanly right on stamp!) */}
+            <div
+              aria-hidden="true"
+              style={{
+                transform: isStamping ? 'translate3d(105%, 0, 0)' : 'translate3d(0, 0, 0)',
+                opacity: isStamping ? 0 : 1,
+                transition:
+                  'transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease-out 120ms',
+              }}
+              className="pointer-events-none relative z-20 flex h-5 w-full items-center justify-center border-b border-dashed border-[#181715]/20 bg-[#F2EFE7]/92"
+            >
+              <span className="text-[7px] font-semibold uppercase tracking-[0.36em] text-[#6E6960]">
+                AIR MAIL • THE WEDDING POST • PAR AVION
+              </span>
+            </div>
+
+            {/* CENTER CALLIGRAPHY & INTERACTIVE TERRACOTTA POSTAL SEAL HOLDING BOTH WINGS SHUT */}
+            <div
+              style={{
+                opacity: isParting ? 0 : 1,
+                transition: 'opacity 320ms ease-out',
+              }}
+              className="relative z-30 my-auto flex flex-col items-center px-6 text-center"
+            >
+              {/* Subtle Newspaper Masthead Whisper */}
+              <p
+                style={{ fontFamily: mastheadFont }}
+                className="text-[28px] leading-none text-[#181715]/88 sm:text-[31px]"
+              >
+                The Wedding Post
+              </p>
+              <div className="mt-2 h-px w-24 bg-[#181715]/30" />
+
+              {/* Handwritten Tilted Calligraphy ("from Duy Long and Phương Hân") */}
+              <div className="mt-5 -rotate-[7deg]">
+                <p
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="text-[18px] leading-none text-[#6B665D]"
+                >
+                  from
+                </p>
+                <p
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="mt-0.5 text-[34px] leading-[1.12] text-[#181715]"
+                >
+                  {groomShort}
+                </p>
+                <p
+                  style={{ fontFamily: resolvedScriptFont }}
+                  className="-mt-0.5 text-[28px] leading-[1.15] text-[#2B2926]"
+                >
+                  <span className="mr-1.5 text-[19px] text-[#6B665D]">and</span>
+                  {brideShort}
+                </p>
+              </div>
+
+              {/* Center Interactive Terracotta Circular Postal Seal + Micro-Petal Burst */}
+              <div className="relative mt-6 flex items-center justify-center">
                 {!reducedMotion && isStamping && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-1/2 z-50 h-0 w-0"
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-0 w-0"
                   >
                     {POSTAL_RELEASE_PARTICLES.map((p, idx) => (
                       <span
@@ -999,217 +1109,62 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                   </div>
                 )}
 
+                {!reducedMotion && isStamping && (
+                  <span
+                    style={{ animation: 'npInkRipple 680ms ease-out forwards' }}
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#8C2D2B]/70"
+                  />
+                )}
+
                 <button
                   type="button"
-                  onClick={handleOpenEnvelope}
-                  aria-label="Chạm mở phong bì bưu thiếp The Wedding Post"
-                  className="group relative aspect-[3/4.05] w-full cursor-pointer text-left focus:outline-none"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEnvelope();
+                  }}
+                  aria-label="Chạm con dấu bưu điện để mở thư báo cưới"
+                  style={{
+                    animation:
+                      !reducedMotion && isStamping ? 'npStampPulse 360ms ease-out' : undefined,
+                  }}
+                  className="group relative -rotate-[8deg] cursor-pointer rounded-full bg-[#FAF8F3] p-1.5 shadow-[0_10px_26px_-10px_rgba(24,23,21,0.28)] ring-1 ring-[#8C2D2B]/25 transition duration-300 hover:scale-[1.06] active:scale-95 focus:outline-none"
                 >
-                  {/* LAYER A (z-10): FOLDED "THE WEDDING POST" EDITION SLIDING SMOOTHLY UPWARD OUT OF SLEEVE */}
-                  <div
-                    style={{
-                      transform: isSliding
-                        ? 'translate3d(0, -18%, 0) scale(1.03)'
-                        : 'translate3d(0, 4%, 0) scale(0.95)',
-                      opacity: isSliding ? 1 : 0.94,
-                      transition:
-                        'transform 1360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease-out',
-                      willChange: 'transform, opacity',
-                    }}
-                    className="pointer-events-none absolute inset-x-3 top-2 bottom-4 z-10 flex flex-col overflow-hidden border border-[#181715]/22 bg-[#F4F1EA] px-3.5 py-3 shadow-[0_18px_40px_-14px_rgba(24,23,21,0.28)]"
-                  >
-                    <div className="flex items-center justify-between text-[7px] font-semibold uppercase tracking-[0.16em] text-[#5B564E]">
-                      <span className="truncate">{venueNameDisplay}</span>
-                      <span>
-                        {dateParts.monthEnShort} {dateParts.dayPadded}
-                      </span>
-                    </div>
-                    <EditorialDoubleRule className="mt-1" />
-                    <p
-                      style={{ fontFamily: mastheadFont }}
-                      className="mt-1.5 text-center text-[24px] leading-none text-[#181715]"
-                    >
-                      The Wedding Post
-                    </p>
-                    <p
-                      style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-0.5 text-center text-[8px] font-bold uppercase tracking-[0.22em] text-[#181715]"
-                    >
-                      THE BEST DAY EVER
-                    </p>
-                    <div className="relative mt-2 flex-1 overflow-hidden bg-[#262523]">
-                      <img
-                        src={heroPhoto}
-                        alt=""
-                        className="h-full w-full object-cover object-top grayscale-[22%] contrast-[1.04]"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/72 via-black/25 to-transparent px-2.5 pb-2 pt-8 text-center">
-                        <p
-                          style={{ fontFamily: resolvedHeadingFont }}
-                          className="text-[15px] font-bold uppercase tracking-[0.12em] text-[#FAF8F4]"
-                        >
-                          {groomShort} &amp; {brideShort}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* LAYER B (z-30): REAL MATTE CREAM COTTON POSTAL MAILING ENVELOPE (GLIDES SMOOTHLY DOWN) */}
-                  <div
-                    style={{
-                      backgroundColor: '#FAF8F3',
-                      backgroundImage: NEWSPRINT_PAPER_FIBER_URI,
-                      transform: isSliding
-                        ? 'translate3d(0, 32%, 0) scale(0.98)'
-                        : 'translate3d(0, 0, 0) scale(1)',
-                      opacity: isSliding ? 0.14 : 1,
-                      transition:
-                        'transform 1320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 940ms ease-out 180ms',
-                      willChange: 'transform, opacity',
-                    }}
-                    className="relative z-30 flex h-full w-full flex-col justify-between overflow-hidden rounded-[3px] border border-[#181715]/14 p-5 shadow-[0_24px_48px_-20px_rgba(24,23,21,0.34),0_2px_8px_rgba(24,23,21,0.08)] transition-shadow duration-300 group-hover:shadow-[0_28px_56px_-18px_rgba(24,23,21,0.4)]"
-                  >
-                    {/* Top Perforated Mailing Tear-Strip (Slides smoothly right when tapped!) */}
-                    <div
-                      style={{
-                        transform: isStamping
-                          ? 'translate3d(115%, 0, 0)'
-                          : 'translate3d(0, 0, 0)',
-                        opacity: isStamping ? 0 : 1,
-                        transition:
-                          'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out 160ms',
-                      }}
-                      className="pointer-events-none absolute inset-x-0 top-0 flex h-3.5 items-center justify-center border-b border-dashed border-[#181715]/20 bg-[#F2EFE7]/90"
-                    >
-                      <span className="text-[6.5px] font-semibold uppercase tracking-[0.34em] text-[#7A756D]">
-                        AIR MAIL • PAR AVION
-                      </span>
-                    </div>
-
-                    {/* Top Row: Wavy Postal Cancellation Lines + Perforated B&W Couple Postage Stamp */}
-                    <div className="relative mt-2 flex items-start justify-end">
-                      {/* Wavy Black Ink Postal Cancellation Lines Sweeping Across Stamp */}
-                      <svg
-                        viewBox="0 0 110 42"
-                        fill="none"
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-14 top-3 z-20 h-10 w-28 text-[#181715]/68"
-                      >
-                        {[7, 13, 19, 25, 31].map((y) => (
-                          <path
-                            key={y}
-                            d={`M2 ${y} Q 18 ${y - 4}, 34 ${y} T 66 ${y} T 98 ${y}`}
-                            stroke="currentColor"
-                            strokeWidth="1.05"
-                            strokeLinecap="round"
-                          />
-                        ))}
-                      </svg>
-
-                      {/* Real Perforated Vintage Postage Stamp with Couple Photo */}
-                      <div className="relative z-10 bg-white p-[5px] shadow-[0_2px_6px_rgba(24,23,21,0.16)] ring-1 ring-dashed ring-[#181715]/30">
-                        <div className="h-[68px] w-[54px] overflow-hidden bg-[#242321]">
-                          <img
-                            src={heroPhoto}
-                            alt=""
-                            className="h-full w-full object-cover object-top grayscale contrast-[1.08]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Center Handwritten Calligraphy Address ("from Duy Long and Phương Hân") */}
-                    <div className="my-auto -rotate-[11deg] px-3 py-2 text-center">
-                      <p
-                        style={{ fontFamily: resolvedScriptFont }}
-                        className="text-[18px] leading-none text-[#5A554E]"
-                      >
-                        from
-                      </p>
-                      <p
-                        style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[30px] leading-[1.15] text-[#181715]"
-                      >
-                        {groomShort}
-                      </p>
-                      <p
-                        style={{ fontFamily: resolvedScriptFont }}
-                        className="-mt-0.5 text-[26px] leading-[1.15] text-[#2B2926]"
-                      >
-                        <span className="mr-1.5 text-[18px] text-[#6B665E]">and</span>
-                        {brideShort}
-                      </p>
-                    </div>
-
-                    {/* Bottom Row: Handwritten "To:" Guest Line + Authentic Terracotta Circular Postal Stamp */}
-                    <div className="relative flex items-end justify-between gap-2 pb-0.5">
-                      <div className="min-w-0 flex-1 pb-1">
-                        <p
-                          style={{ fontFamily: resolvedScriptFont }}
-                          className="text-[20px] leading-none text-[#4A4640]"
-                        >
-                          To:{' '}
-                          <span className="text-[19px] text-[#181715]">
-                            {guestName || 'Quý Khách & Gia Đình'}
-                          </span>
-                        </p>
-                        <div className="mt-1 w-full border-b border-dotted border-[#181715]/38" />
-                      </div>
-
-                      {/* Interactive Circular Terracotta Postmark Stamp */}
-                      <div className="relative shrink-0">
-                        {!reducedMotion && isStamping && (
-                          <span
-                            style={{ animation: 'npInkRipple 720ms ease-out forwards' }}
-                            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#8C2D2B]/70"
-                          />
-                        )}
-                        <div
-                          style={{
-                            animation:
-                              !reducedMotion && isStamping
-                                ? 'npStampPulse 460ms ease-out'
-                                : undefined,
-                          }}
-                          className="-rotate-[8deg] transition-transform duration-300 group-hover:scale-[1.06]"
-                        >
-                          <VintagePostmarkStamp
-                            topArc={venueNameDisplay.split(' ').slice(0, 2).join(' ')}
-                            centerTop={dateParts.weekdayEnUpper.slice(0, 6)}
-                            centerBottom={dateParts.timeLabel}
-                            bottomArc={`${dateParts.monthEnShort} ${dateParts.dayPadded}, ${dateParts.yearShort}`}
-                            colorHex="#8C2D2B"
-                            className="h-[74px] w-[74px]"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <VintagePostmarkStamp
+                    topArc={venueNameDisplay.split(' ').slice(0, 2).join(' ')}
+                    centerTop={dateParts.weekdayEnUpper.slice(0, 6)}
+                    centerBottom={dateParts.timeLabel}
+                    bottomArc={`${dateParts.monthEnShort} ${dateParts.dayPadded}, ${dateParts.yearShort}`}
+                    colorHex="#8C2D2B"
+                    className="h-[82px] w-[82px]"
+                  />
                 </button>
               </div>
+            </div>
 
-              {/* 3. BOTTOM MINIMALIST EDITORIAL CTA */}
-              <div
-                style={{
-                  opacity: isStamping ? 0 : 1,
-                  transform: isStamping ? 'translate3d(0, 10px, 0)' : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 360ms ease-out, transform 440ms ease-out',
+            {/* BOTTOM MINIMALIST EDITORIAL CTA */}
+            <div
+              style={{
+                opacity: isStamping ? 0 : 1,
+                transform: isStamping ? 'translate3d(0, 8px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'opacity 300ms ease-out, transform 360ms ease-out',
+              }}
+              className="relative z-30 pb-8 text-center sm:pb-14"
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenEnvelope();
                 }}
-                className="relative z-20 flex flex-col items-center text-center"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-[#181715] bg-[#181715] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#F4F1EA] shadow-[0_12px_28px_-12px_rgba(24,23,21,0.45)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#2F2D29] active:scale-97"
               >
-                <button
-                  type="button"
-                  onClick={handleOpenEnvelope}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-[#181715] bg-[#181715] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#F4F1EA] shadow-[0_12px_28px_-12px_rgba(24,23,21,0.45)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#2F2D29] active:scale-97"
-                >
-                  <span>Chạm Mở Thư Báo Cưới</span>
-                </button>
-                <p className="mt-2 text-[9.5px] uppercase tracking-[0.22em] text-[#6E6960]">
-                  Chạm vào phong bì hoặc con dấu để đọc ấn phẩm
-                </p>
-              </div>
-            </section>
-          </div>
+                <span>Chạm Mở Thư Báo Cưới</span>
+              </button>
+              <p className="mt-2 text-[9px] uppercase tracking-[0.22em] text-[#6E6960]">
+                Chạm con dấu đỏ để rẽ mở ấn phẩm
+              </p>
+            </div>
+          </section>
         )}
 
         {/* ======================================================================

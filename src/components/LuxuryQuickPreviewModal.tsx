@@ -32,7 +32,7 @@ export function resolveBespokeFeatureLabels(
   switch (coverLayout) {
     case 'vn-bao-cuoi-the-wedding-post':
       return {
-        envelopeLabel: 'Phong bì bưu thiếp 2D thật có tem ảnh đôi, dấu đỏ đất & rút tờ báo cưới êm mượt',
+        envelopeLabel: 'Áo thư bưu thiếp 2 cánh giấy cotton đóng dấu đỏ đất & rẽ mở 1:1 siêu mượt',
         galleryLabel: 'Nền giấy báo cổ điển liền mạch không khung & Album Coverflow',
       };
     case 'vn-no-lua-trang-co-hoa-toi-gian':

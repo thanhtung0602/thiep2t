@@ -180,68 +180,12 @@ function getPaletteForStyle(
       bokehColor: 'rgba(218, 176, 108, 0.32)',
     };
   }
-  if (coverLayout === 'vn-thu-tinh-hoa-sao') {
-    return {
-      primary: 'star',
-      secondary: 'leaf',
-      colors: ['#EED26D', '#B6C99B', '#F4A6B8', '#FFF8E2', '#97B078'],
-      bokehColor: 'rgba(215, 176, 76, 0.32)',
-    };
-  }
-  if (coverLayout === 'vn-ngoi-nha-ren-hong') {
-    return {
-      primary: 'petal',
-      secondary: 'heart',
-      colors: ['#F4B4C6', '#F8D4DF', '#B8CF98', '#FFF8EE', '#E490A8'],
-      bokehColor: 'rgba(228, 144, 168, 0.3)',
-    };
-  }
   if (coverLayout === 'vn-doi-thien-nga-rococo') {
     return {
       primary: 'petal',
       secondary: 'gold',
       colors: ['#FFF9F0', '#F0C8CC', '#DFC085', '#F7E7CE', '#FFFFFF'],
       bokehColor: 'rgba(212, 176, 114, 0.3)',
-    };
-  }
-  if (coverLayout === 'vn-vuon-hong-nhung-co-dien') {
-    return {
-      primary: 'petal',
-      secondary: 'gold',
-      colors: ['#A62C3C', '#E4A8B0', '#F8D7DB', '#D4B07A', '#8B1E2B'],
-      bokehColor: 'rgba(166, 44, 60, 0.24)',
-    };
-  }
-  if (coverLayout === 'vn-khung-truc-hoa-dao') {
-    return {
-      primary: 'petal',
-      secondary: 'star',
-      colors: ['#F4C1B2', '#F7E4A6', '#C8D8A6', '#FFF9EB', '#E08C79'],
-      bokehColor: 'rgba(214, 170, 98, 0.28)',
-    };
-  }
-  if (coverLayout === 'vn-giay-mau-nuoc-suong-mai') {
-    return {
-      primary: 'leaf',
-      secondary: 'gold',
-      colors: ['#A6C2B9', '#C7D9DE', '#EDE3B8', '#FFFFFF', '#7D9F94'],
-      bokehColor: 'rgba(125, 159, 148, 0.24)',
-    };
-  }
-  if (coverLayout === 'vn-vom-da-dia-trung-hai') {
-    return {
-      primary: 'petal',
-      secondary: 'leaf',
-      colors: ['#DE7C98', '#F2B8C7', '#B7C9A2', '#FFF8F4', '#C45A76'],
-      bokehColor: 'rgba(202, 102, 128, 0.26)',
-    };
-  }
-  if (coverLayout === 'vn-cong-hoa-trang-bau-troi') {
-    return {
-      primary: 'petal',
-      secondary: 'leaf',
-      colors: ['#FFFFFF', '#DCECF7', '#A5CAAE', '#F8F4E2', '#7BA888'],
-      bokehColor: 'rgba(148, 194, 224, 0.28)',
     };
   }
   if (coverLayout === 'vn-lua-trang-hoa-bi') {

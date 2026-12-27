@@ -970,22 +970,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Cánh Lượn Hoàng Hôn',
     intervalMs: 4300,
   },
-  'vn-thu-tinh-hoa-sao': {
-    transition: 'book-page-turn',
-    frame: 'botanical-wreath-frame',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Thư Tình Hoa Xanh & Sao Vàng',
-    intervalMs: 4100,
-  },
-  'vn-ngoi-nha-ren-hong': {
-    transition: 'polaroid-toss',
-    frame: 'polaroid-handwritten',
-    kenBurns: 'pan-left',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Ngôi Nhà Cổ Tích Ren Kem',
-    intervalMs: 4000,
-  },
   'vn-doi-thien-nga-rococo': {
     transition: 'iris-circle-bloom',
     frame: 'oval-cameo',
@@ -993,46 +977,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     indicator: 'minimal-fraction',
     captionLabel: 'Vườn Hồng Đôi Thiên Nga',
     intervalMs: 4200,
-  },
-  'vn-vuon-hong-nhung-co-dien': {
-    transition: 'curtain-split',
-    frame: 'oval-cameo',
-    kenBurns: 'zoom-in',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Vườn Hồng Nhung Cổ Điển',
-    intervalMs: 4300,
-  },
-  'vn-khung-truc-hoa-dao': {
-    transition: 'polaroid-toss',
-    frame: 'polaroid-handwritten',
-    kenBurns: 'pan-right',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Khung Trúc Hoa Đào',
-    intervalMs: 4200,
-  },
-  'vn-giay-mau-nuoc-suong-mai': {
-    transition: 'silk-crossfade',
-    frame: 'museum-double-bevel',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Sương Mai Màu Nước',
-    intervalMs: 4300,
-  },
-  'vn-vom-da-dia-trung-hai': {
-    transition: 'book-page-turn',
-    frame: 'cathedral-arch',
-    kenBurns: 'zoom-out',
-    indicator: 'gold-capsules',
-    captionLabel: 'Vòm Đá Địa Trung Hải',
-    intervalMs: 4200,
-  },
-  'vn-cong-hoa-trang-bau-troi': {
-    transition: 'cinema-glide',
-    frame: 'botanical-wreath-frame',
-    kenBurns: 'pan-left',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Cổng Hoa Trắng Bầu Trời',
-    intervalMs: 4100,
   },
   'vn-lua-trang-hoa-bi': {
     transition: 'diamond-unfold',
@@ -1270,12 +1214,6 @@ const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
 ];
 
 const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
-  // === 6 BRAND-NEW ILLUSTRATED ARTWORK TEMPLATES USING OUR 6 NEW MODERN MULTI-PHOTO ALBUMS ===
-  'vn-vuon-hong-nhung-co-dien': 'arch-gallery-colonade',
-  'vn-khung-truc-hoa-dao': 'polaroid-scrapbook-wall',
-  'vn-giay-mau-nuoc-suong-mai': 'editorial-masonry-grid',
-  'vn-vom-da-dia-trung-hai': 'bento-collage-luxury',
-  'vn-cong-hoa-trang-bau-troi': 'panoramic-ribbon-scroll',
   'vn-lua-trang-hoa-bi': 'split-showcase-grid',
   'vn-thiep-giay-lua-ngoc-trai': 'polaroid-scrapbook-wall',
   'vn-thiep-olive-dia-than': 'polaroid-scrapbook-wall',

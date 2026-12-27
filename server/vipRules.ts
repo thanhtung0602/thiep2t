@@ -47,7 +47,6 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
  */
 export const RESERVED_DEMO_SLUGS = new Set<string>([
   'anh-khoa-bao-chau-manga',
-  'anh-khoa-phuong-nhi-vom-da-dia-trung-hai',
   'anh-trang-phep-thuat-no-do',
   'bao-long-tuong-vy-co-do-hue',
   'bao-tram-trung-thanh-hong-phan-mau-nuoc',
@@ -59,12 +58,10 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'duc-anh-thao-vy',
   'duc-manh-phuong-anh-bach-hop',
   'duc-manh-thu-phuong-trau-cau',
-  'duc-minh-thao-linh-ngoi-nha-ren-hong',
   'duc-thinh-minh-chau-xanh-su',
   'duy-long-phuong-han-the-wedding-post',
   'gia-bao-thanh-ngoc-luc-bao',
   'gia-bao-thanh-truc',
-  'gia-bao-thanh-truc-cong-hoa-trang',
   'gia-hung-thanh-truc-suong-tim',
   'gia-huy-bao-ngoc-bo-bien-xanh',
   'gia-huy-bao-ngoc-vuon-hong-nang-mai',
@@ -78,7 +75,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'hoang-bach-khanh-chi-khuynh-diep',
   'hoang-long-minh-chau-hoang-hon',
   'hoang-minh-bao-anh-vom-hoa-hong-dao',
-  'hoang-nam-khanh-vy-suong-mai-mau-nuoc',
   'hoang-nam-minh-anh',
   'hoang-phuc-kieu-trinh-hoa-mai',
   'hoang-son-mie-y2k',
@@ -91,7 +87,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'meo-may-canh-cua-hanh-phuc',
   'minh-duc-phuong-anh-hoi-an',
   'minh-khanh-tuong-vy-hong-dao',
-  'minh-khoi-ha-anh-thu-tinh-hoa-sao',
   'minh-khoi-ha-vy-suong-reu',
   'minh-khoi-khanh-linh',
   'minh-khoi-thao-nhi-giay-lua-ngoc-trai',
@@ -108,7 +103,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'nhat-minh-hong-nhung',
   'nhat-minh-thao-nhi-suong-hong',
   'quang-duy-ha-linh',
-  'quang-huy-ngoc-han-vuon-hong-nhung',
   'quang-khai-ngoc-han-champagne',
   'quang-vinh-khanh-ngoc-dong-son',
   'quoc-anh-minh-ngoc-nhung-do-hop-nhan',
@@ -130,7 +124,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'tran-dat-nguyen-hang-vu-quy',
   'trung-kien-phuong-thao',
   'tuan-anh-le-na-no-lua-trang-toi-gian',
-  'tuan-anh-minh-thu-khung-truc-hoa-dao',
   'tuan-anh-ngoc-mai',
   'tuan-anh-ngoc-mai-hong-nhung',
   'tuan-kiet-bao-tram-rung-thong',
@@ -194,7 +187,6 @@ export const VIP_ONLY_THEME_IDS = new Set<string>([
  */
 export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
   'vn-hoang-gia-do-ruou',
-  'vn-vuon-hong-nhung-co-dien',
   'vn-do-hong-gap-ba',
   'vn-vu-quy-hoa-hong',
   'vn-ao-dai-do-son',
@@ -205,7 +197,6 @@ export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
 export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
   [
     'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
-    'Vườn Hồng Nhung — Cổ Điển Anh Quốc',
     'Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn',
     'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
     'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',
@@ -239,7 +230,6 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-doi-thien-nga-rococo',
   'vn-dong-son-lac-viet',
   'vn-hien-dai-bo-bien-xanh',
-  'vn-khung-truc-hoa-dao',
   'vn-khuynh-diep-suong-mai',
   'vn-kinh-mo-hoang-hon',
   'vn-kinh-mo-rung-thong',
@@ -247,13 +237,11 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-lua-trang-hoa-bi',
   'vn-luc-bao-vang-dong',
   'vn-nang-som-champagne',
-  'vn-ngoi-nha-ren-hong',
   'vn-vuon-hong-nang-mai',
   'vn-nhung-do-hop-nhan-3d',
   'vn-thanh-am-xanh-su',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
-  'vn-vom-da-dia-trung-hai',
 ]);
 
 export const VIP_TEMPLATE_NAMES = new Set<string>(
@@ -265,9 +253,6 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Ngọc Lục Bảo — Vàng Đồng Hoàng Kim',
     'Hiện Đại 02 — Bờ Biển Xanh Mát',
     'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
-    'Ngôi Nhà Cổ Tích — Ren Kem & Nơ Hồng',
-    'Khung Trúc Hoa Đào — Bướm Vàng Nghệ Thuật',
-    'Vòm Đá Ý — Vườn Hoa Địa Trung Hải',
     'Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim',
     // Additional Vietnamese Traditional VIP templates
     'Thanh Âm Xanh Sứ — Khung Cửa Sổ Cổ Điển',

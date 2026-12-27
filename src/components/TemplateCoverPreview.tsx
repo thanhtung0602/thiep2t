@@ -4447,22 +4447,22 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
           </svg>
 
-          {/* Top-Right & Bottom-Left True-Alpha Crimson & Blush Rose Clusters */}
+          {/* Distinct Top-Right Ivory Orchid Cascade & Bottom-Left Pearl Magnolia Spray */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/burgundy-rose-cluster.webp"
+            src="/images/vn-wedding/burgundy-orchid-magnolia-tr.webp"
             alt=""
-            className={`pointer-events-none absolute -right-2.5 -top-2 z-20 rotate-180 object-contain ${
+            className={`pointer-events-none absolute -right-1.5 -top-1.5 z-20 object-contain ${
               compact ? 'w-24' : 'w-36'
             }`}
           />
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/burgundy-rose-cluster.webp"
+            src="/images/vn-wedding/burgundy-orchid-magnolia-bl.webp"
             alt=""
-            className={`pointer-events-none absolute -bottom-2 -left-2.5 z-20 object-contain ${
+            className={`pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 object-contain ${
               compact ? 'w-24' : 'w-36'
             }`}
           />

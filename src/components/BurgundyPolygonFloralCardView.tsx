@@ -62,7 +62,8 @@ export interface BurgundyPolygonFloralCardViewProps {
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bespoke studio-photographed & true-alpha deep burgundy (#470A14) assets */
-const BURGUNDY_ROSE_CLUSTER_ART = '/images/vn-wedding/burgundy-rose-cluster.webp';
+const BURGUNDY_ORCHID_MAGNOLIA_TR = '/images/vn-wedding/burgundy-orchid-magnolia-tr.webp';
+const BURGUNDY_ORCHID_MAGNOLIA_BL = '/images/vn-wedding/burgundy-orchid-magnolia-bl.webp';
 const BURGUNDY_BROCADE_GIFTS_ART = '/images/vn-wedding/burgundy-brocade-gifts.webp';
 const BURGUNDY_ENV_CAVITY = '/images/vn-wedding/burgundy-cotton-env-cavity.webp';
 const BURGUNDY_ENV_POCKET = '/images/vn-wedding/burgundy-cotton-env-pocket.webp';
@@ -93,7 +94,7 @@ const BURGUNDY_DRESS_CODE_SWATCHES = [
   { hex: '#FADEE3', label: 'Kem Phấn Blush' },
 ] as const;
 
-/** 16 multi-layered crimson-velvet & creamy blush petals drifting smoothly on unseal (GPU transform + opacity only) */
+/** 16 multi-layered pearl-white orchid, ivory magnolia & champagne-gold petals drifting smoothly on unseal (GPU transform + opacity only) */
 const BURGUNDY_DRIFT_PETALS: ReadonlyArray<{
   dx: number;
   dy: number;
@@ -104,22 +105,22 @@ const BURGUNDY_DRIFT_PETALS: ReadonlyArray<{
   durMs: number;
   color: string;
 }> = [
-  { dx: -124, dy: -108, rot: -48, w: 14, h: 9, delayMs: 30, durMs: 1620, color: '#C63D5B' },
-  { dx: 128, dy: -102, rot: 54, w: 13, h: 8.5, delayMs: 70, durMs: 1680, color: '#FCE6EA' },
-  { dx: -148, dy: -22, rot: -78, w: 12, h: 8, delayMs: 110, durMs: 1740, color: '#9E223D' },
-  { dx: 152, dy: -16, rot: 72, w: 13, h: 8.5, delayMs: 90, durMs: 1700, color: '#E8B898' },
-  { dx: -112, dy: 78, rot: -126, w: 12, h: 7.5, delayMs: 140, durMs: 1780, color: '#FADBE1' },
-  { dx: 116, dy: 74, rot: 132, w: 12.5, h: 8, delayMs: 120, durMs: 1750, color: '#BA3452' },
-  { dx: -52, dy: -152, rot: -22, w: 11, h: 7, delayMs: 160, durMs: 1820, color: '#FFF4F6' },
-  { dx: 58, dy: -148, rot: 26, w: 11, h: 7, delayMs: 180, durMs: 1840, color: '#D45C76' },
+  { dx: -124, dy: -108, rot: -48, w: 14, h: 9, delayMs: 30, durMs: 1620, color: '#FFFBF7' },
+  { dx: 128, dy: -102, rot: 54, w: 13, h: 8.5, delayMs: 70, durMs: 1680, color: '#F9ECE8' },
+  { dx: -148, dy: -22, rot: -78, w: 12, h: 8, delayMs: 110, durMs: 1740, color: '#E8C5A8' },
+  { dx: 152, dy: -16, rot: 72, w: 13, h: 8.5, delayMs: 90, durMs: 1700, color: '#FFFDFB' },
+  { dx: -112, dy: 78, rot: -126, w: 12, h: 7.5, delayMs: 140, durMs: 1780, color: '#F5DFDD' },
+  { dx: 116, dy: 74, rot: 132, w: 12.5, h: 8, delayMs: 120, durMs: 1750, color: '#E5BC9B' },
+  { dx: -52, dy: -152, rot: -22, w: 11, h: 7, delayMs: 160, durMs: 1820, color: '#FFFFFF' },
+  { dx: 58, dy: -148, rot: 26, w: 11, h: 7, delayMs: 180, durMs: 1840, color: '#D6DEC8' },
   { dx: -86, dy: -134, rot: -62, w: 10, h: 6.5, delayMs: 210, durMs: 1860, color: '#E5BC9B' },
-  { dx: 92, dy: -128, rot: 64, w: 10, h: 6.5, delayMs: 195, durMs: 1850, color: '#B02B48' },
-  { dx: -134, dy: 34, rot: -96, w: 10.5, h: 7, delayMs: 230, durMs: 1900, color: '#FCE8EC' },
-  { dx: 138, dy: 38, rot: 98, w: 10.5, h: 7, delayMs: 220, durMs: 1880, color: '#C84462' },
-  { dx: -44, dy: 126, rot: -144, w: 9.5, h: 6, delayMs: 250, durMs: 1920, color: '#E5BC9B' },
-  { dx: 48, dy: 122, rot: 148, w: 9.5, h: 6, delayMs: 260, durMs: 1940, color: '#FADEE3' },
-  { dx: -16, dy: -162, rot: -12, w: 9, h: 6, delayMs: 280, durMs: 1960, color: '#B83350' },
-  { dx: 22, dy: 136, rot: 162, w: 9, h: 6, delayMs: 295, durMs: 1980, color: '#FFF5F7' },
+  { dx: 92, dy: -128, rot: 64, w: 10, h: 6.5, delayMs: 195, durMs: 1850, color: '#FDF4F0' },
+  { dx: -134, dy: 34, rot: -96, w: 10.5, h: 7, delayMs: 230, durMs: 1900, color: '#FFF8F4' },
+  { dx: 138, dy: 38, rot: 98, w: 10.5, h: 7, delayMs: 220, durMs: 1880, color: '#DDA985' },
+  { dx: -44, dy: 126, rot: -144, w: 9.5, h: 6, delayMs: 250, durMs: 1920, color: '#F4DFC8' },
+  { dx: 48, dy: 122, rot: 148, w: 9.5, h: 6, delayMs: 260, durMs: 1940, color: '#FFFBF7' },
+  { dx: -16, dy: -162, rot: -12, w: 9, h: 6, delayMs: 280, durMs: 1960, color: '#C6D2BC' },
+  { dx: 22, dy: 136, rot: 162, w: 9, h: 6, delayMs: 295, durMs: 1980, color: '#FFF5F2' },
 ];
 
 /** Gentle ambient candlelight rose-gold dust motes on Scene 0 */
@@ -933,22 +934,22 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               {/* Double Rose-Gold Geometric Polygon Framing Scene 0 (Matches Body 1:1!) */}
               <DoubleRoseGoldPolygonWireframe className="absolute inset-x-3 inset-y-4 z-[2] h-[calc(100%-32px)] w-[calc(100%-24px)] opacity-75" />
 
-              {/* Top-Right & Bottom-Left True-Alpha Crimson & Blush Rose Clusters Embracing Polygon */}
+              {/* Distinct Asymmetric Ivory Orchid (TR) & Pearl Magnolia (BL) Clusters Embracing Polygon */}
               <img
-                src={BURGUNDY_ROSE_CLUSTER_ART}
+                src={BURGUNDY_ORCHID_MAGNOLIA_TR}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
                 style={{
                   transform: isUntying
-                    ? 'rotate(180deg) translate3d(-4px, -4px, 0) scale(1.02)'
-                    : 'rotate(180deg) translate3d(0, 0, 0) scale(1)',
+                    ? 'translate3d(4px, -4px, 0) scale(1.02)'
+                    : 'translate3d(0, 0, 0) scale(1)',
                   transition: 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="pointer-events-none absolute -right-4 -top-3 z-[3] w-48 opacity-95 sm:w-52"
+                className="pointer-events-none absolute -right-3 -top-2 z-[3] w-48 opacity-95 sm:w-52"
               />
               <img
-                src={BURGUNDY_ROSE_CLUSTER_ART}
+                src={BURGUNDY_ORCHID_MAGNOLIA_BL}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -958,7 +959,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                     : 'translate3d(0, 0, 0) scale(1)',
                   transition: 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="pointer-events-none absolute -bottom-3 -left-4 z-[3] w-48 opacity-95 sm:w-52"
+                className="pointer-events-none absolute -bottom-2 -left-3 z-[3] w-48 opacity-95 sm:w-52"
               />
 
               {/* Ambient Floating Rose-Gold Candlelight Motes */}
@@ -1142,14 +1143,14 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       {/* Double Rose-Gold Geometric Polygon Inside Rising Card! */}
                       <DoubleRoseGoldPolygonWireframe compact className="absolute inset-2 h-[calc(100%-16px)] w-[calc(100%-16px)]" />
                       <img
-                        src={BURGUNDY_ROSE_CLUSTER_ART}
+                        src={BURGUNDY_ORCHID_MAGNOLIA_TR}
                         alt=""
-                        className="pointer-events-none absolute -right-2 -top-2 w-24 rotate-180 opacity-90"
+                        className="pointer-events-none absolute -right-1.5 -top-1.5 w-24 opacity-95"
                       />
                       <img
-                        src={BURGUNDY_ROSE_CLUSTER_ART}
+                        src={BURGUNDY_ORCHID_MAGNOLIA_BL}
                         alt=""
-                        className="pointer-events-none absolute -bottom-2 -left-2 w-24 opacity-90"
+                        className="pointer-events-none absolute -bottom-1.5 -left-1.5 w-24 opacity-95"
                       />
 
                       <span
@@ -1358,22 +1359,22 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               {/* Double Intersecting 7-Faceted Rose-Gold Polygon Wireframe */}
               <DoubleRoseGoldPolygonWireframe className="absolute inset-0 z-10 h-full w-full" />
 
-              {/* Top-Right True-Alpha Crimson & Blush Rose Cluster Overlapping Polygon */}
+              {/* Top-Right True-Alpha Ivory Phalaenopsis Orchid & Magnolia Cascade Overlapping Polygon */}
               <img
-                src={BURGUNDY_ROSE_CLUSTER_ART}
+                src={BURGUNDY_ORCHID_MAGNOLIA_TR}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -right-5 -top-4 z-20 w-56 rotate-180 sm:w-60"
+                className="pointer-events-none absolute -right-3 -top-3 z-20 w-56 sm:w-60"
               />
 
-              {/* Bottom-Left True-Alpha Crimson & Blush Rose Cluster Overlapping Polygon */}
+              {/* Bottom-Left True-Alpha Pearl Magnolia & Orchid Spray Overlapping Polygon */}
               <img
-                src={BURGUNDY_ROSE_CLUSTER_ART}
+                src={BURGUNDY_ORCHID_MAGNOLIA_BL}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -bottom-4 -left-5 z-20 w-56 sm:w-60"
+                className="pointer-events-none absolute -bottom-3 -left-3 z-20 w-56 sm:w-60"
               />
 
               {/* Center Typography Directly on Deep Burgundy #470A14 */}
@@ -1490,10 +1491,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               <section className="relative overflow-hidden px-5 py-8 text-center">
                 {/* Soft Edge Floral Whisper */}
                 <img
-                  src={BURGUNDY_ROSE_CLUSTER_ART}
+                  src={BURGUNDY_ORCHID_MAGNOLIA_TR}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 top-12 z-0 w-52 rotate-180 opacity-45"
+                  className="pointer-events-none absolute -right-24 top-12 z-0 w-52 opacity-40"
                 />
 
                 <div className="relative z-10">
@@ -1687,10 +1688,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative overflow-hidden px-5 py-8 text-center">
                 <img
-                  src={BURGUNDY_ROSE_CLUSTER_ART}
+                  src={BURGUNDY_ORCHID_MAGNOLIA_BL}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -left-24 top-20 z-0 w-52 opacity-45"
+                  className="pointer-events-none absolute -left-24 top-20 z-0 w-52 opacity-40"
                 />
 
                 <div className="relative z-10">
@@ -2018,10 +2019,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative overflow-hidden px-5 py-8">
                 <img
-                  src={BURGUNDY_ROSE_CLUSTER_ART}
+                  src={BURGUNDY_ORCHID_MAGNOLIA_TR}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 bottom-4 z-0 w-52 rotate-180 opacity-45"
+                  className="pointer-events-none absolute -right-24 bottom-4 z-0 w-52 opacity-40"
                 />
 
                 <div className="relative z-10">
@@ -2187,10 +2188,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               <BurgundyReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
                 <section className="relative overflow-hidden px-6 py-8">
                   <img
-                    src={BURGUNDY_ROSE_CLUSTER_ART}
+                    src={BURGUNDY_ORCHID_MAGNOLIA_BL}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute -left-24 top-32 z-0 w-48 opacity-40"
+                    className="pointer-events-none absolute -left-24 top-32 z-0 w-48 opacity-36"
                   />
 
                   <div className="relative z-10 mx-auto max-w-[348px]">

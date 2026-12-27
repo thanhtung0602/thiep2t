@@ -11,7 +11,6 @@ import {
   Navigation,
   PenLine,
   RotateCcw,
-  Sparkles,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -915,7 +914,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)] sm:ring-1 sm:ring-[#E5BC9B]/28'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
         }`}
       >
         <UniversalTextEditLayer
@@ -937,7 +936,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:py-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',
@@ -956,20 +955,12 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   : 'opacity 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 880ms cubic-bezier(0.22, 1, 0.36, 1)',
                 willChange: 'opacity, transform',
               }}
-              className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-5 pb-7 pt-9 select-none sm:pb-9 sm:pt-10 ${
+              className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 py-8 select-none ${
                 isMobileFrame
                   ? ''
-                  : 'max-w-[440px] sm:rounded-t-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)] sm:ring-1 sm:ring-[#E5BC9B]/28'
+                  : 'max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
               }`}
             >
-              {/* Double Rose-Gold Geometric Polygon Framing Scene 0 (Matches Body 1:1!) */}
-              <DoubleRoseGoldPolygonWireframe className="absolute inset-x-3 inset-y-4 z-[2] h-[calc(100%-32px)] w-[calc(100%-24px)] opacity-75" />
-
-              {/* Top Rose-Gold Interlocking Rings Crest Breaking Top Polygon Edge */}
-              <div className="pointer-events-none absolute left-1/2 top-4 z-[3] -translate-x-1/2 rounded-full bg-[#470A14] px-2.5">
-                <RoseGoldWeddingCrest className="h-7 w-20 opacity-95" />
-              </div>
-
               {/* Ambient Floating Rose-Gold Candlelight Motes */}
               {!reducedMotion &&
                 AMBIENT_CANDLE_MOTES.map((mote, i) => (
@@ -989,54 +980,8 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   />
                 ))}
 
-              {/* 1. TOP FRAMELESS CALLIGRAPHY HEADER DIRECTLY ON BURGUNDY CANVAS */}
-              <div
-                style={{
-                  opacity: isCardGliding ? 0 : isUntying ? 0.45 : 1,
-                  transform: isCardGliding
-                    ? 'translate3d(0, -16px, 0)'
-                    : isUntying
-                      ? 'translate3d(0, -6px, 0)'
-                      : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 580ms ease-out, transform 640ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="relative z-20 mt-3 flex flex-col items-center px-4 text-center"
-              >
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#E5BC9B]"
-                >
-                  SAVE THE DATE
-                </p>
-
-                <p
-                  style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-2 px-2 text-[33px] leading-[1.28] text-[#FFF9F8] drop-shadow-[0_2px_10px_rgba(24,2,6,0.45)] sm:text-[37px]"
-                >
-                  {brideShort}{' '}
-                  <span className="mx-1 text-[25px] text-[#E5BC9B]">&amp;</span>{' '}
-                  {groomShort}
-                </p>
-
-                {effectiveGuestName ? (
-                  <p
-                    style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-1.5 border-b border-[#E5BC9B]/45 pb-0.5 text-[12.5px] italic tracking-wide text-[#FADEE3]"
-                  >
-                    Trân trọng kính mời: <strong className="font-semibold not-italic text-white">{effectiveGuestName}</strong>
-                  </p>
-                ) : (
-                  <p
-                    style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-1 text-[11.5px] font-medium tracking-[0.26em] text-[#ECC8CE]"
-                  >
-                    {dateParts.dayPadded} • {dateParts.monthPadded} • {dateParts.year}
-                  </p>
-                )}
-              </div>
-
-              {/* 2. CENTER STUDIO-PHOTOGRAPHED BURGUNDY COTTON ENVELOPE & FROSTED VELLUM SASH */}
-              <div className="relative z-30 my-auto flex w-full flex-col items-center justify-center py-2">
+              {/* CENTER STUDIO-PHOTOGRAPHED BURGUNDY COTTON ENVELOPE & FROSTED VELLUM SASH ONLY */}
+              <div className="relative z-30 flex w-full flex-col items-center justify-center">
                 {/* Warm Rose-Gold Candlelight Bloom Behind Envelope on Untie */}
                 <div
                   aria-hidden="true"
@@ -1309,42 +1254,40 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                 </button>
               </div>
 
-              {/* 3. MINIMALIST ROSE-GOLD HAIRLINE OPEN PROMPT & CALLA LILY BASE BOUQUET */}
-              <div
+              {/* WHISPER-SOFT BORDERLESS TAP CUE BELOW CENTERED ENVELOPE */}
+              <p
                 style={{
-                  opacity: isUntying ? 0 : 1,
-                  transform: isUntying ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 380ms ease-out, transform 460ms ease-out',
+                  fontFamily: resolvedHeadingFont,
+                  opacity: isUntying ? 0 : 0.78,
+                  transform: isUntying ? 'translate3d(0, 8px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 360ms ease-out, transform 420ms ease-out',
                 }}
-                className="relative z-20 flex flex-col items-center text-center"
+                onClick={handleOpenEnvelope}
+                className="relative z-20 mt-7 cursor-pointer text-[11px] font-medium uppercase tracking-[0.3em] text-[#E5BC9B]"
               >
-                <button
-                  type="button"
-                  onClick={handleOpenEnvelope}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#E5BC9B]/75 bg-[#5A0E1B]/75 px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#FFF7F4] shadow-[0_12px_28px_-10px_rgba(12,1,4,0.65)] transition duration-300 hover:-translate-y-0.5 hover:border-[#F2CFAF] hover:bg-[#6D1222] active:scale-97"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#E5BC9B]" />
-                  <span>Chạm Mở Phong Bì Thiệp</span>
-                </button>
-                <img
-                  src={BURGUNDY_CALLA_BOUQUET}
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  className="pointer-events-none mt-2 w-44 opacity-95 sm:w-48"
-                />
-              </div>
+                Chạm mở phong bì
+              </p>
             </section>
           </div>
         )}
 
         {/* ======================================================================
             MAIN CONTINUOUS FRAMELESS DEEP BURGUNDY INVITATION BODY
-            Every section sits directly on #470A14 — ZERO calendar/time/card boxes!
+            Strictly hidden until the envelope opens — reveals smoothly on open!
            ====================================================================== */}
         <main
           aria-hidden={!isOpen}
-          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+          style={{
+            opacity: isOpen || isDissolving ? 1 : 0,
+            transition: reducedMotion ? 'none' : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className={`relative z-10 pb-24 ${
+            !isOpen && !isDissolving
+              ? 'pointer-events-none invisible select-none'
+              : !isOpen
+                ? 'pointer-events-none select-none'
+                : 'visible'
+          }`}
         >
           {/* --------------------------------------------------------------------
               ZONE 1: ICONIC DOUBLE ROSE-GOLD GEOMETRIC POLYGON & FLORAL WREATH HERO

@@ -1729,55 +1729,64 @@ export const PorcelainHydrangeaOrchidView: React.FC<PorcelainHydrangeaOrchidView
                   </h2>
                 </div>
 
-                <div className="mt-5 space-y-3">
-                  {galleryPhotos[0] && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
-                      }
-                      className="group relative block aspect-[4/4.6] w-full cursor-pointer overflow-hidden rounded-[24px] border border-[#B89758]/70 bg-white p-1.5 shadow-[0_20px_44px_-22px_rgba(24,45,70,0.26)]"
-                    >
-                      <img
-                        src={galleryPhotos[0]}
-                        alt="Ảnh cưới nổi bật"
-                        loading="lazy"
-                        className="h-full w-full rounded-[18px] object-cover object-top transition duration-700 group-hover:scale-[1.03]"
-                      />
-                    </button>
-                  )}
+                {(() => {
+                  const hasLeadPortrait = galleryPhotos.length % 2 === 1;
+                  const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
+                  const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
+                  const getPhotoPosition = (photoUrl: string) => {
+                    const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
+                    return f ? `${f.x}% ${f.y}%` : '50% 22%';
+                  };
+                  return (
+                    <div className="mt-5 space-y-3">
+                      {leadPhoto && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
+                          }
+                          className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[24px] border border-[#B89758]/70 bg-white p-1.5 shadow-[0_20px_44px_-22px_rgba(24,45,70,0.26)]"
+                        >
+                          <img
+                            src={leadPhoto}
+                            alt="Ảnh cưới nổi bật"
+                            loading="lazy"
+                            style={{ objectPosition: getPhotoPosition(leadPhoto) }}
+                            className="h-full w-full rounded-[18px] object-cover transition duration-700 group-hover:scale-[1.03]"
+                          />
+                        </button>
+                      )}
 
-                  {galleryPhotos.length > 1 && (
-                    <div className="grid grid-cols-2 gap-3">
-                      {galleryPhotos.slice(1).map((url, offset, restArr) => {
-                        const realIdx = offset + 1;
-                        const isOddFinisher =
-                          restArr.length % 2 === 1 && offset === restArr.length - 1;
-                        return (
-                          <button
-                            key={`${url}-${realIdx}`}
-                            type="button"
-                            onClick={() =>
-                              isEditing
-                                ? onSelectImageAsset?.(`gallery:${realIdx}`)
-                                : setLightboxIdx(realIdx)
-                            }
-                            className={`group relative w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#C8D9EA] bg-white p-1.5 shadow-[0_14px_30px_-18px_rgba(24,45,70,0.2)] ${
-                              isOddFinisher ? 'col-span-2 aspect-[16/10]' : 'aspect-[3/4]'
-                            }`}
-                          >
-                            <img
-                              src={url}
-                              alt={`Khoảnh khắc cưới ${realIdx + 1}`}
-                              loading="lazy"
-                              className="h-full w-full rounded-[14px] object-cover object-top transition duration-500 group-hover:scale-[1.04]"
-                            />
-                          </button>
-                        );
-                      })}
+                      {gridPhotos.length > 0 && (
+                        <div className="grid grid-cols-2 gap-3">
+                          {gridPhotos.map((url, offset) => {
+                            const realIdx = hasLeadPortrait ? offset + 1 : offset;
+                            return (
+                              <button
+                                key={`${url}-${realIdx}`}
+                                type="button"
+                                onClick={() =>
+                                  isEditing
+                                    ? onSelectImageAsset?.(`gallery:${realIdx}`)
+                                    : setLightboxIdx(realIdx)
+                                }
+                                className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#C8D9EA] bg-white p-1.5 shadow-[0_14px_30px_-18px_rgba(24,45,70,0.2)]"
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Khoảnh khắc cưới ${realIdx + 1}`}
+                                  loading="lazy"
+                                  style={{ objectPosition: getPhotoPosition(url) }}
+                                  className="h-full w-full rounded-[14px] object-cover transition duration-500 group-hover:scale-[1.04]"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  );
+                })()}
               </section>
             </PorcelainReveal>
           )}

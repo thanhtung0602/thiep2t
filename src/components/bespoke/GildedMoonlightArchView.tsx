@@ -2084,7 +2084,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                         }}
                         className={`group relative cursor-pointer overflow-hidden border border-[#E6D1A6] bg-[#EFE6D6] shadow-xs ${
                           isOddFinisher
-                            ? 'col-span-2 aspect-[16/10] rounded-[18px]'
+                            ? 'col-span-2 aspect-[3/4] rounded-t-[140px] rounded-b-[18px]'
                             : idx === 0 || idx === 3
                               ? 'aspect-[3/4] rounded-t-[80px] rounded-b-[14px]'
                               : 'aspect-[3/4] rounded-[16px]'

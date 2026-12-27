@@ -1904,57 +1904,75 @@ export const WatercolorAltarCanopyView: React.FC<WatercolorAltarCanopyViewProps>
                   </h2>
                 </div>
 
-                <div className="mt-5 space-y-3.5">
-                  {galleryPhotos[0] && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
-                      }
-                      className="group relative block aspect-[4/4.8] w-full cursor-pointer overflow-hidden rounded-t-[180px] rounded-b-[22px] border border-[#C59F64]/85 bg-white p-2 shadow-[0_20px_46px_-22px_rgba(58,44,38,0.28)]"
-                    >
-                      <div className="h-full w-full overflow-hidden rounded-t-[172px] rounded-b-[16px]">
-                        <img
-                          src={galleryPhotos[0]}
-                          alt="Ảnh cưới nổi bật"
-                          loading="lazy"
-                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    </button>
-                  )}
-
-                  {galleryPhotos.length > 1 && (
-                    <div className="grid grid-cols-2 gap-3">
-                      {galleryPhotos.slice(1).map((url, offset, restArr) => {
-                        const realIdx = offset + 1;
-                        const isOddFinisher =
-                          restArr.length % 2 === 1 && offset === restArr.length - 1;
-                        return (
-                          <button
-                            key={`${url}-${realIdx}`}
-                            type="button"
-                            onClick={() =>
-                              isEditing
-                                ? onSelectImageAsset?.(`gallery:${realIdx}`)
-                                : setLightboxIdx(realIdx)
-                            }
-                            className={`group relative w-full cursor-pointer overflow-hidden rounded-[20px] border border-[#DFC9A8]/90 bg-white p-1.5 shadow-[0_14px_30px_-18px_rgba(58,44,38,0.22)] ${
-                              isOddFinisher ? 'col-span-2 aspect-[16/10]' : 'aspect-[3/4]'
-                            }`}
-                          >
+                {(() => {
+                  const hasLeadPortrait = galleryPhotos.length % 2 === 1;
+                  const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
+                  const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
+                  const getPhotoPosition = (photoUrl: string) => {
+                    const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
+                    return f ? `${f.x}% ${f.y}%` : '50% 22%';
+                  };
+                  return (
+                    <div className="mt-5 space-y-3.5">
+                      {leadPhoto && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
+                          }
+                          className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[180px] rounded-b-[22px] border border-[#C59F64]/85 bg-white p-2 shadow-[0_20px_46px_-22px_rgba(58,44,38,0.28)]"
+                        >
+                          <div className="h-full w-full overflow-hidden rounded-t-[172px] rounded-b-[16px]">
                             <img
-                              src={url}
-                              alt={`Khoảnh khắc cưới ${realIdx + 1}`}
+                              src={leadPhoto}
+                              alt="Ảnh cưới nổi bật"
                               loading="lazy"
-                              className="h-full w-full rounded-[14px] object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+                              style={{ objectPosition: getPhotoPosition(leadPhoto) }}
+                              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                             />
-                          </button>
-                        );
-                      })}
+                          </div>
+                        </button>
+                      )}
+
+                      {gridPhotos.length > 0 && (
+                        <div className="grid grid-cols-2 gap-3">
+                          {gridPhotos.map((url, offset) => {
+                            const realIdx = hasLeadPortrait ? offset + 1 : offset;
+                            const isArchAccent = !hasLeadPortrait && (offset === 0 || offset === 3);
+                            return (
+                              <button
+                                key={`${url}-${realIdx}`}
+                                type="button"
+                                onClick={() =>
+                                  isEditing
+                                    ? onSelectImageAsset?.(`gallery:${realIdx}`)
+                                    : setLightboxIdx(realIdx)
+                                }
+                                className={`group relative aspect-[3/4] w-full cursor-pointer overflow-hidden border border-[#DFC9A8]/90 bg-white p-1.5 shadow-[0_14px_30px_-18px_rgba(58,44,38,0.22)] ${
+                                  isArchAccent
+                                    ? 'rounded-t-[90px] rounded-b-[18px]'
+                                    : 'rounded-[20px]'
+                                }`}
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Khoảnh khắc cưới ${realIdx + 1}`}
+                                  loading="lazy"
+                                  style={{ objectPosition: getPhotoPosition(url) }}
+                                  className={`h-full w-full object-cover transition duration-500 group-hover:scale-[1.04] ${
+                                    isArchAccent
+                                      ? 'rounded-t-[84px] rounded-b-[12px]'
+                                      : 'rounded-[14px]'
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  );
+                })()}
               </section>
             </WatercolorReveal>
           )}

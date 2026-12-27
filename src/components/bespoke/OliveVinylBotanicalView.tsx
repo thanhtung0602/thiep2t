@@ -2174,7 +2174,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                 onClick={() => onSelectEditSection?.('hero')}
                 className="mt-8 w-full px-3"
               >
-                {/* Wide Landscape Photo 1 */}
+                {/* Featured Editorial Portrait Photo 1 */}
                 <InlinePhotoFrame
                   src={photoHero}
                   alt="Ảnh cưới nổi bật"
@@ -2182,7 +2182,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   onUpload={onDirectUploadOlivePhoto}
                   uploading={uploadingPhotoSlot === 'heroPhotoUrl'}
                   onZoom={setLightboxUrl}
-                  className="aspect-[16/10] w-full rounded-[6px] bg-[#E8E2D5] shadow-sm"
+                  className="aspect-[4/4.4] w-full rounded-[8px] bg-[#E8E2D5] shadow-sm"
                 />
 
                 {/* 3-Column Vertical Portrait Triptych */}
@@ -2220,7 +2220,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   </p>
                 </div>
 
-                {/* Wide Celebration Photo 2 */}
+                {/* Celebration Portrait Photo 2 */}
                 <InlinePhotoFrame
                   src={galleryPhotos[5]}
                   alt="Khoảnh khắc hạnh phúc"
@@ -2228,7 +2228,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   onUpload={onDirectUploadOlivePhoto}
                   uploading={uploadingPhotoSlot === 'gallery:5'}
                   onZoom={setLightboxUrl}
-                  className="aspect-[16/10] w-full rounded-[6px] bg-[#E8E2D5] shadow-sm"
+                  className="aspect-[4/4.4] w-full rounded-[8px] bg-[#E8E2D5] shadow-sm"
                 />
               </section>
 

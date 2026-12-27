@@ -1861,57 +1861,64 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     </h2>
                   </div>
 
-                  <div className="mt-5 space-y-3">
-                    {galleryPhotos[0] && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
-                        }
-                        className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#CCA86A] bg-white p-1.5 shadow-xs"
-                      >
-                        <img
-                          src={galleryPhotos[0]}
-                          alt="Ảnh cưới nổi bật"
-                          loading="lazy"
-                          className="h-full w-full rounded-t-[162px] rounded-b-[11px] object-cover object-top transition duration-500 group-hover:scale-[1.02]"
-                        />
-                      </button>
-                    )}
+                  {(() => {
+                    const hasLeadPortrait = galleryPhotos.length % 2 === 1;
+                    const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
+                    const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
+                    const getPhotoPosition = (photoUrl: string) => {
+                      const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
+                      return f ? `${f.x}% ${f.y}%` : '50% 22%';
+                    };
+                    return (
+                      <div className="mt-5 space-y-3">
+                        {leadPhoto && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
+                            }
+                            className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#CCA86A] bg-white p-1.5 shadow-xs"
+                          >
+                            <img
+                              src={leadPhoto}
+                              alt="Ảnh cưới nổi bật"
+                              loading="lazy"
+                              style={{ objectPosition: getPhotoPosition(leadPhoto) }}
+                              className="h-full w-full rounded-t-[162px] rounded-b-[11px] object-cover transition duration-500 group-hover:scale-[1.02]"
+                            />
+                          </button>
+                        )}
 
-                    {galleryPhotos.length > 1 && (
-                      <div className="grid grid-cols-2 gap-3">
-                        {galleryPhotos.slice(1).map((url, offset, restArr) => {
-                          const realIdx = offset + 1;
-                          const isOddFinisher =
-                            restArr.length % 2 === 1 && offset === restArr.length - 1;
-                          return (
-                            <button
-                              key={`${url}-${realIdx}`}
-                              type="button"
-                              onClick={() =>
-                                isEditing
-                                  ? onSelectImageAsset?.(`gallery:${realIdx}`)
-                                  : setLightboxIdx(realIdx)
-                              }
-                              className={`group relative w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs ${
-                                isOddFinisher
-                                  ? 'col-span-2 aspect-[16/10]'
-                                  : 'aspect-[3/4]'
-                              }`}
-                            >
-                              <img
-                                src={url}
-                                alt={`Khoảnh khắc cưới ${realIdx + 1}`}
-                                loading="lazy"
-                                className="h-full w-full rounded-[10px] object-cover object-top transition duration-500 group-hover:scale-[1.03]"
-                              />
-                            </button>
-                          );
-                        })}
+                        {gridPhotos.length > 0 && (
+                          <div className="grid grid-cols-2 gap-3">
+                            {gridPhotos.map((url, offset) => {
+                              const realIdx = hasLeadPortrait ? offset + 1 : offset;
+                              return (
+                                <button
+                                  key={`${url}-${realIdx}`}
+                                  type="button"
+                                  onClick={() =>
+                                    isEditing
+                                      ? onSelectImageAsset?.(`gallery:${realIdx}`)
+                                      : setLightboxIdx(realIdx)
+                                  }
+                                  className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs"
+                                >
+                                  <img
+                                    src={url}
+                                    alt={`Khoảnh khắc cưới ${realIdx + 1}`}
+                                    loading="lazy"
+                                    style={{ objectPosition: getPhotoPosition(url) }}
+                                    className="h-full w-full rounded-[10px] object-cover transition duration-500 group-hover:scale-[1.03]"
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </JadeBotanicalCard>
               </section>
             </JadeReveal>

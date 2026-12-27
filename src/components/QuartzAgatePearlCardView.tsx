@@ -1696,7 +1696,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                             'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
                           willChange: 'transform, opacity',
                         }}
-                        className={`group absolute aspect-[3/4.45] w-[198px] cursor-pointer overflow-hidden bg-[#EAE8DF] sm:w-[214px] ${
+                        className={`group absolute aspect-[3/4] w-[204px] cursor-pointer overflow-hidden bg-[#EAE8DF] sm:w-[220px] ${
                           offset === 0
                             ? 'rounded-[12px] shadow-[0_22px_44px_-12px_rgba(28,34,20,0.45)]'
                             : 'rounded-[8px] shadow-md'
@@ -1706,7 +1706,12 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                           src={src}
                           alt={`Ảnh cưới ${idx + 1}`}
                           loading="lazy"
-                          className="h-full w-full object-cover object-top"
+                          style={{
+                            objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
+                              ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
+                              : '50% 22%',
+                          }}
+                          className="h-full w-full object-cover"
                         />
                         {offset === 0 && isEditing && onSelectImageAsset && (
                           <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">

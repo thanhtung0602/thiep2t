@@ -637,8 +637,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
       opts?: { portraitAspect?: string; wideAspect?: string; desktopTwoColAspect?: string }
     ): { spanClass: string; aspectClass: string } => {
       const portraitAspect = opts?.portraitAspect || 'aspect-[3/4]';
-      const wideAspect = opts?.wideAspect || 'aspect-[16/10]';
-      const desktopTwoColAspect = opts?.desktopTwoColAspect || 'sm:aspect-[4/3.8]';
+      const wideAspect = opts?.wideAspect || 'aspect-[4/4.5]';
+      const desktopTwoColAspect = opts?.desktopTwoColAspect || 'sm:aspect-[4/4.4]';
 
       const isMobileOrphan = count === 1 || (count % 2 === 1 && idx === count - 1);
       const mobileSpan = isMobileOrphan ? 'col-span-2' : 'col-span-1';
@@ -688,11 +688,11 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             }`}
           >
             {gallery.map((url, idx) => {
-              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const focal = focalPoints?.[url] || { x: 50, y: 24 };
               const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
                 portraitAspect: 'aspect-[3/4]',
-                wideAspect: 'aspect-[16/10]',
-                desktopTwoColAspect: 'sm:aspect-[4/4.2]',
+                wideAspect: 'aspect-[4/4.6]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.5]',
               });
               return (
                 <div
@@ -736,7 +736,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
     // === NEW MODERN LAYOUT 2: BENTO COLLAGE LUXURY (Bento Collage Tạp Chí) ===
     if (signature.stageMode === 'bento-collage-luxury') {
       const renderBentoTile = (url: string, idx: number, extraClass: string) => {
-        const focal = focalPoints?.[url] || { x: 50, y: 50 };
+        const focal = focalPoints?.[url] || { x: 50, y: 24 };
         return (
           <div
             key={`bento-${idx}-${url.slice(0, 24)}`}
@@ -782,9 +782,9 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 </>
               ) : (
                 <>
-                  {topHero[0] && renderBentoTile(topHero[0], 0, 'col-span-2 aspect-[16/11]')}
-                  {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/3.7]')}
-                  {topHero[2] && renderBentoTile(topHero[2], 2, 'aspect-[3/3.7]')}
+                  {topHero[0] && renderBentoTile(topHero[0], 0, 'col-span-2 aspect-[3/4]')}
+                  {topHero[1] && renderBentoTile(topHero[1], 1, 'aspect-[3/4]')}
+                  {topHero[2] && renderBentoTile(topHero[2], 2, 'aspect-[3/4]')}
                 </>
               )}
             </div>
@@ -795,18 +795,18 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   topHero[0],
                   0,
                   topHero.length === 1
-                    ? 'sm:col-span-12 aspect-[16/10]'
-                    : 'sm:col-span-7 sm:row-span-2 aspect-[4/4.3] sm:aspect-auto sm:min-h-[380px]'
+                    ? 'sm:col-span-12 aspect-[4/4.6]'
+                    : 'sm:col-span-7 sm:row-span-2 aspect-[3/4] sm:aspect-auto sm:min-h-[420px]'
                 )}
               {topHero[1] &&
                 renderBentoTile(
                   topHero[1],
                   1,
                   topHero.length === 2
-                    ? 'sm:col-span-5 sm:row-span-2 aspect-[4/4.3] sm:aspect-auto sm:min-h-[380px]'
-                    : 'sm:col-span-5 aspect-[4/3.1]'
+                    ? 'sm:col-span-5 sm:row-span-2 aspect-[3/4] sm:aspect-auto sm:min-h-[420px]'
+                    : 'sm:col-span-5 aspect-[4/3.8]'
                 )}
-              {topHero[2] && renderBentoTile(topHero[2], 2, 'sm:col-span-5 aspect-[4/3.1]')}
+              {topHero[2] && renderBentoTile(topHero[2], 2, 'sm:col-span-5 aspect-[4/3.8]')}
             </div>
           )}
 
@@ -823,9 +823,9 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   offset,
                   restPhotos.length,
                   {
-                    portraitAspect: 'aspect-[4/4.6]',
-                    wideAspect: 'aspect-[16/10]',
-                    desktopTwoColAspect: 'sm:aspect-[4/3.8]',
+                    portraitAspect: 'aspect-[3/4]',
+                    wideAspect: 'aspect-[4/4.5]',
+                    desktopTwoColAspect: 'sm:aspect-[4/4.4]',
                   }
                 );
                 return renderBentoTile(url, idx, `${spanClass} ${aspectClass}`);
@@ -852,11 +852,11 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             }`}
           >
             {gallery.map((url, idx) => {
-              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const focal = focalPoints?.[url] || { x: 50, y: 24 };
               const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
-                portraitAspect: 'aspect-[3/4.35]',
-                wideAspect: 'aspect-[16/10]',
-                desktopTwoColAspect: 'sm:aspect-[4/4.5]',
+                portraitAspect: 'aspect-[3/4]',
+                wideAspect: 'aspect-[4/4.6]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.6]',
               });
               const centerElevate =
                 !isMobileFrame && total % 3 === 0 && idx % 3 === 1 ? 'sm:-translate-y-2' : '';
@@ -919,12 +919,12 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
             }`}
           >
             {gallery.map((url, idx) => {
-              const focal = focalPoints?.[url] || { x: 50, y: 50 };
+              const focal = focalPoints?.[url] || { x: 50, y: 24 };
               const tiltClass = tilts[idx % tilts.length];
               const { spanClass, aspectClass } = getBalancedTileClasses(idx, total, {
-                portraitAspect: 'aspect-[4/4.7]',
-                wideAspect: 'aspect-[16/10]',
-                desktopTwoColAspect: 'sm:aspect-[4/4.3]',
+                portraitAspect: 'aspect-[3/4]',
+                wideAspect: 'aspect-[4/4.6]',
+                desktopTwoColAspect: 'sm:aspect-[4/4.5]',
               });
               return (
                 <div
@@ -1087,20 +1087,20 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
               >
                 {gallery.map((thumbUrl, idx) => {
                   const active = idx === safeIndex;
-                  const f = focalPoints?.[thumbUrl] || { x: 50, y: 50 };
+                  const f = focalPoints?.[thumbUrl] || { x: 50, y: 24 };
                   const isMdOrphan = !isMobileFrame && total % 2 === 1 && idx === total - 1;
                   const mobileColsClass =
                     isMobileFrame && (total === 2 || total === 4)
-                      ? 'col-span-1 aspect-[4/4.2]'
+                      ? 'col-span-1 aspect-[3/4]'
                       : total === 2 || total === 4
-                        ? 'col-span-3 aspect-[4/4.2]'
+                        ? 'col-span-3 aspect-[3/4]'
                         : total % 3 === 0
-                          ? 'col-span-2 aspect-[4/4.2]'
+                          ? 'col-span-2 aspect-[3/4]'
                           : total % 3 === 2 && idx >= total - 2
-                            ? 'col-span-3 aspect-[16/11]'
+                            ? 'col-span-3 aspect-[4/4.2]'
                             : total % 3 === 1 && idx >= total - 4
-                              ? 'col-span-3 aspect-[16/11]'
-                              : 'col-span-2 aspect-[4/4.2]';
+                              ? 'col-span-3 aspect-[4/4.2]'
+                              : 'col-span-2 aspect-[3/4]';
                   return (
                     <button
                       key={`split-thumb-${idx}-${thumbUrl.slice(0, 20)}`}
@@ -1113,8 +1113,8 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       aria-label={`Chọn ảnh ${idx + 1}`}
                       className={`group relative w-full cursor-pointer overflow-hidden rounded-[14px] border p-1 transition-all duration-300 ${mobileColsClass} ${
                         isMdOrphan
-                          ? 'md:col-span-2 md:aspect-[16/8.2]'
-                          : 'md:col-span-1 md:aspect-[4/4.2]'
+                          ? 'md:col-span-2 md:aspect-[4/3.6]'
+                          : 'md:col-span-1 md:aspect-[3/4]'
                       } ${
                         active
                           ? 'border-[#C5A059] bg-white shadow-md ring-2 ring-[#C5A059]/45'

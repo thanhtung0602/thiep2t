@@ -4608,6 +4608,84 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): The Wedding Post — Tờ Báo Cưới Cổ Điển & Bưu Thiếp */}
+      {layout === 'vn-bao-cuoi-the-wedding-post' && (
+        <div
+          style={{
+            backgroundColor: '#F4F1EA',
+            backgroundImage:
+              'radial-gradient(ellipse at 50% 18%, rgba(255,253,248,0.75) 0%, rgba(244,241,234,0) 68%)',
+          }}
+          className="relative flex h-full w-full flex-col justify-between overflow-hidden px-3 py-3 text-center text-[#181715]"
+        >
+          {/* Running Editorial Dateline + Double Newspaper Rules */}
+          <div className="relative z-20 w-full">
+            <div className="flex items-center justify-between text-[4.5px] font-semibold uppercase tracking-[0.14em] text-[#5B564E]">
+              <span>PARK HYATT SAIGON</span>
+              <span>JAN 21, 2027</span>
+            </div>
+            <div className="mt-0.5 h-[1px] w-full bg-[#181715]" />
+            <div className="mt-[1.5px] h-[0.5px] w-full bg-[#181715]/80" />
+
+            <p
+              style={{ fontFamily: '"UnifrakturMaguntia", "Playfair Display", Georgia, serif' }}
+              className={`mt-1 leading-none text-[#181715] ${
+                compact ? 'text-[14px]' : 'text-[20px]'
+              }`}
+            >
+              The Wedding Post
+            </p>
+            <p
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              className={`mt-0.5 font-bold uppercase tracking-[0.16em] text-[#181715] ${
+                compact ? 'text-[5.5px]' : 'text-[7.5px]'
+              }`}
+            >
+              THE BEST DAY EVER
+            </p>
+            <div className="mt-1 h-[0.75px] w-full bg-[#181715]/80" />
+          </div>
+
+          {/* Center Editorial Couple Photograph with Front-Page Headline Overlay */}
+          <div className="relative z-10 my-1.5 flex-1 overflow-hidden bg-[#22211F]">
+            <img
+              loading="lazy"
+              decoding="async"
+              src={photo}
+              alt={template.name}
+              className="h-full w-full object-cover object-top grayscale-[22%] contrast-[1.05]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/78 via-black/30 to-transparent px-1.5 pb-1.5 pt-5 text-center">
+              <p
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                className={`font-bold uppercase tracking-[0.1em] text-[#FAF8F4] ${
+                  compact ? 'text-[7.5px]' : 'text-[10.5px]'
+                }`}
+              >
+                {groomName} &amp; {brideName}
+              </p>
+            </div>
+          </div>
+
+          {/* Photographed White Orchid Corner Accent */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/newspaper-orchid-blossom.webp"
+            alt=""
+            className={`pointer-events-none absolute -right-2.5 bottom-5 z-20 object-contain ${
+              compact ? 'w-11' : 'w-16'
+            }`}
+          />
+
+          {/* Bottom Editorial Caption & Mini Terracotta Postmark */}
+          <div className="relative z-20 flex items-center justify-between border-t border-[#181715]/30 pt-1 text-[4.8px] font-semibold uppercase tracking-[0.14em] text-[#4C4944]">
+            <span>SAVE THE DATE</span>
+            <span className="text-[#8C2D2B]">★ 21.01.2027 ★</span>
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

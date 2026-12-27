@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-bao-cuoi-the-wedding-post':
+      return {
+        envelopeLabel: 'Phong bì bưu thiếp 2D thật có tem ảnh đôi, dấu đỏ đất & rút tờ báo cưới êm mượt',
+        galleryLabel: 'Nền giấy báo cổ điển liền mạch không khung & Album Coverflow',
+      };
     case 'vn-no-lua-trang-co-hoa-toi-gian':
       return {
         envelopeLabel: 'Tháo nơ lụa organza trắng 2D chân thật & rẽ đôi tà giấy cotton ngà mượt mà',

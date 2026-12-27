@@ -1,0 +1,2331 @@
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  MapPin,
+  Music,
+  Navigation,
+  PenLine,
+  RotateCcw,
+  VolumeX,
+  X,
+} from 'lucide-react';
+import { useWedding } from '../context/WeddingContext';
+import { CardSectionKey, WeddingCardData } from '../types/wedding';
+import { downloadIcsFile } from '../utils/calendarExport';
+import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
+import { musicPlayer } from '../utils/musicPlayer';
+import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
+import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import {
+  extractYmdHmFromIso,
+  parseVietnameseDateToYmd,
+  resolveFeaturedWeddingEvent,
+} from '../utils/weddingDateSync';
+import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
+import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { CompactAutoScrollButton } from './CompactAutoScrollButton';
+import { HeroCanvasOverlayProps } from './CardHeroSection';
+import { SubElementControls } from './EditableSlot';
+import { CalendarDateSelection } from './EventCalendarCard';
+import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+
+const DigitalGiftModal = lazy(() =>
+  import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
+);
+
+export interface NewspaperWeddingPostCardViewProps {
+  card: WeddingCardData;
+  isPreview?: boolean;
+  isMobileFrame?: boolean;
+  envelopeOpenExternal?: boolean;
+  onEnvelopeOpenChange?: (open: boolean) => void;
+  canvasOverlay?: HeroCanvasOverlayProps;
+  blockControls?: InteractiveBlockControls;
+  subElementControls?: SubElementControls;
+  guestName?: string;
+  animationReplayNonce?: number;
+  scrollContainerRef?: React.RefObject<HTMLDivElement | null>;
+  onCalendarDateChange?: (next: CalendarDateSelection) => void;
+  onSelectImageAsset?: (
+    asset: 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+  ) => void;
+}
+
+const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const MONTHS_EN_SHORT = [
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+  'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+];
+const MONTHS_EN_FULL = [
+  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+];
+const WEEKDAYS_EN_UPPER = [
+  'SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY',
+];
+
+const ORCHID_PROP_ART = '/images/vn-wedding/newspaper-orchid-blossom.webp';
+const POSTAL_GIFT_ENVELOPES_ART = '/images/vn-wedding/newspaper-gift-envelope.webp';
+const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-editorial-bw.webp';
+const DEFAULT_SECOND_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
+const DEFAULT_THIRD_PHOTO = '/images/vn-wedding/couple-garden-sunlight.webp';
+
+/** Fine archival matte newsprint paper micro-fiber SVG data URI (zero runtime cost) */
+const NEWSPRINT_PAPER_FIBER_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath d='M12 28 Q34 24 54 30 M96 18 Q116 23 138 17 M24 94 Q46 99 68 91 M86 132 Q112 126 140 135' stroke='%239C9486' stroke-width='0.5' fill='none' opacity='0.14'/%3E%3Ccircle cx='42' cy='58' r='0.75' fill='%23888072' opacity='0.13'/%3E%3Ccircle cx='124' cy='78' r='0.65' fill='%23787165' opacity='0.12'/%3E%3Ccircle cx='78' cy='116' r='0.55' fill='%239C9486' opacity='0.14'/%3E%3C/svg%3E\")";
+
+const NEWSPAPER_DEFAULT_TIMELINE: NonNullable<WeddingCardData['timeline']> = [
+  { id: 'np-1', time: '16:00', title: 'Lễ Gia Tiên' },
+  { id: 'np-2', time: '16:30', title: 'Đón Khách' },
+  { id: 'np-3', time: '17:00', title: 'Chào Bàn' },
+  { id: 'np-4', time: '17:30', title: 'Nhập Tiệc' },
+  { id: 'np-5', time: '19:00', title: 'Văn Nghệ' },
+  { id: 'np-6', time: '20:30', title: 'Chung Vui' },
+];
+
+/** Exact 6 refined neutral-editorial dresscode capsules from the reference newspaper spread */
+const NEWSPAPER_DRESSCODE_CAPSULES = [
+  { label: 'Black', hex: '#181715', textHex: '#F7F4EE' },
+  { label: 'Gray', hex: '#9D9B97', textHex: '#FFFFFF' },
+  { label: 'Nude', hex: '#DFC7B3', textHex: '#231F1B' },
+  { label: 'Cream', hex: '#CBB195', textHex: '#231F1B' },
+  { label: 'Beige', hex: '#AC8C6D', textHex: '#FFFFFF' },
+  { label: 'Brown', hex: '#866246', textHex: '#FFFFFF' },
+] as const;
+
+/** 14 delicate white orchid micro-petals & archival paper flecks released on envelope unseal (GPU transform + opacity) */
+const POSTAL_RELEASE_PARTICLES: ReadonlyArray<{
+  dx: number;
+  dy: number;
+  rot: number;
+  w: number;
+  h: number;
+  delayMs: number;
+  durMs: number;
+  color: string;
+}> = [
+  { dx: -118, dy: -96, rot: -42, w: 12, h: 7.5, delayMs: 25, durMs: 1480, color: '#FFFFFF' },
+  { dx: 122, dy: -88, rot: 48, w: 11.5, h: 7, delayMs: 55, durMs: 1540, color: '#FAF6EE' },
+  { dx: -140, dy: -16, rot: -74, w: 10, h: 6.5, delayMs: 90, durMs: 1600, color: '#E8DFCF' },
+  { dx: 144, dy: -12, rot: 68, w: 11, h: 7, delayMs: 80, durMs: 1580, color: '#FFFFFF' },
+  { dx: -102, dy: 72, rot: -118, w: 9.5, h: 6, delayMs: 120, durMs: 1640, color: '#D7C4B0' },
+  { dx: 108, dy: 68, rot: 124, w: 10, h: 6.5, delayMs: 110, durMs: 1620, color: '#FAF5EC' },
+  { dx: -48, dy: -138, rot: -20, w: 9, h: 5.5, delayMs: 140, durMs: 1680, color: '#FFFFFF' },
+  { dx: 54, dy: -132, rot: 24, w: 9, h: 5.5, delayMs: 155, durMs: 1700, color: '#C9B39B' },
+  { dx: -82, dy: -120, rot: -58, w: 8.5, h: 5.5, delayMs: 175, durMs: 1720, color: '#FFFFFF' },
+  { dx: 88, dy: -116, rot: 60, w: 8.5, h: 5.5, delayMs: 165, durMs: 1700, color: '#B4564E' },
+  { dx: -124, dy: 30, rot: -92, w: 9, h: 6, delayMs: 195, durMs: 1760, color: '#FFFFFF' },
+  { dx: 128, dy: 34, rot: 94, w: 9, h: 6, delayMs: 185, durMs: 1740, color: '#DFD6C7' },
+  { dx: -38, dy: 112, rot: -138, w: 8, h: 5, delayMs: 210, durMs: 1780, color: '#FAF6EE' },
+  { dx: 42, dy: 108, rot: 142, w: 8, h: 5, delayMs: 225, durMs: 1800, color: '#B4564E' },
+];
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
+
+/** Dynamically load classic Blackletter newspaper masthead font (UnifrakturMaguntia) once per document */
+function ensureNewspaperMastheadFont(): void {
+  if (typeof document === 'undefined') return;
+  const id = 'thiep2t-newspaper-blackletter-font';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap';
+  document.head.appendChild(link);
+}
+
+/** Crisp Editorial Double Newspaper Rule (Thick 1.5px + Thin 0.75px directly on #F4F1EA) */
+const EditorialDoubleRule: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div aria-hidden="true" className={`w-full ${className}`}>
+    <div className="h-[1.5px] w-full bg-[#181715]" />
+    <div className="mt-[2.5px] h-[0.75px] w-full bg-[#181715]/80" />
+  </div>
+);
+
+/** Authentic Circular Vintage Postal Stamp SVG (Terracotta #8C2D2B for envelope OR Graphite #524E48 for newspaper spread) */
+const VintagePostmarkStamp: React.FC<{
+  topArc: string;
+  centerTop: string;
+  centerBottom: string;
+  bottomArc: string;
+  colorHex?: string;
+  withWaves?: boolean;
+  className?: string;
+}> = ({
+  topArc,
+  centerTop,
+  centerBottom,
+  bottomArc,
+  colorHex = '#8C2D2B',
+  withWaves = false,
+  className = 'h-20 w-20',
+}) => {
+  const uid = useMemo(() => `pm-${Math.random().toString(36).slice(2, 8)}`, []);
+  return (
+    <div className={`pointer-events-none inline-flex items-center ${className}`}>
+      {withWaves && (
+        <svg viewBox="0 0 42 32" fill="none" aria-hidden="true" className="-mr-2 h-8 w-10 shrink-0 opacity-75">
+          {[5, 11, 17, 23, 29].map((y) => (
+            <path
+              key={y}
+              d={`M1 ${y} Q 10 ${y - 3}, 20 ${y} T 41 ${y}`}
+              stroke={colorHex}
+              strokeWidth="0.9"
+              strokeLinecap="round"
+            />
+          ))}
+        </svg>
+      )}
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" className="h-full w-full">
+        <defs>
+          <path id={`${uid}-top`} d="M 18,50 A 32,32 0 1,1 82,50" />
+          <path id={`${uid}-bot`} d="M 84,52 A 34,34 0 1,1 16,52" />
+        </defs>
+        <circle cx="50" cy="50" r="45" stroke={colorHex} strokeWidth="2.1" strokeOpacity="0.88" />
+        <circle cx="50" cy="50" r="41" stroke={colorHex} strokeWidth="0.8" strokeOpacity="0.65" />
+        <circle cx="50" cy="50" r="24" stroke={colorHex} strokeWidth="1" strokeOpacity="0.72" />
+        <text
+          fill={colorHex}
+          fontSize="8.2"
+          fontWeight="700"
+          letterSpacing="1.6"
+          style={{ fontFamily: '"Be Vietnam Pro", sans-serif' }}
+        >
+          <textPath href={`#${uid}-top`} startOffset="50%" textAnchor="middle">
+            ★ {topArc.slice(0, 14)} ★
+          </textPath>
+        </text>
+        <text
+          fill={colorHex}
+          fontSize="7.8"
+          fontWeight="700"
+          letterSpacing="1.4"
+          style={{ fontFamily: '"Be Vietnam Pro", sans-serif' }}
+        >
+          <textPath href={`#${uid}-bot`} startOffset="50%" textAnchor="middle">
+            {bottomArc.slice(0, 16)}
+          </textPath>
+        </text>
+        <text
+          x="50"
+          y="47"
+          textAnchor="middle"
+          fill={colorHex}
+          fontSize="8.4"
+          fontWeight="700"
+          letterSpacing="0.8"
+          style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+        >
+          {centerTop}
+        </text>
+        <text
+          x="50"
+          y="58"
+          textAnchor="middle"
+          fill={colorHex}
+          fontSize="9.2"
+          fontWeight="800"
+          letterSpacing="0.6"
+          style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+        >
+          {centerBottom}
+        </text>
+      </svg>
+    </div>
+  );
+};
+
+/** Fine Black-Ink Hand-Drawn Editorial Wedding Timeline Icons (Matching Reference Newspaper 1:1) */
+const EditorialTimelineIcon: React.FC<{ index: number }> = ({ index }) => {
+  const mod = index % 6;
+  if (mod === 0) {
+    // Interlocking Wedding Rings
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+        <circle cx="13.5" cy="14.5" r="7" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="22.5" cy="14.5" r="7" stroke="currentColor" strokeWidth="1.2" />
+        <polygon points="13.5,3 16,6 13.5,8 11,6" stroke="currentColor" strokeWidth="1" />
+        <path d="M9 4 L10.5 5.2 M18 4 L16.5 5.2" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (mod === 1) {
+    // Vintage Camera
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+        <rect x="6" y="8" width="24" height="14" rx="2" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M13 8 L15 5 H21 L23 8" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="18" cy="15" r="4.2" stroke="currentColor" strokeWidth="1.15" />
+        <circle cx="25.5" cy="11.5" r="1" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (mod === 2) {
+    // Floral / Welcome Toast Arch
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+        <path d="M9 22 V13 A9 9 0 0 1 27 13 V22" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M14 22 C14 17, 16 14, 18 14 C20 14, 22 17, 22 22" stroke="currentColor" strokeWidth="1.1" />
+        <circle cx="18" cy="10.5" r="1.8" stroke="currentColor" strokeWidth="1.05" />
+        <path d="M6 22 H30" stroke="currentColor" strokeWidth="1.1" />
+      </svg>
+    );
+  }
+  if (mod === 3) {
+    // Fine Dining Plate & Cutlery
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+        <circle cx="18" cy="13.5" r="7" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="18" cy="13.5" r="4.2" stroke="currentColor" strokeWidth="0.9" strokeDasharray="2 1.5" />
+        <path d="M7.5 7 V20 M6 7 V11.5 M9 7 V11.5 M6 11.5 H9" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M28.5 7 V20 M28.5 7 C30.5 8.5, 30.5 12, 28.5 13.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (mod === 4) {
+    // Vintage Acoustic Music & Microphone
+    return (
+      <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+        <path d="M14 19 V7 L25 5 V16.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        <ellipse cx="11.8" cy="19.2" rx="2.6" ry="2" stroke="currentColor" strokeWidth="1.15" />
+        <ellipse cx="22.8" cy="16.8" rx="2.6" ry="2" stroke="currentColor" strokeWidth="1.15" />
+      </svg>
+    );
+  }
+  // Champagne Glasses Clinking (Ending Party / Chung vui)
+  return (
+    <svg viewBox="0 0 36 26" fill="none" aria-hidden="true" className="h-6 w-8 text-[#181715]">
+      <path d="M10 6 L15 5 L14 13 C13.5 15, 11 15.2, 10.2 13.4 Z M12.2 14.8 L11 21 M8.8 21 H13.6" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" />
+      <path d="M21 5 L26 6 L25.8 13.4 C25 15.2, 22.5 15, 22 13 Z M23.8 14.8 L25 21 M22.4 21 H27.2" stroke="currentColor" strokeWidth="1.15" strokeLinejoin="round" />
+      <path d="M18 2 V4.5 M15.5 3.5 L16.8 4.8 M20.5 3.5 L19.2 4.8" stroke="currentColor" strokeWidth="0.95" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+/** One-shot calm IntersectionObserver reveal (GPU transform + opacity only) */
+const EditorialReveal: React.FC<{
+  children: React.ReactNode;
+  disabled?: boolean;
+  scrollRootRef?: React.RefObject<HTMLDivElement | null>;
+  delayMs?: number;
+  className?: string;
+}> = ({ children, disabled = false, scrollRootRef, delayMs = 0, className = '' }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(disabled);
+
+  useEffect(() => {
+    if (disabled) {
+      setVisible(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      {
+        root: scrollRootRef?.current || null,
+        threshold: 0.08,
+        rootMargin: '0px 0px -24px 0px',
+      }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [disabled, scrollRootRef]);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'none' : 'translate3d(0, 14px, 0)',
+        transition: disabled
+          ? 'none'
+          : `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        willChange: visible ? 'auto' : 'opacity, transform',
+      }}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+};
+
+interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function computeCountdown(iso: string): CountdownParts {
+  const target = new Date(iso).getTime();
+  const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
+  return {
+    days: Math.floor(diff / 86_400_000),
+    hours: Math.floor((diff % 86_400_000) / 3_600_000),
+    minutes: Math.floor((diff % 3_600_000) / 60_000),
+    seconds: Math.floor((diff % 60_000) / 1000),
+  };
+}
+
+function parseNewspaperCalendar(card: WeddingCardData) {
+  const featured = resolveFeaturedWeddingEvent(card.events);
+  const fallbackYmd =
+    parseVietnameseDateToYmd(featured?.date || '') ||
+    parseVietnameseDateToYmd(card.weddingDateDisplay) ||
+    '2027-01-21';
+  const fallbackHm = featured?.time || card.weddingTimeDisplay || '18:00';
+  const parsed = extractYmdHmFromIso(card.targetIsoDate, fallbackYmd, fallbackHm);
+
+  const { year, month, day } = parsed;
+  const firstDayJs = new Date(year, month - 1, 1).getDay();
+  const leadingBlanks = (firstDayJs + 6) % 7;
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  const cells: Array<number | null> = [];
+  for (let i = 0; i < leadingBlanks; i += 1) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+  const jsDay = new Date(year, month - 1, day).getDay();
+
+  return {
+    year,
+    yearShort: String(year).slice(-2),
+    month,
+    day,
+    dayPadded: String(day).padStart(2, '0'),
+    monthPadded: String(month).padStart(2, '0'),
+    monthEnShort: MONTHS_EN_SHORT[month - 1] || 'JAN',
+    monthEnFull: MONTHS_EN_FULL[month - 1] || 'JANUARY',
+    weekdayUpperVi: parsed.weekdayUpper || 'CHỦ NHẬT',
+    weekdayEnUpper: WEEKDAYS_EN_UPPER[jsDay] || 'SUNDAY',
+    timeLabel: parsed.hm,
+    cells,
+  };
+}
+
+function getCoverflowOffset(idx: number, active: number, total: number): number {
+  if (total <= 1) return 0;
+  let diff = idx - active;
+  const half = Math.floor(total / 2);
+  if (diff > half) diff -= total;
+  if (diff < -half) diff += total;
+  return diff;
+}
+
+export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardViewProps> = ({
+  card,
+  isPreview = false,
+  isMobileFrame = false,
+  envelopeOpenExternal,
+  onEnvelopeOpenChange,
+  canvasOverlay,
+  blockControls,
+  subElementControls,
+  guestName,
+  animationReplayNonce = 0,
+  scrollContainerRef,
+  onCalendarDateChange,
+  onSelectImageAsset,
+}) => {
+  const reducedMotion = usePrefersReducedMotion();
+  const isEditing = Boolean(
+    blockControls?.enabled || subElementControls?.enabled || canvasOverlay?.interactive
+  );
+  const { submitRsvp, submitWish, getWishesBySlug, syncCardFeedback } = useWedding();
+  const cardRootRef = useRef<HTMLDivElement | null>(null);
+  const guestbookSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    ensureNewspaperMastheadFont();
+  }, []);
+
+  const resolvedSubControls: SubElementControls = useMemo(
+    () =>
+      subElementControls ?? {
+        enabled: false,
+        selectedSlotId: null,
+        overrides: card.customDesign?.subElementOverrides ?? {},
+        onSelect: () => {},
+        onUpdate: () => {},
+        onReset: () => {},
+      },
+    [subElementControls, card.customDesign?.subElementOverrides]
+  );
+
+  const autoTextSyncKey = `newspaper-wedding-post|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
+
+  const customHeadingFontId = card.customDesign?.fontFamily;
+  const customScriptFontId = card.customDesign?.scriptFontFamily;
+  const customBodyFontId = card.customDesign?.bodyFontFamily;
+
+  useEffect(() => {
+    ensureCardFontLoaded(customHeadingFontId);
+    ensureCardFontLoaded(customScriptFontId);
+    ensureCardFontLoaded(customBodyFontId);
+  }, [customHeadingFontId, customScriptFontId, customBodyFontId]);
+
+  const mastheadFont = '"UnifrakturMaguntia", "Playfair Display", Georgia, serif';
+  const resolvedHeadingFont =
+    resolveCardFontCss(customHeadingFontId) ||
+    '"Playfair Display", "Cormorant Garamond", Georgia, serif';
+  const resolvedScriptFont =
+    resolveCardFontCss(customScriptFontId) ||
+    '"Dancing Script", "Great Vibes", cursive';
+  const resolvedBodyFont =
+    resolveCardFontCss(customBodyFontId) || '"Be Vietnam Pro", system-ui, sans-serif';
+  const fontScale = card.customDesign?.fontSizeScale ?? 1;
+
+  // Pure-2D Photorealistic Postal Letter & Newspaper Pull-Out Opening Choreography:
+  // 'sealed' -> 'stamping' (terracotta postmark stamps + ink ripple + tear-strip slides right + 14 delicate petals)
+  // -> 'sliding' (folded "The Wedding Post" glides smoothly UP out of cream mailing envelope while envelope glides DOWN)
+  // -> 'dissolving' (silky GPU cross-dissolve directly onto continuous #F4F1EA newspaper front page) -> 'open'
+  const [internalOpen, setInternalOpen] = useState<boolean>(Boolean(isPreview || isEditing));
+  const [openPhase, setOpenPhase] = useState<
+    'sealed' | 'stamping' | 'sliding' | 'dissolving' | 'open'
+  >(isPreview || isEditing ? 'open' : 'sealed');
+  const timersRef = useRef<number[]>([]);
+
+  const isOpen =
+    isEditing || (envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    if (isEditing) {
+      clearTimers();
+      setOpenPhase('open');
+      return;
+    }
+    if (envelopeOpenExternal !== undefined) {
+      clearTimers();
+      setOpenPhase(envelopeOpenExternal ? 'open' : 'sealed');
+    }
+  }, [envelopeOpenExternal, isEditing, clearTimers]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  const prevReplayRef = useRef(animationReplayNonce);
+  useEffect(() => {
+    if (animationReplayNonce !== prevReplayRef.current) {
+      prevReplayRef.current = animationReplayNonce;
+      if (!isEditing) {
+        clearTimers();
+        setOpenPhase('sealed');
+        if (envelopeOpenExternal === undefined) {
+          setInternalOpen(false);
+        }
+      }
+    }
+  }, [animationReplayNonce, envelopeOpenExternal, isEditing, clearTimers]);
+
+  // Prevent background page scroll while sealed without touching scrollbar width
+  useEffect(() => {
+    if (isOpen || isMobileFrame || typeof window === 'undefined') return;
+    const prevent = (e: Event) => e.preventDefault();
+    const preventKeys = (e: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+      }
+    };
+    window.addEventListener('wheel', prevent, { passive: false });
+    window.addEventListener('touchmove', prevent, { passive: false });
+    window.addEventListener('keydown', preventKeys, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', prevent);
+      window.removeEventListener('touchmove', prevent);
+      window.removeEventListener('keydown', preventKeys);
+    };
+  }, [isOpen, isMobileFrame]);
+
+  // Music engine
+  const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  useEffect(() => {
+    const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
+    if (
+      !isPreview &&
+      card.music?.enabled &&
+      musicSpec.source === 'youtube' &&
+      musicSpec.youtubeVideoId
+    ) {
+      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
+    }
+    return () => {
+      unsub();
+      if (!isPreview) musicPlayer.stop();
+    };
+  }, [
+    isPreview,
+    card.music?.enabled,
+    musicSpec.source,
+    musicSpec.trackId,
+    musicSpec.youtubeVideoId,
+    musicSpec.startSeconds,
+    musicSpec.endSeconds,
+  ]);
+
+  const setOpenState = (next: boolean) => {
+    if (envelopeOpenExternal === undefined) setInternalOpen(next);
+    onEnvelopeOpenChange?.(next);
+  };
+
+  const handleOpenEnvelope = () => {
+    if (openPhase !== 'sealed') return;
+
+    // Synchronous user-gesture music start (iOS Safari / Android autoplay-safe)
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
+    }
+
+    if (!isMobileFrame && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
+    if (reducedMotion) {
+      clearTimers();
+      setOpenPhase('dissolving');
+      const t = window.setTimeout(() => {
+        setOpenPhase('open');
+        setOpenState(true);
+      }, 220);
+      timersRef.current = [t];
+      return;
+    }
+
+    clearTimers();
+    setOpenPhase('stamping');
+    const tSlide = window.setTimeout(() => setOpenPhase('sliding'), 480);
+    const tDissolve = window.setTimeout(() => setOpenPhase('dissolving'), 1880);
+    const tOpen = window.setTimeout(() => {
+      setOpenPhase('open');
+      setOpenState(true);
+    }, 2660);
+    timersRef.current = [tSlide, tDissolve, tOpen];
+  };
+
+  const handleReplayEnvelope = () => {
+    if (scrollContainerRef?.current) {
+      scrollContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.setTimeout(() => {
+      clearTimers();
+      setOpenPhase('sealed');
+      setOpenState(false);
+    }, 260);
+  };
+
+  const toggleMusic = () => {
+    if (isMusicPlaying) {
+      musicPlayer.stop();
+    } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
+        startSeconds: musicSpec.startSeconds,
+        endSeconds: musicSpec.endSeconds,
+      });
+    }
+  };
+
+  // Gallery Coverflow + Lightbox + Gift Modal + Inline Map Toggle
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [giftModalOpen, setGiftModalOpen] = useState(false);
+  const [inlineMapOpen, setInlineMapOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [albumPaused, setAlbumPaused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
+
+  const galleryPhotos = useMemo(() => {
+    const raw = (card.gallery || []).filter(Boolean);
+    if (raw.length > 0) return raw;
+    return [
+      DEFAULT_HERO_PHOTO,
+      DEFAULT_SECOND_PHOTO,
+      DEFAULT_THIRD_PHOTO,
+      '/images/vn-wedding/couple-aodai-ivory.webp',
+      '/images/vn-wedding/couple-dalat-pine.webp',
+      '/images/vn-wedding/couple-aodai-red.webp',
+    ];
+  }, [card.gallery]);
+
+  useEffect(() => {
+    if (!isOpen || isEditing || reducedMotion || albumPaused || galleryPhotos.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % galleryPhotos.length);
+    }, 4400);
+    return () => window.clearInterval(timer);
+  }, [isOpen, isEditing, reducedMotion, albumPaused, galleryPhotos.length]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight') setLightboxIdx((p) => (p === null ? 0 : (p + 1) % galleryPhotos.length));
+      if (e.key === 'ArrowLeft')
+        setLightboxIdx((p) => (p === null ? 0 : (p - 1 + galleryPhotos.length) % galleryPhotos.length));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, galleryPhotos.length]);
+
+  // Countdown & Calendar
+  const [countdown, setCountdown] = useState<CountdownParts>(() => computeCountdown(card.targetIsoDate));
+  useEffect(() => {
+    setCountdown(computeCountdown(card.targetIsoDate));
+    const timer = window.setInterval(() => setCountdown(computeCountdown(card.targetIsoDate)), 1000);
+    return () => window.clearInterval(timer);
+  }, [card.targetIsoDate]);
+
+  const dateParts = useMemo(() => parseNewspaperCalendar(card), [card]);
+
+  // RSVP & Guestbook
+  useEffect(() => {
+    if (!isPreview && card.slug) {
+      void syncCardFeedback(card.slug);
+    }
+  }, [isPreview, card.slug, syncCardFeedback]);
+
+  const wishes = getWishesBySlug(card.slug);
+  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpPhone, setRsvpPhone] = useState('');
+  const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
+  const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
+  const [rsvpCount, setRsvpCount] = useState(2);
+  const [rsvpWishText, setRsvpWishText] = useState('');
+  const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
+  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (guestName && !rsvpName) setRsvpName(guestName);
+  }, [guestName, rsvpName]);
+
+  const handleSubmitRsvpAndWish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = rsvpName.trim();
+    if (!trimmedName || rsvpSubmitting) return;
+    setRsvpSubmitting(true);
+    try {
+      await submitRsvp({
+        slug: card.slug,
+        guestName: trimmedName,
+        phone: rsvpPhone.trim(),
+        status: rsvpStatus,
+        guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
+        side: rsvpSide,
+        note: rsvpWishText.trim(),
+      });
+      if (rsvpWishText.trim()) {
+        await submitWish({
+          slug: card.slug,
+          authorName: trimmedName,
+          relationship: rsvpSide === 'groom' ? 'Khách nhà trai' : 'Khách nhà gái',
+          message: rsvpWishText.trim(),
+        });
+      }
+      setRsvpSubmitted(true);
+      setRsvpWishText('');
+    } finally {
+      setRsvpSubmitting(false);
+    }
+  };
+
+  // Smooth auto-scroll hook
+  const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
+    enabled: isOpen && !isEditing,
+    isPreview: Boolean(isPreview),
+    isPaused: lightboxIdx !== null || giftModalOpen,
+    speed: card.customDesign?.autoScrollSpeed || 'gentle',
+    scrollContainerRef,
+  });
+
+  // Resolved names, events & photos
+  const groomFull = card.groom?.fullName || 'Ngô Duy Long';
+  const groomShort = card.groom?.shortName || 'Duy Long';
+  const brideFull = card.bride?.fullName || 'Đoàn Phương Hân';
+  const brideShort = card.bride?.shortName || 'Phương Hân';
+  const heroPhoto = card.heroPhotoUrl || DEFAULT_HERO_PHOTO;
+  const featureSecondPhoto = galleryPhotos[1] || DEFAULT_SECOND_PHOTO;
+  const dresscodeSidePhoto = galleryPhotos[2] || DEFAULT_THIRD_PHOTO;
+
+  const featuredEvent = resolveFeaturedWeddingEvent(card.events);
+  const venueNameDisplay = featuredEvent?.venueName || 'PARK HYATT SAIGON';
+  const venueAddressDisplay =
+    featuredEvent?.address || '02 Công Trường Lam Sơn, Bến Nghé, Quận 1, TP. Hồ Chí Minh';
+  const venueMapUrl = sanitizeExternalUrl(
+    featuredEvent?.mapUrl ||
+      `https://maps.google.com/?q=${encodeURIComponent(`${venueNameDisplay} ${venueAddressDisplay}`)}`
+  );
+  const venueMapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
+    `${venueNameDisplay} ${venueAddressDisplay}`
+  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+
+  const scheduleItems =
+    card.timeline && card.timeline.length > 0 ? card.timeline : NEWSPAPER_DEFAULT_TIMELINE;
+  const hiddenSet = new Set(card.customDesign?.hiddenSections || []);
+
+  const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
+    if (hiddenSet.has(key) && !isEditing) return null;
+    if (!blockControls?.enabled) return <React.Fragment key={key}>{content}</React.Fragment>;
+    return (
+      <InteractiveSectionBlock
+        key={key}
+        blockId={key}
+        label={key.toUpperCase()}
+        transform={card.customDesign?.sectionTransforms?.[key]}
+        controls={blockControls}
+        allowReorder
+      >
+        {content}
+      </InteractiveSectionBlock>
+    );
+  };
+
+  const handleDownloadIcs = () => {
+    downloadIcsFile(
+      {
+        title: `Lễ Thành Hôn ${groomShort} & ${brideShort}`,
+        targetIsoDate: card.targetIsoDate,
+        eventTime: featuredEvent?.time || card.weddingTimeDisplay,
+        venueName: venueNameDisplay,
+        address: venueAddressDisplay,
+      },
+      card.slug || 'the-wedding-post'
+    );
+  };
+
+  const isStamping = openPhase !== 'sealed';
+  const isSliding = openPhase === 'sliding' || openPhase === 'dissolving' || openPhase === 'open';
+  const isDissolving = openPhase === 'dissolving' || openPhase === 'open';
+  const showOpeningOverlay = !isOpen && openPhase !== 'open';
+
+  /** Continuous unbroken archival matte newsprint paper canvas */
+  const seamlessNewsprintStyle: React.CSSProperties = {
+    backgroundColor: '#F4F1EA',
+    backgroundImage: `${NEWSPRINT_PAPER_FIBER_URI}, radial-gradient(ellipse at 50% 0%, rgba(255,253,248,0.65) 0%, rgba(244,241,234,0) 64%)`,
+  };
+
+  return (
+    <div
+      ref={cardRootRef}
+      style={{
+        fontFamily: resolvedBodyFont,
+        fontSize: `${14 * fontScale}px`,
+      }}
+      className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#181715] ${
+        isMobileFrame ? 'bg-[#F4F1EA]' : 'bg-[#DED9CE] sm:py-6'
+      }`}
+    >
+      {/* Lightweight GPU-only keyframes for postal stamp pulse & floating petals */}
+      <style>{`
+        @keyframes npStampPulse {
+          0% { transform: scale(1) rotate(-8deg); }
+          35% { transform: scale(0.9) rotate(-11deg); }
+          70% { transform: scale(1.04) rotate(-7deg); }
+          100% { transform: scale(1) rotate(-8deg); }
+        }
+        @keyframes npInkRipple {
+          0% { transform: scale(0.75); opacity: 0.72; }
+          100% { transform: scale(1.85); opacity: 0; }
+        }
+        @keyframes npPetalFloat {
+          0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); opacity: 0; }
+          16% { opacity: 0.92; }
+          82% { opacity: 0.78; }
+          100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.02); opacity: 0; }
+        }
+      `}</style>
+
+      {/* Center Single Continuous Archival Newspaper Column */}
+      <div
+        style={seamlessNewsprintStyle}
+        className={`relative mx-auto w-full ${
+          isMobileFrame
+            ? ''
+            : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+        }`}
+      >
+        <UniversalTextEditLayer
+          rootRef={cardRootRef}
+          controls={resolvedSubControls}
+          syncKey={autoTextSyncKey}
+        />
+
+        {/* ======================================================================
+            SCENE 0: PHOTOREALISTIC PURE-2D POSTAL LETTER & NEWSPAPER PULL-OUT
+            Matches uploaded reference envelope 1:1 — ZERO fake 3D!
+           ====================================================================== */}
+        {showOpeningOverlay && (
+          <div
+            className={`${
+              isMobileFrame ? 'absolute' : 'fixed'
+            } inset-0 z-50 flex h-[100dvh] w-full items-center justify-center overflow-hidden ${
+              isMobileFrame ? 'bg-[#F4F1EA]' : 'bg-[#DED9CE]/96'
+            }`}
+            style={{
+              pointerEvents: isDissolving ? 'none' : 'auto',
+              opacity: isDissolving ? 0 : 1,
+              transition: reducedMotion ? 'opacity 200ms ease-out' : 'opacity 760ms ease-out',
+            }}
+          >
+            <section
+              aria-label="Mở phong bì thư báo cưới The Wedding Post"
+              style={{
+                ...seamlessNewsprintStyle,
+                opacity: isDissolving ? 0 : 1,
+                transform: isDissolving ? 'scale(1.015)' : 'scale(1)',
+                transition: reducedMotion
+                  ? 'opacity 200ms ease-out'
+                  : 'opacity 780ms cubic-bezier(0.22, 1, 0.36, 1), transform 840ms cubic-bezier(0.22, 1, 0.36, 1)',
+                willChange: 'opacity, transform',
+              }}
+              className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-5 pb-7 pt-7 select-none sm:pb-8 sm:pt-8 ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+              }`}
+            >
+              {/* Photographed White Phalaenopsis Orchid Prop Resting on Top-Right Edge (Exact from Reference Photo!) */}
+              <img
+                src={ORCHID_PROP_ART}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                style={{
+                  transform: isSliding
+                    ? 'translate3d(18px, -14px, 0) rotate(6deg)'
+                    : 'translate3d(0, 0, 0) rotate(0deg)',
+                  transition: 'transform 1300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="pointer-events-none absolute -right-10 -top-6 z-[3] w-40 opacity-95 sm:w-44"
+              />
+
+              {/* 1. TOP ARCHIVAL NEWSPAPER MASTHEAD HEADER */}
+              <div
+                style={{
+                  opacity: isSliding ? 0.12 : 1,
+                  transform: isSliding ? 'translate3d(0, -10px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 560ms ease-out, transform 720ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="relative z-10 w-full text-center"
+              >
+                <div className="flex items-center justify-between text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#5B564E]">
+                  <span>SPECIAL EDITION</span>
+                  <span>
+                    {dateParts.monthEnShort} {dateParts.dayPadded}, {dateParts.year}
+                  </span>
+                </div>
+                <EditorialDoubleRule className="mt-1.5" />
+                <p
+                  style={{ fontFamily: mastheadFont }}
+                  className="mt-2.5 text-[30px] leading-none text-[#181715] sm:text-[34px]"
+                >
+                  The Wedding Post
+                </p>
+                <p
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="mt-1 text-[9.5px] font-bold uppercase tracking-[0.28em] text-[#4C4944]"
+                >
+                  THE BEST DAY EVER
+                </p>
+              </div>
+
+              {/* 2. CENTER INTERACTIVE PURE-2D VINTAGE POSTAL LETTER & EMERGING NEWSPAPER */}
+              <div className="relative z-20 my-auto flex w-full max-w-[336px] items-center justify-center py-4">
+                {/* 14 delicate orchid micro-petals bursting out smoothly when stamped */}
+                {!reducedMotion && isStamping && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-1/2 z-50 h-0 w-0"
+                  >
+                    {POSTAL_RELEASE_PARTICLES.map((p, idx) => (
+                      <span
+                        key={idx}
+                        style={
+                          {
+                            '--dx': `${p.dx}px`,
+                            '--dy': `${p.dy}px`,
+                            '--rot': `${p.rot}deg`,
+                            width: `${p.w}px`,
+                            height: `${p.h}px`,
+                            backgroundColor: p.color,
+                            borderRadius: '65% 35% 70% 30% / 55% 45% 55% 45%',
+                            boxShadow: '0 1px 4px rgba(24,23,21,0.14)',
+                            animation: `npPetalFloat ${p.durMs}ms cubic-bezier(0.18, 0.88, 0.32, 1) ${p.delayMs}ms forwards`,
+                          } as React.CSSProperties
+                        }
+                        className="absolute -left-1.5 -top-1"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleOpenEnvelope}
+                  aria-label="Chạm mở phong bì bưu thiếp The Wedding Post"
+                  className="group relative aspect-[3/4.05] w-full cursor-pointer text-left focus:outline-none"
+                >
+                  {/* LAYER A (z-10): FOLDED "THE WEDDING POST" EDITION SLIDING SMOOTHLY UPWARD OUT OF SLEEVE */}
+                  <div
+                    style={{
+                      transform: isSliding
+                        ? 'translate3d(0, -18%, 0) scale(1.03)'
+                        : 'translate3d(0, 4%, 0) scale(0.95)',
+                      opacity: isSliding ? 1 : 0.94,
+                      transition:
+                        'transform 1360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease-out',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="pointer-events-none absolute inset-x-3 top-2 bottom-4 z-10 flex flex-col overflow-hidden border border-[#181715]/22 bg-[#F4F1EA] px-3.5 py-3 shadow-[0_18px_40px_-14px_rgba(24,23,21,0.28)]"
+                  >
+                    <div className="flex items-center justify-between text-[7px] font-semibold uppercase tracking-[0.16em] text-[#5B564E]">
+                      <span className="truncate">{venueNameDisplay}</span>
+                      <span>
+                        {dateParts.monthEnShort} {dateParts.dayPadded}
+                      </span>
+                    </div>
+                    <EditorialDoubleRule className="mt-1" />
+                    <p
+                      style={{ fontFamily: mastheadFont }}
+                      className="mt-1.5 text-center text-[24px] leading-none text-[#181715]"
+                    >
+                      The Wedding Post
+                    </p>
+                    <p
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="mt-0.5 text-center text-[8px] font-bold uppercase tracking-[0.22em] text-[#181715]"
+                    >
+                      THE BEST DAY EVER
+                    </p>
+                    <div className="relative mt-2 flex-1 overflow-hidden bg-[#262523]">
+                      <img
+                        src={heroPhoto}
+                        alt=""
+                        className="h-full w-full object-cover object-top grayscale-[22%] contrast-[1.04]"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/72 via-black/25 to-transparent px-2.5 pb-2 pt-8 text-center">
+                        <p
+                          style={{ fontFamily: resolvedHeadingFont }}
+                          className="text-[15px] font-bold uppercase tracking-[0.12em] text-[#FAF8F4]"
+                        >
+                          {groomShort} &amp; {brideShort}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* LAYER B (z-30): REAL MATTE CREAM COTTON POSTAL MAILING ENVELOPE (GLIDES SMOOTHLY DOWN) */}
+                  <div
+                    style={{
+                      backgroundColor: '#FAF8F3',
+                      backgroundImage: NEWSPRINT_PAPER_FIBER_URI,
+                      transform: isSliding
+                        ? 'translate3d(0, 32%, 0) scale(0.98)'
+                        : 'translate3d(0, 0, 0) scale(1)',
+                      opacity: isSliding ? 0.14 : 1,
+                      transition:
+                        'transform 1320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 940ms ease-out 180ms',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="relative z-30 flex h-full w-full flex-col justify-between overflow-hidden rounded-[3px] border border-[#181715]/14 p-5 shadow-[0_24px_48px_-20px_rgba(24,23,21,0.34),0_2px_8px_rgba(24,23,21,0.08)] transition-shadow duration-300 group-hover:shadow-[0_28px_56px_-18px_rgba(24,23,21,0.4)]"
+                  >
+                    {/* Top Perforated Mailing Tear-Strip (Slides smoothly right when tapped!) */}
+                    <div
+                      style={{
+                        transform: isStamping
+                          ? 'translate3d(115%, 0, 0)'
+                          : 'translate3d(0, 0, 0)',
+                        opacity: isStamping ? 0 : 1,
+                        transition:
+                          'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out 160ms',
+                      }}
+                      className="pointer-events-none absolute inset-x-0 top-0 flex h-3.5 items-center justify-center border-b border-dashed border-[#181715]/20 bg-[#F2EFE7]/90"
+                    >
+                      <span className="text-[6.5px] font-semibold uppercase tracking-[0.34em] text-[#7A756D]">
+                        AIR MAIL • PAR AVION
+                      </span>
+                    </div>
+
+                    {/* Top Row: Wavy Postal Cancellation Lines + Perforated B&W Couple Postage Stamp */}
+                    <div className="relative mt-2 flex items-start justify-end">
+                      {/* Wavy Black Ink Postal Cancellation Lines Sweeping Across Stamp */}
+                      <svg
+                        viewBox="0 0 110 42"
+                        fill="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-14 top-3 z-20 h-10 w-28 text-[#181715]/68"
+                      >
+                        {[7, 13, 19, 25, 31].map((y) => (
+                          <path
+                            key={y}
+                            d={`M2 ${y} Q 18 ${y - 4}, 34 ${y} T 66 ${y} T 98 ${y}`}
+                            stroke="currentColor"
+                            strokeWidth="1.05"
+                            strokeLinecap="round"
+                          />
+                        ))}
+                      </svg>
+
+                      {/* Real Perforated Vintage Postage Stamp with Couple Photo */}
+                      <div className="relative z-10 bg-white p-[5px] shadow-[0_2px_6px_rgba(24,23,21,0.16)] ring-1 ring-dashed ring-[#181715]/30">
+                        <div className="h-[68px] w-[54px] overflow-hidden bg-[#242321]">
+                          <img
+                            src={heroPhoto}
+                            alt=""
+                            className="h-full w-full object-cover object-top grayscale contrast-[1.08]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Center Handwritten Calligraphy Address ("from Duy Long and Phương Hân") */}
+                    <div className="my-auto -rotate-[11deg] px-3 py-2 text-center">
+                      <p
+                        style={{ fontFamily: resolvedScriptFont }}
+                        className="text-[18px] leading-none text-[#5A554E]"
+                      >
+                        from
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedScriptFont }}
+                        className="mt-0.5 text-[30px] leading-[1.15] text-[#181715]"
+                      >
+                        {groomShort}
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedScriptFont }}
+                        className="-mt-0.5 text-[26px] leading-[1.15] text-[#2B2926]"
+                      >
+                        <span className="mr-1.5 text-[18px] text-[#6B665E]">and</span>
+                        {brideShort}
+                      </p>
+                    </div>
+
+                    {/* Bottom Row: Handwritten "To:" Guest Line + Authentic Terracotta Circular Postal Stamp */}
+                    <div className="relative flex items-end justify-between gap-2 pb-0.5">
+                      <div className="min-w-0 flex-1 pb-1">
+                        <p
+                          style={{ fontFamily: resolvedScriptFont }}
+                          className="text-[20px] leading-none text-[#4A4640]"
+                        >
+                          To:{' '}
+                          <span className="text-[19px] text-[#181715]">
+                            {guestName || 'Quý Khách & Gia Đình'}
+                          </span>
+                        </p>
+                        <div className="mt-1 w-full border-b border-dotted border-[#181715]/38" />
+                      </div>
+
+                      {/* Interactive Circular Terracotta Postmark Stamp */}
+                      <div className="relative shrink-0">
+                        {!reducedMotion && isStamping && (
+                          <span
+                            style={{ animation: 'npInkRipple 720ms ease-out forwards' }}
+                            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#8C2D2B]/70"
+                          />
+                        )}
+                        <div
+                          style={{
+                            animation:
+                              !reducedMotion && isStamping
+                                ? 'npStampPulse 460ms ease-out'
+                                : undefined,
+                          }}
+                          className="-rotate-[8deg] transition-transform duration-300 group-hover:scale-[1.06]"
+                        >
+                          <VintagePostmarkStamp
+                            topArc={venueNameDisplay.split(' ').slice(0, 2).join(' ')}
+                            centerTop={dateParts.weekdayEnUpper.slice(0, 6)}
+                            centerBottom={dateParts.timeLabel}
+                            bottomArc={`${dateParts.monthEnShort} ${dateParts.dayPadded}, ${dateParts.yearShort}`}
+                            colorHex="#8C2D2B"
+                            className="h-[74px] w-[74px]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              {/* 3. BOTTOM MINIMALIST EDITORIAL CTA */}
+              <div
+                style={{
+                  opacity: isStamping ? 0 : 1,
+                  transform: isStamping ? 'translate3d(0, 10px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 360ms ease-out, transform 440ms ease-out',
+                }}
+                className="relative z-20 flex flex-col items-center text-center"
+              >
+                <button
+                  type="button"
+                  onClick={handleOpenEnvelope}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full border border-[#181715] bg-[#181715] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#F4F1EA] shadow-[0_12px_28px_-12px_rgba(24,23,21,0.45)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#2F2D29] active:scale-97"
+                >
+                  <span>Chạm Mở Thư Báo Cưới</span>
+                </button>
+                <p className="mt-2 text-[9.5px] uppercase tracking-[0.22em] text-[#6E6960]">
+                  Chạm vào phong bì hoặc con dấu để đọc ấn phẩm
+                </p>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ======================================================================
+            MAIN CONTINUOUS FRAMELESS "THE WEDDING POST" ARCHIVAL NEWSPAPER BODY
+            100% directly on #F4F1EA — ZERO boxes around calendar, schedule, RSVP!
+           ====================================================================== */}
+        <main
+          aria-hidden={!isOpen}
+          className={`relative z-10 pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
+        >
+          {/* --------------------------------------------------------------------
+              ZONE 1: FRONT PAGE MASTHEAD — "The Wedding Post • THE BEST DAY EVER"
+             -------------------------------------------------------------------- */}
+          <section className="relative overflow-hidden px-5 pb-8 pt-6 text-center">
+            {canvasOverlay && (
+              <CanvasElementsLayer
+                elements={card.customDesign?.canvasElements || []}
+                interactive={canvasOverlay.interactive}
+                selectedId={canvasOverlay.selectedId}
+                onSelect={canvasOverlay.onSelect}
+                onLongPressActivate={canvasOverlay.onLongPressActivate}
+                onMoveElement={canvasOverlay.onMoveElement}
+                onResizeElement={canvasOverlay.onResizeElement}
+                onUpdateElement={canvasOverlay.onUpdateElement}
+                onDuplicateElement={canvasOverlay.onDuplicateElement}
+                onDropNewElement={canvasOverlay.onDropNewElement}
+                onDeleteElement={canvasOverlay.onDeleteElement}
+              />
+            )}
+
+            {/* Top Editorial Dateline Bar */}
+            <div className="flex items-center justify-between gap-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#4C4944]">
+              <span className="truncate text-left">{venueNameDisplay}</span>
+              <span className="shrink-0 text-right">
+                {dateParts.monthEnFull} {dateParts.dayPadded}, {dateParts.year}
+              </span>
+            </div>
+            <EditorialDoubleRule className="mt-1.5" />
+
+            {/* Iconic Blackletter Newspaper Masthead */}
+            <h1
+              style={{ fontFamily: mastheadFont }}
+              className="mt-3 text-[44px] font-normal leading-[1.06] tracking-normal text-[#181715] sm:text-[50px]"
+            >
+              The Wedding Post
+            </h1>
+            <p
+              style={{ fontFamily: resolvedHeadingFont }}
+              className="mt-1.5 text-[15px] font-bold uppercase tracking-[0.2em] text-[#181715] sm:text-[16px]"
+            >
+              THE BEST DAY EVER
+            </p>
+            <div className="mt-2.5 h-[1px] w-full bg-[#181715]/85" />
+
+            {guestName && (
+              <p
+                style={{ fontFamily: resolvedHeadingFont }}
+                className="mt-3 text-[12.5px] italic text-[#4C4944]"
+              >
+                Ấn phẩm đặc biệt trân trọng gửi tới:{' '}
+                <strong className="font-semibold not-italic text-[#181715]">{guestName}</strong>
+              </p>
+            )}
+
+            {/* Front-Page Editorial Hero Photograph Directly on Newsprint */}
+            <div className="relative mt-3.5">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => (isEditing ? onSelectImageAsset?.('hero') : setLightboxIdx(0))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (isEditing) onSelectImageAsset?.('hero');
+                    else setLightboxIdx(0);
+                  }
+                }}
+                className="group relative aspect-[3/3.9] w-full cursor-pointer overflow-hidden bg-[#22211F]"
+              >
+                <img
+                  src={heroPhoto}
+                  alt={`${groomFull} & ${brideFull}`}
+                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.02]"
+                />
+                {/* Classic Front-Page Bottom Editorial Headline Overlay */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#141311]/82 via-[#141311]/35 to-transparent px-4 pb-5 pt-16 text-center">
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[28px] font-bold uppercase leading-[1.05] tracking-[0.12em] text-[#FAF8F4] sm:text-[31px]"
+                  >
+                    {groomShort} <span className="font-normal italic">&amp;</span> {brideShort}
+                  </p>
+                  <p
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-1 text-[20px] text-[#EDE7DB]"
+                  >
+                    are getting married
+                  </p>
+                </div>
+                {isEditing && (
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
+                    <Camera className="h-3 w-3" /> Đổi ảnh bìa
+                  </span>
+                )}
+              </div>
+
+              {/* Subtle White Orchid Blossom Overlapping Bottom-Right Corner of Front Page Photo */}
+              <img
+                src={ORCHID_PROP_ART}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="pointer-events-none absolute -bottom-7 -right-5 z-20 w-28 opacity-95 sm:w-32"
+              />
+            </div>
+
+            <div className="mt-5 flex items-center justify-between text-[9px] uppercase tracking-[0.18em] text-[#6B665D]">
+              <span>VOL. 01 — ISSUE NO. {dateParts.dayPadded}</span>
+              <span>{card.lunarDateDisplay || 'NGÀY LÀNH THÁNG TỐT'}</span>
+            </div>
+          </section>
+
+          {/* --------------------------------------------------------------------
+              ZONE 2: "SAVE THE DATE" TWO-COLUMN EDITORIAL SPREAD (Matches Photo 1:1!)
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'couple',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-6">
+                <div className="flex items-center justify-between text-[8.5px] font-semibold uppercase tracking-[0.2em] text-[#5B564E]">
+                  <span>
+                    THE WEDDING OF {groomShort.toUpperCase()} &amp; {brideShort.toUpperCase()}
+                  </span>
+                  <span>
+                    {dateParts.weekdayEnUpper.slice(0, 3)}, {dateParts.monthEnShort} {dateParts.dayPadded}.{dateParts.yearShort}
+                  </span>
+                </div>
+                <EditorialDoubleRule className="mt-1.5" />
+
+                <h2
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="mt-4 text-center text-[24px] font-medium uppercase tracking-[0.2em] text-[#181715] sm:text-[26px]"
+                >
+                  SAVE THE DATE
+                </h2>
+
+                {/* Asymmetric Newspaper Column: Left Candid Photo + Right Two Families */}
+                <div className="mt-5 grid grid-cols-[1.08fr_1fr] items-start gap-4">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      isEditing ? onSelectImageAsset?.('gallery:1') : setLightboxIdx(1 % galleryPhotos.length)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (isEditing) onSelectImageAsset?.('gallery:1');
+                        else setLightboxIdx(1 % galleryPhotos.length);
+                      }
+                    }}
+                    className="group relative aspect-[3/3.8] w-full cursor-pointer overflow-hidden bg-[#262523]"
+                  >
+                    <img
+                      src={featureSecondPhoto}
+                      alt={`${groomShort} & ${brideShort}`}
+                      className="h-full w-full object-cover object-center grayscale-[28%] contrast-[1.05] transition duration-500 group-hover:scale-[1.03]"
+                    />
+                    {isEditing && (
+                      <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-semibold text-white">
+                        <Camera className="h-2.5 w-2.5" /> Đổi ảnh
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Right Family Column Directly on #F4F1EA */}
+                  <div className="space-y-3.5 text-left">
+                    <div>
+                      <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#8C2D2B]">
+                        Nhà Trai
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="mt-1 text-[13px] font-semibold leading-snug text-[#181715]"
+                      >
+                        {card.groom?.fatherName || 'Ông Ngô Duy Hải'}
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[13px] font-semibold leading-snug text-[#181715]"
+                      >
+                        {card.groom?.motherName || 'Bà Nguyễn Thanh Anh'}
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#625D55]">
+                        {card.groom?.familyAddress || 'Quận Bình Thạnh, TP. HCM'}
+                      </p>
+                    </div>
+
+                    <div className="h-px w-12 bg-[#181715]/25" />
+
+                    <div>
+                      <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#8C2D2B]">
+                        Nhà Gái
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="mt-1 text-[13px] font-semibold leading-snug text-[#181715]"
+                      >
+                        {card.bride?.fatherName || 'Ông Đoàn Tùng Linh'}
+                      </p>
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[13px] font-semibold leading-snug text-[#181715]"
+                      >
+                        {card.bride?.motherName || 'Bà Hồ Thị Phương Thảo'}
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#625D55]">
+                        {card.bride?.familyAddress || 'Quận 1, TP. HCM'}
+                      </p>
+                    </div>
+
+                    <p className="pt-1 text-[9.5px] font-medium uppercase leading-relaxed tracking-[0.14em] text-[#4C4944]">
+                      Trân trọng báo tin lễ thành hôn của con chúng tôi
+                    </p>
+                  </div>
+                </div>
+
+                {/* Bold Editorial Full Names + Handwritten Subline */}
+                <div className="mt-6 border-t border-[#181715]/20 pt-5 text-left">
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[28px] font-bold leading-[1.16] text-[#181715] sm:text-[31px]"
+                  >
+                    {groomFull}
+                  </p>
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[28px] font-bold leading-[1.16] text-[#181715] sm:text-[31px]"
+                  >
+                    {brideFull}
+                  </p>
+                  <p
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-1 text-[23px] text-[#4C4944]"
+                  >
+                    are getting married
+                  </p>
+                </div>
+
+                {/* Editorial Invitation Strip + Circular Gray Postal Stamp */}
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#181715]/20 pt-4">
+                  <div className="min-w-0 flex-1 text-left">
+                    <p className="text-[11px] leading-relaxed text-[#4C4944]">
+                      Trân trọng kính mời Quý khách đến dự bữa tiệc chung vui cùng gia đình chúng tôi:
+                    </p>
+                    <div
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] font-bold text-[#181715]"
+                    >
+                      <span>{dateParts.timeLabel}</span>
+                      <span className="text-[#181715]/40">|</span>
+                      <span>
+                        {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#181715]">
+                      {venueNameDisplay}
+                    </p>
+                  </div>
+
+                  <VintagePostmarkStamp
+                    topArc="WEDDING POST"
+                    centerTop={`${dateParts.monthEnShort} ${dateParts.dayPadded}`}
+                    centerBottom={String(dateParts.year)}
+                    bottomArc="SAIGON • VN"
+                    colorHex="#59554E"
+                    withWaves
+                    className="h-[72px] w-[104px] shrink-0"
+                  />
+                </div>
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 3: "WEDDING TIMELINE" ILLUSTRATED EDITORIAL RAIL (Matches Photo!)
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'story',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-7">
+                <EditorialDoubleRule />
+
+                <div className="mt-5 text-center">
+                  <p
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="text-[32px] leading-none text-[#181715]"
+                  >
+                    {groomShort} <span className="text-[24px] text-[#8C2D2B]">&amp;</span> {brideShort}
+                  </p>
+                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5B564E]">
+                    {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year} &nbsp;|&nbsp; {venueNameDisplay}
+                  </p>
+                  <div className="mx-auto mt-3 h-[1px] w-full bg-[#181715]/25" />
+                  <h2
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-4 text-[18px] font-semibold uppercase tracking-[0.24em] text-[#181715]"
+                  >
+                    WEDDING TIMELINE
+                  </h2>
+                </div>
+
+                {/* Clean Vertical Editorial Hairline Rail with Fine Black-Ink Hand-Drawn Icons (Zero Boxes!) */}
+                <div className="relative mx-auto mt-6 max-w-[344px]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-3 left-1/2 top-3 w-px -translate-x-1/2 bg-[#181715]/35"
+                  />
+                  <div className="space-y-4">
+                    {scheduleItems.map((item, idx) => {
+                      const isLeft = idx % 2 === 0;
+                      return (
+                        <div
+                          key={item.id || idx}
+                          className="relative grid grid-cols-[1fr_24px_1fr] items-center gap-2"
+                        >
+                          <div className={isLeft ? 'pr-2 text-right' : 'flex justify-end pr-2'}>
+                            {isLeft ? (
+                              <div>
+                                <p
+                                  style={{ fontFamily: resolvedHeadingFont }}
+                                  className="text-[14px] font-bold tracking-[0.06em] text-[#8C2D2B]"
+                                >
+                                  {item.time}
+                                </p>
+                                <p className="text-[12px] font-medium leading-snug text-[#181715]">
+                                  {item.title}
+                                </p>
+                              </div>
+                            ) : (
+                              <EditorialTimelineIcon index={idx} />
+                            )}
+                          </div>
+
+                          <div className="flex justify-center">
+                            <span className="h-2 w-2 rounded-full border border-[#181715] bg-[#F4F1EA]" />
+                          </div>
+
+                          <div className={!isLeft ? 'pl-2 text-left' : 'flex justify-start pl-2'}>
+                            {!isLeft ? (
+                              <div>
+                                <p
+                                  style={{ fontFamily: resolvedHeadingFont }}
+                                  className="text-[14px] font-bold tracking-[0.06em] text-[#8C2D2B]"
+                                >
+                                  {item.time}
+                                </p>
+                                <p className="text-[12px] font-medium leading-snug text-[#181715]">
+                                  {item.title}
+                                </p>
+                              </div>
+                            ) : (
+                              <EditorialTimelineIcon index={idx} />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Editorial Love Story Pull-Quote Directly on Newsprint */}
+                {card.loveStoryText && (
+                  <div className="mt-7 border-t border-[#181715]/20 pt-5 text-center">
+                    <p
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="text-[13.5px] italic leading-relaxed text-[#3A3732]"
+                    >
+                      “{card.loveStoryText}”
+                    </p>
+                  </div>
+                )}
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 4: FRAMELESS EDITORIAL COUNTDOWN & MONTHLY CALENDAR
+              100% directly on #F4F1EA — ZERO calendar or timer boxes!
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'countdown',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-7 text-center">
+                <EditorialDoubleRule />
+
+                <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
+                  COUNTDOWN TO THE DAY
+                </p>
+
+                {/* Open-Air 4-Column Hairline Countdown */}
+                <div className="mx-auto mt-4 grid max-w-[330px] grid-cols-4 divide-x divide-[#181715]/22 border-y border-[#181715]/25 py-3">
+                  {[
+                    { value: countdown.days, label: 'Ngày' },
+                    { value: countdown.hours, label: 'Giờ' },
+                    { value: countdown.minutes, label: 'Phút' },
+                    { value: countdown.seconds, label: 'Giây' },
+                  ].map((unit) => (
+                    <div key={unit.label} className="px-1">
+                      <p
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[26px] font-bold leading-none text-[#181715]"
+                      >
+                        {String(unit.value).padStart(2, '0')}
+                      </p>
+                      <p className="mt-1 text-[9.5px] uppercase tracking-[0.16em] text-[#6B665D]">
+                        {unit.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Frameless Typographic Monthly Calendar Directly on #F4F1EA */}
+                <div className="mx-auto mt-6 max-w-[320px]">
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[16px] font-semibold uppercase tracking-[0.22em] text-[#181715]"
+                  >
+                    THÁNG {dateParts.monthPadded} &nbsp;•&nbsp; {dateParts.year}
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-7 border-b border-[#181715]/30 pb-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#5B564E]">
+                    {WEEKDAYS_VI.map((wd) => (
+                      <span key={wd}>{wd}</span>
+                    ))}
+                  </div>
+
+                  <div className="mt-2 grid grid-cols-7 gap-y-1.5 text-[12.5px]">
+                    {dateParts.cells.map((dayNum, idx) => {
+                      if (dayNum === null) return <span key={`empty-${idx}`} />;
+                      const isWeddingDay = dayNum === dateParts.day;
+                      const handlePickDay = () => {
+                        if (!isEditing || !onCalendarDateChange) return;
+                        onCalendarDateChange({
+                          year: dateParts.year,
+                          month: dateParts.month,
+                          day: dayNum,
+                        });
+                      };
+
+                      return (
+                        <button
+                          key={`day-${dayNum}`}
+                          type="button"
+                          onClick={handlePickDay}
+                          disabled={!isEditing}
+                          className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] transition ${
+                            isWeddingDay
+                              ? 'font-bold text-[#8C2D2B]'
+                              : 'text-[#2B2926]'
+                          } ${isEditing ? 'cursor-pointer hover:bg-[#181715]/10' : 'cursor-default'}`}
+                        >
+                          {isWeddingDay && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 rounded-full border-[1.75px] border-dashed border-[#8C2D2B]"
+                            />
+                          )}
+                          <span>{dayNum}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadIcs}
+                    className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border-b border-[#181715] pb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#181715] transition hover:border-[#8C2D2B] hover:text-[#8C2D2B]"
+                  >
+                    <span>+ Lưu Ngày Cưới Vào Lịch (.ics)</span>
+                  </button>
+                </div>
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 5: "DRESSCODE COLOR PALETTE" + EDITORIAL ALBUM COVERFLOW
+              Exact 2-column Dresscode Palette from photo + Coverflow Gallery
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'gallery',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-7">
+                <EditorialDoubleRule />
+
+                {/* Exact 2-Column Editorial Dresscode Spread (Left Capsules + Right Photo) */}
+                <div className="mt-6 grid grid-cols-[1fr_1.15fr] items-center gap-4">
+                  <div className="text-left">
+                    <h2
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="text-[14px] font-bold uppercase leading-snug tracking-[0.14em] text-[#181715]"
+                    >
+                      DRESSCODE
+                      <br />
+                      COLOR
+                      <br />
+                      PALETTE
+                    </h2>
+                    <div className="mt-3 grid grid-cols-2 gap-1.5">
+                      {NEWSPAPER_DRESSCODE_CAPSULES.map((item) => (
+                        <span
+                          key={item.label}
+                          style={{
+                            backgroundColor: item.hex,
+                            color: item.textHex,
+                          }}
+                          className="inline-flex items-center justify-center rounded-full px-2 py-1 text-[9.5px] font-medium tracking-[0.06em]"
+                        >
+                          {item.label}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-2.5 text-[9.5px] italic leading-relaxed text-[#5B564E]">
+                      Hãy diện trang phục theo tông màu gợi ý để những bức ảnh kỷ niệm thật đồng điệu nhé!
+                    </p>
+                  </div>
+
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      isEditing ? onSelectImageAsset?.('gallery:2') : setLightboxIdx(2 % galleryPhotos.length)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (isEditing) onSelectImageAsset?.('gallery:2');
+                        else setLightboxIdx(2 % galleryPhotos.length);
+                      }
+                    }}
+                    className="group relative aspect-[4/3.2] w-full cursor-pointer overflow-hidden bg-[#22211F]"
+                  >
+                    <img
+                      src={dresscodeSidePhoto}
+                      alt="Dresscode lookbook"
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                </div>
+
+                {/* Editorial Photo Album Coverflow */}
+                <div className="mt-8 border-t border-[#181715]/22 pt-6 text-center">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
+                    PHOTO EDITORIAL
+                  </p>
+                  <h3
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-1 text-[22px] font-bold uppercase tracking-[0.14em] text-[#181715]"
+                  >
+                    Album Khoảnh Khắc
+                  </h3>
+
+                  <div
+                    onMouseEnter={() => setAlbumPaused(true)}
+                    onMouseLeave={() => setAlbumPaused(false)}
+                    onTouchStart={(e) => {
+                      setAlbumPaused(true);
+                      touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      const startX = touchStartXRef.current;
+                      const endX = e.changedTouches[0]?.clientX ?? null;
+                      touchStartXRef.current = null;
+                      if (startX !== null && endX !== null) {
+                        const dx = endX - startX;
+                        if (Math.abs(dx) > 36) {
+                          setActiveSlide((prev) =>
+                            dx < 0
+                              ? (prev + 1) % galleryPhotos.length
+                              : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
+                          );
+                        }
+                      }
+                      window.setTimeout(() => setAlbumPaused(false), 2600);
+                    }}
+                    className="relative mx-auto mt-5 h-[300px] w-full overflow-hidden sm:h-[324px]"
+                  >
+                    {galleryPhotos.map((src, idx) => {
+                      const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
+                      const absOff = Math.abs(offset);
+                      if (absOff > 2) return null;
+                      const translateX = offset * 56;
+                      const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
+                      const opacity = offset === 0 ? 1 : absOff === 1 ? 0.68 : 0.32;
+                      const zIndex = 30 - absOff * 10;
+
+                      return (
+                        <button
+                          key={`${src}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            if (offset !== 0) {
+                              setActiveSlide(idx);
+                            } else if (isEditing) {
+                              onSelectImageAsset?.(`gallery:${idx}`);
+                            } else {
+                              setLightboxIdx(idx);
+                            }
+                          }}
+                          style={{
+                            transform: `translate3d(calc(-50% + ${translateX}%), -50%, 0) scale(${scale})`,
+                            opacity,
+                            zIndex,
+                            transition:
+                              'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out',
+                          }}
+                          className="absolute left-1/2 top-1/2 aspect-[3/4] w-[204px] cursor-pointer overflow-hidden border border-[#181715]/18 bg-[#242321] shadow-[0_18px_36px_-14px_rgba(24,23,21,0.34)] focus:outline-none sm:w-[218px]"
+                        >
+                          <img
+                            src={src}
+                            alt={`Ảnh cưới ${idx + 1}`}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-center"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Minimalist Newspaper Dot Navigation */}
+                  <div className="mt-3 flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveSlide((p) => (p - 1 + galleryPhotos.length) % galleryPhotos.length)
+                      }
+                      aria-label="Ảnh trước"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {galleryPhotos.map((_, idx) => (
+                        <button
+                          key={`dot-${idx}`}
+                          type="button"
+                          onClick={() => setActiveSlide(idx)}
+                          aria-label={`Chọn ảnh ${idx + 1}`}
+                          className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                            idx === activeSlide
+                              ? 'w-5 bg-[#8C2D2B]'
+                              : 'w-1.5 bg-[#181715]/28 hover:bg-[#181715]/55'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSlide((p) => (p + 1) % galleryPhotos.length)}
+                      aria-label="Ảnh tiếp theo"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 6: ĐỊA ĐIỂM TỔ CHỨC & CHỈ ĐƯỜNG GOOGLE MAPS (FRAMELESS)
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'events',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-7 text-center">
+                <EditorialDoubleRule />
+
+                <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
+                  VENUE DISPATCH
+                </p>
+                <h2
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="mt-1 text-[21px] font-bold uppercase tracking-[0.12em] text-[#181715]"
+                >
+                  {venueNameDisplay}
+                </h2>
+                <p className="mx-auto mt-2 max-w-[310px] text-[12.5px] leading-relaxed text-[#4C4944]">
+                  {venueAddressDisplay}
+                </p>
+
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                  <a
+                    href={venueMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#181715] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#F4F1EA] transition hover:bg-[#312F2B]"
+                  >
+                    <Navigation className="h-3.5 w-3.5" />
+                    <span>Chỉ Đường Google Maps</span>
+                    <ExternalLink className="h-3 w-3 opacity-75" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setInlineMapOpen((v) => !v)}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#181715]/40 px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#181715] transition hover:border-[#181715]"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-[#8C2D2B]" />
+                    <span>{inlineMapOpen ? 'Ẩn Bản Đồ' : 'Xem Bản Đồ'}</span>
+                  </button>
+                </div>
+
+                {inlineMapOpen && (
+                  <div className="mt-4 overflow-hidden border border-[#181715]/25">
+                    <iframe
+                      title={`Bản đồ ${venueNameDisplay}`}
+                      src={venueMapEmbedUrl}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="h-[220px] w-full grayscale-[20%]"
+                    />
+                  </div>
+                )}
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 7: XÁC NHẬN THAM DỰ (RSVP) & SỔ LƯU BÚT (FRAMELESS LETTERPRESS)
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'rsvp',
+            <div ref={guestbookSectionRef}>
+              <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+                <section className="px-6 py-7">
+                  <EditorialDoubleRule />
+
+                  <div className="mx-auto mt-5 max-w-[348px]">
+                    <p className="text-center text-[10px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
+                      KINDLY REPLY &amp; GUESTBOOK
+                    </p>
+                    <h2
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="mt-1 text-center text-[23px] font-bold uppercase tracking-[0.12em] text-[#181715]"
+                    >
+                      Xác Nhận Tham Dự
+                    </h2>
+
+                    {rsvpSubmitted ? (
+                      <div className="mt-6 border-y border-[#181715]/25 py-6 text-center">
+                        <CheckCircle2 className="mx-auto h-7 w-7 text-[#8C2D2B]" />
+                        <p
+                          style={{ fontFamily: resolvedHeadingFont }}
+                          className="mt-2.5 text-[18px] font-semibold text-[#181715]"
+                        >
+                          Cảm ơn {rsvpName} đã hồi âm!
+                        </p>
+                        <p className="mt-1 text-[12px] text-[#5B564E]">
+                          Lời chúc và thông tin tham dự của bạn đã được ghi nhận trân trọng.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setRsvpSubmitted(false)}
+                          className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border-b border-[#181715] pb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#181715]"
+                        >
+                          <PenLine className="h-3.5 w-3.5" />
+                          <span>Gửi Thêm Lời Chúc</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSubmitRsvpAndWish} className="mt-6 space-y-4">
+                        <div>
+                          <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5B564E]">
+                            Họ và Tên Quý Khách *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={rsvpName}
+                            onChange={(e) => setRsvpName(e.target.value)}
+                            placeholder="Nhập họ tên của bạn..."
+                            className="mt-1 w-full border-b border-[#181715]/45 bg-transparent py-2 text-[13.5px] text-[#181715] placeholder:text-[#8E887D] focus:border-[#8C2D2B] focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5B564E]">
+                              Số Điện Thoại
+                            </label>
+                            <input
+                              type="tel"
+                              value={rsvpPhone}
+                              onChange={(e) => setRsvpPhone(e.target.value)}
+                              placeholder="Tùy chọn..."
+                              className="mt-1 w-full border-b border-[#181715]/45 bg-transparent py-2 text-[13px] text-[#181715] placeholder:text-[#8E887D] focus:border-[#8C2D2B] focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5B564E]">
+                              Khách Mời Bên
+                            </label>
+                            <div className="mt-1.5 flex gap-2">
+                              {(['groom', 'bride'] as const).map((side) => (
+                                <button
+                                  key={side}
+                                  type="button"
+                                  onClick={() => setRsvpSide(side)}
+                                  className={`flex-1 cursor-pointer border-b-2 py-1 text-[11px] font-semibold transition ${
+                                    rsvpSide === side
+                                      ? 'border-[#8C2D2B] text-[#8C2D2B]'
+                                      : 'border-transparent text-[#6B665D] hover:text-[#181715]'
+                                  }`}
+                                >
+                                  {side === 'groom' ? 'Nhà Trai' : 'Nhà Gái'}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setRsvpStatus('attending')}
+                            className={`min-h-[42px] cursor-pointer rounded-full border text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                              rsvpStatus === 'attending'
+                                ? 'border-[#181715] bg-[#181715] text-[#F4F1EA]'
+                                : 'border-[#181715]/35 text-[#4C4944]'
+                            }`}
+                          >
+                            Sẽ Tham Dự
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRsvpStatus('declined')}
+                            className={`min-h-[42px] cursor-pointer rounded-full border text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+                              rsvpStatus === 'declined'
+                                ? 'border-[#8C2D2B] bg-[#8C2D2B] text-[#F4F1EA]'
+                                : 'border-[#181715]/35 text-[#4C4944]'
+                            }`}
+                          >
+                            Gửi Lời Chúc
+                          </button>
+                        </div>
+
+                        {rsvpStatus === 'attending' && (
+                          <div className="flex items-center justify-between border-b border-[#181715]/30 pb-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B564E]">
+                              Số lượng khách đi cùng
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => setRsvpCount((c) => Math.max(1, c - 1))}
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#181715]/35 text-sm font-bold text-[#181715]"
+                              >
+                                −
+                              </button>
+                              <span className="min-w-[20px] text-center text-[14px] font-bold text-[#181715]">
+                                {rsvpCount}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setRsvpCount((c) => Math.min(10, c + 1))}
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#181715]/35 text-sm font-bold text-[#181715]"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        <div>
+                          <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5B564E]">
+                            Lời Chúc Gửi Cô Dâu &amp; Chú Rể
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={rsvpWishText}
+                            onChange={(e) => setRsvpWishText(e.target.value)}
+                            placeholder="Viết vài dòng chúc phúc chân thành..."
+                            className="mt-1 w-full resize-none border-b border-[#181715]/45 bg-transparent py-2 text-[13px] text-[#181715] placeholder:text-[#8E887D] focus:border-[#8C2D2B] focus:outline-none"
+                          />
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={rsvpSubmitting}
+                          className="min-h-[44px] w-full cursor-pointer rounded-full bg-[#181715] py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F4F1EA] transition hover:bg-[#312F2B] disabled:opacity-60"
+                        >
+                          {rsvpSubmitting ? 'Đang gửi hồi âm...' : 'Gửi Xác Nhận & Lời Chúc'}
+                        </button>
+                      </form>
+                    )}
+
+                    {/* Clean Hairline-Divided Guestbook Wishes Directly on Newsprint */}
+                    {wishes.length > 0 && (
+                      <div className="mt-7 border-t border-[#181715]/25 pt-5">
+                        <p className="text-center text-[10px] font-semibold uppercase tracking-[0.24em] text-[#5B564E]">
+                          SỔ LƯU BÚT ({wishes.length})
+                        </p>
+                        <div className="mt-3 divide-y divide-[#181715]/15">
+                          {wishes.slice(0, 6).map((w) => (
+                            <div key={w.id} className="py-3 text-left">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <p
+                                  style={{ fontFamily: resolvedHeadingFont }}
+                                  className="text-[13.5px] font-bold text-[#181715]"
+                                >
+                                  {w.authorName}
+                                </p>
+                                <span className="text-[9.5px] uppercase tracking-[0.1em] text-[#7A756D]">
+                                  {formatRelativeDateVi(w.createdAt)}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[12px] leading-relaxed text-[#3D3A35]">
+                                {w.message}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </EditorialReveal>
+            </div>
+          )}
+
+          {/* --------------------------------------------------------------------
+              ZONE 8: PHONG BAO BƯU THIẾP MỪNG CƯỚI (CONCEALED VIETQR) & COLOPHON
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'gift',
+            <EditorialReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="px-5 py-7 text-center">
+                <EditorialDoubleRule />
+
+                <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
+                  WEDDING GIFT POST
+                </p>
+                <h2
+                  style={{ fontFamily: resolvedHeadingFont }}
+                  className="mt-1 text-[22px] font-bold uppercase tracking-[0.14em] text-[#181715]"
+                >
+                  Hộp Mừng Cưới
+                </h2>
+                <p className="mx-auto mt-1.5 max-w-[290px] text-[12px] leading-relaxed text-[#5B564E]">
+                  Chạm nhẹ vào phong bao bưu thiếp để gửi lời chúc &amp; quà mừng tới cô dâu chú rể
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setGiftModalOpen(true)}
+                  aria-label="Mở phong bao bưu thiếp mừng cưới"
+                  className="group relative mx-auto mt-4 flex max-w-[290px] cursor-pointer flex-col items-center focus:outline-none"
+                >
+                  <img
+                    src={POSTAL_GIFT_ENVELOPES_ART}
+                    alt="Phong bao bưu thiếp mừng cưới"
+                    loading="lazy"
+                    className="w-full object-contain transition duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02] group-active:scale-98"
+                  />
+                  <span className="mt-1 inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#181715] pb-0.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#181715] transition group-hover:border-[#8C2D2B] group-hover:text-[#8C2D2B]">
+                    Mở Phong Bao Mừng Cưới
+                  </span>
+                </button>
+              </section>
+            </EditorialReveal>
+          )}
+
+          {/* Newspaper Colophon & Replay Opening */}
+          <footer className="px-5 pt-4 text-center">
+            <EditorialDoubleRule />
+
+            {!isEditing && (
+              <button
+                type="button"
+                onClick={handleReplayEnvelope}
+                className="mt-6 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-[#181715]/35 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#181715] transition hover:border-[#181715] hover:bg-[#181715] hover:text-[#F4F1EA]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Xem Lại Mở Thư Báo</span>
+              </button>
+            )}
+
+            <p
+              style={{ fontFamily: mastheadFont }}
+              className="mt-6 text-[28px] leading-none text-[#181715]"
+            >
+              The Wedding Post
+            </p>
+            <p
+              style={{ fontFamily: resolvedHeadingFont }}
+              className="mt-1.5 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#4C4944]"
+            >
+              {groomShort} &amp; {brideShort} • {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year}
+            </p>
+            <p className="mt-2 text-[10.5px] italic text-[#6E6960]">
+              Chân thành cảm ơn sự hiện diện và lời chúc phúc của Quý khách.
+            </p>
+          </footer>
+        </main>
+      </div>
+
+      {/* Floating Compact Auto-Scroll & Music Controls (Safe Area Aware) */}
+      {isOpen && !isEditing && (
+        <div
+          className={`${
+            isMobileFrame ? 'absolute' : 'fixed'
+          } bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-5`}
+        >
+          {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
+            <CompactAutoScrollButton
+              isAutoScrolling={isAutoScrolling}
+              onToggle={toggleAutoScroll}
+              variant="ivory-gold"
+            />
+          )}
+
+          {card.music?.enabled && musicSpec.source !== 'spotify' && (
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+              title={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#181715]/25 bg-[#F4F1EA]/95 text-[#181715] shadow-md backdrop-blur-sm transition hover:scale-105 active:scale-95"
+            >
+              {isMusicPlaying ? (
+                <Music className="h-4 w-4 animate-pulse text-[#8C2D2B]" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-[#6B665D]" />
+              )}
+            </button>
+          )}
+        </div>
+      )}
+
+      <OfficialSpotifyDock
+        visible={Boolean(isOpen && !isPreview && card.music?.enabled && musicSpec.source === 'spotify')}
+        spotifyTrackId={musicSpec.spotifyTrackId}
+        trackTitle={card.music?.trackTitle}
+        contained={isMobileFrame}
+      />
+
+      {/* Fullscreen Lightbox */}
+      {lightboxIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIdx(null)}
+            aria-label="Đóng xem ảnh"
+            className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {galleryPhotos.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx((lightboxIdx - 1 + galleryPhotos.length) % galleryPhotos.length);
+              }}
+              aria-label="Ảnh trước"
+              className="absolute left-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+
+          <img
+            src={galleryPhotos[lightboxIdx]}
+            alt={`Ảnh cưới ${lightboxIdx + 1}`}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[84dvh] max-w-[92vw] object-contain shadow-2xl"
+          />
+
+          {galleryPhotos.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxIdx((lightboxIdx + 1) % galleryPhotos.length);
+              }}
+              aria-label="Ảnh tiếp theo"
+              className="absolute right-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Concealed VietQR Digital Gift Modal */}
+      {giftModalOpen && (
+        <Suspense fallback={null}>
+          <DigitalGiftModal
+            isOpen={giftModalOpen}
+            onClose={() => setGiftModalOpen(false)}
+            bankGroom={card.bankGroom}
+            bankBride={card.bankBride}
+            groomShortName={groomShort}
+            brideShortName={brideShort}
+            themeId="modern-ivory"
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+};

@@ -756,6 +756,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-bao-cuoi-the-wedding-post': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'editorial-dossier',
+    storyLayout: 'magazine-columns',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'polaroid-scatter',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-no-lua-trang-co-hoa-toi-gian': {
     sectionOrder: ORDER_COUPLE_FIRST,
     coupleLayout: 'magazine-monogram',

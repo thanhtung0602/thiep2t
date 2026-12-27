@@ -1090,6 +1090,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Thạch Anh & Ngọc Trai',
     intervalMs: 4400,
   },
+  'vn-bao-cuoi-the-wedding-post': {
+    transition: 'book-page-turn',
+    frame: 'newspaper-broadsheet',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Khoảnh Khắc The Wedding Post',
+    intervalMs: 4200,
+  },
   'vn-no-lua-trang-co-hoa-toi-gian': {
     transition: 'silk-crossfade',
     frame: 'editorial-gold-thin',
@@ -1269,6 +1277,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-thach-anh-ngoc-trai-cam-thach': 'diamond-carousel-3d',
   'vn-do-ruou-khung-da-giac-hoa-hong': 'diamond-carousel-3d',
   'vn-no-lua-trang-co-hoa-toi-gian': 'diamond-carousel-3d',
+  'vn-bao-cuoi-the-wedding-post': 'editorial-split-duo',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

@@ -60,6 +60,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'duc-manh-thu-phuong-trau-cau',
   'duc-minh-thao-linh-ngoi-nha-ren-hong',
   'duc-thinh-minh-chau-xanh-su',
+  'duy-long-phuong-han-the-wedding-post',
   'gia-bao-thanh-ngoc-luc-bao',
   'gia-bao-thanh-truc',
   'gia-bao-thanh-truc-cong-hoa-trang',

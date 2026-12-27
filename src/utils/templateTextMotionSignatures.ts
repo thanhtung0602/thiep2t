@@ -514,6 +514,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'breath-bloom', 'silk-sway', 'wave-words',
     'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.3,
   ]),
+  'vn-bao-cuoi-the-wedding-post': sig([
+    'editorial-letter-glide', 'wave-words', 'silk-sway', 'breath-bloom',
+    'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.1,
+  ]),
 };
 
 /**

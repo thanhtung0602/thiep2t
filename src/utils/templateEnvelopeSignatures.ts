@@ -471,13 +471,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'heart-locket',
     revealTransition: 'spin-bloom',
   },
-  'vn-phong-cach-don-gian': {
-    architecture: 'cinema-paper-envelope',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'rose-petals',
-    sealShape: 'wax-round',
-    revealTransition: 'rise-float',
-  },
   'vn-hien-dai-ky-uc-film': {
     architecture: 'cinema-film-cassette',
     cameraEntry: 'dolly-tilt-up',
@@ -647,13 +640,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     revealTransition: 'zoom-portal',
   },
   'vn-vuon-hong-nang-mai': {
-    architecture: 'fullscreen-silk-veil',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'rose-petals',
-    sealShape: 'heart-locket',
-    revealTransition: 'rise-float',
-  },
-  'vn-le-duong-hoa-hong-mau-nuoc': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'rose-petals',

@@ -704,14 +704,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Hồng Đào Ánh Nhũ',
     ctaLabel: 'Mở Hộp Quà Hồng Đào',
   },
-  'vn-phong-cach-don-gian': {
-    vessel: 'double-gate-keepsake',
-    palette: 'ivory-champagne',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Hộp Mừng Cưới Giấy Kem',
-    ctaLabel: 'Mở Hộp Mừng Cưới',
-  },
   'vn-hien-dai-ky-uc-film': {
     vessel: 'sliding-drawer-box',
     palette: 'terracotta-clay',
@@ -911,14 +903,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     emblem: 'heart',
     titleLabel: 'Hộp Mừng Cưới Nắng Mai',
     ctaLabel: 'Mở Hộp Mừng Cưới',
-  },
-  'vn-le-duong-hoa-hong-mau-nuoc': {
-    vessel: 'double-gate-keepsake',
-    palette: 'blush-peony',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Thư Mừng Cưới Hoa Hồng',
-    ctaLabel: 'Mở Thư Mừng Cưới',
   },
   'vn-vom-hoa-hong-dao-anh-kim': {
     vessel: 'double-gate-keepsake',

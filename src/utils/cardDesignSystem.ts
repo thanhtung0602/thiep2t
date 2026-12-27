@@ -159,7 +159,6 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-hoang-gia-do-ruou': 'imperial-royal',
   'vn-luc-bao-vang-dong': 'gala-cinema',
   'vn-hong-dao-anh-nhu': 'botanical-garden',
-  'vn-phong-cach-don-gian': 'botanical-garden',
   'vn-hien-dai-ky-uc-film': 'editorial-newspaper',
   'vn-hien-dai-bo-bien-xanh': 'editorial-newspaper',
   'vn-hien-dai-dia-than-tinh-yeu': 'editorial-newspaper',
@@ -180,7 +179,6 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-thiep-vom-anh-kim-cao-ngay': 'architectural-arch',
   'vn-nhung-do-hop-nhan-3d': 'imperial-royal',
   'vn-vuon-hong-nang-mai': 'botanical-garden',
-  'vn-le-duong-hoa-hong-mau-nuoc': 'botanical-garden',
   'vn-vom-hoa-hong-dao-anh-kim': 'architectural-arch',
   'vn-thach-anh-ngoc-trai-cam-thach': 'botanical-garden',
 };

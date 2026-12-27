@@ -422,10 +422,6 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'silk-ribbon-unfurl', 'breath-bloom', 'silk-sway', 'gold-shimmer',
     'wave-float', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
   ]),
-  'vn-phong-cach-don-gian': sig([
-    'calligraphy-ink-reveal', 'silk-sway', 'wave-float', 'gold-shimmer',
-    'ribbon-drift', 'wave-words', 'orbital-glide', 'breath-bloom', 5.0,
-  ]),
   'vn-hien-dai-ky-uc-film': sig([
     'editorial-letter-glide', 'wave-float', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.6,
@@ -505,10 +501,6 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
   'vn-vuon-hong-nang-mai': sig([
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.2,
-  ]),
-  'vn-le-duong-hoa-hong-mau-nuoc': sig([
-    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
-    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.3,
   ]),
   'vn-vom-hoa-hong-dao-anh-kim': sig([
     'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',

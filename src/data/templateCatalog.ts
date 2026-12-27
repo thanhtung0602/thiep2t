@@ -243,12 +243,10 @@ const ALL_TEMPLATE_CANDIDATES: TemplateItem[] = [
 const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-nhung-do-hop-nhan-3d',
   'vn-vuon-hong-nang-mai',
-  'vn-le-duong-hoa-hong-mau-nuoc',
   'vn-thach-anh-ngoc-trai-cam-thach',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [
-  'vn-phong-cach-don-gian',
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
   'vn-hoang-gia-do-ruou',

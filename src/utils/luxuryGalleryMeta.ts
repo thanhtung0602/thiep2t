@@ -112,7 +112,6 @@ function inferColorGroup(tpl: TemplateItem): Exclude<LuxuryColorFilter, 'all'> {
   const theme = tpl.themeId;
   if (
     layout.includes('navy') ||
-    layout === 'vn-phong-cach-don-gian' ||
     layout.includes('santorini') ||
     layout.includes('royal-blue') ||
     layout.includes('trau-cau') ||
@@ -233,13 +232,10 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.categoryLabel === 'Phong cách đơn giản' ||
     tpl.categoryLabel === 'Phong cách hiện đại' ||
     tpl.categoryLabel === 'Kính mờ tinh khôi' ||
-    tpl.categoryLabel === 'Kính sương hiện đại' ||
-    tpl.categoryLabel === 'Lụa Champagne & Lễ Đường' ||
     tpl.categoryLabel === 'Tranh minh họa cổ tích' ||
     tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
     tpl.coverLayout === 'vn-luc-bao-vang-dong' ||
     tpl.coverLayout === 'vn-hong-dao-anh-nhu' ||
-    tpl.coverLayout === 'vn-phong-cach-don-gian' ||
     tpl.coverLayout === 'vn-hien-dai-ky-uc-film' ||
     tpl.coverLayout === 'vn-hien-dai-bo-bien-xanh' ||
     tpl.coverLayout === 'vn-hien-dai-dia-than-tinh-yeu' ||
@@ -261,7 +257,6 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-thiep-vom-anh-kim-cao-ngay' ||
     tpl.coverLayout === 'vn-nhung-do-hop-nhan-3d' ||
     tpl.coverLayout === 'vn-vuon-hong-nang-mai' ||
-    tpl.coverLayout === 'vn-le-duong-hoa-hong-mau-nuoc' ||
     tpl.coverLayout === 'vn-vom-hoa-hong-dao-anh-kim'
       ? tpl.categoryLabel
       : isBirthday

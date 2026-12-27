@@ -45,16 +45,6 @@ export function resolveBespokeFeatureLabels(
         envelopeLabel: 'Mở cổng vòm vườn hồng nắng mai & cánh hoa bay nhẹ',
         galleryLabel: 'Khung vòm lớn kết hợp lưới đôi đồng điệu',
       };
-    case 'vn-le-duong-hoa-hong-mau-nuoc':
-      return {
-        envelopeLabel: 'Mở đôi cửa vòm kính sương lễ đường & trâm ngọc trai 3D',
-        galleryLabel: 'Vòm ánh kim lớn kết hợp lưới album tạp chí & Lightbox',
-      };
-    case 'vn-phong-cach-don-gian':
-      return {
-        envelopeLabel: 'Trượt đôi vách kính sương lan hồ điệp & dấu sáp sứ xanh',
-        galleryLabel: 'Bố cục Bento tạp chí hiện đại & xem phóng to Lightbox',
-      };
     case 'vn-vom-hoa-hong-dao-anh-kim':
       return {
         envelopeLabel: 'Tháo nơ nở 4 cánh lụa Ngọc Bích Sương Mai chậm rãi',

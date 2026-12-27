@@ -668,7 +668,6 @@ export type TemplateCoverLayout =
   | 'vn-hoang-gia-do-ruou'
   | 'vn-luc-bao-vang-dong'
   | 'vn-hong-dao-anh-nhu'
-  | 'vn-phong-cach-don-gian'
   | 'vn-hien-dai-ky-uc-film'
   | 'vn-hien-dai-bo-bien-xanh'
   | 'vn-hien-dai-dia-than-tinh-yeu'
@@ -689,7 +688,6 @@ export type TemplateCoverLayout =
   | 'vn-thiep-vom-anh-kim-cao-ngay'
   | 'vn-nhung-do-hop-nhan-3d'
   | 'vn-vuon-hong-nang-mai'
-  | 'vn-le-duong-hoa-hong-mau-nuoc'
   | 'vn-vom-hoa-hong-dao-anh-kim'
   | 'vn-thach-anh-ngoc-trai-cam-thach';
 

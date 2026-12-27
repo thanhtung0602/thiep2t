@@ -882,14 +882,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Hồng Đào Kem Ánh Nhũ',
     intervalMs: 3600,
   },
-  'vn-phong-cach-don-gian': {
-    transition: 'silk-crossfade',
-    frame: 'editorial-gold-thin',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Phong Cách Đơn Giản',
-    intervalMs: 3800,
-  },
   'vn-hien-dai-ky-uc-film': {
     transition: 'cinema-glide',
     frame: 'filmstrip-35mm',
@@ -1090,14 +1082,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Vườn Hồng Nắng Mai',
     intervalMs: 4400,
   },
-  'vn-le-duong-hoa-hong-mau-nuoc': {
-    transition: 'silk-crossfade',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'breathe-soft',
-    indicator: 'gold-capsules',
-    captionLabel: 'Khoảnh Khắc Lễ Đường Hoa Hồng',
-    intervalMs: 4400,
-  },
   'vn-vom-hoa-hong-dao-anh-kim': {
     transition: 'silk-crossfade',
     frame: 'bridal-gold-mat',
@@ -1274,7 +1258,6 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-thiep-vom-anh-kim-cao-ngay': 'arch-gallery-colonade',
   'vn-nhung-do-hop-nhan-3d': 'arch-gallery-colonade',
   'vn-vuon-hong-nang-mai': 'editorial-masonry-grid',
-  'vn-le-duong-hoa-hong-mau-nuoc': 'editorial-masonry-grid',
   'vn-vom-hoa-hong-dao-anh-kim': 'arch-gallery-colonade',
   'vn-thach-anh-ngoc-trai-cam-thach': 'diamond-carousel-3d',
 

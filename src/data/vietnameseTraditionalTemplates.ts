@@ -1645,10 +1645,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'minh-duc-ngoc-anh-vom-anh-kim',
     templateName: 'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
     subtitle:
-      'Phong bì lụa trắng dập nổi mộc lan & vệt sáng vàng rẽ cánh, khung vòm Indochine hoàng kim, tương tác cào nhũ vàng 3 thẻ hé lộ ngày cưới, lịch trình minh họa, bản đồ & Dress Code',
+      'Phong bì giấy cotton buộc dải lụa satin & dấu sáp nhẫn cưới chân thật trên nền gạch men sứ dập nổi họa tiết hoa cưới đồng bộ xuyên suốt, khung vòm Indochine hoàng kim & tương tác cào nhũ vàng 3 thẻ hé lộ ngày cưới',
     category: 'luxury-dark',
     categoryLabel: 'Vòm Ánh Kim Độc Bản',
-    tags: ['Phong bì dập nổi', 'Cào ngày cưới', 'Vòm Indochine', 'Bán lẻ 119K'],
+    tags: ['Gạch men họa tiết cưới', 'Phong bì lụa thật', 'Cào ngày cưới', 'Bán lẻ 119K'],
     coverLayout: 'vn-thiep-vom-anh-kim-cao-ngay',
     themeId: 'modern-ivory',
     isVip: true,

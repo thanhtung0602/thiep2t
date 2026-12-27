@@ -4039,42 +4039,20 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-021: Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới (Bán lẻ 119K) */}
+      {/* T2T-021: Vòm Lụa Ánh Kim — Nền Gạch Men Sứ Họa Tiết Cưới & Phong Bì Lụa Dấu Sáp Nhẫn Cưới (Bán lẻ 119K) */}
       {layout === 'vn-thiep-vom-anh-kim-cao-ngay' && (
         <div
           style={{
-            background: 'linear-gradient(180deg, #FBF8F1 0%, #F5EFE2 56%, #EFE6D5 100%)',
+            backgroundColor: '#F2ECE1',
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,253,248,0.22) 0%, rgba(246,238,224,0.14) 100%), url('/images/vn-wedding/porcelain-wedding-tile-bg.webp')",
+            backgroundSize: '100% 100%, 168px 168px',
+            backgroundRepeat: 'no-repeat, repeat',
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center"
         >
-          {/* Subtle Silk Relief Botanical Arcs */}
-          <svg
-            viewBox="0 0 240 360"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M 18 20 Q 120 82 222 20"
-              fill="none"
-              stroke="#C9A35C"
-              strokeWidth="0.9"
-              strokeDasharray="2 3"
-            />
-            <path
-              d="M 0 110 L 120 198 L 240 110"
-              fill="none"
-              stroke="#D5B576"
-              strokeWidth="1.2"
-              opacity="0.7"
-            />
-            <path
-              d="M 0 340 L 120 198 L 240 340"
-              fill="none"
-              stroke="#C9A35C"
-              strokeWidth="1"
-              opacity="0.45"
-            />
-          </svg>
+          {/* Inner Gilded Porcelain Hairline Frame */}
+          <div className="pointer-events-none absolute inset-2 rounded-[10px] border border-[#D4AF62]/55" />
 
           {/* Top Champagne Floral Accent */}
           <img
@@ -4082,25 +4060,25 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             decoding="async"
             src="/images/covers/floral-champagne-rose.webp"
             alt=""
-            className="pointer-events-none absolute -right-5 -top-4 h-24 w-24 rotate-[18deg] object-contain opacity-80 mix-blend-multiply"
+            className="pointer-events-none absolute -right-5 -top-4 h-24 w-24 rotate-[18deg] object-contain opacity-85"
           />
 
           {/* Top Eyebrow */}
           <div className="relative z-10 mt-1 flex flex-col items-center">
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-semibold uppercase tracking-[0.26em] text-[#9A7132] ${
-                compact ? 'text-[5.5px]' : 'text-[8px]'
+              className={`rounded-full border border-[#DFC99B]/85 bg-[#FFFDF9]/90 px-2 py-0.5 font-semibold uppercase tracking-[0.22em] text-[#8E692C] ${
+                compact ? 'text-[5px]' : 'text-[7.5px]'
               }`}
             >
-              VÒM LỤA ÁNH KIM • DẬP NỔI
+              VÒM LỤA ÁNH KIM • GẠCH MEN SỨ
             </p>
           </div>
 
-          {/* Center Gilded Arch Portrait + Luminous Pearl Seal */}
+          {/* Center Gilded Arch Portrait + Real Pearl-Gold Wedding Rings Wax Seal */}
           <div className="relative z-10 my-1 flex w-[80%] flex-col items-center">
             {/* Double Hairline Golden Arch */}
-            <div className="relative w-full rounded-t-[999px] border border-[#C9A35C]/75 bg-white/85 p-1.5 shadow-[0_14px_30px_-10px_rgba(128,93,38,0.28)]">
+            <div className="relative w-full rounded-t-[999px] border border-[#C9A35C]/85 bg-[#FFFDF9]/92 p-1.5 shadow-[0_14px_30px_-10px_rgba(128,93,38,0.28)]">
               <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[999px] border border-[#DFC285]/70 bg-[#EAE2D3]">
                 <img
                   loading="lazy"
@@ -4129,19 +4107,16 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 </div>
               </div>
 
-              {/* Luminous Octagonal Wax Seal Badge Overlapping Arch Base */}
-              <div
-                style={{
-                  background:
-                    'radial-gradient(circle at 32% 28%, #FFF7E4 0%, #DFB970 50%, #A17632 100%)',
-                  boxShadow: '0 4px 12px rgba(154, 113, 50, 0.45)',
-                }}
-                className={`absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full border border-[#FFF4D9] font-serif italic text-[#4A3518] ${
-                  compact ? 'h-5 w-5 text-[5.5px]' : 'h-7 w-7 text-[8.5px]'
+              {/* Real Photographed Pearl-Gold Wedding Rings Wax Seal Overlapping Arch Base */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/vn-wedding/gilded-pearl-wax-seal.webp"
+                alt=""
+                className={`pointer-events-none absolute -bottom-3.5 left-1/2 -translate-x-1/2 object-contain drop-shadow-[0_4px_10px_rgba(120,84,26,0.38)] ${
+                  compact ? 'h-6 w-6' : 'h-8 w-8'
                 }`}
-              >
-                {groomName.charAt(0)}&amp;{brideName.charAt(0)}
-              </div>
+              />
             </div>
 
             {/* Miniature 3 Gold-Foil Scratch Arch Cards */}
@@ -4178,7 +4153,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
                 compact ? 'text-[5.5px]' : 'text-[8px]'
               }`}
             >
-              Phong Bì Ánh Kim • Cào Ngày Cưới
+              Phong Bì Lụa Thật • Cào Ngày Cưới
             </span>
           </div>
         </div>

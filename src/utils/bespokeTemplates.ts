@@ -70,14 +70,14 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
     code: 'T2T-021',
     name: 'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
     tagline:
-      'Phong bì dập nổi phát sáng viền vàng, vòm cổng Đông Dương hoa trà, cào thẻ lá vàng mở ngày cưới & Dress Code',
+      'Phong bì cotton buộc dải lụa satin & dấu sáp nhẫn cưới trên nền gạch men sứ họa tiết cưới, vòm cổng Đông Dương & cào thẻ lá vàng',
     coverLayout: 'vn-thiep-vom-anh-kim-cao-ngay',
     retailPriceVnd: 119000,
     highlights: [
-      'Phong bì lụa kem dập nổi hoa mộc lan với hiệu ứng tia sáng vàng lan dọc nếp gấp',
+      'Mở phong bì giấy cotton buộc dải lụa satin & dấu sáp nhẫn cưới chụp thật mượt mà',
+      'Nền gạch men sứ ánh ngà dập nổi họa tiết hoa cưới đồng bộ từ bìa đến chân trang',
       'Trải nghiệm cào thẻ lá vàng thật bằng tay để hé lộ Ngày / Tháng / Năm cưới',
-      'Vòm cổng Đông Dương sang trọng, lịch trình đối xứng, bản đồ khung vàng & Dress Code',
-      'Studio riêng chạm sửa trực tiếp, nhạc YouTube/Spotify, RSVP & hộp mừng cưới VietQR',
+      'Studio riêng chạm sửa trực tiếp, nhạc YouTube/Spotify, RSVP & phong thư VietQR',
     ],
   },
 };

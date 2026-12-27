@@ -78,6 +78,54 @@ const SCRIPT_FONT = 'var(--ga-script-font, "Dancing Script", "Playfair Display",
 const SERIF_FONT = 'var(--ga-body-font, "Cormorant Garamond", "Playfair Display", Georgia, serif)';
 const SANS_FONT = 'var(--ga-body-font, "Be Vietnam Pro", system-ui, sans-serif)';
 
+/** Photorealistic seamless glazed porcelain wedding tile & studio-photographed silk-ribbon pearl envelope assets */
+const PORCELAIN_WEDDING_TILE_BG = '/images/vn-wedding/porcelain-wedding-tile-bg.webp';
+const GILDED_ENV_CAVITY = '/images/vn-wedding/gilded-pearl-env-cavity.webp';
+const GILDED_ENV_POCKET = '/images/vn-wedding/gilded-pearl-env-pocket.webp';
+const GILDED_ENV_TOP_FLAP = '/images/vn-wedding/gilded-pearl-env-top-flap.webp';
+const GILDED_RIBBON_LEFT = '/images/vn-wedding/gilded-silk-ribbon-left.webp';
+const GILDED_RIBBON_RIGHT = '/images/vn-wedding/gilded-silk-ribbon-right.webp';
+const GILDED_PEARL_WAX_SEAL = '/images/vn-wedding/gilded-pearl-wax-seal.webp';
+
+/**
+ * Underglaze Champagne-Gold Wedding Ceramic Inlay SVG (176x176 = 2x2 tiles on the 352x352 4x4 porcelain grid).
+ * Adds delicate gilded wedding rings, twin-heart floral cameos, and tile intersection diamond stars
+ * directly onto the glazed ceramic tiles from top to bottom with zero runtime CPU cost.
+ */
+const PORCELAIN_WEDDING_GOLD_INLAY_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176' viewBox='0 0 176 176' fill='none'%3E%3Cg stroke='%23C59B49' stroke-width='0.75' opacity='0.24'%3E%3Cpath d='M88 81 L91 88 L88 95 L85 88 Z M81 88 L88 85 L95 88 L88 91 Z' fill='%23DFBE78' fill-opacity='0.35'/%3E%3Ccircle cx='88' cy='88' r='2.2' fill='%23FFFDF6'/%3E%3Cpath d='M0 0 L4 0 L0 4 Z M176 0 L172 0 L176 4 Z M0 176 L4 176 L0 172 Z M176 176 L172 176 L176 172 Z' fill='%23C59B49' fill-opacity='0.3'/%3E%3Ccircle cx='41' cy='44' r='5.4'/%3E%3Ccircle cx='47' cy='44' r='5.4'/%3E%3Cpath d='M41 37.5 L42.5 35.5 L44 37.5' stroke-width='0.65'/%3E%3Cpath d='M132 137 C132 137 126.5 133 126.5 129.6 C126.5 127.8 128 126.5 129.7 126.5 C130.8 126.5 131.6 127.1 132 128 C132.4 127.1 133.2 126.5 134.3 126.5 C136 126.5 137.5 127.8 137.5 129.6 C137.5 133 132 137 132 137 Z' fill='%23E7CD94' fill-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E\")";
+
+/** Architectural Glazed-Porcelain Wedding Ornament Divider uniting sections across the tile floor */
+const PorcelainWeddingTileDivider: React.FC<{ variant?: 'rings' | 'hearts' }> = ({
+  variant = 'rings',
+}) => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none mx-auto flex max-w-[300px] items-center justify-center gap-3 px-6 py-1.5 opacity-90"
+  >
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#CFA85B]/75 to-[#B98D44]" />
+    <span className="flex h-7 w-11 items-center justify-center rounded-full border border-[#DEC38D]/85 bg-[#FFFDF8]/90 shadow-[0_4px_10px_-4px_rgba(120,86,28,0.25)]">
+      {variant === 'rings' ? (
+        <svg viewBox="0 0 28 16" fill="none" className="h-3.5 w-6 text-[#B5893D]">
+          <circle cx="11" cy="8.5" r="4.6" stroke="currentColor" strokeWidth="1.15" />
+          <circle cx="17" cy="8.5" r="4.6" stroke="currentColor" strokeWidth="1.15" />
+          <path d="M11 2.2 L12.4 3.8 L11 5 L9.6 3.8 Z" fill="#DFBE78" stroke="currentColor" strokeWidth="0.7" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 28 16" fill="none" className="h-3.5 w-6 text-[#B5893D]">
+          <path
+            d="M14 13.5 C14 13.5 8 9.4 8 5.8 C8 3.9 9.5 2.5 11.3 2.5 C12.5 2.5 13.4 3.2 14 4.2 C14.6 3.2 15.5 2.5 16.7 2.5 C18.5 2.5 20 3.9 20 5.8 C20 9.4 14 13.5 14 13.5 Z"
+            fill="#F4E3BC"
+            stroke="currentColor"
+            strokeWidth="1.1"
+          />
+        </svg>
+      )}
+    </span>
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#CFA85B]/75 to-[#B98D44]" />
+  </div>
+);
+
 interface CountdownParts {
   days: string;
   hours: string;
@@ -435,30 +483,15 @@ const GildedTimelineIcon: React.FC<{ icon?: string }> = ({ icon }) => {
   }
 };
 
-/** Lightweight pure-vector champagne botanical corner flourish for the 3D silk doors */
-const SilkDoorFloralAccent: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg viewBox="0 0 140 140" fill="none" className={className} aria-hidden="true">
-    <g stroke="#CFA962" strokeWidth="1.15" opacity="0.68">
-      <path d="M12 128C14 82 36 44 82 22" strokeLinecap="round" />
-      <path d="M22 108C36 96 42 82 40 68C28 76 22 90 22 108Z" fill="#FAF4E6" fillOpacity="0.8" />
-      <path d="M40 78C56 72 68 62 74 48C58 52 46 62 40 78Z" fill="#FAF4E6" fillOpacity="0.8" />
-      <path d="M58 46C72 44 84 36 92 24C78 24 66 32 58 46Z" fill="#FAF4E6" fillOpacity="0.8" />
-      <circle cx="96" cy="20" r="2.6" fill="#DFBD76" />
-      <circle cx="52" cy="92" r="2" fill="#DFBD76" />
-      <circle cx="78" cy="64" r="1.8" fill="#DFBD76" />
-    </g>
-  </svg>
-);
-
 const ENVELOPE_SPARK_DOTS = [
-  { x: -78, y: -56, size: 6, delay: 0.02 },
-  { x: 74, y: -62, size: 5.5, delay: 0.05 },
-  { x: -92, y: 10, size: 5, delay: 0.08 },
-  { x: 94, y: 14, size: 5, delay: 0.06 },
-  { x: -64, y: 68, size: 5.5, delay: 0.09 },
-  { x: 68, y: 64, size: 6, delay: 0.04 },
-  { x: 0, y: -92, size: 6.5, delay: 0.03 },
-  { x: 0, y: 88, size: 5.5, delay: 0.07 },
+  { x: -86, y: -62, size: 5.5, delay: 0.03 },
+  { x: 84, y: -68, size: 5, delay: 0.06 },
+  { x: -104, y: 12, size: 4.5, delay: 0.09 },
+  { x: 106, y: 16, size: 4.5, delay: 0.07 },
+  { x: -72, y: 74, size: 5, delay: 0.1 },
+  { x: 76, y: 70, size: 5.5, delay: 0.05 },
+  { x: 0, y: -98, size: 6, delay: 0.04 },
+  { x: 0, y: 92, size: 5, delay: 0.08 },
 ];
 
 /** 8 sculpted ivory-champagne magnolia petals unfurling radially when the pearl-gold seal unlocks */
@@ -508,25 +541,21 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     [card.timeline]
   );
 
-  // Envelope state: 'sealed' -> 'unlocking' (seal lifts + gold seam gleam) -> 'opening' (60fps 3D French silk doors swing open revealing real hero underneath) -> 'open'
+  // Photorealistic overhead flat-lay envelope phases (ZERO 3D doors/hinges):
+  // 'sealed' -> 'untying' (wax seal lifts + real pleated silk ribbons untie & glide apart)
+  // -> 'gliding' (cotton pocket glides softly down on porcelain tile while arched wedding card slides up out of throat)
+  // -> 'dissolving' (silky 0px-jolt cross-dissolve onto Scene 1 on identical porcelain tile floor) -> 'open'
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const [envelopePhase, setEnvelopePhase] = useState<
-    'sealed' | 'unlocking' | 'opening' | 'open'
+    'sealed' | 'untying' | 'gliding' | 'dissolving' | 'open'
   >(isPreview ? 'open' : 'sealed');
-  const openTimer1Ref = useRef<number | null>(null);
-  const openTimer2Ref = useRef<number | null>(null);
+  const openTimersRef = useRef<number[]>([]);
 
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearEnvelopeTimers = useCallback(() => {
-    if (openTimer1Ref.current) {
-      window.clearTimeout(openTimer1Ref.current);
-      openTimer1Ref.current = null;
-    }
-    if (openTimer2Ref.current) {
-      window.clearTimeout(openTimer2Ref.current);
-      openTimer2Ref.current = null;
-    }
+    openTimersRef.current.forEach((id) => window.clearTimeout(id));
+    openTimersRef.current = [];
   }, []);
 
   useEffect(() => {
@@ -709,20 +738,28 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     }
 
     if (reducedMotion) {
-      setEnvelopePhase('open');
-      setOpenState(true);
+      setEnvelopePhase('dissolving');
+      const tReduced = window.setTimeout(() => {
+        setEnvelopePhase('open');
+        setOpenState(true);
+      }, 200);
+      openTimersRef.current = [tReduced];
       return;
     }
 
     clearEnvelopeTimers();
-    setEnvelopePhase('unlocking');
-    openTimer1Ref.current = window.setTimeout(() => {
-      setEnvelopePhase('opening');
-    }, 640);
-    openTimer2Ref.current = window.setTimeout(() => {
+    setEnvelopePhase('untying');
+    const tGlide = window.setTimeout(() => {
+      setEnvelopePhase('gliding');
+    }, 460);
+    const tDissolve = window.setTimeout(() => {
+      setEnvelopePhase('dissolving');
+    }, 1740);
+    const tOpen = window.setTimeout(() => {
       setEnvelopePhase('open');
       setOpenState(true);
-    }, 3150);
+    }, 2520);
+    openTimersRef.current = [tGlide, tDissolve, tOpen];
   };
 
   const handleBackToEnvelope = () => {
@@ -823,18 +860,27 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
     return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   }, [data.venueName, data.venueAddress]);
 
+  // Seamless Glazed Porcelain Ceramic Wedding Tile Surface — 100% Unified from Cover (Scene 0) to Footer (Scene 8)
+  const porcelainTileSurfaceStyle = {
+    backgroundColor: '#F2ECE1',
+    backgroundImage: `linear-gradient(180deg, rgba(255,253,248,0.2) 0%, rgba(247,239,225,0.12) 100%), ${PORCELAIN_WEDDING_GOLD_INLAY_URI}, url('${PORCELAIN_WEDDING_TILE_BG}')`,
+    backgroundSize: '100% 100%, 176px 176px, 352px 352px',
+    backgroundPosition: '0 0, 0 0, 0 0',
+    backgroundRepeat: 'no-repeat, repeat, repeat',
+  } as const;
+
   const silkPaperStyle: React.CSSProperties & Record<string, string | number | undefined> = {
-    backgroundColor: '#FAF6EE',
-    backgroundImage:
-      'radial-gradient(rgba(185,141,68,0.08) 0.75px, transparent 0.75px), radial-gradient(rgba(255,255,255,0.85) 0.75px, #FAF6EE 0.75px)',
-    backgroundSize: '20px 20px',
-    backgroundPosition: '0 0, 10px 10px',
+    ...porcelainTileSurfaceStyle,
     fontFamily: SANS_FONT,
     color: '#3B2E1E',
     ...(resolvedScriptFontCss ? { '--ga-script-font': resolvedScriptFontCss } : {}),
     ...(resolvedBodyFontCss ? { '--ga-body-font': resolvedBodyFontCss } : {}),
     ...(fontSizeScale !== 1 ? { fontSize: `${Math.round(fontSizeScale * 100)}%` } : {}),
   };
+
+  const isUntying = envelopePhase !== 'sealed';
+  const isCardGliding = envelopePhase === 'gliding' || envelopePhase === 'dissolving';
+  const isDissolving = envelopePhase === 'dissolving';
 
   const renderUploadPhotoOverlay = (
     slot: 'heroPhotoUrl' | 'venuePhotoUrl' | `gallery:${number}`,
@@ -865,15 +911,25 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
 
   return (
     <div
+      style={
+        !isMobileFrame
+          ? {
+              backgroundColor: '#DFD6C7',
+              backgroundImage: `linear-gradient(180deg, rgba(226,217,202,0.82) 0%, rgba(214,203,186,0.86) 100%), url('${PORCELAIN_WEDDING_TILE_BG}')`,
+              backgroundSize: '100% 100%, 420px 420px',
+              backgroundRepeat: 'no-repeat, repeat',
+            }
+          : undefined
+      }
       className={`relative w-full overflow-x-clip ${
         isMobileFrame
           ? !isOpen
-            ? 'h-full overflow-hidden bg-[#F6F0E4]'
-            : 'min-h-full bg-[#FAF6EE]'
-          : 'min-h-[100dvh] bg-[#E7DECE] sm:px-4 sm:py-6'
+            ? 'h-full overflow-hidden bg-[#F2ECE1]'
+            : 'min-h-full bg-[#F2ECE1]'
+          : 'min-h-[100dvh] sm:px-4 sm:py-6'
       }`}
     >
-      {/* Centered Luxury Column (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
+      {/* Centered Glazed-Porcelain Luxury Column (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
       <div
         style={silkPaperStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
@@ -881,13 +937,13 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.34)] sm:ring-1 sm:ring-[#E5D3AF]'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.36)] sm:ring-1 sm:ring-[#DFCAA2]'
         }`}
       >
         {/* ================================================================
-            SCENE 0 OVERLAY: VIEWPORT-LOCKED 3D FRENCH SILK DOUBLE-DOOR ARCHWAY
-            On live desktop, anchored at the EXACT top & width of the real card
-            underneath so swinging doors reveal the invitation with 0px layout shift!
+            SCENE 0 OVERLAY: PHOTOREALISTIC FLAT-LAY SILK-RIBBON & PEARL WAX-SEAL ENVELOPE
+            Set on the EXACT same glazed porcelain wedding tile floor as Scenes 1..8
+            (Zero fake 3D doors/flaps — pure tactile 2D studio flat-lay physics & 0px desktop jolt!)
            ================================================================ */}
         {!isOpen && (
           <div
@@ -897,390 +953,454 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
             }
             style={{
-              pointerEvents: envelopePhase !== 'sealed' ? 'none' : 'auto',
+              pointerEvents: isUntying ? 'none' : 'auto',
               touchAction: 'none',
               overscrollBehavior: 'none',
             }}
           >
-            <section
-              aria-label="Phong bì thiệp cưới Vòm Lụa Ánh Kim"
+            <motion.section
+              aria-label="Phong bì lụa dấu sáp nhẫn cưới trên nền gạch men sứ"
               onClick={() => onSelectEditSection?.('envelope')}
-              style={{ perspective: '1600px' }}
-              className={`relative flex h-full w-full items-center justify-center overflow-hidden select-none ${
-                isMobileFrame ? '' : 'max-w-[440px] sm:rounded-t-[30px]'
+              initial={false}
+              animate={{
+                opacity: isDissolving ? 0 : 1,
+                scale: isDissolving ? 1.018 : 1,
+              }}
+              transition={{
+                duration: reducedMotion ? 0.18 : isDissolving ? 0.78 : 0.4,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              style={{
+                ...porcelainTileSurfaceStyle,
+                willChange: 'transform, opacity',
+              }}
+              className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-5 pb-7 pt-9 select-none sm:pb-9 sm:pt-10 ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-t-[30px] sm:shadow-[0_36px_96px_-22px_rgba(68,48,20,0.36)] sm:ring-1 sm:ring-[#DFCAA2]'
               }`}
             >
-              {/* Soft Moonlight Champagne Ambient Bloom Behind Seam During Unlock */}
-              <motion.div
+              {/* Soft Natural Morning Window Sunlight & Sheer Curtain Glaze Across Ceramic Tiles */}
+              <div
                 aria-hidden="true"
-                initial={false}
-                animate={
-                  envelopePhase === 'unlocking'
-                    ? { opacity: 0.72, scale: 1.05 }
-                    : envelopePhase === 'opening'
-                      ? { opacity: 0, scale: 1.32 }
-                      : { opacity: 0, scale: 0.65 }
-                }
-                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
                 style={{
-                  width: '320px',
-                  height: '320px',
                   background:
-                    'radial-gradient(circle, rgba(255,249,228,0.82) 0%, rgba(230,192,110,0.22) 48%, transparent 74%)',
-                  willChange: 'transform, opacity',
+                    'linear-gradient(128deg, rgba(255,253,246,0.58) 0%, rgba(255,250,238,0.18) 38%, rgba(196,168,118,0.1) 72%, rgba(255,252,244,0.32) 100%)',
                 }}
-                className="pointer-events-none absolute z-[18] rounded-full"
+                className="pointer-events-none absolute inset-0 z-[1]"
               />
-            {/* LEFT 3D SILK DOOR (Holds left half of Indochine Gilded Arch) */}
-            <motion.div
-              initial={false}
-              animate={
-                envelopePhase === 'opening'
-                  ? { rotateY: -104, x: '-14%', opacity: 0 }
-                  : { rotateY: 0, x: '0%', opacity: 1 }
-              }
-              transition={{
-                rotateY: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
-                x: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.85, delay: 1.55, ease: 'easeOut' },
-              }}
-              style={{
-                transformOrigin: 'left center',
-                backfaceVisibility: 'hidden',
-                willChange: 'transform, opacity',
-                background:
-                  'linear-gradient(108deg, #FCF9F2 0%, #F6EFE2 66%, #ECE0C9 100%)',
-                boxShadow: 'inset -1px 0 0 rgba(198,158,82,0.55)',
-              }}
-              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[calc(50%+1px)] overflow-hidden"
-            >
-              {/* Left Half of Sculpted Double-Hairline Gilded Arch */}
-              <div
-                className="absolute inset-y-5 left-4 right-0 rounded-tl-[180px] rounded-bl-[24px] border-y border-l border-[#D5B26E]/80"
-              />
-              <div
-                className="absolute inset-y-7 left-6 right-0 rounded-tl-[168px] rounded-bl-[18px] border-y border-l border-[#E4C992]/70"
-              />
-              {/* Botanical Flourishes */}
-              <SilkDoorFloralAccent className="absolute -left-2 -top-2 h-32 w-32 opacity-75" />
-              <SilkDoorFloralAccent className="absolute -bottom-2 -left-2 h-32 w-32 -scale-y-100 opacity-70" />
-            </motion.div>
 
-            {/* RIGHT 3D SILK DOOR (Holds right half of Indochine Gilded Arch) */}
-            <motion.div
-              initial={false}
-              animate={
-                envelopePhase === 'opening'
-                  ? { rotateY: 104, x: '14%', opacity: 0 }
-                  : { rotateY: 0, x: '0%', opacity: 1 }
-              }
-              transition={{
-                rotateY: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
-                x: { duration: 2.35, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.85, delay: 1.55, ease: 'easeOut' },
-              }}
-              style={{
-                transformOrigin: 'right center',
-                backfaceVisibility: 'hidden',
-                willChange: 'transform, opacity',
-                background:
-                  'linear-gradient(252deg, #FCF9F2 0%, #F6EFE2 66%, #ECE0C9 100%)',
-                boxShadow: 'inset 1px 0 0 rgba(198,158,82,0.55)',
-              }}
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[calc(50%+1px)] overflow-hidden"
-            >
-              {/* Right Half of Sculpted Double-Hairline Gilded Arch */}
-              <div
-                className="absolute inset-y-5 left-0 right-4 rounded-tr-[180px] rounded-br-[24px] border-y border-r border-[#D5B26E]/80"
+              {/* Delicate Corner Champagne Botanical Accents Resting on Porcelain Tile */}
+              <img
+                src="/images/covers/floral-champagne-rose.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-8 -top-6 z-[2] w-36 opacity-85 drop-shadow-[0_8px_14px_rgba(92,66,24,0.14)] sm:w-40"
               />
-              <div
-                className="absolute inset-y-7 left-0 right-6 rounded-tr-[168px] rounded-br-[18px] border-y border-r border-[#E4C992]/70"
+              <img
+                src="/images/covers/floral-champagne-rose.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-7 -right-8 z-[2] w-36 rotate-180 opacity-85 drop-shadow-[0_8px_14px_rgba(92,66,24,0.14)] sm:w-40"
               />
-              {/* Botanical Flourishes */}
-              <SilkDoorFloralAccent className="absolute -right-2 -top-2 h-32 w-32 -scale-x-100 opacity-75" />
-              <SilkDoorFloralAccent className="absolute -bottom-2 -right-2 h-32 w-32 scale-[-1] opacity-70" />
-            </motion.div>
 
-            {/* HORIZONTAL SATIN RIBBON SASH (GLIDES CLEANLY APART ON TAP) */}
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 items-center">
+              {/* Inner Gilded Porcelain Border Hairline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-3.5 z-[2] rounded-[22px] border border-[#D4B06A]/50"
+              />
+
+              {/* 1. TOP CALLIGRAPHY PLAQUE ON GLAZED PORCELAIN */}
               <motion.div
                 initial={false}
                 animate={
-                  envelopePhase === 'sealed'
-                    ? { scaleX: 1, opacity: 0.88 }
-                    : { scaleX: 0, opacity: 0 }
+                  isCardGliding
+                    ? { opacity: 0, y: -18 }
+                    : isUntying
+                      ? { opacity: 0.45, y: -6 }
+                      : { opacity: 1, y: 0 }
                 }
-                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  transformOrigin: 'left center',
-                  willChange: 'transform, opacity',
-                  background:
-                    'linear-gradient(180deg, rgba(226,196,132,0.3) 0%, rgba(250,240,214,0.88) 50%, rgba(206,166,88,0.4) 100%)',
-                }}
-                className="h-[14px] w-1/2 border-y border-[#D4AF62]/65"
-              />
-              <motion.div
-                initial={false}
-                animate={
-                  envelopePhase === 'sealed'
-                    ? { scaleX: 1, opacity: 0.88 }
-                    : { scaleX: 0, opacity: 0 }
-                }
-                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  transformOrigin: 'right center',
-                  willChange: 'transform, opacity',
-                  background:
-                    'linear-gradient(180deg, rgba(226,196,132,0.3) 0%, rgba(250,240,214,0.88) 50%, rgba(206,166,88,0.4) 100%)',
-                }}
-                className="h-[14px] w-1/2 border-y border-[#D4AF62]/65"
-              />
-            </div>
-
-            {/* CENTRAL GOLDEN SEAM GLEAM LINE (PURE GPU SCALEY — ZERO BLUR FILTER!) */}
-            <motion.div
-              initial={false}
-              animate={
-                envelopePhase === 'unlocking'
-                  ? { scaleY: 1, opacity: 1 }
-                  : { scaleY: 0, opacity: 0 }
-              }
-              transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-              style={{
-                transformOrigin: 'center center',
-                willChange: 'transform, opacity',
-                background:
-                  'linear-gradient(180deg, transparent 4%, #E6BF69 25%, #FFF8DF 50%, #E6BF69 75%, transparent 96%)',
-              }}
-              className="pointer-events-none absolute inset-y-6 left-1/2 z-25 w-[2.5px] -translate-x-1/2 rounded-full"
-            />
-
-            {/* TOP COUPLE CALLIGRAPHY BANNER (GENEROUS PADDING — ZERO CLIPPED VIETNAMESE STROKES!) */}
-            <motion.div
-              initial={false}
-              animate={
-                envelopePhase === 'sealed'
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0, y: -16 }
-              }
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'transform, opacity' }}
-              className="pointer-events-none absolute inset-x-0 top-[11%] z-30 flex flex-col items-center px-8 text-center"
-            >
-              {guestName ? (
-                <div className="mb-3 rounded-full border border-[#DEC79B] bg-[#FFFDF8]/95 px-4 py-1 shadow-xs">
-                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8A672F]">
-                    Kính mời:{' '}
+                transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                style={{ willChange: 'transform, opacity' }}
+                className="relative z-20 flex flex-col items-center px-3 text-center"
+              >
+                {guestName ? (
+                  <div className="mb-2 rounded-full border border-[#DEC79B] bg-[#FFFDF9]/92 px-4 py-1 shadow-[0_6px_16px_-8px_rgba(104,74,24,0.28)]">
+                    <span className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8A672F]">
+                      Kính mời:{' '}
+                    </span>
+                    <span
+                      style={{ fontFamily: SERIF_FONT }}
+                      className="text-sm font-semibold text-[#4B3619]"
+                    >
+                      {guestName}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#E2CAA0]/85 bg-[#FFFDF9]/88 px-3.5 py-1 text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#8E692C] shadow-2xs">
+                    <span className="h-1 w-1 rounded-full bg-[#C59B49]" />
+                    <span>THIỆP MỜI CƯỚI</span>
+                    <span className="h-1 w-1 rounded-full bg-[#C59B49]" />
                   </span>
-                  <span
-                    style={{ fontFamily: SERIF_FONT }}
-                    className="text-sm font-semibold text-[#4B3619]"
-                  >
-                    {guestName}
-                  </span>
-                </div>
-              ) : (
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#946E2F]">
-                  THIỆP MỜI CƯỚI
+                )}
+
+                <p
+                  style={{ fontFamily: SCRIPT_FONT }}
+                  className="mt-2 px-3 py-0.5 text-[32px] font-semibold leading-[1.34] text-[#7D5516] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)] sm:text-[36px]"
+                >
+                  {groomShort} <span className="mx-1 text-[23px] text-[#B98D44]">&amp;</span> {brideShort}
                 </p>
-              )}
 
-              <p
-                style={{ fontFamily: SCRIPT_FONT }}
-                className="mt-2 px-3 py-1 text-[34px] font-semibold leading-[1.36] text-[#865D1B] sm:text-[38px]"
-              >
-                {groomShort} <span className="mx-1 text-[24px] opacity-80">&amp;</span> {brideShort}
-              </p>
+                <p
+                  style={{ fontFamily: SERIF_FONT }}
+                  className="mt-0.5 text-[11.5px] font-semibold tracking-[0.24em] text-[#8F6B32]"
+                >
+                  {dateTriplet.day} • {dateTriplet.month.replace('Tháng ', '')} • {dateTriplet.year}
+                </p>
+              </motion.div>
 
-              <p
-                style={{ fontFamily: SERIF_FONT }}
-                className="mt-1 text-xs font-semibold tracking-[0.22em] text-[#9A7538]"
-              >
-                {dateTriplet.day} • {dateTriplet.month.replace('Tháng ', '')} • {dateTriplet.year}
-              </p>
-            </motion.div>
-
-            {/* LIGHTWEIGHT GPU-ONLY GOLDEN SPARKS + BLOOMING MAGNOLIA PETALS ON UNLOCK */}
-            {envelopePhase !== 'sealed' && !reducedMotion && (
-              <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-                <motion.span
-                  initial={{ scale: 0.55, opacity: 0.85 }}
-                  animate={{ scale: 2.35, opacity: 0 }}
-                  transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ willChange: 'transform, opacity' }}
-                  className="absolute h-24 w-24 rounded-full border border-[#DFB65F]"
+              {/* 2. CENTER STUDIO-PHOTOGRAPHED HANDMADE PEARL-COTTON & SILK-RIBBON ENVELOPE */}
+              <div className="relative z-30 my-auto flex w-full flex-col items-center justify-center py-2">
+                {/* Warm Champagne Sunbeam Halo Blooming Gently Behind Envelope on Untie */}
+                <motion.div
+                  aria-hidden="true"
+                  initial={false}
+                  animate={
+                    isCardGliding
+                      ? { opacity: 0.85, scale: 1.18 }
+                      : isUntying
+                        ? { opacity: 0.65, scale: 0.98 }
+                        : { opacity: 0, scale: 0.72 }
+                  }
+                  transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    width: '330px',
+                    height: '330px',
+                    background:
+                      'radial-gradient(circle, rgba(255,251,238,0.9) 0%, rgba(232,199,126,0.28) 46%, transparent 74%)',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="pointer-events-none absolute rounded-full"
                 />
-                <motion.span
-                  initial={{ scale: 0.45, opacity: 0.65 }}
-                  animate={{ scale: 2.85, opacity: 0 }}
-                  transition={{ duration: 1.18, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ willChange: 'transform, opacity' }}
-                  className="absolute h-20 w-20 rounded-full border border-[#EDD39B]"
-                />
-                {ENVELOPE_SPARK_DOTS.map((p, idx) => (
-                  <motion.span
-                    key={idx}
-                    initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
-                    animate={{ x: p.x, y: p.y, scale: [0.3, 1.15, 0], opacity: [0, 0.95, 0] }}
-                    transition={{ duration: 0.9, delay: p.delay, ease: 'easeOut' }}
-                    style={{ width: p.size, height: p.size, willChange: 'transform, opacity' }}
-                    className="absolute rounded-full bg-[#F5D689]"
-                  />
-                ))}
-                {GILDED_MAGNOLIA_PETALS.map((petal, idx) => (
-                  <motion.span
-                    key={`mag-${idx}`}
-                    initial={{ x: 0, y: 0, scale: 0.3, rotate: 0, opacity: 0 }}
-                    animate={{
-                      x: petal.x,
-                      y: petal.y,
-                      scale: [0.3, 1.05, 0.72],
-                      rotate: petal.rotate,
-                      opacity: [0, 0.94, 0],
-                    }}
-                    transition={{
-                      duration: 1.62,
-                      delay: petal.delay,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
+
+                {/* Whisper-Light Drifting Ivory-Champagne Magnolia Petals & Sunlit Dust Motes */}
+                {isUntying && !reducedMotion && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-45 flex items-center justify-center"
+                  >
+                    <motion.span
+                      initial={{ scale: 0.52, opacity: 0.75 }}
+                      animate={{ scale: 2.25, opacity: 0 }}
+                      transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ willChange: 'transform, opacity' }}
+                      className="absolute h-24 w-24 rounded-full border border-[#DFB968]/80"
+                    />
+                    {ENVELOPE_SPARK_DOTS.map((p, idx) => (
+                      <motion.span
+                        key={idx}
+                        initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
+                        animate={{ x: p.x, y: p.y, scale: [0.3, 1.1, 0], opacity: [0, 0.9, 0] }}
+                        transition={{ duration: 0.95, delay: p.delay, ease: 'easeOut' }}
+                        style={{ width: p.size, height: p.size, willChange: 'transform, opacity' }}
+                        className="absolute rounded-full bg-[#EED089]"
+                      />
+                    ))}
+                    {GILDED_MAGNOLIA_PETALS.map((petal, idx) => (
+                      <motion.span
+                        key={`mag-${idx}`}
+                        initial={{ x: 0, y: 6, scale: 0.35, rotate: 0, opacity: 0 }}
+                        animate={{
+                          x: petal.x,
+                          y: petal.y,
+                          scale: [0.35, 1.04, 0.76],
+                          rotate: petal.rotate,
+                          opacity: [0, 0.94, 0],
+                        }}
+                        transition={{
+                          duration: 1.58,
+                          delay: petal.delay,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{
+                          width: petal.size,
+                          height: petal.size * 0.62,
+                          backgroundColor: petal.color,
+                          borderRadius: '72% 14% 72% 14%',
+                          boxShadow: '0 3px 8px rgba(122,88,28,0.16)',
+                          willChange: 'transform, opacity',
+                        }}
+                        className="absolute"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* TACTILE FLAT-LAY ENVELOPE STAGE (Pure 2D Overhead Studio Layers — Zero Fake 3D!) */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEnvelope();
+                  }}
+                  aria-label="Chạm dấu sáp nhẫn cưới để mở phong thư"
+                  style={{
+                    aspectRatio: '780 / 568',
+                    transform: isCardGliding
+                      ? 'translate3d(0, 20px, 0) scale(1.015)'
+                      : 'translate3d(0, 0, 0) scale(1)',
+                    filter:
+                      'drop-shadow(0 22px 30px rgba(74, 52, 18, 0.22)) drop-shadow(0 5px 10px rgba(74, 52, 18, 0.12))',
+                    transition: 'transform 1180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    willChange: 'transform',
+                  }}
+                  className="group relative w-[min(92%,352px)] cursor-pointer overflow-visible text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B98D44]"
+                >
+                  {/* LAYER 1 (z-10): REAL SHADED PEARL-COTTON INNER CAVITY */}
+                  <img
+                    src={GILDED_ENV_CAVITY}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
                     style={{
-                      width: petal.size,
-                      height: petal.size * 0.6,
-                      backgroundColor: petal.color,
-                      borderRadius: '72% 14% 72% 14%',
-                      boxShadow: '0 2px 6px rgba(138,100,32,0.16)',
+                      transform: isCardGliding
+                        ? 'translate3d(0, 14%, 0)'
+                        : 'translate3d(0, 0, 0)',
+                      transition: 'transform 1220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      willChange: 'transform',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
+                  />
+
+                  {/* LAYER 2 (z-20): CONCEALED INDOCHINE GILDED ARCH CARD INSIDE THE COTTON POCKET
+                      - 0% visible while sealed (tucked completely behind opaque front pocket & top flap).
+                      - Slides smoothly UPWARD out of the cotton pocket throat during 'gliding'! */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[13%] bottom-[5%] top-[-66%] z-20 overflow-hidden"
+                  >
+                    <div
+                      style={{
+                        opacity: isCardGliding ? 1 : 0,
+                        transform: isCardGliding
+                          ? 'translate3d(0, 3%, 0)'
+                          : 'translate3d(0, 64%, 0)',
+                        boxShadow:
+                          '0 18px 34px -10px rgba(78, 54, 18, 0.32), 0 2px 8px rgba(78, 54, 18, 0.12)',
+                        transition:
+                          'transform 1280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease-out',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="relative mx-auto flex h-[86%] w-full flex-col items-center justify-between rounded-t-[130px] rounded-b-[10px] border-2 border-[#D9B874] bg-gradient-to-b from-[#FFFDF9] via-[#FBF6EA] to-[#F5ECDA] px-4 pb-3.5 pt-5 text-center"
+                    >
+                      <div className="pointer-events-none absolute inset-[5px] rounded-t-[124px] rounded-b-[6px] border border-[#E5CFA2]" />
+
+                      <div className="relative z-10 flex flex-col items-center">
+                        <span
+                          style={{ fontFamily: SERIF_FONT }}
+                          className="text-[7.5px] font-bold uppercase tracking-[0.26em] text-[#9A7332]"
+                        >
+                          SAVE THE DATE • {monogram}
+                        </span>
+                        <p
+                          style={{ fontFamily: SCRIPT_FONT }}
+                          className="mt-0.5 px-1 text-[20px] font-semibold leading-[1.25] text-[#835B18]"
+                        >
+                          {groomShort} <span className="text-[15px] text-[#C29543]">&amp;</span> {brideShort}
+                        </p>
+                      </div>
+
+                      {/* Arched Couple Portrait Revealed Only As Card Glides Out of Pocket! */}
+                      <div className="relative z-10 my-1 aspect-[4/4.2] w-[74%] overflow-hidden rounded-t-[90px] rounded-b-[8px] border border-[#D8B774] bg-[#EDE3D1] shadow-xs">
+                        <img
+                          src={heroPhoto}
+                          alt=""
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+
+                      <p
+                        style={{ fontFamily: SERIF_FONT }}
+                        className="relative z-10 text-[8.5px] font-bold tracking-[0.22em] text-[#7E5B22]"
+                      >
+                        {dateTriplet.day} • {dateTriplet.month.replace('Tháng ', '')} • {dateTriplet.year}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* LAYER 3 (z-30): REAL PHOTOGRAPHED OPAQUE LOWER & SIDE COTTON POCKET
+                      Glides gently downward along the porcelain table as the inner card slides up! */}
+                  <img
+                    src={GILDED_ENV_POCKET}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{
+                      transform: isCardGliding
+                        ? 'translate3d(0, 18%, 0)'
+                        : 'translate3d(0, 0, 0)',
+                      transition: 'transform 1220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      willChange: 'transform',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-30 h-full w-full object-contain"
+                  />
+
+                  {/* LAYER 4: REAL DECKLE-EDGE TOP COTTON V-FLAP (Pure 2D Flat-Lay Slide — Zero 3D Hinge!)
+                      - z-35 when sealed so it sits cleanly over the pocket seam;
+                      - Drops behind the rising card (z-15) and glides gently upward as sleeve parts! */}
+                  <img
+                    src={GILDED_ENV_TOP_FLAP}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{
+                      zIndex: isCardGliding ? 15 : 35,
+                      opacity: isCardGliding ? 0.32 : 1,
+                      transform: isCardGliding
+                        ? 'translate3d(0, -16%, 0) scale(0.985)'
+                        : 'translate3d(0, 0, 0) scale(1)',
+                      filter: isCardGliding
+                        ? 'none'
+                        : 'drop-shadow(0 2px 3px rgba(82, 58, 22, 0.14))',
+                      transition:
+                        'transform 1080ms cubic-bezier(0.22, 1, 0.36, 1), opacity 820ms ease-out',
                       willChange: 'transform, opacity',
                     }}
-                    className="absolute"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-contain"
                   />
-                ))}
-              </div>
-            )}
 
-            {/* CENTER SCULPTED PEARL-GOLD WAX SEAL BUTTON */}
-            <motion.button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenEnvelope();
-              }}
-              aria-label="Chạm dấu sáp ánh kim để mở thiệp cưới"
-              animate={
-                envelopePhase === 'opening'
-                  ? { scale: 1.18, opacity: 0, y: -18 }
-                  : envelopePhase === 'unlocking'
-                    ? { scale: [1, 0.92, 1.08], opacity: 0.9 }
-                    : { scale: 1, opacity: 1, y: 0 }
-              }
-              transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'transform, opacity' }}
-              className="group relative z-40 flex h-[116px] w-[116px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B98D44]"
-            >
-              {/* Subtle Breathing Gold Halo */}
-              <span
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(226,184,96,0.46) 0%, rgba(226,184,96,0) 70%)',
-                }}
-                className="pointer-events-none absolute -inset-5 animate-pulse rounded-full"
-              />
+                  {/* LAYER 5A (z-40): REAL LEFT PLEATED CHAMPAGNE-IVORY SILK SATIN RIBBON
+                      Unties and glides smoothly left across the cotton envelope! */}
+                  <img
+                    src={GILDED_RIBBON_LEFT}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{
+                      opacity: isUntying ? 0 : 1,
+                      transform: isUntying
+                        ? 'translate3d(-54%, 6px, 0) rotate(-2.5deg)'
+                        : 'translate3d(0, 0, 0) rotate(0deg)',
+                      transition:
+                        'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease-out 110ms',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-40 h-full w-full object-contain"
+                  />
 
-              {/* Delicate Dotted Gold Ring */}
-              <svg
-                viewBox="0 0 120 120"
-                className={`pointer-events-none absolute inset-0 h-full w-full ${
-                  reducedMotion ? '' : 'animate-[spin_28s_linear_infinite]'
-                }`}
-                aria-hidden="true"
-              >
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="54"
-                  fill="none"
-                  stroke="#C99E4E"
-                  strokeWidth="1"
-                  strokeDasharray="3 4"
-                  opacity="0.72"
-                />
-              </svg>
+                  {/* LAYER 5B (z-40): REAL RIGHT PLEATED CHAMPAGNE-IVORY SILK SATIN RIBBON
+                      Unties and glides smoothly right across the cotton envelope! */}
+                  <img
+                    src={GILDED_RIBBON_RIGHT}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{
+                      opacity: isUntying ? 0 : 1,
+                      transform: isUntying
+                        ? 'translate3d(54%, 6px, 0) rotate(2.5deg)'
+                        : 'translate3d(0, 0, 0) rotate(0deg)',
+                      transition:
+                        'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease-out 110ms',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="pointer-events-none absolute inset-0 z-40 h-full w-full object-contain"
+                  />
 
-              {/* Sculpted Pearl-Ivory Wax Medallion */}
-              <span
-                style={{
-                  background:
-                    'radial-gradient(circle at 30% 24%, #FFFDF8 0%, #EFE2C6 52%, #CFA65B 100%)',
-                  boxShadow:
-                    '0 12px 26px -6px rgba(108,74,22,0.36), inset 0 2px 5px rgba(255,255,255,0.95)',
-                }}
-                className="relative flex h-[90px] w-[90px] items-center justify-center rounded-full border-2 border-[#F1DDA9] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
-              >
-                <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full border border-[#C89C4B]/70 bg-gradient-to-br from-[#FFFDF9] via-[#F8EED8] to-[#EBD8B2]">
-                  <span
-                    style={{ fontFamily: SCRIPT_FONT }}
-                    className="px-1.5 py-0.5 text-[24px] font-bold leading-[1.2] tracking-normal text-[#8B601B]"
+                  {/* LAYER 6 (z-50): REAL MARBLED PEARL-GOLD INTERLOCKING WEDDING RINGS WAX SEAL
+                      Positioned at exact sub-pixel studio photograph coordinates! */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      left: '35.641%',
+                      top: '33.627%',
+                      width: '28.718%',
+                      height: '39.437%',
+                      opacity: isUntying ? 0 : 1,
+                      transform: isUntying
+                        ? 'translate3d(12px, -14px, 0) scale(1.07) rotate(8deg)'
+                        : 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
+                      filter: isUntying
+                        ? 'drop-shadow(0 14px 18px rgba(72, 50, 16, 0.32))'
+                        : 'drop-shadow(0 6px 10px rgba(72, 50, 16, 0.24))',
+                      transition:
+                        'transform 580ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out 160ms, filter 420ms ease-out',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="pointer-events-none absolute z-50"
                   >
-                    {monogram}
-                  </span>
-                </span>
-              </span>
-            </motion.button>
+                    <img
+                      src={GILDED_PEARL_WAX_SEAL}
+                      alt=""
+                      draggable={false}
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.045] group-active:scale-97"
+                    />
+                  </div>
+                </button>
+              </div>
 
-            {/* BOTTOM TAP INSTRUCTION PILL */}
-            <motion.div
-              initial={false}
-              animate={
-                envelopePhase === 'sealed'
-                  ? { opacity: 1, y: 0 }
-                  : { opacity: 0, y: 14 }
-              }
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'transform, opacity' }}
-              className="pointer-events-none absolute inset-x-0 bottom-8 z-40 flex flex-col items-center gap-1.5 px-4 text-center"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC99B]/90 bg-[#FFFDF8]/95 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7D5B26] shadow-xs">
-                <Sparkles className="h-3 w-3 text-[#C59B49]" />
-                <span>{data.envelopeHintText}</span>
-              </span>
-            </motion.div>
-            </section>
+              {/* 3. BOTTOM TACTILE PORCELAIN CTA PILL */}
+              <motion.div
+                initial={false}
+                animate={
+                  isUntying
+                    ? { opacity: 0, y: 12 }
+                    : { opacity: 1, y: 0 }
+                }
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                style={{ willChange: 'transform, opacity' }}
+                className="relative z-20 flex flex-col items-center gap-1.5 px-4 text-center"
+              >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEnvelope();
+                  }}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#D4AF62] bg-gradient-to-b from-[#FFFDF9] to-[#F6ECD7] px-6 py-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#7A561F] shadow-[0_10px_24px_-10px_rgba(116,82,24,0.42)] transition duration-300 hover:-translate-y-0.5 hover:border-[#B98D44] hover:shadow-[0_14px_28px_-10px_rgba(116,82,24,0.5)] active:scale-97"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#C59B49]" />
+                  <span>{data.envelopeHintText}</span>
+                </button>
+              </motion.div>
+            </motion.section>
           </div>
         )}
 
         {/* ================================================================
-            REAL INVITATION BODY (MOUNTED UNDERNEATH FOR ZERO-HITCH REVEAL!)
+            REAL INVITATION BODY (MOUNTED UNDERNEATH ON IDENTICAL PORCELAIN TILE!)
            ================================================================ */}
         <motion.main
           aria-hidden={!isOpen}
           initial={false}
           animate={
-            isOpen || envelopePhase === 'opening' || envelopePhase === 'unlocking'
+            isOpen || isUntying
               ? { opacity: 1 }
               : { opacity: 0 }
           }
           transition={{
-            opacity: { duration: 0.55, ease: 'easeOut' },
+            opacity: { duration: 0.45, ease: 'easeOut' },
           }}
           style={{ willChange: isOpen ? 'auto' : 'opacity' }}
           className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
         >
               {/* --------------------------------------------------------------
-                  SCENE 1: FULL-BLEED INDOCHINE ARCHWAY HERO
+                  SCENE 1: FULL-BLEED INDOCHINE ARCHWAY HERO ON PORCELAIN TILE
                  -------------------------------------------------------------- */}
               <section
                 onClick={() => onSelectEditSection?.('hero')}
-                className="relative min-h-[610px] w-full overflow-hidden px-4 pb-10 pt-8 text-center"
+                className="relative min-h-[610px] w-full overflow-hidden px-4 pb-8 pt-8 text-center"
               >
-                {/* Soft Champagne Sunbeam Backdrop */}
+                {/* Translucent Sunlit Glaze (keeps glazed porcelain wedding tiles clearly visible!) */}
                 <div
                   style={{
                     background:
-                      'radial-gradient(ellipse at 50% 18%, #FFFBF0 0%, #F5E8CE 46%, #FAF6EE 100%)',
+                      'radial-gradient(ellipse at 50% 18%, rgba(255,253,246,0.46) 0%, rgba(255,250,238,0.14) 52%, transparent 78%)',
                   }}
                   className="pointer-events-none absolute inset-0"
                 />
 
-                {/* Top Corner Champagne Botanical Sprays (Local Asset + Multiply Blend) */}
+                {/* Top Corner Champagne Botanical Sprays Resting Over Porcelain Tiles */}
                 <BespokeDraggableItem
                   slotId="ga-floral-top-left"
                   label="Hoa góc trên trái"
@@ -1292,7 +1412,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                     src="/images/covers/floral-champagne-rose.webp"
                     alt=""
                     aria-hidden="true"
-                    className="h-auto w-full opacity-90 mix-blend-multiply"
+                    className="h-auto w-full opacity-90 drop-shadow-[0_8px_14px_rgba(92,66,24,0.15)]"
                   />
                 </BespokeDraggableItem>
                 <BespokeDraggableItem
@@ -1307,7 +1427,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                     src="/images/covers/floral-champagne-rose.webp"
                     alt=""
                     aria-hidden="true"
-                    className="h-auto w-full opacity-90 mix-blend-multiply"
+                    className="h-auto w-full opacity-90 drop-shadow-[0_8px_14px_rgba(92,66,24,0.15)]"
                   />
                 </BespokeDraggableItem>
 
@@ -1409,14 +1529,16 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 </div>
               </section>
 
+              <PorcelainWeddingTileDivider variant="rings" />
+
               {/* --------------------------------------------------------------
                   SCENE 2: INTERACTIVE GOLD-FOIL SCRATCH-TO-REVEAL DATE
                  -------------------------------------------------------------- */}
               <section
                 onClick={() => onSelectEditSection?.('countdown')}
-                className="relative px-5 py-8 text-center"
+                className="relative px-5 py-7 text-center"
               >
-                <div className="mx-auto max-w-[360px]">
+                <div className="mx-auto max-w-[368px] rounded-[28px] border border-[#E4CCA0]/90 bg-[#FFFDF9]/84 px-4 py-6 shadow-[0_16px_38px_-18px_rgba(104,74,24,0.24)] backdrop-blur-[1.5px]">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9B7435]">
                     SAVE THE DATE
                   </p>
@@ -1568,6 +1690,8 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 </div>
               </section>
 
+              <PorcelainWeddingTileDivider variant="hearts" />
+
               {/* --------------------------------------------------------------
                   SCENE 3: SCULPTED DOUBLE-ARCH FAMILY PROCLAMATION
                  -------------------------------------------------------------- */}
@@ -1575,7 +1699,7 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                 onClick={() => onSelectEditSection?.('story')}
                 className="relative px-4 py-6"
               >
-                <div className="relative mx-auto max-w-[376px] overflow-hidden rounded-t-[188px] rounded-b-[28px] border-2 border-[#D9B874] bg-gradient-to-b from-[#FFFDF9] to-[#FBF5E9] px-7 pb-9 pt-16 text-center shadow-[0_20px_50px_-22px_rgba(122,86,30,0.28)]">
+                <div className="relative mx-auto max-w-[376px] overflow-hidden rounded-t-[188px] rounded-b-[28px] border-2 border-[#D9B874] bg-gradient-to-b from-[#FFFDF9]/94 to-[#FBF5E9]/92 px-7 pb-9 pt-16 text-center shadow-[0_20px_50px_-22px_rgba(122,86,30,0.28)] backdrop-blur-[1.5px]">
                   <div className="pointer-events-none absolute inset-[6px] rounded-t-[182px] rounded-b-[22px] border border-[#E6CE9B]/80" />
 
                   <div className="relative z-10">
@@ -1934,26 +2058,23 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   </p>
                 </div>
 
-                {/* Sunlit Venue Photo with Soft Top/Bottom Silk Fade */}
-                <div className="relative mt-5 aspect-[16/10] w-full overflow-hidden bg-[#EFE6D6]">
-                  {renderUploadPhotoOverlay('venuePhotoUrl', 'Đổi ảnh địa điểm')}
-                  <SmartFittedImage
-                    src={data.venuePhotoUrl}
-                    alt={data.venueName}
-                    override={card.customDesign?.subElementOverrides?.['ga-venue-photo']}
-                    className="h-full w-full"
-                  />
-                  <div
-                    style={{
-                      background:
-                        'linear-gradient(180deg, #FAF6EE 0%, rgba(250,246,238,0) 24%, rgba(250,246,238,0) 74%, #FAF6EE 100%)',
-                    }}
-                    className="pointer-events-none absolute inset-0"
-                  />
+                {/* Framed Sunlit Venue Photo Resting Over Continuous Porcelain Tiles */}
+                <div className="mx-auto mt-5 max-w-[368px] px-4">
+                  <div className="relative overflow-hidden rounded-t-[26px] rounded-b-[14px] border-2 border-[#D9B874] bg-[#FFFDF9]/92 p-1.5 shadow-[0_18px_38px_-18px_rgba(112,80,24,0.28)]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[20px] rounded-b-[9px] bg-[#EFE6D6]">
+                      {renderUploadPhotoOverlay('venuePhotoUrl', 'Đổi ảnh địa điểm')}
+                      <SmartFittedImage
+                        src={data.venuePhotoUrl}
+                        alt={data.venueName}
+                        override={card.customDesign?.subElementOverrides?.['ga-venue-photo']}
+                        className="h-full w-full"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Gold-Framed Embedded Interactive Google Map */}
-                <div className="mx-auto -mt-6 max-w-[364px] px-4">
+                <div className="mx-auto mt-3 max-w-[368px] px-4">
                   <div className="relative z-10 overflow-hidden rounded-[22px] border-2 border-[#D9B874] bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(112,80,24,0.3)]">
                     <iframe
                       title={`Bản đồ ${data.venueName}`}
@@ -1975,6 +2096,8 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                   </a>
                 </div>
               </section>
+
+              <PorcelainWeddingTileDivider variant="rings" />
 
               {/* --------------------------------------------------------------
                   SCENE 7: DRESS CODE ATELIER PALETTE
@@ -2295,74 +2418,75 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
                       e.stopPropagation();
                       setGiftModalOpen(true);
                     }}
-                    aria-label="Chạm mở phong thư lụa ánh kim mừng cưới"
-                    className="group relative mx-auto mt-5 block w-full max-w-[310px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69C4B]"
+                    aria-label="Chạm mở phong thư lụa dấu sáp mừng cưới"
+                    className="group relative mx-auto mt-5 block w-full max-w-[292px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C69C4B]"
                   >
                     <div
                       style={{
-                        background:
-                          'linear-gradient(145deg, #FFFDF8 0%, #F7EEDB 58%, #EAD9B8 100%)',
-                        boxShadow:
-                          '0 20px 42px -16px rgba(108,74,22,0.28), 0 4px 12px rgba(108,74,22,0.08)',
+                        aspectRatio: '780 / 568',
+                        filter:
+                          'drop-shadow(0 18px 28px rgba(84, 58, 18, 0.24)) drop-shadow(0 4px 10px rgba(84, 58, 18, 0.1))',
                       }}
-                      className="relative aspect-[1.54/1] w-full overflow-hidden rounded-[20px] border border-[#DEC493] transition-transform duration-500 ease-out group-hover:-translate-y-1"
+                      className="relative w-full transition-transform duration-500 ease-out group-hover:-translate-y-1"
                     >
-                      <div className="pointer-events-none absolute inset-2.5 rounded-[14px] border border-[#D4AF62]/55" />
-
-                      {/* Silk Envelope Fold Lines */}
-                      <svg
-                        viewBox="0 0 320 208"
-                        fill="none"
+                      <img
+                        src={GILDED_ENV_CAVITY}
+                        alt=""
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 h-full w-full"
-                      >
-                        <path
-                          d="M0 208 L118 118 M320 208 L202 118"
-                          stroke="#D5B26E"
-                          strokeWidth="1"
-                          strokeOpacity="0.65"
-                        />
-                        <path
-                          d="M0 0 L160 120 L320 0 Z"
-                          fill="#FFFDF9"
-                          fillOpacity="0.82"
-                          stroke="#D5B26E"
-                          strokeWidth="1.2"
-                        />
-                      </svg>
-
-                      {/* Horizontal Champagne Satin Ribbon Sash */}
-                      <div
-                        aria-hidden="true"
-                        style={{
-                          background:
-                            'linear-gradient(180deg, rgba(226,196,132,0.26) 0%, rgba(250,240,214,0.85) 50%, rgba(206,166,88,0.34) 100%)',
-                        }}
-                        className="pointer-events-none absolute inset-x-0 top-[54%] h-3 -translate-y-1/2 border-y border-[#D4AF62]/60"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
                       />
-
-                      {/* Pearl-Gold Wax Seal Medallion */}
+                      <img
+                        src={GILDED_ENV_POCKET}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 z-20 h-full w-full object-contain"
+                      />
+                      <img
+                        src={GILDED_ENV_TOP_FLAP}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 z-30 h-full w-full object-contain"
+                      />
+                      <img
+                        src={GILDED_RIBBON_LEFT}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 z-40 h-full w-full object-contain"
+                      />
+                      <img
+                        src={GILDED_RIBBON_RIGHT}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="pointer-events-none absolute inset-0 z-40 h-full w-full object-contain"
+                      />
                       <div
+                        aria-hidden="true"
                         style={{
-                          background:
-                            'radial-gradient(circle at 30% 24%, #FFFDF8 0%, #EFE2C6 52%, #CFA65B 100%)',
-                          boxShadow:
-                            '0 10px 20px -6px rgba(108,74,22,0.38), inset 0 1.5px 4px rgba(255,255,255,0.9)',
+                          left: '35.641%',
+                          top: '33.627%',
+                          width: '28.718%',
+                          height: '39.437%',
+                          filter: 'drop-shadow(0 5px 9px rgba(72, 50, 16, 0.24))',
                         }}
-                        className="absolute left-1/2 top-[54%] z-20 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#F1DDA9] transition-transform duration-500 group-hover:scale-108"
+                        className="pointer-events-none absolute z-50 transition-transform duration-500 group-hover:scale-106"
                       >
-                        <span
-                          style={{ fontFamily: SCRIPT_FONT }}
-                          className="text-[18px] font-bold leading-none text-[#8B601B]"
-                        >
-                          {monogram}
-                        </span>
+                        <img
+                          src={GILDED_PEARL_WAX_SEAL}
+                          alt=""
+                          draggable={false}
+                          className="h-full w-full object-contain"
+                        />
                       </div>
 
-                      <div className="absolute inset-x-0 bottom-3.5 z-20 flex justify-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF62] bg-[#FFFDF8]/95 px-4 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7D5A22] shadow-xs transition group-hover:bg-[#9B722E] group-hover:text-white">
+                      <div className="absolute inset-x-0 bottom-3 z-50 flex justify-center">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF62] bg-[#FFFDF8]/95 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7D5A22] shadow-xs transition group-hover:bg-[#9B722E] group-hover:text-white">
                           <Gift className="h-3 w-3" />
-                          <span>Chạm mở hộp quà mừng cưới</span>
+                          <span>Chạm mở phong thư mừng cưới</span>
                         </span>
                       </div>
                     </div>
@@ -2371,6 +2495,12 @@ export const GildedMoonlightArchView: React.FC<GildedMoonlightArchViewProps> = (
 
                 {/* Footer Signature & Back to Envelope */}
                 <div className="mt-8 flex flex-col items-center text-center">
+                  <span
+                    style={{ fontFamily: SERIF_FONT }}
+                    className="mb-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DEC38D] bg-[#FFFDF9]/92 text-xs font-bold tracking-wider text-[#8F6520] shadow-2xs"
+                  >
+                    {monogram}
+                  </span>
                   <p
                     style={{ fontFamily: SCRIPT_FONT }}
                     className="px-3 py-1 text-[32px] font-semibold leading-[1.36] text-[#9A712C]"

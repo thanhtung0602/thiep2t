@@ -33,7 +33,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -512,8 +514,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   );
   const timersRef = useRef<number[]>([]);
 
-  const isOpen =
-    isEditing || (envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen);
+  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -521,16 +523,11 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   }, []);
 
   useEffect(() => {
-    if (isEditing) {
-      clearTimers();
-      setOpenPhase('open');
-      return;
-    }
     if (envelopeOpenExternal !== undefined) {
       clearTimers();
       setOpenPhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
-  }, [envelopeOpenExternal, isEditing, clearTimers]);
+  }, [envelopeOpenExternal, clearTimers]);
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
@@ -538,15 +535,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   useEffect(() => {
     if (animationReplayNonce !== prevReplayRef.current) {
       prevReplayRef.current = animationReplayNonce;
-      if (!isEditing) {
-        clearTimers();
-        setOpenPhase('sealed');
-        if (envelopeOpenExternal === undefined) {
-          setInternalOpen(false);
-        }
+      clearTimers();
+      setOpenPhase('sealed');
+      if (envelopeOpenExternal === undefined) {
+        setInternalOpen(false);
       }
     }
-  }, [animationReplayNonce, envelopeOpenExternal, isEditing, clearTimers]);
+  }, [animationReplayNonce, envelopeOpenExternal, clearTimers]);
 
   // Prevent background page scroll while sealed without touching scrollbar width
   useEffect(() => {
@@ -803,8 +798,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   const hiddenSet = new Set(card.customDesign?.hiddenSections || []);
 
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
-    if (hiddenSet.has(key) && !isEditing) return null;
-    if (!blockControls?.enabled) return <React.Fragment key={key}>{content}</React.Fragment>;
+    if (hiddenSet.has(key)) return null;
     return (
       <InteractiveSectionBlock
         key={key}
@@ -812,12 +806,30 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
         label={key.toUpperCase()}
         transform={card.customDesign?.sectionTransforms?.[key]}
         controls={blockControls}
-        allowReorder
+        allowReorder={false}
       >
         {content}
       </InteractiveSectionBlock>
     );
   };
+
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
+
+  const dressCodeCapsules = useMemo(() => {
+    const custom = card.customDesign?.vipDressCode?.colors?.filter(Boolean);
+    if (custom && custom.length > 0) {
+      return custom.map((hex, i) => ({
+        label: `Tone ${i + 1}`,
+        hex,
+        textHex: '#FFFFFF',
+      }));
+    }
+    return NEWSPAPER_DRESSCODE_CAPSULES;
+  }, [card.customDesign?.vipDressCode?.colors]);
 
   const handleDownloadIcs = () => {
     downloadIcsFile(
@@ -900,8 +912,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             style={{
               pointerEvents: isParting ? 'none' : 'auto',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex h-[100dvh] max-h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? '' : 'sm:rounded-t-[22px]'
+            className={`absolute inset-x-0 top-0 z-50 flex max-h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+              isMobileFrame ? 'h-[min(100dvh,736px)]' : 'h-[100dvh] sm:rounded-t-[22px]'
             }`}
           >
             {/* LEFT MATTE CREAM COTTON POSTAL WING — Glides smoothly off left edge (Pure 2D GPU translate3d) */}
@@ -948,7 +960,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                   style={{ fontFamily: resolvedScriptFont }}
                   className="mt-0.5 truncate text-[21px] leading-tight text-[#181715]"
                 >
-                  {guestName || 'Quý Khách & Gia Đình'}
+                  {effectiveGuestName || 'Quý Khách & Gia Đình'}
                 </p>
                 <div className="mt-1 w-[92%] border-b border-dotted border-[#181715]/38" />
               </div>
@@ -1179,19 +1191,19 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
               ZONE 1: FRONT PAGE MASTHEAD — "The Wedding Post • THE BEST DAY EVER"
              -------------------------------------------------------------------- */}
           <section className="relative overflow-hidden px-5 pb-8 pt-6 text-center">
-            {canvasOverlay && (
+            {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
               <CanvasElementsLayer
                 elements={card.customDesign?.canvasElements || []}
-                interactive={canvasOverlay.interactive}
-                selectedId={canvasOverlay.selectedId}
-                onSelect={canvasOverlay.onSelect}
-                onLongPressActivate={canvasOverlay.onLongPressActivate}
-                onMoveElement={canvasOverlay.onMoveElement}
-                onResizeElement={canvasOverlay.onResizeElement}
-                onUpdateElement={canvasOverlay.onUpdateElement}
-                onDuplicateElement={canvasOverlay.onDuplicateElement}
-                onDropNewElement={canvasOverlay.onDropNewElement}
-                onDeleteElement={canvasOverlay.onDeleteElement}
+                interactive={Boolean(canvasOverlay?.interactive)}
+                selectedId={canvasOverlay?.selectedId}
+                onSelect={canvasOverlay?.onSelect}
+                onLongPressActivate={canvasOverlay?.onLongPressActivate}
+                onMoveElement={canvasOverlay?.onMoveElement}
+                onResizeElement={canvasOverlay?.onResizeElement}
+                onUpdateElement={canvasOverlay?.onUpdateElement}
+                onDuplicateElement={canvasOverlay?.onDuplicateElement}
+                onDropNewElement={canvasOverlay?.onDropNewElement}
+                onDeleteElement={canvasOverlay?.onDeleteElement}
               />
             )}
 
@@ -1219,19 +1231,20 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             </p>
             <div className="mt-2.5 h-[1px] w-full bg-[#181715]/85" />
 
-            {guestName && (
+            {effectiveGuestName && (
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
                 className="mt-3 text-[12.5px] italic text-[#4C4944]"
               >
                 Ấn phẩm đặc biệt trân trọng gửi tới:{' '}
-                <strong className="font-semibold not-italic text-[#181715]">{guestName}</strong>
+                <strong className="font-semibold not-italic text-[#181715]">{effectiveGuestName}</strong>
               </p>
             )}
 
             {/* Front-Page Editorial Hero Photograph Directly on Newsprint */}
             <div className="relative mt-3.5">
               <div
+                data-image-asset="hero"
                 role="button"
                 tabIndex={0}
                 onClick={() => (isEditing ? onSelectImageAsset?.('hero') : setLightboxIdx(0))}
@@ -1314,6 +1327,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 {/* Asymmetric Newspaper Column: Left Candid Photo + Right Two Families */}
                 <div className="mt-5 grid grid-cols-[1.08fr_1fr] items-start gap-4">
                   <div
+                    data-image-asset="gallery:1"
                     role="button"
                     tabIndex={0}
                     onClick={() =>
@@ -1619,6 +1633,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                         <button
                           key={`day-${dayNum}`}
                           type="button"
+                          data-studio-ignore="true"
                           onClick={handlePickDay}
                           disabled={!isEditing}
                           className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] transition ${
@@ -1675,7 +1690,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                       PALETTE
                     </h2>
                     <div className="mt-3 grid grid-cols-2 gap-1.5">
-                      {NEWSPAPER_DRESSCODE_CAPSULES.map((item) => (
+                      {dressCodeCapsules.map((item) => (
                         <span
                           key={item.label}
                           style={{
@@ -1694,15 +1709,18 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                   </div>
 
                   <div
+                    data-image-asset="gallery:2"
                     role="button"
                     tabIndex={0}
                     onClick={() =>
-                      isEditing ? onSelectImageAsset?.('gallery:2') : setLightboxIdx(2 % galleryPhotos.length)
+                      isPreview && onSelectImageAsset
+                        ? onSelectImageAsset('gallery:2')
+                        : setLightboxIdx(2 % galleryPhotos.length)
                     }
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        if (isEditing) onSelectImageAsset?.('gallery:2');
+                        if (isPreview && onSelectImageAsset) onSelectImageAsset('gallery:2');
                         else setLightboxIdx(2 % galleryPhotos.length);
                       }
                     }}
@@ -1711,12 +1729,17 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                     <img
                       src={dresscodeSidePhoto}
                       alt="Dresscode lookbook"
-                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                      style={{
+                        objectPosition: card.customDesign?.galleryImageFocalPoints?.[dresscodeSidePhoto]
+                          ? `${card.customDesign.galleryImageFocalPoints[dresscodeSidePhoto].x}% ${card.customDesign.galleryImageFocalPoints[dresscodeSidePhoto].y}%`
+                          : '50% 35%',
+                      }}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                   </div>
                 </div>
 
-                {/* Editorial Photo Album Coverflow */}
+                {/* Editorial Photo Album Coverflow (switches live to WeddingGalleryCarousel when user customizes album style/shape/transition!) */}
                 <div className="mt-8 border-t border-[#181715]/22 pt-6 text-center">
                   <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#5B564E]">
                     PHOTO EDITORIAL
@@ -1728,109 +1751,151 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                     Album Khoảnh Khắc
                   </h3>
 
-                  <div
-                    onMouseEnter={() => setAlbumPaused(true)}
-                    onMouseLeave={() => setAlbumPaused(false)}
-                    onTouchStart={(e) => {
-                      setAlbumPaused(true);
-                      touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                    }}
-                    onTouchEnd={(e) => {
-                      const startX = touchStartXRef.current;
-                      const endX = e.changedTouches[0]?.clientX ?? null;
-                      touchStartXRef.current = null;
-                      if (startX !== null && endX !== null) {
-                        const dx = endX - startX;
-                        if (Math.abs(dx) > 36) {
-                          setActiveSlide((prev) =>
-                            dx < 0
-                              ? (prev + 1) % galleryPhotos.length
-                              : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
-                          );
+                  {hasCustomGalleryDesign ? (
+                    <div className="mt-4">
+                      <WeddingGalleryCarousel
+                        gallery={galleryPhotos}
+                        focalPoints={card.customDesign?.galleryImageFocalPoints}
+                        coverLayout="vn-bao-cuoi-the-wedding-post"
+                        galleryStyleOverride={card.customDesign?.galleryStyle}
+                        galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                        galleryTransitionOverride={card.customDesign?.galleryTransition}
+                        tokens={resolveCardVisualTokens(card.themeId, 'vn-bao-cuoi-the-wedding-post')}
+                        isPreview={isPreview}
+                        isMobileFrame
+                        pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                        onSelectPhoto={(idx) =>
+                          isPreview && onSelectImageAsset
+                            ? onSelectImageAsset(`gallery:${idx}`)
+                            : setLightboxIdx(idx)
                         }
-                      }
-                      window.setTimeout(() => setAlbumPaused(false), 2600);
-                    }}
-                    className="relative mx-auto mt-5 h-[300px] w-full overflow-hidden sm:h-[324px]"
-                  >
-                    {galleryPhotos.map((src, idx) => {
-                      const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
-                      const absOff = Math.abs(offset);
-                      if (absOff > 2) return null;
-                      const translateX = offset * 56;
-                      const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
-                      const opacity = offset === 0 ? 1 : absOff === 1 ? 0.68 : 0.32;
-                      const zIndex = 30 - absOff * 10;
-
-                      return (
-                        <button
-                          key={`${src}-${idx}`}
-                          type="button"
-                          onClick={() => {
-                            if (offset !== 0) {
-                              setActiveSlide(idx);
-                            } else if (isEditing) {
-                              onSelectImageAsset?.(`gallery:${idx}`);
-                            } else {
-                              setLightboxIdx(idx);
-                            }
-                          }}
-                          style={{
-                            transform: `translate3d(calc(-50% + ${translateX}%), -50%, 0) scale(${scale})`,
-                            opacity,
-                            zIndex,
-                            transition:
-                              'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out',
-                          }}
-                          className="absolute left-1/2 top-1/2 aspect-[3/4] w-[204px] cursor-pointer overflow-hidden border border-[#181715]/18 bg-[#242321] shadow-[0_18px_36px_-14px_rgba(24,23,21,0.34)] focus:outline-none sm:w-[218px]"
-                        >
-                          <img
-                            src={src}
-                            alt={`Ảnh cưới ${idx + 1}`}
-                            loading="lazy"
-                            className="h-full w-full object-cover object-center"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Minimalist Newspaper Dot Navigation */}
-                  <div className="mt-3 flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveSlide((p) => (p - 1 + galleryPhotos.length) % galleryPhotos.length)
-                      }
-                      aria-label="Ảnh trước"
-                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <div className="flex items-center gap-1.5">
-                      {galleryPhotos.map((_, idx) => (
-                        <button
-                          key={`dot-${idx}`}
-                          type="button"
-                          onClick={() => setActiveSlide(idx)}
-                          aria-label={`Chọn ảnh ${idx + 1}`}
-                          className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                            idx === activeSlide
-                              ? 'w-5 bg-[#8C2D2B]'
-                              : 'w-1.5 bg-[#181715]/28 hover:bg-[#181715]/55'
-                          }`}
-                        />
-                      ))}
+                      />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveSlide((p) => (p + 1) % galleryPhotos.length)}
-                      aria-label="Ảnh tiếp theo"
-                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
+                  ) : (
+                    <>
+                      <div
+                        onMouseEnter={() => setAlbumPaused(true)}
+                        onMouseLeave={() => setAlbumPaused(false)}
+                        onTouchStart={(e) => {
+                          setAlbumPaused(true);
+                          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                        }}
+                        onTouchEnd={(e) => {
+                          const startX = touchStartXRef.current;
+                          const endX = e.changedTouches[0]?.clientX ?? null;
+                          touchStartXRef.current = null;
+                          if (startX !== null && endX !== null) {
+                            const dx = endX - startX;
+                            if (Math.abs(dx) > 36) {
+                              setActiveSlide((prev) =>
+                                dx < 0
+                                  ? (prev + 1) % galleryPhotos.length
+                                  : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
+                              );
+                            }
+                          }
+                          window.setTimeout(() => setAlbumPaused(false), 2600);
+                        }}
+                        className="relative mx-auto mt-5 h-[300px] w-full overflow-hidden sm:h-[324px]"
+                      >
+                        {galleryPhotos.map((src, idx) => {
+                          const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
+                          const absOff = Math.abs(offset);
+                          if (absOff > 2) return null;
+                          const translateX = offset * 56;
+                          const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
+                          const opacity = offset === 0 ? 1 : absOff === 1 ? 0.68 : 0.32;
+                          const zIndex = 30 - absOff * 10;
+
+                          return (
+                            <button
+                              key={`${src}-${idx}`}
+                              type="button"
+                              data-image-asset={`gallery:${idx}`}
+                              data-studio-ignore="true"
+                              onClick={() => {
+                                if (offset !== 0) {
+                                  setActiveSlide(idx);
+                                } else if (isPreview && onSelectImageAsset) {
+                                  onSelectImageAsset(`gallery:${idx}`);
+                                } else {
+                                  setLightboxIdx(idx);
+                                }
+                              }}
+                              style={{
+                                transform: `translate3d(calc(-50% + ${translateX}%), -50%, 0) scale(${scale})`,
+                                opacity,
+                                zIndex,
+                                transition:
+                                  'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out',
+                              }}
+                              className="absolute left-1/2 top-1/2 aspect-[3/4] w-[204px] cursor-pointer overflow-hidden border border-[#181715]/18 bg-[#242321] shadow-[0_18px_36px_-14px_rgba(24,23,21,0.34)] focus:outline-none sm:w-[218px]"
+                            >
+                              <img
+                                src={src}
+                                alt={`Ảnh cưới ${idx + 1}`}
+                                loading="lazy"
+                                style={{
+                                  objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
+                                    ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
+                                    : '50% 25%',
+                                }}
+                                className="h-full w-full object-cover"
+                              />
+                              {offset === 0 && isPreview && onSelectImageAsset && (
+                                <span
+                                  data-studio-chrome="true"
+                                  className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                                >
+                                  <Camera className="h-3 w-3" /> Đổi ảnh
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Minimalist Newspaper Dot Navigation */}
+                      <div className="mt-3 flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          data-studio-ignore="true"
+                          onClick={() =>
+                            setActiveSlide((p) => (p - 1 + galleryPhotos.length) % galleryPhotos.length)
+                          }
+                          aria-label="Ảnh trước"
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          {galleryPhotos.map((_, idx) => (
+                            <button
+                              key={`dot-${idx}`}
+                              type="button"
+                              data-studio-ignore="true"
+                              onClick={() => setActiveSlide(idx)}
+                              aria-label={`Chọn ảnh ${idx + 1}`}
+                              className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                                idx === activeSlide
+                                  ? 'w-5 bg-[#8C2D2B]'
+                                  : 'w-1.5 bg-[#181715]/28 hover:bg-[#181715]/55'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          data-studio-ignore="true"
+                          onClick={() => setActiveSlide((p) => (p + 1) % galleryPhotos.length)}
+                          aria-label="Ảnh tiếp theo"
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#181715]/30 text-[#181715] transition hover:bg-[#181715] hover:text-[#F4F1EA]"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </section>
             </EditorialReveal>

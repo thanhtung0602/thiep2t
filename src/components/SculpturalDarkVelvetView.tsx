@@ -44,7 +44,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import {
   VELVET_PALETTE_PRESETS,
   VelvetRingBoxOpening,
@@ -220,10 +222,13 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
   // Opening state (Studio preview defaults open; live guest view starts at Phase 0 3D Ring Box)
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const [ringBoxReplayKey, setRingBoxReplayKey] = useState(0);
+  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
+  const prevReplayRef = useRef(animationReplayNonce);
   useEffect(() => {
-    if (animationReplayNonce > 0) {
+    if (animationReplayNonce !== prevReplayRef.current) {
+      prevReplayRef.current = animationReplayNonce;
       setRingBoxReplayKey((k) => k + 1);
       if (envelopeOpenExternal === undefined) {
         setInternalOpen(false);
@@ -375,6 +380,12 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
       cells,
     };
   }, [card.targetIsoDate]);
+
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
 
   // Gallery + Lightbox (with touch swipe support)
   const galleryPhotos = useMemo(() => {
@@ -633,7 +644,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
             brideShort={card.bride.shortName}
             monogram={monogram}
             dateLabel={calendarInfo.dateShort}
-            guestName={guestName}
+            guestName={effectiveGuestName}
             ringImageUrl={ringImageUrl}
             palette={palette}
             reducedMotion={reducedMotion}
@@ -650,20 +661,20 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           aria-hidden={!isOpen}
           className={`relative pb-24 ${!isOpen ? 'pointer-events-none select-none' : ''}`}
         >
-          {/* Optional DIY Canvas Elements Layer (Stickers / Custom Text from Studio) */}
-          {canvasOverlay && isOpen && (
+          {/* DIY Canvas Elements Layer (renders in Studio AND on live published cards!) */}
+          {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && isOpen && (
             <CanvasElementsLayer
               elements={card.customDesign?.canvasElements}
-              interactive={canvasOverlay.interactive}
-              selectedId={canvasOverlay.selectedId}
-              onSelect={canvasOverlay.onSelect}
-              onLongPressActivate={canvasOverlay.onLongPressActivate}
-              onMoveElement={canvasOverlay.onMoveElement}
-              onResizeElement={canvasOverlay.onResizeElement}
-              onUpdateElement={canvasOverlay.onUpdateElement}
-              onDuplicateElement={canvasOverlay.onDuplicateElement}
-              onDropNewElement={canvasOverlay.onDropNewElement}
-              onDeleteElement={canvasOverlay.onDeleteElement}
+              interactive={Boolean(canvasOverlay?.interactive)}
+              selectedId={canvasOverlay?.selectedId}
+              onSelect={canvasOverlay?.onSelect}
+              onLongPressActivate={canvasOverlay?.onLongPressActivate}
+              onMoveElement={canvasOverlay?.onMoveElement}
+              onResizeElement={canvasOverlay?.onResizeElement}
+              onUpdateElement={canvasOverlay?.onUpdateElement}
+              onDuplicateElement={canvasOverlay?.onDuplicateElement}
+              onDropNewElement={canvasOverlay?.onDropNewElement}
+              onDeleteElement={canvasOverlay?.onDeleteElement}
             />
           )}
 
@@ -689,7 +700,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
 
               {/* Top Eyebrow */}
               <div className="relative z-10 flex flex-col items-center">
-                {guestName && (
+                {effectiveGuestName && (
                   <p
                     style={{
                       borderColor: palette.line,
@@ -697,7 +708,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                     }}
                     className="mb-2.5 rounded-full border bg-black/25 px-3.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em]"
                   >
-                    Kính mời {guestName}
+                    Kính mời {effectiveGuestName}
                   </p>
                 )}
                 <p
@@ -1202,104 +1213,130 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                   Chạm vào từng bức ảnh để xem phóng to sắc nét
                 </p>
 
-                {/* Portrait-Native Balanced Editorial Gallery (zero landscape crop!) */}
-                {(() => {
-                  const hasLeadPortrait = galleryPhotos.length % 2 === 1;
-                  const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
-                  const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
-                  const getPhotoPosition = (photoUrl: string) => {
-                    const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
-                    return f ? `${f.x}% ${f.y}%` : '50% 22%';
-                  };
-                  return (
-                    <div className="mt-5 space-y-3">
-                      {leadPhoto && (
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() =>
-                            isEditing && onSelectImageAsset
-                              ? onSelectImageAsset('gallery:0')
-                              : setLightboxIdx(0)
-                          }
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setLightboxIdx(0);
+                {/* Portrait-Native Balanced Editorial Gallery (or custom WeddingGalleryCarousel from Studio) */}
+                {hasCustomGalleryDesign ? (
+                  <div className="mt-5">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-nhung-do-hop-nhan-3d"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(card.themeId, 'vn-nhung-do-hop-nhan-3d')}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) =>
+                        isPreview && onSelectImageAsset
+                          ? onSelectImageAsset(`gallery:${idx}`)
+                          : setLightboxIdx(idx)
+                      }
+                    />
+                  </div>
+                ) : (
+                  (() => {
+                    const hasLeadPortrait = galleryPhotos.length % 2 === 1;
+                    const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
+                    const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
+                    const getPhotoPosition = (photoUrl: string) => {
+                      const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
+                      return f ? `${f.x}% ${f.y}%` : '50% 22%';
+                    };
+                    return (
+                      <div className="mt-5 space-y-3">
+                        {leadPhoto && (
+                          <div
+                            data-image-asset="gallery:0"
+                            data-studio-ignore="true"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() =>
+                              isPreview && onSelectImageAsset
+                                ? onSelectImageAsset('gallery:0')
+                                : setLightboxIdx(0)
                             }
-                          }}
-                          style={{ borderColor: palette.line }}
-                          className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[160px] rounded-b-[20px] border bg-black/25 shadow-lg"
-                        >
-                          <img
-                            src={leadPhoto}
-                            alt="Ảnh cưới nổi bật 1"
-                            loading="lazy"
-                            style={{ objectPosition: getPhotoPosition(leadPhoto) }}
-                            className="wedding-photo-vivid h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                          />
-                          {isEditing && onSelectImageAsset && (
-                            <span
-                              data-studio-chrome="true"
-                              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-[#F1D69C]"
-                            >
-                              <Camera className="h-3 w-3" /> Đổi ảnh 1
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {gridPhotos.length > 0 && (
-                        <div className="grid grid-cols-2 gap-3">
-                          {gridPhotos.map((src, i) => {
-                            const realIdx = hasLeadPortrait ? i + 1 : i;
-                            const isTallArch = i === 0 || i === 3;
-                            return (
-                              <div
-                                key={`${src}-${realIdx}`}
-                                role="button"
-                                tabIndex={0}
-                                onClick={() =>
-                                  isEditing && onSelectImageAsset
-                                    ? onSelectImageAsset(`gallery:${realIdx}`)
-                                    : setLightboxIdx(realIdx)
-                                }
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    setLightboxIdx(realIdx);
-                                  }
-                                }}
-                                style={{ borderColor: palette.line }}
-                                className={`group relative aspect-[3/4] cursor-pointer overflow-hidden border bg-black/25 shadow-md ${
-                                  isTallArch
-                                    ? 'rounded-t-[84px] rounded-b-[16px]'
-                                    : 'rounded-[18px]'
-                                }`}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setLightboxIdx(0);
+                              }
+                            }}
+                            style={{ borderColor: palette.line }}
+                            className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[160px] rounded-b-[20px] border bg-black/25 shadow-lg"
+                          >
+                            <img
+                              src={leadPhoto}
+                              alt="Ảnh cưới nổi bật 1"
+                              loading="lazy"
+                              style={{ objectPosition: getPhotoPosition(leadPhoto) }}
+                              className="wedding-photo-vivid h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                            />
+                            {isPreview && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-[#F1D69C]"
                               >
-                                <img
-                                  src={src}
-                                  alt={`Ảnh cưới ${realIdx + 1}`}
-                                  loading="lazy"
-                                  style={{ objectPosition: getPhotoPosition(src) }}
-                                  className="wedding-photo-vivid h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                                />
-                                {isEditing && onSelectImageAsset && (
-                                  <span
-                                    data-studio-chrome="true"
-                                    className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-[#F1D69C]"
-                                  >
-                                    <Camera className="h-2.5 w-2.5" /> Ảnh {realIdx + 1}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                                <Camera className="h-3 w-3" /> Đổi ảnh 1
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {gridPhotos.length > 0 && (
+                          <div className="grid grid-cols-2 gap-3">
+                            {gridPhotos.map((src, i) => {
+                              const realIdx = hasLeadPortrait ? i + 1 : i;
+                              const isTallArch = i === 0 || i === 3;
+                              return (
+                                <div
+                                  key={`${src}-${realIdx}`}
+                                  data-image-asset={`gallery:${realIdx}`}
+                                  data-studio-ignore="true"
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() =>
+                                    isPreview && onSelectImageAsset
+                                      ? onSelectImageAsset(`gallery:${realIdx}`)
+                                      : setLightboxIdx(realIdx)
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      setLightboxIdx(realIdx);
+                                    }
+                                  }}
+                                  style={{ borderColor: palette.line }}
+                                  className={`group relative aspect-[3/4] cursor-pointer overflow-hidden border bg-black/25 shadow-md ${
+                                    isTallArch
+                                      ? 'rounded-t-[84px] rounded-b-[16px]'
+                                      : 'rounded-[18px]'
+                                  }`}
+                                >
+                                  <img
+                                    src={src}
+                                    alt={`Ảnh cưới ${realIdx + 1}`}
+                                    loading="lazy"
+                                    style={{ objectPosition: getPhotoPosition(src) }}
+                                    className="wedding-photo-vivid h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                                  />
+                                  {isPreview && onSelectImageAsset && (
+                                    <span
+                                      data-studio-chrome="true"
+                                      className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-[#F1D69C]"
+                                    >
+                                      <Camera className="h-2.5 w-2.5" /> Ảnh {realIdx + 1}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
+                )}
               </VelvetScrollReveal>
             </section>
           )}

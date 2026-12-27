@@ -729,8 +729,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     musicPlayer.start(nextTrack.id, undefined, nextTrack.youtubeVideoId);
   };
 
+  const prevReplayNonceRef = useRef(animationReplayNonce);
   useEffect(() => {
-    if (animationReplayNonce > 0) {
+    if (animationReplayNonce !== prevReplayNonceRef.current) {
+      prevReplayNonceRef.current = animationReplayNonce;
       clearOpenTimers();
       setOpenPhase('sealed');
       setFlapBehind(false);

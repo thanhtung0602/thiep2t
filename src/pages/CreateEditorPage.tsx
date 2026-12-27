@@ -112,6 +112,7 @@ import {
   CardSectionKey,
   CustomDesignConfig,
   TemplateCategory,
+  TemplateItem,
   TimelineIconType,
 } from '../types/wedding';
 import { DEFAULT_SECTION_ORDER, getSectionLabel, isBirthdayCard } from '../utils/cardDesignSystem';
@@ -414,10 +415,30 @@ const StandardCreateEditorPage: React.FC = () => {
     }
   };
 
-  const handleReplayOpeningAnimation = () => {
-    setPreviewEnvelopeOpen(true);
+  const handleApplyTemplate = (tpl: TemplateItem) => {
     setSelectedSubElement(null);
     setEditingSlotId(null);
+    setSelectedCanvasId(null);
+    setSelectedBlockId(null);
+    setSelectedDirectImage(null);
+    setInlineStyleEditorOpen(false);
+    setQuickAddSheetOpen(false);
+    setPreviewEnvelopeOpen(true);
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    setUndoCount(0);
+    setRedoCount(0);
+    applyTemplateToDraft(tpl);
+    showDragToast(`Đã chuyển sang mẫu: ${tpl.name}`);
+  };
+
+  const handleReplayOpeningAnimation = () => {
+    setPreviewEnvelopeOpen(false);
+    setSelectedSubElement(null);
+    setEditingSlotId(null);
+    setSelectedCanvasId(null);
+    setSelectedBlockId(null);
+    setSelectedDirectImage(null);
     if (mobileCardScrollRef.current) {
       mobileCardScrollRef.current.scrollTop = 0;
     }
@@ -428,7 +449,7 @@ const StandardCreateEditorPage: React.FC = () => {
       desktopBrowserScrollRef.current.scrollTop = 0;
     }
     setAnimationReplayNonce((n) => n + 1);
-    showDragToast('Đang phát hiệu ứng mở thiệp & chuyển động!');
+    showDragToast('Đã đóng phong bì — Chạm vào phong bì để xem hiệu ứng mở thiệp!');
   };
 
   const handlePublish = async (overrideSlug?: string) => {
@@ -732,6 +753,86 @@ const StandardCreateEditorPage: React.FC = () => {
     } else if (skippedByFreeLimit > 0) {
       setUploadErrorNote(
         `Đã thêm ${addedCount} ảnh. Gói Thường tối đa ${FREE_GALLERY_LIMIT} ảnh — nâng cấp VIP để tải không giới hạn!`
+      );
+      window.setTimeout(() => setUploadErrorNote(null), 6000);
+    }
+  };
+
+  /** Lets Free users (whose template starts with 6 demo photos) replace up to 6 album photos in 1 tap */
+  const handleReplaceGalleryMultiUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(e.target.files || []).filter(
+      (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name)
+    );
+    e.target.value = '';
+    if (selectedFiles.length === 0) return;
+
+    const filesToUpload = isVip ? selectedFiles : selectedFiles.slice(0, FREE_GALLERY_LIMIT);
+    const skippedByFreeLimit = selectedFiles.length - filesToUpload.length;
+
+    setUploadErrorNote(null);
+    setGalleryUploadProgress({ done: 0, total: filesToUpload.length });
+
+    let completed = 0;
+    const uploadedUrls: string[] = [];
+    let failedCount = 0;
+    let firstErrorMsg: string | null = null;
+
+    const CONCURRENCY = 3;
+    for (let i = 0; i < filesToUpload.length; i += CONCURRENCY) {
+      const batch = filesToUpload.slice(i, i + CONCURRENCY);
+      const settled = await Promise.allSettled(
+        batch.map(async (file) => {
+          const url = await uploadMediaFile(file);
+          completed += 1;
+          setGalleryUploadProgress({ done: completed, total: filesToUpload.length });
+          return url;
+        })
+      );
+      for (const res of settled) {
+        if (res.status === 'fulfilled') {
+          uploadedUrls.push(res.value);
+        } else {
+          completed += 1;
+          failedCount += 1;
+          if (!firstErrorMsg) {
+            firstErrorMsg =
+              res.reason instanceof Error
+                ? res.reason.message
+                : 'Một số ảnh không thể tải lên máy chủ.';
+          }
+          setGalleryUploadProgress({ done: completed, total: filesToUpload.length });
+        }
+      }
+    }
+
+    setGalleryUploadProgress(null);
+
+    if (uploadedUrls.length > 0) {
+      updateDraft((prev) => {
+        const nextGallery = [...prev.gallery];
+        uploadedUrls.forEach((url, idx) => {
+          if (idx < nextGallery.length) {
+            nextGallery[idx] = url;
+          } else {
+            nextGallery.push(url);
+          }
+        });
+        return {
+          ...prev,
+          gallery: isVip ? nextGallery : nextGallery.slice(0, FREE_GALLERY_LIMIT),
+        };
+      });
+      showDragToast(`Đã thay ${uploadedUrls.length} ảnh mới vào album!`);
+    }
+
+    if (failedCount > 0) {
+      setUploadErrorNote(
+        `Đã thay ${uploadedUrls.length}/${filesToUpload.length} ảnh (${failedCount} ảnh lỗi: ${firstErrorMsg})`
+      );
+      window.setTimeout(() => setUploadErrorNote(null), 6500);
+    } else if (skippedByFreeLimit > 0) {
+      setUploadErrorNote(
+        `Đã thay ${uploadedUrls.length} ảnh. Gói Thường tối đa ${FREE_GALLERY_LIMIT} ảnh — nâng cấp VIP để tải không giới hạn!`
       );
       window.setTimeout(() => setUploadErrorNote(null), 6000);
     }
@@ -2080,7 +2181,7 @@ const StandardCreateEditorPage: React.FC = () => {
                                   <button
                                     key={tpl.id}
                                     type="button"
-                                    onClick={() => applyTemplateToDraft(tpl)}
+                                    onClick={() => handleApplyTemplate(tpl)}
                                     className={`group relative flex flex-col cursor-pointer overflow-hidden rounded-xl border bg-white text-left transition ${
                                       isCurrent
                                         ? 'border-[#C5A059] ring-2 ring-[#C5A059]/30'
@@ -3376,13 +3477,26 @@ const StandardCreateEditorPage: React.FC = () => {
                                   />
                                 </label>
                               ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => openVipPrompt('Không giới hạn ảnh Album cưới')}
-                                  className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#C5A059] hover:underline"
-                                >
-                                  <Crown className="h-3 w-3" /> Mở thêm ảnh (VIP)
-                                </button>
+                                <div className="flex items-center gap-2.5">
+                                  <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#8F6E2C] hover:underline">
+                                    <Upload className="h-3 w-3" />
+                                    <span>Thay nhiều ảnh</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      className="hidden"
+                                      onChange={handleReplaceGalleryMultiUpload}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => openVipPrompt('Không giới hạn ảnh Album cưới')}
+                                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#C5A059] hover:underline"
+                                  >
+                                    <Crown className="h-3 w-3" /> VIP
+                                  </button>
+                                </div>
                               )}
                             </div>
 
@@ -4064,12 +4178,28 @@ const StandardCreateEditorPage: React.FC = () => {
 
               <button
                 type="button"
-                onClick={handleReplayOpeningAnimation}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-semibold text-[#6D28D9] transition hover:bg-[#7C3AED] hover:text-white"
-                title="Phát lại hiệu ứng mở thiệp & chuyển động"
+                onClick={() => {
+                  if (previewEnvelopeOpen) {
+                    handleReplayOpeningAnimation();
+                  } else {
+                    setPreviewEnvelopeOpen(true);
+                  }
+                }}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  !previewEnvelopeOpen
+                    ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                    : 'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9] hover:bg-[#7C3AED] hover:text-white'
+                }`}
+                title={
+                  previewEnvelopeOpen
+                    ? 'Đóng phong bì để xem thử hiệu ứng mở thiệp'
+                    : 'Mở thiệp để tiếp tục chỉnh sửa nội dung'
+                }
               >
                 <Sparkles className="h-3 w-3" />
-                <span className="hidden md:inline">Hiệu ứng mở</span>
+                <span className="hidden md:inline">
+                  {previewEnvelopeOpen ? 'Xem phong bì' : 'Mở thiệp'}
+                </span>
               </button>
 
               {/* Undo / Redo Buttons */}
@@ -4210,6 +4340,7 @@ const StandardCreateEditorPage: React.FC = () => {
                   card={previewCard}
                   isPreview
                   isMobileFrame
+                  guestName={previewCard.customDesign?.vipGuestPreviewName || undefined}
                   envelopeOpenExternal={previewEnvelopeOpen}
                   onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                   canvasOverlay={canvasOverlay}
@@ -4863,6 +4994,7 @@ const StandardCreateEditorPage: React.FC = () => {
                       card={previewCard}
                       isPreview
                       isMobileFrame
+                      guestName={previewCard.customDesign?.vipGuestPreviewName || undefined}
                       envelopeOpenExternal={previewEnvelopeOpen}
                       onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                       canvasOverlay={canvasOverlay}
@@ -4911,6 +5043,7 @@ const StandardCreateEditorPage: React.FC = () => {
                   <WeddingCardView
                     card={previewCard}
                     isPreview
+                    guestName={previewCard.customDesign?.vipGuestPreviewName || undefined}
                     envelopeOpenExternal={previewEnvelopeOpen}
                     onEnvelopeOpenChange={setPreviewEnvelopeOpen}
                     canvasOverlay={canvasOverlay}
@@ -5740,7 +5873,7 @@ const StandardCreateEditorPage: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                          {(isVip || draft.gallery.length < FREE_GALLERY_LIMIT) && (
+                          {isVip || draft.gallery.length < FREE_GALLERY_LIMIT ? (
                             <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C5A059]/60 bg-[#FFFBF2] px-2.5 py-1.5 text-[11px] font-semibold text-[#8F6E2C] transition hover:bg-[#FAF0DC]">
                               <Plus className="h-3 w-3" />
                               <span>Thêm ảnh</span>
@@ -5750,6 +5883,18 @@ const StandardCreateEditorPage: React.FC = () => {
                                 multiple
                                 className="hidden"
                                 onChange={handleGalleryMultiUpload}
+                              />
+                            </label>
+                          ) : (
+                            <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C5A059]/60 bg-[#FFFBF2] px-2.5 py-1.5 text-[11px] font-semibold text-[#8F6E2C] transition hover:bg-[#FAF0DC]">
+                              <Upload className="h-3 w-3" />
+                              <span>Thay bộ ảnh</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={handleReplaceGalleryMultiUpload}
                               />
                             </label>
                           )}

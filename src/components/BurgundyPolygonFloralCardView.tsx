@@ -35,7 +35,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -481,8 +483,8 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
   >(isPreview || isEditing ? 'open' : 'sealed');
   const timersRef = useRef<number[]>([]);
 
-  const isOpen =
-    isEditing || (envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen);
+  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -490,16 +492,11 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
   }, []);
 
   useEffect(() => {
-    if (isEditing) {
-      clearTimers();
-      setOpenPhase('open');
-      return;
-    }
     if (envelopeOpenExternal !== undefined) {
       clearTimers();
       setOpenPhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
-  }, [envelopeOpenExternal, isEditing, clearTimers]);
+  }, [envelopeOpenExternal, clearTimers]);
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
@@ -507,15 +504,13 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
   useEffect(() => {
     if (animationReplayNonce !== prevReplayRef.current) {
       prevReplayRef.current = animationReplayNonce;
-      if (!isEditing) {
-        clearTimers();
-        setOpenPhase('sealed');
-        if (envelopeOpenExternal === undefined) {
-          setInternalOpen(false);
-        }
+      clearTimers();
+      setOpenPhase('sealed');
+      if (envelopeOpenExternal === undefined) {
+        setInternalOpen(false);
       }
     }
-  }, [animationReplayNonce, envelopeOpenExternal, isEditing, clearTimers]);
+  }, [animationReplayNonce, envelopeOpenExternal, clearTimers]);
 
   // Prevent background page scroll while sealed without touching scrollbar width
   useEffect(() => {
@@ -836,23 +831,26 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
     gift: 'Phong bao mừng cưới',
   };
 
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
+
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
     if (hiddenSections.has(key)) return null;
-    if (blockControls?.enabled) {
-      return (
-        <InteractiveSectionBlock
-          key={key}
-          blockId={key}
-          label={SECTION_LABELS[key]}
-          transform={card.customDesign?.sectionTransforms?.[key]}
-          controls={blockControls}
-          allowReorder={false}
-        >
-          {content}
-        </InteractiveSectionBlock>
-      );
-    }
-    return <React.Fragment key={key}>{content}</React.Fragment>;
+    return (
+      <InteractiveSectionBlock
+        key={key}
+        blockId={key}
+        label={SECTION_LABELS[key]}
+        transform={card.customDesign?.sectionTransforms?.[key]}
+        controls={blockControls}
+        allowReorder={false}
+      >
+        {content}
+      </InteractiveSectionBlock>
+    );
   };
 
   // Single Unbroken Deep Burgundy Matte Cotton Canvas Style — Shared 1:1 Between Cover & Entire Scroll Body
@@ -1020,12 +1018,12 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   {groomShort}
                 </p>
 
-                {guestName ? (
+                {effectiveGuestName ? (
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
                     className="mt-1.5 border-b border-[#E5BC9B]/45 pb-0.5 text-[12.5px] italic tracking-wide text-[#FADEE3]"
                   >
-                    Trân trọng kính mời: <strong className="font-semibold not-italic text-white">{guestName}</strong>
+                    Trân trọng kính mời: <strong className="font-semibold not-italic text-white">{effectiveGuestName}</strong>
                   </p>
                 ) : (
                   <p
@@ -1353,19 +1351,19 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               (Matches uploaded reference image layout, colors, florals & typography!)
              -------------------------------------------------------------------- */}
           <section className="relative overflow-hidden px-4 pb-10 pt-8 text-center">
-            {canvasOverlay && (
+            {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
               <CanvasElementsLayer
                 elements={card.customDesign?.canvasElements || []}
-                interactive={canvasOverlay.interactive}
-                selectedId={canvasOverlay.selectedId}
-                onSelect={canvasOverlay.onSelect}
-                onLongPressActivate={canvasOverlay.onLongPressActivate}
-                onMoveElement={canvasOverlay.onMoveElement}
-                onResizeElement={canvasOverlay.onResizeElement}
-                onUpdateElement={canvasOverlay.onUpdateElement}
-                onDuplicateElement={canvasOverlay.onDuplicateElement}
-                onDropNewElement={canvasOverlay.onDropNewElement}
-                onDeleteElement={canvasOverlay.onDeleteElement}
+                interactive={Boolean(canvasOverlay?.interactive)}
+                selectedId={canvasOverlay?.selectedId}
+                onSelect={canvasOverlay?.onSelect}
+                onLongPressActivate={canvasOverlay?.onLongPressActivate}
+                onMoveElement={canvasOverlay?.onMoveElement}
+                onResizeElement={canvasOverlay?.onResizeElement}
+                onUpdateElement={canvasOverlay?.onUpdateElement}
+                onDuplicateElement={canvasOverlay?.onDuplicateElement}
+                onDropNewElement={canvasOverlay?.onDropNewElement}
+                onDeleteElement={canvasOverlay?.onDeleteElement}
               />
             )}
 
@@ -1397,12 +1395,12 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   SAVE THE DATE
                 </p>
 
-                {guestName && (
+                {effectiveGuestName && (
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
                     className="mt-2.5 border-b border-[#E5BC9B]/40 pb-0.5 text-[12.5px] italic text-[#FADEE3]"
                   >
-                    Kính mời: <strong className="font-semibold not-italic text-white">{guestName}</strong>
+                    Kính mời: <strong className="font-semibold not-italic text-white">{effectiveGuestName}</strong>
                   </p>
                 )}
 
@@ -1447,6 +1445,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             {/* Polygon-Trimmed Open-Air Couple Portrait Directly on Burgundy Canvas */}
             <div className="relative mx-auto mt-4 max-w-[288px]">
               <div
+                data-image-asset="hero"
                 role="button"
                 tabIndex={0}
                 onClick={() =>
@@ -1805,6 +1804,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                           <button
                             key={dayNum}
                             type="button"
+                            data-studio-ignore="true"
                             disabled={!isEditing || !onCalendarDateChange}
                             onClick={() => {
                               if (isEditing && onCalendarDateChange) {
@@ -1892,114 +1892,144 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   Album Ảnh Cưới
                 </h2>
 
-                <div
-                  onTouchStart={(e) => {
-                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                    setAlbumPaused(true);
-                  }}
-                  onTouchEnd={(e) => {
-                    if (touchStartXRef.current !== null) {
-                      const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                      if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
-                        setActiveSlide((prev) =>
-                          delta < 0
-                            ? (prev + 1) % galleryPhotos.length
-                            : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
-                        );
+                {hasCustomGalleryDesign ? (
+                  <div className="mt-4 px-4">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-do-ruou-khung-da-giac-hoa-hong"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(card.themeId, 'vn-do-ruou-khung-da-giac-hoa-hong')}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) =>
+                        isPreview && onSelectImageAsset
+                          ? onSelectImageAsset(`gallery:${idx}`)
+                          : setLightboxIdx(idx)
                       }
-                    }
-                    touchStartXRef.current = null;
-                    setAlbumPaused(false);
-                  }}
-                  className="relative mx-auto mt-5 flex h-[326px] w-full items-center justify-center overflow-hidden sm:h-[344px]"
-                >
-                  {galleryPhotos.map((src, idx) => {
-                    const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
-                    const absOff = Math.abs(offset);
-                    if (absOff > 2) return null;
-
-                    const translateX =
-                      offset === 0
-                        ? 0
-                        : offset === -1
-                          ? -54
-                          : offset === 1
-                            ? 54
-                            : offset < -1
-                              ? -94
-                              : 94;
-                    const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
-                    const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
-                    const opacity = offset === 0 ? 1 : absOff === 1 ? 0.78 : 0.46;
-
-                    return (
-                      <button
-                        key={`${src}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          if (offset !== 0) {
-                            setActiveSlide(idx);
-                          } else if (isEditing && onSelectImageAsset) {
-                            onSelectImageAsset(`gallery:${idx}`);
-                          } else {
-                            setLightboxIdx(idx);
-                          }
-                        }}
-                        aria-label={`Ảnh cưới ${idx + 1}`}
-                        style={{
-                          zIndex,
-                          opacity,
-                          transform: `translate3d(${translateX}%, 0, 0) scale(${scale})`,
-                          transition:
-                            'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
-                          willChange: 'transform, opacity',
-                        }}
-                        className={`group absolute aspect-[3/4] w-[206px] cursor-pointer overflow-hidden border border-[#E5BC9B]/65 bg-[#5B0F1D] sm:w-[220px] ${
-                          offset === 0
-                            ? 'rounded-[10px] shadow-[0_24px_48px_-12px_rgba(8,1,3,0.75)]'
-                            : 'rounded-[8px] shadow-md'
-                        }`}
-                      >
-                        <img
-                          src={src}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          loading="lazy"
-                          style={{
-                            objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
-                              ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
-                              : '50% 22%',
-                          }}
-                          className="h-full w-full object-cover"
-                        />
-                        {offset === 0 && isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
-                            <Camera className="h-3 w-3" /> Đổi ảnh
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {galleryPhotos.length > 1 && (
-                  <div className="mt-4 flex items-center justify-center gap-2">
-                    {galleryPhotos.map((_, idx) => {
-                      const active = idx === activeSlide;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveSlide(idx)}
-                          aria-label={`Chuyển tới ảnh ${idx + 1}`}
-                          className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-                            active
-                              ? 'w-5 bg-[#E5BC9B]'
-                              : 'w-1.5 bg-[#E5BC9B]/35 hover:bg-[#E5BC9B]/65'
-                          }`}
-                        />
-                      );
-                    })}
+                    />
                   </div>
+                ) : (
+                  <>
+                    <div
+                      onTouchStart={(e) => {
+                        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                        setAlbumPaused(true);
+                      }}
+                      onTouchEnd={(e) => {
+                        if (touchStartXRef.current !== null) {
+                          const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                          if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
+                            setActiveSlide((prev) =>
+                              delta < 0
+                                ? (prev + 1) % galleryPhotos.length
+                                : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
+                            );
+                          }
+                        }
+                        touchStartXRef.current = null;
+                        setAlbumPaused(false);
+                      }}
+                      className="relative mx-auto mt-5 flex h-[326px] w-full items-center justify-center overflow-hidden sm:h-[344px]"
+                    >
+                      {galleryPhotos.map((src, idx) => {
+                        const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
+                        const absOff = Math.abs(offset);
+                        if (absOff > 2) return null;
+
+                        const translateX =
+                          offset === 0
+                            ? 0
+                            : offset === -1
+                              ? -54
+                              : offset === 1
+                                ? 54
+                                : offset < -1
+                                  ? -94
+                                  : 94;
+                        const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
+                        const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
+                        const opacity = offset === 0 ? 1 : absOff === 1 ? 0.78 : 0.46;
+
+                        return (
+                          <button
+                            key={`${src}-${idx}`}
+                            type="button"
+                            data-image-asset={`gallery:${idx}`}
+                            data-studio-ignore="true"
+                            onClick={() => {
+                              if (offset !== 0) {
+                                setActiveSlide(idx);
+                              } else if (isPreview && onSelectImageAsset) {
+                                onSelectImageAsset(`gallery:${idx}`);
+                              } else {
+                                setLightboxIdx(idx);
+                              }
+                            }}
+                            aria-label={`Ảnh cưới ${idx + 1}`}
+                            style={{
+                              zIndex,
+                              opacity,
+                              transform: `translate3d(${translateX}%, 0, 0) scale(${scale})`,
+                              transition:
+                                'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
+                              willChange: 'transform, opacity',
+                            }}
+                            className={`group absolute aspect-[3/4] w-[206px] cursor-pointer overflow-hidden border border-[#E5BC9B]/65 bg-[#5B0F1D] sm:w-[220px] ${
+                              offset === 0
+                                ? 'rounded-[10px] shadow-[0_24px_48px_-12px_rgba(8,1,3,0.75)]'
+                                : 'rounded-[8px] shadow-md'
+                            }`}
+                          >
+                            <img
+                              src={src}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              loading="lazy"
+                              style={{
+                                objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
+                                  ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
+                                  : '50% 22%',
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                            {offset === 0 && isPreview && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                              >
+                                <Camera className="h-3 w-3" /> Đổi ảnh
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {galleryPhotos.length > 1 && (
+                      <div className="mt-4 flex items-center justify-center gap-2">
+                        {galleryPhotos.map((_, idx) => {
+                          const active = idx === activeSlide;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              data-studio-ignore="true"
+                              onClick={() => setActiveSlide(idx)}
+                              aria-label={`Chuyển tới ảnh ${idx + 1}`}
+                              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                                active
+                                  ? 'w-5 bg-[#E5BC9B]'
+                                  : 'w-1.5 bg-[#E5BC9B]/35 hover:bg-[#E5BC9B]/65'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 )}
               </section>
             </BurgundyReveal>

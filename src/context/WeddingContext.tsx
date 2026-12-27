@@ -424,6 +424,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const isBdayTpl = template.category === 'birthday';
         const nextCustomDesign = {
           ...(template.preset.customDesign || {}),
+          coverLayout: template.coverLayout,
           cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
         };
         return {

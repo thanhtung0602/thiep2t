@@ -34,7 +34,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -382,8 +384,8 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
   >(isPreview || isEditing ? 'open' : 'sealed');
   const timersRef = useRef<number[]>([]);
 
-  const isOpen =
-    isEditing || (envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen);
+  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -391,16 +393,11 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
   }, []);
 
   useEffect(() => {
-    if (isEditing) {
-      clearTimers();
-      setOpenPhase('open');
-      return;
-    }
     if (envelopeOpenExternal !== undefined) {
       clearTimers();
       setOpenPhase(envelopeOpenExternal ? 'open' : 'sealed');
     }
-  }, [envelopeOpenExternal, isEditing, clearTimers]);
+  }, [envelopeOpenExternal, clearTimers]);
 
   useEffect(() => () => clearTimers(), [clearTimers]);
 
@@ -408,15 +405,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
   useEffect(() => {
     if (animationReplayNonce !== prevReplayRef.current) {
       prevReplayRef.current = animationReplayNonce;
-      if (!isEditing) {
-        clearTimers();
-        setOpenPhase('sealed');
-        if (envelopeOpenExternal === undefined) {
-          setInternalOpen(false);
-        }
+      clearTimers();
+      setOpenPhase('sealed');
+      if (envelopeOpenExternal === undefined) {
+        setInternalOpen(false);
       }
     }
-  }, [animationReplayNonce, envelopeOpenExternal, isEditing, clearTimers]);
+  }, [animationReplayNonce, envelopeOpenExternal, clearTimers]);
 
   // Prevent background page scroll while sealed without touching scrollbar width
   useEffect(() => {
@@ -737,23 +732,26 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
     gift: 'Phong bao mừng cưới',
   };
 
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
+
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
     if (hiddenSections.has(key)) return null;
-    if (blockControls?.enabled) {
-      return (
-        <InteractiveSectionBlock
-          key={key}
-          blockId={key}
-          label={SECTION_LABELS[key]}
-          transform={card.customDesign?.sectionTransforms?.[key]}
-          controls={blockControls}
-          allowReorder={false}
-        >
-          {content}
-        </InteractiveSectionBlock>
-      );
-    }
-    return <React.Fragment key={key}>{content}</React.Fragment>;
+    return (
+      <InteractiveSectionBlock
+        key={key}
+        blockId={key}
+        label={SECTION_LABELS[key]}
+        transform={card.customDesign?.sectionTransforms?.[key]}
+        controls={blockControls}
+        allowReorder={false}
+      >
+        {content}
+      </InteractiveSectionBlock>
+    );
   };
 
   // Single Unbroken Matte Dove-Ivory Cotton Paper Sheet (#ECE9E2) — 100% Unified from Scene 0 to Footer!
@@ -1126,12 +1124,12 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
 
                   {/* Dotted Guest Name Line Matching Image 2 Bottom */}
                   <div className="mt-4 w-full max-w-[258px]">
-                    {guestName && (
+                    {effectiveGuestName && (
                       <p
                         style={{ fontFamily: resolvedScriptFont }}
                         className="-mb-1 text-[22px] leading-snug text-[#2E352B]"
                       >
-                        {guestName}
+                        {effectiveGuestName}
                       </p>
                     )}
                     <div className="w-full border-b border-dotted border-[#2E312D]/55 pt-2" />
@@ -1162,19 +1160,19 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
               ZONE 1: ICONIC MINIMALIST ORGANZA BOW COVER HERO + EDITORIAL PORTRAIT
              -------------------------------------------------------------------- */}
           <section className="relative overflow-hidden px-6 pb-8 pt-11 text-center">
-            {canvasOverlay && (
+            {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
               <CanvasElementsLayer
                 elements={card.customDesign?.canvasElements || []}
-                interactive={canvasOverlay.interactive}
-                selectedId={canvasOverlay.selectedId}
-                onSelect={canvasOverlay.onSelect}
-                onLongPressActivate={canvasOverlay.onLongPressActivate}
-                onMoveElement={canvasOverlay.onMoveElement}
-                onResizeElement={canvasOverlay.onResizeElement}
-                onUpdateElement={canvasOverlay.onUpdateElement}
-                onDuplicateElement={canvasOverlay.onDuplicateElement}
-                onDropNewElement={canvasOverlay.onDropNewElement}
-                onDeleteElement={canvasOverlay.onDeleteElement}
+                interactive={Boolean(canvasOverlay?.interactive)}
+                selectedId={canvasOverlay?.selectedId}
+                onSelect={canvasOverlay?.onSelect}
+                onLongPressActivate={canvasOverlay?.onLongPressActivate}
+                onMoveElement={canvasOverlay?.onMoveElement}
+                onResizeElement={canvasOverlay?.onResizeElement}
+                onUpdateElement={canvasOverlay?.onUpdateElement}
+                onDuplicateElement={canvasOverlay?.onDuplicateElement}
+                onDropNewElement={canvasOverlay?.onDropNewElement}
+                onDeleteElement={canvasOverlay?.onDeleteElement}
               />
             )}
 
@@ -1239,12 +1237,12 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
 
             {/* Dotted Guest Name Line Directly on Paper */}
             <div className="mx-auto mt-3 w-full max-w-[260px]">
-              {guestName && (
+              {effectiveGuestName && (
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
                   className="-mb-1 text-[23px] leading-snug text-[#2E352B]"
                 >
-                  {guestName}
+                  {effectiveGuestName}
                 </p>
               )}
               <div className="w-full border-b border-dotted border-[#2E312D]/50 pt-2" />
@@ -1253,6 +1251,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
             {/* Open-Air Minimalist Editorial Couple Portrait Directly on Cotton Paper */}
             <div className="mx-auto mt-8 max-w-[306px]">
               <div
+                data-image-asset="hero"
                 role="button"
                 tabIndex={0}
                 onClick={() => (isEditing ? onSelectImageAsset?.('hero') : setLightboxIdx(0))}
@@ -1586,6 +1585,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                         <button
                           key={dayNum}
                           type="button"
+                          data-studio-ignore="true"
                           disabled={!isEditing || !onCalendarDateChange}
                           onClick={() => {
                             if (isEditing && onCalendarDateChange) {
@@ -1672,114 +1672,144 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                   Album Ảnh Cưới
                 </h2>
 
-                <div
-                  onTouchStart={(e) => {
-                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                    setAlbumPaused(true);
-                  }}
-                  onTouchEnd={(e) => {
-                    if (touchStartXRef.current !== null) {
-                      const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                      if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
-                        setActiveSlide((prev) =>
-                          delta < 0
-                            ? (prev + 1) % galleryPhotos.length
-                            : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
-                        );
+                {hasCustomGalleryDesign ? (
+                  <div className="mt-4 px-4">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-no-lua-trang-co-hoa-toi-gian"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(card.themeId, 'vn-no-lua-trang-co-hoa-toi-gian')}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) =>
+                        isPreview && onSelectImageAsset
+                          ? onSelectImageAsset(`gallery:${idx}`)
+                          : setLightboxIdx(idx)
                       }
-                    }
-                    touchStartXRef.current = null;
-                    setAlbumPaused(false);
-                  }}
-                  className="relative mx-auto mt-5 flex h-[326px] w-full items-center justify-center overflow-hidden sm:h-[344px]"
-                >
-                  {galleryPhotos.map((src, idx) => {
-                    const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
-                    const absOff = Math.abs(offset);
-                    if (absOff > 2) return null;
-
-                    const translateX =
-                      offset === 0
-                        ? 0
-                        : offset === -1
-                          ? -54
-                          : offset === 1
-                            ? 54
-                            : offset < -1
-                              ? -94
-                              : 94;
-                    const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
-                    const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
-                    const opacity = offset === 0 ? 1 : absOff === 1 ? 0.82 : 0.48;
-
-                    return (
-                      <button
-                        key={`${src}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          if (offset !== 0) {
-                            setActiveSlide(idx);
-                          } else if (isEditing && onSelectImageAsset) {
-                            onSelectImageAsset(`gallery:${idx}`);
-                          } else {
-                            setLightboxIdx(idx);
-                          }
-                        }}
-                        aria-label={`Ảnh cưới ${idx + 1}`}
-                        style={{
-                          zIndex,
-                          opacity,
-                          transform: `translate3d(${translateX}%, 0, 0) scale(${scale})`,
-                          transition:
-                            'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
-                          willChange: 'transform, opacity',
-                        }}
-                        className={`group absolute aspect-[3/4] w-[206px] cursor-pointer overflow-hidden bg-[#E2DFD7] sm:w-[220px] ${
-                          offset === 0
-                            ? 'rounded-[6px] shadow-[0_22px_44px_-14px_rgba(32,34,30,0.34)]'
-                            : 'rounded-[4px] shadow-sm'
-                        }`}
-                      >
-                        <img
-                          src={src}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          loading="lazy"
-                          style={{
-                            objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
-                              ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
-                              : '50% 22%',
-                          }}
-                          className="h-full w-full object-cover"
-                        />
-                        {offset === 0 && isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
-                            <Camera className="h-3 w-3" /> Đổi ảnh
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {galleryPhotos.length > 1 && (
-                  <div className="mt-4 flex items-center justify-center gap-2">
-                    {galleryPhotos.map((_, idx) => {
-                      const active = idx === activeSlide;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveSlide(idx)}
-                          aria-label={`Chuyển tới ảnh ${idx + 1}`}
-                          className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-                            active
-                              ? 'w-5 bg-[#242723]'
-                              : 'w-1.5 bg-[#242723]/25 hover:bg-[#242723]/55'
-                          }`}
-                        />
-                      );
-                    })}
+                    />
                   </div>
+                ) : (
+                  <>
+                    <div
+                      onTouchStart={(e) => {
+                        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                        setAlbumPaused(true);
+                      }}
+                      onTouchEnd={(e) => {
+                        if (touchStartXRef.current !== null) {
+                          const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                          if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
+                            setActiveSlide((prev) =>
+                              delta < 0
+                                ? (prev + 1) % galleryPhotos.length
+                                : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
+                            );
+                          }
+                        }
+                        touchStartXRef.current = null;
+                        setAlbumPaused(false);
+                      }}
+                      className="relative mx-auto mt-5 flex h-[326px] w-full items-center justify-center overflow-hidden sm:h-[344px]"
+                    >
+                      {galleryPhotos.map((src, idx) => {
+                        const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
+                        const absOff = Math.abs(offset);
+                        if (absOff > 2) return null;
+
+                        const translateX =
+                          offset === 0
+                            ? 0
+                            : offset === -1
+                              ? -54
+                              : offset === 1
+                                ? 54
+                                : offset < -1
+                                  ? -94
+                                  : 94;
+                        const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.7;
+                        const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
+                        const opacity = offset === 0 ? 1 : absOff === 1 ? 0.82 : 0.48;
+
+                        return (
+                          <button
+                            key={`${src}-${idx}`}
+                            type="button"
+                            data-image-asset={`gallery:${idx}`}
+                            data-studio-ignore="true"
+                            onClick={() => {
+                              if (offset !== 0) {
+                                setActiveSlide(idx);
+                              } else if (isPreview && onSelectImageAsset) {
+                                onSelectImageAsset(`gallery:${idx}`);
+                              } else {
+                                setLightboxIdx(idx);
+                              }
+                            }}
+                            aria-label={`Ảnh cưới ${idx + 1}`}
+                            style={{
+                              zIndex,
+                              opacity,
+                              transform: `translate3d(${translateX}%, 0, 0) scale(${scale})`,
+                              transition:
+                                'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
+                              willChange: 'transform, opacity',
+                            }}
+                            className={`group absolute aspect-[3/4] w-[206px] cursor-pointer overflow-hidden bg-[#E2DFD7] sm:w-[220px] ${
+                              offset === 0
+                                ? 'rounded-[6px] shadow-[0_22px_44px_-14px_rgba(32,34,30,0.34)]'
+                                : 'rounded-[4px] shadow-sm'
+                            }`}
+                          >
+                            <img
+                              src={src}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              loading="lazy"
+                              style={{
+                                objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
+                                  ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
+                                  : '50% 22%',
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                            {offset === 0 && isPreview && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                              >
+                                <Camera className="h-3 w-3" /> Đổi ảnh
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {galleryPhotos.length > 1 && (
+                      <div className="mt-4 flex items-center justify-center gap-2">
+                        {galleryPhotos.map((_, idx) => {
+                          const active = idx === activeSlide;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              data-studio-ignore="true"
+                              onClick={() => setActiveSlide(idx)}
+                              aria-label={`Chuyển tới ảnh ${idx + 1}`}
+                              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                                active
+                                  ? 'w-5 bg-[#242723]'
+                                  : 'w-1.5 bg-[#242723]/25 hover:bg-[#242723]/55'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 )}
               </section>
             </PaperReveal>

@@ -39,7 +39,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -739,23 +741,26 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
     gift: 'Phong thư mừng cưới',
   };
 
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
+
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
     if (hiddenSections.has(key)) return null;
-    if (blockControls?.enabled) {
-      return (
-        <InteractiveSectionBlock
-          key={key}
-          blockId={key}
-          label={SECTION_LABELS[key]}
-          transform={card.customDesign?.sectionTransforms?.[key]}
-          controls={blockControls}
-          allowReorder={false}
-        >
-          {content}
-        </InteractiveSectionBlock>
-      );
-    }
-    return <React.Fragment key={key}>{content}</React.Fragment>;
+    return (
+      <InteractiveSectionBlock
+        key={key}
+        blockId={key}
+        label={SECTION_LABELS[key]}
+        transform={card.customDesign?.sectionTransforms?.[key]}
+        controls={blockControls}
+        allowReorder={false}
+      >
+        {content}
+      </InteractiveSectionBlock>
+    );
   };
 
   const isUntying = bloomPhase !== 'sealed';
@@ -1299,20 +1304,20 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
               className="pointer-events-none absolute -bottom-4 -right-4 z-20 w-56 mix-blend-multiply sm:w-60"
             />
 
-            {/* Studio Freeform Canvas Elements Layer */}
-            {canvasOverlay && (
+            {/* Studio Freeform Canvas Elements Layer (renders in Studio AND live published cards) */}
+            {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
               <CanvasElementsLayer
                 elements={card.customDesign?.canvasElements || []}
-                interactive={canvasOverlay.interactive}
-                selectedId={canvasOverlay.selectedId}
-                onSelect={canvasOverlay.onSelect}
-                onLongPressActivate={canvasOverlay.onLongPressActivate}
-                onMoveElement={canvasOverlay.onMoveElement}
-                onResizeElement={canvasOverlay.onResizeElement}
-                onUpdateElement={canvasOverlay.onUpdateElement}
-                onDuplicateElement={canvasOverlay.onDuplicateElement}
-                onDropNewElement={canvasOverlay.onDropNewElement}
-                onDeleteElement={canvasOverlay.onDeleteElement}
+                interactive={Boolean(canvasOverlay?.interactive)}
+                selectedId={canvasOverlay?.selectedId}
+                onSelect={canvasOverlay?.onSelect}
+                onLongPressActivate={canvasOverlay?.onLongPressActivate}
+                onMoveElement={canvasOverlay?.onMoveElement}
+                onResizeElement={canvasOverlay?.onResizeElement}
+                onUpdateElement={canvasOverlay?.onUpdateElement}
+                onDuplicateElement={canvasOverlay?.onDuplicateElement}
+                onDropNewElement={canvasOverlay?.onDropNewElement}
+                onDeleteElement={canvasOverlay?.onDeleteElement}
               />
             )}
 
@@ -1621,6 +1626,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                           <button
                             key={dayNum}
                             type="button"
+                            data-studio-ignore="true"
                             disabled={!isEditing || !onCalendarDateChange}
                             onClick={() => {
                               if (isEditing && onCalendarDateChange) {
@@ -1861,64 +1867,92 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                     </h2>
                   </div>
 
-                  {(() => {
-                    const hasLeadPortrait = galleryPhotos.length % 2 === 1;
-                    const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
-                    const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
-                    const getPhotoPosition = (photoUrl: string) => {
-                      const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
-                      return f ? `${f.x}% ${f.y}%` : '50% 22%';
-                    };
-                    return (
-                      <div className="mt-5 space-y-3">
-                        {leadPhoto && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              isEditing ? onSelectImageAsset?.('gallery:0') : setLightboxIdx(0)
-                            }
-                            className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#CCA86A] bg-white p-1.5 shadow-xs"
-                          >
-                            <img
-                              src={leadPhoto}
-                              alt="Ảnh cưới nổi bật"
-                              loading="lazy"
-                              style={{ objectPosition: getPhotoPosition(leadPhoto) }}
-                              className="h-full w-full rounded-t-[162px] rounded-b-[11px] object-cover transition duration-500 group-hover:scale-[1.02]"
-                            />
-                          </button>
-                        )}
+                  {hasCustomGalleryDesign ? (
+                    <div className="mt-5">
+                      <WeddingGalleryCarousel
+                        gallery={galleryPhotos}
+                        focalPoints={card.customDesign?.galleryImageFocalPoints}
+                        coverLayout="vn-vom-hoa-hong-dao-anh-kim"
+                        galleryStyleOverride={card.customDesign?.galleryStyle}
+                        galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                        galleryTransitionOverride={card.customDesign?.galleryTransition}
+                        tokens={resolveCardVisualTokens(card.themeId, 'vn-vom-hoa-hong-dao-anh-kim')}
+                        isPreview={isPreview}
+                        isMobileFrame
+                        pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                        onSelectPhoto={(idx) =>
+                          isPreview && onSelectImageAsset
+                            ? onSelectImageAsset(`gallery:${idx}`)
+                            : setLightboxIdx(idx)
+                        }
+                      />
+                    </div>
+                  ) : (
+                    (() => {
+                      const hasLeadPortrait = galleryPhotos.length % 2 === 1;
+                      const leadPhoto = hasLeadPortrait ? galleryPhotos[0] : null;
+                      const gridPhotos = hasLeadPortrait ? galleryPhotos.slice(1) : galleryPhotos;
+                      const getPhotoPosition = (photoUrl: string) => {
+                        const f = card.customDesign?.galleryImageFocalPoints?.[photoUrl];
+                        return f ? `${f.x}% ${f.y}%` : '50% 22%';
+                      };
+                      return (
+                        <div className="mt-5 space-y-3">
+                          {leadPhoto && (
+                            <button
+                              type="button"
+                              data-image-asset="gallery:0"
+                              data-studio-ignore="true"
+                              onClick={() =>
+                                isPreview && onSelectImageAsset
+                                  ? onSelectImageAsset('gallery:0')
+                                  : setLightboxIdx(0)
+                              }
+                              className="group relative block aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-t-[170px] rounded-b-[16px] border border-[#CCA86A] bg-white p-1.5 shadow-xs"
+                            >
+                              <img
+                                src={leadPhoto}
+                                alt="Ảnh cưới nổi bật"
+                                loading="lazy"
+                                style={{ objectPosition: getPhotoPosition(leadPhoto) }}
+                                className="h-full w-full rounded-t-[162px] rounded-b-[11px] object-cover transition duration-500 group-hover:scale-[1.02]"
+                              />
+                            </button>
+                          )}
 
-                        {gridPhotos.length > 0 && (
-                          <div className="grid grid-cols-2 gap-3">
-                            {gridPhotos.map((url, offset) => {
-                              const realIdx = hasLeadPortrait ? offset + 1 : offset;
-                              return (
-                                <button
-                                  key={`${url}-${realIdx}`}
-                                  type="button"
-                                  onClick={() =>
-                                    isEditing
-                                      ? onSelectImageAsset?.(`gallery:${realIdx}`)
-                                      : setLightboxIdx(realIdx)
-                                  }
-                                  className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs"
-                                >
-                                  <img
-                                    src={url}
-                                    alt={`Khoảnh khắc cưới ${realIdx + 1}`}
-                                    loading="lazy"
-                                    style={{ objectPosition: getPhotoPosition(url) }}
-                                    className="h-full w-full rounded-[10px] object-cover transition duration-500 group-hover:scale-[1.03]"
-                                  />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
+                          {gridPhotos.length > 0 && (
+                            <div className="grid grid-cols-2 gap-3">
+                              {gridPhotos.map((url, offset) => {
+                                const realIdx = hasLeadPortrait ? offset + 1 : offset;
+                                return (
+                                  <button
+                                    key={`${url}-${realIdx}`}
+                                    type="button"
+                                    data-image-asset={`gallery:${realIdx}`}
+                                    data-studio-ignore="true"
+                                    onClick={() =>
+                                      isPreview && onSelectImageAsset
+                                        ? onSelectImageAsset(`gallery:${realIdx}`)
+                                        : setLightboxIdx(realIdx)
+                                    }
+                                    className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#BDD3C9] bg-white p-1 shadow-xs"
+                                  >
+                                    <img
+                                      src={url}
+                                      alt={`Khoảnh khắc cưới ${realIdx + 1}`}
+                                      loading="lazy"
+                                      style={{ objectPosition: getPhotoPosition(url) }}
+                                      className="h-full w-full rounded-[10px] object-cover transition duration-500 group-hover:scale-[1.03]"
+                                    />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()
+                  )}
                 </JadeBotanicalCard>
               </section>
             </JadeReveal>

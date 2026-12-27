@@ -34,7 +34,9 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -826,23 +828,26 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     gift: 'Hộp quà mừng',
   };
 
+  const hasCustomGalleryDesign = Boolean(
+    (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+      (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+      (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+  );
+
   const renderSection = (key: CardSectionKey, content: React.ReactNode) => {
     if (hiddenSections.has(key)) return null;
-    if (blockControls?.enabled) {
-      return (
-        <InteractiveSectionBlock
-          key={key}
-          blockId={key}
-          label={SECTION_LABELS[key]}
-          transform={card.customDesign?.sectionTransforms?.[key]}
-          controls={blockControls}
-          allowReorder={false}
-        >
-          {content}
-        </InteractiveSectionBlock>
-      );
-    }
-    return <React.Fragment key={key}>{content}</React.Fragment>;
+    return (
+      <InteractiveSectionBlock
+        key={key}
+        blockId={key}
+        label={SECTION_LABELS[key]}
+        transform={card.customDesign?.sectionTransforms?.[key]}
+        controls={blockControls}
+        allowReorder={false}
+      >
+        {content}
+      </InteractiveSectionBlock>
+    );
   };
 
   // Compute signed circular offset [-2, -1, 0, 1, 2] for 5-card 3D Coverflow Fan
@@ -1279,20 +1284,20 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             />
             <LustrousPearlBead size={13} className="absolute bottom-24 left-14 z-10" />
 
-            {/* Studio Freeform Canvas Elements Layer */}
-            {canvasOverlay && (
+            {/* Studio Freeform Canvas Elements Layer (renders in Studio AND live published cards) */}
+            {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
               <CanvasElementsLayer
                 elements={card.customDesign?.canvasElements || []}
-                interactive={canvasOverlay.interactive}
-                selectedId={canvasOverlay.selectedId}
-                onSelect={canvasOverlay.onSelect}
-                onLongPressActivate={canvasOverlay.onLongPressActivate}
-                onMoveElement={canvasOverlay.onMoveElement}
-                onResizeElement={canvasOverlay.onResizeElement}
-                onUpdateElement={canvasOverlay.onUpdateElement}
-                onDuplicateElement={canvasOverlay.onDuplicateElement}
-                onDropNewElement={canvasOverlay.onDropNewElement}
-                onDeleteElement={canvasOverlay.onDeleteElement}
+                interactive={Boolean(canvasOverlay?.interactive)}
+                selectedId={canvasOverlay?.selectedId}
+                onSelect={canvasOverlay?.onSelect}
+                onLongPressActivate={canvasOverlay?.onLongPressActivate}
+                onMoveElement={canvasOverlay?.onMoveElement}
+                onResizeElement={canvasOverlay?.onResizeElement}
+                onUpdateElement={canvasOverlay?.onUpdateElement}
+                onDuplicateElement={canvasOverlay?.onDuplicateElement}
+                onDropNewElement={canvasOverlay?.onDropNewElement}
+                onDeleteElement={canvasOverlay?.onDeleteElement}
               />
             )}
 
@@ -1630,117 +1635,147 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   ALBUM ẢNH
                 </h2>
 
-                {/* 5-CARD 3D PERSPECTIVE COVERFLOW STAGE */}
-                <div
-                  onTouchStart={(e) => {
-                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                    setAlbumPaused(true);
-                  }}
-                  onTouchEnd={(e) => {
-                    if (touchStartXRef.current !== null) {
-                      const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                      if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
-                        setActiveSlide((prev) =>
-                          delta < 0
-                            ? (prev + 1) % galleryPhotos.length
-                            : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
-                        );
+                {hasCustomGalleryDesign ? (
+                  <div className="mt-4 px-4">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-thach-anh-ngoc-trai-cam-thach"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(card.themeId, 'vn-thach-anh-ngoc-trai-cam-thach')}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) =>
+                        isPreview && onSelectImageAsset
+                          ? onSelectImageAsset(`gallery:${idx}`)
+                          : setLightboxIdx(idx)
                       }
-                    }
-                    touchStartXRef.current = null;
-                    setAlbumPaused(false);
-                  }}
-                  style={{ perspective: '1100px' }}
-                  className="relative mx-auto mt-6 flex h-[328px] w-full items-center justify-center overflow-hidden sm:h-[346px]"
-                >
-                  {galleryPhotos.map((src, idx) => {
-                    const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
-                    const absOff = Math.abs(offset);
-                    if (absOff > 2) return null;
-
-                    const translateX =
-                      offset === 0
-                        ? 0
-                        : offset === -1
-                          ? -54
-                          : offset === 1
-                            ? 54
-                            : offset < -1
-                              ? -96
-                              : 96;
-                    const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.68;
-                    const rotateY =
-                      offset === 0 ? 0 : offset === -1 ? 30 : offset === 1 ? -30 : offset < 0 ? 46 : -46;
-                    const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
-                    const opacity = offset === 0 ? 1 : absOff === 1 ? 0.9 : 0.72;
-
-                    return (
-                      <button
-                        key={`${src}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          if (offset !== 0) {
-                            setActiveSlide(idx);
-                          } else if (isEditing && onSelectImageAsset) {
-                            onSelectImageAsset(`gallery:${idx}`);
-                          } else {
-                            setLightboxIdx(idx);
-                          }
-                        }}
-                        aria-label={`Ảnh cưới ${idx + 1}`}
-                        style={{
-                          zIndex,
-                          opacity,
-                          transform: `translate3d(${translateX}%, 0, 0) scale(${scale}) rotateY(${rotateY}deg)`,
-                          transition:
-                            'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
-                          willChange: 'transform, opacity',
-                        }}
-                        className={`group absolute aspect-[3/4] w-[204px] cursor-pointer overflow-hidden bg-[#EAE8DF] sm:w-[220px] ${
-                          offset === 0
-                            ? 'rounded-[12px] shadow-[0_22px_44px_-12px_rgba(28,34,20,0.45)]'
-                            : 'rounded-[8px] shadow-md'
-                        }`}
-                      >
-                        <img
-                          src={src}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          loading="lazy"
-                          style={{
-                            objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
-                              ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
-                              : '50% 22%',
-                          }}
-                          className="h-full w-full object-cover"
-                        />
-                        {offset === 0 && isEditing && onSelectImageAsset && (
-                          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white">
-                            <Camera className="h-3 w-3" /> Đổi ảnh
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Capsule & Dot Pagination Bar */}
-                {galleryPhotos.length > 1 && (
-                  <div className="mt-4 flex items-center justify-center gap-1.5">
-                    {galleryPhotos.map((_, idx) => {
-                      const active = idx === activeSlide;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveSlide(idx)}
-                          aria-label={`Chuyển tới ảnh ${idx + 1}`}
-                          className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-                            active ? 'w-4 bg-[#8D7D52]' : 'w-1.5 bg-[#C5BEA8] hover:bg-[#9E9578]'
-                          }`}
-                        />
-                      );
-                    })}
+                    />
                   </div>
+                ) : (
+                  <>
+                    {/* 5-CARD 3D PERSPECTIVE COVERFLOW STAGE */}
+                    <div
+                      onTouchStart={(e) => {
+                        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                        setAlbumPaused(true);
+                      }}
+                      onTouchEnd={(e) => {
+                        if (touchStartXRef.current !== null) {
+                          const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                          if (Math.abs(delta) > 36 && galleryPhotos.length > 1) {
+                            setActiveSlide((prev) =>
+                              delta < 0
+                                ? (prev + 1) % galleryPhotos.length
+                                : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
+                            );
+                          }
+                        }
+                        touchStartXRef.current = null;
+                        setAlbumPaused(false);
+                      }}
+                      style={{ perspective: '1100px' }}
+                      className="relative mx-auto mt-6 flex h-[328px] w-full items-center justify-center overflow-hidden sm:h-[346px]"
+                    >
+                      {galleryPhotos.map((src, idx) => {
+                        const offset = getCoverflowOffset(idx, activeSlide, galleryPhotos.length);
+                        const absOff = Math.abs(offset);
+                        if (absOff > 2) return null;
+
+                        const translateX =
+                          offset === 0
+                            ? 0
+                            : offset === -1
+                              ? -54
+                              : offset === 1
+                                ? 54
+                                : offset < -1
+                                  ? -96
+                                  : 96;
+                        const scale = offset === 0 ? 1 : absOff === 1 ? 0.84 : 0.68;
+                        const rotateY =
+                          offset === 0 ? 0 : offset === -1 ? 30 : offset === 1 ? -30 : offset < 0 ? 46 : -46;
+                        const zIndex = offset === 0 ? 30 : absOff === 1 ? 20 : 10;
+                        const opacity = offset === 0 ? 1 : absOff === 1 ? 0.9 : 0.72;
+
+                        return (
+                          <button
+                            key={`${src}-${idx}`}
+                            type="button"
+                            data-image-asset={`gallery:${idx}`}
+                            data-studio-ignore="true"
+                            onClick={() => {
+                              if (offset !== 0) {
+                                setActiveSlide(idx);
+                              } else if (isPreview && onSelectImageAsset) {
+                                onSelectImageAsset(`gallery:${idx}`);
+                              } else {
+                                setLightboxIdx(idx);
+                              }
+                            }}
+                            aria-label={`Ảnh cưới ${idx + 1}`}
+                            style={{
+                              zIndex,
+                              opacity,
+                              transform: `translate3d(${translateX}%, 0, 0) scale(${scale}) rotateY(${rotateY}deg)`,
+                              transition:
+                                'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms ease-out',
+                              willChange: 'transform, opacity',
+                            }}
+                            className={`group absolute aspect-[3/4] w-[204px] cursor-pointer overflow-hidden bg-[#EAE8DF] sm:w-[220px] ${
+                              offset === 0
+                                ? 'rounded-[12px] shadow-[0_22px_44px_-12px_rgba(28,34,20,0.45)]'
+                                : 'rounded-[8px] shadow-md'
+                            }`}
+                          >
+                            <img
+                              src={src}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              loading="lazy"
+                              style={{
+                                objectPosition: card.customDesign?.galleryImageFocalPoints?.[src]
+                                  ? `${card.customDesign.galleryImageFocalPoints[src].x}% ${card.customDesign.galleryImageFocalPoints[src].y}%`
+                                  : '50% 22%',
+                              }}
+                              className="h-full w-full object-cover"
+                            />
+                            {offset === 0 && isPreview && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                              >
+                                <Camera className="h-3 w-3" /> Đổi ảnh
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Capsule & Dot Pagination Bar */}
+                    {galleryPhotos.length > 1 && (
+                      <div className="mt-4 flex items-center justify-center gap-1.5">
+                        {galleryPhotos.map((_, idx) => {
+                          const active = idx === activeSlide;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              data-studio-ignore="true"
+                              onClick={() => setActiveSlide(idx)}
+                              aria-label={`Chuyển tới ảnh ${idx + 1}`}
+                              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                                active ? 'w-4 bg-[#8D7D52]' : 'w-1.5 bg-[#C5BEA8] hover:bg-[#9E9578]'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 )}
               </section>
             </QuartzReveal>
@@ -1880,6 +1915,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                           <button
                             key={dayNum}
                             type="button"
+                            data-studio-ignore="true"
                             disabled={!isEditing || !onCalendarDateChange}
                             onClick={() => {
                               if (isEditing && onCalendarDateChange) {

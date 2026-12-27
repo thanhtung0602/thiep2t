@@ -27,7 +27,7 @@ const ALLOWED_TEXT_TAGS = new Set([
 ]);
 
 const IGNORE_ANCESTOR_SELECTOR =
-  '[data-editable-slot], [data-canvas-element="true"], [data-block-control="true"], [data-studio-ignore="true"], [data-studio-overlay="true"], [data-studio-chrome="true"]';
+  '[data-editable-slot], [data-canvas-element="true"], [data-block-control="true"], [data-studio-ignore="true"], [data-studio-overlay="true"], [data-studio-chrome="true"], [data-image-asset]';
 
 function getDirectTextNodes(el: HTMLElement): Text[] {
   const nodes: Text[] = [];

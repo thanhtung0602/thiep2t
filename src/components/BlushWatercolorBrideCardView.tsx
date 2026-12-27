@@ -64,7 +64,8 @@ const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bespoke watercolor & fine-art transparent WebP assets */
 const BLUSH_COUPLE_WATERCOLOR = '/images/vn-wedding/blush-watercolor-couple.webp';
-const BLUSH_FLORAL_GARLAND = '/images/vn-wedding/blush-floral-garland.webp';
+const BLUSH_BUTTERFLY_LILY = '/images/vn-wedding/blush-butterfly-lily.webp';
+const BLUSH_WATERCOLOR_PAPER_BG = '/images/vn-wedding/blush-watercolor-paper-bg.webp';
 const BLUSH_GIFT_ENVELOPES = '/images/vn-wedding/blush-watercolor-gifts.webp';
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
 const DEFAULT_GALLERY_FALLBACK = [
@@ -75,10 +76,6 @@ const DEFAULT_GALLERY_FALLBACK = [
   '/images/vn-wedding/couple-editorial-bw.webp',
   '/images/vn-wedding/couple-aodai-red.webp',
 ];
-
-/** Fine blush-rose linen paper micro-fiber & delicate gold foil speckle URI (static SVG, 0 CPU cost) */
-const BLUSH_PAPER_FIBER_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cpath d='M12 34 Q42 29 70 35 M104 22 Q132 27 162 21 M24 110 Q56 116 86 108 M98 152 Q132 146 168 155' stroke='%23D6A4B3' stroke-width='0.55' fill='none' opacity='0.18'/%3E%3Ccircle cx='34' cy='62' r='1.1' fill='%23D8B072' opacity='0.32'/%3E%3Ccircle cx='142' cy='48' r='0.9' fill='%23D8B072' opacity='0.28'/%3E%3Ccircle cx='88' cy='128' r='1.2' fill='%23E3B8C6' opacity='0.34'/%3E%3Ccircle cx='152' cy='134' r='0.85' fill='%23D8B072' opacity='0.3'/%3E%3C/svg%3E\")";
 
 const BLUSH_DEFAULT_SCHEDULE: NonNullable<WeddingCardData['timeline']> = [
   { id: 'bl-1', time: '09:00', title: 'Lễ Gia Tiên & Vu Quy' },
@@ -758,10 +755,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   const isGliding = openPhase === 'gliding' || openPhase === 'open';
   const showOpeningOverlay = !isOpen && openPhase !== 'open';
 
-  /** Continuous unbroken soft blush-pink watercolor cotton paper canvas (#FCEFF2 -> #FDF7F9 -> #F7E3E9) */
+  /** Continuous unbroken real handmade cold-pressed blush watercolor cotton paper canvas */
   const seamlessBlushCanvasStyle: React.CSSProperties = {
-    backgroundColor: '#FCEFF2',
-    backgroundImage: `${BLUSH_PAPER_FIBER_URI}, radial-gradient(ellipse at 50% 0%, rgba(255,253,254,0.82) 0%, rgba(252,239,242,0) 64%), linear-gradient(180deg, #FDF4F6 0%, #FCECF0 48%, #F8E5EB 100%)`,
+    backgroundColor: '#FAF2F2',
+    backgroundImage: `url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+    backgroundSize: '100% auto',
+    backgroundRepeat: 'repeat-y',
+    backgroundPosition: 'top center',
   };
 
   const archCurveUid = useMemo(() => `blush-arch-${Math.random().toString(36).slice(2, 7)}`, []);
@@ -829,12 +829,14 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               isMobileFrame ? 'h-[min(100dvh,736px)]' : 'h-[100dvh] sm:rounded-t-[24px]'
             }`}
           >
-            {/* LOWER LAYER — LEFT PEARL-BLUSH COTTON ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
+            {/* LOWER LAYER — LEFT HANDMADE BLUSH COTTON ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
             <div
               aria-hidden="true"
               style={{
-                backgroundColor: '#FFFDFD',
-                backgroundImage: `${BLUSH_PAPER_FIBER_URI}, linear-gradient(90deg, #FBF2F5 0%, #FFFDFD 84%, #F7E8ED 100%)`,
+                backgroundColor: '#FCF6F5',
+                backgroundImage: `linear-gradient(90deg, rgba(250,238,240,0.45) 0%, rgba(255,253,253,0.72) 86%, rgba(244,226,231,0.5) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                backgroundSize: '200% auto',
+                backgroundPosition: 'left top',
                 transform: reducedMotion
                   ? 'translate3d(0, 0, 0)'
                   : isGliding
@@ -848,21 +850,23 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               }}
               className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[50.4%] border-r border-[#E6C5D0]/55 shadow-[8px_0_24px_-8px_rgba(142,52,73,0.14)]"
             >
-              {/* Soft watercolor floral sprig whispering at bottom-left */}
+              {/* Delicate single fluttering gold-edged butterfly whisper at bottom-left */}
               <img
-                src={BLUSH_FLORAL_GARLAND}
+                src={BLUSH_BUTTERFLY_LILY}
                 alt=""
                 draggable={false}
-                className="pointer-events-none absolute -bottom-8 -left-8 w-44 rotate-180 opacity-80"
+                className="pointer-events-none absolute -left-4 bottom-8 w-28 -scale-x-100 opacity-75"
               />
             </div>
 
-            {/* LOWER LAYER — RIGHT PEARL-BLUSH COTTON ENVELOPE LEAF (Glides smoothly RIGHT +104%) */}
+            {/* LOWER LAYER — RIGHT HANDMADE BLUSH COTTON ENVELOPE LEAF (Glides smoothly RIGHT +104%) */}
             <div
               aria-hidden="true"
               style={{
-                backgroundColor: '#FFFDFD',
-                backgroundImage: `${BLUSH_PAPER_FIBER_URI}, linear-gradient(270deg, #FBF2F5 0%, #FFFDFD 84%, #F7E8ED 100%)`,
+                backgroundColor: '#FCF6F5',
+                backgroundImage: `linear-gradient(270deg, rgba(250,238,240,0.45) 0%, rgba(255,253,253,0.72) 86%, rgba(244,226,231,0.5) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                backgroundSize: '200% auto',
+                backgroundPosition: 'right top',
                 transform: reducedMotion
                   ? 'translate3d(0, 0, 0)'
                   : isGliding
@@ -885,7 +889,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               />
             </div>
 
-            {/* TOP LAYER — SIGNATURE BLUSH-PINK WATERCOLOR POINTED V-FLAP (Matches Top-Left Photo!)
+            {/* TOP LAYER — SIGNATURE HANDMADE BLUSH WATERCOLOR POINTED V-FLAP
                 Glides smoothly UPWARD (-108%) on open! */}
             <div
               aria-hidden="true"
@@ -907,23 +911,25 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               <div
                 style={{
                   clipPath: 'polygon(0 0, 100% 0, 100% 56%, 50% 100%, 0 56%)',
-                  backgroundColor: '#FBE8EE',
-                  backgroundImage: `${BLUSH_PAPER_FIBER_URI}, linear-gradient(180deg, #F7DCE5 0%, #FCEBF0 54%, #FBE6EC 100%)`,
+                  backgroundColor: '#F8E3E9',
+                  backgroundImage: `linear-gradient(180deg, rgba(246,216,226,0.58) 0%, rgba(252,235,240,0.42) 58%, rgba(247,223,230,0.6) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                  backgroundSize: '100% auto',
+                  backgroundPosition: 'top center',
                 }}
                 className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden pb-10 pt-5"
               >
-                {/* Watercolor Blossom Garlands Hugging Both Left & Right Slopes of the V-Flap */}
+                {/* Airy Gold-Edged Watercolor Butterflies & White Lily-of-the-Valley Flanking V-Flap */}
                 <img
-                  src={BLUSH_FLORAL_GARLAND}
+                  src={BLUSH_BUTTERFLY_LILY}
                   alt=""
                   draggable={false}
-                  className="pointer-events-none absolute -left-8 -top-3 w-44 -scale-x-100 rotate-[10deg] opacity-95 sm:w-48"
+                  className="pointer-events-none absolute -left-3 top-2 w-28 -scale-x-100 opacity-92 sm:w-32"
                 />
                 <img
-                  src={BLUSH_FLORAL_GARLAND}
+                  src={BLUSH_BUTTERFLY_LILY}
                   alt=""
                   draggable={false}
-                  className="pointer-events-none absolute -right-8 -top-3 w-44 -rotate-[10deg] opacity-95 sm:w-48"
+                  className="pointer-events-none absolute -right-3 top-2 w-28 opacity-92 sm:w-32"
                 />
 
                 {/* Exact "Save the Date" Romantic Script Centered on Blush V-Flap */}
@@ -1105,15 +1111,15 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 <defs>
                   <path id={archCurveUid} d="M 46,162 A 144,144 0 0,1 190,26" />
                 </defs>
-                {/* Soft luminous pearl glow inside arch without boxing the page */}
+                {/* Soft luminous veil inside arch letting real cotton watercolor paper breathe through */}
                 <rect
                   x="30"
                   y="14"
                   width="320"
                   height="472"
                   rx="160"
-                  fill="rgba(255, 253, 254, 0.56)"
-                  stroke="#E0B1BF"
+                  fill="rgba(255, 253, 252, 0.24)"
+                  stroke="#DBA8B8"
                   strokeWidth="1.25"
                 />
                 <rect
@@ -1122,8 +1128,8 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                   width="304"
                   height="456"
                   rx="152"
-                  stroke="#E6C596"
-                  strokeOpacity="0.6"
+                  stroke="#DFB982"
+                  strokeOpacity="0.62"
                   strokeWidth="0.85"
                 />
                 <text
@@ -1139,23 +1145,37 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 </text>
               </svg>
 
-              {/* Top-Right Watercolor Peach-Blush & Mauve Floral Garland Hugging the Arch */}
+              {/* Top-Right Ethereal Champagne-Gold Butterflies & White Lily-of-the-Valley (Replaces Old Floral Wreath!) */}
               <img
-                src={BLUSH_FLORAL_GARLAND}
+                src={BLUSH_BUTTERFLY_LILY}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -right-4 -top-2 z-20 w-52 sm:w-56"
+                className="pointer-events-none absolute -right-2 -top-1 z-20 w-36 sm:w-40"
               />
 
-              {/* Subtle Bottom-Left Mirrored Watercolor Wildflower Sprig */}
-              <img
-                src={BLUSH_FLORAL_GARLAND}
-                alt=""
+              {/* Subtle Bottom-Left Minimal Rose-Gold Starburst & Diamond Ornament */}
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
                 aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none absolute -bottom-2 -left-6 z-20 w-36 rotate-180 opacity-85"
-              />
+                className="pointer-events-none absolute bottom-6 left-2 z-20 h-14 w-14 text-[#CFA2B1] opacity-85"
+              >
+                <path
+                  d="M20 8 L22.5 18.5 L33 21 L22.5 23.5 L20 34 L17.5 23.5 L7 21 L17.5 18.5 Z"
+                  fill="#E4C18A"
+                  fillOpacity="0.45"
+                  stroke="#CFA166"
+                  strokeWidth="0.9"
+                />
+                <path
+                  d="M42 36 L43.4 42 L49 43.4 L43.4 44.8 L42 50.8 L40.6 44.8 L35 43.4 L40.6 42 Z"
+                  fill="#DFB1C0"
+                  fillOpacity="0.65"
+                />
+                <circle cx="38" cy="18" r="1.8" fill="#D5AD6F" />
+                <circle cx="14" cy="46" r="1.5" fill="#CFA2B1" />
+              </svg>
 
               {/* Center Typography Matching Reference Cover */}
               <div className="relative z-30 mt-3 flex w-full flex-col items-center">
@@ -1192,21 +1212,25 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                   {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year}
                 </p>
 
-                {/* Left-Aligned Subtle Dotted Guest Line (Just Like Reference Card!) */}
-                <div className="mt-5 w-full max-w-[228px] self-start pl-4 text-left">
-                  <p className="text-[11px] font-medium text-[#7A4D58]">
+                {/* Filled Personalized "Kính Mời" Greeting (NEVER left blank!) */}
+                <div className="mt-5 w-full max-w-[234px] self-start pl-4 text-left">
+                  <p className="text-[11px] font-medium tracking-[0.04em] text-[#7A4D58]">
                     Kính Mời:{' '}
-                    {effectiveGuestName && (
-                      <strong
-                        style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[13.5px] font-semibold text-[#5B2230]"
-                      >
-                        {effectiveGuestName}
-                      </strong>
-                    )}
+                    <strong
+                      style={{ fontFamily: resolvedHeadingFont }}
+                      className="text-[14px] font-bold text-[#5B2230]"
+                    >
+                      {effectiveGuestName || 'Quý Khách & Gia Đình'}
+                    </strong>
                   </p>
-                  <div className="mt-1.5 w-full border-b border-dotted border-[#B7778B]/75" />
-                  <div className="mt-3.5 w-[72%] border-b border-dotted border-[#B7778B]/55" />
+                  <div className="mt-1 w-full border-b border-dotted border-[#B7778B]/75" />
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-1.5 text-[11.5px] italic text-[#8A5A67]"
+                  >
+                    Đến dự tiệc chung vui cùng gia đình
+                  </p>
+                  <div className="mt-1 w-[82%] border-b border-dotted border-[#B7778B]/50" />
                 </div>
               </div>
 
@@ -2084,10 +2108,10 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
           {/* Watercolor "Thank you" Footer Matching Back Panel of Reference Card */}
           <footer className="relative overflow-hidden px-5 pt-4 text-center">
             <img
-              src={BLUSH_FLORAL_GARLAND}
+              src={BLUSH_BUTTERFLY_LILY}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-6 -left-8 w-36 rotate-180 opacity-65"
+              className="pointer-events-none absolute -bottom-2 -left-2 w-24 -scale-x-100 opacity-75"
             />
 
             <BlushFlourishDivider />

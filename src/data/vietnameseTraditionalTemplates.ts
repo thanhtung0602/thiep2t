@@ -1804,10 +1804,10 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'bao-tram-trung-thanh-hong-phan-mau-nuoc',
     templateName: 'Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào',
     subtitle:
-      'Thiệp cưới màu nước hồng phấn giấy cotton (#FCEFF2) liền mạch không chia khung từ đầu đến cuối, điểm tranh màu nước cô dâu váy hồng bồng bềnh & chú rể, vòng hoa đào tím mận ánh kim và hiệu ứng mở phong bì nắp V màu nước 2D đóng dấu sáp ngọc trai siêu mượt — Miễn phí',
+      'Thiệp cưới trên nền giấy cotton màu nước loang hồng đào – kem ngọc trai thủ công liền mạch không chia khung, điểm tranh màu nước cô dâu váy hồng & chú rể, đôi bướm ánh kim cùng hoa linh lan trắng và hiệu ứng mở phong bì nắp V 2D đóng dấu sáp ngọc trai siêu mượt — Miễn phí',
     category: 'floral',
-    categoryLabel: 'Màu Nước & Hồng Phấn',
-    tags: ['Miễn phí', 'Màu Nước', 'Hồng Phấn', 'Cô Dâu Chú Rể', 'Nắp V Ngọc Trai'],
+    categoryLabel: 'Màu Nước & Bướm Ánh Kim',
+    tags: ['Miễn phí', 'Màu Nước', 'Bướm Ánh Kim', 'Hoa Linh Lan', 'Nắp V Ngọc Trai'],
     coverLayout: 'vn-hong-phan-co-dau-mau-nuoc',
     themeId: 'lotus-pastel',
     isVip: false,

@@ -4690,15 +4690,15 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
       {layout === 'vn-hong-phan-co-dau-mau-nuoc' && (
         <div
           style={{
-            backgroundColor: '#FAF2F2',
+            backgroundColor: '#E6D2C9',
             backgroundImage: 'url("/images/vn-wedding/blush-watercolor-paper-bg.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'top center',
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#5B2230]"
         >
-          {/* Soft Pearl Arch Inner Outline Letting Natural Watercolor Paper Shine Through */}
-          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#DBA8B8] bg-white/25" />
+          {/* Soft Pearl Arch Inner Outline Letting Natural Pearlescent Blush-Champagne Paper Shine Through */}
+          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#C49A8E]/80 bg-[#F7EDE8]/22" />
 
           {/* Top-Right Champagne-Gold Watercolor Butterflies & White Lily-of-the-Valley */}
           <img

@@ -755,9 +755,9 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   const isGliding = openPhase === 'gliding' || openPhase === 'open';
   const showOpeningOverlay = !isOpen && openPhase !== 'open';
 
-  /** Continuous unbroken real handmade cold-pressed blush watercolor cotton paper canvas */
+  /** Continuous unbroken pearlescent blush-champagne cotton paper canvas */
   const seamlessBlushCanvasStyle: React.CSSProperties = {
-    backgroundColor: '#FAF2F2',
+    backgroundColor: '#E6D2C9',
     backgroundImage: `url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
     backgroundSize: '100% auto',
     backgroundRepeat: 'repeat-y',
@@ -774,7 +774,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
         fontSize: `${14 * fontScale}px`,
       }}
       className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#4A2E35] ${
-        isMobileFrame ? 'bg-[#FCEFF2]' : 'bg-[#EADCE1] sm:py-6'
+        isMobileFrame ? 'bg-[#E6D2C9]' : 'bg-[#D7C1B7] sm:py-6'
       }`}
     >
       {/* Pure GPU keyframes for pearl wax seal pulse, rose-gold ripple & watercolor petals */}
@@ -829,12 +829,12 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               isMobileFrame ? 'h-[min(100dvh,736px)]' : 'h-[100dvh] sm:rounded-t-[24px]'
             }`}
           >
-            {/* LOWER LAYER — LEFT HANDMADE BLUSH COTTON ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
+            {/* LOWER LAYER — LEFT PEARLESCENT BLUSH-CHAMPAGNE ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
             <div
               aria-hidden="true"
               style={{
-                backgroundColor: '#FCF6F5',
-                backgroundImage: `linear-gradient(90deg, rgba(250,238,240,0.45) 0%, rgba(255,253,253,0.72) 86%, rgba(244,226,231,0.5) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                backgroundColor: '#EAD8D0',
+                backgroundImage: `linear-gradient(90deg, rgba(223,196,185,0.42) 0%, rgba(242,229,222,0.52) 86%, rgba(223,196,185,0.48) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
                 backgroundSize: '200% auto',
                 backgroundPosition: 'left top',
                 transform: reducedMotion
@@ -859,12 +859,12 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               />
             </div>
 
-            {/* LOWER LAYER — RIGHT HANDMADE BLUSH COTTON ENVELOPE LEAF (Glides smoothly RIGHT +104%) */}
+            {/* LOWER LAYER — RIGHT PEARLESCENT BLUSH-CHAMPAGNE ENVELOPE LEAF (Glides smoothly RIGHT +104%) */}
             <div
               aria-hidden="true"
               style={{
-                backgroundColor: '#FCF6F5',
-                backgroundImage: `linear-gradient(270deg, rgba(250,238,240,0.45) 0%, rgba(255,253,253,0.72) 86%, rgba(244,226,231,0.5) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                backgroundColor: '#EAD8D0',
+                backgroundImage: `linear-gradient(270deg, rgba(223,196,185,0.42) 0%, rgba(242,229,222,0.52) 86%, rgba(223,196,185,0.48) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
                 backgroundSize: '200% auto',
                 backgroundPosition: 'right top',
                 transform: reducedMotion
@@ -911,8 +911,8 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               <div
                 style={{
                   clipPath: 'polygon(0 0, 100% 0, 100% 56%, 50% 100%, 0 56%)',
-                  backgroundColor: '#F8E3E9',
-                  backgroundImage: `linear-gradient(180deg, rgba(246,216,226,0.58) 0%, rgba(252,235,240,0.42) 58%, rgba(247,223,230,0.6) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
+                  backgroundColor: '#DFC4B9',
+                  backgroundImage: `linear-gradient(180deg, rgba(217,186,174,0.48) 0%, rgba(236,221,214,0.34) 58%, rgba(223,196,185,0.54) 100%), url("${BLUSH_WATERCOLOR_PAPER_BG}")`,
                   backgroundSize: '100% auto',
                   backgroundPosition: 'top center',
                 }}
@@ -1111,15 +1111,15 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 <defs>
                   <path id={archCurveUid} d="M 46,162 A 144,144 0 0,1 190,26" />
                 </defs>
-                {/* Soft luminous veil inside arch letting real cotton watercolor paper breathe through */}
+                {/* Soft luminous veil inside arch letting real pearlescent blush-champagne paper breathe through */}
                 <rect
                   x="30"
                   y="14"
                   width="320"
                   height="472"
                   rx="160"
-                  fill="rgba(255, 253, 252, 0.24)"
-                  stroke="#DBA8B8"
+                  fill="rgba(247, 237, 232, 0.22)"
+                  stroke="#C49A8E"
                   strokeWidth="1.25"
                 />
                 <rect
@@ -1561,7 +1561,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                           </div>
 
                           <div className="flex justify-center">
-                            <span className="h-2 w-2 rounded-full border border-[#8E3449] bg-[#FCEFF2]" />
+                            <span className="h-2 w-2 rounded-full border border-[#8E3449] bg-[#E6D2C9]" />
                           </div>
 
                           <div className={!isLeft ? 'pl-2 text-left' : 'flex justify-start pl-2'}>

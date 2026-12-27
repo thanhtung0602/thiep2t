@@ -1848,7 +1848,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     trackId: 'yt-em-dong-y-i-do',
     trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
     accentColor: '#8E3449',
-    bgColor: '#FCEFF2',
+    bgColor: '#E6D2C9',
   },
 
   // T2T-002 (MIỄN PHÍ — LIỀN MẠCH KHÔNG KHUNG): The Wedding Post — Tờ Báo Cưới Cổ Điển & Bưu Thiếp

@@ -30,15 +30,23 @@ export function formatVndShort(amountVnd: number): string {
   return formatVndPrice(amountVnd);
 }
 
+function resolveCatalogCode(coverLayout: TemplateCoverLayout, fallbackCode: string): string {
+  const idx = FULL_TEMPLATE_CATALOG.findIndex((tpl) => tpl.coverLayout === coverLayout);
+  if (idx < 0) return fallbackCode;
+  return `T2T-${String(idx + 1).padStart(3, '0')}`;
+}
+
 /**
  * Registry of completely standalone bespoke templates.
  * Each bespoke template bypasses the standard WeddingCardView layout, opens in its own
  * dedicated BespokeStudioEditor, and can be sold individually in the Retail Showcase section.
+ * Codes are resolved dynamically from FULL_TEMPLATE_CATALOG so retail badges always stay
+ * 100% synced with the template gallery / album numbering.
  */
 export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplateMeta> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    code: 'T2T-019',
+    code: resolveCatalogCode('vn-thiep-giay-lua-ngoc-trai', 'T2T-018'),
     name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     tagline: 'Thiệp giấy cotton dập nổi, thẻ oval tua rua vàng, RSVP trượt ngang & xe cưới cổ điển',
     coverLayout: 'vn-thiep-giay-lua-ngoc-trai',
@@ -52,7 +60,7 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
   },
   'olive-vinyl-botanical': {
     id: 'olive-vinyl-botanical',
-    code: 'T2T-020',
+    code: resolveCatalogCode('vn-thiep-olive-dia-than', 'T2T-019'),
     name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     tagline: 'Phong bì xanh ô-liu dấu sáp đồng, đĩa than xoay phát nhạc thật, sổ lưu bút vòm cong & lịch trái tim',
     coverLayout: 'vn-thiep-olive-dia-than',

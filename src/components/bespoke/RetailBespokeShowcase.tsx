@@ -10,6 +10,7 @@ import {
   formatVndShort,
   resolveBespokeTemplateId,
 } from '../../utils/bespokeTemplates';
+import { getLuxuryTemplateMeta } from '../../utils/luxuryGalleryMeta';
 import { TemplateCoverPreview } from '../TemplateCoverPreview';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
 
@@ -101,6 +102,7 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
               customDesign: tpl.preset.customDesign,
             });
             const meta = bespokeId ? BESPOKE_TEMPLATE_REGISTRY[bespokeId] : null;
+            const syncedCode = getLuxuryTemplateMeta(tpl).code || meta?.code || 'COUTURE';
             const priceVnd = tpl.retailPriceVnd ?? meta?.retailPriceVnd ?? 349000;
             const shortTitle = tpl.name.split('—')[0].trim();
             const editionTag = tpl.name.includes('—')
@@ -120,7 +122,7 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
                   {/* Minimalist Top Metadata Bar: Edition Code + Price Pill */}
                   <div className="relative z-30 mb-3 flex items-center justify-between gap-2">
                     <span className="rounded-full bg-[#1F1B18] px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#F2D99B] shadow-xs">
-                      {meta?.code || 'COUTURE'}
+                      {syncedCode}
                     </span>
                     <span className="rounded-full border border-[#DFD2BA] bg-white/92 px-3 py-0.5 text-xs font-extrabold tracking-tight text-[#241E1A] shadow-2xs">
                       {formatVndPrice(priceVnd)}
@@ -203,7 +205,11 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
           onClose={() => setBuyingTemplate(null)}
           templateId={buyingBespokeId || 'flatlay-pearl-couture'}
           templateName={buyingTemplate.name}
-          templateCode={buyingMeta?.code || buyingTemplate.id.toUpperCase()}
+          templateCode={
+            getLuxuryTemplateMeta(buyingTemplate).code ||
+            buyingMeta?.code ||
+            buyingTemplate.id.toUpperCase()
+          }
           priceVnd={buyingTemplate.retailPriceVnd ?? buyingMeta?.retailPriceVnd ?? 349000}
           cardSlug={buyingTemplate.slug}
           highlights={buyingMeta?.highlights}

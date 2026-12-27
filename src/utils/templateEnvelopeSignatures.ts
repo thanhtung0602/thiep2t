@@ -625,13 +625,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'wax-round',
     revealTransition: 'zoom-portal',
   },
-  'vn-thiep-vom-anh-kim-cao-ngay': {
-    architecture: 'cinema-wax-folio-letter',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'gold-sparks',
-    sealShape: 'wax-round',
-    revealTransition: 'zoom-portal',
-  },
   'vn-nhung-do-hop-nhan-3d': {
     architecture: 'cinema-wax-folio-letter',
     cameraEntry: 'hero-zoom-forward',

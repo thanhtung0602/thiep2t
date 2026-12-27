@@ -176,7 +176,6 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-lua-trang-hoa-bi': 'architectural-arch',
   'vn-thiep-giay-lua-ngoc-trai': 'architectural-arch',
   'vn-thiep-olive-dia-than': 'botanical-garden',
-  'vn-thiep-vom-anh-kim-cao-ngay': 'architectural-arch',
   'vn-nhung-do-hop-nhan-3d': 'imperial-royal',
   'vn-vuon-hong-nang-mai': 'botanical-garden',
   'vn-vom-hoa-hong-dao-anh-kim': 'architectural-arch',

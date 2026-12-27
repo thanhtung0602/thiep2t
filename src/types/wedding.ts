@@ -362,36 +362,7 @@ export type CardAutoScrollSpeed = 'slow' | 'gentle' | 'fast' | 'off';
 
 export type BespokeTemplateId =
   | 'flatlay-pearl-couture'
-  | 'olive-vinyl-botanical'
-  | 'gilded-moonlight-arch';
-
-export interface GildedArchBespokeData {
-  envelopeHintText?: string;
-  heroEyebrow?: string;
-  scrollCueText?: string;
-  scratchSectionTitle?: string;
-  scratchInstructionText?: string;
-  proclamationEyebrow?: string;
-  proclamationBody?: string;
-  timelineTitle?: string;
-  countdownTitle?: string;
-  venueSectionTitle?: string;
-  venueName?: string;
-  venueAddress?: string;
-  venuePhotoUrl?: string;
-  venueMapUrl?: string;
-  mapButtonLabel?: string;
-  dressCodeTitle?: string;
-  dressCodeSubtitle?: string;
-  dressCodeNote?: string;
-  dressCodeColors?: string[];
-  albumTitle?: string;
-  guestbookTitle?: string;
-  guestbookSubtitle?: string;
-  giftSectionTitle?: string;
-  giftSectionSubtitle?: string;
-  backToEnvelopeLabel?: string;
-}
+  | 'olive-vinyl-botanical';
 
 export interface OliveVinylBespokeData {
   envelopeHintText?: string;
@@ -500,7 +471,6 @@ export interface CustomDesignConfig {
   coverLayout?: TemplateCoverLayout;
   bespokeData?: FlatLayPearlBespokeData;
   oliveVinylData?: OliveVinylBespokeData;
-  gildedArchData?: GildedArchBespokeData;
   velvetConfig?: VelvetLuxuryConfig;
   cardType?: 'wedding' | 'birthday';
   birthdayAge?: string;
@@ -685,7 +655,6 @@ export type TemplateCoverLayout =
   | 'vn-lua-trang-hoa-bi'
   | 'vn-thiep-giay-lua-ngoc-trai'
   | 'vn-thiep-olive-dia-than'
-  | 'vn-thiep-vom-anh-kim-cao-ngay'
   | 'vn-nhung-do-hop-nhan-3d'
   | 'vn-vuon-hong-nang-mai'
   | 'vn-vom-hoa-hong-dao-anh-kim'

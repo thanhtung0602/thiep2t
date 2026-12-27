@@ -1639,61 +1639,6 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     bgColor: '#FAF6EE',
   },
 
-  // GILDED MOONLIGHT ARCH BESPOKE. Thiệp Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới (Bán lẻ 119K)
-  {
-    id: 'tpl-vn-thiep-vom-anh-kim-cao-ngay',
-    slug: 'minh-duc-ngoc-anh-vom-anh-kim',
-    templateName: 'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
-    subtitle:
-      'Phong bì giấy cotton buộc dải lụa satin & dấu sáp nhẫn cưới chân thật trên nền gạch men sứ dập nổi họa tiết hoa cưới đồng bộ xuyên suốt, khung vòm Indochine hoàng kim & tương tác cào nhũ vàng 3 thẻ hé lộ ngày cưới',
-    category: 'luxury-dark',
-    categoryLabel: 'Vòm Ánh Kim Độc Bản',
-    tags: ['Gạch men họa tiết cưới', 'Phong bì lụa thật', 'Cào ngày cưới', 'Bán lẻ 119K'],
-    coverLayout: 'vn-thiep-vom-anh-kim-cao-ngay',
-    themeId: 'modern-ivory',
-    isVip: true,
-    badge: 'Bán lẻ 119K',
-    retailPriceVnd: 119000,
-    isRetailExclusive: true,
-    envelopeStyle: 'cinema-wax-folio-letter',
-    groomFull: 'Trần Minh Đức',
-    groomShort: 'Minh Đức',
-    groomFather: 'Ông Trần Quang Minh',
-    groomMother: 'Bà Nguyễn Thị Thanh Hương',
-    groomAddress: 'Phường Tràng Tiền, Quận Hoàn Kiếm, TP. Hà Nội',
-    brideFull: 'Phạm Ngọc Ánh',
-    brideShort: 'Ngọc Ánh',
-    brideFather: 'Ông Phạm Văn Thành',
-    brideMother: 'Bà Vũ Thị Mai Lan',
-    brideAddress: 'Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
-    heroPhoto: '/images/vn-wedding/couple-garden-sunlight.webp',
-    groomAvatar: '/images/vn-wedding/groom-vest-ivory.webp',
-    brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
-    gallery: [
-      '/images/vn-wedding/couple-garden-sunlight.webp',
-      '/images/vn-wedding/couple-studio-ivory.webp',
-      '/images/vn-wedding/couple-dalat-pine.webp',
-      '/images/vn-wedding/couple-aodai-ivory.webp',
-      '/images/vn-wedding/couple-editorial-bw.webp',
-      '/images/vn-wedding/couple-aodai-red.webp',
-    ],
-    dateDisplay: 'Thứ Bảy, 28 Tháng 11, 2026',
-    timeDisplay: '18:00',
-    lunarDate: 'Tức ngày 20 tháng 10 năm Bính Ngọ',
-    targetIsoDate: '2026-11-28T18:00:00+07:00',
-    ceremonyTitle: 'Lễ Thành Hôn',
-    ceremonyTime: '17:00',
-    venueName: 'Sảnh Hoàng Kim — The Reverie Indochine',
-    address: '22–36 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. HCM',
-    storyTitle: 'Vòm Nắng Trăm Năm',
-    storyText:
-      'Giữa muôn vàn khoảnh khắc của cuộc đời, chúng mình hạnh phúc được nắm tay nhau bước qua khung vòm nắng mới — nơi tình yêu đơm hoa dưới lời chúc phúc của hai gia đình và những người thương quý.',
-    trackId: 'yt-em-dong-y-i-do',
-    trackTitle: 'Em Đồng Ý (I Do) — Đức Phúc x 911',
-    accentColor: '#B98D44',
-    bgColor: '#FAF6EE',
-  },
-
   // T2T-001 VIP: Sculptural Dark Velvet Luxury — Hộp Nhẫn Nhung Đỏ Bật Nắp 3D
   {
     id: 'tpl-vn-nhung-do-hop-nhan-3d',
@@ -2659,7 +2604,6 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
 function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
   const isFlatLayPearl = seed.coverLayout === 'vn-thiep-giay-lua-ngoc-trai';
   const isOliveVinyl = seed.coverLayout === 'vn-thiep-olive-dia-than';
-  const isGildedArch = seed.coverLayout === 'vn-thiep-vom-anh-kim-cao-ngay';
   const isDarkVelvetRingBox = seed.coverLayout === 'vn-nhung-do-hop-nhan-3d';
   return {
     slug: seed.slug,
@@ -2743,13 +2687,6 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
             { id: `${seed.id}-t3`, time: '2026', title: 'Khoảnh khắc mở hộp nhẫn cầu hôn ngọt ngào', icon: 'rings' },
             { id: `${seed.id}-t4`, time: '20.12.2026', title: 'Chính thức về chung một nhà', icon: 'wine' },
           ]
-        : isGildedArch
-        ? [
-            { id: `${seed.id}-t1`, time: '17:00', title: 'Đón Khách & Check-in Vòm Hoa', icon: 'camera' },
-            { id: `${seed.id}-t2`, time: '18:00', title: 'Nghi Thức Lễ Thành Hôn', icon: 'rings' },
-            { id: `${seed.id}-t3`, time: '19:00', title: 'Khai Tiệc Dạ Tối Thân Mật', icon: 'utensils' },
-            { id: `${seed.id}-t4`, time: '20:30', title: 'Âm Nhạc, Khiêu Vũ & Tri Ân', icon: 'music' },
-          ]
         : [
             { id: `${seed.id}-t1`, time: seed.ceremonyTime, title: 'Lễ Gia Tiên & Trao Quả', icon: 'home' },
             { id: `${seed.id}-t2`, time: '10:30', title: 'Đón Khách & Chụp Ảnh Lưu Niệm', icon: 'camera' },
@@ -2777,7 +2714,6 @@ function buildVnTraditionalCard(seed: VnTraditionalSeed): WeddingCardData {
     customDesign: {
       ...(isFlatLayPearl ? { bespokeTemplateId: 'flatlay-pearl-couture' as const } : {}),
       ...(isOliveVinyl ? { bespokeTemplateId: 'olive-vinyl-botanical' as const } : {}),
-      ...(isGildedArch ? { bespokeTemplateId: 'gilded-moonlight-arch' as const } : {}),
       ...(isDarkVelvetRingBox
         ? {
             coverLayout: 'vn-nhung-do-hop-nhan-3d' as const,

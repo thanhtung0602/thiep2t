@@ -56,8 +56,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
       {template.isVip &&
         !compact &&
         layout !== 'vn-thiep-giay-lua-ngoc-trai' &&
-        layout !== 'vn-thiep-olive-dia-than' &&
-        layout !== 'vn-thiep-vom-anh-kim-cao-ngay' && (
+        layout !== 'vn-thiep-olive-dia-than' && (
         <div className="pointer-events-none absolute inset-1.5 z-[15] rounded-xl border border-[#E5C67E]/45">
           <span className="absolute -left-px -top-px h-2.5 w-2.5 border-l-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
           <span className="absolute -right-px -top-px h-2.5 w-2.5 border-r-[1.5px] border-t-[1.5px] border-[#E8C97E]" />
@@ -4034,126 +4033,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               }`}
             >
               Thiệp Mời Cưới • Đĩa Than
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* T2T-021: Vòm Lụa Ánh Kim — Nền Gạch Men Sứ Họa Tiết Cưới & Phong Bì Lụa Dấu Sáp Nhẫn Cưới (Bán lẻ 119K) */}
-      {layout === 'vn-thiep-vom-anh-kim-cao-ngay' && (
-        <div
-          style={{
-            backgroundColor: '#F2ECE1',
-            backgroundImage:
-              "linear-gradient(180deg, rgba(255,253,248,0.22) 0%, rgba(246,238,224,0.14) 100%), url('/images/vn-wedding/porcelain-wedding-tile-bg.webp')",
-            backgroundSize: '100% 100%, 168px 168px',
-            backgroundRepeat: 'no-repeat, repeat',
-          }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center"
-        >
-          {/* Inner Gilded Porcelain Hairline Frame */}
-          <div className="pointer-events-none absolute inset-2 rounded-[10px] border border-[#D4AF62]/55" />
-
-          {/* Top Champagne Floral Accent */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/covers/floral-champagne-rose.webp"
-            alt=""
-            className="pointer-events-none absolute -right-5 -top-4 h-24 w-24 rotate-[18deg] object-contain opacity-85"
-          />
-
-          {/* Top Eyebrow */}
-          <div className="relative z-10 mt-1 flex flex-col items-center">
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`rounded-full border border-[#DFC99B]/85 bg-[#FFFDF9]/90 px-2 py-0.5 font-semibold uppercase tracking-[0.22em] text-[#8E692C] ${
-                compact ? 'text-[5px]' : 'text-[7.5px]'
-              }`}
-            >
-              VÒM LỤA ÁNH KIM • GẠCH MEN SỨ
-            </p>
-          </div>
-
-          {/* Center Gilded Arch Portrait + Real Pearl-Gold Wedding Rings Wax Seal */}
-          <div className="relative z-10 my-1 flex w-[80%] flex-col items-center">
-            {/* Double Hairline Golden Arch */}
-            <div className="relative w-full rounded-t-[999px] border border-[#C9A35C]/85 bg-[#FFFDF9]/92 p-1.5 shadow-[0_14px_30px_-10px_rgba(128,93,38,0.28)]">
-              <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[999px] border border-[#DFC285]/70 bg-[#EAE2D3]">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={template.previewImage || '/images/vn-wedding/couple-garden-sunlight.webp'}
-                  alt=""
-                  className="h-full w-full object-cover object-top"
-                />
-                <div
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(250,246,238,0) 56%, rgba(44,33,19,0.52) 100%)',
-                  }}
-                  className="absolute inset-0"
-                />
-                {/* Couple Calligraphy Inside Arch */}
-                <div className="absolute inset-x-1 bottom-2 text-center">
-                  <p
-                    style={{ fontFamily: '"Dancing Script", "Playfair Display", cursive' }}
-                    className={`px-1 font-semibold leading-[1.3] text-[#FFF8EB] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] ${
-                      compact ? 'text-[11px]' : 'text-[16px]'
-                    }`}
-                  >
-                    {groomName} &amp; {brideName}
-                  </p>
-                </div>
-              </div>
-
-              {/* Real Photographed Pearl-Gold Wedding Rings Wax Seal Overlapping Arch Base */}
-              <img
-                loading="lazy"
-                decoding="async"
-                src="/images/vn-wedding/gilded-pearl-wax-seal.webp"
-                alt=""
-                className={`pointer-events-none absolute -bottom-3.5 left-1/2 -translate-x-1/2 object-contain drop-shadow-[0_4px_10px_rgba(120,84,26,0.38)] ${
-                  compact ? 'h-6 w-6' : 'h-8 w-8'
-                }`}
-              />
-            </div>
-
-            {/* Miniature 3 Gold-Foil Scratch Arch Cards */}
-            <div className="mt-5 flex w-full items-center justify-center gap-1.5 px-1">
-              {['28', '11', '26'].map((val, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    background:
-                      'linear-gradient(135deg, #EED59B 0%, #C89B4C 48%, #F4E0AE 82%, #B58638 100%)',
-                  }}
-                  className="flex flex-1 flex-col items-center justify-center rounded-t-[999px] rounded-b-[4px] border border-[#FFF6DF]/75 py-1 shadow-xs"
-                >
-                  <span
-                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                    className={`font-bold leading-none text-[#473215] ${
-                      compact ? 'text-[7px]' : 'text-[10px]'
-                    }`}
-                  >
-                    {val}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Signature Pill */}
-          <div className="relative z-10 flex flex-col items-center">
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #B98D44 0%, #8E6526 100%)',
-              }}
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-serif italic text-[#FFF9EE] shadow-xs ${
-                compact ? 'text-[5.5px]' : 'text-[8px]'
-              }`}
-            >
-              Phong Bì Lụa Thật • Cào Ngày Cưới
             </span>
           </div>
         </div>

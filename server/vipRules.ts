@@ -39,19 +39,6 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
       'nhat-minh-anh-thu-olive-dia-than',
     ],
   },
-  'gilded-moonlight-arch': {
-    id: 'gilded-moonlight-arch',
-    code: 'T2T021',
-    name: 'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
-    amountVnd: 119000,
-    aliases: [
-      'vòm lụa ánh kim — phong bì dập nổi & cào ngày cưới',
-      'vòm lụa ánh kim - phong bì dập nổi & cào ngày cưới',
-      'vòm lụa ánh kim',
-      'vn-thiep-vom-anh-kim-cao-ngay',
-      'minh-duc-ngoc-anh-vom-anh-kim',
-    ],
-  },
 };
 
 /**
@@ -100,7 +87,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'khanh-hung-yuri-anime',
   'khu-rung-than-tien-chiec-o-doi',
   'meo-may-canh-cua-hanh-phuc',
-  'minh-duc-ngoc-anh-vom-anh-kim',
   'minh-duc-phuong-anh-hoi-an',
   'minh-khanh-tuong-vy-hong-dao',
   'minh-khoi-ha-anh-thu-tinh-hoa-sao',
@@ -164,13 +150,7 @@ export function resolvePayloadRetailTemplate(
     return RETAIL_TEMPLATE_CATALOG[rawBespokeId];
   }
 
-  // Also inspect bespokeData / oliveVinylData / gildedArchData / storybookConfig presence or coverLayout / slug aliases
-  if (cd && cd.storybookConfig && typeof cd.storybookConfig === 'object') {
-    return RETAIL_TEMPLATE_CATALOG['storybook-bear-bunny'];
-  }
-  if (cd && cd.gildedArchData && typeof cd.gildedArchData === 'object') {
-    return RETAIL_TEMPLATE_CATALOG['gilded-moonlight-arch'];
-  }
+  // Also inspect bespokeData / oliveVinylData presence or coverLayout / slug aliases
   if (cd && cd.oliveVinylData && typeof cd.oliveVinylData === 'object') {
     return RETAIL_TEMPLATE_CATALOG['olive-vinyl-botanical'];
   }
@@ -270,7 +250,6 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-thanh-am-xanh-su',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
-  'vn-thiep-vom-anh-kim-cao-ngay',
   'vn-vom-da-dia-trung-hai',
 ]);
 
@@ -300,7 +279,6 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     // Retail Exclusive templates (also blocked if somehow hitting standard VIP check)
     'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
-    'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
     // Gen Z / Anime / Chibi VIP templates
     'Anime Bầu Trời Hoa Anh Đào',
     'Gen Z Y2K Đĩa CD & Hologram',

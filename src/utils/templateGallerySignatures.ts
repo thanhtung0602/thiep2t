@@ -1058,14 +1058,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Ký Ức Ô-Liu & Đĩa Than',
     intervalMs: 4200,
   },
-  'vn-thiep-vom-anh-kim-cao-ngay': {
-    transition: 'book-page-turn',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'breathe-soft',
-    indicator: 'gold-capsules',
-    captionLabel: 'Ký Ức Vòm Lụa Ánh Kim',
-    intervalMs: 4200,
-  },
   'vn-nhung-do-hop-nhan-3d': {
     transition: 'book-page-turn',
     frame: 'bridal-gold-mat',
@@ -1263,7 +1255,6 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-lua-trang-hoa-bi': 'split-showcase-grid',
   'vn-thiep-giay-lua-ngoc-trai': 'polaroid-scrapbook-wall',
   'vn-thiep-olive-dia-than': 'polaroid-scrapbook-wall',
-  'vn-thiep-vom-anh-kim-cao-ngay': 'arch-gallery-colonade',
   'vn-nhung-do-hop-nhan-3d': 'arch-gallery-colonade',
   'vn-vuon-hong-nang-mai': 'editorial-masonry-grid',
   'vn-vom-hoa-hong-dao-anh-kim': 'arch-gallery-colonade',

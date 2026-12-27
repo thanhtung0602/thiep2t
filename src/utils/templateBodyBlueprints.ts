@@ -724,14 +724,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-thiep-vom-anh-kim-cao-ngay': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'overlapping-polaroids',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'arch-pillars',
-    galleryLayout: 'museum-frames',
-    countdownLayout: 'minimal-hairline',
-  },
   'vn-nhung-do-hop-nhan-3d': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'magazine-monogram',

@@ -3,7 +3,6 @@ import { sanitizeExternalUrl } from './slugify';
 import {
   BespokeTemplateId,
   FlatLayPearlBespokeData,
-  GildedArchBespokeData,
   OliveVinylBespokeData,
   TemplateCoverLayout,
   WeddingCardData,
@@ -65,27 +64,11 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
       'Mừng cưới VietQR riêng Chú Rể / Cô Dâu & đếm ngược trực tiếp trên ảnh cuối',
     ],
   },
-  'gilded-moonlight-arch': {
-    id: 'gilded-moonlight-arch',
-    code: 'T2T-021',
-    name: 'Vòm Lụa Ánh Kim — Phong Bì Dập Nổi & Cào Ngày Cưới',
-    tagline:
-      'Phong bì cotton buộc dải lụa satin & dấu sáp nhẫn cưới trên nền gạch men sứ họa tiết cưới, vòm cổng Đông Dương & cào thẻ lá vàng',
-    coverLayout: 'vn-thiep-vom-anh-kim-cao-ngay',
-    retailPriceVnd: 119000,
-    highlights: [
-      'Mở phong bì giấy cotton buộc dải lụa satin & dấu sáp nhẫn cưới chụp thật mượt mà',
-      'Nền gạch men sứ ánh ngà dập nổi họa tiết hoa cưới đồng bộ từ bìa đến chân trang',
-      'Trải nghiệm cào thẻ lá vàng thật bằng tay để hé lộ Ngày / Tháng / Năm cưới',
-      'Studio riêng chạm sửa trực tiếp, nhạc YouTube/Spotify, RSVP & phong thư VietQR',
-    ],
-  },
 };
 
 const LAYOUT_TO_BESPOKE_ID: Partial<Record<TemplateCoverLayout, BespokeTemplateId>> = {
   'vn-thiep-giay-lua-ngoc-trai': 'flatlay-pearl-couture',
   'vn-thiep-olive-dia-than': 'olive-vinyl-botanical',
-  'vn-thiep-vom-anh-kim-cao-ngay': 'gilded-moonlight-arch',
 };
 
 export function resolveBespokeTemplateId(
@@ -284,79 +267,5 @@ export function resolveOliveVinylData(card: WeddingCardData): Required<OliveViny
       saved.closingNoteText ??
       'Ngày vui của chúng mình trở nên trọn vẹn hơn bao giờ hết nhờ sự hiện diện và những lời chúc ấm áp của mọi người. Yêu thương thật nhiều!',
     thankYouScript: saved.thankYouScript ?? 'Thank You!',
-  };
-}
-
-export const DEFAULT_GILDED_ARCH_TIMELINE: WeddingTimelineItem[] = [
-  { id: 'ga-1', time: '17:30', title: 'Đón Khách & Tiệc Trà Chào Mừng', icon: 'camera' },
-  { id: 'ga-2', time: '18:15', title: 'Nghi Thức Lễ Thành Hôn', icon: 'rings' },
-  { id: 'ga-3', time: '19:00', title: 'Khai Tiệc & Nâng Ly Chúc Phúc', icon: 'utensils' },
-  { id: 'ga-4', time: '20:30', title: 'Giao Lưu Âm Nhạc & Khiêu Vũ', icon: 'music' },
-];
-
-export const DEFAULT_GILDED_DRESS_CODE_COLORS = [
-  '#F5EFE6',
-  '#E6D3B3',
-  '#E8C6C8',
-  '#C9D6C3',
-  '#C8B5A6',
-];
-
-export function resolveGildedArchData(card: WeddingCardData): Required<GildedArchBespokeData> {
-  const saved = card.customDesign?.gildedArchData ?? {};
-  const primaryEvent = card.events[1] || card.events[0];
-  const fallbackVenue = primaryEvent?.venueName || 'Sảnh Lụa Hoàng Kim — Grand Indochine Palace';
-  const fallbackAddr =
-    primaryEvent?.address || card.bride.familyAddress || '128 Điện Biên Phủ, Quận 1, TP. Hồ Chí Minh';
-  const fallbackMap =
-    primaryEvent?.mapUrl && primaryEvent.mapUrl !== '#'
-      ? primaryEvent.mapUrl
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-          `${fallbackVenue} ${fallbackAddr}`
-        )}`;
-
-  const savedColors = Array.isArray(saved.dressCodeColors)
-    ? saved.dressCodeColors.filter(
-        (c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c)
-      )
-    : [];
-
-  return {
-    envelopeHintText: saved.envelopeHintText ?? 'CHẠM DẤU SÁP ÁNH KIM ĐỂ MỞ THIỆP',
-    heroEyebrow: saved.heroEyebrow ?? 'TRÂN TRỌNG KÍNH MỜI • LỄ THÀNH HÔN CỦA',
-    scrollCueText: saved.scrollCueText ?? 'Cuộn xuống để cào mở ngày cưới',
-    scratchSectionTitle: saved.scratchSectionTitle ?? 'Ngày Trọng Đại',
-    scratchInstructionText: saved.scratchInstructionText ?? 'Cào lớp nhũ vàng để hé lộ ngày cưới',
-    proclamationEyebrow:
-      saved.proclamationEyebrow ?? 'TRÂN TRỌNG BÁO TIN\nLỄ THÀNH HÔN CỦA HAI CON CHÚNG TÔI',
-    proclamationBody:
-      saved.proclamationBody ??
-      'Sự hiện diện và lời chúc phúc của Quý khách là niềm vinh hạnh lớn lao, góp phần làm nên một buổi tối ngập tràn yêu thương và kỷ niệm đáng nhớ của gia đình chúng tôi.',
-    timelineTitle: saved.timelineTitle ?? 'Lịch Trình Hôn Lễ',
-    countdownTitle: saved.countdownTitle ?? 'Đếm Ngược Khoảnh Khắc Hạnh Phúc',
-    venueSectionTitle: saved.venueSectionTitle ?? 'Địa Điểm Tổ Chức',
-    venueName: saved.venueName ?? fallbackVenue,
-    venueAddress: saved.venueAddress ?? fallbackAddr,
-    venuePhotoUrl: saved.venuePhotoUrl ?? '/images/landing-wedding-venue-bg.webp',
-    venueMapUrl: sanitizeExternalUrl(saved.venueMapUrl ?? fallbackMap),
-    mapButtonLabel: saved.mapButtonLabel ?? 'Mở chỉ đường Google Maps',
-    dressCodeTitle: saved.dressCodeTitle ?? 'Trang Phục Dự Tiệc',
-    dressCodeSubtitle:
-      saved.dressCodeSubtitle ??
-      'Trân trọng gợi ý Quý khách diện trang phục thanh lịch theo bảng sắc màu trang nhã dưới đây',
-    dressCodeNote:
-      saved.dressCodeNote ??
-      'Gợi ý tông Kem Ngà, Vàng Champagne, Hồng Phấn, Xanh Khuynh Diệp hoặc Nâu Latte dịu nhẹ để hòa cùng không gian buổi tiệc.',
-    dressCodeColors: savedColors.length > 0 ? savedColors : DEFAULT_GILDED_DRESS_CODE_COLORS,
-    albumTitle: saved.albumTitle ?? 'Khoảnh Khắc Yêu Thương',
-    guestbookTitle: saved.guestbookTitle ?? 'Xác Nhận & Lời Chúc',
-    guestbookSubtitle:
-      saved.guestbookSubtitle ??
-      'Hãy xác nhận tham dự và gửi đôi lời chúc phúc để chúng mình đón tiếp bạn thật chu đáo nhé!',
-    giftSectionTitle: saved.giftSectionTitle ?? 'Hộp Quà Mừng Cưới',
-    giftSectionSubtitle:
-      saved.giftSectionSubtitle ??
-      'Tình cảm và sự hiện diện của bạn là món quà quý giá nhất đối với chúng mình.',
-    backToEnvelopeLabel: saved.backToEnvelopeLabel ?? 'Xem lại bìa phong bì ánh kim',
   };
 }

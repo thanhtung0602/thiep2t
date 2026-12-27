@@ -94,33 +94,22 @@ const BURGUNDY_DRESS_CODE_SWATCHES = [
   { hex: '#FADEE3', label: 'Kem Phấn Blush' },
 ] as const;
 
-/** 16 multi-layered pearl-white orchid, ivory magnolia & champagne-gold petals drifting smoothly on unseal (GPU transform + opacity only) */
-const BURGUNDY_DRIFT_PETALS: ReadonlyArray<{
-  dx: number;
-  dy: number;
-  rot: number;
-  w: number;
-  h: number;
+/** 8 delicate 4-point champagne-gold diamond starlights strictly along far outer left/right margins (NEVER covering the center invitation card!) */
+const PERIMETER_STARLIGHT_SPARKS: ReadonlyArray<{
+  left: string;
+  top: string;
+  size: number;
+  riseY: number;
   delayMs: number;
-  durMs: number;
-  color: string;
 }> = [
-  { dx: -124, dy: -108, rot: -48, w: 14, h: 9, delayMs: 30, durMs: 1620, color: '#FFFBF7' },
-  { dx: 128, dy: -102, rot: 54, w: 13, h: 8.5, delayMs: 70, durMs: 1680, color: '#F9ECE8' },
-  { dx: -148, dy: -22, rot: -78, w: 12, h: 8, delayMs: 110, durMs: 1740, color: '#E8C5A8' },
-  { dx: 152, dy: -16, rot: 72, w: 13, h: 8.5, delayMs: 90, durMs: 1700, color: '#FFFDFB' },
-  { dx: -112, dy: 78, rot: -126, w: 12, h: 7.5, delayMs: 140, durMs: 1780, color: '#F5DFDD' },
-  { dx: 116, dy: 74, rot: 132, w: 12.5, h: 8, delayMs: 120, durMs: 1750, color: '#E5BC9B' },
-  { dx: -52, dy: -152, rot: -22, w: 11, h: 7, delayMs: 160, durMs: 1820, color: '#FFFFFF' },
-  { dx: 58, dy: -148, rot: 26, w: 11, h: 7, delayMs: 180, durMs: 1840, color: '#D6DEC8' },
-  { dx: -86, dy: -134, rot: -62, w: 10, h: 6.5, delayMs: 210, durMs: 1860, color: '#E5BC9B' },
-  { dx: 92, dy: -128, rot: 64, w: 10, h: 6.5, delayMs: 195, durMs: 1850, color: '#FDF4F0' },
-  { dx: -134, dy: 34, rot: -96, w: 10.5, h: 7, delayMs: 230, durMs: 1900, color: '#FFF8F4' },
-  { dx: 138, dy: 38, rot: 98, w: 10.5, h: 7, delayMs: 220, durMs: 1880, color: '#DDA985' },
-  { dx: -44, dy: 126, rot: -144, w: 9.5, h: 6, delayMs: 250, durMs: 1920, color: '#F4DFC8' },
-  { dx: 48, dy: 122, rot: 148, w: 9.5, h: 6, delayMs: 260, durMs: 1940, color: '#FFFBF7' },
-  { dx: -16, dy: -162, rot: -12, w: 9, h: 6, delayMs: 280, durMs: 1960, color: '#C6D2BC' },
-  { dx: 22, dy: 136, rot: 162, w: 9, h: 6, delayMs: 295, durMs: 1980, color: '#FFF5F2' },
+  { left: '6%', top: '24%', size: 11, riseY: -26, delayMs: 40 },
+  { left: '91%', top: '22%', size: 10, riseY: -28, delayMs: 90 },
+  { left: '4.5%', top: '46%', size: 8, riseY: -22, delayMs: 140 },
+  { left: '93%', top: '44%', size: 9, riseY: -24, delayMs: 120 },
+  { left: '7%', top: '68%', size: 9.5, riseY: -20, delayMs: 180 },
+  { left: '90%', top: '70%', size: 11, riseY: -22, delayMs: 160 },
+  { left: '10%', top: '14%', size: 7.5, riseY: -18, delayMs: 210 },
+  { left: '88%', top: '15%', size: 8, riseY: -18, delayMs: 230 },
 ];
 
 /** Gentle ambient candlelight rose-gold dust motes on Scene 0 */
@@ -980,62 +969,78 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   />
                 ))}
 
+              {/* BACKLIGHT LAYER (z-[5]): Twin Soft Champagne Silk Light Beams + Perimeter 4-Point Diamond Starlights
+                  Strictly BEHIND & OUTSIDE the envelope/card — 0% obstruction of the rising invitation! */}
+              {!reducedMotion && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+                  {/* Soft Diagonal Ballroom Champagne Light Sheen Fanning Behind Rising Card */}
+                  <div
+                    style={{
+                      opacity: isDissolving ? 0 : isCardGliding ? 0.52 : isUntying ? 0.34 : 0,
+                      transform: isCardGliding
+                        ? 'translate3d(0, -14px, 0) scale(1.12)'
+                        : 'translate3d(0, 18px, 0) scale(0.92)',
+                      background:
+                        'conic-gradient(from 180deg at 50% 56%, transparent 132deg, rgba(242,207,175,0.22) 158deg, rgba(255,234,214,0.34) 180deg, rgba(242,207,175,0.22) 202deg, transparent 228deg)',
+                      transition:
+                        'opacity 920ms cubic-bezier(0.22, 1, 0.36, 1), transform 1280ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      willChange: 'opacity, transform',
+                    }}
+                    className="absolute inset-0"
+                  />
+
+                  {/* Delicate 4-Point Champagne-Gold Starlights Along Far Outer Left & Right Margins Only */}
+                  {isUntying &&
+                    PERIMETER_STARLIGHT_SPARKS.map((spark, idx) => (
+                      <svg
+                        key={idx}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        style={{
+                          left: spark.left,
+                          top: spark.top,
+                          width: `${spark.size}px`,
+                          height: `${spark.size}px`,
+                          opacity: isDissolving ? 0 : isCardGliding ? 0.85 : 0.45,
+                          transform: isCardGliding
+                            ? `translate3d(0, ${spark.riseY}px, 0) scale(1.08) rotate(24deg)`
+                            : 'translate3d(0, 8px, 0) scale(0.55) rotate(0deg)',
+                          transition: `transform 1180ms cubic-bezier(0.22, 1, 0.36, 1) ${spark.delayMs}ms, opacity 740ms ease-out ${spark.delayMs}ms`,
+                          willChange: 'transform, opacity',
+                        }}
+                        className="absolute drop-shadow-[0_0_6px_rgba(242,207,175,0.75)]"
+                      >
+                        <path
+                          d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z"
+                          fill="#F5DAC0"
+                        />
+                      </svg>
+                    ))}
+                </div>
+              )}
+
               {/* CENTER STUDIO-PHOTOGRAPHED BURGUNDY COTTON ENVELOPE & FROSTED VELLUM SASH ONLY */}
               <div className="relative z-30 flex w-full flex-col items-center justify-center">
-                {/* Warm Rose-Gold Candlelight Bloom Behind Envelope on Untie */}
+                {/* Warm Rose-Gold Candlelight Halo Strictly Behind Envelope (z-0) */}
                 <div
                   aria-hidden="true"
                   style={{
-                    width: '320px',
-                    height: '320px',
-                    opacity: isCardGliding ? 0.85 : isUntying ? 0.62 : 0.18,
+                    width: '340px',
+                    height: '340px',
+                    opacity: isCardGliding ? 0.78 : isUntying ? 0.56 : 0.16,
                     transform: isCardGliding
-                      ? 'scale(1.22)'
+                      ? 'scale(1.26)'
                       : isUntying
-                        ? 'scale(1.02)'
+                        ? 'scale(1.04)'
                         : 'scale(0.84)',
                     background:
-                      'radial-gradient(circle, rgba(235,176,138,0.42) 0%, rgba(168,42,68,0.22) 48%, transparent 74%)',
+                      'radial-gradient(circle, rgba(235,176,138,0.44) 0%, rgba(168,42,68,0.2) 48%, transparent 74%)',
                     transition:
-                      'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), opacity 860ms ease-out',
+                      'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 880ms ease-out',
                     willChange: 'transform, opacity',
                   }}
-                  className="pointer-events-none absolute rounded-full"
+                  className="pointer-events-none absolute z-0 rounded-full"
                 />
-
-                {/* 16 Velvet Crimson & Creamy Blush Petals + Rose-Gold Ripple Ring on Unseal */}
-                {isUntying && !reducedMotion && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-45 flex items-center justify-center"
-                  >
-                    <span
-                      style={{
-                        transform: isCardGliding ? 'scale(2.45)' : 'scale(1.1)',
-                        opacity: isCardGliding ? 0 : 0.72,
-                        transition: 'transform 980ms cubic-bezier(0.16, 1, 0.3, 1), opacity 920ms ease-out',
-                      }}
-                      className="absolute h-24 w-24 rounded-full border border-[#E5BC9B]/75"
-                    />
-                    {BURGUNDY_DRIFT_PETALS.map((p, idx) => (
-                      <span
-                        key={idx}
-                        style={{
-                          width: `${p.w}px`,
-                          height: `${p.h}px`,
-                          backgroundColor: p.color,
-                          borderRadius: '76% 16% 74% 18%',
-                          boxShadow: '0 3px 8px rgba(24, 2, 6, 0.35)',
-                          opacity: isDissolving ? 0 : 0.92,
-                          transform: `translate3d(${p.dx}px, ${p.dy}px, 0) rotate(${p.rot}deg) scale(0.92)`,
-                          transition: `transform ${p.durMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${p.delayMs}ms, opacity 680ms ease-out ${p.delayMs + 820}ms`,
-                          willChange: 'transform, opacity',
-                        }}
-                        className="absolute"
-                      />
-                    ))}
-                  </div>
-                )}
 
                 {/* TACTILE FLAT-LAY BURGUNDY COTTON ENVELOPE (Pure 2D Overhead Studio Physics — Zero Fake 3D!) */}
                 <button

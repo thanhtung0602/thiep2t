@@ -32,7 +32,7 @@ export function resolveBespokeFeatureLabels(
   switch (coverLayout) {
     case 'vn-thach-anh-ngoc-trai-cam-thach':
       return {
-        envelopeLabel: 'Áo giấy can mờ buộc lụa ô-liu & cài ngọc trai dưới nắng sớm',
+        envelopeLabel: 'Phong bì giấy cotton xé mép thủ công & dấu sáp đồng thật giấu kín thiệp',
         galleryLabel: 'Album quạt 3D Coverflow & xem phóng to Lightbox',
       };
     case 'vn-nhung-do-hop-nhan-3d':

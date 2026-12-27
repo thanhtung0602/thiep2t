@@ -1911,7 +1911,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'thanh-tung-ngoc-han-thach-anh-ngoc-trai',
     templateName: 'Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối',
     subtitle:
-      'Thiệp cưới flat-lay liền khối trên nền đá cẩm thạch kem ngọc trai với áo giấy can mờ (frosted vellum) buộc lụa ô-liu & cài ghim ngọc trai đá mã não dưới bóng lá nắng sớm, cặp ảnh cưới nghiêng so le, album quạt 3D Coverflow, lịch trình trục dọc và đôi phong bao gấm thêu hoa mừng cưới — Miễn phí',
+      'Thiệp cưới flat-lay liền khối trên nền đá cẩm thạch kem ngọc trai, mở bằng phong bì giấy cotton xanh ô-liu xé mép thủ công niêm phong dấu sáp đồng nhành ô-liu thật giấu kín thiệp bên trong, cặp ảnh cưới nghiêng so le, album quạt 3D Coverflow, lịch trình trục dọc và đôi phong bao gấm thêu hoa mừng cưới — Miễn phí',
     category: 'floral',
     categoryLabel: 'Cẩm Thạch & Ngọc Trai',
     tags: ['Miễn phí', 'Thạch Anh', 'Đá Mã Não', 'Ngọc Trai', 'Mới'],

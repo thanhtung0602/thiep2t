@@ -98,6 +98,7 @@ import { SunlitGardenGazeboView } from './SunlitGardenGazeboView';
 import { PeachRoseGoldArchView } from './PeachRoseGoldArchView';
 import { QuartzAgatePearlCardView } from './QuartzAgatePearlCardView';
 import { BurgundyPolygonFloralCardView } from './BurgundyPolygonFloralCardView';
+import { IvoryOrganzaBowCardView } from './IvoryOrganzaBowCardView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2714,6 +2715,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
     props.card.templateName === 'Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối'
   ) {
     return <QuartzAgatePearlCardView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-no-lua-trang-co-hoa-toi-gian' ||
+    props.card.templateName === 'Nơ Lụa Trắng & Hoa Cỏ Ép — Tối Giản Giấy Mỹ Thuật'
+  ) {
+    return <IvoryOrganzaBowCardView {...props} />;
   }
 
   if (

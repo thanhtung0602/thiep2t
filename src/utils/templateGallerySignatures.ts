@@ -1090,6 +1090,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Thạch Anh & Ngọc Trai',
     intervalMs: 4400,
   },
+  'vn-no-lua-trang-co-hoa-toi-gian': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Khoảnh Khắc Tối Giản Tinh Khôi',
+    intervalMs: 4200,
+  },
   'vn-do-ruou-khung-da-giac-hoa-hong': {
     transition: 'tilt-card-3d',
     frame: 'editorial-gold-thin',
@@ -1260,6 +1268,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-vom-hoa-hong-dao-anh-kim': 'arch-gallery-colonade',
   'vn-thach-anh-ngoc-trai-cam-thach': 'diamond-carousel-3d',
   'vn-do-ruou-khung-da-giac-hoa-hong': 'diamond-carousel-3d',
+  'vn-no-lua-trang-co-hoa-toi-gian': 'diamond-carousel-3d',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-no-lua-trang-co-hoa-toi-gian':
+      return {
+        envelopeLabel: 'Tháo nơ lụa organza trắng 2D chân thật & rẽ đôi tà giấy cotton ngà mượt mà',
+        galleryLabel: 'Nền giấy mỹ thuật liền mạch không khung & Album quạt Coverflow',
+      };
     case 'vn-do-ruou-khung-da-giac-hoa-hong':
       return {
         envelopeLabel: 'Phong bì giấy cotton đỏ rượu buộc voan lụa vàng hồng & dấu sáp nhẫn cưới thật',

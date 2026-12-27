@@ -653,6 +653,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
+  'vn-no-lua-trang-co-hoa-toi-gian': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'emerald-leaves',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
   'vn-do-ruou-khung-da-giac-hoa-hong': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',

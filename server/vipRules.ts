@@ -127,6 +127,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'tin-nong-het-e-breaking-news-24h',
   'tran-dat-nguyen-hang-vu-quy',
   'trung-kien-phuong-thao',
+  'tuan-anh-le-na-no-lua-trang-toi-gian',
   'tuan-anh-minh-thu-khung-truc-hoa-dao',
   'tuan-anh-ngoc-mai',
   'tuan-anh-ngoc-mai-hong-nhung',

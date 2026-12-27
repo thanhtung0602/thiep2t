@@ -4510,6 +4510,98 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Nơ Lụa Trắng & Hoa Cỏ Ép — Tối Giản Giấy Mỹ Thuật */}
+      {layout === 'vn-no-lua-trang-co-hoa-toi-gian' && (
+        <div
+          style={{
+            backgroundColor: '#ECE9E2',
+            backgroundImage:
+              'radial-gradient(ellipse at 50% 34%, rgba(255,254,250,0.68) 0%, rgba(236,233,226,0) 68%)',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3.5 py-4 text-center text-[#1F211E]"
+        >
+          {/* Top Minimalist Stationery Header */}
+          <p
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+            className={`relative z-20 font-semibold uppercase tracking-[0.22em] text-[#2B2D28] ${
+              compact ? 'text-[6px]' : 'text-[8.5px]'
+            }`}
+          >
+            — THIỆP MỜI —
+          </p>
+
+          {/* Center Pressed Meadow Botanical Sprig & Photorealistic White Organza Ribbon Bow */}
+          <div
+            className={`relative z-20 flex w-full items-center justify-center ${
+              compact ? 'my-0.5 h-20' : 'my-1 h-28'
+            }`}
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/ivory-meadow-sprig.webp"
+              alt=""
+              className={`pointer-events-none object-contain ${
+                compact ? 'h-20 w-auto' : 'h-28 w-auto'
+              }`}
+            />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/ivory-organza-bow-full.webp"
+              alt=""
+              className={`pointer-events-none absolute top-[47%] object-contain ${
+                compact ? 'w-16' : 'w-24'
+              }`}
+            />
+          </div>
+
+          {/* Couple Names & Twin-Hairline Date Strip matching Reference Stationery */}
+          <div className="relative z-20 flex w-full flex-col items-center">
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-semibold uppercase tracking-[0.14em] text-[#1A1C19] ${
+                compact ? 'text-[8.5px]' : 'text-[11.5px]'
+              }`}
+            >
+              {groomName.toUpperCase()} &amp; {brideName.toUpperCase()}
+            </p>
+
+            {/* Twin Hairline Horizontal Date Strip */}
+            <div className="mt-1.5 w-[88%] border-y border-[#1F211E]/45 py-1">
+              <div
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="flex items-center justify-center gap-1.5 text-[#1A1C19]"
+              >
+                <span className={compact ? 'text-[5px] tracking-[0.1em]' : 'text-[6.5px] tracking-[0.12em]'}>
+                  THỨ NĂM
+                </span>
+                <span
+                  className={`font-bold leading-none ${
+                    compact ? 'text-[9px]' : 'text-[12.5px]'
+                  }`}
+                >
+                  07.01
+                </span>
+                <span className={compact ? 'text-[5px] tracking-[0.08em]' : 'text-[6.5px] tracking-[0.1em]'}>
+                  NĂM 2027
+                </span>
+              </div>
+            </div>
+
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-2 font-semibold uppercase tracking-[0.16em] text-[#222420] ${
+                compact ? 'text-[5.5px]' : 'text-[7.2px]'
+              }`}
+            >
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <div className="mt-1.5 w-[82%] border-b border-dotted border-[#222420]/55" />
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

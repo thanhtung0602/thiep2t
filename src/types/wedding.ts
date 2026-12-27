@@ -659,7 +659,8 @@ export type TemplateCoverLayout =
   | 'vn-vuon-hong-nang-mai'
   | 'vn-vom-hoa-hong-dao-anh-kim'
   | 'vn-thach-anh-ngoc-trai-cam-thach'
-  | 'vn-do-ruou-khung-da-giac-hoa-hong';
+  | 'vn-do-ruou-khung-da-giac-hoa-hong'
+  | 'vn-no-lua-trang-co-hoa-toi-gian';
 
 export interface TemplateItem {
   id: string;

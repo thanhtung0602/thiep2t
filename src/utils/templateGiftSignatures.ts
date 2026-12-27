@@ -912,6 +912,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bao Gấm Mừng Cưới',
     ctaLabel: 'Mở Hộp Quà Mừng',
   },
+  'vn-no-lua-trang-co-hoa-toi-gian': {
+    vessel: 'red-packet-diamond',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bao Giấy Cotton Nơ Lụa Trắng',
+    ctaLabel: 'Mở Phong Bao Mừng Cưới',
+  },
   'vn-do-ruou-khung-da-giac-hoa-hong': {
     vessel: 'double-gate-keepsake',
     palette: 'imperial-crimson',

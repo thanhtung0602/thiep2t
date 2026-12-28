@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Camera,
@@ -16,6 +16,7 @@ import {
   Monitor,
   Move,
   Play,
+  Printer,
   QrCode,
   Share2,
   SlidersHorizontal,
@@ -62,6 +63,11 @@ import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { OliveVinylBotanicalView } from './OliveVinylBotanicalView';
 import { RetailPersonalizedInvitePanel } from './RetailPersonalizedInvitePanel';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
+const PrintPaperStudioModal = lazy(() =>
+  import('../print/PrintPaperStudioModal').then((m) => ({
+    default: m.PrintPaperStudioModal,
+  }))
+);
 
 type OliveEditorTab = 'cover' | 'photos' | 'style' | 'family' | 'venue' | 'rsvp' | 'templates';
 
@@ -217,6 +223,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
   // Retail 139K & Publish Modals
   const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishedUrl, setPublishedUrl] = useState('');
@@ -1454,6 +1461,16 @@ export const OliveVinylStudioEditor: React.FC = () => {
             <span>Chỉnh sửa</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setPrintModalOpen(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8D4BC] bg-[#F5F8F1] px-3 py-1.5 text-xs font-semibold text-[#3B4E2D] transition hover:border-[#4A5E39]"
+            title="Tạo mẫu in thiệp giấy chuẩn xưởng in"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">In thiệp giấy</span>
+          </button>
+
           {meta.retailPriceVnd > 0 && !ownsRetailTemplate && (
             <button
               type="button"
@@ -1787,10 +1804,32 @@ export const OliveVinylStudioEditor: React.FC = () => {
                   <span>{qrDownloading ? 'Đang tạo ảnh QR...' : 'Tải ảnh mã QR'}</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPublishModalOpen(false);
+                  setPrintModalOpen(true);
+                }}
+                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C8D4BC] bg-[#F5F8F1] py-2.5 text-xs font-semibold text-[#3B4E2D] transition hover:border-[#4A5E39]"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Tạo mẫu in thiệp giấy đồng bộ (PDF / 300 DPI)</span>
+              </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Suspense fallback={null}>
+        {printModalOpen && (
+          <PrintPaperStudioModal
+            isOpen={printModalOpen}
+            onClose={() => setPrintModalOpen(false)}
+            card={draft}
+          />
+        )}
+      </Suspense>
 
       {/* DEDICATED 139K RETAIL PURCHASE MODAL */}
       <RetailTemplatePurchaseModal

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   CalendarClock,
@@ -16,6 +16,7 @@ import {
   MessageCircleHeart,
   Phone,
   Plus,
+  Printer,
   QrCode,
   RefreshCw,
   Search,
@@ -30,6 +31,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
 import { THEME_TOKENS } from '../components/ThemeTokens';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
+const PrintPaperStudioModal = lazy(() =>
+  import('../components/print/PrintPaperStudioModal').then((m) => ({
+    default: m.PrintPaperStudioModal,
+  }))
+);
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import { apiClient, VipOrderRecord } from '../services/apiClient';
@@ -63,6 +69,7 @@ export const DashboardPage: React.FC = () => {
   } = useWedding();
 
   const [vipModalOpen, setVipModalOpen] = useState(false);
+  const [printCard, setPrintCard] = useState<WeddingCardData | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState(user?.fullName || '');
   const [profilePhone, setProfilePhone] = useState(user?.phone || '');
@@ -889,6 +896,15 @@ export const DashboardPage: React.FC = () => {
                         <span>Đăng Facebook</span>
                       </Link>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setPrintCard(card)}
+                      className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#DFC79A] bg-[#FFFBF2] py-1.5 text-[11px] font-semibold text-[#8A6522] transition hover:border-[#C5A059] hover:bg-[#FAF0DC]"
+                    >
+                      <Printer className="h-3.5 w-3.5 text-[#B48836]" />
+                      <span>Tạo mẫu in thiệp giấy (PDF / 300 DPI)</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -1248,6 +1264,16 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <Suspense fallback={null}>
+        {printCard && (
+          <PrintPaperStudioModal
+            isOpen={Boolean(printCard)}
+            onClose={() => setPrintCard(null)}
+            card={printCard}
+          />
+        )}
+      </Suspense>
 
       <VipUpgradeModal isOpen={vipModalOpen} onClose={() => setVipModalOpen(false)} />
     </div>

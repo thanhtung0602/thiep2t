@@ -1,0 +1,626 @@
+import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { TemplateCoverLayout, ThemeId, WeddingCardData } from '../types/wedding';
+import { resolveCardFontCss } from './fontCatalog';
+import {
+  extractYmdHmFromIso,
+  formatYmdToViDateDisplay,
+  resolveFeaturedWeddingEvent,
+} from './weddingDateSync';
+
+export type PrintPaperSizeId = '12x17' | 'a6' | '13x18';
+export type PrintLayoutMode = '3-sheets' | 'bifold' | 'envelope';
+export type PrintInkMode = 'original' | 'paper-saving';
+export type PrintHostSide = 'groom-first' | 'bride-first';
+export type PrintPdfImposition = 'exact-card' | 'a4-2up';
+
+export type PrintFrameStyle =
+  | 'hexagon'
+  | 'capsule-arch'
+  | 'newspaper'
+  | 'minimal-fine'
+  | 'polygon-gold'
+  | 'marble-emerald'
+  | 'garden-editorial'
+  | 'velvet-arch'
+  | 'couture-arch'
+  | 'olive-botanical'
+  | 'royal-songhy'
+  | 'classic-double';
+
+export type PrintEmblemType = 'song-hy' | 'rings' | 'monogram' | 'newspaper-crest';
+
+export interface PrintPaperSizeSpec {
+  id: PrintPaperSizeId;
+  label: string;
+  shortLabel: string;
+  widthMm: number;
+  heightMm: number;
+  widthPx300: number;
+  heightPx300: number;
+}
+
+export const PRINT_PAPER_SIZES: Record<PrintPaperSizeId, PrintPaperSizeSpec> = {
+  '12x17': {
+    id: '12x17',
+    label: '12 × 17 cm (Chuẩn thiệp cưới VN)',
+    shortLabel: '12 × 17 cm',
+    widthMm: 120,
+    heightMm: 170,
+    widthPx300: 1417,
+    heightPx300: 2008,
+  },
+  a6: {
+    id: 'a6',
+    label: 'A6 (10.5 × 14.8 cm — Nhỏ gọn)',
+    shortLabel: 'A6 (10.5×14.8)',
+    widthMm: 105,
+    heightMm: 148,
+    widthPx300: 1240,
+    heightPx300: 1748,
+  },
+  '13x18': {
+    id: '13x18',
+    label: '13 × 18 cm (Bespoke Cao Cấp)',
+    shortLabel: '13 × 18 cm',
+    widthMm: 130,
+    heightMm: 180,
+    widthPx300: 1535,
+    heightPx300: 2126,
+  },
+};
+
+export interface PrintCardOptions {
+  paperSize: PrintPaperSizeId;
+  layoutMode: PrintLayoutMode;
+  inkMode: PrintInkMode;
+  hostSide: PrintHostSide;
+  pdfImposition: PrintPdfImposition;
+  showCoverPhoto: boolean;
+  showOnlineQr: boolean;
+  showCropMarks: boolean;
+  customGuestName: string;
+}
+
+export const DEFAULT_PRINT_CARD_OPTIONS: PrintCardOptions = {
+  paperSize: '12x17',
+  layoutMode: '3-sheets',
+  inkMode: 'original',
+  hostSide: 'groom-first',
+  pdfImposition: 'exact-card',
+  showCoverPhoto: true,
+  showOnlineQr: true,
+  showCropMarks: true,
+  customGuestName: '',
+};
+
+export interface PrintPaperProfile {
+  layoutKey: string;
+  styleLabel: string;
+  isDark: boolean;
+  paperBg: string;
+  paperBgSecondary: string;
+  paperBgImageUrl?: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkMuted: string;
+  accentColor: string;
+  goldFoilColor: string;
+  borderColor: string;
+  frameStyle: PrintFrameStyle;
+  emblemType: PrintEmblemType;
+  cornerOrnamentUrl?: string;
+  coverIllustrationUrl?: string;
+  headingFont: string;
+  scriptFont: string;
+  bodyFont: string;
+  saveTheDateHeading: string;
+}
+
+const DEFAULT_HEADING_FONT = '"Cormorant Garamond", "Playfair Display", Georgia, serif';
+const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
+const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
+
+const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-hong-dao-hoa-anemone-luc-giac': {
+    styleLabel: 'Giấy Cotton Hồng Đào • Khung Lục Giác',
+    isDark: false,
+    paperBg: '#FCEEE8',
+    paperBgSecondary: '#FFF7F3',
+    paperBgImageUrl: '/images/vn-wedding/peach-apricot-cotton-bg.webp',
+    inkPrimary: '#4B2825',
+    inkSecondary: '#734B45',
+    inkMuted: '#9B756D',
+    accentColor: '#C23F42',
+    goldFoilColor: '#C79479',
+    borderColor: '#D6A68E',
+    frameStyle: 'hexagon',
+    emblemType: 'song-hy',
+    cornerOrnamentUrl: '/images/vn-wedding/peach-tulip-stem-accent.webp',
+    coverIllustrationUrl: '/images/vn-wedding/peach-anemone-couple-banner.webp',
+    saveTheDateHeading: 'Save the Date',
+  },
+  'vn-hong-phan-co-dau-mau-nuoc': {
+    styleLabel: 'Giấy Ngọc Trai Hồng Phấn • Khung Vòm',
+    isDark: false,
+    paperBg: '#F9ECEF',
+    paperBgSecondary: '#FFF7F9',
+    paperBgImageUrl: '/images/vn-wedding/blush-pearl-champagne-bg-v2.webp',
+    inkPrimary: '#5B2230',
+    inkSecondary: '#7A4250',
+    inkMuted: '#A17580',
+    accentColor: '#8E3449',
+    goldFoilColor: '#C99B6B',
+    borderColor: '#D4A2B2',
+    frameStyle: 'capsule-arch',
+    emblemType: 'monogram',
+    cornerOrnamentUrl: '/images/vn-wedding/blush-butterfly-lily.webp',
+    coverIllustrationUrl: '/images/vn-wedding/blush-watercolor-couple.webp',
+    saveTheDateHeading: 'The Wedding Of',
+  },
+  'vn-bao-cuoi-the-wedding-post': {
+    styleLabel: 'Ấn Phẩm Báo Cưới • The Wedding Post',
+    isDark: false,
+    paperBg: '#F4F1EA',
+    paperBgSecondary: '#FAF8F3',
+    inkPrimary: '#181715',
+    inkSecondary: '#3A3732',
+    inkMuted: '#6E6960',
+    accentColor: '#8C2D2B',
+    goldFoilColor: '#8C2D2B',
+    borderColor: '#181715',
+    frameStyle: 'newspaper',
+    emblemType: 'newspaper-crest',
+    cornerOrnamentUrl: '/images/vn-wedding/newspaper-orchid-blossom.webp',
+    saveTheDateHeading: 'THE WEDDING POST',
+  },
+  'vn-no-lua-trang-co-hoa-toi-gian': {
+    styleLabel: 'Giấy Mỹ Thuật Trắng Kem • Tối Giản',
+    isDark: false,
+    paperBg: '#ECE9E2',
+    paperBgSecondary: '#F7F5F0',
+    inkPrimary: '#1F211E',
+    inkSecondary: '#3E423B',
+    inkMuted: '#6C7067',
+    accentColor: '#5B6857',
+    goldFoilColor: '#8A8475',
+    borderColor: '#B8B4A8',
+    frameStyle: 'minimal-fine',
+    emblemType: 'monogram',
+    cornerOrnamentUrl: '/images/vn-wedding/ivory-meadow-sprig.webp',
+    saveTheDateHeading: 'Wedding Invitation',
+  },
+  'vn-do-ruou-khung-da-giac-hoa-hong': {
+    styleLabel: 'Giấy Nhung Đỏ Rượu • Ép Kim Vàng Hồng',
+    isDark: true,
+    paperBg: '#470A14',
+    paperBgSecondary: '#5B101D',
+    inkPrimary: '#FFF9F8',
+    inkSecondary: '#F7E5E8',
+    inkMuted: '#E2BCC3',
+    accentColor: '#E5BC9B',
+    goldFoilColor: '#E5BC9B',
+    borderColor: '#E5BC9B',
+    frameStyle: 'polygon-gold',
+    emblemType: 'rings',
+    cornerOrnamentUrl: '/images/vn-wedding/burgundy-calla-bouquet.webp',
+    saveTheDateHeading: 'Save the Date',
+  },
+  'vn-thach-anh-ngoc-trai-cam-thach': {
+    styleLabel: 'Giấy Cẩm Thạch Ngọc Trai • Ánh Ngọc Bích',
+    isDark: false,
+    paperBg: '#F7F4EE',
+    paperBgSecondary: '#FCFBF7',
+    paperBgImageUrl: '/images/vn-wedding/alabaster-marble-bg.jpg',
+    inkPrimary: '#1C322D',
+    inkSecondary: '#38524C',
+    inkMuted: '#687C76',
+    accentColor: '#2D6A5F',
+    goldFoilColor: '#C5A467',
+    borderColor: '#C5A467',
+    frameStyle: 'marble-emerald',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Save the Date',
+  },
+  'vn-vuon-hong-nang-mai': {
+    styleLabel: 'Giấy Kem Nắng Mai • Cổ Điển Tạp Chí',
+    isDark: false,
+    paperBg: '#FBF7F0',
+    paperBgSecondary: '#FFFDF8',
+    inkPrimary: '#3B2E22',
+    inkSecondary: '#584738',
+    inkMuted: '#887664',
+    accentColor: '#8E6E47',
+    goldFoilColor: '#C5A87E',
+    borderColor: '#C5A87E',
+    frameStyle: 'garden-editorial',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'The Wedding Of',
+  },
+  'vn-nhung-do-hop-nhan-3d': {
+    styleLabel: 'Nhung Đỏ Hoàng Gia • Ép Kim Vàng Champagne',
+    isDark: true,
+    paperBg: '#4A1220',
+    paperBgSecondary: '#380C17',
+    inkPrimary: '#FFF9EF',
+    inkSecondary: '#F4E8D8',
+    inkMuted: '#DFC9AE',
+    accentColor: '#D4AF6A',
+    goldFoilColor: '#E3C17E',
+    borderColor: '#D4AF6A',
+    frameStyle: 'velvet-arch',
+    emblemType: 'rings',
+    saveTheDateHeading: 'The Wedding Of',
+  },
+  'vn-thiep-giay-lua-ngoc-trai': {
+    styleLabel: 'Giấy Lụa Ngọc Trai Couture • Khung Vòm',
+    isDark: false,
+    paperBg: '#F9F7F3',
+    paperBgSecondary: '#FFFFFF',
+    inkPrimary: '#2D2722',
+    inkSecondary: '#544B43',
+    inkMuted: '#857B72',
+    accentColor: '#8D7650',
+    goldFoilColor: '#C5A467',
+    borderColor: '#D8CFC2',
+    frameStyle: 'couture-arch',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Wedding Invitation',
+  },
+  'vn-thiep-olive-dia-than': {
+    styleLabel: 'Giấy Cotton Xanh Ô-Liu • Botanical',
+    isDark: false,
+    paperBg: '#F7F3EA',
+    paperBgSecondary: '#FCF9F3',
+    inkPrimary: '#2C3724',
+    inkSecondary: '#47563B',
+    inkMuted: '#737E69',
+    accentColor: '#475C37',
+    goldFoilColor: '#9C8B68',
+    borderColor: '#B5BDA9',
+    frameStyle: 'olive-botanical',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Save the Date',
+  },
+  'vn-hoang-gia-do-ruou': {
+    styleLabel: 'Hoàng Gia Đỏ Rượu • Ép Kim Song Hỷ',
+    isDark: true,
+    paperBg: '#6B121C',
+    paperBgSecondary: '#540C14',
+    inkPrimary: '#FFF8ED',
+    inkSecondary: '#F7E7CE',
+    inkMuted: '#E5CAA3',
+    accentColor: '#E3BF73',
+    goldFoilColor: '#E8C97E',
+    borderColor: '#D8B15F',
+    frameStyle: 'royal-songhy',
+    emblemType: 'song-hy',
+    saveTheDateHeading: 'Thiệp Báo Hỷ',
+  },
+  'vn-hong-dao-anh-nhu': {
+    styleLabel: 'Hồng Đào Ánh Nhũ • Vòm Hoa Cổ Điển',
+    isDark: false,
+    paperBg: '#FDF3F1',
+    paperBgSecondary: '#FFF9F8',
+    inkPrimary: '#52252A',
+    inkSecondary: '#784249',
+    inkMuted: '#A1747A',
+    accentColor: '#B85A64',
+    goldFoilColor: '#CFA266',
+    borderColor: '#E2B9BC',
+    frameStyle: 'capsule-arch',
+    emblemType: 'song-hy',
+    saveTheDateHeading: 'Save the Date',
+  },
+};
+
+function getThemeFallbackProfile(themeId: ThemeId): Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'> {
+  switch (themeId) {
+    case 'royal-crimson':
+      return {
+        styleLabel: 'Truyền Thống Đỏ Nhung • Vàng Son',
+        isDark: true,
+        paperBg: '#7A161E',
+        paperBgSecondary: '#5F0E15',
+        inkPrimary: '#FFF9F0',
+        inkSecondary: '#F7E7CF',
+        inkMuted: '#E4C79F',
+        accentColor: '#E5C16A',
+        goldFoilColor: '#E5C16A',
+        borderColor: '#D8AF56',
+        frameStyle: 'royal-songhy',
+        emblemType: 'song-hy',
+        saveTheDateHeading: 'Thiệp Báo Hỷ',
+      };
+    case 'midnight-velvet':
+      return {
+        styleLabel: 'Dạ Tiệc Đêm Sao • Ép Kim Vàng',
+        isDark: true,
+        paperBg: '#121E36',
+        paperBgSecondary: '#0C1527',
+        inkPrimary: '#FAF6EE',
+        inkSecondary: '#E3DCCA',
+        inkMuted: '#B6B4BD',
+        accentColor: '#DFBF79',
+        goldFoilColor: '#E6CA88',
+        borderColor: '#C8A65C',
+        frameStyle: 'velvet-arch',
+        emblemType: 'rings',
+        saveTheDateHeading: 'The Wedding Of',
+      };
+    case 'garden-floral':
+      return {
+        styleLabel: 'Giấy Cotton Sân Vườn • Xanh Lá Ô-Liu',
+        isDark: false,
+        paperBg: '#F6F7F2',
+        paperBgSecondary: '#FCFDF9',
+        inkPrimary: '#24352A',
+        inkSecondary: '#45594B',
+        inkMuted: '#738579',
+        accentColor: '#4E6B53',
+        goldFoilColor: '#B9985A',
+        borderColor: '#BDC9BE',
+        frameStyle: 'olive-botanical',
+        emblemType: 'monogram',
+        saveTheDateHeading: 'Save the Date',
+      };
+    case 'ocean-azure':
+      return {
+        styleLabel: 'Giấy Mỹ Thuật Xanh Biển • Bờ Biển Xanh',
+        isDark: false,
+        paperBg: '#F3F7FA',
+        paperBgSecondary: '#FAFDFE',
+        inkPrimary: '#1A3447',
+        inkSecondary: '#3C596E',
+        inkMuted: '#6E889B',
+        accentColor: '#2B6C94',
+        goldFoilColor: '#C09F5D',
+        borderColor: '#BCD1DF',
+        frameStyle: 'classic-double',
+        emblemType: 'monogram',
+        saveTheDateHeading: 'Save the Date',
+      };
+    case 'lotus-pastel':
+      return {
+        styleLabel: 'Giấy Hồng Sen Pastel • Nhẹ Nhàng',
+        isDark: false,
+        paperBg: '#FDF3F5',
+        paperBgSecondary: '#FFF9FA',
+        inkPrimary: '#4F2430',
+        inkSecondary: '#734552',
+        inkMuted: '#9E7480',
+        accentColor: '#B6536E',
+        goldFoilColor: '#CFA163',
+        borderColor: '#E5BFC9',
+        frameStyle: 'capsule-arch',
+        emblemType: 'monogram',
+        saveTheDateHeading: 'Save the Date',
+      };
+    case 'monochrome-noir':
+      return {
+        styleLabel: 'Ấn Phẩm Đen Trắng Tạp Chí • Editorial',
+        isDark: false,
+        paperBg: '#F6F5F1',
+        paperBgSecondary: '#FFFFFF',
+        inkPrimary: '#171717',
+        inkSecondary: '#3D3D3D',
+        inkMuted: '#737373',
+        accentColor: '#171717',
+        goldFoilColor: '#8C7A5B',
+        borderColor: '#262626',
+        frameStyle: 'newspaper',
+        emblemType: 'newspaper-crest',
+        saveTheDateHeading: 'THE WEDDING POST',
+      };
+    default:
+      return {
+        styleLabel: 'Giấy Kem Ngà Cao Cấp • Nhũ Vàng Champagne',
+        isDark: false,
+        paperBg: '#FAF7F1',
+        paperBgSecondary: '#FFFDF9',
+        inkPrimary: '#2B231E',
+        inkSecondary: '#544941',
+        inkMuted: '#867A71',
+        accentColor: '#A8823A',
+        goldFoilColor: '#C5A059',
+        borderColor: '#DFD2BD',
+        frameStyle: 'classic-double',
+        emblemType: 'song-hy',
+        saveTheDateHeading: 'Save the Date',
+      };
+  }
+}
+
+export function resolvePrintPaperProfile(
+  card: WeddingCardData,
+  inkMode: PrintInkMode = 'original'
+): PrintPaperProfile {
+  const matchedCatalog = FULL_TEMPLATE_CATALOG.find(
+    (t) =>
+      (card.customDesign?.coverLayout && t.coverLayout === card.customDesign.coverLayout) ||
+      t.name === card.templateName ||
+      t.slug === card.slug
+  );
+  const resolvedLayout = (card.customDesign?.coverLayout || matchedCatalog?.coverLayout) as
+    | TemplateCoverLayout
+    | undefined;
+
+  const base =
+    (resolvedLayout && LAYOUT_PROFILES[resolvedLayout]) || getThemeFallbackProfile(card.themeId);
+
+  const customBg = card.customDesign?.customBgColor?.trim();
+  const customAccent = card.customDesign?.customAccentColor?.trim();
+
+  const headingFont =
+    resolveCardFontCss(card.customDesign?.fontFamily, card.customDesign?.fontStyle) ||
+    DEFAULT_HEADING_FONT;
+  const scriptFont =
+    resolveCardFontCss(card.customDesign?.scriptFontFamily) ||
+    DEFAULT_SCRIPT_FONT;
+  const bodyFont =
+    resolveCardFontCss(card.customDesign?.bodyFontFamily) ||
+    DEFAULT_BODY_FONT;
+
+  const originalProfile: PrintPaperProfile = {
+    ...base,
+    layoutKey: resolvedLayout || card.themeId,
+    paperBg: customBg && /^#[0-9a-fA-F]{3,8}$/.test(customBg) ? customBg : base.paperBg,
+    accentColor:
+      customAccent && /^#[0-9a-fA-F]{3,8}$/.test(customAccent) ? customAccent : base.accentColor,
+    headingFont,
+    scriptFont,
+    bodyFont,
+  };
+
+  if (inkMode === 'paper-saving') {
+    const safeAccentOnLight = originalProfile.isDark
+      ? originalProfile.paperBg.toLowerCase() === '#470a14' ||
+        originalProfile.paperBg.toLowerCase() === '#4a1220' ||
+        originalProfile.paperBg.toLowerCase() === '#6b121c'
+        ? '#7D1B29'
+        : '#8B6A2B'
+      : originalProfile.accentColor;
+
+    return {
+      ...originalProfile,
+      isDark: false,
+      paperBg: '#FFFDF9',
+      paperBgSecondary: '#FAF7F1',
+      paperBgImageUrl: undefined,
+      inkPrimary: '#261E1A',
+      inkSecondary: '#4E433C',
+      inkMuted: '#7C7067',
+      accentColor: safeAccentOnLight,
+      goldFoilColor: '#B58D45',
+      borderColor: '#CBB896',
+    };
+  }
+
+  return originalProfile;
+}
+
+export interface PrintWeddingDetails {
+  groomFull: string;
+  groomShort: string;
+  groomRole: string;
+  groomFather: string;
+  groomMother: string;
+  groomAddress: string;
+  brideFull: string;
+  brideShort: string;
+  brideRole: string;
+  brideFather: string;
+  brideMother: string;
+  brideAddress: string;
+  ceremonyTitle: string;
+  ceremonyTime: string;
+  ceremonyDate: string;
+  ceremonyLunar: string;
+  ceremonyVenue: string;
+  ceremonyAddress: string;
+  banquetTitle: string;
+  banquetTime: string;
+  banquetDate: string;
+  banquetLunar: string;
+  banquetVenue: string;
+  banquetAddress: string;
+  welcomeTime: string;
+  dayPadded: string;
+  monthPadded: string;
+  yearFull: string;
+  weekdayVi: string;
+  monogram: string;
+  onlineUrl: string;
+}
+
+const WEEKDAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+export function extractPrintWeddingDetails(
+  card: WeddingCardData,
+  hostSide: PrintHostSide
+): PrintWeddingDetails {
+  const { ymd, hm } = extractYmdHmFromIso(card.targetIsoDate);
+  const [yr, mo, dy] = ymd.split('-').map((n) => Number(n));
+  const safeDate = new Date(yr || 2027, (mo || 2) - 1, dy || 14);
+  const weekdayVi = WEEKDAYS_VI[safeDate.getDay()] || 'Chủ Nhật';
+  const dayPadded = String(dy || 14).padStart(2, '0');
+  const monthPadded = String(mo || 2).padStart(2, '0');
+  const yearFull = String(yr || 2027);
+
+  const fallbackDateDisplay =
+    card.weddingDateDisplay?.trim() || formatYmdToViDateDisplay(ymd) || `${weekdayVi}, ${dayPadded}/${monthPadded}/${yearFull}`;
+
+  const events = Array.isArray(card.events) ? card.events : [];
+  const featuredBanquet = resolveFeaturedWeddingEvent(events);
+  const ceremonyCandidate =
+    events.find((e) =>
+      hostSide === 'bride-first'
+        ? /vu quy/i.test(e.title)
+        : /thành hôn|tân hôn/i.test(e.title)
+    ) ||
+    events.find((e) => /vu quy|thành hôn|tân hôn|gia tiên/i.test(e.title)) ||
+    events[0];
+
+  const banquetEvent = featuredBanquet || events[events.length - 1] || ceremonyCandidate;
+
+  const groomFull = card.groom?.fullName?.trim() || card.groom?.shortName?.trim() || 'Chú Rể';
+  const groomShort = card.groom?.shortName?.trim() || groomFull;
+  const brideFull = card.bride?.fullName?.trim() || card.bride?.shortName?.trim() || 'Cô Dâu';
+  const brideShort = card.bride?.shortName?.trim() || brideFull;
+
+  const gInitial = groomShort.split(/\s+/).filter(Boolean).pop()?.charAt(0).toUpperCase() || 'G';
+  const bInitial = brideShort.split(/\s+/).filter(Boolean).pop()?.charAt(0).toUpperCase() || 'B';
+
+  const banquetTime = banquetEvent?.time?.trim() || card.weddingTimeDisplay?.trim() || hm || '11:30';
+  const welcomeTime = (() => {
+    const match = banquetTime.match(/(\d{1,2}):(\d{2})/);
+    if (!match) return '11:00';
+    const total = Math.max(0, Number(match[1]) * 60 + Number(match[2]) - 30);
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  })();
+
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://thiep2t.id.vn';
+
+  return {
+    groomFull,
+    groomShort,
+    groomRole: card.groom?.roleTitle?.trim() || 'Trưởng Nam',
+    groomFather: card.groom?.fatherName?.trim() || 'Ông Nguyễn Văn ...',
+    groomMother: card.groom?.motherName?.trim() || 'Bà Trần Thị ...',
+    groomAddress: card.groom?.familyAddress?.trim() || 'Tư gia Nhà Trai',
+    brideFull,
+    brideShort,
+    brideRole: card.bride?.roleTitle?.trim() || 'Thứ Nữ',
+    brideFather: card.bride?.fatherName?.trim() || 'Ông Phạm Văn ...',
+    brideMother: card.bride?.motherName?.trim() || 'Bà Lê Thị ...',
+    brideAddress: card.bride?.familyAddress?.trim() || 'Tư gia Nhà Gái',
+    ceremonyTitle: hostSide === 'bride-first' ? 'LỄ VU QUY' : 'LỄ THÀNH HÔN',
+    ceremonyTime: ceremonyCandidate?.time?.trim() || '09:00',
+    ceremonyDate: ceremonyCandidate?.date?.trim() || fallbackDateDisplay,
+    ceremonyLunar:
+      ceremonyCandidate?.lunarDate?.trim() || card.lunarDateDisplay?.trim() || '',
+    ceremonyVenue:
+      ceremonyCandidate?.venueName?.trim() ||
+      (hostSide === 'bride-first' ? 'Tư gia Nhà Gái' : 'Tư gia Nhà Trai'),
+    ceremonyAddress:
+      ceremonyCandidate?.address?.trim() ||
+      (hostSide === 'bride-first'
+        ? card.bride?.familyAddress?.trim() || ''
+        : card.groom?.familyAddress?.trim() || ''),
+    banquetTitle: banquetEvent?.title?.trim() || 'TIỆC CƯỚI CHUNG VUI',
+    banquetTime,
+    banquetDate: banquetEvent?.date?.trim() || fallbackDateDisplay,
+    banquetLunar: banquetEvent?.lunarDate?.trim() || card.lunarDateDisplay?.trim() || '',
+    banquetVenue: banquetEvent?.venueName?.trim() || 'Trung Tâm Hội Nghị & Tiệc Cưới',
+    banquetAddress: banquetEvent?.address?.trim() || '',
+    welcomeTime,
+    dayPadded,
+    monthPadded,
+    yearFull,
+    weekdayVi,
+    monogram: hostSide === 'bride-first' ? `${bInitial} & ${gInitial}` : `${gInitial} & ${bInitial}`,
+    onlineUrl: `${origin}/cuoi/${card.slug}`,
+  };
+}

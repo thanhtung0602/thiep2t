@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -30,6 +30,7 @@ import {
   Music,
   Palette,
   Plus,
+  Printer,
   QrCode,
   Redo2,
   RotateCcw,
@@ -89,6 +90,11 @@ import { THEME_TOKENS } from '../components/ThemeTokens';
 import { VipFeaturesPanel } from '../components/VipFeaturesPanel';
 import { VipUpgradeModal } from '../components/VipUpgradeModal';
 import { WeddingCardView } from '../components/WeddingCardView';
+const PrintPaperStudioModal = lazy(() =>
+  import('../components/print/PrintPaperStudioModal').then((m) => ({
+    default: m.PrintPaperStudioModal,
+  }))
+);
 import { BespokeStudioEditor } from '../components/bespoke/BespokeStudioEditor';
 import { OliveVinylStudioEditor } from '../components/bespoke/OliveVinylStudioEditor';
 import { RetailTemplatePurchaseModal } from '../components/bespoke/RetailTemplatePurchaseModal';
@@ -299,6 +305,7 @@ const StandardCreateEditorPage: React.FC = () => {
 
   // Publish modal state
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState('');
   const [publishedSlug, setPublishedSlug] = useState('');
   const [publishedSynced, setPublishedSynced] = useState(true);
@@ -1879,6 +1886,17 @@ const StandardCreateEditorPage: React.FC = () => {
             <span className="hidden text-[11px] font-semibold xl:inline">
               {previewingTrackId ? 'Đang phát' : 'Bật nhạc'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPrintModalOpen(true)}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#DFC79A] bg-[#FFFBF2] text-[#8A6522] transition hover:border-[#C5A059] hover:bg-[#FAF0DC] sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3"
+            title="Tạo mẫu in thiệp giấy chuẩn xưởng in (PDF / 300 DPI)"
+            aria-label="Tạo mẫu in thiệp giấy"
+          >
+            <Printer className="h-3.5 w-3.5 shrink-0 text-[#B48836]" />
+            <span className="hidden text-[11px] font-semibold xl:inline">In thiệp giấy</span>
           </button>
 
           <button
@@ -5273,6 +5291,29 @@ const StandardCreateEditorPage: React.FC = () => {
                 )}
               </div>
 
+              {/* Paper Print Generator CTA (Matches Exact Online Template Style & Content!) */}
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#DFC79A] bg-gradient-to-r from-[#FFFDF7] to-[#FAF3E3] p-3.5">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#261E19]">
+                    <Printer className="h-4 w-4 shrink-0 text-[#A8823A]" />
+                    <span>Muốn in thêm thiệp giấy mời người lớn tuổi?</span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B5D50]">
+                    Tự động xuất mẫu in chuẩn xưởng (PDF Vector / PNG 300 DPI) đúng y phong cách &amp; nội dung thiệp này.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPublishModalOpen(false);
+                    setPrintModalOpen(true);
+                  }}
+                  className="shrink-0 cursor-pointer rounded-full bg-[#1E1815] px-3.5 py-2 text-[11px] font-semibold text-[#F5DFA9] shadow-xs transition hover:bg-[#312823]"
+                >
+                  Tạo mẫu in
+                </button>
+              </div>
+
               {/* Custom Slug & Shareable Link Copy */}
               <div className="mt-4 space-y-2.5">
                 <div>
@@ -5982,6 +6023,16 @@ const StandardCreateEditorPage: React.FC = () => {
           );
         })()}
       </AnimatePresence>
+
+      <Suspense fallback={null}>
+        {printModalOpen && (
+          <PrintPaperStudioModal
+            isOpen={printModalOpen}
+            onClose={() => setPrintModalOpen(false)}
+            card={draft}
+          />
+        )}
+      </Suspense>
 
       <StudioOnboardingTour
         isOpen={studioTourOpen}

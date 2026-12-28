@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Calendar,
@@ -18,6 +18,7 @@ import {
   Move,
   Play,
   Plus,
+  Printer,
   QrCode,
   Share2,
   SlidersHorizontal,
@@ -79,6 +80,11 @@ import { BespokeLayerControls } from './BespokeDraggableItem';
 import { FlatLaySectionFocusId } from './FlatLayPearlInvitationView';
 import { RetailPersonalizedInvitePanel } from './RetailPersonalizedInvitePanel';
 import { RetailTemplatePurchaseModal } from './RetailTemplatePurchaseModal';
+const PrintPaperStudioModal = lazy(() =>
+  import('../print/PrintPaperStudioModal').then((m) => ({
+    default: m.PrintPaperStudioModal,
+  }))
+);
 
 type BespokeEditorTab = 'cover' | 'photos' | 'style' | 'story' | 'info' | 'rsvp' | 'templates';
 
@@ -233,6 +239,7 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
   const [vipModalOpen, setVipModalOpen] = useState(false);
   const [vipHighlight, setVipHighlight] = useState<string | undefined>(undefined);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishedUrl, setPublishedUrl] = useState('');
@@ -1574,6 +1581,17 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
             <span>Chỉnh sửa</span>
           </button>
 
+          {/* Paper Print Studio Button */}
+          <button
+            type="button"
+            onClick={() => setPrintModalOpen(true)}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#DFC79A] bg-[#FFFBF2] px-3 text-[11px] font-semibold text-[#8A6522] transition hover:bg-[#FAF0DC]"
+            title="Tạo mẫu in thiệp giấy chuẩn xưởng in"
+          >
+            <Printer className="h-3.5 w-3.5 text-[#A8823A]" />
+            <span className="hidden xl:inline">In thiệp giấy</span>
+          </button>
+
           {/* Buy Retail 349k Quick Button (hidden once user owns this template) */}
           {!ownsRetailTemplate && (
             <button
@@ -1906,6 +1924,18 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
                 </button>
               </div>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setPublishModalOpen(false);
+                  setPrintModalOpen(true);
+                }}
+                className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#DFC79A] bg-[#FFFBF2] py-2.5 text-xs font-semibold text-[#8A6522] transition hover:bg-[#FAF0DC]"
+              >
+                <Printer className="h-3.5 w-3.5 text-[#A5813E]" />
+                <span>Tạo mẫu in thiệp giấy đồng bộ (PDF / 300 DPI)</span>
+              </button>
+
               {publishError && (
                 <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
                   {publishError}
@@ -1945,6 +1975,16 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
           void refreshPurchasedTemplates();
         }}
       />
+
+      <Suspense fallback={null}>
+        {printModalOpen && (
+          <PrintPaperStudioModal
+            isOpen={printModalOpen}
+            onClose={() => setPrintModalOpen(false)}
+            card={draft}
+          />
+        )}
+      </Suspense>
 
       <VipUpgradeModal
         isOpen={vipModalOpen}

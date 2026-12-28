@@ -345,10 +345,10 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   const resolvedBodyFont =
     resolveCardFontCss(customBodyFontId) || '"Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif';
 
-  // Envelope state: 3 silky pure-2D phases ('sealed' -> 'unsealing' -> 'unveiling' -> 'open')
+  // Envelope state: 4 silky pure-2D zero-jump phases ('sealed' -> 'unsealing' -> 'unveiling' -> 'dissolving' -> 'open')
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
-  const [openPhase, setOpenPhase] = useState<'sealed' | 'unsealing' | 'unveiling' | 'open'>(
+  const [openPhase, setOpenPhase] = useState<'sealed' | 'unsealing' | 'unveiling' | 'dissolving' | 'open'>(
     isOpen ? 'open' : 'sealed'
   );
 
@@ -473,12 +473,13 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
 
     clearOpenTimers();
     setOpenPhase('unsealing');
-    const t1 = window.setTimeout(() => setOpenPhase('unveiling'), 340);
-    const t2 = window.setTimeout(() => {
+    const t1 = window.setTimeout(() => setOpenPhase('unveiling'), 420);
+    const t2 = window.setTimeout(() => setOpenPhase('dissolving'), 1760);
+    const t3 = window.setTimeout(() => {
       setOpenPhase('open');
       setOpenState(true);
-    }, 1540);
-    openTimersRef.current = [t1, t2];
+    }, 2080);
+    openTimersRef.current = [t1, t2, t3];
   };
 
   const handleReplayEnvelope = () => {
@@ -668,7 +669,8 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   };
 
   const isUnsealing = openPhase !== 'sealed';
-  const isUnveiling = openPhase === 'unveiling' || openPhase === 'open';
+  const isUnveiling = openPhase === 'unveiling' || openPhase === 'dissolving' || openPhase === 'open';
+  const isDissolving = openPhase === 'dissolving' || openPhase === 'open';
   const showOpeningOverlay = !isOpen && openPhase !== 'open';
 
   /** Continuous unbroken sunlit peach-apricot cotton paper canvas (#FCEAE2) */
@@ -692,36 +694,43 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#FCEAE2]'
             : 'min-h-full bg-[#FCEAE2]'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#FCEAE2] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#EAD9D1] sm:py-6'
-            : 'min-h-[100dvh] bg-[#EAD9D1] sm:py-6'
+          : 'min-h-[100dvh] bg-[#EAD9D1] sm:py-6'
       }`}
     >
-      {/* Pure GPU keyframes for floral emblem breathe, apricot light halo & outer petal drift */}
+      {/* Pure GPU keyframes for silk ribbon shimmer, ambient peach motes, sunlit halo & outer petal drift */}
       <style>{`
-        @keyframes peachSealBloom {
-          0% { transform: scale(1); }
-          40% { transform: scale(0.93); }
-          75% { transform: scale(1.07); }
-          100% { transform: scale(1); }
-        }
         @keyframes peachHaloExpand {
-          0% { transform: scale(0.75); opacity: 0.72; }
-          100% { transform: scale(2.15); opacity: 0; }
+          0% { transform: scale(0.72); opacity: 0.72; }
+          100% { transform: scale(2.25); opacity: 0; }
         }
         @keyframes peachPetalFloat {
           0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45); opacity: 0; }
-          16% { opacity: 0.92; }
-          82% { opacity: 0.76; }
+          18% { opacity: 0.9; }
+          80% { opacity: 0.72; }
           100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(1.02); opacity: 0; }
         }
         @keyframes peachSealBreathe {
           0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(0, -2px, 0) scale(1.03); }
+          50% { transform: translate3d(0, -2.5px, 0) scale(1.025); }
+        }
+        @keyframes peachSilkSheen {
+          0% { transform: translate3d(-130%, 0, 0) skewX(-20deg); opacity: 0; }
+          35% { opacity: 0.65; }
+          70% { transform: translate3d(180%, 0, 0) skewX(-20deg); opacity: 0; }
+          100% { transform: translate3d(180%, 0, 0) skewX(-20deg); opacity: 0; }
+        }
+        @keyframes peachMoteDrift {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(0.88); opacity: 0.28; }
+          50% { transform: translate3d(0, -9px, 0) scale(1.18); opacity: 0.76; }
+        }
+        @keyframes peachVeilBloom {
+          0% { opacity: 0; transform: scale(0.88); }
+          38% { opacity: 0.62; transform: scale(1.04); }
+          100% { opacity: 0; transform: scale(1.18); }
         }
       `}</style>
 
-      {/* Center Single Continuous Peach-Apricot Invitation Column */}
+      {/* Center Single Continuous Peach-Apricot Invitation Column (ALWAYS constant width & height = 0px expansion/zoom jolt!) */}
       <div
         style={seamlessPeachCanvasStyle}
         className={`relative mx-auto w-full ${
@@ -729,9 +738,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(128,68,52,0.26)] sm:ring-1 sm:ring-[#E1C1B3]/55'
-              : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(128,68,52,0.26)] sm:ring-1 sm:ring-[#E1C1B3]/55'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(128,68,52,0.26)] sm:ring-1 sm:ring-[#E1C1B3]/55'
         }`}
       >
         <UniversalTextEditLayer
@@ -741,125 +748,356 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
         />
 
         {/* ======================================================================
-            SCENE 0: AUTHENTIC 2D VERTICAL PEACH-APRICOT ENVELOPE & SILK RIBBON UNTYING
-            - Matches HHY-C9275 top-left envelope 1:1 (pointed V-flap, "THANK YOU",
-              floral peach-rose & white-anemone cluster seal, translucent blush silk ribbon).
-            - On tap: silk ribbons glide smoothly left/right, floral emblem blooms, then
-              the upper V-flap glides UP and lower peach pocket glides DOWN simultaneously,
-              revealing the 1:1 live Hero Hexagon card directly underneath — ZERO fake 3D,
-              ZERO zoom jolt, ZERO iOS bottom-bar leak!
+            SCENE 0: ZERO-JUMP VIEWPORT-LOCKED 2D VERTICAL PEACH-APRICOT ENVELOPE
+            - Locked to fixed viewport aligned pixel-for-pixel over the 440px column
+              so the card underneath NEVER resizes, shifts, or zooms when opening!
+            - Full h-[100lvh] opaque backdrop on mobile prevents iOS Safari bottom-bar leak.
+            - Silky 4-phase choreography: ribbon untie + outer apricot petals ->
+              V-flap glides UP + lower pocket glides DOWN + champagne light veil ->
+              smooth cross-dissolve -> 0px jolt reveal!
            ====================================================================== */}
         {showOpeningOverlay && (
-          <section
-            aria-label="Mở phong bì thiệp cưới Hồng Đào Hoa Anemone"
-            onClick={handleOpenEnvelope}
+          <div
             style={{
+              opacity: isDissolving ? 0 : 1,
               pointerEvents: isUnveiling ? 'none' : 'auto',
+              transition: reducedMotion
+                ? 'opacity 200ms ease-out'
+                : 'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
+              willChange: 'opacity',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? 'h-full' : 'h-[100lvh] min-h-[100dvh] sm:h-full sm:rounded-[24px]'
-            }`}
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:py-6'
+            }
           >
-            {/* LOWER LAYER — FULL LOWER PEACH-APRICOT ENVELOPE POCKET (Glides smoothly DOWNWARD +108%) */}
-            <div
-              style={{
-                backgroundColor: '#FCEAE2',
-                backgroundImage: `linear-gradient(180deg, rgba(246,214,200,0.36) 0%, rgba(252,234,226,0.12) 22%, rgba(248,220,208,0.28) 100%), url("${PEACH_PAPER_BG}")`,
-                backgroundSize: '100% auto',
-                backgroundPosition: 'center bottom',
-                transform: reducedMotion
-                  ? 'translate3d(0, 0, 0)'
-                  : isUnveiling
-                    ? 'translate3d(0, 108%, 0)'
-                    : 'translate3d(0, 0, 0)',
-                opacity: reducedMotion && isUnveiling ? 0 : 1,
-                transition: reducedMotion
-                  ? 'opacity 240ms ease-out'
-                  : 'transform 1220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                willChange: 'transform',
-              }}
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-[24%] z-10 flex flex-col items-center justify-end overflow-hidden border-t border-[#E6C3B3]/50 shadow-[0_-10px_28px_-14px_rgba(148,74,56,0.18)]"
+            <section
+              aria-label="Mở phong bì thiệp cưới Hồng Đào Hoa Anemone"
+              onClick={handleOpenEnvelope}
+              className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(128,68,52,0.26)] sm:ring-1 sm:ring-[#E1C1B3]/55'
+              }`}
             >
-              {/* Minimalist Sculptural Apricot Tulip Stem (Left) & Fine-Line Champagne Starlight Icon (Right) — Zero Wreaths! */}
-              <img
-                src={PEACH_TULIP_STEM}
-                alt=""
-                draggable={false}
-                className="pointer-events-none absolute bottom-10 -left-2 w-24 -rotate-[12deg] opacity-92 drop-shadow-[0_8px_14px_rgba(148,74,56,0.16)] sm:bottom-8 sm:w-28"
-              />
-              <svg
-                viewBox="0 0 84 84"
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-14 right-3 h-16 w-16 opacity-85 sm:bottom-10 sm:h-20 sm:w-20"
-              >
-                <path
-                  d="M46 12 L48.8 24.2 L61 27 L48.8 29.8 L46 42 L43.2 29.8 L31 27 L43.2 24.2 Z"
-                  fill="#E4BE80"
-                  fillOpacity="0.42"
-                  stroke="#C89348"
-                  strokeWidth="1"
+              {/* Soft Sunlit Champagne Veil Transition Sweeping Gently As Flaps Part */}
+              {!reducedMotion && isUnveiling && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at 50% 45%, rgba(255,250,242,0.72) 0%, rgba(252,234,226,0.34) 48%, transparent 78%)',
+                    animation: 'peachVeilBloom 1320ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                  }}
+                  className="pointer-events-none absolute inset-0 z-[5]"
                 />
-                <path
-                  d="M24 44 L25.6 50.4 L32 52 L25.6 53.6 L24 60 L22.4 53.6 L16 52 L22.4 50.4 Z"
-                  fill="#D48D7A"
-                  fillOpacity="0.45"
-                />
-                <path
-                  d="M58 63 C58 63, 50.5 57.6, 50.5 52.8 C50.5 50.3, 52.5 48.5, 54.8 48.5 C56.2 48.5, 57.3 49.3, 58 50.4 C58.7 49.3, 59.8 48.5, 61.2 48.5 C63.5 48.5, 65.5 50.3, 65.5 52.8 C65.5 57.6, 58 63, 58 63 Z"
-                  fill="#E7A596"
-                  fillOpacity="0.34"
-                  stroke="#C23F42"
-                  strokeWidth="0.95"
-                  strokeOpacity="0.72"
-                />
-                <circle cx="67" cy="20" r="1.8" fill="#C89348" />
-                <circle cx="36" cy="68" r="1.5" fill="#D48D7A" />
-              </svg>
+              )}
 
-              {/* Lower Pocket Typography & Open Button */}
+              {/* LOWER LAYER — FULL LOWER PEACH-APRICOT ENVELOPE POCKET (Glides silkily DOWNWARD +108%) */}
+              <div
+                style={{
+                  backgroundColor: '#FCEAE2',
+                  backgroundImage: `linear-gradient(180deg, rgba(246,214,200,0.36) 0%, rgba(252,234,226,0.12) 22%, rgba(248,220,208,0.28) 100%), url("${PEACH_PAPER_BG}")`,
+                  backgroundSize: '100% auto',
+                  backgroundPosition: 'center bottom',
+                  transform: reducedMotion
+                    ? 'translate3d(0, 0, 0)'
+                    : isUnveiling
+                      ? 'translate3d(0, 108%, 0)'
+                      : 'translate3d(0, 0, 0)',
+                  opacity: isUnveiling ? 0.15 : 1,
+                  transition: reducedMotion
+                    ? 'opacity 240ms ease-out'
+                    : 'transform 1320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 960ms ease-out 260ms',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 top-[24%] z-10 flex flex-col items-center justify-end overflow-hidden border-t border-[#E6C3B3]/50 shadow-[0_-10px_28px_-14px_rgba(148,74,56,0.18)]"
+              >
+                {/* Gentle Ambient Sunlit Champagne Dust Motes */}
+                {!reducedMotion && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: '14%',
+                        top: '28%',
+                        animation: 'peachMoteDrift 4.8s ease-in-out infinite',
+                      }}
+                      className="pointer-events-none absolute h-1.5 w-1.5 rounded-full bg-[#D9A762]/75 shadow-[0_0_6px_rgba(217,167,98,0.7)]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        right: '16%',
+                        top: '36%',
+                        animation: 'peachMoteDrift 5.6s ease-in-out 1.2s infinite',
+                      }}
+                      className="pointer-events-none absolute h-1 w-1 rounded-full bg-[#C23F42]/45"
+                    />
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: '22%',
+                        top: '62%',
+                        animation: 'peachMoteDrift 5.2s ease-in-out 0.6s infinite',
+                      }}
+                      className="pointer-events-none absolute h-1 w-1 rounded-full bg-[#D9A762]/65"
+                    />
+                  </>
+                )}
+
+                {/* Minimalist Sculptural Apricot Tulip Stem (Left) & Fine-Line Champagne Starlight Icon (Right) — Zero Wreaths! */}
+                <img
+                  src={PEACH_TULIP_STEM}
+                  alt=""
+                  draggable={false}
+                  className="pointer-events-none absolute bottom-10 -left-2 w-24 -rotate-[12deg] opacity-92 drop-shadow-[0_8px_14px_rgba(148,74,56,0.16)] sm:bottom-8 sm:w-28"
+                />
+                <svg
+                  viewBox="0 0 84 84"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-14 right-3 h-16 w-16 opacity-85 sm:bottom-10 sm:h-20 sm:w-20"
+                >
+                  <path
+                    d="M46 12 L48.8 24.2 L61 27 L48.8 29.8 L46 42 L43.2 29.8 L31 27 L43.2 24.2 Z"
+                    fill="#E4BE80"
+                    fillOpacity="0.42"
+                    stroke="#C89348"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M24 44 L25.6 50.4 L32 52 L25.6 53.6 L24 60 L22.4 53.6 L16 52 L22.4 50.4 Z"
+                    fill="#D48D7A"
+                    fillOpacity="0.45"
+                  />
+                  <path
+                    d="M58 63 C58 63, 50.5 57.6, 50.5 52.8 C50.5 50.3, 52.5 48.5, 54.8 48.5 C56.2 48.5, 57.3 49.3, 58 50.4 C58.7 49.3, 59.8 48.5, 61.2 48.5 C63.5 48.5, 65.5 50.3, 65.5 52.8 C65.5 57.6, 58 63, 58 63 Z"
+                    fill="#E7A596"
+                    fillOpacity="0.34"
+                    stroke="#C23F42"
+                    strokeWidth="0.95"
+                    strokeOpacity="0.72"
+                  />
+                  <circle cx="67" cy="20" r="1.8" fill="#C89348" />
+                  <circle cx="36" cy="68" r="1.5" fill="#D48D7A" />
+                </svg>
+
+                {/* Lower Pocket Typography & Open Button */}
+                <div
+                  style={{
+                    opacity: isUnsealing ? 0 : 1,
+                    transform: isUnsealing ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
+                    transition: 'opacity 360ms ease-out, transform 420ms ease-out',
+                  }}
+                  className="pointer-events-auto relative z-20 flex w-full flex-col items-center px-6 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+5rem))] text-center sm:pb-12"
+                >
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E5B4E]"
+                  >
+                    SAVE THE DATE
+                  </p>
+
+                  <p
+                    style={{ fontFamily: resolvedScriptFont }}
+                    className="mt-2 text-[36px] leading-[1.16] text-[#C23F42] sm:text-[40px]"
+                  >
+                    {brideShort} <span className="text-[24px] text-[#D79680]">&amp;</span> {groomShort}
+                  </p>
+
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-1.5 text-[13.5px] font-bold tracking-[0.24em] text-[#5B443C]"
+                  >
+                    {dateParts.dayPadded} · {dateParts.monthPadded} · {dateParts.year}
+                  </p>
+
+                  {/* Filled Personalized Guest Line */}
+                  <div className="mt-4 w-full max-w-[252px]">
+                    <p className="text-[11px] italic text-[#7B5A50]">
+                      Trân trọng kính mời:{' '}
+                      <strong
+                        style={{ fontFamily: resolvedHeadingFont }}
+                        className="text-[13.5px] font-semibold not-italic text-[#3F332E]"
+                      >
+                        {effectiveGuestName || 'Quý Khách & Gia Đình'}
+                      </strong>
+                    </p>
+                    <div className="mt-1 w-full border-b border-dotted border-[#C99B87]/75" />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenEnvelope();
+                    }}
+                    className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#C23F42] via-[#CE4E50] to-[#B6363A] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F7] shadow-[0_12px_28px_-10px_rgba(194,63,66,0.52)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:scale-97"
+                  >
+                    <span>Chạm Mở Thiệp Hồng Đào</span>
+                  </button>
+                  <p className="mt-2 text-[9px] uppercase tracking-[0.2em] text-[#9A7163]">
+                    Chạm cụm hoa hoặc phong bì để mở thiệp
+                  </p>
+                </div>
+              </div>
+
+              {/* UPPER LAYER — AUTHENTIC POINTED PEACH-APRICOT V-FLAP (Glides silkily UPWARD -108%) */}
+              <div
+                aria-hidden="true"
+                style={{
+                  transform: reducedMotion
+                    ? 'translate3d(0, 0, 0)'
+                    : isUnveiling
+                      ? 'translate3d(0, -108%, 0)'
+                      : 'translate3d(0, 0, 0)',
+                  opacity: isUnveiling ? 0.15 : 1,
+                  transition: reducedMotion
+                    ? 'opacity 240ms ease-out'
+                    : 'transform 1300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 940ms ease-out 260ms',
+                  willChange: 'transform, opacity',
+                  filter: 'drop-shadow(0 12px 18px rgba(132, 68, 52, 0.16))',
+                }}
+                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[44%] min-h-[255px] max-h-[345px] w-full"
+              >
+                <div
+                  style={{
+                    clipPath: 'polygon(0 0, 100% 0, 100% 54%, 50% 100%, 0 54%)',
+                    backgroundColor: '#FADFD3',
+                    backgroundImage: `linear-gradient(180deg, rgba(247,212,197,0.52) 0%, rgba(253,236,228,0.46) 62%, rgba(246,214,199,0.62) 100%), url("${PEACH_PAPER_BG}")`,
+                    backgroundSize: '100% auto',
+                    backgroundPosition: 'top center',
+                  }}
+                  className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden pb-12 pt-5"
+                >
+                  <GoldenWeddingRingsCrest className="mb-1.5 h-6 w-11 opacity-85" />
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="text-[28px] font-semibold tracking-[0.14em] text-[#D48D7A] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] sm:text-[32px]"
+                  >
+                    THANK YOU
+                  </p>
+                  <div className="mt-1 flex items-center gap-2 opacity-75">
+                    <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#D48D7A]" />
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[#C89348]" />
+                    <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#D48D7A]" />
+                  </div>
+                  <p className="mt-1.5 text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#9E6B5E]">
+                    WEDDING INVITATION
+                  </p>
+                </div>
+              </div>
+
+              {/* TRANSLUCENT BLUSH-PEACH SILK RIBBON BANDS WITH SOFT LIGHT SHEEN (Untie smoothly Left & Right) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-[44%] z-25 flex h-9 -translate-y-1/2 items-center overflow-hidden"
+              >
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(243,198,188,0.22) 0%, rgba(249,224,216,0.78) 28%, rgba(235,180,170,0.68) 54%, rgba(251,232,226,0.72) 82%, rgba(232,175,165,0.28) 100%)',
+                    transform: isUnsealing ? 'translate3d(-115%, 0, 0)' : 'translate3d(0, 0, 0)',
+                    opacity: isUnsealing ? 0 : 0.94,
+                    transition: reducedMotion
+                      ? 'opacity 200ms ease-out'
+                      : 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease-out 140ms',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="relative h-[22px] w-1/2 overflow-hidden border-y border-white/55 shadow-[0_3px_10px_rgba(148,74,56,0.12)]"
+                >
+                  {!reducedMotion && !isUnsealing && (
+                    <span
+                      style={{
+                        background:
+                          'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%)',
+                        animation: 'peachSilkSheen 4.6s ease-in-out infinite',
+                      }}
+                      className="absolute inset-y-0 w-1/2"
+                    />
+                  )}
+                </div>
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(243,198,188,0.22) 0%, rgba(249,224,216,0.78) 28%, rgba(235,180,170,0.68) 54%, rgba(251,232,226,0.72) 82%, rgba(232,175,165,0.28) 100%)',
+                    transform: isUnsealing ? 'translate3d(115%, 0, 0)' : 'translate3d(0, 0, 0)',
+                    opacity: isUnsealing ? 0 : 0.94,
+                    transition: reducedMotion
+                      ? 'opacity 200ms ease-out'
+                      : 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 540ms ease-out 140ms',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="relative h-[22px] w-1/2 overflow-hidden border-y border-white/55 shadow-[0_3px_10px_rgba(148,74,56,0.12)]"
+                >
+                  {!reducedMotion && !isUnsealing && (
+                    <span
+                      style={{
+                        background:
+                          'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%)',
+                        animation: 'peachSilkSheen 4.6s ease-in-out 0.35s infinite',
+                      }}
+                      className="absolute inset-y-0 w-1/2"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* INTERACTIVE WATERCOLOR PEACH ROSE & ANEMONE FLORAL SEAL AT V-FLAP TIP */}
               <div
                 style={{
                   opacity: isUnveiling ? 0 : 1,
-                  transform: isUnveiling ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
-                  transition: 'opacity 320ms ease-out, transform 380ms ease-out',
+                  transform: isUnveiling
+                    ? 'translate3d(0, -20px, 0)'
+                    : isUnsealing
+                      ? 'translate3d(0, -4px, 0)'
+                      : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 460ms ease-out, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  willChange: 'transform, opacity',
                 }}
-                className="pointer-events-auto relative z-20 flex w-full flex-col items-center px-6 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+5rem))] text-center sm:pb-12"
+                className="pointer-events-auto absolute left-1/2 top-[44%] z-30 -translate-x-1/2 -translate-y-1/2"
               >
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[10.5px] font-semibold uppercase tracking-[0.3em] text-[#8E5B4E]"
-                >
-                  SAVE THE DATE
-                </p>
-
-                <p
-                  style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-2 text-[36px] leading-[1.16] text-[#C23F42] sm:text-[40px]"
-                >
-                  {brideShort} <span className="text-[24px] text-[#D79680]">&amp;</span> {groomShort}
-                </p>
-
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1.5 text-[13.5px] font-bold tracking-[0.24em] text-[#5B443C]"
-                >
-                  {dateParts.dayPadded} · {dateParts.monthPadded} · {dateParts.year}
-                </p>
-
-                {/* Filled Personalized Guest Line */}
-                <div className="mt-4 w-full max-w-[252px]">
-                  <p className="text-[11px] italic text-[#7B5A50]">
-                    Trân trọng kính mời:{' '}
-                    <strong
-                      style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[13.5px] font-semibold not-italic text-[#3F332E]"
-                    >
-                      {effectiveGuestName || 'Quý Khách & Gia Đình'}
-                    </strong>
-                  </p>
-                  <div className="mt-1 w-full border-b border-dotted border-[#C99B87]/75" />
-                </div>
+                {/* Soft Sunlit Apricot Glow Halo + Outer Edge Petals on Tap */}
+                {!reducedMotion && isUnsealing && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                  >
+                    <span
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(244,174,151,0.48) 0%, rgba(215,161,94,0.22) 52%, transparent 74%)',
+                        animation: 'peachHaloExpand 860ms cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                      }}
+                      className="absolute h-28 w-28 rounded-full"
+                    />
+                    {PEACH_OPEN_PETALS.map((p, idx) => (
+                      <span
+                        key={idx}
+                        style={
+                          {
+                            width: `${p.w}px`,
+                            height: `${p.h}px`,
+                            backgroundColor: p.color,
+                            borderRadius: p.isSparkle ? '50%' : '72% 18% 70% 20%',
+                            boxShadow: p.isSparkle
+                              ? '0 0 8px rgba(215,161,94,0.85)'
+                              : '0 2px 6px rgba(154, 78, 60, 0.16)',
+                            '--dx': `${p.dx}px`,
+                            '--dy': `${p.dy}px`,
+                            '--rot': `${p.rot}deg`,
+                            animation: `peachPetalFloat ${p.durMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${p.delayMs}ms forwards`,
+                          } as React.CSSProperties
+                        }
+                        className="absolute"
+                      />
+                    ))}
+                  </div>
+                )}
 
                 <button
                   type="button"
@@ -867,183 +1105,50 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                     e.stopPropagation();
                     handleOpenEnvelope();
                   }}
-                  className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#C23F42] via-[#CE4E50] to-[#B6363A] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F7] shadow-[0_12px_28px_-10px_rgba(194,63,66,0.52)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:scale-97"
+                  aria-label="Chạm cụm hoa hồng đào & anemone để mở thiệp cưới"
+                  style={{
+                    animation:
+                      !reducedMotion && !isUnsealing
+                        ? 'peachSealBreathe 3.8s ease-in-out infinite'
+                        : undefined,
+                  }}
+                  className="group relative flex w-[180px] cursor-pointer items-center justify-center focus:outline-none sm:w-[198px]"
                 >
-                  <span>Chạm Mở Thiệp Hồng Đào</span>
-                </button>
-                <p className="mt-2 text-[9px] uppercase tracking-[0.2em] text-[#9A7163]">
-                  Chạm cụm hoa hoặc phong bì để mở thiệp
-                </p>
-              </div>
-            </div>
-
-            {/* UPPER LAYER — AUTHENTIC POINTED PEACH-APRICOT V-FLAP (Matches HHY-C9275 Top-Left Envelope!)
-                Glides smoothly UPWARD (-108%) on open */}
-            <div
-              aria-hidden="true"
-              style={{
-                transform: reducedMotion
-                  ? 'translate3d(0, 0, 0)'
-                  : isUnveiling
-                    ? 'translate3d(0, -108%, 0)'
-                    : 'translate3d(0, 0, 0)',
-                opacity: reducedMotion && isUnveiling ? 0 : 1,
-                transition: reducedMotion
-                  ? 'opacity 240ms ease-out'
-                  : 'transform 1200ms cubic-bezier(0.22, 1, 0.36, 1)',
-                willChange: 'transform',
-                filter: 'drop-shadow(0 12px 18px rgba(132, 68, 52, 0.16))',
-              }}
-              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[44%] min-h-[255px] max-h-[345px] w-full"
-            >
-              <div
-                style={{
-                  clipPath: 'polygon(0 0, 100% 0, 100% 54%, 50% 100%, 0 54%)',
-                  backgroundColor: '#FADFD3',
-                  backgroundImage: `linear-gradient(180deg, rgba(247,212,197,0.52) 0%, rgba(253,236,228,0.46) 62%, rgba(246,214,199,0.62) 100%), url("${PEACH_PAPER_BG}")`,
-                  backgroundSize: '100% auto',
-                  backgroundPosition: 'top center',
-                }}
-                className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden pb-12 pt-5"
-              >
-                {/* Delicate Vintage Filigree Scroll & Embossed "THANK YOU" Matching Reference Envelope */}
-                <GoldenWeddingRingsCrest className="mb-1.5 h-6 w-11 opacity-85" />
-                <p
-                  style={{ fontFamily: resolvedHeadingFont }}
-                  className="text-[28px] font-semibold tracking-[0.14em] text-[#D48D7A] drop-shadow-[0_1px_0_rgba(255,255,255,0.8)] sm:text-[32px]"
-                >
-                  THANK YOU
-                </p>
-                <div className="mt-1 flex items-center gap-2 opacity-75">
-                  <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#D48D7A]" />
-                  <span className="h-1.5 w-1.5 rotate-45 bg-[#C89348]" />
-                  <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#D48D7A]" />
-                </div>
-                <p className="mt-1.5 text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#9E6B5E]">
-                  WEDDING INVITATION
-                </p>
-              </div>
-            </div>
-
-            {/* TRANSLUCENT BLUSH-PEACH SILK RIBBON BANDS (Untie & Glide Smoothly Left & Right on Tap!) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-[44%] z-25 flex h-9 -translate-y-1/2 items-center"
-            >
-              <div
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(243,198,188,0.22) 0%, rgba(249,224,216,0.78) 28%, rgba(235,180,170,0.68) 54%, rgba(251,232,226,0.72) 82%, rgba(232,175,165,0.28) 100%)',
-                  transform: isUnsealing ? 'translate3d(-112%, 0, 0)' : 'translate3d(0, 0, 0)',
-                  opacity: isUnsealing ? 0 : 0.92,
-                  transition: reducedMotion
-                    ? 'opacity 200ms ease-out'
-                    : 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out 120ms',
-                  willChange: 'transform, opacity',
-                }}
-                className="h-[22px] w-1/2 border-y border-white/55 shadow-[0_3px_10px_rgba(148,74,56,0.12)]"
-              />
-              <div
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(243,198,188,0.22) 0%, rgba(249,224,216,0.78) 28%, rgba(235,180,170,0.68) 54%, rgba(251,232,226,0.72) 82%, rgba(232,175,165,0.28) 100%)',
-                  transform: isUnsealing ? 'translate3d(112%, 0, 0)' : 'translate3d(0, 0, 0)',
-                  opacity: isUnsealing ? 0 : 0.92,
-                  transition: reducedMotion
-                    ? 'opacity 200ms ease-out'
-                    : 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out 120ms',
-                  willChange: 'transform, opacity',
-                }}
-                className="h-[22px] w-1/2 border-y border-white/55 shadow-[0_3px_10px_rgba(148,74,56,0.12)]"
-              />
-            </div>
-
-            {/* INTERACTIVE WATERCOLOR PEACH ROSE & ANEMONE FLORAL SEAL AT V-FLAP TIP */}
-            <div
-              style={{
-                opacity: isUnveiling ? 0 : 1,
-                transform: isUnveiling ? 'translate3d(0, -18px, 0) scale(0.9)' : 'translate3d(0, 0, 0) scale(1)',
-                transition: 'opacity 360ms ease-out, transform 420ms ease-out',
-              }}
-              className="pointer-events-auto absolute left-1/2 top-[44%] z-30 -translate-x-1/2 -translate-y-1/2"
-            >
-              {/* Soft Sunlit Apricot Glow Halo + Outer Edge Petals on Tap */}
-              {!reducedMotion && isUnsealing && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                >
-                  <span
-                    style={{
-                      background:
-                        'radial-gradient(circle, rgba(244,174,151,0.45) 0%, rgba(215,161,94,0.2) 52%, transparent 74%)',
-                      animation: 'peachHaloExpand 720ms ease-out forwards',
-                    }}
-                    className="absolute h-28 w-28 rounded-full"
+                  <img
+                    src={PEACH_SEAL_CLUSTER}
+                    alt=""
+                    draggable={false}
+                    className="w-full object-contain drop-shadow-[0_10px_18px_rgba(142,68,52,0.24)] transition duration-300 group-hover:scale-[1.04] group-active:scale-97"
                   />
-                  {PEACH_OPEN_PETALS.map((p, idx) => (
-                    <span
-                      key={idx}
-                      style={
-                        {
-                          width: `${p.w}px`,
-                          height: `${p.h}px`,
-                          backgroundColor: p.color,
-                          borderRadius: p.isSparkle ? '50%' : '72% 18% 70% 20%',
-                          boxShadow: p.isSparkle
-                            ? '0 0 8px rgba(215,161,94,0.85)'
-                            : '0 2px 6px rgba(154, 78, 60, 0.16)',
-                          '--dx': `${p.dx}px`,
-                          '--dy': `${p.dy}px`,
-                          '--rot': `${p.rot}deg`,
-                          animation: `peachPetalFloat ${p.durMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${p.delayMs}ms forwards`,
-                        } as React.CSSProperties
-                      }
-                      className="absolute"
-                    />
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleOpenEnvelope();
-                }}
-                aria-label="Chạm cụm hoa hồng đào & anemone để mở thiệp cưới"
-                style={{
-                  animation: !reducedMotion
-                    ? isUnsealing
-                      ? 'peachSealBloom 360ms ease-out'
-                      : 'peachSealBreathe 3.8s ease-in-out infinite'
-                    : undefined,
-                }}
-                className="group relative flex w-[180px] cursor-pointer items-center justify-center focus:outline-none sm:w-[198px]"
-              >
-                <img
-                  src={PEACH_SEAL_CLUSTER}
-                  alt=""
-                  draggable={false}
-                  className="w-full object-contain drop-shadow-[0_10px_18px_rgba(142,68,52,0.24)] transition duration-300 group-hover:scale-[1.06] group-active:scale-95"
-                />
-              </button>
-            </div>
-          </section>
+                </button>
+              </div>
+            </section>
+          </div>
         )}
 
         {/* ======================================================================
             MAIN CONTINUOUS FRAMELESS PEACH-APRICOT INVITATION BODY (#FCEAE2)
-            100% directly on sunlit peach paper — ZERO calendar/time/event/RSVP boxes!
+            Glides smoothly into view with ZERO scale/zoom jolt as flaps part!
            ====================================================================== */}
         <main
           aria-hidden={!isOpen}
+          style={{
+            opacity: isOpen || isUnveiling ? 1 : 0,
+            transform:
+              reducedMotion || isOpen || isUnveiling
+                ? 'translate3d(0, 0, 0)'
+                : 'translate3d(0, 14px, 0)',
+            transition: reducedMotion
+              ? 'none'
+              : 'opacity 1050ms cubic-bezier(0.22, 1, 0.36, 1), transform 1150ms cubic-bezier(0.22, 1, 0.36, 1)',
+            willChange: isOpen ? 'auto' : 'opacity, transform',
+          }}
           className={`relative z-10 pb-24 ${
-            !isOpen && openPhase === 'sealed'
-              ? 'pointer-events-none invisible opacity-0 select-none'
+            !isOpen && !isUnveiling
+              ? 'pointer-events-none invisible select-none'
               : !isOpen
                 ? 'pointer-events-none select-none'
-                : ''
+                : 'visible'
           }`}
         >
           {/* --------------------------------------------------------------------

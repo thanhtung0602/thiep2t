@@ -1433,7 +1433,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'minh-thy-anh-tuan-hong-dao-anemone',
     templateName: 'Hồng Đào Hoa Anemone — Khung Lục Giác & Lụa Đào',
     subtitle:
-      'Thiệp cưới trên nền giấy mỹ thuật hồng đào nắng mai (#FCEAE2) liền mạch không chia khung từ đầu đến cuối, điểm khung lục giác nhẫn vàng, hoa hồng đào & hoa anemone trắng nhụy trầm, minh họa cô dâu chú rể vest trắng & hiệu ứng mở phong bì nắp V 2D tháo dải lụa đào siêu mượt — Miễn phí',
+      'Thiệp cưới trên nền giấy mỹ thuật hồng đào nắng mai (#FCEAE2) liền mạch không chia khung từ đầu đến cuối, điểm khung lục giác nhẫn vàng, nhành hoa tulip hồng đào buộc chỉ ánh kim, icon ánh sao tinh tế, minh họa cô dâu chú rể vest trắng & hiệu ứng mở phong bì nắp V 2D tháo dải lụa đào siêu mượt — Miễn phí',
     category: 'floral',
     categoryLabel: 'Hồng Đào & Hoa Anemone',
     tags: ['Miễn phí', 'Hồng Đào', 'Hoa Anemone', 'Khung Lục Giác', 'Lụa Đào'],

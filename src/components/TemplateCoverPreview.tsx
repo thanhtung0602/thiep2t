@@ -4438,16 +4438,37 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           }}
           className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-3 py-3 text-center text-[#3F332E]"
         >
-          {/* Top-Right Soft Floral Whisper */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/vn-wedding/peach-anemone-floral-corner.webp"
-            alt=""
-            className={`pointer-events-none absolute -right-2 -top-2 z-10 rotate-180 object-contain opacity-65 ${
-              compact ? 'w-14' : 'w-20'
+          {/* Top-Right Crisp Champagne-Gold Starlight & Heart Filigree Icon (Zero Corner Wreath!) */}
+          <svg
+            viewBox="0 0 80 80"
+            fill="none"
+            aria-hidden="true"
+            className={`pointer-events-none absolute right-1 top-1.5 z-20 opacity-90 ${
+              compact ? 'h-9 w-9' : 'h-12 w-12'
             }`}
-          />
+          >
+            <path
+              d="M46 10 L48.8 22.2 L61 25 L48.8 27.8 L46 40 L43.2 27.8 L31 25 L43.2 22.2 Z"
+              fill="#E8C588"
+              fillOpacity="0.48"
+              stroke="#C89348"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M24 16 L25.6 21.4 L31 23 L25.6 24.6 L24 30 L22.4 24.6 L17 23 L22.4 21.4 Z"
+              fill="#E4A394"
+              fillOpacity="0.55"
+            />
+            <path
+              d="M58 56 C58 56, 51 51, 51 46.5 C51 44.2, 52.8 42.5, 55 42.5 C56.3 42.5, 57.3 43.2, 58 44.2 C58.7 43.2, 59.7 42.5, 61 42.5 C63.2 42.5, 65 44.2, 65 46.5 C65 51, 58 56, 58 56 Z"
+              fill="#F1B7A7"
+              fillOpacity="0.4"
+              stroke="#C23F42"
+              strokeWidth="1.1"
+              strokeOpacity="0.72"
+            />
+            <circle cx="67" cy="17" r="1.8" fill="#C89348" />
+          </svg>
 
           {/* Elongated Geometric Hexagon Frame Directly on Peach Paper */}
           <svg
@@ -4469,14 +4490,14 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             />
           </svg>
 
-          {/* Bottom-Left Signature Watercolor Peach Roses & White Dark-Centered Anemones */}
+          {/* Bottom-Left Sculptural Apricot Tulip & Ivory Sweet-Pea Stem */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/peach-anemone-floral-corner.webp"
+            src="/images/vn-wedding/peach-tulip-stem-accent.webp"
             alt=""
-            className={`pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 object-contain ${
-              compact ? 'w-20' : 'w-28'
+            className={`pointer-events-none absolute -bottom-1 left-0 z-20 -rotate-[12deg] object-contain drop-shadow-[0_4px_8px_rgba(148,74,56,0.16)] ${
+              compact ? 'w-11' : 'w-16'
             }`}
           />
 

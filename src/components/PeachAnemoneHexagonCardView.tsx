@@ -62,9 +62,9 @@ export interface PeachAnemoneHexagonCardViewProps {
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-/** Bespoke watercolor & fine-art transparent WebP assets tailored to HHY-C9275 */
+/** Bespoke fine-art & sculptural flat-lay transparent WebP assets */
 const PEACH_PAPER_BG = '/images/vn-wedding/peach-apricot-cotton-bg.webp';
-const PEACH_FLORAL_CORNER = '/images/vn-wedding/peach-anemone-floral-corner.webp';
+const PEACH_TULIP_STEM = '/images/vn-wedding/peach-tulip-stem-accent.webp';
 const PEACH_COUPLE_BANNER = '/images/vn-wedding/peach-anemone-couple-banner.webp';
 const PEACH_SEAL_CLUSTER = '/images/vn-wedding/peach-anemone-seal-cluster.webp';
 const PEACH_GIFT_ENVELOPES = '/images/vn-wedding/peach-anemone-gift-envelopes.webp';
@@ -780,19 +780,42 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
               }}
               className="pointer-events-none absolute inset-x-0 bottom-0 top-[24%] z-10 flex flex-col items-center justify-end overflow-hidden border-t border-[#E6C3B3]/50 shadow-[0_-10px_28px_-14px_rgba(148,74,56,0.18)]"
             >
-              {/* Subtle Bottom-Left & Bottom-Right Watercolor Peach Rose & Anemone Whispers */}
+              {/* Minimalist Sculptural Apricot Tulip Stem (Left) & Fine-Line Champagne Starlight Icon (Right) — Zero Wreaths! */}
               <img
-                src={PEACH_FLORAL_CORNER}
+                src={PEACH_TULIP_STEM}
                 alt=""
                 draggable={false}
-                className="pointer-events-none absolute -bottom-5 -left-6 w-40 opacity-82 sm:w-44"
+                className="pointer-events-none absolute bottom-10 -left-2 w-24 -rotate-[12deg] opacity-92 drop-shadow-[0_8px_14px_rgba(148,74,56,0.16)] sm:bottom-8 sm:w-28"
               />
-              <img
-                src={PEACH_FLORAL_CORNER}
-                alt=""
-                draggable={false}
-                className="pointer-events-none absolute -bottom-5 -right-6 w-32 -scale-x-100 opacity-55 sm:w-36"
-              />
+              <svg
+                viewBox="0 0 84 84"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-14 right-3 h-16 w-16 opacity-85 sm:bottom-10 sm:h-20 sm:w-20"
+              >
+                <path
+                  d="M46 12 L48.8 24.2 L61 27 L48.8 29.8 L46 42 L43.2 29.8 L31 27 L43.2 24.2 Z"
+                  fill="#E4BE80"
+                  fillOpacity="0.42"
+                  stroke="#C89348"
+                  strokeWidth="1"
+                />
+                <path
+                  d="M24 44 L25.6 50.4 L32 52 L25.6 53.6 L24 60 L22.4 53.6 L16 52 L22.4 50.4 Z"
+                  fill="#D48D7A"
+                  fillOpacity="0.45"
+                />
+                <path
+                  d="M58 63 C58 63, 50.5 57.6, 50.5 52.8 C50.5 50.3, 52.5 48.5, 54.8 48.5 C56.2 48.5, 57.3 49.3, 58 50.4 C58.7 49.3, 59.8 48.5, 61.2 48.5 C63.5 48.5, 65.5 50.3, 65.5 52.8 C65.5 57.6, 58 63, 58 63 Z"
+                  fill="#E7A596"
+                  fillOpacity="0.34"
+                  stroke="#C23F42"
+                  strokeWidth="0.95"
+                  strokeOpacity="0.72"
+                />
+                <circle cx="67" cy="20" r="1.8" fill="#C89348" />
+                <circle cx="36" cy="68" r="1.5" fill="#D48D7A" />
+              </svg>
 
               {/* Lower Pocket Typography & Open Button */}
               <div
@@ -1044,16 +1067,39 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
               />
             )}
 
-            {/* Elongated Geometric Hexagon Badge + Peach Roses & White Anemones (HHY-C9275 Front Card) */}
+            {/* Elongated Geometric Hexagon Badge + Sculptural Apricot Tulip & Champagne Starlight Icons */}
             <div className="relative mx-auto flex min-h-[470px] max-w-[392px] flex-col items-center justify-center px-7 pb-14 pt-14">
-              {/* Top-Right Subtle Floral Whisper */}
-              <img
-                src={PEACH_FLORAL_CORNER}
-                alt=""
+              {/* Top-Right Crisp Champagne-Gold Starlight & Twin Heart Filigree Icon (Zero Corner Wreath!) */}
+              <svg
+                viewBox="0 0 96 96"
+                fill="none"
                 aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none absolute -right-6 -top-3 z-10 w-36 rotate-180 opacity-68 sm:w-40"
-              />
+                className="pointer-events-none absolute right-2 top-3 z-25 h-20 w-20 opacity-92 sm:right-3 sm:h-24 sm:w-24"
+              >
+                <path
+                  d="M58 14 L61.2 28.8 L76 32 L61.2 35.2 L58 50 L54.8 35.2 L40 32 L54.8 28.8 Z"
+                  fill="#E8C588"
+                  fillOpacity="0.46"
+                  stroke="#C89348"
+                  strokeWidth="1.05"
+                />
+                <path
+                  d="M32 18 L33.8 24.2 L40 26 L33.8 27.8 L32 34 L30.2 27.8 L24 26 L30.2 24.2 Z"
+                  fill="#E4A394"
+                  fillOpacity="0.52"
+                />
+                <path
+                  d="M72 68 C72 68, 63.5 61.8, 63.5 56.2 C63.5 53.3, 65.8 51.2, 68.4 51.2 C70 51.2, 71.2 52.1, 72 53.3 C72.8 52.1, 74 51.2, 75.6 51.2 C78.2 51.2, 80.5 53.3, 80.5 56.2 C80.5 61.8, 72 68, 72 68 Z"
+                  fill="#F1B7A7"
+                  fillOpacity="0.38"
+                  stroke="#C23F42"
+                  strokeWidth="1"
+                  strokeOpacity="0.72"
+                />
+                <circle cx="82" cy="22" r="2" fill="#C89348" />
+                <circle cx="48" cy="54" r="1.5" fill="#D48D7A" />
+                <circle cx="84" cy="45" r="1.4" fill="#C89348" fillOpacity="0.8" />
+              </svg>
 
               {/* Elongated Hexagon Double Hairline Frame SVG (Directly on #FCEAE2 Paper) */}
               <svg
@@ -1076,13 +1122,13 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                 />
               </svg>
 
-              {/* Lush Bottom-Left Watercolor Peach Roses, White Dark-Centered Anemones & Golden Twigs */}
+              {/* Bottom-Left Sculptural Pastel Apricot Tulip & Ivory Sweet-Pea Stem Tied with Champagne Thread */}
               <img
-                src={PEACH_FLORAL_CORNER}
+                src={PEACH_TULIP_STEM}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
-                className="pointer-events-none absolute -bottom-3 -left-4 z-25 w-48 drop-shadow-[0_6px_14px_rgba(148,74,56,0.12)] sm:w-52"
+                className="pointer-events-none absolute -bottom-3 left-0 z-25 w-[108px] -rotate-[12deg] drop-shadow-[0_10px_18px_rgba(148,74,56,0.18)] sm:left-1 sm:w-[122px]"
               />
 
               {/* Center Typography Inside Hexagon */}

@@ -3632,26 +3632,213 @@ app.all('/api/{*splat}', (_req, res) => {
   res.status(404).json({ error: 'Không tìm thấy endpoint API này.' });
 });
 
-// Serve built frontend in production
-const DIST_DIR = path.resolve(process.cwd(), 'dist');
-if (IS_PRODUCTION && fs.existsSync(DIST_DIR)) {
-  app.use(
-    express.static(DIST_DIR, {
-      maxAge: '365d',
-      immutable: true,
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
-          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        }
-      },
-    })
+function escapeHtmlAttr(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function replaceMetaTag(html: string, attrName: 'name' | 'property', key: string, value: string): string {
+  const escaped = escapeHtmlAttr(value);
+  const re = new RegExp(
+    `<meta\\s+[^>]*${attrName}=["']${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`,
+    'i'
   );
-  app.get('/{*splat}', (_req, res) => {
+  const replacement = `<meta ${attrName}="${key}" content="${escaped}" />`;
+  if (re.test(html)) {
+    return html.replace(re, () => replacement);
+  }
+  return html.replace('</head>', () => `  ${replacement}\n  </head>`);
+}
+
+function buildPublicCardOgHtml(
+  templateHtml: string,
+  card: CardRecordPayload,
+  siteOrigin: string,
+  guestName?: string
+): string {
+  const cd = (card.customDesign || {}) as Record<string, unknown>;
+  const isBirthday = cd.cardType === 'birthday';
+  const hasPasscode = Boolean(getCardPasscode(card));
+  const cleanGuest = card.isVip && !hasPasscode ? (guestName || '').trim().slice(0, 64) : '';
+
+  const groomShort = card.groom?.shortName?.trim() || 'Chú Rể';
+  const brideShort = card.bride?.shortName?.trim() || 'Cô Dâu';
+  const firstEvent = Array.isArray(card.events) ? card.events[0] : undefined;
+  const venue = (firstEvent?.venueName || firstEvent?.address || '').trim();
+  const timePart = (card.weddingTimeDisplay || '').trim();
+  const datePart = (card.weddingDateDisplay || '').trim();
+  const when = timePart && datePart ? `${timePart} • ${datePart}` : datePart || timePart;
+  const whenVenue = [when, venue ? `tại ${venue}` : ''].filter(Boolean).join(' ');
+
+  const customTitle = typeof cd.sharePreviewTitle === 'string' ? cd.sharePreviewTitle.trim() : '';
+  const customDesc =
+    typeof cd.sharePreviewDescription === 'string' ? cd.sharePreviewDescription.trim() : '';
+
+  let title: string;
+  let description: string;
+
+  if (hasPasscode) {
+    title = isBirthday
+      ? `🔒 Thiệp Mời Sinh Nhật Riêng Tư — ${groomShort}`
+      : `🔒 Thiệp Mời Cưới Riêng Tư — ${groomShort} & ${brideShort}`;
+    description =
+      'Tấm thiệp này được bảo vệ bằng mã PIN riêng tư. Nhấn mở thiệp và nhập mã PIN để xem chi tiết.';
+  } else if (cleanGuest) {
+    if (isBirthday) {
+      title = `🎂 Kính mời ${cleanGuest} mở thiệp sinh nhật ${groomShort}!`;
+      description =
+        customDesc ||
+        `🎉 Chạm mở thiệp & nghe nhạc chúc mừng! Tiệc sinh nhật${whenVenue ? ` ${whenVenue}` : ''} — Rất mong được đón ${cleanGuest} đến chung vui 🎈`;
+    } else {
+      title = `💌 Kính mời ${cleanGuest} mở thiệp cưới ${groomShort} & ${brideShort}`;
+      description =
+        customDesc ||
+        `✨ Chạm bóc phong bì 3D & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Rất mong được đón ${cleanGuest} chung vui cùng hai gia đình 💕`;
+    }
+  } else if (isBirthday) {
+    title = customTitle || `🎂 Thiệp Mời Sinh Nhật ${groomShort} • Chạm Mở Quà Ngay!`;
+    description =
+      customDesc ||
+      `🎉 Chạm mở thiệp & nghe nhạc chúc mừng sinh nhật! Tiệc diễn ra${whenVenue ? ` ${whenVenue}` : ''} — Xem album kỷ niệm & gửi lời chúc nhé 🎈`;
+  } else {
+    title = customTitle || `💌 Thiệp Mời Cưới ${groomShort} & ${brideShort} • Chạm Mở Phong Bì`;
+    description =
+      customDesc ||
+      `✨ Chạm bóc phong bì 3D & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Xem album ảnh, bản đồ & gửi lời chúc phúc nhé 💕`;
+  }
+
+  const rawImg = (card.heroPhotoUrl || '').trim();
+  const defaultOgImg = `${siteOrigin}/images/vn-wedding/couple-studio-ivory.webp`;
+  const ogImage =
+    !rawImg || rawImg.startsWith('data:') || rawImg.startsWith('blob:')
+      ? defaultOgImg
+      : /^https?:\/\//i.test(rawImg)
+        ? rawImg
+        : rawImg.startsWith('/')
+          ? `${siteOrigin}${rawImg}`
+          : defaultOgImg;
+
+  const canonicalPath = cleanGuest
+    ? `/cuoi/${encodeURIComponent(card.slug)}?khach=${encodeURIComponent(cleanGuest)}`
+    : `/cuoi/${encodeURIComponent(card.slug)}`;
+  const canonicalUrl = `${siteOrigin}${canonicalPath}`;
+
+  const siteName = card.hideBranding
+    ? isBirthday
+      ? 'Thiệp Mời Sinh Nhật'
+      : 'Thiệp Mời Hôn Lễ'
+    : isBirthday
+      ? 'Thiệp Sinh Nhật Online • Thiệp 2T'
+      : 'Thiệp Cưới Online • Thiệp 2T';
+
+  let out = templateHtml.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    () => `<title>${escapeHtmlAttr(title)}</title>`
+  );
+  out = replaceMetaTag(out, 'name', 'description', description);
+  out = replaceMetaTag(out, 'property', 'og:title', title);
+  out = replaceMetaTag(out, 'property', 'og:description', description);
+  out = replaceMetaTag(out, 'property', 'og:image', ogImage);
+  out = replaceMetaTag(out, 'property', 'og:url', canonicalUrl);
+  out = replaceMetaTag(out, 'property', 'og:site_name', siteName);
+  out = replaceMetaTag(out, 'name', 'twitter:title', title);
+  out = replaceMetaTag(out, 'name', 'twitter:description', description);
+  out = replaceMetaTag(out, 'name', 'twitter:image', ogImage);
+  if (hasPasscode) {
+    out = replaceMetaTag(out, 'name', 'robots', 'noindex, nofollow');
+  }
+  out = out.replace(
+    /<link\s+rel=["']canonical["'][^>]*>/i,
+    () => `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`
+  );
+  return out;
+}
+
+// Serve built frontend in production (plus SSR Open Graph meta tags for /cuoi/:slug)
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const DIST_INDEX_PATH = path.join(DIST_DIR, 'index.html');
+let cachedIndexHtml: string | null = null;
+function getDistIndexHtml(): string | null {
+  if (cachedIndexHtml) return cachedIndexHtml;
+  if (!fs.existsSync(DIST_INDEX_PATH)) return null;
+  try {
+    cachedIndexHtml = fs.readFileSync(DIST_INDEX_PATH, 'utf8');
+    return cachedIndexHtml;
+  } catch {
+    return null;
+  }
+}
+
+if (fs.existsSync(DIST_DIR)) {
+  if (IS_PRODUCTION) {
+    app.use(
+      express.static(DIST_DIR, {
+        maxAge: '365d',
+        immutable: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      })
+    );
+  }
+
+  // Server-side Open Graph / Zalo / Facebook / Messenger preview meta injection for published invitations
+  app.get('/cuoi/:slug', async (req, res) => {
+    const templateHtml = getDistIndexHtml();
+    if (!templateHtml) {
+      res.status(404).send('Not Found');
+      return;
+    }
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.sendFile(path.join(DIST_DIR, 'index.html'));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+    const slug = String(req.params.slug || '').trim();
+    if (!slug) {
+      res.send(templateHtml);
+      return;
+    }
+
+    try {
+      const cacheKey = slug.toLowerCase();
+      const cached = publicCardCache.get(cacheKey);
+      const card = cached && cached.isPublished ? cached : await getFullCardBySlug(slug);
+      if (!card || !card.isPublished) {
+        res.send(templateHtml);
+        return;
+      }
+      const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').trim();
+      const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+        .split(',')[0]
+        .trim();
+      const siteOrigin =
+        rawHost && !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawHost)
+          ? `${rawProto === 'http' ? 'http' : 'https'}://${rawHost}`
+          : 'https://thiep2t.id.vn';
+      const rawGuest =
+        (typeof req.query.khach === 'string' && req.query.khach) ||
+        (typeof req.query.to === 'string' && req.query.to) ||
+        (typeof req.query.guest === 'string' && req.query.guest) ||
+        '';
+      res.send(buildPublicCardOgHtml(templateHtml, card, siteOrigin, rawGuest));
+    } catch {
+      res.send(templateHtml);
+    }
   });
+
+  if (IS_PRODUCTION) {
+    app.get('/{*splat}', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.sendFile(DIST_INDEX_PATH);
+    });
+  }
 }
 
 // Global error fallback (placed after all routes) — returns proper 400/413 for parser errors without leaking stacks

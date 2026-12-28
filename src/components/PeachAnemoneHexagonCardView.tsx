@@ -1671,7 +1671,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                   <a
                     href={venueMapUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#C23F42]/55 px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#C23F42] transition hover:bg-[#C23F42]/8"
                   >
                     <Navigation className="h-3.5 w-3.5" />

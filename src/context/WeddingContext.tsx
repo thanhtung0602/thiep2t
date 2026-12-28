@@ -146,6 +146,7 @@ interface WeddingContextValue {
   wishes: GuestbookWish[];
   refreshUserCards: () => Promise<void>;
   updateDraft: (updater: Partial<WeddingCardData> | ((prev: WeddingCardData) => WeddingCardData)) => void;
+  replaceDraft: (card: WeddingCardData) => void;
   applyTemplateToDraft: (template: TemplateItem) => void;
   resetDraft: () => void;
   publishDraft: (
@@ -421,6 +422,16 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     []
   );
 
+  const replaceDraft = useCallback((card: WeddingCardData) => {
+    const clean = normalizeCardData(card);
+    setDraft({
+      ...clean,
+      locked: undefined,
+      hasPasscode: undefined,
+      updatedAt: clean.updatedAt || new Date().toISOString(),
+    });
+  }, []);
+
   const applyTemplateToDraft = useCallback(
     (template: TemplateItem) => {
       const accountIsVip = Boolean(isAuthenticated && planTier === 'vip');
@@ -435,15 +446,21 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           coverLayout: template.coverLayout,
           cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
         };
+        const nextMusic = template.preset.music
+          ? normalizeMusicConfig(template.preset.music)
+          : normalizeMusicConfig(prev.music);
         return {
           ...prev,
           ...template.preset,
+          music: nextMusic,
           customDesign: nextCustomDesign,
           themeId: template.themeId,
           templateName: template.name,
           isVip: tplIsVip,
           hideBranding: tplIsVip ? Boolean(template.preset.hideBranding ?? true) : false,
           isPublished: false,
+          locked: undefined,
+          hasPasscode: undefined,
           slug: nextSlug,
           updatedAt: new Date().toISOString(),
         };
@@ -840,6 +857,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         wishes,
         refreshUserCards,
         updateDraft,
+        replaceDraft,
         applyTemplateToDraft,
         resetDraft,
         publishDraft,

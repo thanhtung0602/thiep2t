@@ -19,6 +19,26 @@ const LEGACY_VIP_TEMPLATE_NAMES = new Set<string>(
   ].map((n) => n.trim().toLowerCase())
 );
 
+const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
+  'vn-hoang-gia-do-ruou',
+  'vn-do-hong-gap-ba',
+  'vn-vu-quy-hoa-hong',
+  'vn-ao-dai-do-son',
+  'vn-hoa-mai-nam-bo',
+  'vn-do-ruou-khung-da-giac-hoa-hong',
+]);
+
+const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
+  [
+    'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
+    'Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn',
+    'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
+    'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',
+    'Vu Quy Hoa Mai Vàng - Rộn Ràng Nam Bộ',
+    'Hoa Hồng Đỏ Rượu — Khung Đa Giác Vàng Hồng',
+  ].map((n) => n.trim().toLowerCase())
+);
+
 export function isVipOnlyTheme(themeId?: ThemeId | string | null): boolean {
   if (!themeId) return false;
   return VIP_ONLY_THEME_IDS.has(themeId as ThemeId);
@@ -43,7 +63,14 @@ export function getCardVipRestriction(
   if (isVipTemplateName(card.templateName)) {
     return `mẫu thiệp VIP "${card.templateName.trim()}"`;
   }
-  if (isVipOnlyTheme(card.themeId)) {
+  const coverLayout = card.customDesign?.coverLayout?.trim().toLowerCase() || '';
+  const normalizedName = card.templateName?.trim().toLowerCase() || '';
+  const isFreeExemptRoyal =
+    card.themeId === 'royal-crimson' &&
+    (FREE_EXEMPT_ROYAL_NAMES.has(normalizedName) ||
+      (Boolean(coverLayout) && FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout)));
+
+  if (isVipOnlyTheme(card.themeId) && !isFreeExemptRoyal) {
     return 'phong cách màu VIP';
   }
   if (options?.previewVip) {

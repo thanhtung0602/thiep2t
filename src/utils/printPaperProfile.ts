@@ -1,5 +1,6 @@
 import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { TemplateCoverLayout, ThemeId, WeddingCardData } from '../types/wedding';
+import { isBirthdayCard } from './cardDesignSystem';
 import { resolveCardFontCss } from './fontCatalog';
 import {
   extractYmdHmFromIso,
@@ -499,6 +500,9 @@ export function resolvePrintPaperProfile(
 }
 
 export interface PrintWeddingDetails {
+  isBirthday: boolean;
+  birthdayAge: string;
+  storyNote: string;
   groomFull: string;
   groomShort: string;
   groomRole: string;
@@ -562,7 +566,11 @@ export function extractPrintWeddingDetails(
 
   const banquetEvent = featuredBanquet || events[events.length - 1] || ceremonyCandidate;
 
-  const groomFull = card.groom?.fullName?.trim() || card.groom?.shortName?.trim() || 'Chú Rể';
+  const isBirthday = isBirthdayCard(card);
+  const birthdayAge = card.customDesign?.birthdayAge?.trim() || 'Happy Birthday';
+  const storyNote = card.loveStoryText?.trim() || '';
+
+  const groomFull = card.groom?.fullName?.trim() || card.groom?.shortName?.trim() || (isBirthday ? 'Chủ Nhân Bữa Tiệc' : 'Chú Rể');
   const groomShort = card.groom?.shortName?.trim() || groomFull;
   const brideFull = card.bride?.fullName?.trim() || card.bride?.shortName?.trim() || 'Cô Dâu';
   const brideShort = card.bride?.shortName?.trim() || brideFull;
@@ -584,6 +592,9 @@ export function extractPrintWeddingDetails(
       : 'https://thiep2t.id.vn';
 
   return {
+    isBirthday,
+    birthdayAge,
+    storyNote,
     groomFull,
     groomShort,
     groomRole: card.groom?.roleTitle?.trim() || 'Trưởng Nam',
@@ -596,31 +607,48 @@ export function extractPrintWeddingDetails(
     brideFather: card.bride?.fatherName?.trim() || 'Ông Phạm Văn ...',
     brideMother: card.bride?.motherName?.trim() || 'Bà Lê Thị ...',
     brideAddress: card.bride?.familyAddress?.trim() || 'Tư gia Nhà Gái',
-    ceremonyTitle: hostSide === 'bride-first' ? 'LỄ VU QUY' : 'LỄ THÀNH HÔN',
-    ceremonyTime: ceremonyCandidate?.time?.trim() || '09:00',
+    ceremonyTitle: isBirthday
+      ? 'TIỆC MỪNG SINH NHẬT'
+      : hostSide === 'bride-first'
+        ? 'LỄ VU QUY'
+        : 'LỄ THÀNH HÔN',
+    ceremonyTime: ceremonyCandidate?.time?.trim() || banquetTime || '09:00',
     ceremonyDate: ceremonyCandidate?.date?.trim() || fallbackDateDisplay,
     ceremonyLunar:
       ceremonyCandidate?.lunarDate?.trim() || card.lunarDateDisplay?.trim() || '',
     ceremonyVenue:
       ceremonyCandidate?.venueName?.trim() ||
-      (hostSide === 'bride-first' ? 'Tư gia Nhà Gái' : 'Tư gia Nhà Trai'),
+      (isBirthday
+        ? banquetEvent?.venueName?.trim() || 'Địa điểm tổ chức tiệc'
+        : hostSide === 'bride-first'
+          ? 'Tư gia Nhà Gái'
+          : 'Tư gia Nhà Trai'),
     ceremonyAddress:
       ceremonyCandidate?.address?.trim() ||
-      (hostSide === 'bride-first'
-        ? card.bride?.familyAddress?.trim() || ''
-        : card.groom?.familyAddress?.trim() || ''),
-    banquetTitle: banquetEvent?.title?.trim() || 'TIỆC CƯỚI CHUNG VUI',
+      (isBirthday
+        ? banquetEvent?.address?.trim() || ''
+        : hostSide === 'bride-first'
+          ? card.bride?.familyAddress?.trim() || ''
+          : card.groom?.familyAddress?.trim() || ''),
+    banquetTitle:
+      banquetEvent?.title?.trim() || (isBirthday ? 'TIỆC SINH NHẬT CHUNG VUI' : 'TIỆC CƯỚI CHUNG VUI'),
     banquetTime,
     banquetDate: banquetEvent?.date?.trim() || fallbackDateDisplay,
     banquetLunar: banquetEvent?.lunarDate?.trim() || card.lunarDateDisplay?.trim() || '',
-    banquetVenue: banquetEvent?.venueName?.trim() || 'Trung Tâm Hội Nghị & Tiệc Cưới',
+    banquetVenue:
+      banquetEvent?.venueName?.trim() ||
+      (isBirthday ? 'Không Gian Tiệc Sinh Nhật' : 'Trung Tâm Hội Nghị & Tiệc Cưới'),
     banquetAddress: banquetEvent?.address?.trim() || '',
     welcomeTime,
     dayPadded,
     monthPadded,
     yearFull,
     weekdayVi,
-    monogram: hostSide === 'bride-first' ? `${bInitial} & ${gInitial}` : `${gInitial} & ${bInitial}`,
+    monogram: isBirthday
+      ? gInitial
+      : hostSide === 'bride-first'
+        ? `${bInitial} & ${gInitial}`
+        : `${gInitial} & ${bInitial}`,
     onlineUrl: `${origin}/cuoi/${card.slug}`,
   };
 }

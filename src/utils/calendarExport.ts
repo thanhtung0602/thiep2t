@@ -1,3 +1,5 @@
+import { extractYmdHmFromIso } from './weddingDateSync';
+
 export interface CalendarExportPayload {
   title: string;
   targetIsoDate: string;
@@ -35,8 +37,9 @@ export function resolveEventDateRange(payload: CalendarExportPayload): {
   start: Date;
   end: Date;
 } {
-  const parsed = new Date(payload.targetIsoDate);
-  const base = Number.isNaN(parsed.getTime()) ? new Date('2027-06-15T11:00:00+07:00') : new Date(parsed.getTime());
+  // Always anchor to Vietnam timezone (+07:00) so guests opening the card abroad get the exact local wedding hour
+  const extracted = extractYmdHmFromIso(payload.targetIsoDate, '2027-06-15', '11:00');
+  let hm = extracted.hm;
 
   // Override hour/minute if a specific event time (e.g. "09:00", "17:30", "11h30") is provided
   if (payload.eventTime) {
@@ -44,9 +47,14 @@ export function resolveEventDateRange(payload: CalendarExportPayload): {
     if (match) {
       const hour = Math.min(23, Math.max(0, Number(match[1])));
       const minute = Math.min(59, Math.max(0, Number(match[2] || 0)));
-      base.setHours(hour, minute, 0, 0);
+      hm = `${pad2(hour)}:${pad2(minute)}`;
     }
   }
+
+  const parsed = new Date(`${extracted.ymd}T${hm}:00+07:00`);
+  const base = Number.isNaN(parsed.getTime())
+    ? new Date('2027-06-15T11:00:00+07:00')
+    : parsed;
 
   const durationMs = (payload.durationMinutes || 150) * 60 * 1000;
   return {

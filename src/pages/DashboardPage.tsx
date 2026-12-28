@@ -58,7 +58,7 @@ export const DashboardPage: React.FC = () => {
   const {
     userCards,
     draft,
-    updateDraft,
+    replaceDraft,
     isVip,
     refreshUserCards,
     syncCardFeedback,
@@ -364,7 +364,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleEditCard = (card: WeddingCardData) => {
-    updateDraft(card);
+    replaceDraft(card);
     navigate('/create');
   };
 

@@ -296,7 +296,7 @@ const CoverFaceContent: React.FC<{
               style={{ fontFamily: profile.headingFont, color: profile.accentColor }}
               className="mt-2 text-[10px] font-semibold uppercase tracking-[0.28em]"
             >
-              {profile.saveTheDateHeading}
+              {details.isBirthday ? 'Save The Birthday' : profile.saveTheDateHeading}
             </p>
           </>
         )}
@@ -347,24 +347,43 @@ const CoverFaceContent: React.FC<{
           </div>
         )}
 
-        <p
-          style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
-          className={compact ? 'text-[26px] leading-[1.12]' : 'text-[33px] leading-[1.12]'}
-        >
-          {firstShort}
-        </p>
-        <p
-          style={{ fontFamily: profile.headingFont, color: profile.accentColor }}
-          className="my-0.5 text-[13px] italic"
-        >
-          &amp;
-        </p>
-        <p
-          style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
-          className={compact ? 'text-[26px] leading-[1.12]' : 'text-[33px] leading-[1.12]'}
-        >
-          {secondShort}
-        </p>
+        {details.isBirthday ? (
+          <>
+            <p
+              style={{ fontFamily: profile.headingFont, color: profile.accentColor }}
+              className="text-[10px] font-bold uppercase tracking-[0.22em]"
+            >
+              {details.birthdayAge}
+            </p>
+            <p
+              style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
+              className={compact ? 'mt-1 text-[28px] leading-[1.14]' : 'mt-1 text-[35px] leading-[1.14]'}
+            >
+              {details.groomShort}
+            </p>
+          </>
+        ) : (
+          <>
+            <p
+              style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
+              className={compact ? 'text-[26px] leading-[1.12]' : 'text-[33px] leading-[1.12]'}
+            >
+              {firstShort}
+            </p>
+            <p
+              style={{ fontFamily: profile.headingFont, color: profile.accentColor }}
+              className="my-0.5 text-[13px] italic"
+            >
+              &amp;
+            </p>
+            <p
+              style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
+              className={compact ? 'text-[26px] leading-[1.12]' : 'text-[33px] leading-[1.12]'}
+            >
+              {secondShort}
+            </p>
+          </>
+        )}
 
         {/* Date Pill Line */}
         <div
@@ -412,6 +431,75 @@ const CeremonyFaceContent: React.FC<{
   options: PrintCardOptions;
   compact?: boolean;
 }> = ({ profile, details, options, compact = false }) => {
+  if (details.isBirthday) {
+    return (
+      <div
+        className={`relative z-20 flex h-full w-full flex-col items-center justify-between text-center ${
+          compact ? 'px-5 py-6' : 'px-7 py-8'
+        }`}
+      >
+        <div className="w-full">
+          <p
+            style={{ color: profile.accentColor }}
+            className="text-[9px] font-bold uppercase tracking-[0.26em]"
+          >
+            HAPPY BIRTHDAY CELEBRATION
+          </p>
+          <p
+            style={{ fontFamily: profile.headingFont, color: profile.inkPrimary }}
+            className="mt-1 text-[15px] font-bold uppercase tracking-[0.14em]"
+          >
+            {details.birthdayAge}
+          </p>
+        </div>
+
+        <div className="flex w-full flex-col items-center">
+          <PrintEmblemBadge profile={profile} monogram={details.monogram} size="sm" />
+          <p
+            style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
+            className={compact ? 'mt-3 text-[25px] leading-tight' : 'mt-3 text-[31px] leading-tight'}
+          >
+            {details.groomFull}
+          </p>
+          <p
+            style={{ color: profile.inkSecondary }}
+            className="mx-auto mt-3 line-clamp-5 max-w-[235px] text-[9.5px] leading-relaxed"
+          >
+            {details.storyNote ||
+              'Rất vui và hạnh phúc khi được đón những người thân yêu nhất đến chung vui, thổi nến và lưu giữ kỷ niệm đáng nhớ trong ngày sinh nhật!'}
+          </p>
+        </div>
+
+        <div
+          style={{ borderColor: `${profile.goldFoilColor}66` }}
+          className="w-full border-t pt-3 text-center"
+        >
+          <p
+            style={{ color: profile.inkSecondary }}
+            className="text-[8.5px] font-semibold uppercase tracking-[0.16em]"
+          >
+            Tổ chức tại {details.banquetVenue}
+          </p>
+          <div
+            style={{ color: profile.inkPrimary, fontFamily: profile.headingFont }}
+            className="mt-1.5 flex items-center justify-center gap-2 text-[13px] font-bold"
+          >
+            <span>Vào lúc {details.banquetTime}</span>
+            <span style={{ color: profile.accentColor }}>|</span>
+            <span>
+              {details.dayPadded}.{details.monthPadded}.{details.yearFull}
+            </span>
+          </div>
+          {details.banquetAddress && (
+            <p style={{ color: profile.inkMuted }} className="mt-1 line-clamp-2 text-[8px] leading-snug">
+              {details.banquetAddress}
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const leftSide =
     options.hostSide === 'bride-first'
       ? {
@@ -620,7 +708,9 @@ const ReceptionFaceContent: React.FC<{
           style={{ color: profile.inkSecondary }}
           className="mx-auto mt-2.5 max-w-[230px] text-[9.5px] leading-relaxed"
         >
-          Đến dự buổi tiệc rượu chung vui cùng gia đình chúng tôi tại
+          {details.isBirthday
+            ? `Đến dự buổi tiệc mừng sinh nhật chung vui cùng ${details.groomShort} tại`
+            : 'Đến dự buổi tiệc rượu chung vui cùng gia đình chúng tôi tại'}
         </p>
       </div>
 
@@ -715,6 +805,7 @@ const ReceptionFaceContent: React.FC<{
             </div>
             <div className="shrink-0 rounded-lg border border-[#E2D6C5] bg-white p-1.5 shadow-2xs">
               <QRCodeSVG
+                data-qr="true"
                 value={details.onlineUrl}
                 size={compact ? 48 : 54}
                 bgColor="#FFFFFF"
@@ -761,7 +852,7 @@ const BifoldBackCoverContent: React.FC<{
         style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
         className="mt-3 text-[24px] leading-none"
       >
-        {details.groomShort} &amp; {details.brideShort}
+        {details.isBirthday ? details.groomShort : `${details.groomShort} & ${details.brideShort}`}
       </p>
       <p style={{ color: profile.inkMuted }} className="mt-1.5 text-[9px] tracking-[0.2em]">
         {details.dayPadded} • {details.monthPadded} • {details.yearFull}
@@ -769,7 +860,7 @@ const BifoldBackCoverContent: React.FC<{
       {options.showOnlineQr && (
         <div className="mt-4 flex flex-col items-center">
           <div className="rounded-lg border border-[#E2D6C5] bg-white p-1.5 shadow-2xs">
-            <QRCodeSVG value={details.onlineUrl} size={58} bgColor="#FFFFFF" fgColor="#1E1815" level="M" />
+            <QRCodeSVG data-qr="true" value={details.onlineUrl} size={58} bgColor="#FFFFFF" fgColor="#1E1815" level="M" />
           </div>
           <p style={{ color: profile.inkMuted }} className="mt-1.5 text-[7.5px]">
             Quét mã QR xem bản đồ &amp; xác nhận tham dự
@@ -800,13 +891,13 @@ const EnvelopeFaceContent: React.FC<{
             style={{ color: profile.accentColor }}
             className="text-[8.5px] font-bold uppercase tracking-[0.26em]"
           >
-            THIỆP MỜI CƯỚI
+            {details.isBirthday ? 'THIỆP MỜI SINH NHẬT' : 'THIỆP MỜI CƯỚI'}
           </p>
           <p
             style={{ fontFamily: profile.scriptFont, color: profile.inkPrimary }}
             className="mt-1 text-[24px] leading-none"
           >
-            {details.groomShort} &amp; {details.brideShort}
+            {details.isBirthday ? details.groomShort : `${details.groomShort} & ${details.brideShort}`}
           </p>
           <p style={{ color: profile.inkMuted }} className="mt-1 text-[9px] tracking-[0.22em]">
             {details.dayPadded}.{details.monthPadded}.{details.yearFull}

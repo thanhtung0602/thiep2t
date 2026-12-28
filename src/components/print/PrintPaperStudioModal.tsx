@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { WeddingCardData } from '../../types/wedding';
+import { isBirthdayCard } from '../../utils/cardDesignSystem';
 import { ensureCardFontLoaded } from '../../utils/fontCatalog';
 import {
   DEFAULT_PRINT_CARD_OPTIONS,
@@ -80,6 +81,7 @@ export const PrintPaperStudioModal: React.FC<PrintPaperStudioModalProps> = ({
 
   const hiddenPrintStageRef = useRef<HTMLDivElement | null>(null);
 
+  const isBirthday = useMemo(() => isBirthdayCard(card), [card]);
   const profile = useMemo(
     () => resolvePrintPaperProfile(card, options.inkMode),
     [card, options.inkMode]
@@ -91,6 +93,13 @@ export const PrintPaperStudioModal: React.FC<PrintPaperStudioModalProps> = ({
   useEffect(() => {
     setActiveSheetIdx(0);
   }, [options.layoutMode]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setStatusNotice(null);
+      setErrorNotice(null);
+    }
+  }, [isOpen, card.slug]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -124,7 +133,9 @@ export const PrintPaperStudioModal: React.FC<PrintPaperStudioModalProps> = ({
     setErrorNotice(null);
     setStatusNotice(null);
     try {
-      const title = `Thiep-Giay-${card.groom.shortName}-${card.bride.shortName}`;
+      const title = isBirthday
+        ? `Thiep-Sinh-Nhat-${card.groom.shortName}`
+        : `Thiep-Giay-${card.groom.shortName}-${card.bride.shortName}`;
       await printPaperSheetsVectorPdf(hiddenPrintStageRef.current, options, title);
       setStatusNotice(
         'Đã mở hộp thoại In / Lưu PDF sắc nét! Chọn "Lưu dưới dạng PDF" để gửi tiệm in hoặc in trực tiếp.'
@@ -399,24 +410,26 @@ export const PrintPaperStudioModal: React.FC<PrintPaperStudioModalProps> = ({
                       </select>
                     </div>
 
-                    <div>
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#7A6E63]">
-                        3. Nghi lễ đứng tên
-                      </label>
-                      <select
-                        value={options.hostSide}
-                        onChange={(e) =>
-                          setOptions((p) => ({
-                            ...p,
-                            hostSide: e.target.value as PrintHostSide,
-                          }))
-                        }
-                        className="w-full rounded-xl border border-[#E2D6C5] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1E1815] outline-none focus:border-[#C5A059]"
-                      >
-                        <option value="groom-first">Lễ Thành Hôn (Nhà Trai trước)</option>
-                        <option value="bride-first">Lễ Vu Quy (Nhà Gái trước)</option>
-                      </select>
-                    </div>
+                    {!isBirthday && (
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#7A6E63]">
+                          3. Nghi lễ đứng tên
+                        </label>
+                        <select
+                          value={options.hostSide}
+                          onChange={(e) =>
+                            setOptions((p) => ({
+                              ...p,
+                              hostSide: e.target.value as PrintHostSide,
+                            }))
+                          }
+                          className="w-full rounded-xl border border-[#E2D6C5] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1E1815] outline-none focus:border-[#C5A059]"
+                        >
+                          <option value="groom-first">Lễ Thành Hôn (Nhà Trai trước)</option>
+                          <option value="bride-first">Lễ Vu Quy (Nhà Gái trước)</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   {/* 4. Màu giấy & Khổ xuất PDF */}

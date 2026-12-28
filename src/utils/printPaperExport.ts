@@ -153,17 +153,24 @@ export async function printPaperSheetsVectorPdf(
   iframe.style.border = '0';
   document.body.appendChild(iframe);
 
-  const cleanup = () => {
-    window.setTimeout(() => {
-      if (iframe.parentNode) {
-        iframe.parentNode.removeChild(iframe);
-      }
-    }, 1500);
+  let cleaned = false;
+  let fallbackTimer: number | null = null;
+  const removeIframe = () => {
+    if (cleaned) return;
+    cleaned = true;
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe);
+    }
   };
 
   try {
     const doc = iframe.contentDocument || iframe.contentWindow?.document;
     if (!doc || !iframe.contentWindow) {
+      removeIframe();
       throw new Error('Trình duyệt không hỗ trợ tạo trang in.');
     }
     doc.open();
@@ -192,10 +199,22 @@ export async function printPaperSheetsVectorPdf(
       new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
     ]);
 
-    iframe.contentWindow.focus();
-    iframe.contentWindow.print();
-  } finally {
-    cleanup();
+    const printWin = iframe.contentWindow;
+    const onAfterPrint = () => {
+      printWin.removeEventListener('afterprint', onAfterPrint);
+      window.removeEventListener('afterprint', onAfterPrint);
+      window.setTimeout(removeIframe, 500);
+    };
+    printWin.addEventListener('afterprint', onAfterPrint);
+    window.addEventListener('afterprint', onAfterPrint);
+    // Keep iframe alive up to 90s while user configures printer / Save as PDF dialog
+    fallbackTimer = window.setTimeout(removeIframe, 90000);
+
+    printWin.focus();
+    printWin.print();
+  } catch (err) {
+    removeIframe();
+    throw err;
   }
 }
 
@@ -434,7 +453,11 @@ function drawPanelContent300Dpi(
     // Eyebrow
     ctx.fillStyle = profile.accentColor;
     ctx.font = `600 ${Math.round(w * 0.032)}px ${profile.headingFont}`;
-    ctx.fillText(profile.saveTheDateHeading.toUpperCase(), cx, y + h * 0.14);
+    ctx.fillText(
+      (details.isBirthday ? 'SAVE THE BIRTHDAY' : profile.saveTheDateHeading).toUpperCase(),
+      cx,
+      y + h * 0.14
+    );
 
     // Optional Hero Photo or Illustration
     let nameStartY = y + h * 0.45;
@@ -484,15 +507,24 @@ function drawPanelContent300Dpi(
     }
 
     // Names
-    ctx.fillStyle = profile.inkPrimary;
-    ctx.font = `400 ${Math.round(w * 0.095)}px ${profile.scriptFont}`;
-    ctx.fillText(firstShort, cx, nameStartY);
-    ctx.fillStyle = profile.accentColor;
-    ctx.font = `italic 500 ${Math.round(w * 0.042)}px ${profile.headingFont}`;
-    ctx.fillText('&', cx, nameStartY + h * 0.045);
-    ctx.fillStyle = profile.inkPrimary;
-    ctx.font = `400 ${Math.round(w * 0.095)}px ${profile.scriptFont}`;
-    ctx.fillText(secondShort, cx, nameStartY + h * 0.092);
+    if (details.isBirthday) {
+      ctx.fillStyle = profile.accentColor;
+      ctx.font = `700 ${Math.round(w * 0.034)}px ${profile.headingFont}`;
+      ctx.fillText(details.birthdayAge.toUpperCase(), cx, nameStartY + h * 0.01, w * 0.8);
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `400 ${Math.round(w * 0.105)}px ${profile.scriptFont}`;
+      ctx.fillText(details.groomShort, cx, nameStartY + h * 0.075, w * 0.84);
+    } else {
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `400 ${Math.round(w * 0.095)}px ${profile.scriptFont}`;
+      ctx.fillText(firstShort, cx, nameStartY);
+      ctx.fillStyle = profile.accentColor;
+      ctx.font = `italic 500 ${Math.round(w * 0.042)}px ${profile.headingFont}`;
+      ctx.fillText('&', cx, nameStartY + h * 0.045);
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `400 ${Math.round(w * 0.095)}px ${profile.scriptFont}`;
+      ctx.fillText(secondShort, cx, nameStartY + h * 0.092);
+    }
 
     // Date bar
     const dateY = nameStartY + h * 0.155;
@@ -528,6 +560,50 @@ function drawPanelContent300Dpi(
       ctx.restore();
     }
   } else if (panelKind === 'ceremony') {
+    if (details.isBirthday) {
+      ctx.fillStyle = profile.accentColor;
+      ctx.font = `700 ${Math.round(w * 0.028)}px ${profile.bodyFont}`;
+      ctx.fillText('HAPPY BIRTHDAY CELEBRATION', cx, y + h * 0.14);
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `700 ${Math.round(w * 0.044)}px ${profile.headingFont}`;
+      ctx.fillText(details.birthdayAge.toUpperCase(), cx, y + h * 0.19, w * 0.8);
+
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `400 ${Math.round(w * 0.088)}px ${profile.scriptFont}`;
+      ctx.fillText(details.groomFull, cx, y + h * 0.41, w * 0.84);
+
+      ctx.fillStyle = profile.inkSecondary;
+      ctx.font = `400 ${Math.round(w * 0.028)}px ${profile.bodyFont}`;
+      drawWrappedText(
+        ctx,
+        details.storyNote ||
+          'Rất vui và hạnh phúc khi được đón những người thân yêu nhất đến chung vui, thổi nến và lưu giữ kỷ niệm đáng nhớ!',
+        cx,
+        y + h * 0.51,
+        w * 0.72,
+        h * 0.034,
+        4
+      );
+
+      ctx.fillStyle = profile.inkSecondary;
+      ctx.font = `600 ${Math.round(w * 0.025)}px ${profile.bodyFont}`;
+      ctx.fillText(`TỔ CHỨC TẠI ${details.banquetVenue.toUpperCase()}`, cx, y + h * 0.75, w * 0.78);
+      ctx.fillStyle = profile.inkPrimary;
+      ctx.font = `700 ${Math.round(w * 0.038)}px ${profile.headingFont}`;
+      ctx.fillText(
+        `Vào lúc ${details.banquetTime}  |  ${details.dayPadded}.${details.monthPadded}.${details.yearFull}`,
+        cx,
+        y + h * 0.80
+      );
+      if (details.banquetAddress) {
+        ctx.fillStyle = profile.inkMuted;
+        ctx.font = `400 ${Math.round(w * 0.023)}px ${profile.bodyFont}`;
+        drawWrappedText(ctx, details.banquetAddress, cx, y + h * 0.86, w * 0.74, h * 0.025, 2);
+      }
+      ctx.restore();
+      return;
+    }
+
     const leftSide =
       options.hostSide === 'bride-first'
         ? { label: 'NHÀ GÁI', father: details.brideFather, mother: details.brideMother, address: details.brideAddress }
@@ -628,7 +704,9 @@ function drawPanelContent300Dpi(
     ctx.font = `400 ${Math.round(w * 0.027)}px ${profile.bodyFont}`;
     drawWrappedText(
       ctx,
-      'Đến dự buổi tiệc rượu chung vui cùng gia đình chúng tôi tại',
+      details.isBirthday
+        ? `Đến dự buổi tiệc mừng sinh nhật chung vui cùng ${details.groomShort} tại`
+        : 'Đến dự buổi tiệc rượu chung vui cùng gia đình chúng tôi tại',
       cx,
       y + h * 0.255,
       w * 0.7,
@@ -725,7 +803,12 @@ function drawPanelContent300Dpi(
 
     ctx.fillStyle = profile.inkPrimary;
     ctx.font = `400 ${Math.round(w * 0.072)}px ${profile.scriptFont}`;
-    ctx.fillText(`${details.groomShort} & ${details.brideShort}`, cx, y + h * 0.43, w * 0.82);
+    ctx.fillText(
+      details.isBirthday ? details.groomShort : `${details.groomShort} & ${details.brideShort}`,
+      cx,
+      y + h * 0.43,
+      w * 0.82
+    );
 
     ctx.fillStyle = profile.inkMuted;
     ctx.font = `500 ${Math.round(w * 0.028)}px ${profile.bodyFont}`;
@@ -748,10 +831,14 @@ function drawPanelContent300Dpi(
     ctx.textAlign = 'left';
     ctx.fillStyle = profile.accentColor;
     ctx.font = `700 ${Math.round(h * 0.028)}px ${profile.bodyFont}`;
-    ctx.fillText('THIỆP MỜI CƯỚI', x + w * 0.1, y + h * 0.18);
+    ctx.fillText(details.isBirthday ? 'THIỆP MỜI SINH NHẬT' : 'THIỆP MỜI CƯỚI', x + w * 0.1, y + h * 0.18);
     ctx.fillStyle = profile.inkPrimary;
     ctx.font = `400 ${Math.round(h * 0.085)}px ${profile.scriptFont}`;
-    ctx.fillText(`${details.groomShort} & ${details.brideShort}`, x + w * 0.1, y + h * 0.27);
+    ctx.fillText(
+      details.isBirthday ? details.groomShort : `${details.groomShort} & ${details.brideShort}`,
+      x + w * 0.1,
+      y + h * 0.27
+    );
     ctx.fillStyle = profile.inkMuted;
     ctx.font = `500 ${Math.round(h * 0.03)}px ${profile.bodyFont}`;
     ctx.fillText(`${details.dayPadded}.${details.monthPadded}.${details.yearFull}`, x + w * 0.1, y + h * 0.34);
@@ -818,15 +905,9 @@ export async function exportPrintSheet300DpiPng(
     throw new Error('Không thể khởi tạo bộ xuất ảnh 300 DPI.');
   }
 
-  // Preload optional assets
-  const qrSvg = sheetDomEl?.querySelector<SVGSVGElement>('svg[data-qr], svg') || null;
-  // Pick the actual QRCodeSVG (it has a square viewBox like "0 0 29 29" and <path> elements, not the 360x510 frame)
+  // Preload optional assets (use explicit data-qr="true" marker on <QRCodeSVG>)
   const actualQrSvg =
-    Array.from(sheetDomEl?.querySelectorAll<SVGSVGElement>('svg') || []).find((s) => {
-      const vb = s.getAttribute('viewBox') || '';
-      const parts = vb.trim().split(/\s+/).map(Number);
-      return parts.length === 4 && parts[2] === parts[3] && parts[2] <= 64;
-    }) || qrSvg;
+    sheetDomEl?.querySelector<SVGSVGElement>('svg[data-qr="true"]') || null;
 
   const [bgImg, cornerImg, heroImg, illustImg, qrImg] = await Promise.all([
     profile.paperBgImageUrl ? loadImageSafe(profile.paperBgImageUrl) : Promise.resolve(null),

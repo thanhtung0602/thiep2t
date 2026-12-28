@@ -53,6 +53,15 @@ function clampOffset(val: number): number {
   return Math.max(-140, Math.min(140, Math.round(val)));
 }
 
+function getPreviewZoomScale(el: HTMLElement | null): number {
+  const rootCard = el?.closest('[data-studio-card-root="true"]') as HTMLElement | null;
+  if (rootCard && rootCard.offsetWidth > 0) {
+    const ratio = rootCard.getBoundingClientRect().width / rootCard.offsetWidth;
+    if (ratio > 0.1) return ratio;
+  }
+  return 1;
+}
+
 export const InteractiveSectionBlock: React.FC<
   InteractiveSectionBlockProps
 > = ({
@@ -124,6 +133,7 @@ export const InteractiveSectionBlock: React.FC<
 
     const baseOffsetX = offsetX;
     const baseOffsetY = offsetY;
+    const zoomScale = getPreviewZoomScale(captureTarget || null);
     setIsDraggingBlock(true);
 
     if (captureTarget && pointerId !== undefined) {
@@ -137,8 +147,8 @@ export const InteractiveSectionBlock: React.FC<
     const handleMove = (mv: PointerEvent) => {
       controls.onUpdateTransform(blockId, {
         scale,
-        offsetX: clampOffset(baseOffsetX + (mv.clientX - startX)),
-        offsetY: clampOffset(baseOffsetY + (mv.clientY - startY)),
+        offsetX: clampOffset(baseOffsetX + (mv.clientX - startX) / zoomScale),
+        offsetY: clampOffset(baseOffsetY + (mv.clientY - startY) / zoomScale),
       });
     };
 
@@ -263,9 +273,10 @@ export const InteractiveSectionBlock: React.FC<
     const startX = e.clientX;
     const startY = e.clientY;
     const baseScale = scale;
+    const zoomScale = getPreviewZoomScale(captureTarget);
 
     const handleMove = (mv: PointerEvent) => {
-      const delta = (mv.clientX - startX + (mv.clientY - startY)) / 200;
+      const delta = ((mv.clientX - startX) + (mv.clientY - startY)) / (200 * zoomScale);
       controls.onUpdateTransform(blockId, {
         scale: clampScale(baseScale + delta),
         offsetX,

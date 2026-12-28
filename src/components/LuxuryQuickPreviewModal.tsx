@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-hong-dao-hoa-anemone-luc-giac':
+      return {
+        envelopeLabel: 'Phong bì hồng đào nắp V buộc dải lụa đào, dấu cụm hoa anemone & rẽ mở dọc 2D mượt mà',
+        galleryLabel: 'Nền giấy hồng đào liền mạch không khung & Album ảnh cưới',
+      };
     case 'vn-hong-phan-co-dau-mau-nuoc':
       return {
         envelopeLabel: 'Phong bì nắp V hồng phấn màu nước đóng dấu sáp ngọc trai & rẽ mở 1:1 siêu mượt',

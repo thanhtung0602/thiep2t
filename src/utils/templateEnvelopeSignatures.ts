@@ -604,6 +604,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
+  'vn-hong-dao-hoa-anemone-luc-giac': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
   'vn-hong-phan-co-dau-mau-nuoc': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',

@@ -700,6 +700,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-hong-dao-hoa-anemone-luc-giac': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'twin-arch',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'arch-arcade',
+    countdownLayout: 'minimal-hairline',
+  },
   'vn-hong-phan-co-dau-mau-nuoc': {
     sectionOrder: ORDER_COUPLE_FIRST,
     coupleLayout: 'twin-arch',

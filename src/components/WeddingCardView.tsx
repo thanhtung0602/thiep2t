@@ -101,6 +101,7 @@ import { BurgundyPolygonFloralCardView } from './BurgundyPolygonFloralCardView';
 import { IvoryOrganzaBowCardView } from './IvoryOrganzaBowCardView';
 import { NewspaperWeddingPostCardView } from './NewspaperWeddingPostCardView';
 import { BlushWatercolorBrideCardView } from './BlushWatercolorBrideCardView';
+import { PeachAnemoneHexagonCardView } from './PeachAnemoneHexagonCardView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2722,8 +2723,16 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
   }
 
   if (
+    resolvedLayout === 'vn-hong-dao-hoa-anemone-luc-giac' ||
+    props.card.templateName === 'Hồng Đào Hoa Anemone — Khung Lục Giác & Lụa Đào'
+  ) {
+    return <PeachAnemoneHexagonCardView {...props} />;
+  }
+
+  if (
     resolvedLayout === 'vn-hong-phan-co-dau-mau-nuoc' ||
-    props.card.templateName === 'Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào'
+    props.card.templateName === 'Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào' ||
+    props.card.templateName === 'Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước'
   ) {
     return <BlushWatercolorBrideCardView {...props} />;
   }

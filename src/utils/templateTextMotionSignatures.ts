@@ -494,6 +494,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'romantic-bloom-float', 'breath-bloom', 'silk-sway', 'wave-words',
     'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.2,
   ]),
+  'vn-hong-dao-hoa-anemone-luc-giac': sig([
+    'romantic-bloom-float', 'breath-bloom', 'silk-sway', 'wave-words',
+    'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.1,
+  ]),
 };
 
 /**

@@ -4427,6 +4427,118 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Đào Hoa Anemone — Khung Lục Giác & Lụa Đào */}
+      {layout === 'vn-hong-dao-hoa-anemone-luc-giac' && (
+        <div
+          style={{
+            backgroundColor: '#FCEAE2',
+            backgroundImage: 'url("/images/vn-wedding/peach-apricot-cotton-bg.webp")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'top center',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-3 py-3 text-center text-[#3F332E]"
+        >
+          {/* Top-Right Soft Floral Whisper */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/peach-anemone-floral-corner.webp"
+            alt=""
+            className={`pointer-events-none absolute -right-2 -top-2 z-10 rotate-180 object-contain opacity-65 ${
+              compact ? 'w-14' : 'w-20'
+            }`}
+          />
+
+          {/* Elongated Geometric Hexagon Frame Directly on Peach Paper */}
+          <svg
+            viewBox="0 0 200 265"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 z-10 h-[calc(100%-20px)] w-[calc(100%-20px)]"
+          >
+            <polygon
+              points="100,8 186,60 186,205 100,257 14,205 14,60"
+              fill="rgba(255,253,250,0.62)"
+              stroke="#D9B4A1"
+              strokeWidth="1.25"
+            />
+            <polygon
+              points="100,14 180,63 180,202 100,251 20,202 20,63"
+              stroke="#E6C9B9"
+              strokeWidth="0.75"
+            />
+          </svg>
+
+          {/* Bottom-Left Signature Watercolor Peach Roses & White Dark-Centered Anemones */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/peach-anemone-floral-corner.webp"
+            alt=""
+            className={`pointer-events-none absolute -bottom-1.5 -left-1.5 z-20 object-contain ${
+              compact ? 'w-20' : 'w-28'
+            }`}
+          />
+
+          {/* Center Typography Inside Hexagon */}
+          <div className="relative z-30 flex flex-col items-center px-2">
+            <svg viewBox="0 0 48 26" fill="none" aria-hidden="true" className={compact ? 'mb-0.5 h-3.5 w-7' : 'mb-1 h-4.5 w-9'}>
+              <circle cx="19" cy="15" r="7.5" stroke="#C89348" strokeWidth="1.7" />
+              <circle cx="29" cy="15" r="7.5" stroke="#C89348" strokeWidth="1.7" />
+              <polygon points="19,4.5 21.5,7 19,9.2 16.5,7" fill="#FFFDF8" stroke="#C89348" strokeWidth="1" />
+            </svg>
+
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-none text-[#4A3C37] ${compact ? 'text-[11px]' : 'text-[15.5px]'}`}
+            >
+              Save the Date
+            </p>
+
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`mt-1 leading-[1.08] text-[#C23F42] ${compact ? 'text-[13.5px]' : 'text-[19px]'}`}
+            >
+              {brideName}
+            </p>
+            <span className={`leading-none text-[#C23F42] ${compact ? 'text-[7px]' : 'text-[9px]'}`}>
+              ♥
+            </span>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-[1.08] text-[#C23F42] ${compact ? 'text-[13.5px]' : 'text-[19px]'}`}
+            >
+              {groomName}
+            </p>
+
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 font-bold tracking-[0.18em] text-[#5B443C] ${
+                compact ? 'text-[6px]' : 'text-[8.5px]'
+              }`}
+            >
+              24.12.2027
+            </p>
+
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1.5 font-bold uppercase tracking-[0.16em] text-[#4E3D37] ${
+                compact ? 'text-[4.6px]' : 'text-[6px]'
+              }`}
+            >
+              TRÂN TRỌNG KÍNH MỜI
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-0.5 font-bold text-[#C23F42] ${compact ? 'text-[5.5px]' : 'text-[7.5px]'}`}
+            >
+              Quý Khách &amp; Gia Đình
+            </p>
+            <div className={`mt-0.5 border-b border-dotted border-[#C49682] ${compact ? 'w-14' : 'w-20'}`} />
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước */}
       {layout === 'vn-hong-phan-co-dau-mau-nuoc' && (
         <div

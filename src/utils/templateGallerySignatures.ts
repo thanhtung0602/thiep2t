@@ -1034,6 +1034,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Thạch Anh & Ngọc Trai',
     intervalMs: 4400,
   },
+  'vn-hong-dao-hoa-anemone-luc-giac': {
+    transition: 'iris-circle-bloom',
+    frame: 'cathedral-arch',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Khoảnh Khắc Hồng Đào & Anemone',
+    intervalMs: 4200,
+  },
   'vn-hong-phan-co-dau-mau-nuoc': {
     transition: 'iris-circle-bloom',
     frame: 'cathedral-arch',
@@ -1225,6 +1233,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-no-lua-trang-co-hoa-toi-gian': 'diamond-carousel-3d',
   'vn-bao-cuoi-the-wedding-post': 'editorial-split-duo',
   'vn-hong-phan-co-dau-mau-nuoc': 'arch-gallery-colonade',
+  'vn-hong-dao-hoa-anemone-luc-giac': 'arch-gallery-colonade',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

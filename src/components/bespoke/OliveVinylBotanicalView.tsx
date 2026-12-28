@@ -657,7 +657,14 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   // Reset local playlist override whenever the card's configured music track changes in Studio
   useEffect(() => {
     setSelectedPlaylistTrackId(null);
-  }, [card.music?.trackId, card.music?.customAudioUrl]);
+  }, [
+    card.music?.trackId,
+    card.music?.source,
+    card.music?.youtubeVideoId,
+    card.music?.spotifyTrackId,
+    card.music?.embedUrl,
+    card.music?.customAudioUrl,
+  ]);
 
   useEffect(() => {
     setCountdown(computeCountdown(card.targetIsoDate));

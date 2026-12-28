@@ -527,6 +527,7 @@ class RomanticMusicPlayer {
   private ytReady = false;
   private ytApiLoading = false;
   private ytLoadedVideoId: string | null = null;
+  private ytLoadedStartSec = 0;
   private ytActive = false;
   private ytPendingAction: {
     videoId: string;
@@ -541,6 +542,7 @@ class RomanticMusicPlayer {
   private isPlaying = false;
   private noteIndex = 0;
   private currentTrackId = 'canon-ivory';
+  private currentPlaybackSignature = '';
   private sessionToken = 0;
   private listeners = new Set<PlaybackListener>();
   private pendingAutoPlay: {
@@ -617,20 +619,37 @@ class RomanticMusicPlayer {
   }
 
   /**
-   * If YouTube fails to enter PLAYING state within 5.5s (e.g., restricted VEVO embed,
-   * AdBlock filter, or network drop), gracefully falls back to built-in studio wedding audio
-   * so guests never hear silence.
+   * If YouTube fails to enter PLAYING state (e.g., restricted VEVO embed, AdBlock filter,
+   * or network drop), gracefully retries once during buffering/init before falling back
+   * so slow mobile connections never cut off the user's chosen song prematurely.
    */
-  private armYouTubeWatchdog(token: number) {
+  private armYouTubeWatchdog(token: number, attempt = 1) {
     this.clearYouTubeWatchdog();
+    const delayMs = attempt === 1 ? 6500 : 6500;
     this.ytWatchdogTimer = window.setTimeout(() => {
       this.ytWatchdogTimer = null;
       if (token !== this.sessionToken || !this.ytActive || !this.isPlaying) return;
+      let state: number | undefined;
       try {
-        const state = this.ytPlayer?.getPlayerState?.();
+        state = this.ytPlayer?.getPlayerState?.();
         if (state === 1) return; // Already PLAYING!
       } catch {
-        // Proceed with fallback
+        // Check grace retry below
+      }
+      // If YouTube iframe API is still initializing or video is actively buffering/cued on first check,
+      // nudge playVideo() and grant a second grace window instead of replacing the user's song!
+      if (attempt === 1 && (!this.ytReady || state === 3 || state === -1 || state === 5 || state === undefined)) {
+        if (this.ytReady && this.ytPlayer) {
+          try {
+            this.ytPlayer.unMute?.();
+            this.ytPlayer.setVolume?.(86);
+            this.ytPlayer.playVideo?.();
+          } catch {
+            // Ignore retry nudge error
+          }
+        }
+        this.armYouTubeWatchdog(token, 2);
+        return;
       }
       this.ytActive = false;
       try {
@@ -640,8 +659,10 @@ class RomanticMusicPlayer {
       } catch {
         // Ignore cleanup
       }
+      this.ytLoadedVideoId = null;
+      this.ytLoadedStartSec = 0;
       this.startInternal('madly-deeply', undefined, false);
-    }, 5500);
+    }, delayMs);
   }
 
   private loadYouTubeIframeApi(onReady: () => void) {
@@ -742,8 +763,14 @@ class RomanticMusicPlayer {
           this.ytPlayer.setVolume?.(86);
           this.armYouTubeWatchdog(token);
         }
-        if (this.ytLoadedVideoId !== videoId) {
+        const playerState = this.ytPlayer.getPlayerState?.();
+        const needsReload =
+          this.ytLoadedVideoId !== videoId ||
+          this.ytLoadedStartSec !== startSeconds ||
+          (shouldPlay && playerState !== 1 && playerState !== 2 && playerState !== 3);
+        if (needsReload) {
           this.ytLoadedVideoId = videoId;
+          this.ytLoadedStartSec = startSeconds;
           if (shouldPlay) {
             this.ytPlayer.loadVideoById({ videoId, startSeconds });
             this.ytPlayer.playVideo();
@@ -793,6 +820,7 @@ class RomanticMusicPlayer {
       const initialStart = this.ytPendingAction.startSeconds || startSeconds || 0;
       const initialAutoPlay = this.ytPendingAction.play ? 1 : 0;
       this.ytLoadedVideoId = initialVideoId;
+      this.ytLoadedStartSec = initialStart;
 
       this.ytPlayer = new window.YT.Player(mountEl, {
         width: '200',
@@ -850,8 +878,12 @@ class RomanticMusicPlayer {
                 ev.target.unMute?.();
                 ev.target.setVolume?.(86);
               }
-              if (pending.videoId !== this.ytLoadedVideoId) {
+              if (
+                pending.videoId !== this.ytLoadedVideoId ||
+                pending.startSeconds !== this.ytLoadedStartSec
+              ) {
                 this.ytLoadedVideoId = pending.videoId;
+                this.ytLoadedStartSec = pending.startSeconds;
                 if (pending.play) {
                   ev.target.loadVideoById({
                     videoId: pending.videoId,
@@ -913,11 +945,16 @@ class RomanticMusicPlayer {
               }
             }
           },
-          onError: () => {
+          onError: (ev) => {
             // If YouTube owner restricted embedding or video is unavailable, fall back cleanly to built-in romantic audio
             this.clearYouTubeWatchdog();
             if (!this.ytActive) return;
+            if (typeof console !== 'undefined' && console.warn) {
+              console.warn('[Thiep 2T Music] YouTube embed playback error code:', ev?.data);
+            }
             this.ytActive = false;
+            this.ytLoadedVideoId = null;
+            this.ytLoadedStartSec = 0;
             this.startInternal('madly-deeply', undefined, false);
           },
         },
@@ -1296,6 +1333,30 @@ class RomanticMusicPlayer {
     }
   }
 
+  private buildPlaybackSignature(
+    trackId: string,
+    customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ): string {
+    const resolvedYt = this.resolveYoutubeVideoId(trackId, youtubeVideoId) || '';
+    const { start, end } = this.normalizeClipRange(clip);
+    return `${trackId}|${resolvedYt}|${customAudioUrl || ''}|${start}|${end ?? ''}`;
+  }
+
+  public matchesActiveTrack(
+    trackId: string,
+    customAudioUrl?: string,
+    youtubeVideoId?: string,
+    clip?: MusicClipRange
+  ): boolean {
+    if (!this.isPlaying) return false;
+    return (
+      this.currentPlaybackSignature ===
+      this.buildPlaybackSignature(trackId, customAudioUrl, youtubeVideoId, clip)
+    );
+  }
+
   private startInternal(
     trackId = 'canon-ivory',
     customAudioUrl?: string,
@@ -1303,11 +1364,13 @@ class RomanticMusicPlayer {
     youtubeVideoId?: string,
     clip?: MusicClipRange
   ) {
-    if (autoMode && this.isPlaying && this.currentTrackId === trackId) {
+    const nextSignature = this.buildPlaybackSignature(trackId, customAudioUrl, youtubeVideoId, clip);
+    if (autoMode && this.isPlaying && this.currentPlaybackSignature === nextSignature) {
       return;
     }
     this.stop();
     const token = ++this.sessionToken;
+    this.currentPlaybackSignature = nextSignature;
     const { start: clipStart, end: clipEnd } = this.normalizeClipRange(clip);
     this.clipStartSec = clipStart;
     this.clipEndSec = clipEnd;
@@ -1487,8 +1550,11 @@ class RomanticMusicPlayer {
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;
     this.isPlaying = false;
+    this.currentPlaybackSignature = '';
     this.ytActive = false;
     this.ytPendingAction = null;
+    this.ytLoadedVideoId = null;
+    this.ytLoadedStartSec = 0;
     if (this.timerId !== null) {
       window.clearTimeout(this.timerId);
       this.timerId = null;

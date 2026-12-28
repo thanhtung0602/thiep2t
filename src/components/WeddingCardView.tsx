@@ -642,7 +642,17 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     setIsEnvelopeZooming(false);
     if (card.music.enabled && !isPreview && !userMutedRef.current && !resolvedSpotifyTrackId) {
       musicPlayer.unlockAudioContext();
-      if (!musicPlayer.getPlayingState()) {
+      if (
+        !musicPlayer.matchesActiveTrack(
+          resolvedTrackId,
+          resolvedCustomAudioUrl,
+          resolvedYoutubeVideoId,
+          {
+            startSeconds: resolvedClipStart,
+            endSeconds: resolvedClipEnd,
+          }
+        )
+      ) {
         musicPlayer.start(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
           startSeconds: resolvedClipStart,
           endSeconds: resolvedClipEnd,

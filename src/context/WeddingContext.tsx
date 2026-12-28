@@ -19,6 +19,7 @@ import {
 } from '../types/wedding';
 import { slugifyVietnamese } from '../utils/slugify';
 import { getCardVipRestriction } from '../utils/vipRules';
+import { normalizeMusicConfig } from '../utils/officialMusicEmbed';
 import {
   BESPOKE_TEMPLATE_REGISTRY,
   formatVndPrice,
@@ -86,10 +87,10 @@ function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardDa
       ...DEFAULT_WEDDING_CARD.bride,
       ...(raw.bride || {}),
     },
-    music: {
+    music: normalizeMusicConfig({
       ...DEFAULT_WEDDING_CARD.music,
       ...(raw.music || {}),
-    },
+    }),
     bankGroom: {
       ...DEFAULT_WEDDING_CARD.bankGroom,
       ...(raw.bankGroom || {}),
@@ -550,6 +551,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
       }
 
+      publishedCard = normalizeCardData(publishedCard);
       setDraft(publishedCard);
       setCards((prev) => ({
         ...prev,
@@ -621,8 +623,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
 
       if (remoteCard) {
-        setCards((prev) => ({ ...prev, [slug]: remoteCard }));
-        return remoteCard;
+        const normalizedRemote = normalizeCardData(remoteCard);
+        setCards((prev) => ({ ...prev, [slug]: normalizedRemote }));
+        return normalizedRemote;
       }
     } catch {
       // Fallback to local state

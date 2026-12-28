@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -126,6 +126,7 @@ import { exportGuestListToExcel } from '../utils/excelExport';
 import { CARD_FONT_OPTIONS, ensureAllStudioFontsLoaded } from '../utils/fontCatalog';
 import { getCardVipRestriction } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
+import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
 import { usePageSeo } from '../utils/seo';
 import { copyTextSafely, slugifyVietnamese } from '../utils/slugify';
@@ -352,30 +353,40 @@ const StandardCreateEditorPage: React.FC = () => {
   }, []);
 
   // Pre-warm the card's selected music when entering Studio (never stomp over an already-playing user-clicked track!)
+  const studioMusicSpec = useMemo(() => resolveMusicPlaybackSpec(draft.music), [draft.music]);
   const studioTrackId =
-    !isVip && draft.music.trackId === 'custom' ? 'yt-em-dong-y-i-do' : draft.music.trackId;
-  const studioCustomAudioUrl = isVip ? draft.music.customAudioUrl : undefined;
-  const studioYoutubeVideoId = draft.music.youtubeVideoId;
+    !isVip && studioMusicSpec.source === 'custom' ? 'yt-em-dong-y-i-do' : studioMusicSpec.trackId;
+  const studioCustomAudioUrl =
+    isVip && studioMusicSpec.source === 'custom' ? studioMusicSpec.customAudioUrl : undefined;
+  const studioYoutubeVideoId =
+    studioMusicSpec.source === 'youtube' ? studioMusicSpec.youtubeVideoId : undefined;
+  const studioClipStart = studioMusicSpec.startSeconds;
+  const studioClipEnd = studioMusicSpec.endSeconds;
 
   useEffect(() => {
-    if (!draft.music.enabled || draft.music.source === 'spotify') {
+    if (!draft.music.enabled || studioMusicSpec.source === 'spotify') {
       musicPlayer.stop();
       return;
     }
     if (studioMusicMutedRef.current) return;
-    // If user just clicked a song or "Gắn nhạc", keep that live playback running without calling stop()!
-    if (musicPlayer.getPlayingState() && musicPlayer.getCurrentTrackId() === studioTrackId) {
+    // If user just clicked a song or "Gắn nhạc", keep that exact live playback running without calling stop()!
+    if (
+      musicPlayer.matchesActiveTrack(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
+        startSeconds: studioClipStart,
+        endSeconds: studioClipEnd,
+      })
+    ) {
       return;
     }
     musicPlayer.prepare(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
-      startSeconds: draft.music.startSeconds,
-      endSeconds: draft.music.endSeconds,
+      startSeconds: studioClipStart,
+      endSeconds: studioClipEnd,
     });
   }, [
     draft.music.enabled,
-    draft.music.source,
-    draft.music.startSeconds,
-    draft.music.endSeconds,
+    studioMusicSpec.source,
+    studioClipStart,
+    studioClipEnd,
     studioTrackId,
     studioCustomAudioUrl,
     studioYoutubeVideoId,
@@ -1024,8 +1035,8 @@ const StandardCreateEditorPage: React.FC = () => {
     } else {
       studioMusicMutedRef.current = false;
       musicPlayer.start(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
-        startSeconds: draft.music.startSeconds,
-        endSeconds: draft.music.endSeconds,
+        startSeconds: studioClipStart,
+        endSeconds: studioClipEnd,
       });
       setPreviewingTrackId(studioTrackId);
     }
@@ -2355,8 +2366,8 @@ const StandardCreateEditorPage: React.FC = () => {
                                         prev.music.trackId === 'canon-ivory' ||
                                         prev.music.trackId === 'bridal-chorus'
                                           ? {
-                                              ...prev.music,
                                               enabled: true,
+                                              source: 'builtin',
                                               trackId: 'happy-birthday',
                                               trackTitle: 'Chúc Mừng Sinh Nhật (Happy Birthday Piano)',
                                             }

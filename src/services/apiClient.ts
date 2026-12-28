@@ -254,6 +254,7 @@ export class RestWeddingApiClient {
     if (editToken) headers['X-Card-Edit-Token'] = editToken;
     if (unlockToken) headers['X-Card-Unlock-Token'] = unlockToken;
     return this.request<WeddingCardData>(`/cards/public/${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
       headers: Object.keys(headers).length > 0 ? headers : undefined,
     });
   }
@@ -274,7 +275,9 @@ export class RestWeddingApiClient {
   }
 
   listUserCards() {
-    return this.request<WeddingCardData[]>('/cards/mine');
+    return this.request<WeddingCardData[]>('/cards/mine', {
+      cache: 'no-store',
+    });
   }
 
   async upsertCard(card: WeddingCardData): Promise<WeddingCardData> {

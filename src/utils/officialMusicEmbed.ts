@@ -291,6 +291,80 @@ export const OFFICIAL_YOUTUBE_ID_BY_TRACK_ID: Record<string, string> =
     return acc;
   }, {});
 
+export function normalizeMusicConfig(music?: Partial<MusicConfig> | null): MusicConfig {
+  const enabled = music?.enabled ?? true;
+  const trackId =
+    typeof music?.trackId === 'string' && music.trackId.trim()
+      ? music.trackId.trim()
+      : 'canon-ivory';
+  const trackTitle =
+    typeof music?.trackTitle === 'string' ? music.trackTitle : 'Khúc Nhạc Hôn Lễ (Canon in D Piano)';
+
+  const rawStart = Number(music?.startSeconds);
+  const startSeconds =
+    Number.isFinite(rawStart) && rawStart > 0 ? Math.min(1800, Math.floor(rawStart)) : undefined;
+  const rawEnd = Number(music?.endSeconds);
+  const endSeconds =
+    Number.isFinite(rawEnd) && rawEnd >= (startSeconds ?? 0) + 5
+      ? Math.min(1800, Math.floor(rawEnd))
+      : undefined;
+
+  const spec = resolveMusicPlaybackSpec({
+    ...music,
+    enabled,
+    trackId,
+    trackTitle,
+    startSeconds,
+    endSeconds,
+  });
+
+  if (spec.source === 'spotify' && spec.spotifyTrackId) {
+    return {
+      enabled,
+      source: 'spotify',
+      trackId: spec.trackId,
+      trackTitle,
+      spotifyTrackId: spec.spotifyTrackId,
+      embedUrl: `https://open.spotify.com/track/${spec.spotifyTrackId}`,
+    };
+  }
+
+  if (spec.source === 'youtube' && spec.youtubeVideoId) {
+    return {
+      enabled,
+      source: 'youtube',
+      trackId: spec.trackId,
+      trackTitle,
+      youtubeVideoId: spec.youtubeVideoId,
+      embedUrl: `https://www.youtube.com/watch?v=${spec.youtubeVideoId}`,
+      ...(spec.startSeconds > 0 ? { startSeconds: spec.startSeconds } : {}),
+      ...(spec.endSeconds !== undefined ? { endSeconds: spec.endSeconds } : {}),
+    };
+  }
+
+  if (spec.source === 'custom' && spec.customAudioUrl) {
+    return {
+      enabled,
+      source: 'custom',
+      trackId: 'custom',
+      trackTitle,
+      customAudioUrl: spec.customAudioUrl,
+      ...(music?.customFileName ? { customFileName: music.customFileName } : {}),
+      ...(spec.startSeconds > 0 ? { startSeconds: spec.startSeconds } : {}),
+      ...(spec.endSeconds !== undefined ? { endSeconds: spec.endSeconds } : {}),
+    };
+  }
+
+  return {
+    enabled,
+    source: 'builtin',
+    trackId: spec.trackId,
+    trackTitle,
+    ...(spec.startSeconds > 0 ? { startSeconds: spec.startSeconds } : {}),
+    ...(spec.endSeconds !== undefined ? { endSeconds: spec.endSeconds } : {}),
+  };
+}
+
 export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
   source: MusicSourceType;
   trackId: string;
@@ -300,7 +374,11 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
   startSeconds: number;
   endSeconds?: number;
 } {
-  const trackId = music?.trackId || 'yt-em-dong-y-i-do';
+  const trackId =
+    typeof music?.trackId === 'string' && music.trackId.trim()
+      ? music.trackId.trim()
+      : 'yt-em-dong-y-i-do';
+  const explicitSource = music?.source;
   const rawStart = Number(music?.startSeconds);
   const startSeconds =
     Number.isFinite(rawStart) && rawStart > 0 ? Math.min(1800, Math.floor(rawStart)) : 0;
@@ -310,8 +388,50 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       ? Math.min(1800, Math.floor(rawEnd))
       : undefined;
 
-  // 1. Explicit Spotify Track
-  if (music?.spotifyTrackId && SPOTIFY_TRACK_ID_RE.test(music.spotifyTrackId)) {
+  // 0. Honor explicit 'builtin' source so stale youtubeVideoId/spotifyTrackId/embedUrl can NEVER hijack it
+  if (
+    explicitSource === 'builtin' &&
+    !OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId] &&
+    !trackId.startsWith('yt-') &&
+    !trackId.startsWith('sp-') &&
+    trackId !== 'custom'
+  ) {
+    return {
+      source: 'builtin',
+      trackId,
+      startSeconds,
+      endSeconds,
+    };
+  }
+
+  // 0b. Honor explicit 'custom' source when customAudioUrl is present
+  if ((explicitSource === 'custom' || trackId === 'custom') && music?.customAudioUrl) {
+    return {
+      source: 'custom',
+      trackId: 'custom',
+      customAudioUrl: music.customAudioUrl,
+      startSeconds,
+      endSeconds,
+    };
+  }
+
+  // 1. Curated Official YouTube Track (always prefer verified catalog ID over stale draft cache!)
+  if (OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId]) {
+    return {
+      source: 'youtube',
+      trackId,
+      youtubeVideoId: OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId],
+      startSeconds,
+      endSeconds,
+    };
+  }
+
+  // 2. Explicit Spotify Track
+  if (
+    explicitSource !== 'youtube' &&
+    music?.spotifyTrackId &&
+    SPOTIFY_TRACK_ID_RE.test(music.spotifyTrackId)
+  ) {
     return {
       source: 'spotify',
       trackId,
@@ -320,7 +440,7 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
       endSeconds,
     };
   }
-  if (music?.source === 'spotify' && music.embedUrl) {
+  if (explicitSource === 'spotify' && music?.embedUrl) {
     const parsed = parseOfficialMusicInput(music.embedUrl);
     if (parsed?.source === 'spotify' && parsed.spotifyTrackId) {
       return {
@@ -333,49 +453,41 @@ export function resolveMusicPlaybackSpec(music?: Partial<MusicConfig> | null): {
     }
   }
 
-  // 2. Curated Official YouTube Track (always prefer verified catalog ID over stale draft cache!)
-  if (OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId]) {
-    return {
-      source: 'youtube',
-      trackId,
-      youtubeVideoId: OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId],
-      startSeconds,
-      endSeconds,
-    };
-  }
-  const normalizedExplicitYt = normalizeOfficialYoutubeVideoId(music?.youtubeVideoId);
-  if (normalizedExplicitYt) {
-    return {
-      source: 'youtube',
-      trackId,
-      youtubeVideoId: normalizedExplicitYt,
-      startSeconds,
-      endSeconds,
-    };
-  }
-  if (music?.embedUrl) {
-    const parsed = parseOfficialMusicInput(music.embedUrl);
-    const normalizedParsed = normalizeOfficialYoutubeVideoId(parsed?.youtubeVideoId);
-    if (parsed?.source === 'youtube' && normalizedParsed) {
+  // 3. Explicit Custom YouTube Track ID or embedUrl
+  if (explicitSource !== 'spotify') {
+    const normalizedExplicitYt = normalizeOfficialYoutubeVideoId(music?.youtubeVideoId);
+    if (normalizedExplicitYt) {
       return {
         source: 'youtube',
         trackId,
-        youtubeVideoId: normalizedParsed,
-        startSeconds: startSeconds || parsed.startSeconds || 0,
+        youtubeVideoId: normalizedExplicitYt,
+        startSeconds,
         endSeconds,
       };
     }
-  }
-
-  // 3. Legacy / Custom Uploaded Audio
-  if (trackId === 'custom' && music?.customAudioUrl) {
-    return {
-      source: 'custom',
-      trackId: 'custom',
-      customAudioUrl: music.customAudioUrl,
-      startSeconds,
-      endSeconds,
-    };
+    if (music?.embedUrl) {
+      const parsed = parseOfficialMusicInput(music.embedUrl);
+      if (parsed?.source === 'youtube') {
+        const normalizedParsed = normalizeOfficialYoutubeVideoId(parsed.youtubeVideoId);
+        if (normalizedParsed) {
+          return {
+            source: 'youtube',
+            trackId,
+            youtubeVideoId: normalizedParsed,
+            startSeconds: startSeconds || parsed.startSeconds || 0,
+            endSeconds,
+          };
+        }
+      } else if (parsed?.source === 'spotify' && parsed.spotifyTrackId && !explicitSource) {
+        return {
+          source: 'spotify',
+          trackId,
+          spotifyTrackId: parsed.spotifyTrackId,
+          startSeconds,
+          endSeconds,
+        };
+      }
+    }
   }
 
   // 4. Built-in Royalty-Free CC Track

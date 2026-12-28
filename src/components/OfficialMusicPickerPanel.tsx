@@ -42,6 +42,27 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
   const isOlive = accentVariant === 'olive';
   const activeSpec = useMemo(() => resolveMusicPlaybackSpec(music), [music]);
 
+  // Keep pasted link field synchronized when user switches templates or loads another card
+  useEffect(() => {
+    const nextLink =
+      music.embedUrl ||
+      (activeSpec.source === 'youtube' && activeSpec.youtubeVideoId
+        ? `https://www.youtube.com/watch?v=${activeSpec.youtubeVideoId}`
+        : '') ||
+      (activeSpec.source === 'spotify' && activeSpec.spotifyTrackId
+        ? `https://open.spotify.com/track/${activeSpec.spotifyTrackId}`
+        : '');
+    setLinkInput(nextLink);
+    setLinkError(null);
+  }, [
+    music.trackId,
+    music.source,
+    music.embedUrl,
+    activeSpec.source,
+    activeSpec.youtubeVideoId,
+    activeSpec.spotifyTrackId,
+  ]);
+
   // Sync live playback position & total track duration so the highlight segment slider matches the real song!
   useEffect(() => {
     const sync = () => {
@@ -82,14 +103,10 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
     return MUSIC_TRACKS;
   }, [filter]);
 
-  const handleApplyOfficialLink = () => {
-    const parsed = parseOfficialMusicInput(linkInput);
-    if (!parsed) {
-      setLinkError('Gắn link thất bại');
-      setLinkSuccess(null);
-      return;
-    }
-
+  const applyParsedOfficialLink = (
+    parsed: NonNullable<ReturnType<typeof parseOfficialMusicInput>>,
+    autoStartPreview = true
+  ) => {
     setLinkError(null);
     if (parsed.source === 'youtube' && parsed.youtubeVideoId) {
       const customId = `yt-custom-${parsed.youtubeVideoId}`;
@@ -112,10 +129,12 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         customFileName: undefined,
       });
       setLiveDurationSec(0);
-      musicPlayer.start(customId, undefined, parsed.youtubeVideoId, {
-        startSeconds: parsedStart,
-      });
-      onPreviewStateChange?.(customId);
+      if (autoStartPreview) {
+        musicPlayer.start(customId, undefined, parsed.youtubeVideoId, {
+          startSeconds: parsedStart,
+        });
+        onPreviewStateChange?.(customId);
+      }
       setLinkSuccess(
         'Đã gắn link thành công — Phát trực tiếp từ YouTube (không lưu trữ MP3 trên hệ thống)'
       );
@@ -134,12 +153,50 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
         youtubeVideoId: undefined,
         spotifyTrackId: parsed.spotifyTrackId,
         embedUrl: parsed.canonicalUrl,
+        startSeconds: undefined,
+        endSeconds: undefined,
         customAudioUrl: undefined,
         customFileName: undefined,
       });
       setLinkSuccess(
         'Đã gắn link thành công — Phát trực tiếp từ Spotify (không lưu trữ MP3 trên hệ thống)'
       );
+    }
+  };
+
+  const handleApplyOfficialLink = (rawOverride?: string) => {
+    const raw = rawOverride ?? linkInput;
+    const parsed = parseOfficialMusicInput(raw);
+    if (!parsed) {
+      setLinkError('Gắn link thất bại — Vui lòng dán link YouTube hoặc Spotify hợp lệ');
+      setLinkSuccess(null);
+      return;
+    }
+    applyParsedOfficialLink(parsed, true);
+  };
+
+  const handleLinkInputChange = (nextVal: string) => {
+    setLinkInput(nextVal);
+    setLinkError(null);
+    const trimmed = nextVal.trim();
+    // Auto-apply complete pasted URLs so users never forget to press "Gắn nhạc" before publishing!
+    const looksLikeFullUrl =
+      /^(?:https?:\/\/|spotify:track:|(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|open\.spotify\.com)\/)/i.test(
+        trimmed
+      );
+    if (!looksLikeFullUrl) return;
+    const parsed = parseOfficialMusicInput(trimmed);
+    if (!parsed) return;
+    const alreadyActive =
+      (parsed.source === 'youtube' &&
+        activeSpec.source === 'youtube' &&
+        activeSpec.youtubeVideoId === parsed.youtubeVideoId &&
+        (parsed.startSeconds ?? 0) === activeSpec.startSeconds) ||
+      (parsed.source === 'spotify' &&
+        activeSpec.source === 'spotify' &&
+        activeSpec.spotifyTrackId === parsed.spotifyTrackId);
+    if (!alreadyActive) {
+      applyParsedOfficialLink(parsed, true);
     }
   };
 
@@ -163,6 +220,8 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
     setLiveDurationSec(0);
     if (isYt && track.youtubeVideoId) {
       setLinkInput(`https://www.youtube.com/watch?v=${track.youtubeVideoId}`);
+    } else {
+      setLinkInput('');
     }
     // Start playing immediately inside the user's click gesture so sound plays right away!
     musicPlayer.start(track.id, undefined, isYt ? track.youtubeVideoId : undefined);
@@ -196,7 +255,13 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
       onPreviewStateChange?.(null);
       return;
     }
-    const useClip = track.id === activeSpec.trackId ? { startSeconds: clipStart, endSeconds: clipEnd } : undefined;
+    // If user presses Play on a different track, also select it for the card so what they hear
+    // playing in the studio is ALWAYS the exact track saved when they click Publish!
+    if (music.trackId !== track.id) {
+      handleSelectCatalogTrack(track);
+      return;
+    }
+    const useClip = { startSeconds: clipStart, endSeconds: clipEnd };
     musicPlayer.start(track.id, undefined, track.youtubeVideoId, useClip);
     onPreviewStateChange?.(track.id);
   };
@@ -256,6 +321,31 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
 
       {music.enabled && (
         <>
+          {/* Active Selected Track Banner */}
+          <div
+            className={`mt-2.5 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[11px] ${accentBorder} ${accentSoftBg}`}
+          >
+            <div className="min-w-0">
+              <p className="text-[9.5px] font-bold uppercase tracking-wider text-[#7A7065]">
+                Nhạc sẽ phát khi xuất bản
+              </p>
+              <p className="truncate font-bold text-[#24211E]">
+                {music.trackTitle?.trim() ||
+                  MUSIC_TRACKS.find((t) => t.id === activeSpec.trackId)?.title ||
+                  'Nhạc nền đám cưới'}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-white/90 px-2 py-0.5 text-[9.5px] font-bold text-[#5C5349] shadow-2xs">
+              {activeSpec.source === 'youtube'
+                ? 'YouTube'
+                : activeSpec.source === 'spotify'
+                  ? 'Spotify'
+                  : activeSpec.source === 'custom'
+                    ? 'Tệp riêng'
+                    : 'Hòa tấu / CC'}
+            </span>
+          </div>
+
           {/* Custom Track Title Display Input */}
           <div className="mt-3">
             <label className="mb-1 block text-[11px] font-medium text-[#6C6257]">
@@ -280,7 +370,23 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
               <input
                 type="url"
                 value={linkInput}
-                onChange={(e) => setLinkInput(e.target.value)}
+                onChange={(e) => handleLinkInputChange(e.target.value)}
+                onBlur={() => {
+                  const trimmed = linkInput.trim();
+                  if (!trimmed) return;
+                  const parsed = parseOfficialMusicInput(trimmed);
+                  if (!parsed) return;
+                  const alreadyActive =
+                    (parsed.source === 'youtube' &&
+                      activeSpec.source === 'youtube' &&
+                      activeSpec.youtubeVideoId === parsed.youtubeVideoId) ||
+                    (parsed.source === 'spotify' &&
+                      activeSpec.source === 'spotify' &&
+                      activeSpec.spotifyTrackId === parsed.spotifyTrackId);
+                  if (!alreadyActive) {
+                    applyParsedOfficialLink(parsed, false);
+                  }
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -292,7 +398,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
               />
               <button
                 type="button"
-                onClick={handleApplyOfficialLink}
+                onClick={() => handleApplyOfficialLink()}
                 className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-[11px] font-bold transition ${accentBtn}`}
               >
                 Gắn nhạc

@@ -252,6 +252,7 @@ const CORE_SCHEMA_STATEMENTS = [
     music_track_title TEXT NOT NULL,
     custom_audio_url TEXT,
     custom_file_name TEXT,
+    music_config_json TEXT,
     custom_design_json TEXT,
 
     created_at TEXT NOT NULL,

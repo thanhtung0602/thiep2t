@@ -1059,58 +1059,84 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         }))
       : [],
     music: payload.music
-      ? {
-          enabled: Boolean(payload.music.enabled),
-          trackId:
+      ? (() => {
+          const trackId =
             typeof payload.music.trackId === 'string' && payload.music.trackId.trim()
               ? payload.music.trackId.trim().slice(0, 80)
-              : 'yt-em-dong-y-i-do',
-          trackTitle:
-            typeof payload.music.trackTitle === 'string'
-              ? payload.music.trackTitle.slice(0, 140)
-              : '',
-          source:
+              : 'yt-em-dong-y-i-do';
+          const rawSource =
             payload.music.source === 'youtube' ||
             payload.music.source === 'spotify' ||
             payload.music.source === 'builtin' ||
             payload.music.source === 'custom'
               ? payload.music.source
-              : undefined,
-          youtubeVideoId:
+              : undefined;
+          const validYtId =
             typeof payload.music.youtubeVideoId === 'string' &&
             /^[A-Za-z0-9_-]{11}$/.test(payload.music.youtubeVideoId.trim())
               ? payload.music.youtubeVideoId.trim()
-              : undefined,
-          spotifyTrackId:
+              : undefined;
+          const validSpId =
             typeof payload.music.spotifyTrackId === 'string' &&
             /^[A-Za-z0-9]{22}$/.test(payload.music.spotifyTrackId.trim())
               ? payload.music.spotifyTrackId.trim()
-              : undefined,
-          embedUrl:
+              : undefined;
+          const validEmbedUrl =
             typeof payload.music.embedUrl === 'string' &&
-            /^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|open\.spotify\.com)\//i.test(
+            /^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be|open\.spotify\.com|play\.spotify\.com)\//i.test(
               payload.music.embedUrl.trim()
             )
               ? payload.music.embedUrl.trim().slice(0, 260)
-              : undefined,
-          startSeconds:
+              : undefined;
+          const validCustomUrl = payload.music.customAudioUrl
+            ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
+            : undefined;
+          const validStart =
             payload.music.startSeconds !== undefined
               ? Math.floor(clampFinite(payload.music.startSeconds, 0, 1800, 0))
-              : undefined,
-          endSeconds:
+              : undefined;
+          const validEnd =
             payload.music.endSeconds !== undefined &&
-            Number(payload.music.endSeconds) >=
-              Math.floor(clampFinite(payload.music.startSeconds, 0, 1800, 0)) + 5
+            Number(payload.music.endSeconds) >= (validStart ?? 0) + 5
               ? Math.floor(clampFinite(payload.music.endSeconds, 5, 1800, 0))
-              : undefined,
-          customAudioUrl: payload.music.customAudioUrl
-            ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
-            : undefined,
-          customFileName:
-            typeof payload.music.customFileName === 'string'
-              ? payload.music.customFileName.slice(0, 140)
-              : undefined,
-        }
+              : undefined;
+
+          // Enforce mutually exclusive source fields so stale YouTube/Spotify/custom IDs never bleed across track switches
+          const isBuiltin =
+            rawSource === 'builtin' &&
+            !trackId.startsWith('yt-') &&
+            !trackId.startsWith('sp-') &&
+            trackId !== 'custom';
+          const isSpotify = rawSource === 'spotify' || (!rawSource && Boolean(validSpId));
+          const isCustom =
+            (rawSource === 'custom' || trackId === 'custom') && Boolean(validCustomUrl);
+
+          return {
+            enabled: Boolean(payload.music.enabled),
+            trackId,
+            trackTitle:
+              typeof payload.music.trackTitle === 'string'
+                ? payload.music.trackTitle.slice(0, 140)
+                : '',
+            source: isBuiltin
+              ? 'builtin'
+              : isSpotify
+                ? 'spotify'
+                : isCustom
+                  ? 'custom'
+                  : rawSource || (validYtId || trackId.startsWith('yt-') ? 'youtube' : undefined),
+            youtubeVideoId: !isBuiltin && !isSpotify && !isCustom ? validYtId : undefined,
+            spotifyTrackId: isSpotify ? validSpId : undefined,
+            embedUrl: !isBuiltin && !isCustom ? validEmbedUrl : undefined,
+            startSeconds: !isSpotify ? validStart : undefined,
+            endSeconds: !isSpotify ? validEnd : undefined,
+            customAudioUrl: isCustom ? validCustomUrl : undefined,
+            customFileName:
+              isCustom && typeof payload.music.customFileName === 'string'
+                ? payload.music.customFileName.slice(0, 140)
+                : undefined,
+          };
+        })()
       : payload.music,
     bankGroom: payload.bankGroom
       ? {
@@ -2055,7 +2081,7 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
     return;
   }
 
-  res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.json(stripPasscodeForPublicView(card));
 });
 

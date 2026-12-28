@@ -49,7 +49,7 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
   return (
     <section
       id="thiep-ban-le"
-      className="relative z-10 border-t border-[#E7DEC9] bg-gradient-to-b from-[#F5EFE5] via-[#F7F2E9] to-[#FAF7F2] py-16 sm:py-22"
+      className="relative z-10 border-t border-white/60 bg-transparent py-16 sm:py-22"
     >
       <div className="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
         {/* Refined Atelier Couture Section Header */}
@@ -60,24 +60,24 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-2xl text-center"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D8BE84]/75 bg-[#1F1B18] px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F2D99B] shadow-xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#D8BE84]/75 bg-[#1F1B18]/88 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F2D99B] shadow-xs backdrop-blur-md">
             <Sparkles className="h-3 w-3 text-[#DFBA67]" />
             <span>Atelier Couture • Phiên Bản Bán Lẻ Độc Bản</span>
           </div>
 
           <h2
             style={EDITORIAL_SERIF_STYLE}
-            className="mt-3.5 text-3xl font-semibold tracking-tight text-[#2B231D] sm:text-[42px] sm:leading-[1.12]"
+            className="mt-3.5 text-3xl font-semibold tracking-tight text-[#211914] drop-shadow-[0_1px_12px_rgba(255,255,255,0.75)] sm:text-[42px] sm:leading-[1.12]"
           >
             Bộ Sưu Tập Thiết Kế Riêng
           </h2>
 
-          <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-[#6C5E50] sm:text-sm">
+          <p className="mx-auto mt-2 max-w-xl text-xs font-medium leading-relaxed text-[#46392F] sm:text-sm">
             Mỗi mẫu là một ấn phẩm độc lập với hiệu ứng mở thiệp &amp; bố cục riêng biệt — mua lẻ một lần, sử dụng trọn đời không cần gói VIP.
           </p>
 
-          {/* Subtle Luxury Assurance Strip (replaces repetitive badges on every card) */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-medium text-[#7A6B5B]">
+          {/* Subtle Frosted Luxury Assurance Strip */}
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 rounded-full border border-white/75 bg-white/52 px-5 py-2 text-[11px] font-medium text-[#4A3D32] backdrop-blur-xl">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-1 w-1 rounded-full bg-[#C5A059]" />
               Chạm sửa trực tiếp từng chữ &amp; ảnh
@@ -112,12 +112,12 @@ export const RetailBespokeShowcase: React.FC<RetailBespokeShowcaseProps> = ({
             return (
               <article
                 key={tpl.id}
-                className="group flex w-full max-w-[360px] flex-col overflow-hidden rounded-[24px] border border-[#E7DEC9] bg-white/92 shadow-[0_20px_54px_-26px_rgba(46,36,24,0.22)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#C9A55C] hover:shadow-[0_28px_64px_-24px_rgba(46,36,24,0.3)] sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+                className="atelier-glass-surface group flex w-full max-w-[360px] flex-col overflow-hidden rounded-[24px] border transition duration-300 hover:-translate-y-1 hover:border-[#C9A55C] hover:bg-white/78 hover:shadow-[0_28px_64px_-24px_rgba(46,36,24,0.3)] sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
               >
-                {/* Framed Museum Mat Portrait Stage */}
+                {/* Framed Translucent Glass Mat Portrait Stage */}
                 <Link
                   to={`/cuoi/${tpl.slug}?mau=1`}
-                  className="relative block overflow-hidden bg-gradient-to-b from-[#F4EFE6] via-[#F7F3EB] to-[#EFE8DB] px-5 pb-4 pt-5"
+                  className="relative block overflow-hidden bg-gradient-to-b from-white/45 via-white/25 to-white/40 px-5 pb-4 pt-5"
                 >
                   {/* Minimalist Top Metadata Bar: Edition Code + Price Pill */}
                   <div className="relative z-30 mb-3 flex items-center justify-between gap-2">

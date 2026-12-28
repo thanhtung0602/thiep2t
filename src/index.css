@@ -49,15 +49,56 @@
   font-family: var(--diy-font-family) !important;
 }
 
-/* Pure Bridal White & Champagne Silk Couture background (fixed top aura prevents full-page gradient repaint on scroll) */
+/* Luminous Translucent Bridal Couture Background with Subtle Scenic Wedding Venue Photo */
 .bg-luxury-paper {
-  background-color: #FFFFFF;
+  background-color: #FAF7F2;
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(244, 214, 222, 0.28) 0%, transparent 46%),
-    radial-gradient(circle at 88% 22%, rgba(235, 213, 167, 0.22) 0%, transparent 48%),
-    radial-gradient(rgba(197, 160, 89, 0.065) 1px, transparent 0);
-  background-size: 100% 780px, 100% 780px, 34px 34px;
-  background-repeat: no-repeat, no-repeat, repeat;
+    linear-gradient(
+      180deg,
+      rgba(252, 249, 244, 0.78) 0%,
+      rgba(250, 246, 239, 0.74) 48%,
+      rgba(246, 239, 229, 0.80) 100%
+    ),
+    url('/images/landing-wedding-venue-bg.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+@media (max-width: 768px) {
+  .bg-luxury-paper {
+    background-attachment: scroll;
+  }
+}
+
+/* Signature Frosted Glass Surfaces for Atelier Glassmorphism UI */
+.atelier-glass-surface {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 50px -26px rgba(38, 30, 25, 0.22);
+}
+
+.atelier-glass-subtle {
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 16px 40px -24px rgba(38, 30, 25, 0.18);
+}
+
+.atelier-glass-dark {
+  background: rgba(30, 24, 21, 0.80);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 217, 155, 0.22),
+    0 26px 64px -22px rgba(20, 15, 12, 0.56);
 }
 
 .bridal-foil-text {

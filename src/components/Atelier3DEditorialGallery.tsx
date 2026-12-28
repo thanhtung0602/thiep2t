@@ -442,14 +442,8 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
         <section
           ref={sectionRef}
           aria-label="Triển lãm 3D mẫu thiệp cưới Thiệp 2T"
-          className="relative overflow-hidden border-t border-[#E7DEC9] bg-[#FAF7F2] py-16 sm:py-20 lg:py-24"
+          className="relative overflow-hidden border-t border-white/60 bg-transparent py-16 sm:py-20 lg:py-24"
         >
-          {/* Subtle Warm Atelier Spotlight Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,255,255,0.85)_0%,transparent_72%)]"
-          />
-
           <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
             {/* TOP ATELIER HEADER + MODE SWITCHER */}
             <motion.div
@@ -460,12 +454,12 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
               className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-end"
             >
               <div className="text-center lg:text-left">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8D7650]">
+                <p className="inline-flex rounded-full border border-white/80 bg-white/60 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#846022] backdrop-blur-md">
                   THE WEDDING ATELIER · 3D EDITORIAL GALLERY
                 </p>
                 <h2
                   style={EDITORIAL_SERIF}
-                  className="mt-2 text-3xl font-semibold tracking-tight text-[#493C30] sm:text-4xl lg:text-[2.85rem]"
+                  className="mt-2 text-3xl font-semibold tracking-tight text-[#211914] drop-shadow-[0_1px_12px_rgba(255,255,255,0.75)] sm:text-4xl lg:text-[2.85rem]"
                 >
                   Triển Lãm {FULL_TEMPLATE_CATALOG.length} Mẫu Thiệp Độc Bản
                 </h2>
@@ -473,7 +467,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
 
               {/* Curated Quick Filter Strip + Mode Toggle */}
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:items-center">
-                <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-[#E5DACB] bg-white p-1 shadow-2xs">
+                <div className="no-scrollbar flex max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full border border-white/85 bg-white/62 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl">
                   {ATELIER_CURATED_TABS.filter(
                     (tab) =>
                       tab.id === 'all' ||
@@ -524,7 +518,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                   onPointerCancel={finalizeStageDrag}
                   onPointerLeave={finalizeStageDrag}
                   style={{ perspective: viewportTier === 'mobile' ? undefined : '1400px' }}
-                  className="relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border border-[#E5DACB] bg-gradient-to-b from-white via-[#FCF9F4] to-[#F5EFE5] shadow-[0_26px_64px_-32px_rgba(38,30,25,0.2)] sm:h-[490px] lg:h-[545px]"
+                  className="atelier-glass-subtle relative mx-auto flex h-[430px] w-full select-none touch-pan-y items-center justify-center overflow-hidden rounded-[28px] border sm:h-[490px] lg:h-[545px]"
                 >
                   {/* Architectural Gallery Hairline Frame & Floor Pedestal Glow */}
                   <div
@@ -732,9 +726,9 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                 </div>
               </div>
 
-              {/* RIGHT / BELOW: INDEPENDENT EDITORIAL INFORMATION PANEL (FIXED MIN-HEIGHT — ZERO VERTICAL JUMP!) */}
+              {/* RIGHT / BELOW: INDEPENDENT FROSTED-GLASS EDITORIAL INFORMATION PANEL */}
               <div className="lg:col-span-4">
-                <div className="flex flex-col justify-between rounded-[24px] border border-[#E5DACB] bg-white p-6 shadow-[0_20px_50px_-28px_rgba(38,30,25,0.18)] sm:p-7 lg:min-h-[545px]">
+                <div className="atelier-glass-surface flex flex-col justify-between rounded-[24px] border p-6 sm:p-7 lg:min-h-[545px]">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={activeTemplate.id}
@@ -783,7 +777,7 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                       </p>
 
                       {/* Real Interactive Specifications */}
-                      <div className="mt-4 space-y-2 rounded-2xl border border-[#EDE5D8] bg-[#F7F4ED]/75 p-3.5">
+                      <div className="mt-4 space-y-2 rounded-2xl border border-white/80 bg-white/55 p-3.5 backdrop-blur-md">
                         <div className="flex items-start gap-2.5 text-xs text-[#493C30]">
                           <MailOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A35B]" />
                           <div>
@@ -891,13 +885,13 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
                 whileHover={prefersReduced ? undefined : { y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleOpenAllTemplates}
-                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#C6A35B] bg-[#FFFFFF] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#493C30] shadow-[0_14px_32px_-16px_rgba(73,60,48,0.22)] transition hover:bg-[#493C30] hover:text-[#FFFFFF] sm:text-[13px]"
+                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#C6A35B] bg-white/72 px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#2B211A] shadow-[0_14px_32px_-16px_rgba(73,60,48,0.25)] backdrop-blur-xl transition hover:bg-[#493C30] hover:text-[#FFFFFF] sm:text-[13px]"
               >
                 <LayoutGrid className="h-4 w-4 text-[#C6A35B] transition-colors group-hover:text-[#DFC285]" />
                 <span>XEM TẤT CẢ MẪU THIỆP ({FULL_TEMPLATE_CATALOG.length})</span>
                 <ArrowRight className="h-4 w-4 text-[#C6A35B] transition-transform duration-300 group-hover:translate-x-1" />
               </motion.button>
-              <p className="mt-2.5 text-xs text-[#8D7650]">
+              <p className="mt-2.5 rounded-full border border-white/70 bg-white/50 px-4 py-1 text-xs font-medium text-[#46392F] backdrop-blur-md">
                 Mở chế độ lưới đầy đủ với tìm kiếm, bộ lọc nâng cao theo màu sắc, bố cục &amp; gói sử dụng
               </p>
             </div>
@@ -934,10 +928,10 @@ export const Atelier3DEditorialGallery: React.FC<Atelier3DEditorialGalleryProps>
           </AnimatePresence>
         </section>
       ) : (
-        /* ALL TEMPLATES GRID GALLERY MODE (FULL SEARCH, FILTERS, SORTING, FAVORITES & PAGINATION) */
-        <div ref={gridAnchorRef} className="relative bg-[#FAF7F2]">
+        /* ALL TEMPLATES GRID GALLERY MODE (TRANSLUCENT OVER SCENIC PHOTO BACKDROP) */
+        <div ref={gridAnchorRef} className="relative bg-transparent">
           {/* Compact Top Return Banner back to 3D Atelier */}
-          <div className="border-t border-[#E7DEC9] bg-white/92 py-3 backdrop-blur-md">
+          <div className="border-t border-white/70 bg-white/58 py-3 backdrop-blur-xl">
             <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
               <div className="flex items-center gap-2 text-xs font-medium text-[#493C30]">
                 <LayoutGrid className="h-4 w-4 text-[#C6A35B]" />

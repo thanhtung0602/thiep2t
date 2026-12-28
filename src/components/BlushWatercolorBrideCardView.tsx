@@ -465,8 +465,16 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
     const prevent = (e: Event) => e.preventDefault();
     const preventKeys = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            (e.key === ' ' && target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
+        }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', prevent, { passive: false });
@@ -636,26 +644,37 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   const [rsvpWishText, setRsvpWishText] = useState('');
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const rsvpSavedRef = useRef(false);
+  const seededGuestNameRef = useRef((guestName || '').trim());
 
   useEffect(() => {
-    if (guestName && !rsvpName) setRsvpName(guestName);
-  }, [guestName, rsvpName]);
+    const incoming = (guestName || '').trim();
+    if (incoming && incoming !== seededGuestNameRef.current) {
+      seededGuestNameRef.current = incoming;
+      setRsvpName((prev) => (prev.trim() ? prev : incoming));
+    }
+  }, [guestName]);
 
   const handleSubmitRsvpAndWish = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = rsvpName.trim();
     if (!trimmedName || rsvpSubmitting) return;
     setRsvpSubmitting(true);
+    setRsvpError(null);
     try {
-      await submitRsvp({
-        slug: card.slug,
-        guestName: trimmedName,
-        phone: rsvpPhone.trim(),
-        status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
-        side: rsvpSide,
-        note: rsvpWishText.trim(),
-      });
+      if (!rsvpSavedRef.current) {
+        await submitRsvp({
+          slug: card.slug,
+          guestName: trimmedName,
+          phone: rsvpPhone.trim(),
+          status: rsvpStatus,
+          guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
+          side: rsvpSide,
+          note: rsvpWishText.trim(),
+        });
+        rsvpSavedRef.current = true;
+      }
       if (rsvpWishText.trim()) {
         await submitWish({
           slug: card.slug,
@@ -664,8 +683,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
           message: rsvpWishText.trim(),
         });
       }
+      rsvpSavedRef.current = false;
       setRsvpSubmitted(true);
       setRsvpWishText('');
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : 'Chưa thể gửi xác nhận lúc này. Vui lòng thử lại nhé!'
+      );
     } finally {
       setRsvpSubmitting(false);
     }
@@ -789,9 +813,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#E5D0C6]'
             : 'min-h-full bg-[#E5D0C6]'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#E5D0C6] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#F2ECE7] sm:py-6'
-            : 'min-h-[100dvh] bg-[#F2ECE7] sm:py-6'
+          : 'min-h-[100dvh] bg-[#F2ECE7] sm:py-6'
       }`}
     >
       {/* Pure GPU keyframes for pearl wax seal pulse, rose-gold ripple & watercolor petals */}
@@ -822,9 +844,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
-              : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
         }`}
       >
         <UniversalTextEditLayer
@@ -840,16 +860,27 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
             directly revealing the 1:1 live Hero underneath — ZERO zoom jump!
            ====================================================================== */}
         {showOpeningOverlay && (
-          <section
-            aria-label="Mở phong bì thiệp cưới Hồng Phấn Cô Dâu Màu Nước"
-            onClick={handleOpenEnvelope}
+          <div
             style={{
               pointerEvents: isGliding ? 'none' : 'auto',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? 'h-full' : 'h-[100lvh] min-h-[100dvh] sm:h-full sm:rounded-[24px]'
-            }`}
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:py-6'
+            }
           >
+            <section
+              aria-label="Mở phong bì thiệp cưới Hồng Phấn Cô Dâu Màu Nước"
+              onClick={handleOpenEnvelope}
+              className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-[24px] sm:shadow-[0_32px_90px_-24px_rgba(116,52,72,0.28)] sm:ring-1 sm:ring-[#D9A7B6]/45'
+              }`}
+            >
             {/* LOWER LAYER — LEFT PEARLESCENT BLUSH-CHAMPAGNE ENVELOPE LEAF (Glides smoothly LEFT -104%) */}
             <div
               aria-hidden="true"
@@ -1088,7 +1119,8 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 Chạm con dấu ngọc trai hoặc phong bì để mở
               </p>
             </div>
-          </section>
+            </section>
+          </div>
         )}
 
         {/* ======================================================================
@@ -2061,6 +2093,15 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                           />
                         </div>
 
+                        {rsvpError && (
+                          <p
+                            role="alert"
+                            className="rounded-xl border border-[#C24157]/35 bg-[#FFF1F3] px-3 py-2 text-center text-[12px] font-medium text-[#8E2438]"
+                          >
+                            {rsvpError}
+                          </p>
+                        )}
+
                         <button
                           type="submit"
                           disabled={rsvpSubmitting}
@@ -2196,8 +2237,10 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
       {isOpen && !isEditing && (
         <div
           className={`${
-            isMobileFrame ? 'absolute' : 'fixed'
-          } bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-5`}
+            isMobileFrame
+              ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+              : 'fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:right-5'
+          } z-40 flex flex-col items-end gap-2`}
         >
           {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
             <CompactAutoScrollButton

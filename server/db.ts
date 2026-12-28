@@ -65,7 +65,9 @@ if (DB_DRIVER === 'postgres') {
     max: Number(process.env.PG_POOL_MAX || 20),
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
-    ssl: requiresSsl ? { rejectUnauthorized: false } : undefined,
+    ssl: requiresSsl
+      ? { rejectUnauthorized: process.env.PG_SSL_REJECT_UNAUTHORIZED !== 'false' }
+      : undefined,
   });
   pgPool.on('error', (err) => {
     console.error('[Thiep 2T PG Pool] Idle client error (recovered automatically):', err.message);
@@ -111,8 +113,33 @@ function makeSqliteExecutor(db: DatabaseSync): DbExecutor {
   };
 }
 
+function enqueueSqlite<T>(op: () => Promise<T> | T): Promise<T> {
+  const next = sqliteTxChain.then(op, op);
+  sqliteTxChain = next.catch(() => undefined);
+  return next;
+}
+
+function makeSerializedSqliteExecutor(db: DatabaseSync): DbExecutor {
+  return {
+    get<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T | undefined> {
+      return enqueueSqlite(() => {
+        const row = db.prepare(sql).get(...params) as T | undefined;
+        return row ?? undefined;
+      });
+    },
+    all<T = Record<string, unknown>>(sql: string, ...params: SqlParam[]): Promise<T[]> {
+      return enqueueSqlite(() => db.prepare(sql).all(...params) as T[]);
+    },
+    run(sql: string, ...params: SqlParam[]): Promise<void> {
+      return enqueueSqlite(() => {
+        db.prepare(sql).run(...params);
+      });
+    },
+  };
+}
+
 const defaultExecutor: DbExecutor =
-  DB_DRIVER === 'postgres' ? makePgExecutor(pgPool!) : makeSqliteExecutor(sqliteDb!);
+  DB_DRIVER === 'postgres' ? makePgExecutor(pgPool!) : makeSerializedSqliteExecutor(sqliteDb!);
 
 export function dbGet<T = Record<string, unknown>>(
   sql: string,
@@ -150,7 +177,7 @@ export async function withTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Pr
 
   const runSerialized = async () => {
     const db = sqliteDb!;
-    db.exec('BEGIN');
+    db.exec('BEGIN IMMEDIATE');
     try {
       const result = await fn(makeSqliteExecutor(db));
       db.exec('COMMIT');
@@ -165,9 +192,7 @@ export async function withTransaction<T>(fn: (tx: DbExecutor) => Promise<T>): Pr
     }
   };
 
-  const next = sqliteTxChain.then(runSerialized, runSerialized);
-  sqliteTxChain = next.catch(() => undefined);
-  return next;
+  return enqueueSqlite(runSerialized);
 }
 
 const CORE_SCHEMA_STATEMENTS = [
@@ -182,6 +207,7 @@ const CORE_SCHEMA_STATEMENTS = [
     avatar_url TEXT,
     plan_tier TEXT NOT NULL DEFAULT 'free',
     vip_activated_at TEXT,
+    token_version INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`,
@@ -360,6 +386,7 @@ const MIGRATION_ALTERS = [
   'ALTER TABLE wedding_cards ADD COLUMN music_config_json TEXT',
   'ALTER TABLE users ADD COLUMN google_sub TEXT',
   'ALTER TABLE users ADD COLUMN avatar_url TEXT',
+  'ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 1',
   'ALTER TABLE wedding_bank_accounts ADD COLUMN custom_qr_image_url TEXT',
   "ALTER TABLE vip_orders ADD COLUMN order_kind TEXT NOT NULL DEFAULT 'vip'",
   'ALTER TABLE vip_orders ADD COLUMN template_id TEXT',
@@ -681,7 +708,7 @@ export async function upsertFullCard(
   const now = new Date().toISOString();
   const safeSlug = s(card.slug).trim();
   const existing = await dbGet<{ id: string; user_id: string | null }>(
-    'SELECT id, user_id FROM wedding_cards WHERE slug = ? LIMIT 1',
+    'SELECT id, user_id FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     safeSlug
   );
 

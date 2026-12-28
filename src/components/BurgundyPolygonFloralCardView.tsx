@@ -506,8 +506,16 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
     const prevent = (e: Event) => e.preventDefault();
     const preventKeys = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            (e.key === ' ' && target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
+        }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', prevent, { passive: false });
@@ -638,6 +646,21 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
       '/images/vn-wedding/couple-aodai-ivory.webp',
     ];
   }, [card.gallery]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowRight')
+        setLightboxIdx((p) => (p === null ? 0 : (p + 1) % galleryPhotos.length));
+      else if (e.key === 'ArrowLeft')
+        setLightboxIdx((p) =>
+          p === null ? 0 : (p - 1 + galleryPhotos.length) % galleryPhotos.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, galleryPhotos.length]);
 
   useEffect(() => {
     if (!isOpen || reducedMotion || albumPaused || isEditing || galleryPhotos.length <= 1) return;
@@ -875,9 +898,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#470A14]'
             : 'min-h-full bg-[#470A14]'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#470A14] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#28050B] sm:px-4 sm:py-6'
-            : 'min-h-[100dvh] bg-[#28050B] sm:px-4 sm:py-6'
+          : 'min-h-[100dvh] bg-[#28050B] sm:px-4 sm:py-6'
       }`}
     >
       {/* Keyframes for subtle candlelight dust motes & rose-gold shimmer (GPU opacity + transform only) */}
@@ -905,9 +926,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
-              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[26px] sm:shadow-[0_36px_96px_-22px_rgba(0,0,0,0.72)]'
         }`}
       >
         <UniversalTextEditLayer
@@ -2387,7 +2406,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
         {isOpen && !isPreview && (
           <div
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-            className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2"
+            className={`${
+              isMobileFrame ? 'sticky bottom-3 ml-auto mr-3 w-fit' : 'fixed bottom-5 right-4'
+            } z-40 flex flex-col items-end gap-2`}
           >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && !isEditing && (
               <CompactAutoScrollButton

@@ -143,7 +143,7 @@ export const LandingPage: React.FC = () => {
 
   usePageSeo({
     title: `Thiệp 2T — Luxury Wedding Gallery & Tạo Thiệp Cưới Online Đẹp, Miễn Phí (${FULL_TEMPLATE_CATALOG.length} Mẫu)`,
-    description: `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online và thiệp sinh nhật điện tử độc bản tại Thiệp 2T (thiep2t.id.vn). 50+ kiểu mở thiệp nghệ thuật, 22+ kiểu Album ảnh cưới 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & lì xì VietQR.`,
+    description: `Khám phá showroom ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới online & thiệp bán lẻ độc bản tại Thiệp 2T (thiep2t.id.vn). 50+ kiểu mở thiệp nghệ thuật, 30 kiểu Album ảnh cưới 3D, tự đổi ngày Âm lịch, lưu lịch .ics, nhạc nền iOS, Google Maps, RSVP xuất Excel & hộp mừng cưới VietQR.`,
     canonicalPath: "/",
   });
 
@@ -152,11 +152,15 @@ export const LandingPage: React.FC = () => {
     apiClient.warmUp();
   }, []);
 
-  const { freeTemplateCount, vipTemplateCount } = useMemo(() => {
+  const { freeTemplateCount, vipCatalogTemplateCount, retailTemplateCount } = useMemo(() => {
+    const retailCount = FULL_TEMPLATE_CATALOG.filter(
+      (tpl) => Boolean(tpl.isRetailExclusive || (tpl.retailPriceVnd && tpl.retailPriceVnd > 0))
+    ).length;
     const freeCount = FULL_TEMPLATE_CATALOG.filter((tpl) => !tpl.isVip).length;
     return {
       freeTemplateCount: freeCount,
-      vipTemplateCount: FULL_TEMPLATE_CATALOG.length - freeCount,
+      vipCatalogTemplateCount: FULL_TEMPLATE_CATALOG.length - freeCount - retailCount,
+      retailTemplateCount: retailCount,
     };
   }, []);
 
@@ -207,7 +211,7 @@ export const LandingPage: React.FC = () => {
       featured: true,
       title: `${FULL_TEMPLATE_CATALOG.length} Thiết Kế Thiệp Độc Bản`,
       desc: "Từ Hồng Phấn Màu Nước, Tờ Báo Cưới The Wedding Post, Truyền Thống Đỏ Son đến Nơ Lụa Tối Giản & Couture Bán Lẻ — chạm trực tiếp để sửa từng dòng chữ, ảnh cưới ngay trên điện thoại.",
-      tag: `${freeTemplateCount} mẫu miễn phí · ${vipTemplateCount} mẫu VIP`,
+      tag: `${freeTemplateCount} miễn phí · ${vipCatalogTemplateCount} VIP · ${retailTemplateCount} bán lẻ`,
     },
     {
       index: "02",
@@ -255,7 +259,7 @@ export const LandingPage: React.FC = () => {
   const faqItems = [
     {
       q: "Tạo thiệp cưới online tại Thiệp 2T có miễn phí không?",
-      a: `Có. Bạn có thể thiết kế và xuất bản thiệp cưới online hoặc thiệp sinh nhật hoàn toàn miễn phí với Gói Cơ Bản (${freeTemplateCount} mẫu miễn phí, tự đổi ngày Âm lịch, dán link Google Maps rút gọn, lưu lịch .ics, nhạc nền, RSVP và hộp mừng cưới VietQR). Nếu muốn mở khóa toàn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu độc bản, cá nhân hóa tên từng khách mời, xóa logo và xuất Excel không giới hạn, bạn có thể nâng cấp Gói VIP trọn đời chỉ 99.000đ.`,
+      a: `Có. Bạn có thể thiết kế và xuất bản thiệp cưới online hoàn toàn miễn phí với Gói Cơ Bản (${freeTemplateCount} mẫu miễn phí, tự đổi ngày Âm lịch, dán link Google Maps rút gọn, lưu lịch .ics, nhạc nền, RSVP và hộp mừng cưới VietQR). Nếu muốn mở khóa toàn bộ ${vipCatalogTemplateCount} mẫu VIP tiêu chuẩn, cá nhân hóa tên từng khách mời, xóa logo và xuất Excel không giới hạn, bạn có thể nâng cấp Gói VIP trọn đời chỉ 99.000đ (riêng ${retailTemplateCount} mẫu Thiệp Bán Lẻ Độc Bản 139K–349K được mua lẻ tách biệt).`,
     },
     {
       q: "Thiệp cưới điện tử có gắn mã QR mừng cưới (VietQR) và bản đồ Google Maps không?",
@@ -336,7 +340,7 @@ export const LandingPage: React.FC = () => {
               Thư mời FB
             </Link>
             <Link
-              to="/cuoi/hoang-nam-minh-anh?mau=1"
+              to={`/cuoi/${FULL_TEMPLATE_CATALOG[0]?.slug || "hoang-nam-minh-anh"}?mau=1`}
               className="rounded-full px-3.5 py-1.5 font-semibold text-[#8C6A2D] transition hover:bg-[#FAF7F2]"
             >
               Thiệp mẫu
@@ -472,7 +476,7 @@ export const LandingPage: React.FC = () => {
                 Soạn thư mời đăng Facebook
               </Link>
               <Link
-                to="/cuoi/hoang-nam-minh-anh?mau=1"
+                to={`/cuoi/${FULL_TEMPLATE_CATALOG[0]?.slug || "hoang-nam-minh-anh"}?mau=1`}
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-xl px-3.5 py-2.5 font-semibold text-[#8C6A2D] hover:bg-white"
               >
@@ -794,7 +798,13 @@ export const LandingPage: React.FC = () => {
                     {/* Floating Clean Editorial Micro-Tag (Top Left) */}
                     <div className="pointer-events-none absolute left-2 top-6 z-40 hidden items-center gap-2 rounded-full border border-[#E5DACB] bg-white/95 px-3.5 py-1.5 text-[11px] font-semibold text-[#261E19] shadow-[0_12px_28px_-12px_rgba(38,30,25,0.22)] sm:inline-flex">
                       <span className="h-2 w-2 rounded-full bg-[#C5A059]" />
-                      <span>Mới nhất • Miễn phí</span>
+                      <span>
+                        {activeHeroTemplate?.retailPriceVnd
+                          ? "Thiết kế riêng • Bán lẻ"
+                          : activeHeroTemplate?.isVip
+                            ? "Tuyển chọn • Gói VIP"
+                            : "Mới nhất • Miễn phí"}
+                      </span>
                     </div>
 
                     {/* Floating Clean Feature Tag (Bottom Right) */}
@@ -1318,7 +1328,7 @@ export const LandingPage: React.FC = () => {
                     Bắt đầu miễn phí
                   </Link>
                   <Link
-                    to="/cuoi/hoang-nam-minh-anh?tier=free&mau=1"
+                    to={`/cuoi/${FULL_TEMPLATE_CATALOG[0]?.slug || "hoang-nam-minh-anh"}?tier=free&mau=1`}
                     className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-[#6B5B4A] underline-offset-4 hover:text-[#261E19] hover:underline"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1365,7 +1375,7 @@ export const LandingPage: React.FC = () => {
 
                   <ul className="mt-6 space-y-3 border-t border-white/12 pt-6 text-sm text-[#F4EFE7]">
                     {[
-                      `Mở khóa trọn bộ ${FULL_TEMPLATE_CATALOG.length} mẫu VIP, 50+ kiểu mở thiệp & 22+ kiểu Album 3D`,
+                      `Mở khóa toàn bộ ${vipCatalogTemplateCount} mẫu VIP tiêu chuẩn (tổng ${freeTemplateCount + vipCatalogTemplateCount} mẫu, không gồm ${retailTemplateCount} mẫu Bán lẻ 139K–349K)`,
                       "Cá nhân hóa tên từng khách mời trên link Zalo/Messenger, phong bì & đầu thiệp",
                       "Nhúng Video Pre-Wedding HD, Bảng màu Dress Code & hiệu ứng rơi độc quyền",
                       "Khóa thiệp bằng Mã PIN + Xóa hoàn toàn logo Thiệp 2T + Tải MP3 riêng",
@@ -1620,10 +1630,9 @@ export const LandingPage: React.FC = () => {
                 <BrandLogo />
               </div>
               <p className="mx-auto mt-3.5 max-w-md text-xs leading-relaxed text-[#5E5146] sm:mx-0">
-                Nền tảng thiết kế thiệp cưới online &amp; thiệp sinh nhật điện
-                tử độc bản tại Việt Nam — {FULL_TEMPLATE_CATALOG.length} mẫu
-                thiệp không trùng lặp, 50+ kiểu mở thiệp nghệ thuật &amp; 22+
-                kiểu Album ảnh cưới 3D.
+                Nền tảng thiết kế thiệp cưới online độc bản tại Việt Nam —{" "}
+                {FULL_TEMPLATE_CATALOG.length} mẫu thiệp tinh tuyển, 50+ kiểu mở
+                thiệp nghệ thuật &amp; 30 kiểu Album ảnh cưới 3D.
               </p>
               <div className="mt-4 flex items-center justify-center gap-2 sm:justify-start">
                 <Link
@@ -1672,7 +1681,7 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li>
                   <Link
-                    to="/cuoi/hoang-nam-minh-anh?mau=1"
+                    to={`/cuoi/${FULL_TEMPLATE_CATALOG[0]?.slug || "hoang-nam-minh-anh"}?mau=1`}
                     className="transition hover:text-[#8C6A2D]"
                   >
                     Xem thiệp cưới mẫu trực tiếp

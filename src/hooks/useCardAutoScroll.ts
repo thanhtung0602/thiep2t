@@ -30,11 +30,17 @@ export function useCardAutoScroll({
   startDelayMs = 600,
 }: UseCardAutoScrollOptions) {
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const isAutoScrollingRef = useRef(false);
+  isAutoScrollingRef.current = isAutoScrolling;
   const userToggledRef = useRef(false);
 
-  // Auto-engage shortly after the envelope finishes opening (unless configured 'off' or user manually toggled)
+  // Auto-engage shortly after the envelope finishes opening (unless configured 'off', reduced-motion, or user manually toggled)
   useEffect(() => {
-    if (isPreview || !enabled || speed === 'off') {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isPreview || !enabled || speed === 'off' || prefersReducedMotion) {
       setIsAutoScrolling(false);
       if (!enabled) {
         userToggledRef.current = false;
@@ -176,23 +182,22 @@ export function useCardAutoScroll({
 
   const toggleAutoScroll = () => {
     userToggledRef.current = true;
-    setIsAutoScrolling((prev) => {
-      if (!prev) {
-        const container = scrollContainerRef?.current ?? null;
-        const currentY = container ? container.scrollTop : window.scrollY;
-        const maxScrollY = container
-          ? Math.max(0, container.scrollHeight - container.clientHeight)
-          : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        if (currentY >= maxScrollY - 12) {
-          if (container) {
-            container.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          } else {
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          }
+    const willStart = !isAutoScrollingRef.current;
+    if (willStart) {
+      const container = scrollContainerRef?.current ?? null;
+      const currentY = container ? container.scrollTop : window.scrollY;
+      const maxScrollY = container
+        ? Math.max(0, container.scrollHeight - container.clientHeight)
+        : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (currentY >= maxScrollY - 12) {
+        if (container) {
+          container.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }
       }
-      return !prev;
-    });
+    }
+    setIsAutoScrolling(willStart);
   };
 
   return { isAutoScrolling, toggleAutoScroll };

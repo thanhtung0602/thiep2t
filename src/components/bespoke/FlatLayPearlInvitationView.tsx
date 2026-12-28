@@ -286,7 +286,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   onDirectUploadPhoto,
   uploadingPhotoSlot = null,
 }) => {
-  const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
+  const { submitRsvp, submitWish, getWishesBySlug, syncCardFeedback } = useWedding();
+  useEffect(() => {
+    if (!isPreview && card.slug) {
+      void syncCardFeedback(card.slug);
+    }
+  }, [isPreview, card.slug, syncCardFeedback]);
   const reducedMotion = useReducedMotion();
   const bespoke = useMemo(() => resolveFlatLayPearlData(card), [card]);
   const timelineItems = useMemo(
@@ -354,10 +359,17 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     };
     const preventKeyScroll = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            ((e.key === ' ' || e.key === 'Space') &&
+              target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
         }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', preventScroll, { passive: false });
@@ -637,6 +649,26 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     setLightboxIndex(idx >= 0 ? idx : 0);
   };
 
+  useEffect(() => {
+    if (lightboxIndex === null && !rsvpModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (lightboxIndex !== null) setLightboxIndex(null);
+        else if (rsvpModalOpen) setRsvpModalOpen(false);
+      } else if (lightboxIndex !== null && lightboxPhotos.length > 1) {
+        if (e.key === 'ArrowRight') {
+          setLightboxIndex((p) => (p === null ? 0 : (p + 1) % lightboxPhotos.length));
+        } else if (e.key === 'ArrowLeft') {
+          setLightboxIndex((p) =>
+            p === null ? 0 : (p - 1 + lightboxPhotos.length) % lightboxPhotos.length
+          );
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIndex, rsvpModalOpen, lightboxPhotos.length]);
+
   const studioClickableClass = (section: FlatLaySectionFocusId) =>
     onSelectEditSection
       ? `group/edit relative transition-all ${
@@ -752,9 +784,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#F7F5F2]'
             : 'min-h-full bg-[#F7F5F2]'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#F7F5F2] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#EAE6DF] sm:px-4 sm:py-6'
-            : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
+          : 'min-h-[100dvh] bg-[#EAE6DF] sm:px-4 sm:py-6'
       }`}
     >
       {/* Centered Flat-Lay Cotton Paper Column (ALWAYS stable natural height on desktop = 0px expansion jolt!) */}
@@ -765,9 +795,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
-              : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
+            : 'min-h-[100dvh] max-w-[440px] sm:min-h-[820px] sm:rounded-[28px] sm:shadow-[0_32px_90px_-24px_rgba(38,31,24,0.28)] sm:ring-1 sm:ring-white/80'
         }`}
       >
         {/* ========================================================================
@@ -1200,7 +1228,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     animate={{ y: '-85vh', opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 2.05, ease: [0.32, 0.04, 0.22, 1] }}
-                    className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center"
+                    className={`pointer-events-none ${
+                      isMobileFrame ? 'absolute' : 'fixed'
+                    } inset-x-0 top-0 z-50 flex justify-center`}
                   >
                     <VintageWeddingCarOverhead className="w-[260px] sm:w-[290px]" />
                   </motion.div>
@@ -2070,7 +2100,11 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
 
         {/* Minimalist Floating Pearl Controls: Auto-Scroll + Music Toggle */}
         {isOpen && !isPreview && (
-          <div className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2">
+          <div
+            className={`${
+              isMobileFrame ? 'sticky bottom-3 ml-auto mr-3 w-fit' : 'fixed bottom-5 right-4'
+            } z-40 flex flex-col items-end gap-2`}
+          >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
               <CompactAutoScrollButton
                 isAutoScrolling={isAutoScrolling}

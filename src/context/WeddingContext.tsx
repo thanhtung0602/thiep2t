@@ -201,9 +201,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     loadFromStorage<GuestbookWish[]>(STORAGE_KEYS.WISHES, []).filter((w) => !isLegacyMockWish(w))
   );
 
+  const authEpochRef = useRef(0);
+
   // Sync planTier & purchasedTemplates strictly with authenticated user:
   // Guest / unauthenticated users are ALWAYS on 'free' tier with zero retail entitlements.
   useEffect(() => {
+    authEpochRef.current += 1;
     if (!isAuthenticated || !user) {
       setPlanTier('free');
       setPurchasedTemplates([]);
@@ -220,8 +223,10 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setPurchasedTemplates([]);
       return [];
     }
+    const epoch = authEpochRef.current;
     try {
       const status = await apiClient.getBillingStatus();
+      if (authEpochRef.current !== epoch) return [];
       const list = Array.isArray(status.purchasedTemplates)
         ? status.purchasedTemplates
         : Array.isArray(status.user?.purchasedTemplates)
@@ -230,6 +235,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setPurchasedTemplates(list);
       return list;
     } catch {
+      if (authEpochRef.current !== epoch) return [];
       return Array.isArray(user.purchasedTemplates) ? user.purchasedTemplates : [];
     }
   }, [isAuthenticated, user]);
@@ -252,6 +258,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const prevUid = prevAuthUserIdRef.current;
     const currentUid = isAuthenticated && user?.id ? user.id : null;
     prevAuthUserIdRef.current = currentUid;
+    const epoch = authEpochRef.current;
 
     if (!currentUid) {
       // Only wipe private state on explicit logout transition (logged-in -> logged-out).
@@ -266,7 +273,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
     try {
       const list = await apiClient.listUserCards();
-      if (!Array.isArray(list)) return;
+      if (authEpochRef.current !== epoch || !Array.isArray(list)) return;
       setCards(() => {
         const next: Record<string, WeddingCardData> = { ...SEED_CARDS };
         for (const item of list) {

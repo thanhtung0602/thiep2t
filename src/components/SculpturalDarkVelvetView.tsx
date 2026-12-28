@@ -446,6 +446,16 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
   const [rsvpDone, setRsvpDone] = useState(false);
   const [rsvpError, setRsvpError] = useState<string | null>(null);
   const lastSubmitAtRef = useRef(0);
+  const rsvpSavedRef = useRef(false);
+  const seededGuestNameRef = useRef((guestName || '').trim());
+
+  useEffect(() => {
+    const incoming = (guestName || '').trim();
+    if (incoming && incoming !== seededGuestNameRef.current) {
+      seededGuestNameRef.current = incoming;
+      setRsvpName((prev) => (prev.trim() ? prev : incoming));
+    }
+  }, [guestName]);
 
   const wishes = getWishesBySlug(card.slug);
 
@@ -464,15 +474,18 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     setRsvpSubmitting(true);
     setRsvpError(null);
     try {
-      await submitRsvp({
-        slug: card.slug,
-        guestName: cleanName,
-        phone: '',
-        status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
-        side: rsvpSide,
-        note: rsvpMessage.trim(),
-      });
+      if (!rsvpSavedRef.current) {
+        await submitRsvp({
+          slug: card.slug,
+          guestName: cleanName,
+          phone: '',
+          status: rsvpStatus,
+          guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
+          side: rsvpSide,
+          note: rsvpMessage.trim(),
+        });
+        rsvpSavedRef.current = true;
+      }
       if (rsvpMessage.trim()) {
         await submitWish({
           slug: card.slug,
@@ -481,6 +494,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
           message: rsvpMessage.trim(),
         });
       }
+      rsvpSavedRef.current = false;
       lastSubmitAtRef.current = Date.now();
       setRsvpDone(true);
       setRsvpMessage('');
@@ -601,18 +615,44 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     color: palette.cream,
   } as React.CSSProperties;
 
+  useEffect(() => {
+    if (isOpen || isMobileFrame || typeof window === 'undefined') return;
+    const prevent = (e: Event) => e.preventDefault();
+    const preventKeys = (e: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            ((e.key === ' ' || e.key === 'Space') &&
+              target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
+        }
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('wheel', prevent, { passive: false });
+    window.addEventListener('touchmove', prevent, { passive: false });
+    window.addEventListener('keydown', preventKeys, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', prevent);
+      window.removeEventListener('touchmove', prevent);
+      window.removeEventListener('keydown', preventKeys);
+    };
+  }, [isOpen, isMobileFrame]);
+
   return (
     <div
       ref={rootRef}
       data-studio-card-root="true"
       className={`relative w-full overflow-x-clip ${
-        !isOpen
-          ? isMobileFrame
+        isMobileFrame
+          ? !isOpen
             ? 'h-full overflow-hidden'
-            : 'h-[100dvh] max-h-[100dvh] overflow-hidden sm:px-4 sm:py-6'
-          : isMobileFrame
-            ? 'min-h-full'
-            : 'min-h-[100dvh] sm:px-4 sm:py-6'
+            : 'min-h-full'
+          : 'min-h-[100dvh] sm:px-4 sm:py-6'
       }`}
       style={{
         backgroundColor: palette.bgDeep,
@@ -625,33 +665,51 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
       <div
         style={cssVarsStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
-          !isOpen
-            ? isMobileFrame
+          isMobileFrame
+            ? !isOpen
               ? 'h-full overflow-hidden'
-              : 'h-full max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[844px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
-            : isMobileFrame
-              ? 'min-h-full'
-              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
+              : 'min-h-full'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
         }`}
       >
         {/* ================================================================
-            PHASE 0: 3D VELVET RING BOX OPENING OVERLAY
+            PHASE 0: 3D VELVET RING BOX OPENING OVERLAY (Viewport-locked 100lvh = 0px jump & zero iOS leak!)
            ================================================================ */}
         {!isOpen && (
-          <VelvetRingBoxOpening
-            key={`velvet-ring-box-${ringBoxReplayKey}`}
-            groomShort={card.groom.shortName}
-            brideShort={card.bride.shortName}
-            monogram={monogram}
-            dateLabel={calendarInfo.dateShort}
-            guestName={effectiveGuestName}
-            ringImageUrl={ringImageUrl}
-            palette={palette}
-            reducedMotion={reducedMotion}
-            onSyncStartAudio={handleSyncStartAudio}
-            onCompleteOpen={() => setOpenState(true)}
-            isMobileFrame={isMobileFrame}
-          />
+          <div
+            style={{
+              touchAction: 'none',
+              overscrollBehavior: 'none',
+            }}
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:py-6'
+            }
+          >
+            <div
+              className={`relative h-full w-full overflow-hidden ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-[30px] sm:shadow-[0_38px_100px_-20px_rgba(0,0,0,0.75)] sm:ring-1 sm:ring-[#D4AF6A]/40'
+              }`}
+            >
+              <VelvetRingBoxOpening
+                key={`velvet-ring-box-${ringBoxReplayKey}`}
+                groomShort={card.groom.shortName}
+                brideShort={card.bride.shortName}
+                monogram={monogram}
+                dateLabel={calendarInfo.dateShort}
+                guestName={effectiveGuestName}
+                ringImageUrl={ringImageUrl}
+                palette={palette}
+                reducedMotion={reducedMotion}
+                onSyncStartAudio={handleSyncStartAudio}
+                onCompleteOpen={() => setOpenState(true)}
+                isMobileFrame={isMobileFrame}
+              />
+            </div>
+          </div>
         )}
 
         {/* ================================================================

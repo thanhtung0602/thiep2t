@@ -26,8 +26,12 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function sanitizeHeaderValue(raw: string, maxLen = 200): string {
+  return raw.replace(/[\r\n\0]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
 function extractValidEmail(raw: string): string | undefined {
-  const trimmed = raw.trim();
+  const trimmed = sanitizeHeaderValue(raw, 160);
   if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmed) && trimmed.length <= 160) {
     return trimmed;
   }
@@ -86,8 +90,10 @@ function buildEmailText(payload: ContactEmailPayload): string {
 export async function sendContactNotificationEmail(
   payload: ContactEmailPayload
 ): Promise<ContactEmailResult> {
-  const toEmail = (process.env.CONTACT_TO_EMAIL || DEFAULT_TO_EMAIL).trim();
-  const subject = `[Thiệp 2T] ${payload.topic} — ${payload.name}`;
+  const toEmail = sanitizeHeaderValue(process.env.CONTACT_TO_EMAIL || DEFAULT_TO_EMAIL, 160);
+  const safeTopic = sanitizeHeaderValue(payload.topic, 120);
+  const safeName = sanitizeHeaderValue(payload.name, 100);
+  const subject = `[Thiệp 2T] ${safeTopic} — ${safeName}`;
   const replyTo = extractValidEmail(payload.contact);
   const html = buildEmailHtml(payload);
   const text = buildEmailText(payload);
@@ -99,7 +105,7 @@ export async function sendContactNotificationEmail(
       const fromAddress = (process.env.CONTACT_FROM_EMAIL || `Thiệp 2T <${toEmail}>`).trim();
       const resp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(5000),
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
@@ -130,7 +136,7 @@ export async function sendContactNotificationEmail(
       const senderEmail = (process.env.CONTACT_FROM_EMAIL || toEmail).trim();
       const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(5000),
         headers: {
           'api-key': brevoKey,
           'Content-Type': 'application/json',
@@ -141,7 +147,7 @@ export async function sendContactNotificationEmail(
           subject,
           htmlContent: html,
           textContent: text,
-          ...(replyTo ? { replyTo: { email: replyTo, name: payload.name } } : {}),
+          ...(replyTo ? { replyTo: { email: replyTo, name: safeName } } : {}),
         }),
       });
       if (resp.ok) {
@@ -160,7 +166,7 @@ export async function sendContactNotificationEmail(
     try {
       const resp = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(5000),
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -169,8 +175,8 @@ export async function sendContactNotificationEmail(
         },
         body: JSON.stringify({
           access_key: web3FormsKey,
-          subject: `[Thiep 2T] ${payload.topic} - ${payload.name}`,
-          from_name: `Thiep 2T - ${payload.name}`,
+          subject: `[Thiep 2T] ${safeTopic} - ${safeName}`,
+          from_name: `Thiep 2T - ${safeName}`,
           ...(replyTo ? { replyto: replyTo } : {}),
           'Khach hang': payload.name,
           'Zalo / Email': payload.contact,
@@ -224,9 +230,9 @@ export async function sendContactNotificationEmail(
             user: smtpUser,
             pass: smtpPass,
           },
-          connectionTimeout: 4000,
-          greetingTimeout: 4000,
-          socketTimeout: 5000,
+          connectionTimeout: 3000,
+          greetingTimeout: 3000,
+          socketTimeout: 4000,
         });
 
         await transporter.sendMail({

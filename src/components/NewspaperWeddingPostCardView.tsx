@@ -549,8 +549,16 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
     const prevent = (e: Event) => e.preventDefault();
     const preventKeys = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            (e.key === ' ' && target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
+        }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', prevent, { passive: false });
@@ -728,26 +736,37 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   const [rsvpWishText, setRsvpWishText] = useState('');
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const rsvpSavedRef = useRef(false);
+  const seededGuestNameRef = useRef((guestName || '').trim());
 
   useEffect(() => {
-    if (guestName && !rsvpName) setRsvpName(guestName);
-  }, [guestName, rsvpName]);
+    const incoming = (guestName || '').trim();
+    if (incoming && incoming !== seededGuestNameRef.current) {
+      seededGuestNameRef.current = incoming;
+      setRsvpName((prev) => (prev.trim() ? prev : incoming));
+    }
+  }, [guestName]);
 
   const handleSubmitRsvpAndWish = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = rsvpName.trim();
     if (!trimmedName || rsvpSubmitting) return;
     setRsvpSubmitting(true);
+    setRsvpError(null);
     try {
-      await submitRsvp({
-        slug: card.slug,
-        guestName: trimmedName,
-        phone: rsvpPhone.trim(),
-        status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
-        side: rsvpSide,
-        note: rsvpWishText.trim(),
-      });
+      if (!rsvpSavedRef.current) {
+        await submitRsvp({
+          slug: card.slug,
+          guestName: trimmedName,
+          phone: rsvpPhone.trim(),
+          status: rsvpStatus,
+          guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
+          side: rsvpSide,
+          note: rsvpWishText.trim(),
+        });
+        rsvpSavedRef.current = true;
+      }
       if (rsvpWishText.trim()) {
         await submitWish({
           slug: card.slug,
@@ -756,8 +775,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
           message: rsvpWishText.trim(),
         });
       }
+      rsvpSavedRef.current = false;
       setRsvpSubmitted(true);
       setRsvpWishText('');
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : 'Chưa thể gửi hồi âm lúc này. Vui lòng thử lại nhé!'
+      );
     } finally {
       setRsvpSubmitting(false);
     }
@@ -866,9 +890,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
           ? !isOpen
             ? 'h-full overflow-hidden bg-[#F4F1EA]'
             : 'min-h-full bg-[#F4F1EA]'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden bg-[#F4F1EA] sm:h-[100dvh] sm:max-h-[100dvh] sm:bg-[#DED9CE] sm:py-6'
-            : 'min-h-[100dvh] bg-[#DED9CE] sm:py-6'
+          : 'min-h-[100dvh] bg-[#DED9CE] sm:py-6'
       }`}
     >
       {/* Lightweight GPU-only keyframes for postal stamp pulse & floating petals */}
@@ -899,9 +921,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
-              : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
         }`}
       >
         <UniversalTextEditLayer
@@ -916,16 +936,27 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             the real live "The Wedding Post" front page — ZERO scale/zoom jolt!
            ====================================================================== */}
         {showOpeningOverlay && (
-          <section
-            aria-label="Mở phong bì thư báo cưới The Wedding Post"
-            onClick={handleOpenEnvelope}
+          <div
             style={{
               pointerEvents: isParting ? 'none' : 'auto',
+              touchAction: 'none',
+              overscrollBehavior: 'none',
             }}
-            className={`absolute inset-x-0 top-0 z-50 flex w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
-              isMobileFrame ? 'h-full' : 'h-[100lvh] min-h-[100dvh] sm:h-full sm:rounded-[22px]'
-            }`}
+            className={
+              isMobileFrame
+                ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:py-6'
+            }
           >
+            <section
+              aria-label="Mở phong bì thư báo cưới The Wedding Post"
+              onClick={handleOpenEnvelope}
+              className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-between overflow-hidden select-none ${
+                isMobileFrame
+                  ? ''
+                  : 'max-w-[440px] sm:rounded-[22px] sm:shadow-[0_32px_90px_-24px_rgba(24,23,21,0.34)] sm:ring-1 sm:ring-[#181715]/12'
+              }`}
+            >
             {/* LEFT MATTE CREAM COTTON POSTAL WING — Glides smoothly off left edge (Pure 2D GPU translate3d) */}
             <div
               aria-hidden="true"
@@ -1186,7 +1217,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 Chạm con dấu đỏ để rẽ mở ấn phẩm
               </p>
             </div>
-          </section>
+            </section>
+          </div>
         )}
 
         {/* ======================================================================
@@ -2134,6 +2166,15 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                           />
                         </div>
 
+                        {rsvpError && (
+                          <p
+                            role="alert"
+                            className="rounded-lg border border-[#8C2D2B]/35 bg-[#FAF0EE] px-3 py-2 text-center text-[12px] font-medium text-[#8C2D2B]"
+                          >
+                            {rsvpError}
+                          </p>
+                        )}
+
                         <button
                           type="submit"
                           disabled={rsvpSubmitting}
@@ -2258,8 +2299,10 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
       {isOpen && !isEditing && (
         <div
           className={`${
-            isMobileFrame ? 'absolute' : 'fixed'
-          } bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-5`}
+            isMobileFrame
+              ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+              : 'fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:right-5'
+          } z-40 flex flex-col items-end gap-2`}
         >
           {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
             <CompactAutoScrollButton

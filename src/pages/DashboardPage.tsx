@@ -67,6 +67,8 @@ export const DashboardPage: React.FC = () => {
   const [profileName, setProfileName] = useState(user?.fullName || '');
   const [profilePhone, setProfilePhone] = useState(user?.phone || '');
   const [savedToast, setSavedToast] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [billingOrders, setBillingOrders] = useState<VipOrderRecord[]>([]);
   const [vipActivatedAt, setVipActivatedAt] = useState<string | null>(user?.vipActivatedAt || null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
@@ -327,10 +329,13 @@ export const DashboardPage: React.FC = () => {
   const handleDeleteRsvpItem = async (slug: string, id: string) => {
     if (deletingItemId) return;
     setDeletingItemId(id);
+    setActionError(null);
     try {
       await deleteRsvp(slug, id);
-    } catch {
-      // Ignore transient error
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Không thể xóa phản hồi RSVP lúc này. Vui lòng thử lại.'
+      );
     } finally {
       setDeletingItemId(null);
     }
@@ -339,10 +344,13 @@ export const DashboardPage: React.FC = () => {
   const handleDeleteWishItem = async (slug: string, id: string) => {
     if (deletingItemId) return;
     setDeletingItemId(id);
+    setActionError(null);
     try {
       await deleteWish(slug, id);
-    } catch {
-      // Ignore transient error
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Không thể xóa lời chúc lúc này. Vui lòng thử lại.'
+      );
     } finally {
       setDeletingItemId(null);
     }
@@ -353,15 +361,26 @@ export const DashboardPage: React.FC = () => {
     navigate('/create');
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({
-      fullName: profileName.trim() || user.fullName,
-      phone: profilePhone.trim() || user.phone,
-    });
-    setEditingProfile(false);
-    setSavedToast(true);
-    window.setTimeout(() => setSavedToast(false), 3000);
+    if (savingProfile) return;
+    setSavingProfile(true);
+    setActionError(null);
+    try {
+      const res = await updateProfile({
+        fullName: profileName.trim() || user.fullName,
+        phone: profilePhone.trim() || user.phone,
+      });
+      if (!res.ok) {
+        setActionError(res.error || 'Không thể lưu thay đổi hồ sơ. Vui lòng thử lại.');
+        return;
+      }
+      setEditingProfile(false);
+      setSavedToast(true);
+      window.setTimeout(() => setSavedToast(false), 3000);
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const initials = user.fullName
@@ -418,6 +437,21 @@ export const DashboardPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {actionError && (
+          <div
+            role="alert"
+            className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+          >
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="shrink-0 cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+            >
+              Đóng
+            </button>
+          </div>
+        )}
         {/* Account Overview Card */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="rounded-3xl border border-[#E6DDD3] bg-white p-6 shadow-sm lg:col-span-2">
@@ -530,7 +564,7 @@ export const DashboardPage: React.FC = () => {
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {(isVip
                   ? [
-                      { label: 'Mẫu thiệp & Phong bì cao cấp', value: 'Mở khóa 50+ mẫu + dấu sáp vàng', unlocked: true },
+                      { label: 'Mẫu thiệp & Phong bì cao cấp', value: 'Mở khóa toàn bộ kho mẫu VIP + dấu sáp vàng', unlocked: true },
                       { label: 'Album ảnh cưới HD', value: 'Không giới hạn số ảnh', unlocked: true },
                       { label: 'Xác nhận RSVP & Excel', value: 'Không giới hạn + Xuất Excel', unlocked: true },
                       { label: 'Nhạc MP3 & Xóa logo', value: 'Đã mở khóa toàn bộ', unlocked: true },
@@ -576,7 +610,7 @@ export const DashboardPage: React.FC = () => {
               </div>
               <p className="mt-3 text-xs leading-relaxed text-white/80">
                 {isVip
-                  ? 'Tài khoản của bạn đã mở khóa toàn bộ đặc quyền VIP trọn đời: 50+ mẫu thiết kế độc bản, xóa logo thương hiệu, nhạc MP3 & RSVP không giới hạn.'
+                  ? 'Tài khoản của bạn đã mở khóa toàn bộ đặc quyền VIP trọn đời: trọn bộ kho mẫu VIP tiêu chuẩn, xóa logo thương hiệu, nhạc MP3 & RSVP không giới hạn.'
                   : 'Thanh toán qua VietQR MB Bank (99.000đ) để hệ thống tự động xác nhận giao dịch và mở khóa Tài khoản VIP trọn đời.'}
               </p>
 

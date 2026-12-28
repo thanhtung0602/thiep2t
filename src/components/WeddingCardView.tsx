@@ -199,7 +199,12 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       shortName: rawCard.bride.shortName.trim() || rawCard.bride.fullName.trim() || 'Cô Dâu',
     },
   };
-  const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
+  const { submitRsvp, submitWish, getWishesBySlug, syncCardFeedback } = useWedding();
+  useEffect(() => {
+    if (!isPreview && card.slug) {
+      void syncCardFeedback(card.slug);
+    }
+  }, [isPreview, card.slug, syncCardFeedback]);
   const matchedCatalogTemplate = FULL_TEMPLATE_CATALOG.find(
     (tpl) => tpl.name === card.templateName || tpl.slug === card.slug
   );
@@ -1232,13 +1237,13 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         />
       )}
 
-      {/* Compact Floating Corner Controls Stack (Top-Right: Music + Gentle Auto-Scroll) */}
+      {/* Compact Floating Corner Controls Stack (Top-Right: Music for Free cards + Gentle Auto-Scroll) */}
       {isPostOpenHudReady && !isPreview && (
         <div
           data-studio-ignore="true"
           className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2 sm:right-5 sm:top-5"
         >
-          {card.music.enabled && (
+          {card.music.enabled && !isVipCard && (
             <button
               type="button"
               onTouchEnd={(e) => {

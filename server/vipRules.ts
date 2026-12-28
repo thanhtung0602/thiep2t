@@ -136,26 +136,41 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'world-tour-het-e-slay-toi-noc-2027',
 ]);
 
-export function resolvePayloadRetailTemplate(
+export function resolvePayloadRetailTemplates(
   payload: Partial<CardRecordPayload>,
   slugOverride?: string
-): ServerRetailTemplateSpec | null {
+): ServerRetailTemplateSpec[] {
+  const matched = new Map<string, ServerRetailTemplateSpec>();
   const cd = payload.customDesign as Record<string, unknown> | undefined;
+
   const rawBespokeId =
     cd && typeof cd.bespokeTemplateId === 'string' ? cd.bespokeTemplateId.trim() : '';
   if (rawBespokeId && RETAIL_TEMPLATE_CATALOG[rawBespokeId]) {
-    return RETAIL_TEMPLATE_CATALOG[rawBespokeId];
+    matched.set(rawBespokeId, RETAIL_TEMPLATE_CATALOG[rawBespokeId]);
   }
 
-  // Also inspect bespokeData / oliveVinylData presence or coverLayout / slug aliases
-  if (cd && cd.oliveVinylData && typeof cd.oliveVinylData === 'object') {
-    return RETAIL_TEMPLATE_CATALOG['olive-vinyl-botanical'];
+  // Inspect ALL retail data payloads independently so one cannot mask another
+  if (
+    cd &&
+    cd.oliveVinylData &&
+    typeof cd.oliveVinylData === 'object' &&
+    !Array.isArray(cd.oliveVinylData) &&
+    Object.keys(cd.oliveVinylData as Record<string, unknown>).length > 0
+  ) {
+    matched.set('olive-vinyl-botanical', RETAIL_TEMPLATE_CATALOG['olive-vinyl-botanical']);
   }
-  if (cd && cd.bespokeData && typeof cd.bespokeData === 'object') {
-    return RETAIL_TEMPLATE_CATALOG['flatlay-pearl-couture'];
+  if (
+    cd &&
+    cd.bespokeData &&
+    typeof cd.bespokeData === 'object' &&
+    !Array.isArray(cd.bespokeData) &&
+    Object.keys(cd.bespokeData as Record<string, unknown>).length > 0
+  ) {
+    matched.set('flatlay-pearl-couture', RETAIL_TEMPLATE_CATALOG['flatlay-pearl-couture']);
   }
 
-  const rawLayout = cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
+  const rawLayout =
+    cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
   const normalizedSlug = String(slugOverride || payload.slug || '').trim().toLowerCase();
   const normalizedName =
     typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
@@ -168,8 +183,47 @@ export function resolvePayloadRetailTemplate(
         (spec.name.toLowerCase() === normalizedName ||
           spec.aliases.some((alias) => normalizedName === alias || normalizedName.includes(alias))))
     ) {
-      return spec;
+      matched.set(spec.id, spec);
     }
+  }
+
+  return Array.from(matched.values());
+}
+
+export function resolvePayloadRetailTemplate(
+  payload: Partial<CardRecordPayload>,
+  slugOverride?: string
+): ServerRetailTemplateSpec | null {
+  const matches = resolvePayloadRetailTemplates(payload, slugOverride);
+  return matches.length === 1 ? matches[0] : matches[0] ?? null;
+}
+
+/**
+ * Checks whether a payload claiming a retail template is also attempting to use a
+ * DIFFERENT non-retail VIP template name or VIP cover layout (prevents using a cheaper
+ * retail purchase such as 139k to unlock unrelated VIP templates).
+ */
+export function getNonRetailVipTemplateConflict(
+  payload: Partial<CardRecordPayload>,
+  retailSpec: ServerRetailTemplateSpec
+): string | null {
+  const cd = payload.customDesign as Record<string, unknown> | undefined;
+  const coverLayout =
+    cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
+  const normalizedName =
+    typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
+
+  const nameMatchesRetail =
+    !normalizedName ||
+    retailSpec.name.toLowerCase() === normalizedName ||
+    retailSpec.aliases.some((alias) => normalizedName === alias || normalizedName.includes(alias));
+  if (!nameMatchesRetail && isVipTemplateName(payload.templateName)) {
+    return `mẫu thiệp VIP "${payload.templateName?.trim()}"`;
+  }
+
+  const layoutMatchesRetail = !coverLayout || retailSpec.aliases.includes(coverLayout);
+  if (!layoutMatchesRetail && isVipCoverLayout(coverLayout)) {
+    return `bố cục thiệp VIP "${coverLayout}"`;
   }
 
   return null;
@@ -207,6 +261,7 @@ export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
 );
 
 export const VIP_COVER_LAYOUTS = new Set<string>([
+  'anime-sakura-sky',
   'arch-crimson',
   'birthday-champagne-gala',
   'birthday-rose-couture',
@@ -215,9 +270,11 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'cartoon-electric-cute',
   'cartoon-forest-spirit',
   'cartoon-pirate-wanted',
+  'chibi-tea-ceremony',
   'double-happiness-ivory',
   'genz-concert-slay',
   'genz-meme-groupchat',
+  'genz-y2k-cd',
   'heritage-gold',
   'midnight-gala',
   'newspaper-vogue',
@@ -243,11 +300,13 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-thanh-am-xanh-su',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
+  'webtoon-pastel-chat',
 ]);
 
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
     // Active Curated Storefront VIP templates
+    'Vườn Hồng Nắng Mai — Sunlit Garden Gazebo',
     'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet',
     'Phong Cách Cổ Điển 01',
     'Phong Cách Cổ Điển 02',
@@ -340,7 +399,8 @@ export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): s
 
   const isFreeExemptRoyal =
     payload.themeId === 'royal-crimson' &&
-    (FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout) || FREE_EXEMPT_ROYAL_NAMES.has(normalizedName));
+    FREE_EXEMPT_ROYAL_NAMES.has(normalizedName) &&
+    (!coverLayout || FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout));
 
   if (isVipOnlyThemeId(payload.themeId) && !isFreeExemptRoyal) {
     return 'phong cách giao diện VIP';

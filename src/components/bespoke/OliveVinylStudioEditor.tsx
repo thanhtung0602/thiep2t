@@ -47,7 +47,7 @@ import { musicPlayer } from '../../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../../utils/qrImageDownload';
 import { usePageSeo } from '../../utils/seo';
 import { buildMessengerZaloShareMessage } from '../../utils/sharePreview';
-import { sanitizeExternalUrl, slugifyVietnamese } from '../../utils/slugify';
+import { copyTextSafely, sanitizeExternalUrl, slugifyVietnamese } from '../../utils/slugify';
 import {
   computeCleanLunarDisplay,
   extractYmdHmFromIso,
@@ -427,6 +427,7 @@ export const OliveVinylStudioEditor: React.FC = () => {
     const cleaned = slugifyVietnamese(modalSlugInput);
     if (!cleaned || slugSaving) return;
     setSlugSaving(true);
+    setPublishError(null);
     try {
       const result = await publishDraft(cleaned, { strictSlug: true });
       const url = `${window.location.origin}/cuoi/${result.slug}`;
@@ -444,12 +445,15 @@ export const OliveVinylStudioEditor: React.FC = () => {
     const svg = qrWrapRef.current?.querySelector('svg');
     if (!svg || qrDownloading) return;
     setQrDownloading(true);
+    setPublishError(null);
     try {
       const pngResult = await renderQrSvgToPng(svg, {
         title: `${draft.groom.shortName} & ${draft.bride.shortName}`,
         subtitle: publishedUrl.replace(/^https?:\/\//, ''),
       });
       await saveQrPngBlob(pngResult.blob, `qr-thiep-${publishedSlug || draft.slug}.png`);
+    } catch {
+      setPublishError('Không thể xuất ảnh mã QR lúc này. Bạn có thể chụp màn hình trực tiếp mã QR nhé.');
     } finally {
       setQrDownloading(false);
     }
@@ -1714,8 +1718,9 @@ export const OliveVinylStudioEditor: React.FC = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(publishedUrl);
+                  onClick={async () => {
+                    const ok = await copyTextSafely(publishedUrl);
+                    if (!ok) return;
                     setCopiedLink(true);
                     window.setTimeout(() => setCopiedLink(false), 2000);
                   }}
@@ -1741,9 +1746,10 @@ export const OliveVinylStudioEditor: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const msg = buildMessengerZaloShareMessage(draft, '', publishedUrl, false);
-                  void navigator.clipboard.writeText(msg);
+                  const ok = await copyTextSafely(msg);
+                  if (!ok) return;
                   setCopiedShareMsg(true);
                   window.setTimeout(() => setCopiedShareMsg(false), 2200);
                 }}

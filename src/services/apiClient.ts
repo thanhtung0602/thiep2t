@@ -304,8 +304,14 @@ export class RestWeddingApiClient {
   }
 
   submitRsvp(payload: Omit<RsvpSubmission, 'id' | 'createdAt'>) {
+    const editToken = getCardEditToken(payload.slug);
+    const unlockToken = getCardUnlockToken(payload.slug);
+    const headers: Record<string, string> = {};
+    if (editToken) headers['X-Card-Edit-Token'] = editToken;
+    if (unlockToken) headers['X-Card-Unlock-Token'] = unlockToken;
     return this.request<RsvpSubmission>(`/cards/${encodeURIComponent(payload.slug)}/rsvps`, {
       method: 'POST',
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: JSON.stringify(payload),
     });
   }
@@ -322,12 +328,25 @@ export class RestWeddingApiClient {
   }
 
   listWishesForCard(slug: string) {
-    return this.request<GuestbookWish[]>(`/cards/${encodeURIComponent(slug)}/wishes`);
+    const editToken = getCardEditToken(slug);
+    const unlockToken = getCardUnlockToken(slug);
+    const headers: Record<string, string> = {};
+    if (editToken) headers['X-Card-Edit-Token'] = editToken;
+    if (unlockToken) headers['X-Card-Unlock-Token'] = unlockToken;
+    return this.request<GuestbookWish[]>(`/cards/${encodeURIComponent(slug)}/wishes`, {
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
+    });
   }
 
   submitWish(payload: Omit<GuestbookWish, 'id' | 'createdAt'>) {
+    const editToken = getCardEditToken(payload.slug);
+    const unlockToken = getCardUnlockToken(payload.slug);
+    const headers: Record<string, string> = {};
+    if (editToken) headers['X-Card-Edit-Token'] = editToken;
+    if (unlockToken) headers['X-Card-Unlock-Token'] = unlockToken;
     return this.request<GuestbookWish>(`/cards/${encodeURIComponent(payload.slug)}/wishes`, {
       method: 'POST',
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: JSON.stringify(payload),
     });
   }

@@ -556,12 +556,15 @@ export const BespokeStudioEditor: React.FC<BespokeStudioEditorProps> = ({ bespok
     const svg = qrWrapRef.current?.querySelector('svg');
     if (!svg || qrDownloading) return;
     setQrDownloading(true);
+    setPublishError(null);
     try {
       const pngResult = await renderQrSvgToPng(svg, {
         title: `${draft.groom.shortName} & ${draft.bride.shortName}`,
         subtitle: publishedUrl.replace(/^https?:\/\//, ''),
       });
       await saveQrPngBlob(pngResult.blob, `qr-${publishedSlug || 'thiep2t'}.png`);
+    } catch {
+      setPublishError('Không thể xuất ảnh mã QR lúc này. Bạn có thể chụp màn hình trực tiếp mã QR nhé.');
     } finally {
       setQrDownloading(false);
     }

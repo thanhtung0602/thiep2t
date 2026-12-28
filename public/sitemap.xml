@@ -2,91 +2,175 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://thiep2t.id.vn/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/create</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/thu-moi-facebook</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://thiep2t.id.vn/cuoi/quoc-viet-minh-anh-phong-cach-don-gian</loc>
-    <lastmod>2026-12-20</lastmod>
+    <loc>https://thiep2t.id.vn/cuoi/minh-thy-anh-tuan-hong-dao-anemone</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/bao-tram-trung-thanh-hong-phan-mau-nuoc</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/duy-long-phuong-han-the-wedding-post</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/tuan-anh-le-na-no-lua-trang-toi-gian</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/huyen-trang-anh-tuan-do-ruou-da-giac</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/thanh-tung-ngoc-han-thach-anh-ngoc-trai</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/gia-huy-bao-ngoc-vuon-hong-nang-mai</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/quoc-anh-minh-ngoc-nhung-do-hop-nhan</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/cuoi/hoang-bach-khanh-chi-khuynh-diep</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/cuoi/quang-khai-ngoc-han-champagne</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/cuoi/duc-anh-minh-thu-do-ruou-vang</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://thiep2t.id.vn/cuoi/gia-bao-thanh-ngoc-luc-bao</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/cuoi/minh-khanh-tuong-vy-hong-dao</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://thiep2t.id.vn/cuoi/gia-huy-bao-ngoc-bo-bien-xanh</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/khanh-duy-phuong-thao-dia-than</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/gia-huy-khanh-linh-canh-luon</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/nhat-minh-thao-nhi-suong-hong</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/tuan-kiet-bao-tram-rung-thong</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/minh-triet-nha-uyen-lua-trang-hoa-bi</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/minh-khoi-thao-nhi-giay-lua-ngoc-trai</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thiep2t.id.vn/cuoi/nhat-minh-anh-thu-olive-dia-than</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://thiep2t.id.vn/gioi-thieu</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/chinh-sach-bao-mat</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/quy-dinh-thanh-toan</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/chinh-sach-hoan-tien</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/dieu-khoan-su-dung</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://thiep2t.id.vn/lien-he</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

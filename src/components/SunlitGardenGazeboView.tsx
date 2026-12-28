@@ -384,10 +384,17 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     };
     const preventKeyScroll = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            ((e.key === ' ' || e.key === 'Space') &&
+              target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
         }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', preventScroll, { passive: false });
@@ -511,6 +518,21 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     const base = Array.isArray(card.gallery) ? card.gallery.filter(Boolean) : [];
     return base.length > 0 ? base : [heroPhoto];
   }, [card.gallery, heroPhoto]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowRight')
+        setLightboxIdx((p) => (p === null ? 0 : (p + 1) % galleryPhotos.length));
+      else if (e.key === 'ArrowLeft')
+        setLightboxIdx((p) =>
+          p === null ? 0 : (p - 1 + galleryPhotos.length) % galleryPhotos.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, galleryPhotos.length]);
 
   const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
   const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Gia Huy';
@@ -774,7 +796,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: veilPhase !== 'sealed' ? 'none' : 'auto',

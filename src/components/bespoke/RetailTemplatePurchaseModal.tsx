@@ -21,7 +21,7 @@ import { useWedding } from '../../context/WeddingContext';
 import { apiClient, ApiError, VipOrderRecord } from '../../services/apiClient';
 import { formatVndPrice } from '../../utils/bespokeTemplates';
 import { fetchImageUrlToPngBlob, saveQrPngBlob } from '../../utils/qrImageDownload';
-import { buildVietQrUrl } from '../../utils/slugify';
+import { buildVietQrUrl, copyTextSafely } from '../../utils/slugify';
 import { AuthFormPanel } from '../AuthFormPanel';
 
 const RETAIL_MERCHANT_BANK = {
@@ -109,6 +109,14 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     setStatusNote(null);
     setBackendRoutePendingDeploy(false);
     try {
+      // Refresh owned retail templates first so inline login doesn't fire a redundant order for an already-owned template
+      const latestOwned = await refreshPurchasedTemplates();
+      if (latestOwned.includes(templateId)) {
+        setOrder(null);
+        setJustUnlocked(true);
+        onPurchasedRef.current?.();
+        return;
+      }
       const created = await apiClient.createRetailOrder(templateId, cardSlug);
       setOrder(created);
       if (created.expiresAt) {
@@ -257,8 +265,9 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
     }
   };
 
-  const copyText = (key: string, value: string) => {
-    void navigator.clipboard.writeText(value);
+  const copyText = async (key: string, value: string) => {
+    const ok = await copyTextSafely(value);
+    if (!ok) return;
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey(null), 1800);
   };

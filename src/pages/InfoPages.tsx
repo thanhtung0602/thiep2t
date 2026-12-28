@@ -158,9 +158,9 @@ const InfoPageShell: React.FC<{
 
 export const AboutPage: React.FC = () => {
   usePageSeo({
-    title: 'Giới Thiệu Thiệp 2T — Studio Thiết Kế Thiệp Cưới & Sinh Nhật Online',
+    title: 'Giới Thiệu Thiệp 2T — Studio Thiết Kế Thiệp Cưới Online Cao Cấp',
     description:
-      'Tìm hiểu về Thiệp 2T (thiep2t.id.vn) — nền tảng thiết kế thiệp cưới điện tử tinh tế tại Việt Nam với 5 bộ thiệp Cổ Điển & Hoàng Kim Ánh Kim tinh tuyển.',
+      `Tìm hiểu về Thiệp 2T (thiep2t.id.vn) — nền tảng thiết kế thiệp cưới điện tử tinh tế tại Việt Nam với ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới tinh tuyển & thiệp bán lẻ độc bản.`,
     canonicalPath: '/gioi-thieu',
   });
 
@@ -385,8 +385,8 @@ export const PaymentPolicyPage: React.FC = () => {
       activeKind="payment"
       eyebrow="Payment Policy • Thanh Toán Minh Bạch"
       title="Quy Định Thanh Toán"
-      subtitle="Hướng dẫn chi tiết phương thức thanh toán VietQR tự động, mức phí niêm yết minh bạch và cam kết kích hoạt Gói VIP nhanh chóng tại Thiệp 2T."
-      updatedAt="20/12/2026"
+      subtitle="Hướng dẫn chi tiết phương thức thanh toán VietQR tự động, mức phí niêm yết minh bạch cho Gói VIP & Thiệp Bán Lẻ Độc Bản tại Thiệp 2T."
+      updatedAt="28/12/2026"
       icon={<CreditCard className="h-6 w-6" />}
     >
       <section className="space-y-2.5">
@@ -395,19 +395,27 @@ export const PaymentPolicyPage: React.FC = () => {
         </h2>
         <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
           <li>
-            <strong>Gói Cơ Bản (0đ — Miễn phí):</strong> Tạo, chỉnh sửa và xuất bản thiệp cưới / thiệp sinh nhật
-            online với các mẫu miễn phí, đầy đủ tính năng RSVP, sổ lưu bút, chỉ đường Google Maps, nhạc nền và mã
+            <strong>Gói Cơ Bản (0đ — Miễn phí):</strong> Tạo, chỉnh sửa và xuất bản thiệp cưới online
+            với các mẫu miễn phí, đầy đủ tính năng RSVP, sổ lưu bút, chỉ đường Google Maps, nhạc nền và mã
             QR mừng cưới.
           </li>
           <li>
             <strong>Gói VIP Độc Bản (99.000đ — giá gốc 169.000đ):</strong> Thanh toán <strong>01 lần duy nhất</strong>{' '}
-            cho toàn bộ quyền lợi VIP trọn đời trên tài khoản (mở khóa toàn bộ kho mẫu VIP, cá nhân hóa tên từng
-            khách mời &amp; tạo link Zalo hàng loạt, Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi VIP, khóa mã PIN
-            riêng tư, xóa logo thương hiệu, tải nhạc MP3 riêng và xuất file Excel khách mời).
+            cho toàn bộ quyền lợi VIP trọn đời trên tài khoản (mở khóa toàn bộ kho mẫu VIP tiêu chuẩn, cá nhân hóa
+            tên từng khách mời &amp; tạo link Zalo hàng loạt, Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi VIP,
+            khóa mã PIN riêng tư, xóa logo thương hiệu, tải nhạc MP3 riêng và xuất file Excel khách mời).{' '}
+            <em>Lưu ý: Gói VIP 99.000đ không bao gồm các mẫu trong Bộ sưu tập Thiệp Bán Lẻ Độc Bản.</em>
+          </li>
+          <li>
+            <strong>Bộ sưu tập Thiệp Bán Lẻ Độc Bản (139.000đ – 349.000đ / mẫu):</strong> Các thiết kế
+            nghệ thuật chế tác riêng (như <em>Phong Bì Ô-Liu &amp; Đĩa Than — 139.000đ</em>,{' '}
+            <em>Giấy Lụa Ngọc Trai Flat-Lay — 349.000đ</em>) được bán lẻ vĩnh viễn theo từng mẫu và đã tích
+            hợp sẵn toàn bộ quyền lợi cao cấp (không logo, mời từng khách, nhạc nền, 30 ảnh, xuất Excel) cho
+            mẫu đã mua.
           </li>
           <li>
             <strong>Không tự động gia hạn:</strong> Thiệp 2T không thu phí định kỳ hàng tháng và không phát sinh
-            bất kỳ chi phí ẩn nào sau khi nâng cấp.
+            bất kỳ chi phí ẩn nào sau khi thanh toán.
           </li>
         </ul>
       </section>
@@ -417,7 +425,8 @@ export const PaymentPolicyPage: React.FC = () => {
           2. Phương thức thanh toán chính thức (VietQR tự động)
         </h2>
         <p>
-          Toàn bộ giao dịch nâng cấp Gói VIP trên <strong>thiep2t.id.vn</strong> được thực hiện bằng hình thức{' '}
+          Toàn bộ giao dịch nâng cấp Gói VIP hoặc mua Thiệp Bán Lẻ Độc Bản trên{' '}
+          <strong>thiep2t.id.vn</strong> được thực hiện bằng hình thức{' '}
           <strong>chuyển khoản ngân hàng qua mã VietQR</strong> trực tiếp tới tài khoản chính chủ duy nhất:
         </p>
         <div className="rounded-2xl border border-[#DFC79A]/80 bg-[#FFFDF8]/90 p-4 text-xs sm:text-sm">
@@ -436,7 +445,7 @@ export const PaymentPolicyPage: React.FC = () => {
             </div>
             <div>
               <span className="text-[#7B6E64]">Số tiền niêm yết:</span>{' '}
-              <strong className="text-[#8A6522]">99.000đ / 1 lần</strong>
+              <strong className="text-[#8A6522]">99.000đ (VIP) • 139K–349K (Bán lẻ)</strong>
             </div>
           </div>
           <p className="mt-2.5 border-t border-[#EDE2CF] pt-2.5 text-xs text-[#4A4039]">
@@ -444,7 +453,11 @@ export const PaymentPolicyPage: React.FC = () => {
             <code className="rounded bg-[#F4EAD8] px-1.5 py-0.5 font-mono font-bold text-[#6E4F1A]">
               VIPXXXXXX
             </code>{' '}
-            hiển thị ngay trong hộp thoại nâng cấp VIP (mã QR đã điền sẵn số tiền và nội dung chính xác).
+            (Gói VIP) hoặc{' '}
+            <code className="rounded bg-[#F4EAD8] px-1.5 py-0.5 font-mono font-bold text-[#6E4F1A]">
+              RTLXXXXXX
+            </code>{' '}
+            (Thiệp Bán Lẻ) hiển thị ngay trong hộp thoại thanh toán (mã QR đã điền sẵn số tiền và nội dung chính xác).
           </p>
         </div>
       </section>
@@ -456,8 +469,10 @@ export const PaymentPolicyPage: React.FC = () => {
         <ul className="list-disc space-y-1.5 pl-5 text-[#4A4039]">
           <li>
             <strong>Kích hoạt tự động 24/7:</strong> Khi chuyển khoản đúng số tiền và đúng mã nội dung{' '}
-            <code className="font-mono text-xs font-semibold">VIPXXXXXX</code>, hệ thống đối soát tự động (SePay /
-            VietQR) sẽ kích hoạt Gói VIP ngay lập tức trong vòng <strong>5 – 30 giây</strong>.
+            <code className="font-mono text-xs font-semibold">VIPXXXXXX</code> /{' '}
+            <code className="font-mono text-xs font-semibold">RTLXXXXXX</code>, hệ thống đối soát tự động (SePay /
+            VietQR) sẽ kích hoạt Gói VIP hoặc mở khóa mẫu bán lẻ ngay lập tức trong vòng{' '}
+            <strong>5 – 30 giây</strong>.
           </li>
           <li>
             <strong>Hiệu lực mã QR thanh toán:</strong> Mỗi mã đơn chờ thanh toán có hiệu lực tối ưu trong{' '}
@@ -545,8 +560,8 @@ export const RefundPolicyPage: React.FC = () => {
             tài khoản / đơn nâng cấp Gói VIP → hoàn lại 100% số tiền của các giao dịch bị trùng.
           </li>
           <li>
-            <strong>Chuyển thừa số tiền:</strong> Khách hàng chuyển khoản cao hơn mức giá niêm yết (99.000đ) → hoàn
-            lại 100% phần tiền chênh lệch.
+            <strong>Chuyển thừa số tiền:</strong> Khách hàng chuyển khoản cao hơn mức giá niêm yết của gói VIP
+            (99.000đ) hoặc mẫu Thiệp Bán Lẻ Độc Bản (139.000đ – 349.000đ) → hoàn lại 100% phần tiền chênh lệch.
           </li>
           <li>
             <strong>Lỗi kỹ thuật từ hệ thống Thiệp 2T:</strong> Tài khoản đã thanh toán thành công nhưng không thể

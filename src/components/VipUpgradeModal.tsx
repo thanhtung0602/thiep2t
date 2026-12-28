@@ -117,20 +117,38 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
     }
   }, [isOpen, isAuthenticated, isVip, createOrLoadOrder]);
 
+  // Escape key & body scroll lock while modal is open
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   // Automatic countdown + polling (every 4s + immediate check on tab focus) to detect paid transactions
   useEffect(() => {
     if (!isOpen || !isAuthenticated || isVip || justVerified || !order || order.status !== 'pending') {
       return;
     }
+    let active = true;
 
     const checkOrderStatusNow = () => {
       void apiClient
         .getVipOrderStatus(order.id, draft.slug)
         .then(async (statusRes) => {
+          if (!active) return;
           if (statusRes.status === 'paid' || statusRes.planTier === 'vip') {
             setOrder((prev) => (prev ? { ...prev, status: 'paid', paidAt: statusRes.paidAt } : prev));
             await activateVipPlan(statusRes.vipActivatedAt || statusRes.paidAt || new Date().toISOString());
             await refreshUser();
+            if (!active) return;
             setJustVerified(true);
             setStatusNote(null);
           } else if (statusRes.status === 'expired') {
@@ -143,13 +161,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
     };
 
     const countdownTimer = window.setInterval(() => {
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          setOrder((cur) => (cur && cur.status === 'pending' ? { ...cur, status: 'expired' } : cur));
-          return 0;
-        }
-        return prev - 1;
-      });
+      setRemainingSec((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     const pollTimer = window.setInterval(checkOrderStatusNow, 4000);
@@ -162,12 +174,19 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     return () => {
+      active = false;
       window.clearInterval(countdownTimer);
       window.clearInterval(pollTimer);
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [isOpen, isAuthenticated, isVip, justVerified, order, draft.slug, activateVipPlan, refreshUser]);
+
+  useEffect(() => {
+    if (remainingSec <= 0 && order?.status === 'pending') {
+      setOrder((cur) => (cur && cur.status === 'pending' ? { ...cur, status: 'expired' } : cur));
+    }
+  }, [remainingSec, order?.status]);
 
   const handleConfirmTransfer = async () => {
     if (!isAuthenticated) {
@@ -344,7 +363,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                 <div className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-left text-xs text-emerald-200">
                   <p className="font-semibold text-emerald-300">Quyền lợi đã được kích hoạt:</p>
                   <ul className="mt-2 space-y-1.5">
-                    <li>✓ Mở khóa toàn bộ 50+ mẫu VIP, phong bì dấu sáp cao cấp &amp; xóa logo Thiệp 2T</li>
+                    <li>✓ Mở khóa toàn bộ kho mẫu VIP tiêu chuẩn, phong bì dấu sáp cao cấp &amp; xóa logo Thiệp 2T (không gồm mẫu Bán lẻ 139K–349K)</li>
                     <li>✓ Cá nhân hóa tên từng khách mời, tạo link Zalo hàng loạt &amp; khóa PIN riêng tư</li>
                     <li>✓ Nhúng Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi, nhạc MP3 &amp; xuất Excel</li>
                   </ul>
@@ -448,7 +467,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                         'Cá nhân hóa tên từng khách mời & tạo link Zalo hàng loạt',
                         'Nhúng Video Pre-Wedding YouTube HD & Bảng màu Dress Code khách mời',
                         'Chọn 5 hiệu ứng rơi độc quyền VIP + Khóa thiệp riêng tư bằng Mã PIN',
-                        'Xóa hoàn toàn logo Thiệp 2T, tải nhạc MP3 riêng & mở khóa 50+ mẫu VIP',
+                        'Xóa hoàn toàn logo Thiệp 2T, tải nhạc MP3 riêng & mở khóa trọn bộ kho mẫu VIP',
                         'Không giới hạn ảnh HD, RSVP (>50 lượt) & xuất file Excel khách mời',
                       ].map((perk) => (
                         <li key={perk} className="flex items-start gap-2.5">
@@ -692,7 +711,7 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
 
                     <ul className="space-y-2 text-xs text-white/85">
                       {[
-                        'Đã mở khóa 50+ mẫu VIP, cá nhân hóa tên khách & tạo link Zalo hàng loạt',
+                        'Đã mở khóa trọn bộ kho mẫu VIP, cá nhân hóa tên khách & tạo link Zalo hàng loạt',
                         'Đã bật Video Pre-Wedding, Dress Code, 5 hiệu ứng rơi & khóa PIN riêng tư',
                         'Đã bật xóa logo Thiệp 2T, nhạc MP3 riêng, không giới hạn ảnh & xuất Excel',
                       ].map((perk) => (

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Download, Loader2, QrCode, Sparkles, X } from 'lucide-react';
 import { BankAccountInfo, ThemeId } from '../types/wedding';
@@ -14,6 +15,7 @@ interface DigitalGiftModalProps {
   brideShortName: string;
   themeId: ThemeId;
   isBirthday?: boolean;
+  initialTab?: 'groom' | 'bride';
 }
 
 export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
@@ -25,13 +27,44 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
   brideShortName,
   themeId: _themeId,
   isBirthday = false,
+  initialTab = 'groom',
 }) => {
-  const [activeTab, setActiveTab] = useState<'groom' | 'bride'>('groom');
+  const [activeTab, setActiveTab] = useState<'groom' | 'bride'>(initialTab);
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [savingQr, setSavingQr] = useState(false);
   const [qrSaveNote, setQrSaveNote] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const noteTimerRef = useRef<number | null>(null);
+  const headingId = useId();
   void _themeId;
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+      setCopied(false);
+      setQrSaveNote(null);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (noteTimerRef.current !== null) window.clearTimeout(noteTimerRef.current);
+    };
+  }, []);
 
   const currentBank = isBirthday || activeTab === 'groom' ? bankGroom : bankBride;
   const customQrUrl = currentBank.customQrImageUrl?.trim() || '';
@@ -58,7 +91,8 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
       const blob = await fetchImageUrlToPngBlob(qrUrl);
       if (!blob) {
         setQrSaveNote('Hãy nhấn giữ trực tiếp vào ảnh mã QR -> Lưu hình ảnh.');
-        window.setTimeout(() => setQrSaveNote(null), 4000);
+        if (noteTimerRef.current !== null) window.clearTimeout(noteTimerRef.current);
+        noteTimerRef.current = window.setTimeout(() => setQrSaveNote(null), 4000);
         return;
       }
       const mode = await saveQrPngBlob(
@@ -73,7 +107,8 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
           ? 'Chọn "Lưu hình ảnh" để lưu vào Thư viện ảnh!'
           : 'Đã tải ảnh VietQR (.PNG) vào máy!'
       );
-      window.setTimeout(() => setQrSaveNote(null), 3500);
+      if (noteTimerRef.current !== null) window.clearTimeout(noteTimerRef.current);
+      noteTimerRef.current = window.setTimeout(() => setQrSaveNote(null), 3500);
     } finally {
       setSavingQr(false);
     }
@@ -83,18 +118,22 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
     const ok = await copyTextSafely(currentBank.accountNumber);
     if (!ok) return;
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
-  return (
+  const modalContent = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={headingId}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           style={{ perspective: '1200px' }}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -127,7 +166,7 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
                   {isBirthday ? '福' : '囍'}
                 </div>
                 <div>
-                  <h3 className="font-serif text-lg font-bold tracking-wide text-[#FFF7E2]">
+                  <h3 id={headingId} className="font-serif text-lg font-bold tracking-wide text-[#FFF7E2]">
                     {isBirthday ? 'Lì Xì Mừng Sinh Nhật' : 'Lì Xì Mừng Cưới'}
                   </h3>
                   <p className="text-[11px] text-[#F9DF9B]/90">
@@ -291,4 +330,9 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };

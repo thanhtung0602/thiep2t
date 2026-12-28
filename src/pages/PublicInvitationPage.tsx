@@ -23,7 +23,7 @@ export const PublicInvitationPage: React.FC = () => {
     searchParams.get('khach') || searchParams.get('to') || searchParams.get('guest') || '';
   const guestNameParam = rawGuestParam.trim().slice(0, 64);
 
-  const { getCardBySlug, loadPublicCard, applyTemplateToDraft, draft } = useWedding();
+  const { getCardBySlug, loadPublicCard, applyTemplateToDraft, syncCardFeedback, draft } = useWedding();
   const [remoteCard, setRemoteCard] = useState<WeddingCardData | undefined>(undefined);
   const [loading, setLoading] = useState(Boolean(slug));
   const [barCollapsed, setBarCollapsed] = useState(false);
@@ -99,6 +99,7 @@ export const PublicInvitationPage: React.FC = () => {
       const res = await apiClient.unlockPublicCard(slug, cleanPin);
       if (res.card) {
         setRemoteCard({ ...res.card, locked: false, hasPasscode: false });
+        void syncCardFeedback(slug);
       }
     } catch (err) {
       setPinError(
@@ -128,15 +129,16 @@ export const PublicInvitationPage: React.FC = () => {
   // ONLY show the "Sử dụng mẫu thiệp này" bar when explicitly previewing a template from the catalog (?mau=1).
   // Published invitations (opened via QR code, Zalo/Messenger link, or direct /cuoi/:slug) NEVER show it.
   const showUseTemplateBar = useMemo(() => {
-    if (!isCatalogPreviewMode || !matchedTemplate || !resolvedCard || guestNameParam) {
+    if (!isCatalogPreviewMode || (!matchedTemplate && !builtInCatalogCard) || !resolvedCard || guestNameParam) {
       return false;
     }
     return true;
-  }, [isCatalogPreviewMode, matchedTemplate, resolvedCard, guestNameParam]);
+  }, [isCatalogPreviewMode, matchedTemplate, builtInCatalogCard, resolvedCard, guestNameParam]);
 
   const handleUseThisTemplate = () => {
-    if (!matchedTemplate) return;
-    applyTemplateToDraft(matchedTemplate);
+    if (matchedTemplate) {
+      applyTemplateToDraft(matchedTemplate);
+    }
     navigate('/create');
   };
 
@@ -254,7 +256,7 @@ export const PublicInvitationPage: React.FC = () => {
 
   return (
     <>
-      {showUseTemplateBar && matchedTemplate && (
+      {showUseTemplateBar && resolvedCard && (
         <>
           {/* Compact Top-Left Back Pill (sits cleanly in empty margin on desktop, never covers center card!) */}
           <Link
@@ -273,7 +275,7 @@ export const PublicInvitationPage: React.FC = () => {
             <button
               type="button"
               onClick={handleUseThisTemplate}
-              title={`Sử dụng mẫu "${matchedTemplate.name}"`}
+              title={`Sử dụng mẫu "${matchedTemplate?.name || resolvedCard.templateName}"`}
               style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
               className="btn-bridal-gold fixed right-3 z-[75] inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[11px] font-semibold shadow-[0_10px_26px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 active:scale-95 sm:right-5 sm:h-10 sm:px-4 sm:text-xs"
             >
@@ -285,11 +287,11 @@ export const PublicInvitationPage: React.FC = () => {
               style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
               className="fixed right-3 z-[75] flex items-center gap-1 rounded-full border border-[#E5C98B]/45 bg-[#1B1715]/82 p-1 shadow-[0_12px_30px_rgba(0,0,0,0.38)] backdrop-blur-md sm:right-5 sm:gap-1.5 sm:p-1.5"
             >
-              {matchedTemplate.retailPriceVnd && matchedTemplate.retailPriceVnd > 0 ? (
+              {matchedTemplate?.retailPriceVnd && matchedTemplate.retailPriceVnd > 0 ? (
                 <span className="hidden shrink-0 items-center rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#F4D993] sm:inline-flex">
                   {Math.round(matchedTemplate.retailPriceVnd / 1000)}K
                 </span>
-              ) : matchedTemplate.isVip ? (
+              ) : (matchedTemplate?.isVip ?? resolvedCard.isVip) ? (
                 <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#F4D993] sm:inline-flex">
                   <Crown className="h-2.5 w-2.5" />
                   VIP
@@ -303,7 +305,7 @@ export const PublicInvitationPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleUseThisTemplate}
-                title={`Sử dụng mẫu "${matchedTemplate.name}"`}
+                title={`Sử dụng mẫu "${matchedTemplate?.name || resolvedCard.templateName}"`}
                 className="btn-bridal-gold inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition hover:brightness-105 active:scale-95 sm:h-8 sm:px-3.5 sm:text-xs"
               >
                 <Wand2 className="h-3.5 w-3.5 shrink-0" />

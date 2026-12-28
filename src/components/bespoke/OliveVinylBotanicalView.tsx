@@ -494,7 +494,12 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
   uploadingPhotoSlot,
 }) => {
   const prefersReduced = useReducedMotion();
-  const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
+  const { submitRsvp, submitWish, getWishesBySlug, syncCardFeedback } = useWedding();
+  useEffect(() => {
+    if (!isPreview && card.slug) {
+      void syncCardFeedback(card.slug);
+    }
+  }, [isPreview, card.slug, syncCardFeedback]);
   const data = useMemo(() => resolveOliveVinylData(card), [card]);
   const calendar = useMemo(() => parseWeddingCalendar(card.targetIsoDate), [card.targetIsoDate]);
 
@@ -530,10 +535,17 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     };
     const preventKeyScroll = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            ((e.key === ' ' || e.key === 'Space') &&
+              target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
         }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', preventScroll, { passive: false });
@@ -556,7 +568,17 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     computeCountdown(card.targetIsoDate)
   );
   const [giftModalOpen, setGiftModalOpen] = useState(false);
+  const [giftModalTab, setGiftModalTab] = useState<'groom' | 'bride'>('groom');
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lightboxUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxUrl(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxUrl]);
 
   // Live Guestbook & RSVP state
   const [rsvpName, setRsvpName] = useState(guestName || '');
@@ -952,9 +974,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           ? !isOpen
             ? 'h-full overflow-hidden'
             : 'flex min-h-full flex-col items-center justify-start'
-          : !isOpen
-            ? 'flex h-[100lvh] max-h-[100lvh] flex-col items-center justify-start overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh] sm:px-4 sm:py-6'
-            : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
+          : 'flex min-h-[100dvh] flex-col items-center justify-start sm:px-4 sm:py-6'
       }`}
     >
       {/* MAIN PORTRAIT EDITORIAL SHEET (ALWAYS stable full height on desktop = 0px expansion jolt!) */}
@@ -967,9 +987,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full overflow-x-clip'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[460px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
-              : 'min-h-[100dvh] max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
+            : 'min-h-[100dvh] max-w-[460px] overflow-x-clip sm:rounded-[26px] sm:border sm:border-[#E4DAC7] sm:shadow-[0_28px_80px_-24px_rgba(44,54,34,0.28)]'
         }`}
       >
         {/* Ultra-fine 350gsm Cotton Paper Fiber Micro-Grain */}
@@ -2528,6 +2546,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        setGiftModalTab('groom');
                         setGiftModalOpen(true);
                       }}
                       className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#475C37]/55 bg-[#FAF6EE] px-4 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
@@ -2562,6 +2581,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        setGiftModalTab('bride');
                         setGiftModalOpen(true);
                       }}
                       className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#475C37]/55 bg-[#FAF6EE] px-4 py-1.5 text-[11px] font-semibold text-[#364828] shadow-xs transition hover:bg-[#475C37] hover:text-white"
@@ -2724,6 +2744,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
           <DigitalGiftModal
             isOpen={giftModalOpen}
             onClose={() => setGiftModalOpen(false)}
+            initialTab={giftModalTab}
             groomShortName={card.groom.shortName}
             brideShortName={card.bride.shortName}
             bankGroom={card.bankGroom}

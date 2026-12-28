@@ -397,6 +397,16 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
     const prevent = (e: Event) => e.preventDefault();
     const preventKeys = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          ((e.key === ' ' || e.key === 'Space') &&
+            target.closest('button, a, [role="button"], input, textarea, select') ||
+            target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA')
+        ) {
+          return;
+        }
         e.preventDefault();
       }
     };
@@ -564,38 +574,54 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   const [rsvpWishText, setRsvpWishText] = useState('');
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
+  const rsvpSavedRef = useRef(false);
 
   const effectiveGuestName =
     (guestName || '').trim() || (card.customDesign?.vipGuestPreviewName || '').trim();
+  const seededGuestNameRef = useRef(effectiveGuestName);
 
   useEffect(() => {
-    if (effectiveGuestName && !rsvpName) setRsvpName(effectiveGuestName);
-  }, [effectiveGuestName, rsvpName]);
+    if (effectiveGuestName && effectiveGuestName !== seededGuestNameRef.current) {
+      seededGuestNameRef.current = effectiveGuestName;
+      setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
 
   const handleSubmitRsvp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rsvpName.trim() || rsvpSubmitting) return;
+    const trimmedName = rsvpName.trim();
+    if (!trimmedName || rsvpSubmitting) return;
     setRsvpSubmitting(true);
+    setRsvpError(null);
     try {
-      await submitRsvp({
-        slug: card.slug,
-        guestName: rsvpName.trim(),
-        phone: rsvpPhone.trim(),
-        status: rsvpStatus,
-        guestCount: rsvpStatus === 'attending' ? Math.max(1, rsvpCount) : 0,
-        side: rsvpSide,
-        note: rsvpWishText.trim(),
-      });
+      if (!rsvpSavedRef.current) {
+        await submitRsvp({
+          slug: card.slug,
+          guestName: trimmedName,
+          phone: rsvpPhone.trim(),
+          status: rsvpStatus,
+          guestCount: rsvpStatus === 'attending' ? Math.max(1, rsvpCount) : 0,
+          side: rsvpSide,
+          note: rsvpWishText.trim(),
+        });
+        rsvpSavedRef.current = true;
+      }
       if (rsvpWishText.trim()) {
         await submitWish({
           slug: card.slug,
-          authorName: rsvpName.trim(),
+          authorName: trimmedName,
           relationship: rsvpSide === 'bride' ? 'Khách nhà gái' : 'Khách nhà trai',
           message: rsvpWishText.trim(),
         });
       }
+      rsvpSavedRef.current = false;
       setRsvpSubmitted(true);
       setRsvpWishText('');
+    } catch (err) {
+      setRsvpError(
+        err instanceof Error ? err.message : 'Chưa thể gửi xác nhận lúc này. Vui lòng thử lại nhé!'
+      );
     } finally {
       setRsvpSubmitting(false);
     }
@@ -2104,6 +2130,15 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                         />
                       </div>
 
+                      {rsvpError && (
+                        <p
+                          role="alert"
+                          className="rounded-xl border border-[#C23F42]/35 bg-[#FFF1F0] px-3 py-2 text-center text-[12px] font-medium text-[#A12C2F]"
+                        >
+                          {rsvpError}
+                        </p>
+                      )}
+
                       <button
                         type="submit"
                         disabled={rsvpSubmitting}
@@ -2226,7 +2261,11 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
         {isOpen && !isEditing && (
           <div
             data-studio-ignore="true"
-            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-center gap-2"
+            className={`${
+              isMobileFrame
+                ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+                : 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4'
+            } z-40 flex flex-col items-center gap-2`}
           >
             <CompactAutoScrollButton
               isAutoScrolling={isAutoScrolling}

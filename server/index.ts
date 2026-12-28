@@ -31,10 +31,11 @@ import { isCloudinaryConfigured, uploadBufferToCloudinary } from './cloudinarySt
 import { sendContactNotificationEmail } from './contactMailer.ts';
 import { isR2Configured, uploadBufferToR2 } from './r2Storage.ts';
 import {
+  getNonRetailVipTemplateConflict,
   getPayloadVipRestriction,
   RESERVED_DEMO_SLUGS,
   RETAIL_TEMPLATE_CATALOG,
-  resolvePayloadRetailTemplate,
+  resolvePayloadRetailTemplates,
 } from './vipRules.ts';
 
 const app = express();
@@ -72,13 +73,13 @@ function getClientIp(req: express.Request): string {
 
 const APP_CSP = [
   "default-src 'self'",
-  "script-src 'self' https://accounts.google.com/gsi/client",
+  "script-src 'self' https://accounts.google.com/gsi/client https://www.youtube.com https://s.ytimg.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' https://accounts.google.com/gsi/",
-  "frame-src 'self' https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://www.youtube.com",
+  "connect-src 'self' https://accounts.google.com/gsi/ https://img.vietqr.io",
+  "frame-src 'self' https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
@@ -332,7 +333,9 @@ function sanitizeCardUrl(raw: unknown, allowInlineDataUrl = true): string {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed.slice(0, 600);
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+    return trimmed.slice(0, 600);
+  }
   if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, 1000);
   if (
     allowInlineDataUrl &&
@@ -421,6 +424,13 @@ const ALLOWED_ANIMATION_PRESETS = new Set([
   'editorial-slide',
   'gentle-minimal',
 ]);
+const ALLOWED_CANVAS_MODES = new Set([
+  'auto',
+  'photo-backdrop-full',
+  'unified-card-sheet',
+  'photo-magazine-overlay',
+  'illustrated-stationery',
+]);
 const ALLOWED_ENVELOPE_STYLES = new Set([
   'auto',
   'classic-envelope',
@@ -433,8 +443,82 @@ const ALLOWED_ENVELOPE_STYLES = new Set([
   'imperial-scroll',
   'vinyl-turntable',
   'crystal-prism',
+  'velvet-curtain',
+  'fan-accordion',
+  'butterfly-wings',
+  'camera-shutter',
+  'slider-matchbox',
+  'origami-diamond',
+  'wax-ribbon-untie',
+  'lotus-bloom-3d',
+  'vintage-locket',
+  'sliding-glass-shoji',
+  'polaroid-fan-deal',
+  'glass-bell-jar',
+  'hourglass-flip',
+  'zipper-pouch-peel',
+  'fullscreen-silk-veil',
+  'fullscreen-horizon-split',
+  'fullscreen-atelier-gates',
+  'fullscreen-mist-bloom',
+  'perfume-bottle-cap',
+  'jewelry-clamshell',
+  'origami-crane-unfold',
+  'champagne-cork-pop',
+  'pocket-watch-lid',
+  'music-box-crank',
+  'stained-glass-arch',
+  'ribbon-corset-lace',
+  'bamboo-blind-roll',
+  'magnetic-book-clasp',
+  'postage-airmail-tear',
+  'mirror-compact-open',
+  'cover-velvet-blossom',
+  'cover-champagne-arch',
+  'cover-emerald-garden',
+  'cover-crimson-songhy',
+  'cover-midnight-starlight',
+  'cover-photo-polaroid',
+  'cover-sakura-waterfall',
+  'cover-butterfly-flora',
+  'cover-sunburst-gold',
+  'cover-spiral-ribbon',
+  'cinema-velvet-doors',
+  'cinema-botanical-iris',
+  'cinema-silk-ribbon-unveil',
+  'cinema-wax-folio-letter',
+  'cinema-editorial-magazine',
+  'cinema-paper-envelope',
+  'cinema-film-cassette',
+  'cinema-boarding-sleeve',
+  'cinema-vinyl-sleeve',
+  'cinema-acrylic-locket',
+  'cinema-atelier-window',
+  'cinema-fan-unfold',
+  'cinema-starlight-seal',
+  'cinema-cottage-door',
+  'cinema-swan-mirror',
+  'cinema-rose-velvet-clasp',
+  'cinema-bamboo-butterfly-scroll',
+  'cinema-watercolor-stitched-pocket',
+  'cinema-tuscan-arch-shutters',
+  'cinema-sky-garden-arbor',
+  'cinema-silk-chiffon-wax',
+  'cinema-flatlay-pearl-envelope',
 ]);
 const FORBIDDEN_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeImageFocalPoint(raw: unknown): { x: number; y: number } | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const obj = raw as Record<string, unknown>;
+  const x = Number(obj.x);
+  const y = Number(obj.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  return {
+    x: Math.round(Math.max(0, Math.min(100, x))),
+    y: Math.round(Math.max(0, Math.min(100, y))),
+  };
+}
 
 function clampFinite(val: unknown, min: number, max: number, fallback: number): number {
   const n = Number(val);
@@ -459,6 +543,40 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
 
     if (rawCustom.cardType === 'wedding' || rawCustom.cardType === 'birthday') {
       out.cardType = rawCustom.cardType;
+    }
+    if (
+      typeof rawCustom.coverLayout === 'string' &&
+      /^[a-z0-9-]{2,64}$/.test(rawCustom.coverLayout.trim())
+    ) {
+      out.coverLayout = rawCustom.coverLayout.trim();
+    }
+    if (
+      typeof rawCustom.canvasMode === 'string' &&
+      ALLOWED_CANVAS_MODES.has(rawCustom.canvasMode)
+    ) {
+      out.canvasMode = rawCustom.canvasMode;
+    }
+    const cleanHeroFocal = sanitizeImageFocalPoint(rawCustom.heroImageFocalPoint);
+    if (cleanHeroFocal) {
+      out.heroImageFocalPoint = cleanHeroFocal;
+    }
+    if (
+      rawCustom.galleryImageFocalPoints &&
+      typeof rawCustom.galleryImageFocalPoints === 'object' &&
+      !Array.isArray(rawCustom.galleryImageFocalPoints)
+    ) {
+      const cleanGalleryFocals: Record<string, { x: number; y: number }> = {};
+      const focalEntries = Object.entries(
+        rawCustom.galleryImageFocalPoints as Record<string, unknown>
+      ).slice(0, 35);
+      for (const [fk, fv] of focalEntries) {
+        if (!fk || fk.length > 300 || FORBIDDEN_OBJ_KEYS.has(fk)) continue;
+        const cleanPt = sanitizeImageFocalPoint(fv);
+        if (cleanPt) cleanGalleryFocals[fk] = cleanPt;
+      }
+      if (Object.keys(cleanGalleryFocals).length > 0) {
+        out.galleryImageFocalPoints = cleanGalleryFocals;
+      }
     }
     if (typeof rawCustom.birthdayAge === 'string' && rawCustom.birthdayAge.trim()) {
       out.birthdayAge = rawCustom.birthdayAge.trim().slice(0, 40);
@@ -707,7 +825,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
 
     // VIP Exclusive Configs
     if (typeof rawCustom.vipVideoUrl === 'string' && rawCustom.vipVideoUrl.trim()) {
-      const safeVid = sanitizeCardUrl(rawCustom.vipVideoUrl);
+      const safeVid = sanitizeCardUrl(rawCustom.vipVideoUrl, false);
       if (safeVid) out.vipVideoUrl = safeVid.slice(0, 300);
     }
     if (typeof rawCustom.vipEffect === 'string' && ALLOWED_VIP_EFFECTS.has(rawCustom.vipEffect)) {
@@ -803,7 +921,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       ];
       for (const k of urlFields) {
         if (typeof bd[k] === 'string' && bd[k].trim()) {
-          const safeUrl = sanitizeCardUrl(bd[k]);
+          const safeUrl = sanitizeCardUrl(bd[k], k !== 'venueMapUrl');
           if (safeUrl) cleanBd[k] = safeUrl;
         }
       }
@@ -853,7 +971,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         }
       }
       if (typeof ov.receptionMapUrl === 'string' && ov.receptionMapUrl.trim()) {
-        const safeMap = sanitizeCardUrl(ov.receptionMapUrl);
+        const safeMap = sanitizeCardUrl(ov.receptionMapUrl, false);
         if (safeMap) cleanOv.receptionMapUrl = safeMap;
       }
       if (Object.keys(cleanOv).length > 0) {
@@ -1038,8 +1156,20 @@ interface DbUserRow {
   avatar_url?: string | null;
   plan_tier: 'free' | 'vip';
   vip_activated_at: string | null;
+  token_version?: number | null;
   created_at: string;
   updated_at: string;
+}
+
+function normalizePhoneKey(rawPhone: string): string {
+  const compact = rawPhone.replace(/[\s().-]+/g, '').trim();
+  if (/^\+84\d{9,10}$/.test(compact)) {
+    return `0${compact.slice(3)}`;
+  }
+  if (/^84\d{9,10}$/.test(compact)) {
+    return `0${compact.slice(2)}`;
+  }
+  return compact.toLowerCase();
 }
 
 function getGoogleClientId(): string {
@@ -1087,6 +1217,7 @@ function serializeVipOrder(row: DbVipOrderRow) {
     (Number.isFinite(createdMs) ? createdMs : Date.now()) + VIP_ORDER_TTL_MS
   ).toISOString();
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
+  const allowDemoConfirm = !IS_PRODUCTION && process.env.ALLOW_DEMO_BILLING_CONFIRM === 'true';
   const orderKind = row.order_kind === 'retail-template' ? ('retail-template' as const) : ('vip' as const);
   return {
     id: row.id,
@@ -1102,7 +1233,7 @@ function serializeVipOrder(row: DbVipOrderRow) {
     accountNumber: VIP_MERCHANT_BANK.accountNumber,
     accountHolder: VIP_MERCHANT_BANK.accountHolder,
     qrImageUrl: buildMerchantVietQrUrl(row.transfer_content, row.amount_vnd),
-    autoVerifyMode: IS_PRODUCTION || hasBankApi ? ('bank-api' as const) : ('instant' as const),
+    autoVerifyMode: IS_PRODUCTION || hasBankApi || !allowDemoConfirm ? ('bank-api' as const) : ('instant' as const),
     expiresAt,
     createdAt: row.created_at,
     paidAt: row.paid_at || undefined,
@@ -1171,6 +1302,8 @@ function extractDistinctOrderCodes(text: string): string[] {
   return Array.from(found);
 }
 
+const ORDER_NOT_TRANSITIONABLE_ERR = 'ORDER_NOT_TRANSITIONABLE';
+
 async function unlockRetailTemplateForUser(
   userId: string,
   templateId: string,
@@ -1193,12 +1326,15 @@ async function unlockRetailTemplateForUser(
         );
       }
       if (orderId) {
-        await tx.run(
-          "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
+        const transitioned = await tx.get<{ id: string }>(
+          "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired') RETURNING id",
           now,
           orderId,
           userId
         );
+        if (!transitioned) {
+          throw new Error(ORDER_NOT_TRANSITIONABLE_ERR);
+        }
       }
       await tx.run(
         `INSERT INTO user_template_purchases (id, user_id, template_id, order_id, amount_vnd, purchased_at)
@@ -1216,6 +1352,9 @@ async function unlockRetailTemplateForUser(
     return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (msg === ORDER_NOT_TRANSITIONABLE_ERR) {
+      return false;
+    }
     if (/unique|duplicate|constraint/i.test(msg) && bankTx) {
       // Bank transaction already consumed by another order — prevent replay/reuse
       return false;
@@ -1261,12 +1400,15 @@ async function unlockVipForUser(
           now
         );
       }
-      await tx.run(
-        "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired')",
+      const transitioned = await tx.get<{ id: string }>(
+        "UPDATE vip_orders SET status = 'paid', paid_at = COALESCE(paid_at, ?) WHERE id = ? AND user_id = ? AND status IN ('pending', 'expired') RETURNING id",
         now,
         orderId,
         userId
       );
+      if (!transitioned) {
+        throw new Error(ORDER_NOT_TRANSITIONABLE_ERR);
+      }
       await tx.run(
         "UPDATE users SET plan_tier = 'vip', vip_activated_at = COALESCE(vip_activated_at, ?), updated_at = ? WHERE id = ?",
         now,
@@ -1276,7 +1418,7 @@ async function unlockVipForUser(
       await tx.run('UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE user_id = ?', userId);
       if (cardSlug) {
         await tx.run(
-          'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE slug = ? AND user_id = ?',
+          'UPDATE wedding_cards SET is_vip = 1, hide_branding = 1 WHERE lower(slug) = lower(?) AND user_id = ?',
           cardSlug,
           userId
         );
@@ -1286,6 +1428,9 @@ async function unlockVipForUser(
     return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (msg === ORDER_NOT_TRANSITIONABLE_ERR) {
+      return false;
+    }
     if (/unique|duplicate|constraint/i.test(msg) && bankTx) {
       return false;
     }
@@ -1342,10 +1487,10 @@ async function tryAutoVerifyOrderFromBankFeed(
           // Reject multi-code memos so one transfer cannot unlock multiple orders
           if (distinctCodes.length !== 1 || distinctCodes[0] !== targetCode) continue;
           const externalTxId = tx.id
-            ? `sepay:${String(tx.id)}`
+            ? `id:${String(tx.id)}`
             : tx.reference_number
-              ? `sepay-ref:${String(tx.reference_number)}`
-              : `sepay-hash:${crypto
+              ? `ref:${String(tx.reference_number)}`
+              : `hash:${crypto
                   .createHash('sha256')
                   .update(`${tx.transaction_date || ''}|${amountIn}|${content}`)
                   .digest('hex')
@@ -1395,10 +1540,10 @@ async function tryAutoVerifyOrderFromBankFeed(
           const distinctCodes = extractDistinctOrderCodes(desc);
           if (distinctCodes.length !== 1 || distinctCodes[0] !== targetCode) continue;
           const externalTxId = tx.id
-            ? `casso:${String(tx.id)}`
+            ? `id:${String(tx.id)}`
             : tx.tid
-              ? `casso-tid:${String(tx.tid)}`
-              : `casso-hash:${crypto
+              ? `ref:${String(tx.tid)}`
+              : `hash:${crypto
                   .createHash('sha256')
                   .update(`${tx.when || ''}|${amount}|${desc}`)
                   .digest('hex')
@@ -1425,7 +1570,13 @@ async function getAuthenticatedUser(req: express.Request): Promise<DbUserRow | n
   const claims = getAuthClaimsFromRequest(req);
   if (!claims) return null;
   const row = await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', claims.sub);
-  return row || null;
+  if (!row) return null;
+  const currentTokenVersion = Number(row.token_version ?? 1);
+  const claimTokenVersion = Number(claims.tv ?? 1);
+  if (claimTokenVersion !== currentTokenVersion) {
+    return null;
+  }
+  return row;
 }
 
 // ----------------------------------------------------------------------------
@@ -1460,6 +1611,7 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
   const cleanName = fullName.trim().slice(0, 100);
   const cleanEmail = email.trim().toLowerCase().slice(0, 160);
   const cleanPhone = phone.trim().slice(0, 30);
+  const normalizedPhone = cleanPhone ? normalizePhoneKey(cleanPhone) : '';
 
   if (!cleanName) {
     res.status(400).json({ error: 'Vui lòng nhập họ và tên của bạn.' });
@@ -1474,11 +1626,14 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
     return;
   }
 
-  const existing = cleanPhone
+  const existing = normalizedPhone
     ? await dbGet<{ id: string }>(
-        'SELECT id FROM users WHERE lower(email) = ? OR phone = ? LIMIT 1',
+        `SELECT id FROM users
+         WHERE lower(email) = ?
+            OR replace(replace(replace(replace(replace(coalesce(phone, ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') = ?
+         LIMIT 1`,
         cleanEmail,
-        cleanPhone
+        normalizedPhone
       )
     : await dbGet<{ id: string }>(
         'SELECT id FROM users WHERE lower(email) = ? LIMIT 1',
@@ -1492,22 +1647,31 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
 
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const passwordHash = hashPassword(password);
+  const passwordHash = await hashPassword(password);
 
-  await dbRun(
-    `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, plan_tier, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'email', 'free', ?, ?)`,
-    id,
-    cleanName,
-    cleanEmail,
-    cleanPhone || null,
-    passwordHash,
-    now,
-    now
-  );
+  try {
+    await dbRun(
+      `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, plan_tier, token_version, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'email', 'free', 1, ?, ?)`,
+      id,
+      cleanName,
+      cleanEmail,
+      normalizedPhone || null,
+      passwordHash,
+      now,
+      now
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/unique|duplicate|constraint/i.test(msg)) {
+      res.status(409).json({ error: 'Email hoặc Số điện thoại này đã được đăng ký trước đó.' });
+      return;
+    }
+    throw err;
+  }
 
   const created = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', id))!;
-  const token = signJwt(created.id, created.email);
+  const token = signJwt(created.id, created.email, created.token_version ?? 1);
   res.status(201).json({ user: await toPublicUserWithPurchases(created), token });
 });
 
@@ -1516,13 +1680,19 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
   const identifier = typeof body.identifier === 'string' ? body.identifier : '';
   const password = typeof body.password === 'string' ? body.password : '';
   const normalized = identifier.trim().toLowerCase().slice(0, 160);
+  const normalizedPhone = normalizePhoneKey(normalized);
+  const rateLimitKey = normalized.includes('@') ? normalized : normalizedPhone;
 
   if (!normalized || !password) {
     res.status(400).json({ error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' });
     return;
   }
+  if (password.length > 128) {
+    res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
+    return;
+  }
 
-  if (!loginAccountLimiter.checkKey(`login:${normalized}`)) {
+  if (!loginAccountLimiter.checkKey(`login:${rateLimitKey}`)) {
     res.status(429).json({
       error: 'Tài khoản này thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
     });
@@ -1530,18 +1700,22 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
   }
 
   const row = await dbGet<DbUserRow>(
-    "SELECT * FROM users WHERE lower(email) = ? OR replace(coalesce(phone, ''), ' ', '') = ? LIMIT 1",
+    `SELECT * FROM users
+     WHERE lower(email) = ?
+        OR replace(replace(replace(replace(replace(coalesce(phone, ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') = ?
+     LIMIT 1`,
     normalized,
-    normalized.replace(/\s+/g, '')
+    normalizedPhone
   );
 
-  if (!row || !row.password_hash || !verifyPassword(password, row.password_hash)) {
-    // Unified error message prevents email/phone account enumeration
+  const validPassword = await verifyPassword(password, row?.password_hash);
+  if (!row || !row.password_hash || !validPassword) {
+    // Unified error message and equalized scrypt timing prevent email/phone account enumeration
     res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
     return;
   }
 
-  const token = signJwt(row.id, row.email);
+  const token = signJwt(row.id, row.email, row.token_version ?? 1);
   res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
@@ -1585,27 +1759,29 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
   }
 
   const now = new Date().toISOString();
-  let row = await dbGet<DbUserRow>(
-    'SELECT * FROM users WHERE google_sub = ? OR lower(email) = ? LIMIT 1',
-    claims.sub,
-    claims.email
-  );
+  // Deterministic lookup: prefer exact google_sub match before falling back to verified email
+  let row = await dbGet<DbUserRow>('SELECT * FROM users WHERE google_sub = ? LIMIT 1', claims.sub);
+  if (!row) {
+    row = await dbGet<DbUserRow>('SELECT * FROM users WHERE lower(email) = ? LIMIT 1', claims.email);
+  }
 
   if (row) {
     // Prevent Pre-Account Takeover: when linking a verified Google identity to a previously
     // unverified email-registered account (google_sub was NULL), clear the legacy password_hash
-    // so an attacker who pre-registered the victim's email cannot log in with their pre-set password.
+    // AND increment token_version so any pre-issued 30-day JWT is immediately revoked.
     const shouldClearLegacyPassword = !row.google_sub;
     await dbRun(
       `UPDATE users
        SET google_sub = COALESCE(google_sub, ?),
            password_hash = CASE WHEN ? = 1 THEN NULL ELSE password_hash END,
            auth_provider = CASE WHEN ? = 1 THEN 'google' ELSE auth_provider END,
+           token_version = CASE WHEN ? = 1 THEN COALESCE(token_version, 1) + 1 ELSE COALESCE(token_version, 1) END,
            avatar_url = COALESCE(?, avatar_url),
            full_name = CASE WHEN trim(full_name) = '' THEN ? ELSE full_name END,
            updated_at = ?
        WHERE id = ?`,
       claims.sub,
+      shouldClearLegacyPassword ? 1 : 0,
       shouldClearLegacyPassword ? 1 : 0,
       shouldClearLegacyPassword ? 1 : 0,
       claims.avatarUrl,
@@ -1617,8 +1793,8 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
   } else {
     const id = crypto.randomUUID();
     await dbRun(
-      `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, google_sub, avatar_url, plan_tier, created_at, updated_at)
-       VALUES (?, ?, ?, NULL, NULL, 'google', ?, ?, 'free', ?, ?)`,
+      `INSERT INTO users (id, full_name, email, phone, password_hash, auth_provider, google_sub, avatar_url, plan_tier, token_version, created_at, updated_at)
+       VALUES (?, ?, ?, NULL, NULL, 'google', ?, ?, 'free', 1, ?, ?)`,
       id,
       claims.fullName,
       claims.email,
@@ -1630,7 +1806,7 @@ app.post('/api/v1/auth/google', authLimiter, async (req, res) => {
     row = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ? LIMIT 1', id))!;
   }
 
-  const token = signJwt(row.id, row.email);
+  const token = signJwt(row.id, row.email, row.token_version ?? 1);
   res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
@@ -1673,7 +1849,7 @@ app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
     row = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', id))!;
   }
 
-  const token = signJwt(row.id, row.email);
+  const token = signJwt(row.id, row.email, row.token_version ?? 1);
   res.json({ user: await toPublicUserWithPurchases(row), token });
 });
 
@@ -1783,7 +1959,7 @@ function buildLockedPublicStub(card: CardRecordPayload) {
     bankBride: { bankId: 'TCB', bankName: '', accountNumber: '', accountHolder: '' },
     customDesign: {
       coverLayout: cd.coverLayout,
-      envelope3dStyle: cd.envelope3dStyle,
+      envelopeStyle: cd.envelopeStyle,
       bespokeTemplateId: cd.bespokeTemplateId,
       cardType: cd.cardType,
       sharePreviewTitle: cd.sharePreviewTitle,
@@ -2009,8 +2185,8 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     }
   }
 
-  // Enforce per-account card count limit when creating a new card
-  if (!existingOwner && user) {
+  // Enforce per-account card count limit when creating a new card OR claiming an anonymous card
+  if ((!existingOwner || !existingOwner.user_id) && user) {
     const countRow = await dbGet<{ cnt: number | string }>(
       'SELECT COUNT(*) AS cnt FROM wedding_cards WHERE user_id = ?',
       user.id
@@ -2025,7 +2201,16 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
   }
 
   // 1) STRICT RETAIL-EXCLUSIVE TEMPLATE CHECK (sold separately, e.g. 349k / 139k — NOT included in 99k VIP!)
-  const retailTpl = resolvePayloadRetailTemplate(rawPayload, slug);
+  const isVipUser = Boolean(user && user.plan_tier === 'vip');
+  const retailMatches = resolvePayloadRetailTemplates(rawPayload, slug);
+  if (retailMatches.length > 1) {
+    res.status(400).json({
+      error: 'Không thể kết hợp dữ liệu của nhiều mẫu thiệp bán lẻ khác nhau trong cùng một thiệp.',
+    });
+    return;
+  }
+
+  const retailTpl = retailMatches[0] ?? null;
   let hasRetailEntitlement = false;
   if (retailTpl) {
     if (!user) {
@@ -2041,10 +2226,16 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
       });
       return;
     }
+    const vipConflict = getNonRetailVipTemplateConflict(rawPayload, retailTpl);
+    if (vipConflict && !isVipUser) {
+      res.status(403).json({
+        error: `Mẫu bán lẻ "${retailTpl.name}" không bao gồm quyền xuất bản ${vipConflict}. Vui lòng nâng cấp Gói VIP (99.000đ) hoặc sử dụng đúng mẫu bán lẻ đã mua.`,
+      });
+      return;
+    }
   }
 
-  // 2) Standard VIP check (skipped if user owns this standalone retail template, since retail includes full privileges!)
-  const isVipUser = Boolean(user && user.plan_tier === 'vip');
+  // 2) Standard VIP check (skipped only for features included with an owned standalone retail template)
   const hasFullCardPrivilege = isVipUser || hasRetailEntitlement;
   if (!hasRetailEntitlement) {
     const vipRestriction = getPayloadVipRestriction(rawPayload);
@@ -2063,11 +2254,21 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
   }
 
   const sanitized = sanitizeCardPayloadUrls(rawPayload);
-  // Strip bespoke retail metadata unless user actually owns that retail template
-  if (!hasRetailEntitlement && sanitized.customDesign) {
-    delete sanitized.customDesign.bespokeTemplateId;
-    delete sanitized.customDesign.bespokeData;
-    delete sanitized.customDesign.oliveVinylData;
+  // Strictly strip retail payloads that do not match the owned retail template
+  if (sanitized.customDesign) {
+    if (!hasRetailEntitlement || !retailTpl) {
+      delete sanitized.customDesign.bespokeTemplateId;
+      delete sanitized.customDesign.bespokeData;
+      delete sanitized.customDesign.oliveVinylData;
+    } else {
+      sanitized.customDesign.bespokeTemplateId = retailTpl.id;
+      if (retailTpl.id !== 'flatlay-pearl-couture') {
+        delete sanitized.customDesign.bespokeData;
+      }
+      if (retailTpl.id !== 'olive-vinyl-botanical') {
+        delete sanitized.customDesign.oliveVinylData;
+      }
+    }
   }
   if (sanitized.customDesign) {
     const customSize = Buffer.byteLength(JSON.stringify(sanitized.customDesign), 'utf8');
@@ -2095,12 +2296,21 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
   // Only issue edit_secret for anonymous/guest cards; user-owned cards authorize strictly via JWT
   if (!user) {
     const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
-    await dbRun('UPDATE wedding_cards SET edit_secret = ? WHERE slug = ?', editSecret, slug);
+    await dbRun(
+      'UPDATE wedding_cards SET edit_secret = ? WHERE lower(slug) = lower(?)',
+      editSecret,
+      slug
+    );
     publicCardCache.delete(slug.toLowerCase());
     missingPublicSlugCache.delete(slug.toLowerCase());
     res.setHeader('X-Card-Edit-Token', editSecret);
     res.json({ ...saved, editToken: editSecret });
     return;
+  }
+
+  // Clear any legacy anonymous edit_secret once claimed by an authenticated user
+  if (existingOwner?.edit_secret) {
+    await dbRun('UPDATE wedding_cards SET edit_secret = NULL WHERE lower(slug) = lower(?)', slug);
   }
 
   publicCardCache.delete(slug.toLowerCase());
@@ -2189,6 +2399,40 @@ app.delete('/api/v1/cards/:slug/rsvps/:rsvpId', cardWriteLimiter, async (req, re
   res.json({ deleted: true, id: rsvpId });
 });
 
+function extractPasscodeFromCustomDesignJson(customDesignJson: unknown): string {
+  if (typeof customDesignJson !== 'string' || !customDesignJson.trim()) return '';
+  try {
+    const parsed = JSON.parse(customDesignJson) as Record<string, unknown>;
+    return typeof parsed?.vipPasscode === 'string' ? parsed.vipPasscode.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+async function isRequestAuthorizedForLockedCard(
+  req: express.Request,
+  slug: string,
+  cardRow: { user_id: string | null; edit_secret: string | null; custom_design_json: string | null }
+): Promise<{ hasPasscode: boolean; allowed: boolean }> {
+  const passcode = extractPasscodeFromCustomDesignJson(cardRow.custom_design_json);
+  if (!passcode) return { hasPasscode: false, allowed: true };
+
+  const unlockToken = String(req.headers['x-card-unlock-token'] || '').trim();
+  if (unlockToken && verifyCardUnlockToken(unlockToken, slug, hashCardPasscode(passcode))) {
+    return { hasPasscode: true, allowed: true };
+  }
+
+  const user = await getAuthenticatedUser(req);
+  if (cardRow.user_id && user && cardRow.user_id === user.id) {
+    return { hasPasscode: true, allowed: true };
+  }
+  const editToken = String(req.headers['x-card-edit-token'] || '').trim();
+  if (!cardRow.user_id && cardRow.edit_secret && editToken && tokensEqualConstantTime(editToken, cardRow.edit_secret)) {
+    return { hasPasscode: true, allowed: true };
+  }
+  return { hasPasscode: true, allowed: false };
+}
+
 app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const body = (req.body || {}) as Record<string, unknown>;
@@ -2228,13 +2472,28 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
     return;
   }
 
-  const cardRow = await dbGet<{ id: string; is_vip: number; is_published: number }>(
-    'SELECT id, is_vip, is_published FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+    is_vip: number;
+    is_published: number;
+    custom_design_json: string | null;
+  }>(
+    'SELECT id, user_id, edit_secret, is_vip, is_published, custom_design_json FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     slug
   );
 
   if (!cardRow || Number(cardRow.is_published) === 0) {
     res.status(404).json({ error: 'Không tìm thấy thiệp cưới để gửi xác nhận.' });
+    return;
+  }
+
+  const pinAccess = await isRequestAuthorizedForLockedCard(req, slug, cardRow);
+  if (!pinAccess.allowed) {
+    res.status(403).json({
+      error: 'Thiệp cưới này được bảo vệ bằng mã PIN. Vui lòng mở khóa thiệp trước khi gửi xác nhận tham dự.',
+    });
     return;
   }
 
@@ -2294,16 +2553,59 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
 app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
   const cacheKey = slug.toLowerCase();
-  const cached = publicWishesCache.get(cacheKey);
-  if (cached) {
-    res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
-    res.json(cached);
+
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+    is_published: number;
+    custom_design_json: string | null;
+  }>(
+    'SELECT id, user_id, edit_secret, is_published, custom_design_json FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
+    slug
+  );
+
+  if (!cardRow) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json([]);
     return;
   }
 
+  if (Number(cardRow.is_published) === 0) {
+    const user = await getAuthenticatedUser(req);
+    const editToken = String(req.headers['x-card-edit-token'] || '').trim();
+    const isOwner = cardRow.user_id
+      ? Boolean(user && cardRow.user_id === user.id)
+      : Boolean(cardRow.edit_secret && editToken && tokensEqualConstantTime(editToken, cardRow.edit_secret));
+    if (!isOwner) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(404).json({ error: 'Thiệp cưới này chưa được xuất bản công khai.' });
+      return;
+    }
+  }
+
+  const pinAccess = await isRequestAuthorizedForLockedCard(req, slug, cardRow);
+  if (!pinAccess.allowed) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.status(403).json({
+      error: 'Thiệp cưới này được khóa bằng mã PIN. Vui lòng nhập mã PIN để xem lời chúc.',
+    });
+    return;
+  }
+
+  const isPrivateCard = pinAccess.hasPasscode || Number(cardRow.is_published) === 0;
+  if (!isPrivateCard) {
+    const cached = publicWishesCache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
+      res.json(cached);
+      return;
+    }
+  }
+
   const rows = await dbAll<Record<string, unknown>>(
-    'SELECT * FROM guestbook_wishes WHERE lower(slug) = lower(?) AND is_approved = 1 ORDER BY created_at DESC LIMIT 500',
-    slug
+    'SELECT * FROM guestbook_wishes WHERE card_id = ? AND is_approved = 1 ORDER BY created_at DESC LIMIT 500',
+    cardRow.id
   );
 
   const items = rows.map((w) => ({
@@ -2315,8 +2617,12 @@ app.get('/api/v1/cards/:slug/wishes', async (req, res) => {
     createdAt: String(w.created_at),
   }));
 
-  publicWishesCache.set(cacheKey, items);
-  res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
+  if (isPrivateCard) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  } else {
+    publicWishesCache.set(cacheKey, items);
+    res.setHeader('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
+  }
   res.json(items);
 });
 
@@ -2382,13 +2688,28 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
     return;
   }
 
-  const cardRow = await dbGet<{ id: string; is_vip: number; is_published: number }>(
-    'SELECT id, is_vip, is_published FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
+  const cardRow = await dbGet<{
+    id: string;
+    user_id: string | null;
+    edit_secret: string | null;
+    is_vip: number;
+    is_published: number;
+    custom_design_json: string | null;
+  }>(
+    'SELECT id, user_id, edit_secret, is_vip, is_published, custom_design_json FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
     slug
   );
 
   if (!cardRow || Number(cardRow.is_published) === 0) {
     res.status(404).json({ error: 'Không tìm thấy thiệp cưới.' });
+    return;
+  }
+
+  const pinAccess = await isRequestAuthorizedForLockedCard(req, slug, cardRow);
+  if (!pinAccess.allowed) {
+    res.status(403).json({
+      error: 'Thiệp cưới này được bảo vệ bằng mã PIN. Vui lòng mở khóa thiệp trước khi gửi lời chúc.',
+    });
     return;
   }
 
@@ -2507,7 +2828,7 @@ app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
   const cardRow =
     typeof cardSlug === 'string' && cardSlug.trim()
       ? await dbGet<{ id: string }>(
-          'SELECT id FROM wedding_cards WHERE slug = ? AND user_id = ? LIMIT 1',
+          'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
           cardSlug.trim(),
           user.id
         )
@@ -2529,26 +2850,43 @@ app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
       res.status(200).json(serializeVipOrder(existingPending));
       return;
     }
-    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", existingPending.id);
+    await dbRun(
+      "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+      existingPending.id
+    );
   }
 
-  const id = crypto.randomUUID();
-  const code = `RTL${id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
   const createdAt = new Date().toISOString();
+  let createdOrderId = '';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const id = crypto.randomUUID();
+    const code = `RTL${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    try {
+      await dbRun(
+        `INSERT INTO vip_orders (id, user_id, card_id, order_kind, template_id, amount_vnd, transfer_content, status, created_at)
+         VALUES (?, ?, ?, 'retail-template', ?, ?, ?, 'pending', ?)`,
+        id,
+        user.id,
+        cardRow?.id || null,
+        spec.id,
+        spec.amountVnd,
+        code,
+        createdAt
+      );
+      createdOrderId = id;
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
+        throw err;
+      }
+    }
+  }
 
-  await dbRun(
-    `INSERT INTO vip_orders (id, user_id, card_id, order_kind, template_id, amount_vnd, transfer_content, status, created_at)
-     VALUES (?, ?, ?, 'retail-template', ?, ?, ?, 'pending', ?)`,
-    id,
-    user.id,
-    cardRow?.id || null,
-    spec.id,
-    spec.amountVnd,
-    code,
-    createdAt
-  );
-
-  const created = (await dbGet<DbVipOrderRow>('SELECT * FROM vip_orders WHERE id = ? LIMIT 1', id))!;
+  const created = (await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+    createdOrderId
+  ))!;
   res.status(201).json(serializeVipOrder(created));
 });
 
@@ -2616,7 +2954,7 @@ app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
   const cardRow =
     typeof cardSlug === 'string' && cardSlug.trim()
       ? await dbGet<{ id: string }>(
-          'SELECT id FROM wedding_cards WHERE slug = ? AND user_id = ? LIMIT 1',
+          'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
           cardSlug.trim(),
           user.id
         )
@@ -2637,25 +2975,42 @@ app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
       res.status(200).json(serializeVipOrder(existingPending));
       return;
     }
-    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", existingPending.id);
+    await dbRun(
+      "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+      existingPending.id
+    );
   }
 
-  const id = crypto.randomUUID();
-  const code = `VIP${id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
   const createdAt = new Date().toISOString();
+  let createdOrderId = '';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const id = crypto.randomUUID();
+    const code = `VIP${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    try {
+      await dbRun(
+        `INSERT INTO vip_orders (id, user_id, card_id, amount_vnd, transfer_content, status, created_at)
+         VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+        id,
+        user.id,
+        cardRow?.id || null,
+        VIP_MERCHANT_BANK.amountVnd,
+        code,
+        createdAt
+      );
+      createdOrderId = id;
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
+        throw err;
+      }
+    }
+  }
 
-  await dbRun(
-    `INSERT INTO vip_orders (id, user_id, card_id, amount_vnd, transfer_content, status, created_at)
-     VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
-    id,
-    user.id,
-    cardRow?.id || null,
-    VIP_MERCHANT_BANK.amountVnd,
-    code,
-    createdAt
-  );
-
-  const created = (await dbGet<DbVipOrderRow>('SELECT * FROM vip_orders WHERE id = ? LIMIT 1', id))!;
+  const created = (await dbGet<DbVipOrderRow>(
+    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+    createdOrderId
+  ))!;
   res.status(201).json(serializeVipOrder(created));
 });
 
@@ -2683,7 +3038,14 @@ app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, asyn
   if (order.status === 'pending') {
     const ageMs = Date.now() - new Date(order.created_at).getTime();
     if (Number.isFinite(ageMs) && ageMs >= VIP_ORDER_TTL_MS) {
-      await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", order.id);
+      // Perform one final bank check before expiring so a late-arriving payment isn't lost
+      const paidOnFinalCheck = await tryAutoVerifyOrderFromBankFeed(order, cardSlug);
+      if (!paidOnFinalCheck) {
+        await dbRun(
+          "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+          order.id
+        );
+      }
     } else {
       await tryAutoVerifyOrderFromBankFeed(order, cardSlug);
     }
@@ -2712,10 +3074,12 @@ app.post(
   webhookLimiter,
   async (req, res) => {
     const webhookSecret = (process.env.VIETQR_WEBHOOK_SECRET || '').trim();
-    if (IS_PRODUCTION && !webhookSecret) {
+    const allowInsecureDevWebhook =
+      !IS_PRODUCTION && process.env.ALLOW_INSECURE_DEV_WEBHOOK === 'true';
+    if (!webhookSecret && !allowInsecureDevWebhook) {
       res.status(503).json({
         success: false,
-        error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET trên môi trường production.',
+        error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET.',
       });
       return;
     }
@@ -2727,10 +3091,12 @@ app.post(
         ? trimmedAuth.replace(/^(apikey|bearer)\s+/i, '').trim()
         : '';
       const customSecret = String(req.headers['x-webhook-secret'] || '').trim();
+      const cassoSecureToken = String(req.headers['secure-token'] || '').trim();
       const matches =
         (Boolean(extractedAuthToken) &&
           tokensEqualConstantTime(extractedAuthToken, webhookSecret)) ||
-        (Boolean(customSecret) && tokensEqualConstantTime(customSecret, webhookSecret));
+        (Boolean(customSecret) && tokensEqualConstantTime(customSecret, webhookSecret)) ||
+        (Boolean(cassoSecureToken) && tokensEqualConstantTime(cassoSecureToken, webhookSecret));
       if (!matches) {
         res.status(401).json({ success: false, error: 'Webhook secret không hợp lệ.' });
         return;
@@ -2751,9 +3117,15 @@ app.post(
       if (record.transferType && String(record.transferType).toLowerCase() !== 'in') {
         continue;
       }
-      const rawAcc = String(record.accountNumber || record.account_number || '').replace(/\D+/g, '');
+      const rawAcc = String(
+        record.accountNumber ||
+          record.account_number ||
+          record.bank_sub_acc_id ||
+          record.subAccId ||
+          ''
+      ).replace(/\D+/g, '');
       const merchantAcc = VIP_MERCHANT_BANK.accountNumber.replace(/\D+/g, '');
-      if (rawAcc && rawAcc !== merchantAcc && !rawAcc.endsWith(merchantAcc)) {
+      if (!rawAcc || (rawAcc !== merchantAcc && !rawAcc.endsWith(merchantAcc))) {
         continue;
       }
       const content = String(
@@ -2786,19 +3158,26 @@ app.post(
         continue;
       }
       if (amount >= order.amount_vnd) {
-        const rawTxId =
-          record.id ?? record.referenceCode ?? record.reference_number ?? record.tid ?? '';
-        const externalTxId = rawTxId
-          ? `webhook:${String(rawTxId)}`
-          : `webhook-hash:${crypto
-              .createHash('sha256')
-              .update(
-                `${String(record.transactionDate || record.when || '')}|${amount}|${content}`
-              )
-              .digest('hex')
-              .slice(0, 32)}`;
+        // Align provider + externalTxId key with SePay/Casso polling for cross-channel deduplication
+        const isCassoPayload = Boolean(record.tid || record.when || req.headers['secure-token']);
+        const isSepayPayload = Boolean(
+          !isCassoPayload &&
+            (record.gateway || record.transferType || record.transferAmount !== undefined)
+        );
+        const txProvider = isCassoPayload ? 'casso' : isSepayPayload ? 'sepay' : 'webhook';
+        const externalTxId = record.id
+          ? `id:${String(record.id)}`
+          : record.referenceCode || record.reference_number || record.tid
+            ? `ref:${String(record.referenceCode || record.reference_number || record.tid)}`
+            : `hash:${crypto
+                .createHash('sha256')
+                .update(
+                  `${String(record.transactionDate || record.when || '')}|${amount}|${content}`
+                )
+                .digest('hex')
+                .slice(0, 32)}`;
         const unlocked = await unlockOrderForUser(order, undefined, {
-          provider: 'webhook',
+          provider: txProvider,
           externalTxId,
           amountVnd: amount,
         });
@@ -2838,18 +3217,25 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
     return;
   }
 
-  const orderAgeMs = Date.now() - new Date(order.created_at).getTime();
-  if (order.status === 'pending' && Number.isFinite(orderAgeMs) && orderAgeMs >= VIP_ORDER_TTL_MS) {
-    await dbRun("UPDATE vip_orders SET status = 'expired' WHERE id = ?", order.id);
-    res.status(410).json({
-      error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
-    });
-    return;
-  }
-
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
   const allowDemoConfirm = !IS_PRODUCTION && process.env.ALLOW_DEMO_BILLING_CONFIRM === 'true';
+
+  const orderAgeMs = Date.now() - new Date(order.created_at).getTime();
+  if (order.status === 'pending' && Number.isFinite(orderAgeMs) && orderAgeMs >= VIP_ORDER_TTL_MS) {
+    const paidOnFinalCheck = hasBankApi ? await tryAutoVerifyOrderFromBankFeed(order, cardSlug) : false;
+    if (!paidOnFinalCheck) {
+      await dbRun(
+        "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+        order.id
+      );
+      res.status(410).json({
+        error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
+      });
+      return;
+    }
+    order.status = 'paid';
+  }
 
   if (order.status !== 'paid') {
     if (hasBankApi) {
@@ -2916,7 +3302,7 @@ app.post('/api/v1/billing/downgrade', billingLimiter, async (req, res) => {
 
   if (cardSlug) {
     await dbRun(
-      'UPDATE wedding_cards SET is_vip = 0, hide_branding = 0 WHERE slug = ? AND user_id = ?',
+      'UPDATE wedding_cards SET is_vip = 0, hide_branding = 0 WHERE lower(slug) = lower(?) AND user_id = ?',
       cardSlug,
       user.id
     );
@@ -2981,7 +3367,10 @@ function matchesMediaMagicBytes(buf: Buffer, ext: string): boolean {
     case '.ogg':
       return buf.subarray(0, 4).toString('ascii') === 'OggS';
     case '.m4a':
-      return buf.length >= 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+      return (
+        (buf.length >= 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp') ||
+        (buf[0] === 0xff && (buf[1] & 0xf6) === 0xf0)
+      );
     default:
       return false;
   }
@@ -3084,6 +3473,7 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     let publicUrl = `/uploads/${finalName}`;
     let storedPath = finalName;
 
+    let localFilePath: string | null = null;
     if (isCloudinaryConfigured()) {
       publicUrl = await uploadBufferToCloudinary({
         publicId: mediaBaseId,
@@ -3101,19 +3491,27 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
       storedPath = publicUrl;
     } else {
       const outPath = path.join(UPLOADS_DIR, finalName);
-      fs.writeFileSync(outPath, buffer);
+      await fs.promises.writeFile(outPath, buffer);
+      localFilePath = outPath;
     }
 
-    await dbRun(
-      `INSERT INTO media_uploads (id, user_id, file_path, mime_type, size_bytes, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      crypto.randomUUID(),
-      user.id,
-      storedPath,
-      mimeType,
-      buffer.length,
-      new Date().toISOString()
-    );
+    try {
+      await dbRun(
+        `INSERT INTO media_uploads (id, user_id, file_path, mime_type, size_bytes, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        user.id,
+        storedPath,
+        mimeType,
+        buffer.length,
+        new Date().toISOString()
+      );
+    } catch (dbErr) {
+      if (localFilePath) {
+        await fs.promises.unlink(localFilePath).catch(() => undefined);
+      }
+      throw dbErr;
+    }
 
     res.status(201).json({
       publicUrl,
@@ -3203,20 +3601,10 @@ app.post('/api/v1/contact', contactSubmitLimiter, async (req, res) => {
   });
 });
 
-// Global error fallback to avoid leaking internal stack traces
-app.use(
-  (
-    err: unknown,
-    _req: express.Request,
-    res: express.Response,
-    _next: express.NextFunction
-  ) => {
-    console.error('[Thiep2T API Error]', err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: 'Đã xảy ra lỗi hệ thống nội bộ. Vui lòng thử lại sau.' });
-    }
-  }
-);
+// Return clean 404 JSON for any unmatched /api/* route before SPA HTML catch-all
+app.all('/api/{*splat}', (_req, res) => {
+  res.status(404).json({ error: 'Không tìm thấy endpoint API này.' });
+});
 
 // Serve built frontend in production
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -3239,6 +3627,43 @@ if (IS_PRODUCTION && fs.existsSync(DIST_DIR)) {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
 }
+
+// Global error fallback (placed after all routes) — returns proper 400/413 for parser errors without leaking stacks
+app.use(
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction
+  ) => {
+    const httpErr = err as { status?: number; statusCode?: number; type?: string } | null;
+    if (httpErr?.type === 'entity.parse.failed') {
+      if (!res.headersSent) {
+        res.status(400).json({ error: 'Dữ liệu JSON gửi lên không hợp lệ.' });
+      }
+      return;
+    }
+    if (httpErr?.type === 'entity.too.large') {
+      if (!res.headersSent) {
+        res.status(413).json({ error: 'Dung lượng dữ liệu gửi lên vượt quá giới hạn cho phép.' });
+      }
+      return;
+    }
+    console.error('[Thiep2T API Error]', err);
+    if (!res.headersSent) {
+      const status =
+        typeof httpErr?.status === 'number' && httpErr.status >= 400 && httpErr.status < 500
+          ? httpErr.status
+          : 500;
+      res.status(status).json({
+        error:
+          status === 500
+            ? 'Đã xảy ra lỗi hệ thống nội bộ. Vui lòng thử lại sau.'
+            : 'Yêu cầu không hợp lệ.',
+      });
+    }
+  }
+);
 
 async function bootstrap() {
   await initDatabase();

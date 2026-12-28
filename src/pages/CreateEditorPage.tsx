@@ -122,7 +122,7 @@ import { getCardVipRestriction } from '../utils/vipRules';
 import { musicPlayer } from '../utils/musicPlayer';
 import { renderQrSvgToPng, saveQrPngBlob } from '../utils/qrImageDownload';
 import { usePageSeo } from '../utils/seo';
-import { slugifyVietnamese } from '../utils/slugify';
+import { copyTextSafely, slugifyVietnamese } from '../utils/slugify';
 
 type AccordionSection = 'diy' | 'theme' | 'couple' | 'schedule' | 'media' | 'vietqr' | 'guests' | 'vip';
 type DirectImageAsset = 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`;
@@ -184,9 +184,9 @@ const StandardCreateEditorPage: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   usePageSeo({
-    title: 'Studio Tạo Thiệp Cưới & Thiệp Sinh Nhật Online Miễn Phí — Thiệp 2T',
+    title: 'Studio Tạo Thiệp Cưới Online Miễn Phí — Thiệp 2T',
     description:
-      'Tự tay thiết kế thiệp cưới điện tử và thiệp sinh nhật online kéo thả trực tiếp trên điện thoại & máy tính. Chọn hơn 50 mẫu thiệp, gắn nhạc nền, ảnh cưới HD, Google Maps, RSVP xuất Excel và VietQR.',
+      `Tự tay thiết kế thiệp cưới điện tử kéo thả trực tiếp trên điện thoại & máy tính. Chọn trong ${FULL_TEMPLATE_CATALOG.length} mẫu thiệp cưới tinh tuyển, gắn nhạc nền, ảnh cưới HD, Google Maps, RSVP xuất Excel và VietQR.`,
     canonicalPath: '/create',
   });
 
@@ -593,14 +593,10 @@ const StandardCreateEditorPage: React.FC = () => {
   };
 
   const handleCopyPublishedUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(publishedUrl);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2000);
-    }
+    const ok = await copyTextSafely(publishedUrl);
+    if (!ok) return;
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const handleCopyMessengerZaloMessage = async () => {
@@ -924,14 +920,30 @@ const StandardCreateEditorPage: React.FC = () => {
         const currentHm =
           parseVietnameseTimeToHm(prev.weddingTimeDisplay) ||
           extractYmdHmFromIso(prev.targetIsoDate).hm;
+        const syncedEvents = syncEventsWithSchedule(nextEvents, {
+          prevDate: prev.weddingDateDisplay,
+          prevLunar: prev.lunarDateDisplay,
+          nextDate: value,
+          nextLunar: nextLunar || undefined,
+        }).map((ev) =>
+          ev.id === eventId
+            ? { ...ev, date: value, ...(nextLunar ? { lunarDate: nextLunar } : {}) }
+            : ev
+        );
         return {
           ...prev,
           weddingDateDisplay: value,
           targetIsoDate: parsedYmd ? `${parsedYmd}T${currentHm}:00+07:00` : prev.targetIsoDate,
           lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
-          events: nextLunar
-            ? nextEvents.map((ev) => (ev.id === eventId ? { ...ev, lunarDate: nextLunar } : ev))
-            : nextEvents,
+          events: syncedEvents,
+        };
+      }
+
+      if (field === 'lunarDate') {
+        return {
+          ...prev,
+          lunarDateDisplay: value,
+          events: nextEvents,
         };
       }
 
@@ -1052,62 +1064,64 @@ const StandardCreateEditorPage: React.FC = () => {
     : null;
   const usingVipTemplateOnFree = !isVip && (Boolean(selectedTemplateObj?.isVip) || Boolean(vipPublishReason));
 
+  const draftCustomDesignRef = useRef<CustomDesignConfig>(draft.customDesign || {});
+  draftCustomDesignRef.current = draft.customDesign || {};
+
   const updateCustomDesign = (
     updater: (prev: CustomDesignConfig) => CustomDesignConfig,
     options?: { skipHistory?: boolean }
   ) => {
-    updateDraft((prev) => {
-      const currentDesign = prev.customDesign || {};
-      const nextDesign = updater(currentDesign);
-      if (!options?.skipHistory) {
-        const now = Date.now();
-        // Coalesce rapid drag/slider updates within 350ms into a single Undo step
-        if (now - lastHistoryPushAtRef.current > 350) {
-          undoStackRef.current = [...undoStackRef.current.slice(-29), currentDesign];
-          setUndoCount(undoStackRef.current.length);
-        }
-        lastHistoryPushAtRef.current = now;
-        if (redoStackRef.current.length > 0) {
-          redoStackRef.current = [];
-          setRedoCount(0);
-        }
+    const currentDesign = draftCustomDesignRef.current;
+    const nextDesign = updater(currentDesign);
+    draftCustomDesignRef.current = nextDesign;
+    if (!options?.skipHistory) {
+      const now = Date.now();
+      // Coalesce rapid drag/slider updates within 350ms into a single Undo step
+      if (now - lastHistoryPushAtRef.current > 350) {
+        undoStackRef.current = [...undoStackRef.current.slice(-29), currentDesign];
+        setUndoCount(undoStackRef.current.length);
       }
-      return {
-        ...prev,
-        customDesign: nextDesign,
-      };
-    });
+      lastHistoryPushAtRef.current = now;
+      if (redoStackRef.current.length > 0) {
+        redoStackRef.current = [];
+        setRedoCount(0);
+      }
+    }
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: nextDesign,
+    }));
   };
 
   const handleUndoDesign = () => {
     if (undoStackRef.current.length === 0) return;
     const prevSnapshot = undoStackRef.current[undoStackRef.current.length - 1];
+    const currentDesign = draftCustomDesignRef.current;
     undoStackRef.current = undoStackRef.current.slice(0, -1);
     setUndoCount(undoStackRef.current.length);
-    updateDraft((prev) => {
-      redoStackRef.current = [...redoStackRef.current.slice(-29), prev.customDesign || {}];
-      setRedoCount(redoStackRef.current.length);
-      return {
-        ...prev,
-        customDesign: prevSnapshot,
-      };
-    });
+    redoStackRef.current = [...redoStackRef.current.slice(-29), currentDesign];
+    setRedoCount(redoStackRef.current.length);
+    draftCustomDesignRef.current = prevSnapshot;
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: prevSnapshot,
+    }));
     showDragToast('Đã hoàn tác thao tác kéo thả');
   };
 
   const handleRedoDesign = () => {
     if (redoStackRef.current.length === 0) return;
     const nextSnapshot = redoStackRef.current[redoStackRef.current.length - 1];
+    const currentDesign = draftCustomDesignRef.current;
     redoStackRef.current = redoStackRef.current.slice(0, -1);
     setRedoCount(redoStackRef.current.length);
-    updateDraft((prev) => {
-      undoStackRef.current = [...undoStackRef.current.slice(-29), prev.customDesign || {}];
-      setUndoCount(undoStackRef.current.length);
-      return {
-        ...prev,
-        customDesign: nextSnapshot,
-      };
-    });
+    undoStackRef.current = [...undoStackRef.current.slice(-29), currentDesign];
+    setUndoCount(undoStackRef.current.length);
+    draftCustomDesignRef.current = nextSnapshot;
+    updateDraft((prev) => ({
+      ...prev,
+      customDesign: nextSnapshot,
+    }));
     showDragToast('Đã làm lại thao tác');
   };
 
@@ -1207,8 +1221,9 @@ const StandardCreateEditorPage: React.FC = () => {
   };
 
   // Pro Studio Keyboard Shortcuts (Undo/Redo, Arrow Nudge, Duplicate, Delete)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+  // Registered ONCE on mount via ref so the global listener never churns on every render.
+  const studioKeyDownRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  studioKeyDownRef.current = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
@@ -1310,10 +1325,13 @@ const StandardCreateEditorPage: React.FC = () => {
           ),
         }));
       }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  };
+
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => studioKeyDownRef.current(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
 
   const handleUploadCanvasStickerImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     void handleFileUpload(e, (url) => {
@@ -2905,9 +2923,12 @@ const StandardCreateEditorPage: React.FC = () => {
                               onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (!rawVal) return;
-                                const nextIso = `${rawVal}:00+07:00`;
+                                const [datePart, rawTime = '11:00'] = rawVal.split('T');
+                                const timePart = rawTime.slice(0, 5);
+                                const nextIso = datePart
+                                  ? `${datePart}T${timePart}:00+07:00`
+                                  : draft.targetIsoDate;
                                 const nextDateDisplay = formatDateTimeLocalToViDate(rawVal);
-                                const timePart = rawVal.includes('T') ? rawVal.split('T')[1].slice(0, 5) : '';
                                 const nextLunar = !isDraftBirthday ? computeCleanLunarDisplay(rawVal) : null;
                                 updateDraft((prev) => ({
                                   ...prev,

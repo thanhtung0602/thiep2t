@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   apiClient,
   ApiError,
@@ -45,7 +45,9 @@ interface AuthContextValue {
   loginWithGoogleCredential: (credential: string) => Promise<AuthResult>;
   loginWithProvider: (provider: Exclude<AuthProviderType, 'email'>) => Promise<UserAccount>;
   logout: () => void;
-  updateProfile: (patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>) => void;
+  updateProfile: (
+    patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>
+  ) => Promise<{ ok: boolean; error?: string }>;
   setUserPlanTier: (tier: 'free' | 'vip', vipActivatedAt?: string | null) => void;
   refreshUser: () => Promise<AuthApiUser | null>;
 }
@@ -59,6 +61,7 @@ const AuthContext =
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthApiUser | null>(() => loadSessionUser());
+  const sessionVersionRef = useRef(0);
 
   // Wipe any legacy insecure localStorage password records from prior versions & hydrate JWT session
   useEffect(() => {
@@ -75,15 +78,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     let active = true;
+    const reqVersion = sessionVersionRef.current;
     apiClient
       .getMe()
       .then((res) => {
-        if (active && res.user) {
+        if (active && sessionVersionRef.current === reqVersion && getStoredJwt() === token && res.user) {
           setUser(res.user);
         }
       })
       .catch((err) => {
-        if (err instanceof ApiError && err.status === 401) {
+        if (
+          err instanceof ApiError &&
+          err.status === 401 &&
+          sessionVersionRef.current === reqVersion &&
+          getStoredJwt() === token
+        ) {
           setStoredJwt(null);
           if (active) setUser(null);
         }
@@ -114,6 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       const res = await apiClient.login(identifier, password);
+      sessionVersionRef.current += 1;
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -144,6 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       const res = await apiClient.register(payload);
+      sessionVersionRef.current += 1;
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -161,6 +172,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWithGoogleCredential = useCallback(async (credential: string): Promise<AuthResult> => {
     try {
       const res = await apiClient.googleLogin(credential);
+      sessionVersionRef.current += 1;
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -178,6 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWithProvider = useCallback(
     async (provider: Exclude<AuthProviderType, 'email'>): Promise<UserAccount> => {
       const res = await apiClient.oauthLogin(provider);
+      sessionVersionRef.current += 1;
       setStoredJwt(res.token);
       setUser(res.user);
       return res.user;
@@ -186,6 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const logout = useCallback(() => {
+    sessionVersionRef.current += 1;
     setStoredJwt(null);
     clearCardEditTokens();
     try {
@@ -202,16 +216,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const updateProfile = useCallback(
-    (patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>) => {
-      if (!getStoredJwt()) return;
-      void apiClient
-        .updateProfile(patch)
-        .then((res) => {
-          if (res.user) {
-            setUser(res.user);
-          }
-        })
-        .catch(() => undefined);
+    async (
+      patch: Partial<Pick<UserAccount, 'fullName' | 'phone'>>
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const token = getStoredJwt();
+      if (!token) {
+        return { ok: false, error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' };
+      }
+      const reqVersion = sessionVersionRef.current;
+      try {
+        const res = await apiClient.updateProfile(patch);
+        if (sessionVersionRef.current === reqVersion && getStoredJwt() === token && res.user) {
+          setUser(res.user);
+        }
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error:
+            err instanceof ApiError
+              ? err.message
+              : 'Không thể cập nhật hồ sơ lúc này. Vui lòng thử lại.',
+        };
+      }
     },
     []
   );
@@ -228,10 +255,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshUser = useCallback(async (): Promise<AuthApiUser | null> => {
-    if (!getStoredJwt()) return null;
+    const token = getStoredJwt();
+    if (!token) return null;
+    const reqVersion = sessionVersionRef.current;
     try {
       const res = await apiClient.getMe();
-      if (res.user) {
+      if (sessionVersionRef.current === reqVersion && getStoredJwt() === token && res.user) {
         setUser(res.user);
         return res.user;
       }

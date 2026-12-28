@@ -453,10 +453,17 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     };
     const preventKeyScroll = (e: KeyboardEvent) => {
       if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          e.preventDefault();
+        const target = e.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            ((e.key === ' ' || e.key === 'Space') &&
+              target.closest('button, a, [role="button"], select')))
+        ) {
+          return;
         }
+        e.preventDefault();
       }
     };
     window.addEventListener('wheel', preventScroll, { passive: false });
@@ -626,6 +633,21 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     const base = Array.isArray(card.gallery) ? card.gallery.filter(Boolean) : [];
     return base.length > 0 ? base : [heroPhoto, groomPhoto, bridePhoto];
   }, [card.gallery, heroPhoto, groomPhoto, bridePhoto]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowRight')
+        setLightboxIdx((p) => (p === null ? 0 : (p + 1) % galleryPhotos.length));
+      else if (e.key === 'ArrowLeft')
+        setLightboxIdx((p) =>
+          p === null ? 0 : (p - 1 + galleryPhotos.length) % galleryPhotos.length
+        );
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, galleryPhotos.length]);
 
   useEffect(() => {
     if (activeSlide >= galleryPhotos.length) {
@@ -881,9 +903,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
           ? !isOpen
             ? 'h-full overflow-hidden'
             : 'min-h-full'
-          : !isOpen
-            ? 'h-[100lvh] max-h-[100lvh] overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh] sm:px-4 sm:py-6'
-            : 'min-h-[100dvh] sm:px-4 sm:py-6'
+          : 'min-h-[100dvh] sm:px-4 sm:py-6'
       }`}
     >
       {/* ONE UNBROKEN CONTINUOUS ALABASTER-PEARL MARBLE FLAT-LAY CANVAS */}
@@ -901,9 +921,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             ? !isOpen
               ? 'h-full overflow-hidden'
               : 'min-h-full'
-            : !isOpen
-              ? 'h-[100lvh] max-h-[100lvh] max-w-[440px] overflow-hidden sm:h-[calc(100dvh-3rem)] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
-              : 'min-h-[100dvh] max-w-[440px] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
+            : 'min-h-[100dvh] max-w-[440px] sm:rounded-[14px] sm:shadow-[0_32px_88px_-24px_rgba(44,48,32,0.36)] sm:ring-1 sm:ring-[#CECFBFA8]'
         }`}
       >
         {/* Studio Direct Text Edit Layer (invisible for guests) */}

@@ -78,15 +78,20 @@ export const FacebookInvitePage: React.FC = () => {
     canonicalPath: '/thu-moi-facebook',
   });
   const [searchParams] = useSearchParams();
-  const { draft, cards, getCardBySlug } = useWedding();
+  const { draft, userCards, getCardBySlug, loadPublicCard } = useWedding();
   const requestedSlug = searchParams.get('slug') || '';
+  const [hydratedSlugCard, setHydratedSlugCard] = useState<WeddingCardData | undefined>(undefined);
 
   const linkedCard = useMemo(() => {
     if (requestedSlug) {
-      return getCardBySlug(requestedSlug) || (draft.slug === requestedSlug ? draft : undefined);
+      return (
+        getCardBySlug(requestedSlug) ||
+        (hydratedSlugCard?.slug === requestedSlug ? hydratedSlugCard : undefined) ||
+        (draft.slug === requestedSlug ? draft : undefined)
+      );
     }
     return draft;
-  }, [requestedSlug, getCardBySlug, draft]);
+  }, [requestedSlug, getCardBySlug, hydratedSlugCard, draft]);
 
   const initialSeed = useMemo(() => {
     if (requestedSlug && linkedCard) {
@@ -126,9 +131,26 @@ export const FacebookInvitePage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [autoFillToast, setAutoFillToast] = useState<string | null>(null);
 
+  // Hydrate cold ?slug= link from backend if not yet present in local WeddingContext
   useEffect(() => {
-    document.title = 'Tạo Thư Mời Cưới Đăng Facebook Miễn Phí — Thiệp 2T';
-  }, []);
+    if (!requestedSlug || getCardBySlug(requestedSlug) || draft.slug === requestedSlug) return;
+    let active = true;
+    void loadPublicCard(requestedSlug).then((loaded) => {
+      if (!active || !loaded) return;
+      setHydratedSlugCard(loaded);
+      const seed = buildInputFromCard(loaded);
+      setGroomName((prev) => prev || seed.groomName || '');
+      setBrideName((prev) => prev || seed.brideName || '');
+      setTime((prev) => (prev === '11:00' && seed.time ? seed.time : prev));
+      setDate((prev) => prev || seed.date || '');
+      setLunarDate((prev) => prev || seed.lunarDate || '');
+      setVenue((prev) => prev || seed.venue || '');
+      setCardLink((prev) => prev || seed.cardLink || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, [requestedSlug, getCardBySlug, draft.slug, loadPublicCard]);
 
   const selectedTemplate = useMemo(
     () =>
@@ -260,14 +282,20 @@ export const FacebookInvitePage: React.FC = () => {
 
   const userAvailableCards = useMemo(() => {
     const list: WeddingCardData[] = [];
-    if (draft?.slug) list.push(draft);
-    for (const c of Object.values(cards)) {
-      if (!list.some((item) => item.slug === c.slug) && c.isPublished) {
+    for (const c of userCards) {
+      if (!list.some((item) => item.slug === c.slug)) {
         list.push(c);
       }
     }
+    if (
+      draft?.slug &&
+      draft.slug !== 'hoang-nam-minh-anh' &&
+      !list.some((item) => item.slug === draft.slug)
+    ) {
+      list.unshift(draft);
+    }
     return list.slice(0, 3);
-  }, [draft, cards]);
+  }, [draft, userCards]);
 
   return (
     <div className="min-h-screen bg-luxury-paper text-[#2C2420]">

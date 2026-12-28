@@ -78,6 +78,7 @@ const ScrollToTop: React.FC = () => {
   useEffect(() => {
     // Always stop any active wedding card / template preview music on route navigation
     musicPlayer.stop();
+    let timerId: number | null = null;
     if (hash) {
       const targetId = hash.replace(/^#/, '');
       const tryScrollHash = (attempt = 0) => {
@@ -87,15 +88,18 @@ const ScrollToTop: React.FC = () => {
           return;
         }
         if (attempt < 8) {
-          window.setTimeout(() => tryScrollHash(attempt + 1), 100);
+          timerId = window.setTimeout(() => tryScrollHash(attempt + 1), 100);
         }
       };
       tryScrollHash();
-      return;
+      return () => {
+        if (timerId !== null) window.clearTimeout(timerId);
+      };
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+    return undefined;
   }, [pathname, hash]);
 
   useEffect(() => {

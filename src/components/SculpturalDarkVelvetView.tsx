@@ -286,7 +286,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     [subElementControls, card.customDesign?.subElementOverrides]
   );
 
-  const autoTextSyncKey = `velvet|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `velvet|${card.slug}|${card.groom.fullName}|${card.groom.shortName}|${card.bride.fullName}|${card.bride.shortName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(rootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // Music sync (YouTube / Spotify / Built-in / MP3)

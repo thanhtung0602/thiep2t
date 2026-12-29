@@ -324,7 +324,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   );
 
   // Auto-sync live text overrides when user edits in Studio
-  const autoTextSyncKey = `peach-anemone-hexagon|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `peach-anemone-hexagon|${card.slug}|${card.groom.fullName}|${card.groom.shortName}|${card.bride.fullName}|${card.bride.shortName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // Fonts

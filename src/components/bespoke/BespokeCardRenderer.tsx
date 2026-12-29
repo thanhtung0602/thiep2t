@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   BespokeTemplateId,
   FlatLayInfoBlock,
@@ -7,6 +7,7 @@ import {
   WeddingCardData,
   WeddingTimelineItem,
 } from '../../types/wedding';
+import { resolveSyncedCardCouple } from '../../utils/coupleNameSync';
 import {
   FlatLayPearlInvitationView,
   FlatLaySectionFocusId,
@@ -57,13 +58,15 @@ export interface BespokeCardRendererProps {
  */
 export const BespokeCardRenderer: React.FC<BespokeCardRendererProps> = ({
   bespokeId,
+  card,
   ...rest
 }) => {
+  const syncedCard = useMemo(() => resolveSyncedCardCouple(card), [card]);
   switch (bespokeId) {
     case 'olive-vinyl-botanical':
-      return <OliveVinylBotanicalView {...rest} />;
+      return <OliveVinylBotanicalView card={syncedCard} {...rest} />;
     case 'flatlay-pearl-couture':
     default:
-      return <FlatLayPearlInvitationView {...rest} />;
+      return <FlatLayPearlInvitationView card={syncedCard} {...rest} />;
   }
 };

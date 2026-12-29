@@ -148,11 +148,12 @@ export function resolveAutoTextElement(root: HTMLElement, slotId: string): HTMLE
   return candidates[idx] || null;
 }
 
-function resetAutoElementDom(el: HTMLElement) {
-  if (el.dataset.studioOrigText !== undefined) {
+function resetAutoElementDom(el: HTMLElement, restoreText = true) {
+  if (restoreText && el.dataset.studioTextOverridden === '1' && el.dataset.studioOrigText !== undefined) {
     setElementDirectText(el, el.dataset.studioOrigText);
-    delete el.dataset.studioOrigText;
   }
+  delete el.dataset.studioTextOverridden;
+  delete el.dataset.studioOrigText;
   delete el.dataset.studioAutoId;
   delete el.dataset.studioColor;
   delete el.dataset.studioBg;
@@ -182,22 +183,33 @@ function resetAutoElementDom(el: HTMLElement) {
   }
 }
 
-function applyAutoOverrideToDom(el: HTMLElement, slotId: string, ov: SubElementOverride) {
+function applyAutoOverrideToDom(
+  el: HTMLElement,
+  slotId: string,
+  ov: SubElementOverride,
+  syncKeyChanged = false
+) {
   el.dataset.studioAutoId = slotId;
-  if (el.dataset.studioOrigText === undefined) {
-    el.dataset.studioOrigText = getElementDirectText(el);
-  }
 
-  // Text content
+  // Text content — only capture/restore studioOrigText when an explicit text override was applied,
+  // and never clobber freshly-synced React props (e.g. updated groom/bride names) when syncKey changes!
   if (ov.text !== undefined) {
+    if (el.dataset.studioOrigText === undefined) {
+      el.dataset.studioOrigText = getElementDirectText(el);
+    }
+    el.dataset.studioTextOverridden = '1';
     const desired = ov.text;
     if (getElementDirectText(el) !== desired) {
       setElementDirectText(el, desired);
     }
-  } else if (el.dataset.studioOrigText !== undefined) {
-    if (getElementDirectText(el) !== el.dataset.studioOrigText) {
-      setElementDirectText(el, el.dataset.studioOrigText);
+  } else {
+    if (!syncKeyChanged && el.dataset.studioTextOverridden === '1' && el.dataset.studioOrigText !== undefined) {
+      if (getElementDirectText(el) !== el.dataset.studioOrigText) {
+        setElementDirectText(el, el.dataset.studioOrigText);
+      }
     }
+    delete el.dataset.studioTextOverridden;
+    delete el.dataset.studioOrigText;
   }
 
   // Hidden / display
@@ -315,17 +327,21 @@ export function useAutoTextSync(
   overrides: Record<string, SubElementOverride> | undefined,
   syncKey: string
 ) {
+  const prevSyncKeyRef = useRef(syncKey);
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const syncKeyChanged = prevSyncKeyRef.current !== syncKey;
+    prevSyncKeyRef.current = syncKey;
     const map = overrides || {};
 
     // Restore any previously modified elements whose override was deleted/reset
+    // (skip restoring old studioOrigText if syncKey changed because React already painted fresh props!)
     const prevTouched = Array.from(root.querySelectorAll('[data-studio-auto-id]')) as HTMLElement[];
     for (const el of prevTouched) {
       const id = el.dataset.studioAutoId;
       if (!id || !map[id]) {
-        resetAutoElementDom(el);
+        resetAutoElementDom(el, !syncKeyChanged);
       }
     }
 
@@ -334,7 +350,7 @@ export function useAutoTextSync(
       if (!slotId.startsWith('auto:') || !ov) continue;
       const el = resolveAutoTextElement(root, slotId);
       if (el) {
-        applyAutoOverrideToDom(el, slotId, ov);
+        applyAutoOverrideToDom(el, slotId, ov, syncKeyChanged);
       }
     }
   }, [rootRef, overrides, syncKey]);

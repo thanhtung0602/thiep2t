@@ -79,6 +79,14 @@ import {
   StudioOnboardingTour,
 } from '../components/StudioOnboardingTour';
 import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
+import {
+  applyCoupleNameInlineSync,
+  CoupleNameSlotRole,
+  deriveShortName,
+  detectCoupleNameSlotRole,
+  shouldAutoSyncShortName,
+  stripStaleCoupleTextOverrides,
+} from '../utils/coupleNameSync';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { GalleryStylePicker } from '../components/GalleryStylePicker';
@@ -137,12 +145,6 @@ type DirectImageAsset = 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${nu
 const PHONE_FRAME_WIDTH = 410;
 const PHONE_FRAME_HEIGHT = 780;
 const FREE_GALLERY_LIMIT = 6;
-
-function deriveShortName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length <= 2) return parts.join(' ');
-  return parts.slice(-2).join(' ');
-}
 
 function formatDateTimeLocalToViDate(dateTimeLocal: string): string | null {
   return formatYmdToViDateDisplay(dateTimeLocal);
@@ -1528,6 +1530,8 @@ const StandardCreateEditorPage: React.FC = () => {
     },
   };
 
+  const coupleSlotRoleRef = useRef<Map<string, CoupleNameSlotRole>>(new Map());
+
   const subElementOverrides = draft.customDesign?.subElementOverrides || {};
   const hiddenSubElementsCount = Object.values(subElementOverrides).filter((ov) => ov.hidden).length;
   const activeSubOverride = selectedSubElement
@@ -1541,6 +1545,14 @@ const StandardCreateEditorPage: React.FC = () => {
     overrides: subElementOverrides,
     onSelect: (meta) => {
       setSelectedSubElement(meta);
+      if (meta) {
+        const detectedRole = detectCoupleNameSlotRole(draft, meta.slotId, meta.defaultText);
+        if (detectedRole) {
+          coupleSlotRoleRef.current.set(meta.slotId, detectedRole);
+        } else {
+          coupleSlotRoleRef.current.delete(meta.slotId);
+        }
+      }
       if (!meta || meta.slotId !== editingSlotId) {
         setEditingSlotId(null);
       }
@@ -1552,6 +1564,19 @@ const StandardCreateEditorPage: React.FC = () => {
     },
     onSetEditingSlotId: setEditingSlotId,
     onUpdate: (slotId, patch) => {
+      if (patch.text !== undefined) {
+        const cachedRole = coupleSlotRoleRef.current.get(slotId) || null;
+        const fallbackOrig =
+          selectedSubElement?.slotId === slotId ? selectedSubElement.defaultText : undefined;
+        updateDraft((prev) => {
+          const role = cachedRole || detectCoupleNameSlotRole(prev, slotId, fallbackOrig);
+          if (role && !cachedRole) {
+            coupleSlotRoleRef.current.set(slotId, role);
+          }
+          return applyCoupleNameInlineSync(prev, slotId, patch, role);
+        });
+        return;
+      }
       updateCustomDesign((prev) => ({
         ...prev,
         subElementOverrides: {
@@ -2454,13 +2479,34 @@ const StandardCreateEditorPage: React.FC = () => {
                                   <input
                                     type="text"
                                     value={draft.groom.fullName}
-                                    onChange={(e) =>
-                                      updateDraft((prev) => ({
-                                        ...prev,
-                                        groom: { ...prev.groom, fullName: e.target.value },
-                                        bride: { ...prev.bride, fullName: e.target.value },
-                                      }))
-                                    }
+                                    onChange={(e) => {
+                                      const nextFull = e.target.value;
+                                      updateDraft((prev) => {
+                                        const shouldSyncShort = shouldAutoSyncShortName(
+                                          prev.groom.fullName,
+                                          prev.groom.shortName
+                                        );
+                                        const nextShort = shouldSyncShort
+                                          ? deriveShortName(nextFull)
+                                          : prev.groom.shortName;
+                                        return {
+                                          ...prev,
+                                          groom: {
+                                            ...prev.groom,
+                                            fullName: nextFull,
+                                            shortName: nextShort,
+                                          },
+                                          bride: { ...prev.bride, fullName: nextFull },
+                                          customDesign: {
+                                            ...(prev.customDesign || {}),
+                                            subElementOverrides: stripStaleCoupleTextOverrides(
+                                              prev.customDesign?.subElementOverrides,
+                                              [prev.groom.fullName, prev.groom.shortName]
+                                            ),
+                                          },
+                                        };
+                                      });
+                                    }}
                                     className={inputClass}
                                   />
                                 </div>
@@ -2469,12 +2515,20 @@ const StandardCreateEditorPage: React.FC = () => {
                                   <input
                                     type="text"
                                     value={draft.groom.shortName}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
+                                      const nextShort = e.target.value;
                                       updateDraft((prev) => ({
                                         ...prev,
-                                        groom: { ...prev.groom, shortName: e.target.value },
-                                      }))
-                                    }
+                                        groom: { ...prev.groom, shortName: nextShort },
+                                        customDesign: {
+                                          ...(prev.customDesign || {}),
+                                          subElementOverrides: stripStaleCoupleTextOverrides(
+                                            prev.customDesign?.subElementOverrides,
+                                            [prev.groom.shortName, prev.groom.fullName]
+                                          ),
+                                        },
+                                      }));
+                                    }}
                                     className={inputClass}
                                   />
                                 </div>
@@ -2641,10 +2695,10 @@ const StandardCreateEditorPage: React.FC = () => {
                                   onChange={(e) => {
                                     const nextFull = e.target.value;
                                     updateDraft((prev) => {
-                                      const prevDerived = deriveShortName(prev.groom.fullName);
-                                      const shouldSyncShort =
-                                        !prev.groom.shortName.trim() ||
-                                        prev.groom.shortName.trim() === prevDerived;
+                                      const shouldSyncShort = shouldAutoSyncShortName(
+                                        prev.groom.fullName,
+                                        prev.groom.shortName
+                                      );
                                       return {
                                         ...prev,
                                         groom: {
@@ -2653,6 +2707,18 @@ const StandardCreateEditorPage: React.FC = () => {
                                           shortName: shouldSyncShort
                                             ? deriveShortName(nextFull)
                                             : prev.groom.shortName,
+                                        },
+                                        customDesign: {
+                                          ...(prev.customDesign || {}),
+                                          subElementOverrides: stripStaleCoupleTextOverrides(
+                                            prev.customDesign?.subElementOverrides,
+                                            [
+                                              prev.groom.fullName,
+                                              prev.groom.shortName,
+                                              prev.bride.fullName,
+                                              prev.bride.shortName,
+                                            ]
+                                          ),
                                         },
                                       };
                                     });
@@ -2665,12 +2731,25 @@ const StandardCreateEditorPage: React.FC = () => {
                                 <input
                                   type="text"
                                   value={draft.groom.shortName}
-                                  onChange={(e) =>
+                                  onChange={(e) => {
+                                    const nextShort = e.target.value;
                                     updateDraft((prev) => ({
                                       ...prev,
-                                      groom: { ...prev.groom, shortName: e.target.value },
-                                    }))
-                                  }
+                                      groom: { ...prev.groom, shortName: nextShort },
+                                      customDesign: {
+                                        ...(prev.customDesign || {}),
+                                        subElementOverrides: stripStaleCoupleTextOverrides(
+                                          prev.customDesign?.subElementOverrides,
+                                          [
+                                            prev.groom.shortName,
+                                            prev.groom.fullName,
+                                            prev.bride.shortName,
+                                            prev.bride.fullName,
+                                          ]
+                                        ),
+                                      },
+                                    }));
+                                  }}
                                   className={inputClass}
                                 />
                               </div>
@@ -2820,10 +2899,10 @@ const StandardCreateEditorPage: React.FC = () => {
                                   onChange={(e) => {
                                     const nextFull = e.target.value;
                                     updateDraft((prev) => {
-                                      const prevDerived = deriveShortName(prev.bride.fullName);
-                                      const shouldSyncShort =
-                                        !prev.bride.shortName.trim() ||
-                                        prev.bride.shortName.trim() === prevDerived;
+                                      const shouldSyncShort = shouldAutoSyncShortName(
+                                        prev.bride.fullName,
+                                        prev.bride.shortName
+                                      );
                                       return {
                                         ...prev,
                                         bride: {
@@ -2832,6 +2911,18 @@ const StandardCreateEditorPage: React.FC = () => {
                                           shortName: shouldSyncShort
                                             ? deriveShortName(nextFull)
                                             : prev.bride.shortName,
+                                        },
+                                        customDesign: {
+                                          ...(prev.customDesign || {}),
+                                          subElementOverrides: stripStaleCoupleTextOverrides(
+                                            prev.customDesign?.subElementOverrides,
+                                            [
+                                              prev.bride.fullName,
+                                              prev.bride.shortName,
+                                              prev.groom.fullName,
+                                              prev.groom.shortName,
+                                            ]
+                                          ),
                                         },
                                       };
                                     });
@@ -2844,12 +2935,25 @@ const StandardCreateEditorPage: React.FC = () => {
                                 <input
                                   type="text"
                                   value={draft.bride.shortName}
-                                  onChange={(e) =>
+                                  onChange={(e) => {
+                                    const nextShort = e.target.value;
                                     updateDraft((prev) => ({
                                       ...prev,
-                                      bride: { ...prev.bride, shortName: e.target.value },
-                                    }))
-                                  }
+                                      bride: { ...prev.bride, shortName: nextShort },
+                                      customDesign: {
+                                        ...(prev.customDesign || {}),
+                                        subElementOverrides: stripStaleCoupleTextOverrides(
+                                          prev.customDesign?.subElementOverrides,
+                                          [
+                                            prev.bride.shortName,
+                                            prev.bride.fullName,
+                                            prev.groom.shortName,
+                                            prev.groom.fullName,
+                                          ]
+                                        ),
+                                      },
+                                    }));
+                                  }}
                                   className={inputClass}
                                 />
                               </div>

@@ -335,7 +335,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     [subElementControls, card.customDesign?.subElementOverrides]
   );
 
-  const autoTextSyncKey = `sunlit-gazebo|${card.slug}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.events.length}`;
+  const autoTextSyncKey = `sunlit-gazebo|${card.slug}|${card.groom.fullName}|${card.groom.shortName}|${card.bride.fullName}|${card.bride.shortName}|${card.weddingDateDisplay}|${card.events.length}`;
   useAutoTextSync(cardRootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   // Envelope / Sunlit Vellum Veil state (0px desktop jolt!)

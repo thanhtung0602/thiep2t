@@ -362,7 +362,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
       card.customDesign?.bodyFontFamily,
     ]);
 
-    const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
+    const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.groom?.fullName || ''}-${card.groom?.shortName || ''}-${card.bride?.fullName || ''}-${card.bride?.shortName || ''}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
     useAutoTextSync(rootRef, subElementControls?.overrides, autoTextSyncKey);
 
     // 5-Stage Realistic Pull-Out Kraft Envelope Opening: 'sealed' -> 'untie' -> 'unflap' -> 'slide' -> 'open'

@@ -92,6 +92,7 @@ import { CardTextMotionProvider, KineticTextBlock } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
+import { resolveSyncedCardCouple } from '../utils/coupleNameSync';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
 import { SunlitGardenGazeboView } from './SunlitGardenGazeboView';
@@ -958,7 +959,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     onReset: () => {},
   };
 
-  const autoTextSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${card.groom.fullName}|${card.bride.fullName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
+  const autoTextSyncKey = `${card.themeId}|${card.templateName}|${orderedSections.join(',')}|${card.groom.fullName}|${card.groom.shortName}|${card.bride.fullName}|${card.bride.shortName}|${card.weddingDateDisplay}|${card.loveStoryTitle}|${card.events.length}`;
   useAutoTextSync(rootRef, resolvedSubControls.overrides, autoTextSyncKey);
 
   return (
@@ -2710,7 +2711,10 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   );
 });
 
-export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props) => {
+export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((rawProps) => {
+  const syncedCard = React.useMemo(() => resolveSyncedCardCouple(rawProps.card), [rawProps.card]);
+  const props = syncedCard === rawProps.card ? rawProps : { ...rawProps, card: syncedCard };
+
   const matchedCatalogItem = FULL_TEMPLATE_CATALOG.find(
     (tpl) =>
       tpl.name === props.card.templateName || tpl.slug === props.card.slug

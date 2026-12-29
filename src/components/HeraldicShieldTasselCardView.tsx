@@ -476,7 +476,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       card.customDesign?.bodyFontFamily,
     ]);
 
-    const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
+    const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.groom?.fullName || ''}-${card.groom?.shortName || ''}-${card.bride?.fullName || ''}-${card.bride?.shortName || ''}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
     useAutoTextSync(rootRef, subElementControls?.overrides, autoTextSyncKey);
 
     // TRUE PHYSICAL DIE-CUT EXTRACTION STATE MACHINE:

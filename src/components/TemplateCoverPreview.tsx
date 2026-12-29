@@ -4675,101 +4675,67 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (NEW VIP): Giấy Kraft & Dây Đay — We Say Yes */}
+      {/* T2T-001 (NEW VIP): Giấy Kraft & Dây Đay — We Say Yes (Brand-New Editorial Flat-Lay Cover!) */}
       {layout === 'vn-kraft-day-day-we-say-yes' && (
-        <div
-          style={{
-            backgroundColor: '#F5ECE4',
-            backgroundImage: 'url("/images/vn-wedding/kraft-almond-cotton-bg.webp")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#4F3829]"
-        >
-          {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (True RGBA transparent, zero box) */}
+        <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#DFD2C4] text-[#452E20]">
+          {/* Bespoke Vogue/Kinfolk Editorial Flat-Lay Photography Backdrop */}
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/kraft-pampas-goldleaf.webp"
-            alt=""
-            className="pointer-events-none absolute -right-1 -top-1 z-10 w-20 opacity-95"
+            src="/images/vn-wedding/kraft-we-say-yes-cover-thumb.webp"
+            alt={template.name}
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
           />
 
-          {/* Stacked Left Date Stamp (11 / 04 / 27) */}
+          {/* Subtle Warm Sunlit Top & Bottom Readability Veils */}
           <div
-            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-            className={`absolute left-2.5 top-3 z-20 flex flex-col items-center leading-none font-semibold text-[#7A5942] ${
-              compact ? 'text-[5.5px]' : 'text-[7px]'
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(69,46,32,0.16)_0%,transparent_26%,transparent_66%,rgba(54,35,23,0.58)_100%)]"
+          />
+
+          {/* Angled Live Vietnamese Calligraphy Printed Right Onto the Handmade Deckled Cotton Card! */}
+          <div
+            style={{ transform: 'rotate(8deg)' }}
+            className={`pointer-events-none absolute z-20 flex flex-col items-center text-center ${
+              compact
+                ? 'right-[12%] top-[36%] w-[44%]'
+                : 'right-[13%] top-[36%] w-[44%]'
             }`}
           >
-            <span>11</span>
-            <span className="my-0.5 h-px w-2 bg-[#B5947B]" />
-            <span>04</span>
-            <span className="my-0.5 h-px w-2 bg-[#B5947B]" />
-            <span>27</span>
-          </div>
-
-          {/* Top "We say yes" Calligraphy + Couple Names */}
-          <div className="relative z-20 mt-2 flex flex-col items-center">
             <p
               style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
-              className={`leading-[0.9] text-[#4A3224] ${compact ? 'text-[17px]' : 'text-[23px]'}`}
+              className={`leading-[0.9] text-[#4A3224] ${compact ? 'text-[13px]' : 'text-[18px]'}`}
             >
               We say yes
             </p>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-1 font-semibold uppercase tracking-[0.18em] text-[#4F3829] ${
-                compact ? 'text-[6.5px]' : 'text-[8.5px]'
+              className={`mt-0.5 font-semibold uppercase tracking-[0.14em] text-[#5C4030] ${
+                compact ? 'text-[4.5px]' : 'text-[6px]'
               }`}
             >
               {groomName} &amp; {brideName}
             </p>
+          </div>
+
+          {/* Lower Editorial Showcase Ribbon on Flat-Lay */}
+          <div className="relative z-20 mt-auto flex w-full flex-col items-center px-3 pb-3 text-center text-[#FAF3EB]">
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-none text-[#FFF6EC] drop-shadow-[0_2px_6px_rgba(40,24,14,0.45)] ${
+                compact ? 'text-[16px]' : 'text-[22px]'
+              }`}
+            >
+              We say yes
+            </p>
             <p
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-0.5 font-semibold tracking-[0.2em] text-[#8A674E] ${
-                compact ? 'text-[5.5px]' : 'text-[7px]'
+              className={`mt-1 font-semibold uppercase tracking-[0.2em] text-[#F7EADF] drop-shadow-[0_1px_4px_rgba(40,24,14,0.55)] ${
+                compact ? 'text-[6.5px]' : 'text-[8.5px]'
               }`}
             >
-              11.04.2027
+              {groomName} &amp; {brideName} · 11.04.2027
             </p>
-          </div>
-
-          {/* Center Fine-Art Back-View Bridal Couple Watercolor (True RGBA transparent, zero cream box) */}
-          <div className="relative z-20 -my-1 flex w-full items-center justify-center">
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/vn-wedding/kraft-couple-backview.webp"
-              alt={template.name}
-              className={`object-contain ${compact ? 'h-[94px]' : 'h-[132px]'}`}
-            />
-          </div>
-
-          {/* Bottom Mini Kraft Belly-Band + Real Natural Twine Bow Strip (True RGBA transparent, zero white strip!) */}
-          <div
-            style={{
-              backgroundColor: '#DEC7B5',
-              backgroundImage: 'url("/images/vn-wedding/kraft-sand-envelope-bg.webp")',
-              backgroundSize: 'cover',
-            }}
-            className="relative z-20 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-center border-y border-[#A6846B]/45 py-1.5 shadow-2xs"
-          >
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/vn-wedding/kraft-twine-bow.webp"
-              alt=""
-              className="pointer-events-none absolute inset-x-0 w-full object-contain drop-shadow-[0_2px_3px_rgba(58,36,22,0.3)]"
-            />
-            <span
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`relative z-10 rounded-md border border-[#CEB59F] bg-[#F5ECE4] px-2 py-0.5 font-semibold tracking-[0.18em] text-[#4F3829] shadow-2xs ${
-                compact ? 'text-[5.5px]' : 'text-[7px]'
-              }`}
-            >
-              SAVE THE DATE
-            </span>
           </div>
         </div>
       )}

@@ -136,8 +136,8 @@ const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfil
     borderColor: '#CEB59F',
     frameStyle: 'minimal-fine',
     emblemType: 'monogram',
-    cornerOrnamentUrl: '/images/vn-wedding/kraft-pampas-goldleaf.webp',
-    coverIllustrationUrl: '/images/vn-wedding/kraft-couple-backview.webp',
+    cornerOrnamentUrl: '/images/vn-wedding/kraft-pampas-goldleaf-rgba.webp',
+    coverIllustrationUrl: '/images/vn-wedding/kraft-couple-backview-rgba.webp',
     saveTheDateHeading: 'We Say Yes',
   },
   'vn-hong-dao-hoa-anemone-luc-giac': {

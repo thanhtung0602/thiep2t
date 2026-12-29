@@ -67,13 +67,13 @@ export interface KraftTwineWeSayYesCardViewProps {
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-/** Bespoke photographic & fine-art WebP assets for Kraft & Linen Twine VIP suite */
+/** Bespoke photographic & fine-art WebP assets for Kraft & Linen Twine VIP suite (cache-busted RGBA!) */
 const KRAFT_COTTON_BG = '/images/vn-wedding/kraft-almond-cotton-bg.webp';
 const KRAFT_SAND_BG = '/images/vn-wedding/kraft-sand-envelope-bg.webp';
-const KRAFT_COUPLE_WATERCOLOR = '/images/vn-wedding/kraft-couple-backview.webp';
-const KRAFT_PAMPAS_GOLDLEAF = '/images/vn-wedding/kraft-pampas-goldleaf.webp';
-const KRAFT_TWINE_BOW = '/images/vn-wedding/kraft-twine-bow.webp';
-const KRAFT_GIFT_ENVELOPES = '/images/vn-wedding/kraft-gift-envelopes.webp';
+const KRAFT_COUPLE_WATERCOLOR = '/images/vn-wedding/kraft-couple-backview-rgba.webp';
+const KRAFT_PAMPAS_GOLDLEAF = '/images/vn-wedding/kraft-pampas-goldleaf-rgba.webp';
+const KRAFT_TWINE_BOW = '/images/vn-wedding/kraft-twine-bow-rgba.webp';
+const KRAFT_GIFT_ENVELOPES = '/images/vn-wedding/kraft-gift-envelopes-rgba.webp';
 
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-studio-ivory.webp';
 const DEFAULT_GALLERY_FALLBACK = [
@@ -365,9 +365,9 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
     const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
     useAutoTextSync(rootRef, subElementControls?.overrides, autoTextSyncKey);
 
-    // 4-Stage Tactile Kraft Belly-Band & Linen Twine Opening: 'sealed' -> 'untie' -> 'part' -> 'open'
+    // 5-Stage Realistic Pull-Out Kraft Envelope Opening: 'sealed' -> 'untie' -> 'unflap' -> 'slide' -> 'open'
     const [internalOpen, setInternalOpen] = useState(isPreview);
-    const [openPhase, setOpenPhase] = useState<'sealed' | 'untie' | 'part' | 'open'>(
+    const [openPhase, setOpenPhase] = useState<'sealed' | 'untie' | 'unflap' | 'slide' | 'open'>(
       isPreview ? 'open' : 'sealed'
     );
     const openTimersRef = useRef<number[]>([]);
@@ -495,19 +495,23 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
         return;
       }
 
-      // Stage 1: Linen twine bow softly unties & monogram tag lifts in warm golden light
+      // Stage 1: Natural linen twine bow softly unties & monogram tag lifts with golden dust motes
       setOpenPhase('untie');
       const t1 = window.setTimeout(() => {
-        // Stage 2: Upper kraft sleeve & lower kraft pocket glide effortlessly apart
-        setOpenPhase('part');
-      }, 520);
+        // Stage 2: Sculpted pointed Kraft top flap gently unfolds upward
+        setOpenPhase('unflap');
+      }, 420);
       const t2 = window.setTimeout(() => {
-        // Stage 3: Full seamless handmade cotton invitation already at scale(1)
+        // Stage 3: Handmade almond-cream cotton invitation slides smoothly upward out of Kraft pocket
+        setOpenPhase('slide');
+      }, 880);
+      const t3 = window.setTimeout(() => {
+        // Stage 4: Full seamless handmade cotton invitation seamlessly revealed at 1:1 scale
         setOpenPhase('open');
         if (onEnvelopeOpenChange) onEnvelopeOpenChange(true);
         else setInternalOpen(true);
-      }, 1260);
-      openTimersRef.current = [t1, t2];
+      }, 1580);
+      openTimersRef.current = [t1, t2, t3];
     };
 
     const handleReplayEnvelope = () => {
@@ -781,8 +785,9 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
       );
     };
 
-    const isUntie = openPhase === 'untie' || openPhase === 'part';
-    const isPart = openPhase === 'part';
+    const isUntie = openPhase === 'untie' || openPhase === 'unflap' || openPhase === 'slide';
+    const isUnflap = openPhase === 'unflap' || openPhase === 'slide';
+    const isSlide = openPhase === 'slide';
 
     return (
       <div
@@ -848,306 +853,406 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
         `}</style>
 
         {/* ========================================================================
-            TACTILE KRAFT BELLY-BAND & LINEN TWINE OPENING STAGE (100% REALISTIC, ZERO 3D!)
+            BRAND-NEW REALISTIC POINTED KRAFT ENVELOPE & RISING COTTON CARD STAGE
+            (Tactile hand-tied twine + pointed Kraft flap + rising cotton sheet — ZERO white boxes!)
            ======================================================================== */}
         {!isOpen && (
           <div
             role="dialog"
             aria-label="Mở phong bì thiệp cưới We Say Yes"
+            onClick={handleUntieAndOpen}
             className={`${
               isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100lvh]'
-            } z-50 flex flex-col items-center justify-center overflow-hidden select-none`}
+            } z-50 flex cursor-pointer flex-col items-center justify-between overflow-hidden px-5 pb-8 pt-8 select-none sm:pb-10 sm:pt-10`}
             style={{
-              backgroundColor: '#DEC7B5',
-              opacity: isPart ? 0 : 1,
-              transition: 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) 260ms',
-              pointerEvents: isPart ? 'none' : 'auto',
+              backgroundColor: '#E5D5C5',
+              backgroundImage: `radial-gradient(ellipse 80% 56% at 50% 38%, rgba(255,249,241,0.58) 0%, rgba(226,207,190,0.22) 60%, rgba(196,169,145,0.28) 100%), url("${KRAFT_COTTON_BG}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              opacity: isSlide ? 0 : 1,
+              transition: 'opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) 240ms',
+              pointerEvents: isSlide ? 'none' : 'auto',
             }}
           >
-            {/* FULL-BLEED UPPER KRAFT SLEEVE (54% height — generous editorial breathing room above belly-band) */}
-            <div
-              onClick={handleUntieAndOpen}
-              style={{
-                backgroundColor: '#DFC7B5',
-                backgroundImage: `url("${KRAFT_SAND_BG}")`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center top',
-                transform: isPart ? 'translate3d(0, -108%, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 780ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-              className="relative flex h-[54%] w-full max-w-[460px] cursor-pointer flex-col items-center justify-between overflow-hidden px-6 pb-16 pt-7 shadow-[0_14px_34px_-12px_rgba(62,40,26,0.22)]"
-            >
-              {/* Soft sunlit diagonal sheen across real kraft grain */}
-              {!reducedMotion && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      'linear-gradient(115deg, transparent 22%, rgba(255,248,238,0.40) 48%, transparent 74%)',
-                    animation: 'kraftPaperSheen 8.5s ease-in-out infinite',
-                  }}
-                  className="pointer-events-none absolute inset-0"
-                />
-              )}
-
-              {/* Subtle realistic envelope triangular flap crease SVG (pure fine shadow line, zero 3D box) */}
-              <svg
-                viewBox="0 0 460 155"
-                preserveAspectRatio="none"
+            {/* Subtle Ambient Sunlit Window Sheen */}
+            {!reducedMotion && (
+              <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[32%] w-full opacity-58"
+                style={{
+                  background:
+                    'linear-gradient(120deg, transparent 24%, rgba(255,250,242,0.46) 49%, transparent 72%)',
+                  animation: 'kraftPaperSheen 9s ease-in-out infinite',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+            )}
+
+            {/* Etched Transparent Sepia Botanical Corners (Pure SVG — ZERO rectangular boxes!) */}
+            <svg
+              viewBox="0 0 150 150"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-2 -top-2 h-32 w-32 opacity-30"
+            >
+              <path d="M10 10 C34 40, 52 62, 74 96" stroke="#6E4E39" strokeWidth="1" strokeLinecap="round" />
+              <path d="M40 48 C56 40, 72 34, 86 24" stroke="#6E4E39" strokeWidth="0.85" strokeLinecap="round" />
+              <path d="M52 62 C36 68, 22 76, 12 88" stroke="#6E4E39" strokeWidth="0.85" strokeLinecap="round" />
+              <ellipse cx="77" cy="102" rx="5" ry="10" transform="rotate(-24 77 102)" stroke="#6E4E39" strokeWidth="0.85" />
+              <ellipse cx="90" cy="20" rx="4.5" ry="9" transform="rotate(42 90 20)" stroke="#6E4E39" strokeWidth="0.85" />
+            </svg>
+            <svg
+              viewBox="0 0 150 150"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-2 -right-2 h-32 w-32 rotate-180 opacity-30"
+            >
+              <path d="M10 10 C34 40, 52 62, 74 96" stroke="#6E4E39" strokeWidth="1" strokeLinecap="round" />
+              <path d="M40 48 C56 40, 72 34, 86 24" stroke="#6E4E39" strokeWidth="0.85" strokeLinecap="round" />
+              <path d="M52 62 C36 68, 22 76, 12 88" stroke="#6E4E39" strokeWidth="0.85" strokeLinecap="round" />
+              <ellipse cx="77" cy="102" rx="5" ry="10" transform="rotate(-24 77 102)" stroke="#6E4E39" strokeWidth="0.85" />
+              <ellipse cx="90" cy="20" rx="4.5" ry="9" transform="rotate(42 90 20)" stroke="#6E4E39" strokeWidth="0.85" />
+            </svg>
+
+            {/* TOP EDITORIAL CALLIGRAPHY HEADER (Clean breathing room above the physical envelope!) */}
+            <div
+              style={{
+                opacity: isSlide ? 0 : 1,
+                transform: isSlide ? 'translate3d(0, -18px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="relative z-10 flex flex-col items-center text-center"
+            >
+              <FineLineCosmosSprig className="h-7 w-7 opacity-80" stroke="#5B3F2E" />
+              <p
+                style={{ fontFamily: serifFont }}
+                className="mt-1 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#6F503C]"
               >
-                <path
-                  d="M0 0 L216 126 Q230 135 244 126 L460 0"
-                  fill="none"
-                  stroke="#8C6B54"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.46"
-                />
-                <path
-                  d="M0 2 L216 128 Q230 137 244 128 L460 2"
-                  fill="none"
-                  stroke="#FFF7EE"
-                  strokeWidth="1"
-                  strokeOpacity="0.48"
-                />
-              </svg>
-
-              {/* Top Flap Fine-Line Wildflower Emblem */}
-              <div className="relative z-10 flex flex-col items-center pt-1">
-                <FineLineCosmosSprig className="h-8 w-8 opacity-85" stroke="#5B3F2E" />
+                THE WEDDING INVITATION
+              </p>
+              <div className="relative mt-2 inline-block">
                 <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-1 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#6B4E3B]"
+                  style={{ fontFamily: scriptFont }}
+                  className="text-[42px] leading-[0.94] text-[#452E20] sm:text-[50px]"
                 >
-                  THE WEDDING INVITATION
+                  We say yes
                 </p>
+                <FineLineCosmosSprig
+                  className="pointer-events-none absolute -right-5 -top-2.5 h-6 w-6 rotate-12 opacity-60"
+                  stroke="#6E4F3B"
+                />
               </div>
+              <p
+                style={{ fontFamily: serifFont }}
+                className="mt-1.5 text-[11.5px] font-semibold uppercase tracking-[0.26em] text-[#5B4030]"
+              >
+                {groomShort} &amp; {brideShort} · {dayPadded}.{monthPadded}.{yearStr}
+              </p>
+            </div>
 
-              {/* Stacked Left Editorial Date (11 / 04 / 27) + Sweeping "We say yes" Calligraphy (Clears belly-band cleanly!) */}
-              <div className="relative z-10 my-auto flex w-full items-center justify-center pt-3">
+            {/* CENTERPIECE: PHYSICAL SCULPTED SAND-KRAFT POINTED ENVELOPE + RISING COTTON CARD */}
+            <div
+              style={{
+                perspective: '1100px',
+                transform: isSlide ? 'translate3d(0, 38px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="relative z-20 my-auto flex w-full max-w-[356px] items-center justify-center py-6"
+            >
+              <div className="relative h-[238px] w-full sm:h-[254px]">
+                {/* LAYER 1: ENVELOPE BACK INTERIOR (Deep warm kraft liner) */}
                 <div
-                  style={{ fontFamily: serifFont }}
-                  className="absolute left-1 top-1/2 flex -translate-y-1/2 flex-col items-center gap-0.5 text-[12px] font-semibold leading-none tracking-[0.14em] text-[#5B3F2E]"
-                >
-                  <span>{dayPadded}</span>
-                  <span className="my-0.5 h-px w-3.5 bg-[#8A6850]/70" />
-                  <span>{monthPadded}</span>
-                  <span className="my-0.5 h-px w-3.5 bg-[#8A6850]/70" />
-                  <span>{yearShort}</span>
-                </div>
+                  style={{
+                    backgroundColor: '#C6AA91',
+                    backgroundImage: `url("${KRAFT_SAND_BG}")`,
+                    backgroundSize: 'cover',
+                  }}
+                  className="absolute inset-0 rounded-[10px] border border-[#9E7C62]/40 shadow-[0_28px_56px_-18px_rgba(58,36,22,0.36)]"
+                />
 
-                <div className="relative px-8 text-center">
-                  <div className="relative inline-block">
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="text-[44px] leading-[0.94] text-[#4A3224] sm:text-[54px]"
-                    >
-                      We say yes
-                    </p>
-                    <FineLineCosmosSprig
-                      className="pointer-events-none absolute -right-5 -top-3 h-7 w-7 rotate-12 opacity-65"
-                      stroke="#6E4F3B"
+                {/* LAYER 2: HANDMADE ALMOND-CREAM COTTON INVITATION SHEET (Slides UP out of pocket!) */}
+                <div
+                  style={{
+                    backgroundColor: '#F6EFE7',
+                    backgroundImage: `url("${KRAFT_COTTON_BG}")`,
+                    backgroundSize: 'cover',
+                    transform: isSlide
+                      ? 'translate3d(0, -118px, 0)'
+                      : isUnflap
+                        ? 'translate3d(0, -24px, 0)'
+                        : 'translate3d(0, 8px, 0)',
+                    opacity: isUnflap ? 1 : 0.94,
+                    transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                  }}
+                  className="absolute inset-x-4 bottom-3 top-3 z-20 flex flex-col items-center justify-start rounded-[8px] border border-[#D8C2AE] px-4 pt-5 text-center shadow-[0_12px_28px_-10px_rgba(62,40,26,0.22)]"
+                >
+                  <div className="pointer-events-none absolute inset-[6px] rounded-[5px] border border-[#D9C3AE]/55" />
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="relative z-10 text-[9px] font-semibold uppercase tracking-[0.3em] text-[#8A674E]"
+                  >
+                    SAVE THE DATE
+                  </p>
+                  <div className="relative z-10 mt-1.5">
+                    <DiagonalMonogramCrest
+                      groomInitial={groomInitial}
+                      brideInitial={brideInitial}
+                      size="sm"
+                      serifFont={serifFont}
                     />
                   </div>
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#5C4131]"
+                    className="relative z-10 mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4F3829]"
                   >
                     {groomShort} &amp; {brideShort}
                   </p>
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="relative z-10 mt-0.5 text-[10px] tracking-[0.22em] text-[#8E6C53]"
+                  >
+                    {dayPadded}.{monthPadded}.{yearStr}
+                  </p>
                 </div>
+
+                {/* LAYER 3: FRONT SAND-KRAFT V-POCKET (Real folded diagonal flaps with paper crease lines) */}
+                <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[10px]">
+                  {/* Left & Right Diagonal Side Folds */}
+                  <div
+                    style={{
+                      backgroundColor: '#D6BCAA',
+                      backgroundImage: `url("${KRAFT_SAND_BG}")`,
+                      backgroundSize: 'cover',
+                      clipPath: 'polygon(0 0, 52% 52%, 0 100%)',
+                    }}
+                    className="absolute inset-0 opacity-95"
+                  />
+                  <div
+                    style={{
+                      backgroundColor: '#D3B7A3',
+                      backgroundImage: `url("${KRAFT_SAND_BG}")`,
+                      backgroundSize: 'cover',
+                      clipPath: 'polygon(100% 0, 48% 52%, 100% 100%)',
+                    }}
+                    className="absolute inset-0 opacity-95"
+                  />
+                  {/* Bottom Front Pocket Fold */}
+                  <div
+                    style={{
+                      backgroundColor: '#DFC7B5',
+                      backgroundImage: `url("${KRAFT_SAND_BG}")`,
+                      backgroundSize: 'cover',
+                      clipPath: 'polygon(0 100%, 46% 45%, 54% 45%, 100% 100%)',
+                    }}
+                    className="absolute inset-0"
+                  />
+                  {/* Crisp Paper Crease Highlights & Subtle Seam Shadows */}
+                  <svg
+                    viewBox="0 0 360 250"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full"
+                  >
+                    <path
+                      d="M0 250 L166 112 L194 112 L360 250"
+                      fill="none"
+                      stroke="#8D6B53"
+                      strokeWidth="1.2"
+                      strokeOpacity="0.42"
+                    />
+                    <path
+                      d="M0 248 L166 110 L194 110 L360 248"
+                      fill="none"
+                      stroke="#FFF6EB"
+                      strokeWidth="0.9"
+                      strokeOpacity="0.44"
+                    />
+                  </svg>
+
+                  {/* Stacked Editorial Date Stamp on Left Pocket Margin (11 / 04 / 27) */}
+                  <div
+                    style={{ fontFamily: serifFont }}
+                    className="absolute bottom-4 left-4 flex flex-col items-center gap-0.5 text-[10px] font-semibold leading-none tracking-[0.14em] text-[#5B3F2E]/90"
+                  >
+                    <span>{dayPadded}</span>
+                    <span className="h-px w-3 bg-[#8A6850]/65" />
+                    <span>{monthPadded}</span>
+                    <span className="h-px w-3 bg-[#8A6850]/65" />
+                    <span>{yearShort}</span>
+                  </div>
+                </div>
+
+                {/* LAYER 4: SCULPTED POINTED TOP KRAFT FLAP (Unfolds smoothly upward when untied!) */}
+                <div
+                  style={{
+                    transformOrigin: 'top center',
+                    transform: isUnflap ? 'rotateX(174deg)' : 'rotateX(0deg)',
+                    zIndex: isUnflap ? 15 : 35,
+                    transition: 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    backfaceVisibility: 'visible',
+                  }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+                >
+                  <div
+                    style={{
+                      backgroundColor: '#E1C9B7',
+                      backgroundImage: `url("${KRAFT_SAND_BG}")`,
+                      backgroundSize: 'cover',
+                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    }}
+                    className="h-full w-full rounded-t-[10px] drop-shadow-[0_8px_12px_rgba(62,40,26,0.22)]"
+                  />
+                  <svg
+                    viewBox="0 0 360 145"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full"
+                  >
+                    <path
+                      d="M1 1 L180 143 L359 1"
+                      fill="none"
+                      stroke="#8D6B53"
+                      strokeWidth="1.2"
+                      strokeOpacity="0.45"
+                    />
+                  </svg>
+                </div>
+
+                {/* LAYER 5: TRUE RGBA-TRANSPARENT JUTE TWINE BOW + MONOGRAM SEAL TAG (ZERO WHITE BAR!) */}
+                <div
+                  style={{
+                    opacity: isUntie ? 0 : 1,
+                    transition: 'opacity 420ms ease-out',
+                  }}
+                  className="pointer-events-auto absolute inset-x-[-6px] top-[53%] z-40 flex -translate-y-1/2 items-center justify-center"
+                >
+                  {/* Real Photographed RGBA-Transparent Linen Twine Bow */}
+                  <img
+                    src={KRAFT_TWINE_BOW}
+                    alt=""
+                    aria-hidden="true"
+                    style={{
+                      transform: isUntie
+                        ? 'scaleX(1.22) scaleY(0.84) translate3d(0, -8px, 0)'
+                        : 'scale(1)',
+                      transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className="pointer-events-none relative z-10 w-full object-contain drop-shadow-[0_6px_8px_rgba(58,36,22,0.34)]"
+                  />
+
+                  {/* Tactile Rounded Almond-Cream Monogram Tag (T ✿ A) */}
+                  <button
+                    type="button"
+                    aria-label="Tháo dây đay mở phong bì thiệp cưới"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleUntieAndOpen();
+                    }}
+                    style={{
+                      backgroundImage: `url("${KRAFT_COTTON_BG}")`,
+                      backgroundSize: 'cover',
+                      transform: isUntie
+                        ? 'translate3d(0, -24px, 0) scale(1.06)'
+                        : 'translate3d(0, 0, 0) scale(1)',
+                      transition: 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className="group absolute z-20 flex h-[74px] w-[74px] cursor-pointer items-center justify-center rounded-[15px] border border-[#D4BDA9] bg-[#F6EFE7] shadow-[0_14px_28px_-10px_rgba(52,32,20,0.44)] transition-shadow hover:shadow-[0_18px_34px_-8px_rgba(52,32,20,0.52)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-[5px] rounded-[10px] border border-[#D9C4B0]/65"
+                    />
+                    {!reducedMotion && !isUntie && (
+                      <span
+                        aria-hidden="true"
+                        style={{ animation: 'kraftPulseRing 2.8s ease-out infinite' }}
+                        className="pointer-events-none absolute inset-0 rounded-[15px] border border-[#FFF6EB]/85"
+                      />
+                    )}
+                    <DiagonalMonogramCrest
+                      groomInitial={groomInitial}
+                      brideInitial={brideInitial}
+                      size="sm"
+                      serifFont={serifFont}
+                    />
+                  </button>
+                </div>
+
+                {/* Soft Outward-Drifting Dried Petals & Golden Light Motes on Untie */}
+                {!reducedMotion && isUntie && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center"
+                  >
+                    {KRAFT_UNTIE_MOTES.map((m, i) => (
+                      <span
+                        key={i}
+                        style={
+                          {
+                            width: `${m.w}px`,
+                            height: `${m.h}px`,
+                            backgroundColor: m.color,
+                            borderRadius: m.isMote ? '9999px' : '65% 35% 60% 40%',
+                            boxShadow: m.isMote
+                              ? `0 0 8px ${m.color}`
+                              : '0 2px 6px rgba(79,56,41,0.16)',
+                            '--dx': `${m.dx}px`,
+                            '--dy': `${m.dy}px`,
+                            '--rot': `${m.rot}deg`,
+                            animation: `kraftMoteDrift ${m.durMs}ms cubic-bezier(0.18, 0.85, 0.32, 1) ${m.delayMs}ms forwards`,
+                          } as React.CSSProperties
+                        }
+                        className="absolute"
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* FULL-BLEED LOWER KRAFT SLEEVE (46% height — clean clearance below twine tails, zero rectangular image boxes!) */}
+            {/* BOTTOM PERSONALIZED GUEST LINE & TACTILE OPEN CTA */}
             <div
-              onClick={handleUntieAndOpen}
               style={{
-                backgroundColor: '#DAC1AD',
-                backgroundImage: `url("${KRAFT_SAND_BG}")`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center bottom',
-                transform: isPart ? 'translate3d(0, 108%, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 780ms cubic-bezier(0.22, 1, 0.36, 1)',
+                opacity: isSlide ? 0 : 1,
+                transform: isSlide ? 'translate3d(0, 18px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="relative flex h-[46%] w-full max-w-[460px] cursor-pointer flex-col items-center justify-end overflow-hidden px-6 pb-9 pt-16 shadow-[0_-14px_34px_-12px_rgba(62,40,26,0.18)]"
+              className="relative z-10 flex w-full max-w-[320px] flex-col items-center text-center"
             >
-              {/* Etched Fine-Line Sepia Wildflower Corner Accent (100% transparent SVG — ZERO rectangular box!) */}
-              <svg
-                viewBox="0 0 140 140"
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 right-3 h-28 w-28 opacity-40"
+              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#73543F]">
+                TRÂN TRỌNG KÍNH MỜI
+              </p>
+              <p
+                style={{ fontFamily: serifFont }}
+                className="mt-1 text-[18px] font-semibold text-[#3F2A1E]"
               >
-                <path
-                  d="M126 132 C110 100, 94 74, 72 44"
-                  stroke="#6E4E39"
-                  strokeWidth="1.05"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M98 84 C112 72, 122 66, 130 52"
-                  stroke="#6E4E39"
-                  strokeWidth="0.9"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M90 72 C76 66, 62 68, 48 62"
-                  stroke="#6E4E39"
-                  strokeWidth="0.9"
-                  strokeLinecap="round"
-                />
-                <ellipse cx="70" cy="36" rx="5.5" ry="11" transform="rotate(-18 70 36)" stroke="#6E4E39" strokeWidth="0.9" />
-                <ellipse cx="81" cy="41" rx="5" ry="10" transform="rotate(34 81 41)" stroke="#6E4E39" strokeWidth="0.9" />
-                <ellipse cx="62" cy="45" rx="5" ry="9.5" transform="rotate(-64 62 45)" stroke="#6E4E39" strokeWidth="0.9" />
-                <circle cx="72" cy="44" r="2.2" fill="#6E4E39" />
-                <ellipse cx="131" cy="46" rx="4" ry="8" transform="rotate(24 131 46)" stroke="#6E4E39" strokeWidth="0.85" />
-                <ellipse cx="42" cy="61" rx="4" ry="8" transform="rotate(-76 42 61)" stroke="#6E4E39" strokeWidth="0.85" />
-              </svg>
+                {effectiveGuestName || 'Quý Khách & Gia Đình'}
+              </p>
+              <div className="mx-auto mt-1.5 w-[70%] border-b border-dotted border-[#8A6850]/70" />
 
-              {/* Personalized Guest Name Line on Kraft Envelope */}
-              <div className="relative z-10 mb-5 w-full max-w-[300px] text-center">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#6B4E3B]">
-                  TRÂN TRỌNG KÍNH MỜI
-                </p>
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-1.5 text-[18px] font-semibold text-[#3F2A1E]"
-                >
-                  {effectiveGuestName || 'Quý Khách & Gia Đình'}
-                </p>
-                <div className="mx-auto mt-1.5 w-[72%] border-b border-dotted border-[#7E5D47]/75" />
-              </div>
-
-              {/* Tactile Open CTA Pill */}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleUntieAndOpen();
                 }}
-                className="relative z-10 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#5B3F2E]/35 bg-[#4F3829] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FAF3EB] shadow-[0_14px_28px_-10px_rgba(52,32,20,0.48)] transition hover:bg-[#3F2B1E] active:scale-95"
+                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#5B3F2E]/35 bg-[#4F3829] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FAF3EB] shadow-[0_14px_28px_-10px_rgba(52,32,20,0.46)] transition hover:bg-[#3F2B1E] active:scale-95"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#E5C69A]" />
-                <span>Chạm tháo dây đay mở thiệp</span>
+                <span>Chạm mở phong bì giấy Kraft</span>
               </button>
-              <p className="relative z-10 mt-2.5 text-[10px] tracking-[0.14em] text-[#6B4E3B]/85">
-                Chạm vào nơ dây đay hoặc phong bì để mở
+              <p className="mt-2 text-[10px] tracking-[0.14em] text-[#73543F]/85">
+                Chạm vào dấu thẻ hoặc phong bì để tháo dây đay
               </p>
-            </div>
-
-            {/* CENTER HORIZONTAL KRAFT BELLY-BAND + TRUE ALPHA-TRANSPARENT LINEN TWINE BOW + MONOGRAM TAG */}
-            <div
-              onClick={handleUntieAndOpen}
-              style={{
-                opacity: isPart ? 0 : 1,
-                transition: 'opacity 420ms ease-out',
-              }}
-              className="pointer-events-auto absolute inset-x-0 top-[54%] z-30 mx-auto flex w-full max-w-[460px] -translate-y-1/2 cursor-pointer items-center justify-center"
-            >
-              {/* Authentic Kraft Belly-Band Strip */}
-              <div
-                style={{
-                  backgroundColor: '#CFAF96',
-                  backgroundImage: `url("${KRAFT_SAND_BG}")`,
-                  backgroundSize: 'cover',
-                  opacity: isUntie ? 0.32 : 0.98,
-                  transform: isUntie ? 'scaleY(0.86)' : 'scaleY(1)',
-                  transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease',
-                }}
-                className="absolute inset-x-0 h-[66px] border-y border-[#8A674E]/35 shadow-[0_12px_26px_-10px_rgba(62,40,26,0.34)]"
-              />
-
-              {/* Real Photographed Natural Linen Twine Bow (TRUE RGBA TRANSPARENCY — ZERO WHITE BAND!) */}
-              <img
-                src={KRAFT_TWINE_BOW}
-                alt=""
-                aria-hidden="true"
-                style={{
-                  transform: isUntie
-                    ? 'scaleX(1.24) scaleY(0.84) translate3d(0, -8px, 0)'
-                    : 'scale(1)',
-                  opacity: isUntie ? 0 : 1,
-                  transition:
-                    'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out',
-                }}
-                className="pointer-events-none relative z-20 w-full object-contain drop-shadow-[0_6px_8px_rgba(58,36,22,0.34)]"
-              />
-
-              {/* Centered Rounded Almond-Cream Monogram Tag (T ✿ A — exact signature from Image 1!) */}
-              <button
-                type="button"
-                aria-label="Tháo dây đay mở thiệp cưới"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleUntieAndOpen();
-                }}
-                style={{
-                  backgroundImage: `url("${KRAFT_COTTON_BG}")`,
-                  backgroundSize: 'cover',
-                  transform: isUntie
-                    ? 'translate3d(0, -24px, 0) scale(1.06)'
-                    : 'translate3d(0, 0, 0) scale(1)',
-                  opacity: isUntie ? 0 : 1,
-                  transition:
-                    'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out',
-                }}
-                className="group absolute z-30 flex h-[82px] w-[82px] cursor-pointer items-center justify-center rounded-[16px] border border-[#D4BDA9] bg-[#F6EFE7] shadow-[0_16px_32px_-12px_rgba(52,32,20,0.42)] transition-shadow hover:shadow-[0_20px_38px_-10px_rgba(52,32,20,0.52)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[5px] rounded-[11px] border border-[#D9C4B0]/65"
-                />
-                {!reducedMotion && !isUntie && (
-                  <span
-                    aria-hidden="true"
-                    style={{ animation: 'kraftPulseRing 2.8s ease-out infinite' }}
-                    className="pointer-events-none absolute inset-0 rounded-[16px] border border-[#FFF6EB]/85"
-                  />
-                )}
-                <DiagonalMonogramCrest
-                  groomInitial={groomInitial}
-                  brideInitial={brideInitial}
-                  size="sm"
-                  serifFont={serifFont}
-                />
-              </button>
-
-              {/* Soft Outward-Drifting Dried Petals & Golden Light Motes on Untie */}
-              {!reducedMotion && isUntie && (
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center">
-                  {KRAFT_UNTIE_MOTES.map((m, i) => (
-                    <span
-                      key={i}
-                      style={
-                        {
-                          width: `${m.w}px`,
-                          height: `${m.h}px`,
-                          backgroundColor: m.color,
-                          borderRadius: m.isMote ? '9999px' : '65% 35% 60% 40%',
-                          boxShadow: m.isMote ? `0 0 8px ${m.color}` : '0 2px 6px rgba(79,56,41,0.16)',
-                          '--dx': `${m.dx}px`,
-                          '--dy': `${m.dy}px`,
-                          '--rot': `${m.rot}deg`,
-                          animation: `kraftMoteDrift ${m.durMs}ms cubic-bezier(0.18, 0.85, 0.32, 1) ${m.delayMs}ms forwards`,
-                        } as React.CSSProperties
-                      }
-                      className="absolute"
-                    />
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Subtle Ambient Floating Golden Dust Motes While Sealed */}
             {!reducedMotion && !isUntie && (
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 mx-auto max-w-[460px] overflow-hidden">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-[460px] overflow-hidden">
                 {[
-                  { top: '16%', left: '18%', size: 4, dur: '5.5s', delay: '0s' },
-                  { top: '28%', left: '82%', size: 5, dur: '6.4s', delay: '1.1s' },
-                  { top: '68%', left: '16%', size: 4.5, dur: '5.9s', delay: '0.6s' },
-                  { top: '76%', left: '84%', size: 4, dur: '6.8s', delay: '1.8s' },
+                  { top: '14%', left: '14%', size: 4, dur: '5.5s', delay: '0s' },
+                  { top: '24%', left: '84%', size: 5, dur: '6.4s', delay: '1.1s' },
+                  { top: '70%', left: '15%', size: 4.5, dur: '5.9s', delay: '0.6s' },
+                  { top: '78%', left: '85%', size: 4, dur: '6.8s', delay: '1.8s' },
                 ].map((dot, idx) => (
                   <span
                     key={idx}
@@ -1178,7 +1283,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
             backgroundImage: `url("${KRAFT_COTTON_BG}")`,
             backgroundSize: '100% auto',
             backgroundRepeat: 'repeat-y',
-            opacity: isOpen || isPart ? 1 : 0,
+            opacity: isOpen || isSlide ? 1 : 0,
             transition: 'opacity 540ms ease-out',
           }}
           className={`relative mx-auto w-full max-w-[460px] overflow-x-clip text-[#4F3829] ${

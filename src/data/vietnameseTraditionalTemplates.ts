@@ -32,6 +32,7 @@ interface VnTraditionalSeed {
   brideMother: string;
   brideAddress: string;
   heroPhoto: string;
+  previewImage?: string;
   groomAvatar: string;
   brideAvatar: string;
   gallery: string[];
@@ -2465,6 +2466,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideMother: 'Bà Nguyễn Kim Cúc',
     brideAddress: 'Quận 4, TP. Hồ Chí Minh',
     heroPhoto: '/images/vn-wedding/couple-studio-ivory.webp',
+    previewImage: '/images/vn-wedding/kraft-we-say-yes-cover-thumb.webp',
     groomAvatar: '/images/vn-wedding/groom-vest-ivory.webp',
     brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
     gallery: [
@@ -2638,7 +2640,7 @@ export const VN_TRADITIONAL_TEMPLATE_ITEMS: TemplateItem[] = VN_TRADITIONAL_SEED
     tags: seed.tags,
     coverLayout: seed.coverLayout,
     themeId: seed.themeId,
-    previewImage: seed.heroPhoto,
+    previewImage: seed.previewImage || seed.heroPhoto,
     badge: seed.badge,
     isVip: seed.isVip,
     retailPriceVnd: seed.retailPriceVnd,

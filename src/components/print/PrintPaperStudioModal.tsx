@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { WeddingCardData } from '../../types/wedding';
 import { isBirthdayCard } from '../../utils/cardDesignSystem';
-import { resolveSyncedCardCouple } from '../../utils/coupleNameSync';
+import { reconcileCardData } from '../../utils/cardDataIntegrity';
 import { ensureCardFontLoaded } from '../../utils/fontCatalog';
 import {
   DEFAULT_PRINT_CARD_OPTIONS,
@@ -72,7 +72,7 @@ export const PrintPaperStudioModal: React.FC<PrintPaperStudioModalProps> = ({
   onClose,
   card: rawCard,
 }) => {
-  const card = useMemo(() => resolveSyncedCardCouple(rawCard), [rawCard]);
+  const card = useMemo(() => reconcileCardData(rawCard), [rawCard]);
   const [options, setOptions] = useState<PrintCardOptions>(DEFAULT_PRINT_CARD_OPTIONS);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
   const [showAllGrid, setShowAllGrid] = useState(false);

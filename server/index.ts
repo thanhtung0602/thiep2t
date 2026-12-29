@@ -1047,7 +1047,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
           lunarDate: clampStr(ev?.lunarDate, 120),
           venueName: clampStr(ev?.venueName, 200),
           address: clampStr(ev?.address, 360),
-          mapUrl: sanitizeCardUrl(ev?.mapUrl, false) || '#',
+          mapUrl: sanitizeCardUrl(ev?.mapUrl, false) || '',
         }))
       : [],
     timeline: Array.isArray(payload.timeline)

@@ -20,6 +20,7 @@ import {
 import { slugifyVietnamese } from '../utils/slugify';
 import { getCardVipRestriction } from '../utils/vipRules';
 import { normalizeMusicConfig } from '../utils/officialMusicEmbed';
+import { reconcileCardData } from '../utils/cardDataIntegrity';
 import {
   BESPOKE_TEMPLATE_REGISTRY,
   formatVndPrice,
@@ -76,7 +77,7 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 
 function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardData {
   if (!raw) return DEFAULT_WEDDING_CARD;
-  return {
+  return reconcileCardData({
     ...DEFAULT_WEDDING_CARD,
     ...raw,
     groom: {
@@ -124,7 +125,7 @@ function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardDa
           sectionTransforms: raw.customDesign.sectionTransforms,
         }
       : undefined,
-  };
+  });
 }
 
 export interface PublishDraftResult extends WeddingCardData {

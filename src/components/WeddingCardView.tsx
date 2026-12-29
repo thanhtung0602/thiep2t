@@ -92,7 +92,7 @@ import { CardTextMotionProvider, KineticTextBlock } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
-import { resolveSyncedCardCouple } from '../utils/coupleNameSync';
+import { reconcileCardData } from '../utils/cardDataIntegrity';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
 import { SculpturalDarkVelvetView } from './SculpturalDarkVelvetView';
 import { SunlitGardenGazeboView } from './SunlitGardenGazeboView';
@@ -2712,7 +2712,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 });
 
 export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((rawProps) => {
-  const syncedCard = React.useMemo(() => resolveSyncedCardCouple(rawProps.card), [rawProps.card]);
+  const syncedCard = React.useMemo(() => reconcileCardData(rawProps.card), [rawProps.card]);
   const props = syncedCard === rawProps.card ? rawProps : { ...rawProps, card: syncedCard };
 
   const matchedCatalogItem = FULL_TEMPLATE_CATALOG.find(

@@ -8,6 +8,7 @@ import { ALL_SEED_CARDS, FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient, ApiError } from '../services/apiClient';
 import { WeddingCardData } from '../types/wedding';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
+import { reconcileCardData } from '../utils/cardDataIntegrity';
 import { applyPageSeo } from '../utils/seo';
 import { buildInvitationPreviewMeta } from '../utils/sharePreview';
 import { musicPlayer } from '../utils/musicPlayer';
@@ -113,13 +114,16 @@ export const PublicInvitationPage: React.FC = () => {
   };
 
   const isDemoSampleSlug = !slug || slug === DEFAULT_WEDDING_CARD.slug;
-  const resolvedCard: WeddingCardData | undefined = baseCard
-    ? isDemoSampleSlug && tierParam === 'vip'
-      ? { ...baseCard, isVip: true, hideBranding: true }
-      : isDemoSampleSlug && tierParam === 'free'
-        ? { ...baseCard, isVip: false, hideBranding: false }
-        : baseCard
-    : undefined;
+  const resolvedCard: WeddingCardData | undefined = useMemo(() => {
+    if (!baseCard) return undefined;
+    const tiered =
+      isDemoSampleSlug && tierParam === 'vip'
+        ? { ...baseCard, isVip: true, hideBranding: true }
+        : isDemoSampleSlug && tierParam === 'free'
+          ? { ...baseCard, isVip: false, hideBranding: false }
+          : baseCard;
+    return reconcileCardData(tiered);
+  }, [baseCard, isDemoSampleSlug, tierParam]);
 
   const matchedTemplate = useMemo(() => {
     if (!resolvedCard) return undefined;

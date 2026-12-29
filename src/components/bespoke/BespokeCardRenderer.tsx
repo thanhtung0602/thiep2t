@@ -7,7 +7,7 @@ import {
   WeddingCardData,
   WeddingTimelineItem,
 } from '../../types/wedding';
-import { resolveSyncedCardCouple } from '../../utils/coupleNameSync';
+import { reconcileCardData } from '../../utils/cardDataIntegrity';
 import {
   FlatLayPearlInvitationView,
   FlatLaySectionFocusId,
@@ -61,7 +61,7 @@ export const BespokeCardRenderer: React.FC<BespokeCardRendererProps> = ({
   card,
   ...rest
 }) => {
-  const syncedCard = useMemo(() => resolveSyncedCardCouple(card), [card]);
+  const syncedCard = useMemo(() => reconcileCardData(card), [card]);
   switch (bespokeId) {
     case 'olive-vinyl-botanical':
       return <OliveVinylBotanicalView card={syncedCard} {...rest} />;

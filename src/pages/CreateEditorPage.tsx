@@ -80,13 +80,16 @@ import {
 } from '../components/StudioOnboardingTour';
 import { StudioFormatToolbar } from '../components/StudioFormatToolbar';
 import {
-  applyCoupleNameInlineSync,
-  CoupleNameSlotRole,
   deriveShortName,
-  detectCoupleNameSlotRole,
   shouldAutoSyncShortName,
   stripStaleCoupleTextOverrides,
 } from '../utils/coupleNameSync';
+import {
+  applyCanonicalInlineTextSync,
+  CanonicalInlineSlotRole,
+  detectCanonicalInlineSlot,
+  syncEventMapUrl,
+} from '../utils/cardDataIntegrity';
 import { HeroCanvasOverlayProps } from '../components/CardHeroSection';
 import { DiyDesignerPanel } from '../components/DiyDesignerPanel';
 import { GalleryStylePicker } from '../components/GalleryStylePicker';
@@ -913,14 +916,32 @@ const StandardCreateEditorPage: React.FC = () => {
     value: string
   ) => {
     updateDraft((prev) => {
-      const nextEvents = prev.events.map((ev) =>
-        ev.id === eventId ? { ...ev, [field]: value } : ev
-      );
+      const targetPrev = prev.events.find((ev) => ev.id === eventId);
+      const nextEvents = prev.events.map((ev) => {
+        if (ev.id !== eventId) return ev;
+        const updated = { ...ev, [field]: value };
+        if (field === 'venueName' || field === 'address') {
+          updated.mapUrl = syncEventMapUrl(
+            ev,
+            field === 'venueName' ? value : ev.venueName,
+            field === 'address' ? value : ev.address
+          );
+        }
+        return updated;
+      });
       const featured = resolveFeaturedWeddingEvent(prev.events);
       const isMainEvent = prev.events.length === 1 || featured?.id === eventId;
+      const cleanedOverrides =
+        targetPrev && (field === 'venueName' || field === 'address' || field === 'date' || field === 'time' || field === 'lunarDate')
+          ? stripStaleCoupleTextOverrides(prev.customDesign?.subElementOverrides, [targetPrev[field]])
+          : prev.customDesign?.subElementOverrides;
+      const withCleanedCustom =
+        cleanedOverrides !== prev.customDesign?.subElementOverrides
+          ? { ...(prev.customDesign || {}), subElementOverrides: cleanedOverrides }
+          : prev.customDesign;
 
       if (!isMainEvent) {
-        return { ...prev, events: nextEvents };
+        return { ...prev, events: nextEvents, customDesign: withCleanedCustom };
       }
 
       if (field === 'time') {
@@ -931,6 +952,7 @@ const StandardCreateEditorPage: React.FC = () => {
           weddingTimeDisplay: value,
           targetIsoDate: parsedHm ? `${currentYmd}T${parsedHm}:00+07:00` : prev.targetIsoDate,
           events: nextEvents,
+          customDesign: withCleanedCustom,
         };
       }
 
@@ -956,6 +978,7 @@ const StandardCreateEditorPage: React.FC = () => {
           targetIsoDate: parsedYmd ? `${parsedYmd}T${currentHm}:00+07:00` : prev.targetIsoDate,
           lunarDateDisplay: nextLunar || prev.lunarDateDisplay,
           events: syncedEvents,
+          customDesign: withCleanedCustom,
         };
       }
 
@@ -964,12 +987,14 @@ const StandardCreateEditorPage: React.FC = () => {
           ...prev,
           lunarDateDisplay: value,
           events: nextEvents,
+          customDesign: withCleanedCustom,
         };
       }
 
       return {
         ...prev,
         events: nextEvents,
+        customDesign: withCleanedCustom,
       };
     });
   };
@@ -1530,7 +1555,7 @@ const StandardCreateEditorPage: React.FC = () => {
     },
   };
 
-  const coupleSlotRoleRef = useRef<Map<string, CoupleNameSlotRole>>(new Map());
+  const canonicalSlotRoleRef = useRef<Map<string, CanonicalInlineSlotRole>>(new Map());
 
   const subElementOverrides = draft.customDesign?.subElementOverrides || {};
   const hiddenSubElementsCount = Object.values(subElementOverrides).filter((ov) => ov.hidden).length;
@@ -1546,11 +1571,11 @@ const StandardCreateEditorPage: React.FC = () => {
     onSelect: (meta) => {
       setSelectedSubElement(meta);
       if (meta) {
-        const detectedRole = detectCoupleNameSlotRole(draft, meta.slotId, meta.defaultText);
+        const detectedRole = detectCanonicalInlineSlot(draft, meta.slotId, meta.defaultText);
         if (detectedRole) {
-          coupleSlotRoleRef.current.set(meta.slotId, detectedRole);
+          canonicalSlotRoleRef.current.set(meta.slotId, detectedRole);
         } else {
-          coupleSlotRoleRef.current.delete(meta.slotId);
+          canonicalSlotRoleRef.current.delete(meta.slotId);
         }
       }
       if (!meta || meta.slotId !== editingSlotId) {
@@ -1565,15 +1590,15 @@ const StandardCreateEditorPage: React.FC = () => {
     onSetEditingSlotId: setEditingSlotId,
     onUpdate: (slotId, patch) => {
       if (patch.text !== undefined) {
-        const cachedRole = coupleSlotRoleRef.current.get(slotId) || null;
+        const cachedRole = canonicalSlotRoleRef.current.get(slotId) || null;
         const fallbackOrig =
           selectedSubElement?.slotId === slotId ? selectedSubElement.defaultText : undefined;
         updateDraft((prev) => {
-          const role = cachedRole || detectCoupleNameSlotRole(prev, slotId, fallbackOrig);
+          const role = cachedRole || detectCanonicalInlineSlot(prev, slotId, fallbackOrig);
           if (role && !cachedRole) {
-            coupleSlotRoleRef.current.set(slotId, role);
+            canonicalSlotRoleRef.current.set(slotId, role);
           }
-          return applyCoupleNameInlineSync(prev, slotId, patch, role);
+          return applyCanonicalInlineTextSync(prev, slotId, patch, role);
         });
         return;
       }

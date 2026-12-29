@@ -852,6 +852,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'arch-arcade',
     countdownLayout: 'luxury-boxes',
   },
+  'vn-kraft-day-day-we-say-yes': {
+    sectionOrder: ORDER_STORY_FIRST,
+    coupleLayout: 'editorial-dossier',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'timeline-rail',
+    galleryLayout: 'editorial-bento',
+    countdownLayout: 'minimal-hairline',
+  },
 };
 
 export function resolveTemplateCoverLayout(

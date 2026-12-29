@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-kraft-day-day-we-say-yes':
+      return {
+        envelopeLabel: 'Phong bì giấy kraft buộc nơ dây đay thật, thẻ chữ cái lồng hoa nét mảnh & rẽ mở mượt mà',
+        galleryLabel: 'Nền giấy cotton kem hạnh nhân liền mạch không khung & Album ảnh cưới',
+      };
     case 'vn-hong-dao-hoa-anemone-luc-giac':
       return {
         envelopeLabel: 'Phong bì hồng đào nắp V buộc dải lụa đào, dấu cụm hoa anemone & rẽ mở dọc 2D mượt mà',

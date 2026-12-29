@@ -122,6 +122,24 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-kraft-day-day-we-say-yes': {
+    styleLabel: 'Giấy Cotton Kem Hạnh Nhân & Đai Kraft • We Say Yes',
+    isDark: false,
+    paperBg: '#F5ECE4',
+    paperBgSecondary: '#FAF4EE',
+    paperBgImageUrl: '/images/vn-wedding/kraft-almond-cotton-bg.webp',
+    inkPrimary: '#4F3829',
+    inkSecondary: '#6F523E',
+    inkMuted: '#91725B',
+    accentColor: '#8A654B',
+    goldFoilColor: '#B89477',
+    borderColor: '#CEB59F',
+    frameStyle: 'minimal-fine',
+    emblemType: 'monogram',
+    cornerOrnamentUrl: '/images/vn-wedding/kraft-pampas-goldleaf.webp',
+    coverIllustrationUrl: '/images/vn-wedding/kraft-couple-backview.webp',
+    saveTheDateHeading: 'We Say Yes',
+  },
   'vn-hong-dao-hoa-anemone-luc-giac': {
     styleLabel: 'Giấy Cotton Hồng Đào • Khung Lục Giác',
     isDark: false,

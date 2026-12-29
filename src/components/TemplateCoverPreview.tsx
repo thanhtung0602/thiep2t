@@ -4675,6 +4675,105 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 (NEW VIP): Giấy Kraft & Dây Đay — We Say Yes */}
+      {layout === 'vn-kraft-day-day-we-say-yes' && (
+        <div
+          style={{
+            backgroundColor: '#F5ECE4',
+            backgroundImage: 'url("/images/vn-wedding/kraft-almond-cotton-bg.webp")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#4F3829]"
+        >
+          {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (No clustered roses) */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/kraft-pampas-goldleaf.webp"
+            alt=""
+            className="pointer-events-none absolute -right-3 -top-3 z-10 w-24 opacity-90 mix-blend-multiply"
+          />
+
+          {/* Stacked Left Date Stamp (11 / 04 / 27) */}
+          <div
+            style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+            className={`absolute left-2.5 top-3 z-20 flex flex-col items-center leading-none font-semibold text-[#7A5942] ${
+              compact ? 'text-[5.5px]' : 'text-[7px]'
+            }`}
+          >
+            <span>11</span>
+            <span className="my-0.5 h-px w-2 bg-[#B5947B]" />
+            <span>04</span>
+            <span className="my-0.5 h-px w-2 bg-[#B5947B]" />
+            <span>27</span>
+          </div>
+
+          {/* Top "We say yes" Calligraphy + Couple Names */}
+          <div className="relative z-20 mt-2 flex flex-col items-center">
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-[0.9] text-[#4A3224] ${compact ? 'text-[17px]' : 'text-[23px]'}`}
+            >
+              We say yes
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 font-semibold uppercase tracking-[0.18em] text-[#4F3829] ${
+                compact ? 'text-[6.5px]' : 'text-[8.5px]'
+              }`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-0.5 font-semibold tracking-[0.2em] text-[#8A674E] ${
+                compact ? 'text-[5.5px]' : 'text-[7px]'
+              }`}
+            >
+              11.04.2027
+            </p>
+          </div>
+
+          {/* Center Fine-Art Back-View Bridal Couple Watercolor */}
+          <div className="relative z-20 -my-1 flex w-full items-center justify-center">
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/kraft-couple-backview.webp"
+              alt={template.name}
+              className={`object-contain mix-blend-multiply ${compact ? 'h-[98px]' : 'h-[138px]'}`}
+            />
+          </div>
+
+          {/* Bottom Mini Kraft Belly-Band + Real Natural Twine Bow Strip */}
+          <div
+            style={{
+              backgroundColor: '#DEC7B5',
+              backgroundImage: 'url("/images/vn-wedding/kraft-sand-envelope-bg.webp")',
+              backgroundSize: 'cover',
+            }}
+            className="relative z-20 -mx-3 flex w-[calc(100%+1.5rem)] items-center justify-center border-y border-[#A6846B]/45 py-1.5 shadow-2xs"
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/vn-wedding/kraft-twine-bow.webp"
+              alt=""
+              className="pointer-events-none absolute inset-x-0 w-full object-contain opacity-90 mix-blend-multiply"
+            />
+            <span
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`relative z-10 rounded-md border border-[#CEB59F] bg-[#F5ECE4] px-2 py-0.5 font-semibold tracking-[0.18em] text-[#4F3829] shadow-2xs ${
+                compact ? 'text-[5.5px]' : 'text-[7px]'
+              }`}
+            >
+              SAVE THE DATE
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (LEGACY COMPAT): Ngọc Bích Sương Mai — Vòm Hoa Hồng Đào Ánh Kim */}
       {layout === 'vn-vom-hoa-hong-dao-anh-kim' && (
         <div

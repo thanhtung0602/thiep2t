@@ -15,7 +15,7 @@ export interface ServerRetailTemplateSpec {
 export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    code: 'T2T-019',
+    code: 'T2T-020',
     name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     amountVnd: 349000,
     aliases: [
@@ -28,7 +28,7 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
   },
   'olive-vinyl-botanical': {
     id: 'olive-vinyl-botanical',
-    code: 'T2T-020',
+    code: 'T2T-021',
     name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     amountVnd: 139000,
     aliases: [
@@ -95,6 +95,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'minh-quan-ha-vy-ky-uc-film',
   'minh-quan-khanh-linh-le-duong-hoa-hong',
   'minh-quan-thao-nhi-hong-phai',
+  'minh-tan-kim-anh-we-say-yes',
   'minh-thy-anh-tuan-hong-dao-anemone',
   'minh-tri-ha-an-webtoon',
   'minh-triet-ngoc-mai-sen-hong',
@@ -291,6 +292,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-khuynh-diep-suong-mai',
   'vn-kinh-mo-hoang-hon',
   'vn-kinh-mo-rung-thong',
+  'vn-kraft-day-day-we-say-yes',
   'vn-long-phung-son-mai',
   'vn-lua-trang-hoa-bi',
   'vn-luc-bao-vang-dong',
@@ -306,6 +308,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
     // Active Curated Storefront VIP templates
+    'Giấy Kraft & Dây Đay — We Say Yes',
     'Vườn Hồng Nắng Mai — Sunlit Garden Gazebo',
     'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet',
     'Phong Cách Cổ Điển 01',

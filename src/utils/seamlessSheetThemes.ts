@@ -1796,6 +1796,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#F5F0FA',
     footerAccentHex: '#E5C68E',
   },
+  'vn-kraft-day-day-we-say-yes': {
+    label: 'Giấy Kraft & Dây Đay — We Say Yes Liền Mạch',
+    texture: 'botanical-parchment',
+    marginFrame: 'double-hairline',
+    divider: 'editorial-rule',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#E4D3C3',
+    sheetGradient: 'linear-gradient(180deg, #F6EDE5 0%, #F5ECE4 52%, #EFE2D6 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 75% 320px at 50% 8%, rgba(222,199,181,0.28) 0%, transparent 65%), radial-gradient(ellipse 70% 340px at 50% 92%, rgba(196,162,110,0.16) 0%, transparent 66%)',
+    patternStrokeHex: '#CEB6A2',
+    accentHex: '#7C5B44',
+    softSurfaceBg: 'rgba(245, 236, 228, 0.56)',
+    softBorderHex: 'rgba(191, 162, 138, 0.42)',
+    footerTextHex: '#4F3829',
+    footerAccentHex: '#7C5B44',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

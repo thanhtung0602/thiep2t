@@ -498,6 +498,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'romantic-bloom-float', 'breath-bloom', 'silk-sway', 'wave-words',
     'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.1,
   ]),
+  'vn-kraft-day-day-we-say-yes': sig([
+    'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.3,
+  ]),
 };
 
 /**

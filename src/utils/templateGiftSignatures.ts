@@ -1008,6 +1008,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Cuốn Thư Hoàng Gia',
     ctaLabel: 'Kéo Mở Hộp Hoàng Gia',
   },
+  'vn-kraft-day-day-we-say-yes': {
+    vessel: 'red-packet-diamond',
+    palette: 'terracotta-clay',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Kraft Buộc Dây Đay',
+    ctaLabel: 'Mở Phong Bì Giấy Kraft',
+  },
 };
 
 export function resolveTemplateGiftSignature(

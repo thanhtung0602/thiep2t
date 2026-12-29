@@ -102,6 +102,7 @@ import { IvoryOrganzaBowCardView } from './IvoryOrganzaBowCardView';
 import { NewspaperWeddingPostCardView } from './NewspaperWeddingPostCardView';
 import { BlushWatercolorBrideCardView } from './BlushWatercolorBrideCardView';
 import { PeachAnemoneHexagonCardView } from './PeachAnemoneHexagonCardView';
+import { KraftTwineWeSayYesCardView } from './KraftTwineWeSayYesCardView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2735,6 +2736,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((props
     props.card.templateName === 'Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối'
   ) {
     return <QuartzAgatePearlCardView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-kraft-day-day-we-say-yes' ||
+    props.card.templateName === 'Giấy Kraft & Dây Đay — We Say Yes'
+  ) {
+    return <KraftTwineWeSayYesCardView {...props} />;
   }
 
   if (

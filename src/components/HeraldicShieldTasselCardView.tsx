@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Heart,
   MapPin,
   Music,
   Navigation,
@@ -70,54 +69,85 @@ const SHIELD_TULIP_RGBA = '/images/vn-wedding/shield-cream-tulip-rgba.webp';
 const SHIELD_GIFT_RGBA = '/images/vn-wedding/shield-gift-pouch-rgba.webp';
 
 const DEFAULT_HERO_PHOTO = '/images/vn-wedding/couple-aodai-ivory.webp';
+const DEFAULT_GROOM_AVATAR = '/images/vn-wedding/groom-vest-ivory.webp';
+const DEFAULT_BRIDE_AVATAR = '/images/vn-wedding/bride-gown-classic.webp';
 const DEFAULT_GALLERY_FALLBACK = [
-  '/images/vn-wedding/couple-aodai-ivory.webp',
-  '/images/vn-wedding/couple-studio-ivory.webp',
   '/images/vn-wedding/couple-garden-sunlight.webp',
-  '/images/vn-wedding/couple-dalat-pine.webp',
+  '/images/vn-wedding/couple-aodai-ivory.webp',
   '/images/vn-wedding/bride-gown-classic.webp',
+  '/images/vn-wedding/couple-dalat-pine.webp',
+  '/images/vn-wedding/couple-studio-ivory.webp',
   '/images/vn-wedding/bride-gown-garden.webp',
 ];
 
-const SHIELD_DEFAULT_SCHEDULE: NonNullable<WeddingCardData['timeline']> = [
-  { id: 'sh-1', time: '09:00', title: 'Lễ Vu Quy & Thành Hôn Tại Tư Gia', icon: 'rings' },
-  { id: 'sh-2', time: '17:30', title: 'Đón Khách & Chụp Ảnh Lưu Niệm', icon: 'camera' },
-  { id: 'sh-3', time: '18:30', title: 'Nghi Lễ Khai Tiệc & Nâng Ly Chúc Mừng', icon: 'wine' },
-  { id: 'sh-4', time: '20:00', title: 'Giao Lưu Âm Nhạc & Chung Vui Cùng Gia Đình', icon: 'utensils' },
+const SHIELD_CHRONICLE_SCHEDULE: Array<{
+  id: string;
+  time: string;
+  title: string;
+  note: string;
+  icon: string;
+}> = [
+  {
+    id: 'shc-1',
+    time: '09:00',
+    title: 'Nghi Lễ Gia Tiên & Trao Duyên',
+    note: 'Cử hành trang trọng tại tư gia hai họ',
+    icon: 'rings',
+  },
+  {
+    id: 'shc-2',
+    time: '17:30',
+    title: 'Đón Khách & Tiệc Trà Khai Vị',
+    note: 'Check-in sảnh Pollux và chụp hình lưu niệm',
+    icon: 'camera',
+  },
+  {
+    id: 'shc-3',
+    time: '18:30',
+    title: 'Nghi Thức Thành Hôn & Nâng Ly',
+    note: 'Chứng kiến lời hẹn ước và khai tiệc tối',
+    icon: 'wine',
+  },
+  {
+    id: 'shc-4',
+    time: '20:15',
+    title: 'Đêm Nhạc Acoustic & Chung Vui',
+    note: 'Hòa nhịp âm nhạc cùng gia đình và bạn bè',
+    icon: 'star',
+  },
 ];
 
-const SHIELD_DRESSCODE_SWATCHES = [
+const SHIELD_DRESSCODE_RIBBONS = [
   { hex: '#F8F6F1', label: 'Trắng Ngọc Trai' },
-  { hex: '#961822', label: 'Đỏ Ruby Nhung' },
+  { hex: '#961822', label: 'Đỏ Ruby' },
   { hex: '#C6A262', label: 'Vàng Champagne' },
-  { hex: '#3B2A22', label: 'Nâu Gỗ Ấm' },
+  { hex: '#2F2420', label: 'Nâu Gỗ Ấm' },
 ] as const;
 
-/** Soft outward-drifting champagne gold dust & ivory tulip petals when pulling the silk tassel */
-const SHIELD_TUG_MOTES = [
-  { dx: -116, dy: -82, rot: -38, w: 8, h: 11, color: '#F9F4E8', delayMs: 0, durMs: 920, isMote: false },
-  { dx: 118, dy: -74, rot: 42, w: 8, h: 11, color: '#E2C383', delayMs: 40, durMs: 960, isMote: false },
-  { dx: -84, dy: -124, rot: -22, w: 4.5, h: 4.5, color: '#E9CF94', delayMs: 20, durMs: 880, isMote: true },
-  { dx: 92, dy: -118, rot: 30, w: 5, h: 5, color: '#FFF6E3', delayMs: 55, durMs: 900, isMote: true },
-  { dx: -132, dy: 24, rot: -52, w: 7, h: 10, color: '#C8A35E', delayMs: 70, durMs: 980, isMote: false },
-  { dx: 130, dy: 30, rot: 48, w: 7, h: 10, color: '#F7EFE0', delayMs: 85, durMs: 980, isMote: false },
-  { dx: -44, dy: -136, rot: -15, w: 4, h: 4, color: '#D6B16A', delayMs: 30, durMs: 860, isMote: true },
-  { dx: 52, dy: -132, rot: 18, w: 4, h: 4, color: '#FFF8EA', delayMs: 65, durMs: 870, isMote: true },
-  { dx: -94, dy: 82, rot: -34, w: 5, h: 5, color: '#DFBE7E', delayMs: 95, durMs: 950, isMote: true },
-  { dx: 96, dy: 76, rot: 36, w: 5, h: 5, color: '#9E1B24', delayMs: 110, durMs: 950, isMote: true },
+/** Shimmering champagne gold sparks & ivory tulip petals released when extracting the card */
+const SHIELD_EXTRACT_MOTES = [
+  { dx: -112, dy: -88, rot: -34, w: 7, h: 11, color: '#FAF5EA', delayMs: 0, durMs: 920, isMote: false },
+  { dx: 116, dy: -82, rot: 38, w: 7, h: 11, color: '#E2C383', delayMs: 35, durMs: 960, isMote: false },
+  { dx: -82, dy: -130, rot: -20, w: 4.5, h: 4.5, color: '#EAD196', delayMs: 20, durMs: 880, isMote: true },
+  { dx: 88, dy: -124, rot: 26, w: 5, h: 5, color: '#FFF7E6', delayMs: 55, durMs: 900, isMote: true },
+  { dx: -128, dy: 14, rot: -48, w: 6.5, h: 10, color: '#C6A262', delayMs: 65, durMs: 980, isMote: false },
+  { dx: 126, dy: 20, rot: 46, w: 6.5, h: 10, color: '#F6EEE0', delayMs: 80, durMs: 980, isMote: false },
+  { dx: -40, dy: -140, rot: -14, w: 4, h: 4, color: '#D8B46C', delayMs: 30, durMs: 860, isMote: true },
+  { dx: 46, dy: -136, rot: 16, w: 4, h: 4, color: '#FFF9EC', delayMs: 60, durMs: 870, isMote: true },
+  { dx: -88, dy: 72, rot: -30, w: 4.5, h: 4.5, color: '#961822', delayMs: 95, durMs: 940, isMote: true },
+  { dx: 92, dy: 68, rot: 32, w: 4.5, h: 4.5, color: '#DFBE7E', delayMs: 105, durMs: 940, isMote: true },
 ] as const;
 
 /* ============================================================================
-   BESPOKE COUTURE ICON SUITE (TAILORED STRICTLY FOR HERALDIC SHIELD & TULIP)
-   Zero pink rose wreaths — pure royal filigree, cream tulip, rings & champagne!
+   BESPOKE ROYAL HERALDIC & TULIP SVG ICON SUITE (ZERO PINK ROSE WREATHS!)
    ============================================================================ */
 
-/** Sculpted Royal Heraldic Shield Crest with blind-embossed filigree, silk ribbon bow & couple monogram */
+/** Sculpted Heraldic Shield Crest with blind-embossed champagne filigree, bow & monogram */
 const HeraldicShieldCrest: React.FC<{
   groomInitial: string;
   brideInitial: string;
   dateStamp?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md';
   serifFont: string;
   scriptFont: string;
   className?: string;
@@ -130,16 +160,9 @@ const HeraldicShieldCrest: React.FC<{
   scriptFont,
   className = '',
 }) => {
-  const dims =
-    size === 'lg'
-      ? 'h-[158px] w-[142px]'
-      : size === 'sm'
-        ? 'h-[98px] w-[88px]'
-        : 'h-[132px] w-[118px]';
-  const monogramSize =
-    size === 'lg' ? 'text-[34px]' : size === 'sm' ? 'text-[22px]' : 'text-[28px]';
-  const ampSize =
-    size === 'lg' ? 'text-[22px]' : size === 'sm' ? 'text-[14px]' : 'text-[18px]';
+  const dims = size === 'sm' ? 'h-[96px] w-[86px]' : 'h-[126px] w-[112px]';
+  const monogramSize = size === 'sm' ? 'text-[21px]' : 'text-[27px]';
+  const ampSize = size === 'sm' ? 'text-[14px]' : 'text-[18px]';
 
   return (
     <div className={`relative inline-flex items-center justify-center ${dims} ${className}`}>
@@ -150,105 +173,86 @@ const HeraldicShieldCrest: React.FC<{
         className="h-full w-full drop-shadow-[0_6px_12px_rgba(88,20,26,0.16)]"
       >
         <defs>
-          <linearGradient id="shieldRubyVelvet" x1="25" y1="22" x2="155" y2="162" gradientUnits="userSpaceOnUse">
+          <linearGradient id="crestRubyGrad" x1="25" y1="22" x2="155" y2="162" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#A91D28" />
             <stop offset="52%" stopColor="#8A141E" />
             <stop offset="100%" stopColor="#6B0E16" />
           </linearGradient>
-          <linearGradient id="shieldChampagneGold" x1="15" y1="10" x2="165" y2="195" gradientUnits="userSpaceOnUse">
+          <linearGradient id="crestGoldGrad" x1="15" y1="10" x2="165" y2="195" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#DFC285" />
             <stop offset="50%" stopColor="#B9924A" />
             <stop offset="100%" stopColor="#D7B776" />
           </linearGradient>
         </defs>
 
-        {/* Outer Baroque Scrollwork & Laurel Flourishes (Fine-line Champagne Gold) */}
         <path
           d="M90 12 C84 18, 76 22, 62 22 C44 22, 34 32, 32 48 C26 62, 24 88, 30 112 C36 136, 56 156, 90 172 C124 156, 144 136, 150 112 C156 88, 154 62, 148 48 C146 32, 136 22, 118 22 C104 22, 96 18, 90 12 Z"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.25"
-          strokeOpacity="0.92"
         />
-        {/* Delicate Crown Apex Scroll */}
         <path
           d="M74 16 C80 7, 86 6, 90 11 C94 6, 100 7, 106 16"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.2"
           strokeLinecap="round"
         />
         <circle cx="90" cy="6" r="2.2" fill="#C6A262" />
-        {/* Left & Right Baroque Laurel Curls */}
         <path
           d="M28 66 C18 64, 15 74, 22 80 C15 86, 18 98, 28 98 M29 108 C20 112, 22 124, 34 126"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.1"
           strokeLinecap="round"
         />
         <path
           d="M152 66 C162 64, 165 74, 158 80 C165 86, 162 98, 152 98 M151 108 C160 112, 158 124, 146 126"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.1"
           strokeLinecap="round"
         />
-
-        {/* Sculpted Inner Heraldic Shield Cutout (Deep Ruby Crimson Velvet) */}
         <path
           d="M42 36 C56 36, 74 34, 90 28 C106 34, 124 36, 138 36 L138 96 C138 128, 118 148, 90 162 C62 148, 42 128, 42 96 Z"
-          fill="url(#shieldRubyVelvet)"
-          stroke="#F7EFE2"
+          fill="url(#crestRubyGrad)"
+          stroke="#F8F6F1"
           strokeWidth="2.4"
         />
-        {/* Crisp Inner Champagne Hairline Bevel Inside Shield */}
         <path
           d="M47 41 C60 41, 76 39, 90 34 C104 39, 120 41, 133 41 L133 95 C133 123, 115 142, 90 155 C65 142, 47 123, 47 95 Z"
           stroke="#E5C88B"
           strokeWidth="0.9"
-          strokeOpacity="0.65"
+          strokeOpacity="0.68"
         />
-
-        {/* Dainty Hand-Tied Silk Ribbon Bow Beneath Shield Crest (Exact Signature from Reference!) */}
         <path
           d="M90 174 C78 164, 60 166, 58 176 C56 184, 74 186, 90 177 C106 186, 124 184, 122 176 C120 166, 102 164, 90 174 Z"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.25"
           fill="#F8F6F1"
           fillOpacity="0.72"
         />
         <path
           d="M86 177 C76 188, 64 195, 52 199 M94 177 C104 188, 116 195, 128 199"
-          stroke="url(#shieldChampagneGold)"
+          stroke="url(#crestGoldGrad)"
           strokeWidth="1.2"
           strokeLinecap="round"
         />
         <circle cx="90" cy="175" r="3" fill="#C6A262" />
       </svg>
 
-      {/* Luminous Pearl-Ivory Intertwined Monogram Inside the Ruby Shield */}
       <div className="pointer-events-none absolute inset-x-0 top-[21%] flex flex-col items-center justify-center text-center text-[#FBF7EE]">
         <div className="flex items-baseline justify-center leading-none">
-          <span
-            style={{ fontFamily: serifFont }}
-            className={`${monogramSize} font-medium tracking-tight drop-shadow-[0_1px_4px_rgba(48,6,10,0.45)]`}
-          >
+          <span style={{ fontFamily: serifFont }} className={`${monogramSize} font-medium tracking-tight`}>
             {groomInitial}
           </span>
-          <span
-            style={{ fontFamily: scriptFont }}
-            className={`${ampSize} -mx-1 text-[#EAD196]`}
-          >
+          <span style={{ fontFamily: scriptFont }} className={`${ampSize} -mx-0.5 text-[#EAD196]`}>
             &amp;
           </span>
-          <span
-            style={{ fontFamily: serifFont }}
-            className={`${monogramSize} font-medium tracking-tight drop-shadow-[0_1px_4px_rgba(48,6,10,0.45)]`}
-          >
+          <span style={{ fontFamily: serifFont }} className={`${monogramSize} font-medium tracking-tight`}>
             {brideInitial}
           </span>
         </div>
         {dateStamp && size !== 'sm' && (
           <span
             style={{ fontFamily: serifFont }}
-            className="mt-1.5 text-[8.5px] font-semibold tracking-[0.2em] text-[#EAD196]/95"
+            className="mt-1 text-[8px] font-semibold tracking-[0.2em] text-[#EAD196]/95"
           >
             {dateStamp}
           </span>
@@ -258,18 +262,13 @@ const HeraldicShieldCrest: React.FC<{
   );
 };
 
-/** Minimalist Fine-Line Cream Tulip Bud & Stem Icon */
+/** Fine-Line Cream Tulip Bud & Leaf Icon */
 const FineLineTulipIcon: React.FC<{ className?: string; stroke?: string }> = ({
-  className = 'h-7 w-7',
+  className = 'h-6 w-6',
   stroke = '#B9924A',
 }) => (
   <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={className}>
-    <path
-      d="M20 35 C20 27, 20 23, 20 19"
-      stroke={stroke}
-      strokeWidth="1.2"
-      strokeLinecap="round"
-    />
+    <path d="M20 35 V19" stroke={stroke} strokeWidth="1.2" strokeLinecap="round" />
     <path
       d="M20 29 C15 26, 12 22, 11 17 C14 19, 17 22, 20 26"
       stroke={stroke}
@@ -283,17 +282,11 @@ const FineLineTulipIcon: React.FC<{ className?: string; stroke?: string }> = ({
       strokeWidth="1.2"
       strokeLinejoin="round"
     />
-    <path
-      d="M18 11 C19.2 8.2, 20.8 8.2, 22 11"
-      stroke={stroke}
-      strokeWidth="1"
-      strokeLinecap="round"
-    />
   </svg>
 );
 
-/** Bespoke Couture Fine-Line Timeline Icons (Wedding Rings, Vintage Camera, Champagne Flutes, Crystal Star) */
-const BespokeTimelineIcon: React.FC<{ kind: string; className?: string }> = ({
+/** Bespoke Couture Fine-Line Icons for Chronicle Milestones & Ceremony */
+const BespokeCoutureIcon: React.FC<{ kind: string; className?: string }> = ({
   kind,
   className = 'h-4 w-4',
 }) => {
@@ -339,14 +332,36 @@ const BespokeTimelineIcon: React.FC<{ kind: string; className?: string }> = ({
   );
 };
 
-/** Delicate Royal Hairline + Tulip Bud Section Divider */
-const HeraldicSectionDivider: React.FC = () => (
-  <div aria-hidden="true" className="mx-auto my-3 flex max-w-[260px] items-center justify-center gap-3 opacity-85">
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A262]/65 to-[#C6A262]/85" />
-    <span className="h-1.5 w-1.5 rotate-45 border border-[#961822]/75" />
-    <FineLineTulipIcon className="h-6 w-6" stroke="#9E7B42" />
-    <span className="h-1.5 w-1.5 rotate-45 border border-[#961822]/75" />
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C6A262]/65 to-[#C6A262]/85" />
+/** Miniature Heraldic Shield Ring Used to Highlight the Wedding Day on the Frameless Calendar */
+const MiniShieldDayOutline: React.FC = () => (
+  <svg
+    viewBox="0 0 36 40"
+    fill="none"
+    aria-hidden="true"
+    className="pointer-events-none absolute -inset-0.5 h-[calc(100%+4px)] w-[calc(100%+4px)]"
+  >
+    <path
+      d="M5 7 C11 7, 15 5.5, 18 3.5 C21 5.5, 25 7, 31 7 L31 20 C31 28, 25.5 34, 18 37.5 C10.5 34, 5 28, 5 20 Z"
+      fill="#961822"
+      fillOpacity="0.10"
+      stroke="#961822"
+      strokeWidth="1.5"
+    />
+  </svg>
+);
+
+/** Subtle Royal Editorial Divider (Different from 002's Botanical Sprig!) */
+const ImperialFiligreeRule: React.FC<{ numeral?: string }> = ({ numeral }) => (
+  <div aria-hidden="true" className="mx-auto my-4 flex max-w-[280px] items-center justify-center gap-3">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A262]/55 to-[#C6A262]/85" />
+    {numeral ? (
+      <span className="font-serif text-[10px] font-semibold tracking-[0.26em] text-[#961822]/80">
+        {numeral}
+      </span>
+    ) : (
+      <FineLineTulipIcon className="h-5 w-5" stroke="#B68E45" />
+    )}
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C6A262]/55 to-[#C6A262]/85" />
   </div>
 );
 
@@ -464,10 +479,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
     const autoTextSyncKey = `${card.slug}-${card.templateName}-${card.customDesign?.fontFamily || ''}-${card.customDesign?.scriptFontFamily || ''}`;
     useAutoTextSync(rootRef, subElementControls?.overrides, autoTextSyncKey);
 
-    // 5-Stage Die-Cut Heraldic Shield Sleeve & Silk Tassel Pull-Out Opening:
-    // 'sealed' -> 'tug' -> 'pull' -> 'unveil' -> 'open'
+    // TRUE PHYSICAL DIE-CUT EXTRACTION STATE MACHINE:
+    // 'sealed' -> 'tug' (tassel lifts) -> 'extract' (card glides up THROUGH real die-cut shield window while sleeve glides down) -> 'settle' (seamless 1:1 reveal) -> 'open'
     const [internalOpen, setInternalOpen] = useState(isPreview);
-    const [openPhase, setOpenPhase] = useState<'sealed' | 'tug' | 'pull' | 'unveil' | 'open'>(
+    const [openPhase, setOpenPhase] = useState<'sealed' | 'tug' | 'extract' | 'settle' | 'open'>(
       isPreview ? 'open' : 'sealed'
     );
     const openTimersRef = useRef<number[]>([]);
@@ -563,7 +578,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       musicSpec.endSeconds,
     ]);
 
-    const handlePullTasselOpen = () => {
+    const handleExtractInvitation = () => {
       if (openPhase !== 'sealed' || isOpen) return;
       clearOpenTimers();
       try {
@@ -595,22 +610,22 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
         return;
       }
 
-      // Stage 1: Crimson silk tassel tugs upward with shimmering champagne gold sparks
+      // Stage 1: Silk tassel tugs gently upward — monogram visibly nudges up behind the die-cut window
       setOpenPhase('tug');
       const t1 = window.setTimeout(() => {
-        // Stage 2: Deep ruby inner velvet card slides smoothly upward out of ivory die-cut sleeve!
-        setOpenPhase('pull');
-      }, 360);
+        // Stage 2: Inner invitation card extracts smoothly UPWARD while empty die-cut sleeve glides DOWNWARD!
+        setOpenPhase('extract');
+      }, 320);
       const t2 = window.setTimeout(() => {
-        // Stage 3: Sleeve settles downward & dissolves cleanly into full 1:1 cotton sheet
-        setOpenPhase('unveil');
-      }, 1100);
+        // Stage 3: Extracted invitation card settles cleanly to center as walnut backdrop dissolves into 1:1 cotton sheet
+        setOpenPhase('settle');
+      }, 1180);
       const t3 = window.setTimeout(() => {
         // Stage 4: Full seamless pearl-ivory cotton invitation unlocked
         setOpenPhase('open');
         if (onEnvelopeOpenChange) onEnvelopeOpenChange(true);
         else setInternalOpen(true);
-      }, 1680);
+      }, 1760);
       openTimersRef.current = [t1, t2, t3];
     };
 
@@ -699,13 +714,15 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
     const brideShort = card.bride?.shortName || 'Phương Anh';
     const groomInitial = getInitialLetter(groomShort, 'K');
     const brideInitial = getInitialLetter(brideShort, 'A');
+    const groomAvatar = card.groom?.avatarUrl?.trim() || DEFAULT_GROOM_AVATAR;
+    const brideAvatar = card.bride?.avatarUrl?.trim() || DEFAULT_BRIDE_AVATAR;
 
     const ceremonyEvent = card.events?.[0];
     const banquetEvent = featuredEvent || card.events?.[card.events.length - 1] || card.events?.[0];
     const ceremonyTime = ceremonyEvent?.time || '09:00';
     const ceremonyVenue = ceremonyEvent?.venueName || 'Tư Gia Hai Họ';
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '18:00';
-    const banquetVenue = banquetEvent?.venueName || 'GEM Center Saigon';
+    const banquetVenue = banquetEvent?.venueName || 'GEM CENTER SAIGON — Sảnh Pollux';
     const banquetAddress =
       banquetEvent?.address || '08 Nguyễn Bỉnh Khiêm, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh';
     const lunarDisplay =
@@ -727,11 +744,17 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       [banquetVenue, banquetAddress]
     );
 
-    const scheduleItems = useMemo(() => {
+    const chronicleItems = useMemo(() => {
       if (Array.isArray(card.timeline) && card.timeline.length > 0) {
-        return card.timeline;
+        return card.timeline.map((item, idx) => ({
+          id: item.id || `tl-${idx}`,
+          time: item.time,
+          title: item.title,
+          note: SHIELD_CHRONICLE_SCHEDULE[idx]?.note || '',
+          icon: item.icon || (idx === 0 ? 'rings' : idx === 1 ? 'camera' : idx === 2 ? 'wine' : 'star'),
+        }));
       }
-      return SHIELD_DEFAULT_SCHEDULE;
+      return SHIELD_CHRONICLE_SCHEDULE;
     }, [card.timeline]);
 
     const galleryPhotos = useMemo(() => {
@@ -739,15 +762,15 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       return cleaned.length > 0 ? cleaned : DEFAULT_GALLERY_FALLBACK;
     }, [card.gallery]);
 
-    const dressCodeSwatches = useMemo(() => {
+    const dressCodeRibbons = useMemo(() => {
       const custom = card.customDesign?.vipDressCode?.colors;
       if (Array.isArray(custom) && custom.length > 0) {
         return custom.slice(0, 5).map((hex, i) => ({
           hex,
-          label: ['Tông 1', 'Tông 2', 'Tông 3', 'Tông 4', 'Tông 5'][i] || 'Tông màu',
+          label: ['Sắc 1', 'Sắc 2', 'Sắc 3', 'Sắc 4', 'Sắc 5'][i] || 'Tông màu',
         }));
       }
-      return SHIELD_DRESSCODE_SWATCHES;
+      return SHIELD_DRESSCODE_RIBBONS;
     }, [card.customDesign?.vipDressCode?.colors]);
 
     const vipVideoEmbed = useMemo(
@@ -758,13 +781,13 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
     const handleSaveCalendar = () => {
       downloadIcsFile(
         {
-          title: `Lễ Cưới ${groomShort} & ${brideShort}`,
+          title: `Lễ Thành Hôn ${groomShort} & ${brideShort}`,
           targetIsoDate: card.targetIsoDate,
           eventTime: banquetTime,
           venueName: banquetVenue,
           address: banquetAddress,
         },
-        card.slug || 'le-cuoi'
+        card.slug || 'le-thanh-hon'
       );
     };
 
@@ -777,7 +800,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       });
     };
 
-    // Personalized Guest Name & RSVP / Guestbook
+    // Personalized Guest Name & Correspondence RSVP / Quoted Guestbook
     const effectiveGuestName = useMemo(() => {
       const trimmed = (guestName || '').trim();
       return trimmed.length > 0 ? trimmed : '';
@@ -806,7 +829,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       if (submitting) return;
       const cleanName = rsvpName.trim();
       if (!cleanName) {
-        setSubmitError('Vui lòng nhập họ tên của bạn nhé.');
+        setSubmitError('Quý khách vui lòng điền họ tên trước khi gửi hồi âm.');
         return;
       }
       setSubmitting(true);
@@ -835,7 +858,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
         setSubmitError(
           err instanceof Error
             ? err.message
-            : 'Không thể gửi xác nhận lúc này. Bạn vui lòng thử lại sau ít giây nhé.'
+            : 'Chưa thể ghi nhận hồi âm lúc này. Quý khách vui lòng thử lại sau giây lát.'
         );
       } finally {
         setSubmitting(false);
@@ -860,9 +883,9 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       );
     };
 
-    const isTug = openPhase === 'tug' || openPhase === 'pull' || openPhase === 'unveil';
-    const isPull = openPhase === 'pull' || openPhase === 'unveil';
-    const isUnveil = openPhase === 'unveil';
+    const isTug = openPhase === 'tug' || openPhase === 'extract' || openPhase === 'settle';
+    const isExtract = openPhase === 'extract' || openPhase === 'settle';
+    const isSettle = openPhase === 'settle';
 
     return (
       <div
@@ -880,116 +903,89 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               : 'min-h-[100dvh] sm:py-6'
         }`}
       >
-        {/* Organic animations for silk tassel breeze, sunlit sheen, pearl dust & tug burst */}
         <style>{`
-          @keyframes shieldTasselSway {
-            0%, 100% {
-              transform: rotate(15deg);
-            }
-            50% {
-              transform: rotate(21deg);
-            }
+          @keyframes shieldTasselBreeze {
+            0%, 100% { transform: rotate(13deg); }
+            50% { transform: rotate(19deg); }
           }
-          @keyframes shieldMoteDrift {
+          @keyframes shieldExtractMote {
             0% {
               opacity: 0;
               transform: translate3d(0, 0, 0) scale(0.55) rotate(0deg);
             }
-            18% {
-              opacity: 0.94;
-            }
+            18% { opacity: 0.94; }
             100% {
               opacity: 0;
               transform: translate3d(var(--dx), var(--dy), 0) scale(1.06) rotate(var(--rot));
             }
           }
-          @keyframes shieldSunSheen {
-            0%, 100% {
-              opacity: 0.12;
-              transform: translate3d(-20%, -6%, 0);
-            }
-            50% {
-              opacity: 0.34;
-              transform: translate3d(20%, 6%, 0);
-            }
+          @keyframes shieldWindowRay {
+            0%, 100% { opacity: 0.10; transform: translate3d(-18%, -5%, 0); }
+            50% { opacity: 0.28; transform: translate3d(18%, 5%, 0); }
           }
-          @keyframes shieldAmbientFloat {
-            0%, 100% {
-              transform: translate3d(0, 0, 0);
-              opacity: 0.35;
-            }
-            50% {
-              transform: translate3d(5px, -14px, 0);
-              opacity: 0.78;
-            }
-          }
-          @keyframes shieldGlowPulse {
-            0% {
-              transform: scale(0.94);
-              opacity: 0.52;
-            }
-            100% {
-              transform: scale(1.26);
-              opacity: 0;
-            }
+          @keyframes shieldDustDrift {
+            0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.34; }
+            50% { transform: translate3d(5px, -12px, 0); opacity: 0.76; }
           }
         `}</style>
 
         {/* ========================================================================
-            BRAND-NEW DIE-CUT HERALDIC SHIELD POCKET SLEEVE & SILK TASSEL OPENING
-            (100% Realistic Physical Pocket Slide — ZERO 3D Cartoons, ZERO White Boxes!)
+            TRUE PHYSICAL DIE-CUT SHIELD POCKET SLEEVE EXTRACTION STAGE
+            - Real SVG even-odd punched die-cut shield window + top semicircular notch!
+            - Watch the deep ruby-velvet inner card + silk tassel literally glide UPWARD
+              THROUGH the punched die-cut window as the empty ivory sleeve slides down!
            ======================================================================== */}
         {!isOpen && (
           <div
             role="dialog"
-            aria-label="Kéo dây tua rua lụa mở thiệp cưới"
-            onClick={handlePullTasselOpen}
+            aria-label="Kéo dây tua rua lụa rút thiệp cưới ra khỏi bao cắt khuôn"
+            onClick={handleExtractInvitation}
             className={`${
               isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100lvh]'
             } z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden px-4 py-6 select-none`}
             style={{
-              backgroundColor: '#2A1E18',
+              backgroundColor: '#291E18',
               backgroundImage:
-                'radial-gradient(ellipse 85% 65% at 50% 40%, rgba(84,58,43,0.72) 0%, rgba(44,31,24,0.92) 64%, rgba(28,19,15,0.98) 100%)',
-              opacity: isUnveil ? 0 : 1,
-              transition: 'opacity 580ms cubic-bezier(0.22, 1, 0.36, 1)',
-              pointerEvents: isUnveil ? 'none' : 'auto',
+                'radial-gradient(ellipse 84% 64% at 50% 42%, rgba(82,56,42,0.74) 0%, rgba(42,30,23,0.92) 64%, rgba(26,18,14,0.98) 100%)',
+              opacity: isSettle ? 0 : 1,
+              transition: 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)',
+              pointerEvents: isSettle ? 'none' : 'auto',
             }}
           >
-            {/* Soft Sunlit Diagonal Window Ray Across Warm Walnut Backdrop */}
+            {/* Soft Sunlit Window Glow Across Warm Walnut Desk */}
             {!reducedMotion && (
               <div
                 aria-hidden="true"
                 style={{
                   background:
-                    'linear-gradient(122deg, transparent 20%, rgba(255,244,226,0.16) 46%, transparent 72%)',
-                  animation: 'shieldSunSheen 9s ease-in-out infinite',
+                    'linear-gradient(122deg, transparent 22%, rgba(255,244,226,0.16) 47%, transparent 72%)',
+                  animation: 'shieldWindowRay 9.5s ease-in-out infinite',
                 }}
                 className="pointer-events-none absolute inset-0"
               />
             )}
 
-            {/* Real Photographed RGBA Cream Tulip Nestled Gently on Bottom-Left Margin (Zero Box!) */}
+            {/* Real Photographed RGBA Cream Tulip Resting on Left Desk Edge */}
             <img
               src={SHIELD_TULIP_RGBA}
               alt=""
               aria-hidden="true"
               style={{
-                opacity: isPull ? 0.25 : 0.88,
-                transform: isPull ? 'translate3d(-18px, 16px, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'opacity 520ms ease, transform 640ms cubic-bezier(0.22, 1, 0.36, 1)',
+                opacity: isExtract ? 0.15 : 0.88,
+                transform: isExtract ? 'translate3d(-24px, 18px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'opacity 520ms ease, transform 720ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="pointer-events-none absolute -bottom-3 -left-6 z-10 w-36 drop-shadow-[0_14px_24px_rgba(0,0,0,0.42)] sm:left-2 sm:w-44"
+              className="pointer-events-none absolute -bottom-3 -left-6 z-10 w-36 drop-shadow-[0_14px_24px_rgba(0,0,0,0.44)] sm:left-3 sm:w-44"
             />
 
-            {/* Subtle Ambient Floating Champagne Gold Dust Motes */}
+            {/* Ambient Floating Golden Dust Motes */}
             {!reducedMotion && !isTug && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
                 {[
-                  { top: '12%', left: '16%', size: 4, dur: '5.6s', delay: '0s' },
-                  { top: '20%', left: '84%', size: 4.5, dur: '6.5s', delay: '1.1s' },
-                  { top: '72%', left: '82%', size: 4, dur: '6.1s', delay: '0.6s' },
-                  { top: '84%', left: '22%', size: 3.5, dur: '6.9s', delay: '1.8s' },
+                  { top: '12%', left: '16%', size: 4, dur: '5.8s', delay: '0s' },
+                  { top: '20%', left: '84%', size: 4.5, dur: '6.6s', delay: '1.1s' },
+                  { top: '72%', left: '82%', size: 4, dur: '6.0s', delay: '0.6s' },
+                  { top: '84%', left: '22%', size: 3.5, dur: '7.0s', delay: '1.8s' },
                 ].map((dot, idx) => (
                   <span
                     key={idx}
@@ -1000,7 +996,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                       height: `${dot.size}px`,
                       backgroundColor: '#F3DFB4',
                       boxShadow: '0 0 10px rgba(243,223,180,0.85)',
-                      animation: `shieldAmbientFloat ${dot.dur} ease-in-out ${dot.delay} infinite`,
+                      animation: `shieldDustDrift ${dot.dur} ease-in-out ${dot.delay} infinite`,
                     }}
                     className="absolute rounded-full"
                   />
@@ -1008,132 +1004,245 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               </div>
             )}
 
-            {/* CENTERPIECE: PHYSICAL PEARL-IVORY DIE-CUT SHIELD POCKET SLEEVE + RISING RUBY INNER CARD */}
-            <div
-              className="relative z-20 flex w-full max-w-[332px] flex-col items-center sm:max-w-[356px]"
-              style={{
-                transform: isUnveil ? 'translate3d(0, 26px, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }}
-            >
-              <div className="relative h-[438px] w-full sm:h-[468px]">
-                {/* LAYER 1: INNER RUBY-CRIMSON VELVET CARD + SILK TASSEL (Slides smoothly UPWARD out of sleeve!) */}
+            {/* CENTERPIECE: REAL DIE-CUT POCKET SLEEVE + EXTRACTING INNER INVITATION SHEET */}
+            <div className="relative z-20 flex w-full max-w-[336px] flex-col items-center sm:max-w-[356px]">
+              <div className="relative h-[446px] w-full sm:h-[472px]">
+                {/* LAYER 0: BACK WALL OF THE IVORY SLEEVE (Moves downward WITH front sleeve!) */}
                 <div
                   style={{
-                    transform: isPull
-                      ? 'translate3d(0, -148px, 0)'
-                      : isTug
-                        ? 'translate3d(0, -18px, 0)'
-                        : 'translate3d(0, 0, 0)',
-                    transition: isPull
-                      ? 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)'
-                      : 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    backgroundColor: '#E8E2D7',
+                    transform: isExtract
+                      ? 'translate3d(0, 210px, 0) rotate(-1.5deg)'
+                      : 'translate3d(0, 0, 0)',
+                    opacity: isExtract ? 0 : 1,
+                    transition:
+                      'transform 860ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease 240ms',
                   }}
-                  className="absolute inset-x-3 bottom-3 top-1.5 z-10 flex flex-col items-center overflow-visible rounded-[8px] shadow-[0_14px_34px_-12px_rgba(32,6,10,0.55)]"
+                  className="absolute inset-0 z-0 rounded-[7px] shadow-[0_32px_66px_-18px_rgba(0,0,0,0.65)]"
+                />
+
+                {/* LAYER 1: REAL INNER INVITATION CARD (Slides UPWARD right behind the punched die-cut shield window!) */}
+                <div
+                  style={{
+                    transform: isSettle
+                      ? 'translate3d(0, -18px, 0)'
+                      : isExtract
+                        ? 'translate3d(0, -112px, 0)'
+                        : isTug
+                          ? 'translate3d(0, -16px, 0)'
+                          : 'translate3d(0, 0, 0)',
+                    transition: isSettle
+                      ? 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)'
+                      : isExtract
+                        ? 'transform 840ms cubic-bezier(0.22, 1, 0.36, 1)'
+                        : 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className="absolute inset-x-[7px] bottom-[8px] top-[5px] z-10 overflow-hidden rounded-[6px] shadow-[0_18px_42px_-12px_rgba(24,6,8,0.52)]"
                 >
-                  {/* Deep Ruby-Crimson Velvet Card Body */}
+                  {/* UPPER 60% OF INNER CARD: Deep Ruby-Crimson Velvet Backing Visible Through Notch & Die-Cut Shield! */}
                   <div
                     style={{
                       background:
-                        'linear-gradient(160deg, #A41B26 0%, #86131C 52%, #680E15 100%)',
+                        'linear-gradient(162deg, #A81D28 0%, #86131C 52%, #640C14 100%)',
                     }}
-                    className="relative flex h-full w-full flex-col items-center rounded-[8px] border border-[#D4B06A]/45 px-5 pt-4 text-center text-[#FBF7EE]"
+                    className="relative flex h-[60%] w-full flex-col items-center px-5 pt-3.5 text-center text-[#FBF7EE]"
                   >
-                    {/* Tiny Brass Eyelet Hole Where Crimson Silk Tassel Connects at Top Center */}
+                    {/* Tiny Antique Brass Grommet Visible Through Top Semicircular Thumb-Notch */}
                     <span
                       aria-hidden="true"
-                      className="h-3.5 w-3.5 rounded-full border-2 border-[#D7B673] bg-[#2D1F18] shadow-inner"
+                      className="h-3.5 w-3.5 rounded-full border-2 border-[#DFC285] bg-[#2D1F18] shadow-inner"
                     />
+
+                    {/* Monogram Positioned EXACTLY Center-Aligned With the Die-Cut Shield Cutout Window! */}
+                    <div className="mt-[92px] flex flex-col items-center sm:mt-[100px]">
+                      <div className="flex items-baseline justify-center leading-none">
+                        <span
+                          style={{ fontFamily: serifFont }}
+                          className="text-[36px] font-medium tracking-tight text-[#FFF9EE] drop-shadow-[0_2px_6px_rgba(32,4,8,0.55)]"
+                        >
+                          {groomInitial}
+                        </span>
+                        <span
+                          style={{ fontFamily: scriptFont }}
+                          className="-mx-0.5 text-[23px] text-[#EAD196]"
+                        >
+                          &amp;
+                        </span>
+                        <span
+                          style={{ fontFamily: serifFont }}
+                          className="text-[36px] font-medium tracking-tight text-[#FFF9EE] drop-shadow-[0_2px_6px_rgba(32,4,8,0.55)]"
+                        >
+                          {brideInitial}
+                        </span>
+                      </div>
+                      <span
+                        style={{ fontFamily: serifFont }}
+                        className="mt-1.5 text-[9px] font-semibold tracking-[0.24em] text-[#EAD196]"
+                      >
+                        {dateDotStamp}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* LOWER 40% OF INNER CARD: Real Pearl-Ivory Cotton Invitation Sheet Emerging From the Sleeve! */}
+                  <div
+                    style={{
+                      backgroundColor: '#F8F6F1',
+                      backgroundImage: `url("${SHIELD_COTTON_BG}")`,
+                      backgroundSize: 'cover',
+                    }}
+                    className="flex h-[40%] w-full flex-col items-center justify-center border-t-2 border-[#DFC285]/70 px-5 text-center text-[#2F2420]"
+                  >
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-2.5 text-[9px] font-semibold uppercase tracking-[0.34em] text-[#EAD196]/90"
+                      className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#961822]"
                     >
-                      SAVE THE DATE
+                      LỄ THÀNH HÔN
                     </p>
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mt-1 text-[28px] leading-none text-[#FFF9F0]"
+                      className="mt-1.5 text-[30px] leading-none text-[#281E1A]"
                     >
                       {groomShort} &amp; {brideShort}
                     </p>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="mt-1 text-[10px] tracking-[0.26em] text-[#EAD196]"
-                    >
-                      {dateDotStamp}
+                    <div className="my-2 h-px w-20 bg-[#C6A262]/65" />
+                    <p className="text-[10px] tracking-[0.18em] text-[#7A6454]">
+                      {banquetTime} · {dateDotStamp}
                     </p>
-
-                    {/* Inner Pearl Cotton Preview Panel Rising Behind the Ruby Header */}
-                    <div
-                      style={{
-                        backgroundColor: '#F8F6F1',
-                        backgroundImage: `url("${SHIELD_COTTON_BG}")`,
-                        backgroundSize: 'cover',
-                      }}
-                      className="mt-4 flex w-full flex-1 flex-col items-center justify-center rounded-t-[6px] border-t border-[#E1C68D]/65 px-3 text-[#2F2420]"
-                    >
-                      <FineLineTulipIcon className="h-7 w-7 opacity-85" stroke="#B68E45" />
-                      <p
-                        style={{ fontFamily: serifFont }}
-                        className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#961822]"
-                      >
-                        LỄ THÀNH HÔN
-                      </p>
-                    </div>
                   </div>
                 </div>
 
-                {/* LAYER 2: FRONT PEARL-IVORY DIE-CUT POCKET SLEEVE WITH SEMICIRCULAR TOP NOTCH */}
+                {/* LAYER 2: REAL EVEN-ODD PUNCHED PEARL-IVORY DIE-CUT POCKET SLEEVE (Slides DOWNWARD cleanly!) */}
                 <div
                   style={{
-                    backgroundColor: '#F8F6F1',
-                    backgroundImage: `url("${SHIELD_COTTON_BG}")`,
-                    backgroundSize: 'cover',
-                    // Exact semicircular top thumb-notch cutout revealing the ruby card + brass eyelet behind!
-                    maskImage:
-                      'radial-gradient(circle 28px at 50% 0px, transparent 27.5px, black 28.5px)',
-                    WebkitMaskImage:
-                      'radial-gradient(circle 28px at 50% 0px, transparent 27.5px, black 28.5px)',
-                    transform: isPull ? 'translate3d(0, 32px, 0)' : 'translate3d(0, 0, 0)',
-                    transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transform: isExtract
+                      ? 'translate3d(0, 215px, 0) rotate(-1.5deg)'
+                      : 'translate3d(0, 0, 0)',
+                    opacity: isExtract ? 0 : 1,
+                    transition:
+                      'transform 860ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease 240ms',
                   }}
-                  className="relative z-20 flex h-full w-full flex-col items-center justify-between rounded-[6px] px-6 pb-7 pt-11 text-center shadow-[0_30px_64px_-18px_rgba(0,0,0,0.62)]"
+                  className="pointer-events-none absolute inset-0 z-20"
                 >
-                  {/* Subtle Paper Edge Embossed Border */}
-                  <div
+                  <svg
+                    viewBox="0 0 340 456"
+                    preserveAspectRatio="none"
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-[8px] rounded-[4px] border border-[#DFD6C7]/70"
-                  />
+                    className="h-full w-full drop-shadow-[0_24px_42px_rgba(0,0,0,0.45)]"
+                  >
+                    <defs>
+                      <pattern
+                        id="dieCutIvoryCottonPat"
+                        patternUnits="userSpaceOnUse"
+                        width="340"
+                        height="340"
+                      >
+                        <rect width="340" height="340" fill="#F8F6F1" />
+                        <image
+                          href={SHIELD_COTTON_BG}
+                          width="340"
+                          height="340"
+                          preserveAspectRatio="xMidYMid slice"
+                          opacity="0.9"
+                        />
+                      </pattern>
+                      <linearGradient id="sleeveFiligreeGold" x1="60" y1="80" x2="280" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#DFC285" />
+                        <stop offset="50%" stopColor="#B68F47" />
+                        <stop offset="100%" stopColor="#D7B776" />
+                      </linearGradient>
+                    </defs>
 
-                  {/* Flowing Script "Wedding Invitation" Arched Above Heraldic Crest */}
+                    {/* REAL DIE-CUT IVORY SLEEVE WITH TWO ACTUAL PUNCHED HOLES (Top Notch + Center Heraldic Shield!) */}
+                    <path
+                      fill="url(#dieCutIvoryCottonPat)"
+                      fillRule="evenodd"
+                      d="M 6 0 L 142 0 A 28 28 0 0 0 198 0 L 334 0 Q 340 0 340 6 L 340 450 Q 340 456 334 456 L 6 456 Q 0 456 0 450 L 0 6 Q 0 0 6 0 Z M 114 114 C 134 114, 152 110, 170 101 C 188 110, 206 114, 226 114 L 226 188 C 226 226, 203 250, 170 268 C 137 250, 114 226, 114 188 Z"
+                    />
+
+                    {/* Subtle Paper Cut Thickness Shadow Along Both Die-Cut Openings */}
+                    <path
+                      d="M 142 0 A 28 28 0 0 0 198 0"
+                      fill="none"
+                      stroke="#CBBBA4"
+                      strokeWidth="1.4"
+                    />
+                    <path
+                      d="M 114 114 C 134 114, 152 110, 170 101 C 188 110, 206 114, 226 114 L 226 188 C 226 226, 203 250, 170 268 C 137 250, 114 226, 114 188 Z"
+                      fill="none"
+                      stroke="#C7B293"
+                      strokeWidth="2.2"
+                    />
+
+                    {/* Blind-Embossed Baroque Gold Scrollwork Framing the Punched Shield Window */}
+                    <path
+                      d="M170 86 C162 93, 152 97, 136 97 C114 97, 102 108, 100 128 C93 146, 91 176, 98 204 C105 234, 129 258, 170 278 C211 258, 235 234, 242 204 C249 176, 247 146, 240 128 C238 108, 226 97, 204 97 C188 97, 178 93, 170 86 Z"
+                      fill="none"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.3"
+                    />
+                    <path
+                      d="M150 90 C158 79, 165 78, 170 84 C175 78, 182 79, 190 90"
+                      fill="none"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="170" cy="78" r="2.4" fill="#C6A262" />
+                    {/* Left & Right Baroque Scroll Flourishes */}
+                    <path
+                      d="M95 148 C83 146, 79 158, 88 166 C79 174, 83 188, 95 188 M97 200 C86 205, 88 219, 103 222"
+                      fill="none"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.15"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M245 148 C257 146, 261 158, 252 166 C261 174, 257 188, 245 188 M243 200 C254 205, 252 219, 237 222"
+                      fill="none"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.15"
+                      strokeLinecap="round"
+                    />
+                    {/* Fine-Line Hand-Tied Silk Ribbon Bow Beneath Shield Window */}
+                    <path
+                      d="M170 280 C156 269, 134 271, 132 282 C130 291, 151 293, 170 283 C189 293, 210 291, 208 282 C206 271, 184 269, 170 280 Z"
+                      fill="#F8F6F1"
+                      fillOpacity="0.82"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.25"
+                    />
+                    <path
+                      d="M165 284 C153 297, 139 305, 124 310 M175 284 C187 297, 201 305, 216 310"
+                      fill="none"
+                      stroke="url(#sleeveFiligreeGold)"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="170" cy="281" r="3.2" fill="#C6A262" />
+
+                    {/* Delicate Inner Margin Registration Hairline */}
+                    <rect
+                      x="10"
+                      y="10"
+                      width="320"
+                      height="436"
+                      rx="4"
+                      fill="none"
+                      stroke="#DFD5C5"
+                      strokeWidth="0.9"
+                    />
+                  </svg>
+
+                  {/* Printed Letterpress Text Directly on the Front Ivory Sleeve */}
                   <p
                     style={{ fontFamily: scriptFont }}
-                    className="relative z-10 text-[27px] leading-none text-[#7E6550] sm:text-[30px]"
+                    className="absolute inset-x-0 top-[42px] text-center text-[25px] leading-none text-[#7E6550] sm:top-[46px] sm:text-[27px]"
                   >
                     Wedding Invitation
                   </p>
 
-                  {/* Center Die-Cut Royal Heraldic Shield Window (Exact Signature from Reference!) */}
-                  <div className="relative z-10 -my-1 flex items-center justify-center">
-                    {!reducedMotion && !isTug && (
-                      <span
-                        aria-hidden="true"
-                        style={{ animation: 'shieldGlowPulse 2.8s ease-out infinite' }}
-                        className="pointer-events-none absolute h-[142px] w-[124px] rounded-[34px] border border-[#C6A262]/65"
-                      />
-                    )}
-                    <HeraldicShieldCrest
-                      groomInitial={groomInitial}
-                      brideInitial={brideInitial}
-                      dateStamp={dateDotStamp}
-                      size="lg"
-                      serifFont={serifFont}
-                      scriptFont={scriptFont}
-                    />
-                  </div>
-
-                  {/* Lower Sleeve Typography: "Thiệp Mời" + "TRÂN TRỌNG KÍNH MỜI" + Guest Line */}
-                  <div className="relative z-10 w-full max-w-[250px] text-center">
+                  <div className="absolute inset-x-6 bottom-[28px] text-center sm:bottom-[32px]">
                     <p
                       style={{ fontFamily: scriptFont }}
                       className="text-[28px] leading-tight text-[#5E493A]"
@@ -1149,38 +1258,42 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     >
                       {effectiveGuestName || 'Quý Khách & Gia Đình'}
                     </p>
-                    <div className="mx-auto mt-1.5 w-[76%] border-b border-dotted border-[#B8A28B]" />
+                    <div className="mx-auto mt-1.5 w-[72%] border-b border-dotted border-[#B8A28B]" />
                   </div>
                 </div>
 
-                {/* LAYER 3: REAL PHOTOGRAPHED RGBA CRIMSON SILK TASSEL HANGING FROM TOP NOTCH (ZERO WHITE BOX!) */}
+                {/* LAYER 3: REAL PHOTOGRAPHED RGBA CRIMSON SILK TASSEL (Attached to inner card — pulls UPWARD with it!) */}
                 <img
                   src={SHIELD_TASSEL_RGBA}
                   alt=""
                   aria-hidden="true"
                   style={{
                     transformOrigin: 'top center',
-                    transform: isPull
-                      ? 'translate3d(-12px, -138px, 0) rotate(6deg)'
-                      : isTug
-                        ? 'translate3d(-4px, -16px, 0) rotate(10deg)'
-                        : undefined,
+                    transform: isSettle
+                      ? 'translate3d(-14px, -220px, 0) rotate(4deg)'
+                      : isExtract
+                        ? 'translate3d(-10px, -112px, 0) rotate(7deg)'
+                        : isTug
+                          ? 'translate3d(-4px, -16px, 0) rotate(10deg)'
+                          : undefined,
+                    opacity: isSettle ? 0 : 1,
                     animation:
                       !reducedMotion && !isTug
-                        ? 'shieldTasselSway 4.8s ease-in-out infinite'
+                        ? 'shieldTasselBreeze 4.8s ease-in-out infinite'
                         : 'none',
-                    transition: 'transform 740ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transition:
+                      'transform 820ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
                   }}
-                  className="pointer-events-none absolute left-[28%] top-[-4px] z-30 w-[82px] drop-shadow-[0_10px_14px_rgba(32,6,10,0.34)] sm:w-[90px]"
+                  className="pointer-events-none absolute left-[28%] top-[-4px] z-30 w-[82px] drop-shadow-[0_10px_14px_rgba(32,6,10,0.36)] sm:w-[90px]"
                 />
 
-                {/* Outward-Drifting Champagne Gold Sparks & Ivory Tulip Petals on Tug */}
+                {/* Outward-Drifting Champagne Gold Sparks & Ivory Tulip Petals on Extraction */}
                 {!reducedMotion && isTug && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center"
                   >
-                    {SHIELD_TUG_MOTES.map((m, i) => (
+                    {SHIELD_EXTRACT_MOTES.map((m, i) => (
                       <span
                         key={i}
                         style={
@@ -1195,7 +1308,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                             '--dx': `${m.dx}px`,
                             '--dy': `${m.dy}px`,
                             '--rot': `${m.rot}deg`,
-                            animation: `shieldMoteDrift ${m.durMs}ms cubic-bezier(0.18, 0.85, 0.32, 1) ${m.delayMs}ms forwards`,
+                            animation: `shieldExtractMote ${m.durMs}ms cubic-bezier(0.18, 0.85, 0.32, 1) ${m.delayMs}ms forwards`,
                           } as React.CSSProperties
                         }
                         className="absolute"
@@ -1205,11 +1318,11 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 )}
               </div>
 
-              {/* Tactile Open CTA Pill Below Sleeve */}
+              {/* Tactile Extraction CTA Below Sleeve */}
               <div
                 style={{
-                  opacity: isPull ? 0 : 1,
-                  transform: isPull ? 'translate3d(0, 14px, 0)' : 'translate3d(0, 0, 0)',
+                  opacity: isExtract ? 0 : 1,
+                  transform: isExtract ? 'translate3d(0, 16px, 0)' : 'translate3d(0, 0, 0)',
                   transition: 'opacity 360ms ease, transform 460ms ease',
                 }}
                 className="mt-5 flex flex-col items-center text-center"
@@ -1218,15 +1331,15 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handlePullTasselOpen();
+                    handleExtractInvitation();
                   }}
                   className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#DFC285]/60 bg-[#961822] px-7 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FBF7EE] shadow-[0_14px_28px_-10px_rgba(120,16,24,0.68)] transition hover:bg-[#7E121B] active:scale-95"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-[#EAD196]" />
-                  <span>Chạm kéo tua rua mở thiệp</span>
+                  <span>Kéo dây tua rua rút thiệp</span>
                 </button>
                 <p className="mt-2 text-[10px] tracking-[0.14em] text-[#E6D9C9]/80">
-                  Chạm vào dây tua rua hoặc huy hiệu để rút thiệp
+                  Chạm để rút ruột thiệp qua cửa sổ huy hiệu
                 </p>
               </div>
             </div>
@@ -1234,8 +1347,11 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
         )}
 
         {/* ========================================================================
-            UNIFIED SEAMLESS PEARL-IVORY COTTON INVITATION SHEET (#F8F6F1)
-            (ZERO BOXED FRAMES — ALL SECTIONS REST DIRECTLY ON ONE CONTINUOUS PAPER!)
+            UNIFIED SEAMLESS PEARL-IVORY COTTON SHEET (#F8F6F1) — 100% DISTINCT FROM 002!
+            Order: Editorial Hero -> Medallion Countdown -> Asymmetric Couple & Letter ->
+                   Stacked Heritage Family -> Calendar & Chronicle Timeline ->
+                   Editorial Collage Album -> Silk Dress Code & Gift Envelopes ->
+                   Correspondence RSVP & Quoted Wishes -> Sculptural Tulip Footer
            ======================================================================== */}
         <article
           style={{
@@ -1243,8 +1359,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             backgroundImage: `url("${SHIELD_COTTON_BG}")`,
             backgroundSize: '100% auto',
             backgroundRepeat: 'repeat-y',
-            opacity: isOpen || isUnveil ? 1 : 0,
-            transition: 'opacity 520ms ease-out',
+            opacity: isOpen || isSettle ? 1 : 0,
+            transition: 'opacity 540ms ease-out',
           }}
           className={`relative mx-auto w-full max-w-[460px] overflow-x-clip text-[#2F2420] ${
             isMobileFrame
@@ -1252,7 +1368,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               : 'min-h-[100dvh] sm:rounded-[20px] sm:shadow-[0_28px_72px_-24px_rgba(44,31,24,0.28)]'
           }`}
         >
-          {/* Subtle top crimson-champagne silk bookmark accent line */}
+          {/* Thin Royal Ruby-Gold Top Edge Bookmark */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-[#C6A262] via-[#961822] to-[#C6A262]"
@@ -1262,35 +1378,28 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
           {canvasOverlay && <CanvasElementsLayer {...canvasOverlay} />}
 
           {/* --------------------------------------------------------------------
-              1. HERO — HERALDIC SHIELD CREST, CREAM TULIP & COUPLE PORTRAIT
+              1. EDITORIAL ASYMMETRIC HERO (CHAMFERED CINEMA PHOTO + SPLIT NAME LOCKUP)
              -------------------------------------------------------------------- */}
           <InteractiveSectionBlock
             blockId="hero"
-            label="Bìa Thiệp Huy Hiệu"
+            label="Bìa Huy Hiệu Hoàng Gia"
             transform={card.customDesign?.heroTransform}
             controls={blockControls}
           >
-            <header className="relative z-10 overflow-hidden px-6 pb-8 pt-10 text-center">
-              {/* True RGBA Sculptural Cream-Ivory Tulip Rising Gracefully From Left Margin (Zero Box!) */}
-              <img
-                src={SHIELD_TULIP_RGBA}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-5 top-14 z-0 w-24 opacity-85 drop-shadow-[0_6px_12px_rgba(58,42,30,0.10)] sm:w-28"
-              />
-
-              {/* Subtle Top-Right Hanging Silk Tassel Echo */}
+            <header className="relative z-10 overflow-hidden px-5 pb-7 pt-9 text-center">
+              {/* Crimson Silk Tassel Bookmark Draped Gracefully at Top-Left */}
               <img
                 src={SHIELD_TASSEL_RGBA}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute right-4 top-0 z-0 w-12 rotate-[6deg] opacity-90 drop-shadow-[0_6px_10px_rgba(88,16,22,0.22)] sm:w-14"
+                className="pointer-events-none absolute left-3 top-0 z-10 w-12 -rotate-[8deg] opacity-92 drop-shadow-[0_6px_10px_rgba(88,16,22,0.22)] sm:w-14"
               />
 
+              {/* Centered Imperial Crest & Script Masthead */}
               <div className="relative z-10 flex flex-col items-center">
                 <p
                   style={{ fontFamily: scriptFont }}
-                  className="text-[28px] leading-none text-[#7E6550]"
+                  className="text-[26px] leading-none text-[#7E6550]"
                 >
                   Wedding Invitation
                 </p>
@@ -1299,65 +1408,28 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   groomInitial={groomInitial}
                   brideInitial={brideInitial}
                   dateStamp={dateDotStamp}
-                  size="lg"
+                  size="md"
                   serifFont={serifFont}
                   scriptFont={scriptFont}
-                  className="mt-2"
+                  className="mt-1.5"
                 />
-
-                <p
-                  style={{ fontFamily: scriptFont }}
-                  className="mt-2 text-[28px] leading-none text-[#961822]"
-                >
-                  Thiệp Mời
-                </p>
-
-                <h1
-                  style={{ fontFamily: serifFont }}
-                  className="mt-2 text-[25px] font-semibold uppercase tracking-[0.16em] text-[#281E1A] sm:text-[27px]"
-                >
-                  {groomShort}{' '}
-                  <span
-                    style={{ fontFamily: scriptFont }}
-                    className="mx-1 text-[28px] font-normal lowercase tracking-normal text-[#961822]"
-                  >
-                    &amp;
-                  </span>{' '}
-                  {brideShort}
-                </h1>
-
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-1 text-[13px] font-semibold tracking-[0.26em] text-[#8A6D42]"
-                >
-                  {dateDotStamp}
-                </p>
-
-                {/* Filled Personalized Guest Invitation Line (Never left blank!) */}
-                <div className="mt-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8B735E]">
-                    Trân Trọng Kính Mời
-                  </p>
-                  <p
-                    style={{ fontFamily: serifFont }}
-                    className="mt-0.5 text-[18px] font-semibold italic text-[#2F2420]"
-                  >
-                    {effectiveGuestName || 'Quý Khách & Gia Đình'}
-                  </p>
-                </div>
               </div>
 
-              {/* Editable Couple Hero Portrait (Graceful Arched Frame Directly on Cotton Paper) */}
+              {/* WIDE CINEMATIC CHAMFERED HERO PORTRAIT (Distinct from 002's vertical arch!) */}
               <div
                 data-image-asset="hero"
                 onClick={() => onSelectImageAsset?.('hero')}
-                className={`relative z-10 mx-auto mt-6 w-[86%] overflow-hidden rounded-t-[168px] rounded-b-[12px] shadow-[0_18px_42px_-18px_rgba(48,30,22,0.28)] ${
+                style={{
+                  clipPath:
+                    'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)',
+                }}
+                className={`relative z-10 mx-auto mt-4 w-full overflow-hidden shadow-[0_18px_38px_-18px_rgba(44,24,18,0.34)] ${
                   onSelectImageAsset
                     ? 'cursor-pointer ring-offset-2 hover:ring-2 hover:ring-[#961822]'
                     : ''
                 }`}
               >
-                <div className="aspect-[4/5] w-full overflow-hidden">
+                <div className="aspect-[16/11] w-full overflow-hidden">
                   <img
                     src={heroPhoto}
                     alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
@@ -1365,327 +1437,98 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   />
                 </div>
               </div>
+
+              {/* SPLIT TWO-COLUMN EDITORIAL NAME LOCKUP WITH GIANT RUBY AMPERSAND */}
+              <div className="relative z-10 mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1">
+                <div className="text-right">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+                    Chú Rể
+                  </p>
+                  <h1
+                    style={{ fontFamily: serifFont }}
+                    className="mt-0.5 text-[22px] font-semibold uppercase leading-tight tracking-[0.1em] text-[#281E1A] sm:text-[25px]"
+                  >
+                    {groomShort}
+                  </h1>
+                </div>
+
+                <span
+                  style={{ fontFamily: scriptFont }}
+                  className="px-2 text-[42px] leading-none text-[#961822]"
+                >
+                  &amp;
+                </span>
+
+                <div className="text-left">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+                    Cô Dâu
+                  </p>
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="mt-0.5 text-[22px] font-semibold uppercase leading-tight tracking-[0.1em] text-[#281E1A] sm:text-[25px]"
+                  >
+                    {brideShort}
+                  </p>
+                </div>
+              </div>
+
+              {/* Horizontal Date Ribbon & Personalized Guest Salutation */}
+              <div className="relative z-10 mx-auto mt-4 flex max-w-[320px] items-center justify-center gap-3 border-y border-[#C6A262]/55 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#961822]">
+                <span>{banquetTime}</span>
+                <span className="h-1 w-1 rotate-45 bg-[#C6A262]" />
+                <span>{dateDotStamp}</span>
+              </div>
+
+              <div className="relative z-10 mt-4">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8B735E]">
+                  Hân Hạnh Kính Mời
+                </p>
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="mt-0.5 text-[18px] font-semibold italic text-[#281E1A]"
+                >
+                  {effectiveGuestName || 'Quý Khách & Gia Đình'}
+                </p>
+              </div>
             </header>
           </InteractiveSectionBlock>
 
-          <HeraldicSectionDivider />
-
           {/* --------------------------------------------------------------------
-              2. BÁO TIN HAI HỌ (FRAMELESS DIRECTLY ON PEARL-IVORY PAPER)
-             -------------------------------------------------------------------- */}
-          {renderSection(
-            'couple',
-            'Thông Tin Hai Họ & Báo Tin',
-            <section className="relative z-10 px-6 py-6 text-center">
-              <div className="relative grid grid-cols-2 gap-4 text-center">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-2 left-1/2 w-px -translate-x-1/2 bg-[#C6A262]/55"
-                />
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#961822]">
-                    Nhà Trai
-                  </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[14px] font-semibold text-[#2B201C]">
-                    {card.groom?.fatherName || 'Ông Nguyễn Văn Minh'}
-                  </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[14px] font-semibold text-[#2B201C]">
-                    {card.groom?.motherName || 'Bà Phạm Thị Lan Anh'}
-                  </p>
-                  <p className="pt-0.5 text-[10.5px] leading-relaxed text-[#725F53]">
-                    {card.groom?.familyAddress || 'Quận 1, TP. Hồ Chí Minh'}
-                  </p>
-                </div>
-
-                <div className="space-y-1 px-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#961822]">
-                    Nhà Gái
-                  </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[14px] font-semibold text-[#2B201C]">
-                    {card.bride?.fatherName || 'Ông Trần Quốc Hùng'}
-                  </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[14px] font-semibold text-[#2B201C]">
-                    {card.bride?.motherName || 'Bà Lê Ngọc Bích'}
-                  </p>
-                  <p className="pt-0.5 text-[10.5px] leading-relaxed text-[#725F53]">
-                    {card.bride?.familyAddress || 'Quận 3, TP. Hồ Chí Minh'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-8">
-                <p
-                  style={{ fontFamily: scriptFont }}
-                  className="text-[28px] leading-snug text-[#961822]"
-                >
-                  Trân trọng báo tin
-                </p>
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-0.5 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]"
-                >
-                  LỄ THÀNH HÔN CỦA CON CHÚNG TÔI
-                </p>
-
-                <div className="mt-5 space-y-1.5">
-                  <h2
-                    style={{ fontFamily: serifFont }}
-                    className="text-[27px] font-semibold uppercase tracking-[0.12em] text-[#281E1A] sm:text-[29px]"
-                  >
-                    {groomFull}
-                  </h2>
-                  <p className="text-[10.5px] uppercase tracking-[0.22em] text-[#8A6D42]">
-                    {card.groom?.roleTitle || 'Trưởng Nam'}
-                  </p>
-
-                  <div className="flex items-center justify-center py-1 text-[#961822]">
-                    <BespokeTimelineIcon kind="rings" className="h-6 w-6" />
-                  </div>
-
-                  <h2
-                    style={{ fontFamily: serifFont }}
-                    className="text-[27px] font-semibold uppercase tracking-[0.12em] text-[#281E1A] sm:text-[29px]"
-                  >
-                    {brideFull}
-                  </h2>
-                  <p className="text-[10.5px] uppercase tracking-[0.22em] text-[#8A6D42]">
-                    {card.bride?.roleTitle || 'Ái Nữ'}
-                  </p>
-                </div>
-
-                <div className="mt-6 space-y-1">
-                  <p
-                    style={{ fontFamily: scriptFont }}
-                    className="text-[23px] text-[#6E5644]"
-                  >
-                    Hôn lễ được cử hành tại {ceremonyVenue.toLowerCase()}
-                  </p>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#961822]">
-                    Vào lúc {ceremonyTime}
-                  </p>
-                  <p
-                    style={{ fontFamily: serifFont }}
-                    className="text-[27px] font-semibold tracking-[0.14em] text-[#281E1A]"
-                  >
-                    {dateDotStamp}
-                  </p>
-                  <p className="text-[11.5px] italic text-[#7B6556]">({lunarDisplay})</p>
-                </div>
-              </div>
-            </section>
-          )}
-
-          <HeraldicSectionDivider />
-
-          {/* --------------------------------------------------------------------
-              3. TIỆC CƯỚI, LỊCH TRÌNH (CUSTOM ICONS) & LỊCH THÁNG (FRAMELESS!)
-             -------------------------------------------------------------------- */}
-          {renderSection(
-            'events',
-            'Tiệc Cưới, Địa Điểm & Lịch',
-            <section className="relative z-10 px-6 py-6 text-center">
-              <p
-                style={{ fontFamily: scriptFont }}
-                className="text-[29px] leading-tight text-[#961822]"
-              >
-                Trân Trọng Kính Mời
-              </p>
-              <p className="mx-auto mt-1.5 max-w-[300px] text-[12px] leading-relaxed text-[#625045]">
-                Đến dự buổi tiệc rượu chung vui cùng hai gia đình chúng tôi vào lúc
-              </p>
-
-              {/* Open-Air Date & Time Directly on Cotton Paper */}
-              <div className="mt-4">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.24em] text-[#8A6D42]">
-                  {banquetTime} •{' '}
-                  {card.weddingDateDisplay || `Chủ Nhật, ${dayPadded}/${monthPadded}/${yearStr}`}
-                </p>
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-1 text-[36px] font-semibold leading-none tracking-[0.14em] text-[#281E1A]"
-                >
-                  {dateDotStamp}
-                </p>
-                <p className="mt-1 text-[11.5px] italic text-[#7B6556]">({lunarDisplay})</p>
-              </div>
-
-              {/* Venue & Address Directly on Paper */}
-              <div className="mt-6">
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="text-[23px] font-bold uppercase tracking-[0.14em] text-[#961822]"
-                >
-                  {banquetVenue}
-                </p>
-                <p className="mx-auto mt-1.5 max-w-[310px] text-[12px] leading-relaxed text-[#5E4C41]">
-                  {banquetAddress}
-                </p>
-              </div>
-
-              {/* Open-Air Map & Calendar Pill Actions */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setInlineMapOpen((v) => !v)}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#961822] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FBF7EE] shadow-[0_10px_22px_-10px_rgba(128,18,28,0.45)] transition hover:bg-[#7D121A]"
-                >
-                  <MapPin className="h-3.5 w-3.5 text-[#EAD196]" />
-                  <span>{inlineMapOpen ? 'Ẩn Bản Đồ' : 'Xem Chỉ Đường'}</span>
-                </button>
-
-                <a
-                  href={venueMapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#C6A262]/80 px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#4C382A] transition hover:bg-[#C6A262]/12"
-                >
-                  <Navigation className="h-3.5 w-3.5 text-[#961822]" />
-                  <span>Google Maps</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleSaveCalendar}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C6A262]/80 px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#4C382A] transition hover:bg-[#C6A262]/12"
-                >
-                  <CalendarPlus className="h-3.5 w-3.5 text-[#961822]" />
-                  <span>Lưu Lịch</span>
-                </button>
-              </div>
-
-              {inlineMapOpen && (
-                <div className="mx-auto mt-4 overflow-hidden rounded-xl border border-[#D8CBB8]">
-                  <iframe
-                    title={`Bản đồ ${banquetVenue}`}
-                    src={venueMapEmbedUrl}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-52 w-full border-0"
-                  />
-                </div>
-              )}
-
-              {/* Open-Air Fine-Line Timeline With Bespoke Heraldic Couture Icons (ZERO Boxes!) */}
-              <div className="mx-auto mt-9 max-w-[340px]">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#8A6D42]">
-                  LỊCH TRÌNH NGÀY CƯỚI
-                </p>
-                <div className="relative mt-5 space-y-4">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-2 left-[50%] w-px -translate-x-1/2 bg-[#C6A262]/55"
-                  />
-                  {scheduleItems.map((item, idx) => {
-                    const iconKind =
-                      item.icon ||
-                      (idx === 0 ? 'rings' : idx === 1 ? 'camera' : idx === 2 ? 'wine' : 'star');
-                    return (
-                      <div
-                        key={item.id || idx}
-                        className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-xs"
-                      >
-                        <span
-                          style={{ fontFamily: serifFont }}
-                          className="text-right text-[16px] font-semibold tracking-[0.08em] text-[#961822]"
-                        >
-                          {item.time}
-                        </span>
-                        <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#C6A262]/85 bg-[#F8F6F1] text-[#961822]">
-                          <BespokeTimelineIcon kind={iconKind} className="h-4 w-4" />
-                        </span>
-                        <span className="text-left text-[12px] font-medium leading-snug text-[#46362C]">
-                          {item.title}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Open-Air Frameless Monthly Calendar Directly on Pearl-Ivory Paper */}
-              <div className="mx-auto mt-10 max-w-[320px]">
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="text-[19px] font-semibold uppercase tracking-[0.22em] text-[#2B201C]"
-                >
-                  Tháng {monthPadded} · {yearStr}
-                </p>
-                <div className="mt-3 grid grid-cols-7 border-b border-[#C6A262]/55 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A6D42]">
-                  {WEEKDAYS_VI.map((w) => (
-                    <span key={w}>{w}</span>
-                  ))}
-                </div>
-                <div className="mt-2 grid grid-cols-7 gap-y-1.5 text-[12px]">
-                  {calendarCells.map((day, idx) => {
-                    if (day === null) return <span key={`b-${idx}`} />;
-                    const isWeddingDay = day === (dyNum || 18);
-                    return (
-                      <button
-                        key={`d-${day}`}
-                        type="button"
-                        disabled={!onCalendarDateChange}
-                        onClick={() => handleCalendarPickDay(day)}
-                        className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full transition ${
-                          onCalendarDateChange
-                            ? 'cursor-pointer hover:bg-[#961822]/10'
-                            : 'cursor-default'
-                        } ${
-                          isWeddingDay
-                            ? 'font-bold text-[#961822]'
-                            : 'font-medium text-[#5A483E]'
-                        }`}
-                      >
-                        {isWeddingDay && (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-full border-[1.5px] border-[#961822]"
-                          />
-                        )}
-                        <span>{day}</span>
-                        {isWeddingDay && (
-                          <Heart className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 fill-[#961822] text-[#961822]" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* --------------------------------------------------------------------
-              4. FRAMELESS COUNTDOWN DIRECTLY ON PAPER
+              2. COUNTDOWN FIRST — 4 OPEN HAIRLINE MEDALLION RINGS ON PAPER
              -------------------------------------------------------------------- */}
           {renderSection(
             'countdown',
             'Đếm Ngược Ngày Chung Đôi',
-            <section className="relative z-10 px-6 py-5 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#8A6D42]">
-                ĐẾM NGƯỢC KHOẢNH KHẮC HẠNH PHÚC
+            <section className="relative z-10 px-6 py-4 text-center">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[#8A6D42]">
+                CÒN LẠI TRƯỚC GIỜ KHAI TIỆC
               </p>
               {countdown.isPast ? (
                 <p
                   style={{ fontFamily: scriptFont }}
                   className="mt-2 text-[26px] text-[#961822]"
                 >
-                  Ngày hạnh phúc đã điểm — Trân trọng chung vui!
+                  Khúc ca chung đôi đã ngân vang — Trân trọng đón tiếp!
                 </p>
               ) : (
-                <div className="mx-auto mt-4 grid max-w-[320px] grid-cols-4 divide-x divide-[#C6A262]/55">
+                <div className="mx-auto mt-4 flex max-w-[340px] items-center justify-between gap-2">
                   {[
                     { val: countdown.days, label: 'Ngày' },
                     { val: countdown.hours, label: 'Giờ' },
                     { val: countdown.minutes, label: 'Phút' },
                     { val: countdown.seconds, label: 'Giây' },
                   ].map((c) => (
-                    <div key={c.label} className="px-1">
+                    <div
+                      key={c.label}
+                      className="flex h-[74px] w-[74px] flex-col items-center justify-center rounded-full border border-[#C6A262]/75"
+                    >
                       <p
                         style={{ fontFamily: serifFont }}
-                        className="text-[32px] font-normal tabular-nums leading-none text-[#961822]"
+                        className="text-[26px] font-semibold tabular-nums leading-none text-[#961822]"
                       >
                         {String(c.val).padStart(2, '0')}
                       </p>
-                      <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#7D6654]">
+                      <p className="mt-1 text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#7D6654]">
                         {c.label}
                       </p>
                     </div>
@@ -1695,46 +1538,105 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             </section>
           )}
 
-          <HeraldicSectionDivider />
+          <ImperialFiligreeRule numeral="I" />
 
           {/* --------------------------------------------------------------------
-              5. LOVE STORY & DRESS CODE (FRAMELESS ON COTTON PAPER)
+              3. ASYMMETRIC COUPLE CAMEO PORTRAITS & HANDWRITTEN LOVE LETTER
+                 (Unique to 001 — showcases individual Groom & Bride oval portraits!)
              -------------------------------------------------------------------- */}
           {renderSection(
             'story',
-            'Câu Chuyện Tình Yêu',
-            <section className="relative z-10 px-7 py-5 text-center">
-              <p
-                style={{ fontFamily: scriptFont }}
-                className="text-[30px] leading-tight text-[#961822]"
-              >
-                {card.loveStoryTitle || 'Our Love Story'}
-              </p>
-              <p className="mx-auto mt-3 max-w-[340px] text-[12.5px] leading-[1.85] text-[#4E3D33]">
-                {card.loveStoryText ||
-                  'Từ những buổi hẹn dịu dàng giữa lòng phố thị, chúng mình chọn nắm tay nhau đi tiếp hành trình trọn đời. Cảm ơn gia đình và những người bạn yêu quý đã luôn đồng hành trong ngày hạnh phúc nhất của hai đứa.'}
-              </p>
-
-              {/* Frameless Dress Code Palette Row */}
-              <div className="mt-7">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8A6D42]">
-                  DRESS CODE GỢI Ý
+            'Nhân Vật Chính & Thư Ngỏ',
+            <section className="relative z-10 px-6 py-5">
+              <div className="text-center">
+                <p
+                  style={{ fontFamily: scriptFont }}
+                  className="text-[30px] leading-tight text-[#961822]"
+                >
+                  {card.loveStoryTitle || 'Chuyện Tình Nơi Giao Mùa'}
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-4">
-                  {dressCodeSwatches.map((sw) => (
-                    <div key={sw.hex} className="flex flex-col items-center gap-1">
-                      <span
-                        style={{ backgroundColor: sw.hex }}
-                        className="h-7 w-7 rounded-full border border-[#B9924A]/55 shadow-2xs"
-                      />
-                      <span className="text-[9px] font-medium text-[#6C574B]">{sw.label}</span>
-                    </div>
-                  ))}
+                <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8A6D42]">
+                  THE GROOM &amp; THE BRIDE
+                </p>
+              </div>
+
+              {/* Asymmetric Zigzag Oval Cameo Portraits Directly on Cotton Paper */}
+              <div className="mt-6 space-y-6">
+                {/* Row 1: Groom Cameo Left + Editorial Intro Right */}
+                <div className="grid grid-cols-[106px_1fr] items-center gap-4">
+                  <div
+                    data-image-asset="groom-avatar"
+                    onClick={() => onSelectImageAsset?.('groom-avatar')}
+                    className={`h-[132px] w-[106px] overflow-hidden rounded-full border border-[#C6A262]/85 p-1 ${
+                      onSelectImageAsset ? 'cursor-pointer hover:ring-2 hover:ring-[#961822]' : ''
+                    }`}
+                  >
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={groomAvatar}
+                      alt={groomFull}
+                      className="h-full w-full rounded-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="text-left">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#961822]">
+                      {card.groom?.roleTitle || 'Trưởng Nam'} · Nhà Trai
+                    </p>
+                    <h2
+                      style={{ fontFamily: serifFont }}
+                      className="mt-0.5 text-[22px] font-semibold text-[#281E1A]"
+                    >
+                      {groomFull}
+                    </h2>
+                    <p className="mt-1 text-[11.5px] italic leading-relaxed text-[#645146]">
+                      “Cảm ơn em đã đến bên anh bằng nụ cười dịu dàng nhất để mỗi ngày bình thường đều hóa thành ngày hạnh phúc.”
+                    </p>
+                  </div>
+                </div>
+
+                {/* Row 2: Editorial Intro Left + Bride Cameo Right */}
+                <div className="grid grid-cols-[1fr_106px] items-center gap-4">
+                  <div className="text-right">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#961822]">
+                      {card.bride?.roleTitle || 'Ái Nữ'} · Nhà Gái
+                    </p>
+                    <h2
+                      style={{ fontFamily: serifFont }}
+                      className="mt-0.5 text-[22px] font-semibold text-[#281E1A]"
+                    >
+                      {brideFull}
+                    </h2>
+                    <p className="mt-1 text-[11.5px] italic leading-relaxed text-[#645146]">
+                      “Giữa thế giới rộng lớn, bình yên nhất là được nắm tay anh đi qua từng mùa nắng mới.”
+                    </p>
+                  </div>
+                  <div
+                    data-image-asset="bride-avatar"
+                    onClick={() => onSelectImageAsset?.('bride-avatar')}
+                    className={`h-[132px] w-[106px] overflow-hidden rounded-full border border-[#C6A262]/85 p-1 ${
+                      onSelectImageAsset ? 'cursor-pointer hover:ring-2 hover:ring-[#961822]' : ''
+                    }`}
+                  >
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={brideAvatar}
+                      alt={brideFull}
+                      className="h-full w-full rounded-full object-cover object-top"
+                    />
+                  </div>
                 </div>
               </div>
 
+              {/* Handwritten Editorial Note With Left Gold Quote Accent (Frameless!) */}
+              <blockquote className="mx-auto mt-7 max-w-[360px] border-l-2 border-[#961822]/70 pl-4 text-left text-[12.5px] italic leading-[1.85] text-[#4E3D33]">
+                {card.loveStoryText ||
+                  'Từ những buổi hẹn dịu dàng giữa lòng phố thị, chúng mình chọn nắm tay nhau viết tiếp hành trình trọn đời. Sự góp mặt của bạn là mảnh ghép hoàn hảo cho ngày chung đôi của Anh Khoa & Phương Anh.'}
+              </blockquote>
+
               {vipVideoEmbed && (
-                <div className="mx-auto mt-7 overflow-hidden rounded-xl border border-[#D8CBB8]">
+                <div className="mx-auto mt-6 overflow-hidden rounded-xl border border-[#D8CBB8]">
                   <div className="aspect-video w-full">
                     <iframe
                       title="Video Pre-Wedding"
@@ -1749,10 +1651,237 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             </section>
           )}
 
-          <HeraldicSectionDivider />
+          <ImperialFiligreeRule numeral="II" />
 
           {/* --------------------------------------------------------------------
-              6. ALBUM ẢNH CƯỚI (BALANCED EDITORIAL GRID + LIGHTBOX)
+              4. STACKED HERITAGE FAMILY ANNOUNCEMENT (BÁO HỶ XẾP TẦNG CỔ ĐIỂN)
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'couple',
+            'Báo Hỷ Hai Gia Đình',
+            <section className="relative z-10 px-6 py-5 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#961822]">
+                TRÂN TRỌNG BÁO HỶ
+              </p>
+              <p
+                style={{ fontFamily: scriptFont }}
+                className="mt-1 text-[30px] leading-tight text-[#281E1A]"
+              >
+                Lễ Thành Hôn Của Hai Con
+              </p>
+
+              {/* Stacked Horizontal Parent Dossier Rows (Distinct from 002's 2-column vertical split!) */}
+              <div className="mx-auto mt-5 max-w-[350px] space-y-3 border-y border-[#C6A262]/50 py-4">
+                <div>
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+                    Gia Đình Nhà Trai
+                  </p>
+                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-[15px] font-semibold text-[#281E1A]">
+                    {card.groom?.fatherName || 'Ông Nguyễn Văn Minh'} &amp;{' '}
+                    {card.groom?.motherName || 'Bà Phạm Thị Lan Anh'}
+                  </p>
+                  <p className="text-[11px] text-[#725F53]">
+                    {card.groom?.familyAddress || 'Quận 1, TP. Hồ Chí Minh'}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-center text-[#961822]">
+                  <BespokeCoutureIcon kind="rings" className="h-5 w-5" />
+                </div>
+
+                <div>
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+                    Gia Đình Nhà Gái
+                  </p>
+                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-[15px] font-semibold text-[#281E1A]">
+                    {card.bride?.fatherName || 'Ông Trần Quốc Hùng'} &amp;{' '}
+                    {card.bride?.motherName || 'Bà Lê Ngọc Bích'}
+                  </p>
+                  <p className="text-[11px] text-[#725F53]">
+                    {card.bride?.familyAddress || 'Quận 3, TP. Hồ Chí Minh'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Ceremony Timestamp Directly on Paper */}
+              <div className="mt-5 space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8A6D42]">
+                  Nghi Lễ Gia Tiên · {ceremonyTime} Tại {ceremonyVenue}
+                </p>
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="text-[28px] font-semibold tracking-[0.14em] text-[#961822]"
+                >
+                  {dateDotStamp}
+                </p>
+                <p className="text-[11.5px] italic text-[#7B6556]">({lunarDisplay})</p>
+              </div>
+            </section>
+          )}
+
+          <ImperialFiligreeRule numeral="III" />
+
+          {/* --------------------------------------------------------------------
+              5. EDITORIAL SHIELD CALENDAR, VENUE DOSSIER & LEFT-RAIL CHRONICLE
+             -------------------------------------------------------------------- */}
+          {renderSection(
+            'events',
+            'Tiệc Cưới, Lịch Tháng & Nghi Thức',
+            <section className="relative z-10 px-6 py-5">
+              {/* FRAMELESS EDITORIAL CALENDAR WITH MINI SHIELD MARKER */}
+              <div className="mx-auto max-w-[330px] text-center">
+                <div className="flex items-baseline justify-between border-b border-[#961822]/35 pb-2">
+                  <span
+                    style={{ fontFamily: scriptFont }}
+                    className="text-[26px] leading-none text-[#961822]"
+                  >
+                    Save the Date
+                  </span>
+                  <span
+                    style={{ fontFamily: serifFont }}
+                    className="text-[15px] font-semibold uppercase tracking-[0.2em] text-[#281E1A]"
+                  >
+                    Tháng {monthPadded} / {yearStr}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-7 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A6D42]">
+                  {WEEKDAYS_VI.map((w, i) => (
+                    <span key={w} className={i === 6 ? 'text-[#961822]' : ''}>
+                      {w}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-2 grid grid-cols-7 gap-y-2 text-[12.5px]">
+                  {calendarCells.map((day, idx) => {
+                    if (day === null) return <span key={`b-${idx}`} />;
+                    const isWeddingDay = day === (dyNum || 18);
+                    const isSunday = idx % 7 === 6;
+                    return (
+                      <button
+                        key={`d-${day}`}
+                        type="button"
+                        disabled={!onCalendarDateChange}
+                        onClick={() => handleCalendarPickDay(day)}
+                        className={`relative mx-auto flex h-8 w-8 items-center justify-center transition ${
+                          onCalendarDateChange ? 'cursor-pointer hover:text-[#961822]' : 'cursor-default'
+                        } ${
+                          isWeddingDay
+                            ? 'font-bold text-[#961822]'
+                            : isSunday
+                              ? 'font-semibold text-[#961822]/80'
+                              : 'font-medium text-[#4E3D33]'
+                        }`}
+                      >
+                        {isWeddingDay && <MiniShieldDayOutline />}
+                        <span className="relative z-10">{day}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* LEFT-ALIGNED EDITORIAL RECEPTION VENUE DOSSIER */}
+              <div className="mx-auto mt-9 max-w-[350px] border-l-2 border-[#C6A262] pl-4 text-left">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8A6D42]">
+                  TIỆC CƯỚI CHUNG VUI · {banquetTime}
+                </p>
+                <h3
+                  style={{ fontFamily: serifFont }}
+                  className="mt-1 text-[22px] font-bold uppercase tracking-[0.08em] text-[#961822]"
+                >
+                  {banquetVenue}
+                </h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#5A483E]">{banquetAddress}</p>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInlineMapOpen((v) => !v)}
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[#961822] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FBF7EE] transition hover:bg-[#7D121A]"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-[#EAD196]" />
+                    <span>{inlineMapOpen ? 'Đóng Bản Đồ' : 'Bản Đồ Sảnh'}</span>
+                  </button>
+
+                  <a
+                    href={venueMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#C6A262]/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4C382A] transition hover:bg-[#C6A262]/12"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-[#961822]" />
+                    <span>Chỉ Đường</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveCalendar}
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C6A262]/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4C382A] transition hover:bg-[#C6A262]/12"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5 text-[#961822]" />
+                    <span>Thêm Lịch</span>
+                  </button>
+                </div>
+              </div>
+
+              {inlineMapOpen && (
+                <div className="mx-auto mt-4 max-w-[350px] overflow-hidden rounded-xl border border-[#D8CBB8]">
+                  <iframe
+                    title={`Bản đồ ${banquetVenue}`}
+                    src={venueMapEmbedUrl}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-52 w-full border-0"
+                  />
+                </div>
+              )}
+
+              {/* LEFT-RAIL CHRONICLE TIMELINE (100% Distinct From 002's Centered Axis!) */}
+              <div className="mx-auto mt-9 max-w-[350px]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8A6D42]">
+                  BIÊN NIÊN SỬ NGÀY VUI
+                </p>
+                <div className="relative mt-4 space-y-5 pl-2">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-3 left-[21px] top-3 w-px bg-[#C6A262]/60"
+                  />
+                  {chronicleItems.map((item) => (
+                    <div key={item.id} className="relative flex items-start gap-3.5 text-left">
+                      <span className="relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C6A262] bg-[#F8F6F1] text-[#961822]">
+                        <BespokeCoutureIcon kind={item.icon} className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="flex-1">
+                        <div className="flex items-baseline gap-2.5">
+                          <span
+                            style={{ fontFamily: serifFont }}
+                            className="text-[16px] font-bold tracking-[0.06em] text-[#961822]"
+                          >
+                            {item.time}
+                          </span>
+                          <span className="text-[12.5px] font-semibold text-[#281E1A]">
+                            {item.title}
+                          </span>
+                        </div>
+                        {item.note && (
+                          <p className="mt-0.5 text-[11px] leading-relaxed text-[#725F53]">
+                            {item.note}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          <ImperialFiligreeRule numeral="IV" />
+
+          {/* --------------------------------------------------------------------
+              6. EDITORIAL ASYMMETRIC COLLAGE ALBUM (NOT A UNIFORM 2-COL GRID!)
              -------------------------------------------------------------------- */}
           {renderSection(
             'gallery',
@@ -1762,10 +1891,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 style={{ fontFamily: scriptFont }}
                 className="text-[30px] leading-tight text-[#961822]"
               >
-                Khoảnh Khắc Hạnh Phúc
+                Dấu Ấn Hạnh Phúc
               </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8A6D42]">
-                ALBUM ẢNH CƯỚI
+              <p className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8A6D42]">
+                EDITORIAL WEDDING GALLERY
               </p>
 
               <div className="mt-5">
@@ -1787,7 +1916,13 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 ) : (
                   <div className="grid grid-cols-2 gap-2.5">
                     {galleryPhotos.map((src, idx) => {
-                      const isWideFeature = galleryPhotos.length % 2 === 1 && idx === 0;
+                      // Balanced editorial rhythm: wide cinematic leads + paired portraits, NEVER leaves an orphan gap!
+                      const total = galleryPhotos.length;
+                      const isWideSpan =
+                        (total >= 4 && idx === 0 && total % 2 === 1) ||
+                        (total >= 6 && (idx === 0 || idx === 3)) ||
+                        (total === 3 && idx === 0) ||
+                        total === 1;
                       return (
                         <button
                           key={`${src}-${idx}`}
@@ -1797,8 +1932,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                             if (onSelectImageAsset) onSelectImageAsset(`gallery:${idx}`);
                             else setLightboxIdx(idx);
                           }}
-                          className={`group relative cursor-pointer overflow-hidden rounded-[10px] ${
-                            isWideFeature ? 'col-span-2 aspect-[16/10]' : 'aspect-[3/4]'
+                          className={`group relative cursor-pointer overflow-hidden rounded-[6px] ${
+                            isWideSpan ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/5]'
                           }`}
                         >
                           <img
@@ -1817,34 +1952,51 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             </section>
           )}
 
-          <HeraldicSectionDivider />
+          <ImperialFiligreeRule numeral="V" />
 
           {/* --------------------------------------------------------------------
-              7. HỘP MỪNG CƯỚI TINH TẾ (HIDDEN VIETQR INSIDE RUBY & IVORY ENVELOPES!)
+              7. SILK RIBBON DRESS CODE & CONCEALED RUBY-IVORY GIFT ENVELOPES
              -------------------------------------------------------------------- */}
           {renderSection(
             'gift',
-            'Hộp Mừng Cưới Tinh Tế',
-            <section className="relative z-10 px-6 py-6 text-center">
+            'Trang Phục & Hộp Mừng Cưới',
+            <section className="relative z-10 px-6 py-5 text-center">
+              {/* Silk Ribbon Dress Code Palette (Distinct Elongated Swatches!) */}
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em] text-[#8A6D42]">
+                GỢI Ý SẮC MÀU TRANG PHỤC
+              </p>
+              <div className="mx-auto mt-3 flex max-w-[330px] items-center justify-center gap-2">
+                {dressCodeRibbons.map((sw) => (
+                  <div key={sw.hex} className="flex flex-1 flex-col items-center gap-1.5">
+                    <span
+                      style={{ backgroundColor: sw.hex }}
+                      className="h-3.5 w-full rounded-full border border-[#B9924A]/50 shadow-2xs"
+                    />
+                    <span className="text-[8.5px] font-medium text-[#6C574B]">{sw.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mx-auto my-7 h-px w-24 bg-[#C6A262]/45" />
+
+              {/* Concealed Ruby Velvet & Ivory Gift Envelopes (Zero Exposed QR!) */}
               <p
                 style={{ fontFamily: scriptFont }}
                 className="text-[30px] leading-tight text-[#961822]"
               >
-                Gửi Trao Chúc Phúc
+                Hộp Quà Chúc Phúc
               </p>
               <p className="mx-auto mt-1.5 max-w-[300px] text-[11.5px] leading-relaxed text-[#645146]">
-                Sự hiện diện của Quý khách là món quà quý giá nhất. Nếu không thể sắp xếp tham dự,
-                Quý khách có thể chạm vào phong bì để gửi lời chúc phúc từ xa.
+                Nếu ở xa chưa thể kịp chung vui trực tiếp, Quý khách có thể chạm vào phong bì bên dưới để gửi lời chúc phúc tới đôi uyên ương.
               </p>
 
-              {/* Clickable True-RGBA Ruby Velvet & Ivory Ribbon Envelopes (Zero Exposed QR, Zero Box!) */}
               <button
                 type="button"
                 onClick={() => {
                   setGiftInitialTab('groom');
                   setGiftModalOpen(true);
                 }}
-                className="group relative mx-auto mt-5 block w-[235px] cursor-pointer transition duration-300 hover:-translate-y-1 active:scale-[0.98]"
+                className="group relative mx-auto mt-5 block w-[236px] cursor-pointer transition duration-300 hover:-translate-y-1 active:scale-[0.98]"
                 aria-label="Mở phong bì mừng cưới VietQR"
               >
                 <img
@@ -1856,98 +2008,83 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 />
               </button>
 
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGiftInitialTab('groom');
-                    setGiftModalOpen(true);
-                  }}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#961822]/55 px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#961822] transition hover:bg-[#961822] hover:text-[#FBF7EE]"
-                >
-                  <span>Mừng Nhà Trai ({groomShort})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGiftInitialTab('bride');
-                    setGiftModalOpen(true);
-                  }}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-[#961822]/55 px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#961822] transition hover:bg-[#961822] hover:text-[#FBF7EE]"
-                >
-                  <span>Mừng Nhà Gái ({brideShort})</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setGiftInitialTab('groom');
+                  setGiftModalOpen(true);
+                }}
+                className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-[#961822]/70 px-6 py-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#961822] transition hover:bg-[#961822] hover:text-[#FBF7EE]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Mở Phong Bì Mừng Cưới</span>
+              </button>
             </section>
           )}
 
-          <HeraldicSectionDivider />
+          <ImperialFiligreeRule numeral="VI" />
 
           {/* --------------------------------------------------------------------
-              8. FRAMELESS RSVP & SỔ LỜI CHÚC PHÚC (DIRECTLY ON COTTON PAPER)
+              8. CORRESPONDENCE R.S.V.P. & QUOTED EDITORIAL GUESTBOOK
              -------------------------------------------------------------------- */}
           {renderSection(
             'rsvp',
-            'Xác Nhận Tham Dự & Lời Chúc',
-            <section className="relative z-10 px-6 py-6 text-center">
+            'Hồi Âm Tham Dự & Lời Chúc',
+            <section className="relative z-10 px-6 py-5 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#8A6D42]">
+                R. S. V. P.
+              </p>
               <p
                 style={{ fontFamily: scriptFont }}
-                className="text-[30px] leading-tight text-[#961822]"
+                className="mt-1 text-[30px] leading-tight text-[#961822]"
               >
-                Xác Nhận Tham Dự &amp; Lời Chúc
-              </p>
-              <p className="mt-1 text-[11.5px] text-[#6E594D]">
-                Hãy cho chúng mình biết sự hiện diện của bạn nhé
+                Hồi Âm Tham Dự &amp; Sổ Chúc Phúc
               </p>
 
               <form onSubmit={handleSubmitRsvpAndWish} className="mx-auto mt-5 max-w-[340px] space-y-4 text-left">
-                <div>
-                  <input
-                    type="text"
-                    required
-                    value={rsvpName}
-                    onChange={(e) => setRsvpName(e.target.value)}
-                    placeholder="Tên của bạn hoặc gia đình *"
-                    className="w-full border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[13px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
-                  />
-                </div>
-
-                <div>
-                  <input
-                    type="tel"
-                    value={rsvpPhone}
-                    onChange={(e) => setRsvpPhone(e.target.value)}
-                    placeholder="Số điện thoại (không bắt buộc)"
-                    className="w-full border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[13px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setRsvpStatus('attending')}
-                    className={`min-h-[38px] cursor-pointer rounded-full border text-[11px] font-semibold transition ${
+                    className={`min-h-[38px] cursor-pointer rounded-[6px] border text-[11px] font-semibold tracking-wide transition ${
                       rsvpStatus === 'attending'
                         ? 'border-[#961822] bg-[#961822] text-[#FBF7EE]'
                         : 'border-[#C6A262]/85 text-[#5D493D] hover:border-[#961822]'
                     }`}
                   >
-                    Sẽ tham dự
+                    Hân hạnh góp mặt
                   </button>
                   <button
                     type="button"
                     onClick={() => setRsvpStatus('declined')}
-                    className={`min-h-[38px] cursor-pointer rounded-full border text-[11px] font-semibold transition ${
+                    className={`min-h-[38px] cursor-pointer rounded-[6px] border text-[11px] font-semibold tracking-wide transition ${
                       rsvpStatus === 'declined'
                         ? 'border-[#961822] bg-[#961822] text-[#FBF7EE]'
                         : 'border-[#C6A262]/85 text-[#5D493D] hover:border-[#961822]'
                     }`}
                   >
-                    Rất tiếc bận mất rồi
+                    Tiếc rằng vắng mặt
                   </button>
                 </div>
 
+                <input
+                  type="text"
+                  required
+                  value={rsvpName}
+                  onChange={(e) => setRsvpName(e.target.value)}
+                  placeholder="Họ tên Quý khách hoặc Gia đình *"
+                  className="w-full border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[13px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
+                />
+
                 <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="tel"
+                    value={rsvpPhone}
+                    onChange={(e) => setRsvpPhone(e.target.value)}
+                    placeholder="Số điện thoại"
+                    className="w-full border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[12.5px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
+                  />
+
                   <select
                     aria-label="Khách mời phía"
                     value={rsvpSide}
@@ -1957,39 +2094,37 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     <option value="groom">Khách Nhà Trai</option>
                     <option value="bride">Khách Nhà Gái</option>
                   </select>
-
-                  {rsvpStatus === 'attending' && (
-                    <select
-                      aria-label="Số người tham dự"
-                      value={rsvpCount}
-                      onChange={(e) => setRsvpCount(Number(e.target.value) || 1)}
-                      className="w-full border-b border-[#C6A262]/80 bg-transparent py-2 text-[12px] font-medium text-[#2F2420] outline-none focus:border-[#961822]"
-                    >
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <option key={n} value={n}>
-                          {n} người tham dự
-                        </option>
-                      ))}
-                    </select>
-                  )}
                 </div>
 
-                <div>
-                  <textarea
-                    rows={3}
-                    value={rsvpWish}
-                    onChange={(e) => setRsvpWish(e.target.value)}
-                    placeholder="Gửi lời chúc phúc đến cô dâu & chú rể..."
-                    className="w-full resize-none border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[13px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
-                  />
-                </div>
+                {rsvpStatus === 'attending' && (
+                  <select
+                    aria-label="Số người tham dự"
+                    value={rsvpCount}
+                    onChange={(e) => setRsvpCount(Number(e.target.value) || 1)}
+                    className="w-full border-b border-[#C6A262]/80 bg-transparent py-2 text-[12px] font-medium text-[#2F2420] outline-none focus:border-[#961822]"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        Tham dự cùng {n} khách
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <textarea
+                  rows={3}
+                  value={rsvpWish}
+                  onChange={(e) => setRsvpWish(e.target.value)}
+                  placeholder="Viết đôi dòng chúc phúc gửi tặng Anh Khoa & Phương Anh..."
+                  className="w-full resize-none border-b border-[#C6A262]/80 bg-transparent px-1 py-2 text-[13px] text-[#281E1A] placeholder:text-[#968173] outline-none focus:border-[#961822]"
+                />
 
                 {submitError && <p className="text-xs font-medium text-[#A42525]">{submitError}</p>}
 
                 {submitSuccess && (
                   <p className="flex items-center gap-1.5 text-xs font-medium text-[#3F6B43]">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>Cảm ơn bạn đã gửi xác nhận &amp; lời chúc phúc!</span>
+                    <span>Đã ghi nhận hồi âm và lời chúc phúc của Quý khách!</span>
                   </p>
                 )}
 
@@ -1999,24 +2134,29 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#961822] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FBF7EE] shadow-[0_12px_24px_-10px_rgba(128,18,28,0.48)] transition hover:bg-[#7D121A] disabled:opacity-60"
                 >
                   <PenLine className="h-3.5 w-3.5 text-[#EAD196]" />
-                  <span>{submitting ? 'Đang gửi...' : 'Gửi Xác Nhận & Lời Chúc'}</span>
+                  <span>{submitting ? 'Đang gửi hồi âm...' : 'Gửi Hồi Âm & Lời Chúc'}</span>
                 </button>
               </form>
 
-              {/* Live Wishes Stream Directly on Paper (Hairline Separators Only) */}
+              {/* Editorial Pull-Quote Guestbook Directly on Cotton Paper */}
               {wishes.length > 0 && (
-                <div className="mx-auto mt-8 max-w-[340px] divide-y divide-[#C6A262]/45 border-t border-[#C6A262]/45 text-left">
+                <div className="mx-auto mt-8 max-w-[340px] space-y-5 border-t border-[#C6A262]/45 pt-5 text-left">
                   {wishes.slice(0, 8).map((w) => (
-                    <div key={w.id} className="py-3.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p style={{ fontFamily: serifFont }} className="text-[14.5px] font-bold text-[#281E1A]">
-                          {w.authorName}
-                        </p>
-                        <span className="text-[10px] text-[#8E7A6B]">
-                          {formatRelativeDateVi(w.createdAt)}
+                    <div key={w.id} className="relative pl-5">
+                      <span
+                        aria-hidden="true"
+                        style={{ fontFamily: serifFont }}
+                        className="absolute left-0 top-[-6px] text-[28px] leading-none text-[#C6A262]"
+                      >
+                        “
+                      </span>
+                      <p className="text-[12px] italic leading-relaxed text-[#4E3D33]">{w.message}</p>
+                      <div className="mt-1.5 flex items-baseline justify-between text-[10.5px]">
+                        <span style={{ fontFamily: serifFont }} className="font-bold text-[#961822]">
+                          — {w.authorName}
                         </span>
+                        <span className="text-[#8E7A6B]">{formatRelativeDateVi(w.createdAt)}</span>
                       </div>
-                      <p className="mt-1 text-[12px] leading-relaxed text-[#4E3D33]">{w.message}</p>
                     </div>
                   ))}
                 </div>
@@ -2025,14 +2165,14 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
           )}
 
           {/* --------------------------------------------------------------------
-              9. CLOSING THANK YOU FOOTER ON CONTINUOUS PEARL-IVORY COTTON PAPER
+              9. SCULPTURAL CREAM TULIP & HERALDIC SIGN-OFF FOOTER
              -------------------------------------------------------------------- */}
           <footer className="relative z-10 overflow-hidden px-6 pb-20 pt-8 text-center">
             <img
               src={SHIELD_TULIP_RGBA}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-3 -right-4 z-0 w-24 scale-x-[-1] opacity-75"
+              className="pointer-events-none absolute -bottom-3 -right-4 z-0 w-24 scale-x-[-1] opacity-78"
             />
             <div className="relative z-10">
               <HeraldicShieldCrest
@@ -2045,16 +2185,13 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               />
               <p
                 style={{ fontFamily: scriptFont }}
-                className="mt-2 text-[36px] leading-none text-[#961822]"
+                className="mt-2 text-[34px] leading-none text-[#961822]"
               >
-                Thank you!
-              </p>
-              <p className="mx-auto mt-2 max-w-[270px] text-[11.5px] italic leading-relaxed text-[#645146]">
-                Sự hiện diện của Quý khách là niềm vinh hạnh cho gia đình chúng tôi.
+                Hẹn Gặp Trong Ngày Vui!
               </p>
               <p
                 style={{ fontFamily: serifFont }}
-                className="mt-3 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#2B201C]"
+                className="mt-2.5 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#281E1A]"
               >
                 {groomShort} &amp; {brideShort} · {dateDotStamp}
               </p>
@@ -2086,7 +2223,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
         </article>
 
         {/* ========================================================================
-            FLOATING MINIMALIST HUD (MUSIC, AUTO-SCROLL & REPLAY ENVELOPE)
+            FLOATING MINIMALIST HUD (MUSIC, AUTO-SCROLL & REPLAY EXTRACTION)
            ======================================================================== */}
         {isOpen && !isPreview && (
           <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 flex items-center gap-2">
@@ -2115,8 +2252,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             <button
               type="button"
               onClick={handleReplayEnvelope}
-              aria-label="Đóng và xem lại hiệu ứng mở phong bì"
-              title="Xem lại hiệu ứng mở phong bì"
+              aria-label="Đóng và xem lại hiệu ứng rút thiệp"
+              title="Xem lại hiệu ứng rút thiệp"
               className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A262]/80 bg-[#F8F6F1]/94 text-[#961822] shadow-lg backdrop-blur-md transition hover:scale-105"
             >
               <RotateCcw className="h-4 w-4" />
@@ -2133,7 +2270,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
           />
         )}
 
-        {/* Digital Gift VietQR Modal (Hidden inside the Ruby Velvet & Ivory Ribbon Envelopes!) */}
+        {/* Digital Gift VietQR Modal */}
         <Suspense fallback={null}>
           {giftModalOpen && (
             <DigitalGiftModal

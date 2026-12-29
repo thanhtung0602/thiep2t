@@ -164,7 +164,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     slug: 'quang-khai-ngoc-han-champagne',
     templateName: 'Phong Cách Cổ Điển 02',
     subtitle:
-      'Bố cục tạp chí bất đối xứng trên nền kem mật ong ánh kim, mở thiệp bằng hộp trượt ngang nhũ Champagne & ruy-băng rút thiệp',
+      'Bố cục tạp chí bất đối xứng trên nền kem mật ong ánh kim, mở thiệp bằng giấy can mờ buộc nơ lụa Champagne, cành hoa hồng kem & dấu sáp vàng cổ',
     category: 'modern',
     categoryLabel: 'Phong cách cổ điển',
     tags: ['Phong cách cổ điển', 'Hoa Champagne', 'Kem Vàng', 'Bìa Tạp Chí Full-Screen'],

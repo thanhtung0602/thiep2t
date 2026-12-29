@@ -87,9 +87,9 @@ export const ENVELOPE_3D_STYLE_OPTIONS: Envelope3DStyleCatalogItem[] = [
   },
   {
     id: 'cinema-editorial-magazine',
-    emoji: '✨',
-    label: 'Hộp Trượt Ngang Nhũ Champagne • Ruy-Băng Kéo',
-    desc: 'Vỏ hộp giấy lanh Champagne có ruy-băng kéo trượt êm sang trái, rút tấm thiệp ảnh cưới viền vàng kim ra giữa',
+    emoji: '🎀',
+    label: 'Giấy Can Mờ & Nơ Lụa Champagne • Dấu Sáp Hoa Hồng',
+    desc: 'Bìa giấy can mờ bọc thiệp cotton nắng sớm, buộc nơ lụa satin Champagne kèm cành hoa hồng kem và dấu sáp vàng cổ tháo mở mượt mà',
   },
   {
     id: 'cinema-paper-envelope',
@@ -1630,9 +1630,9 @@ const STYLE_LABELS: Record<
     hint: 'Chạm dấu sáp xanh hoặc vuốt ngang để tháo đai giấy can và mở sổ',
   },
   'cinema-editorial-magazine': {
-    badge: 'Hộp Trượt Ngang Nhũ Champagne',
-    defaultBtn: 'Rút thiệp mời',
-    hint: 'Chạm ruy-băng kéo hoặc vuốt ngang để rút thiệp nhũ Champagne',
+    badge: 'Giấy Can Mờ & Nơ Lụa Champagne',
+    defaultBtn: 'Chạm mở nơ lụa Champagne',
+    hint: 'Chạm dấu sáp vàng hoặc vuốt nhẹ để tháo nơ lụa và mở giấy can mờ',
   },
   'cinema-paper-envelope': {
     badge: 'Phong Bì Giấy Mộc Dấu Sáp Đỏ',

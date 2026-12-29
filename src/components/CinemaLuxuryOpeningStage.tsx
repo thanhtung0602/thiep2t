@@ -915,14 +915,30 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   }
 
   // =========================================================================
-  // 3. T2T-003 (THIẾT KẾ MỚI) — HỘP TRƯỢT NGANG NHŨ CHAMPAGNE & RUY-BĂNG KÉO
-  //    Champagne Foil Slipcase Drawer Box + Silk Pull-Tab Ribbon
+  // 3. T2T-012 (PHONG CÁCH CỔ ĐIỂN 02 — NẮNG SỚM CHAMPAGNE)
+  //    Photorealistic Flat-Lay Frosted Vellum Jacket, Champagne Silk Bow,
+  //    Tucked Cream Garden Rose Sprig & Antique Gold Botanical Wax Seal
+  //    (100% genuine tactile flat-lay — ZERO artificial 3D CSS boxes/hinges!)
   // =========================================================================
   if (architecture === 'cinema-editorial-magazine') {
-    const sleeveShift = isStarted ? -78 : -(p * 42);
-    const drawerShift = isStarted ? 16 : p * 24;
-    const boxW = contained ? 286 : 336;
-    const boxH = contained ? 210 : 244;
+    const isUnsealing = phase === 'unsealing' || phase === 'lifting' || phase === 'finishing';
+    const isVellumParting = phase === 'lifting' || phase === 'finishing';
+    const cardW = contained ? 286 : 332;
+    const cardH = contained ? 372 : 426;
+
+    const releasePetals = [
+      { dx: -92, dy: -64, rot: -42, w: 9, h: 6, color: '#F5E4C8', delay: 0.02 },
+      { dx: 96, dy: -56, rot: 48, w: 8, h: 5, color: '#E8C98E', delay: 0.05 },
+      { dx: -110, dy: 12, rot: -65, w: 7, h: 5, color: '#FAF0DC', delay: 0.08 },
+      { dx: 108, dy: 24, rot: 58, w: 9, h: 6, color: '#DEC08A', delay: 0.06 },
+      { dx: -64, dy: 78, rot: -28, w: 6, h: 4, color: '#F6E7CC', delay: 0.1 },
+      { dx: 72, dy: 82, rot: 36, w: 7, h: 5, color: '#D9B573', delay: 0.12 },
+      { dx: -28, dy: -92, rot: -18, w: 6, h: 4, color: '#FFF7E8', delay: 0.04 },
+      { dx: 34, dy: -88, rot: 26, w: 6, h: 4, color: '#E9CA92', delay: 0.09 },
+    ];
+
+    const ribbonDragOut = p * 26;
+    const vellumDragOut = p * 22;
 
     return (
       <div
@@ -932,81 +948,159 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
         onPointerCancel={onPointerCancel}
         style={{
           touchAction: 'none',
-          background:
-            'radial-gradient(circle at 38% 30%, #EFE6D7 0%, #DFD2BE 55%, #CFC0A8 100%)',
+          backgroundColor: '#EFE6D8',
+          backgroundImage: 'url("/images/champagne-classic/sunlit-cotton-paper.webp")',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
           fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
-          color: '#3D3124',
+          color: '#46331C',
         }}
-        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-6"
+        className="relative flex h-full w-full select-none flex-col items-center justify-center overflow-hidden px-4 py-5"
       >
-        {/* Soft Sunlit Champagne Diagonal Beam */}
+        {/* Warm Morning Window Sunbeam Glow (Subtle, Organic, Zero Glare) */}
         <div
           aria-hidden="true"
           style={{
             background:
-              'linear-gradient(125deg, rgba(255,252,244,0.45) 0%, transparent 48%, rgba(164,132,78,0.12) 100%)',
+              'radial-gradient(ellipse 78% 62% at 50% 42%, rgba(255,252,244,0.42) 0%, rgba(242,228,202,0.12) 55%, rgba(154,124,78,0.16) 100%)',
           }}
           className="pointer-events-none absolute inset-0"
         />
 
-        <motion.div
-          animate={
-            isFinishing
-              ? { opacity: 0, scale: 1, y: 0 }
-              : { opacity: 1, scale: 1, y: 0 }
-          }
-          transition={{ duration: 1.25, ease: SILK_EASE }}
-          className="relative z-10 flex w-full max-w-[380px] flex-col items-center gap-6"
-        >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#78613E]">
-            {isBirthday ? 'Hộp thiệp ánh kim' : 'Lời mời trân trọng'}
-          </p>
+        {/* Whisper-Fine Morning Sunlit Dust Motes */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {GOLD_SPARKS.map((sp, i) => (
+            <motion.span
+              key={i}
+              animate={{
+                opacity: [0.15, 0.65, 0.15],
+                y: [0, -10, 0],
+              }}
+              transition={{
+                duration: sp.dur + 1.2,
+                delay: sp.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              style={{
+                left: sp.left,
+                top: sp.top,
+                width: `${sp.size}px`,
+                height: `${sp.size}px`,
+                backgroundColor: '#D6B067',
+                boxShadow: '0 0 8px rgba(214, 176, 103, 0.55)',
+              }}
+              className="absolute rounded-full"
+            />
+          ))}
+        </div>
 
-          {/* Horizontal Slipcase Drawer Box Assembly */}
+        <motion.div
+          animate={isFinishing ? { opacity: 0 } : { opacity: 1 }}
+          transition={{ duration: 0.72, ease: SILK_EASE }}
+          className="relative z-10 flex w-full max-w-[390px] flex-col items-center gap-4 sm:gap-5"
+        >
+          {/* Minimal Editorial Top Eyebrow Directly on Sunlit Cotton Paper */}
+          <motion.div
+            animate={
+              isUnsealing
+                ? { opacity: 0, y: -8 }
+                : { opacity: 1, y: 0 }
+            }
+            transition={{ duration: 0.45, ease: SILK_EASE }}
+            className="flex flex-col items-center text-center"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#8B6A37]">
+              {isBirthday ? 'Thiệp Mời Kỷ Niệm' : 'The Wedding Invitation'}
+            </p>
+            {cleanGuest && (
+              <p
+                style={CORMORANT}
+                className="mt-1 text-[16px] font-semibold italic text-[#523A1F]"
+              >
+                Trân trọng kính mời {cleanGuest}
+              </p>
+            )}
+          </motion.div>
+
+          {/* ===============================================================
+              FLAT-LAY HANDMADE COTTON CARD + FROSTED VELLUM WRAP + SILK BOW
+             =============================================================== */}
           <div
+            role="button"
+            tabIndex={0}
+            aria-label="Chạm vào dấu sáp vàng để tháo nơ lụa Champagne và mở thiệp cưới"
             onClick={(e) => {
               e.stopPropagation();
               onDirectOpen();
             }}
-            style={{
-              width: `${boxW}px`,
-              height: `${boxH}px`,
-              cursor: 'pointer',
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onDirectOpen();
+              }
             }}
-            className="relative"
+            style={{
+              width: `${cardW}px`,
+              height: `${cardH}px`,
+            }}
+            className="group relative cursor-pointer focus:outline-none"
           >
-            {/* INNER CHAMPAGNE-FOILED WEDDING CARD SLIDING OUT TO CENTER */}
+            {/* LAYER 1: REAL HANDMADE COTTON LETTERPRESS INVITATION CARD UNDERNEATH */}
             <motion.div
               animate={{
-                x: isStarted ? 0 : drawerShift * 0.45,
-                scale: isStarted ? 1.04 : 0.96 + p * 0.04,
+                y: isVellumParting ? -6 : 0,
+                boxShadow: isVellumParting
+                  ? '0 26px 52px -18px rgba(68, 48, 22, 0.34), 0 6px 16px rgba(68, 48, 22, 0.12)'
+                  : '0 20px 42px -16px rgba(68, 48, 22, 0.28), 0 4px 12px rgba(68, 48, 22, 0.10)',
               }}
               transition={
-                isDragging
-                  ? dragTrans
-                  : { duration: 2.05, delay: isStarted ? 0.35 : 0, ease: SILK_EASE }
+                isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }
               }
               style={{
-                background: 'linear-gradient(160deg, #FFFDF9 0%, #F7EFE0 100%)',
-                border: '1px solid #D4B883',
-                boxShadow: '0 18px 40px -14px rgba(72, 54, 28, 0.36)',
+                backgroundColor: '#FCF8F0',
+                backgroundImage: 'url("/images/champagne-classic/sunlit-cotton-paper.webp")',
+                backgroundSize: 'cover',
+                border: '1px solid rgba(196, 165, 110, 0.55)',
                 willChange: 'transform',
               }}
-              className="absolute inset-y-2 left-2 right-2 z-10 flex items-center gap-3.5 overflow-hidden rounded-[6px] px-4 py-4"
+              className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-[4px] px-5 py-6 text-center"
             >
-              {/* Hairline Gold Inner Frame */}
+              {/* Soft Warm Paper Inner Luminance */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-[3px] border border-[#C6A35B]/45"
+                className="pointer-events-none absolute inset-0 bg-[#FFFDF8]/52"
+              />
+              {/* Debossed Double Antique-Gold Letterpress Hairline */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2.5 rounded-[2px] border border-[#C6A25E]/55"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[14px] rounded-[1px] border border-[#D8BE8B]/40"
               />
 
-              {/* Left Arched Portrait Mini-Frame */}
-              <div className="relative z-10 h-[138px] w-[96px] shrink-0 overflow-hidden rounded-t-full border border-[#C6A35B]/75 bg-[#EFE6D5] p-0.5 shadow-sm sm:h-[164px] sm:w-[112px]">
+              {/* Inner Card Header */}
+              <div className="relative z-10 flex flex-col items-center pt-1">
+                <span className="text-[8.5px] font-semibold uppercase tracking-[0.32em] text-[#9A763B]">
+                  {isBirthday ? 'Celebration' : 'Save The Date'}
+                </span>
+                <p
+                  style={CORMORANT}
+                  className="mt-1 text-[11px] font-semibold tracking-[0.26em] text-[#7D5E2E]"
+                >
+                  {sealText}
+                </p>
+              </div>
+
+              {/* Inner Arched Editorial Portrait Revealed Clearly Once Vellum Parts */}
+              <div className="relative z-10 my-2 aspect-[3/3.65] w-[60%] overflow-hidden rounded-t-[999px] rounded-b-[4px] border border-[#CFAF72]/75 bg-[#EFE6D6] p-1 shadow-[0_10px_24px_-12px_rgba(74,52,24,0.34)]">
                 {coverPhoto ? (
                   <img
                     src={coverPhoto}
                     alt={fullCoupleLine}
-                    className="h-full w-full rounded-t-full object-cover object-top"
+                    className="h-full w-full rounded-t-[999px] rounded-b-[2px] object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-[#A88542]">
@@ -1015,120 +1109,256 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 )}
               </div>
 
-              {/* Right Foil Typography */}
-              <div className="relative z-10 flex min-w-0 flex-1 flex-col items-start text-left">
-                <span className="text-[8.5px] font-semibold uppercase tracking-[0.26em] text-[#9A7A42]">
-                  {isBirthday ? 'Celebration' : 'Save The Date'}
-                </span>
+              {/* Inner Letterpress Couple Names & Date */}
+              <div className="relative z-10 flex w-full flex-col items-center pb-1">
                 <h2
-                  style={{
-                    ...PLAYFAIR,
-                    background:
-                      'linear-gradient(125deg, #6E5120 0%, #B88E40 48%, #735420 100%)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    color: 'transparent',
-                  }}
-                  className={`mt-1.5 font-semibold leading-[1.15] ${
-                    contained ? 'text-xl' : 'text-2xl'
-                  }`}
+                  style={PLAYFAIR}
+                  className="w-full text-balance text-[clamp(18px,5vw,23px)] font-semibold leading-[1.2] text-[#4A341B]"
                 >
-                  {coupleLine}
+                  {fullCoupleLine}
                 </h2>
-                <div className="my-2 h-px w-10 bg-[#C6A35B]/65" />
+                <div className="my-2 flex items-center justify-center gap-2.5">
+                  <span className="h-px w-8 bg-[#C6A25E]/65" />
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#B89047]" />
+                  <span className="h-px w-8 bg-[#C6A25E]/65" />
+                </div>
                 <p
                   style={CORMORANT}
-                  className="text-sm font-semibold tracking-[0.12em] text-[#4E3E29]"
+                  className="text-[13.5px] font-semibold tracking-[0.22em] text-[#6D522B]"
                 >
                   {dottedDate}
                 </p>
-                <p style={LORA} className="mt-1.5 line-clamp-2 text-[11px] italic text-[#7B6648]">
-                  {cleanGuest ? `Kính mời ${cleanGuest}` : 'Trân trọng kính mời quý khách'}
-                </p>
-              </div>
-            </motion.div>
-
-            {/* OUTER CHAMPAGNE LINEN SLIPCASE SLEEVE GLIDING SMOOTHLY LEFTWARD */}
-            <motion.div
-              animate={{
-                x: `${sleeveShift}%`,
-                rotate: isStarted ? -2.5 : -(p * 1.5),
-                opacity: isStarted ? 0.14 : 1,
-              }}
-              transition={
-                isDragging
-                  ? dragTrans
-                  : { duration: 2.15, delay: isStarted ? 0.25 : 0, ease: SILK_EASE }
-              }
-              style={{
-                background:
-                  'linear-gradient(142deg, #FBF4E7 0%, #EFE2C9 42%, #DECBA9 82%, #D3BC94 100%)',
-                border: '1px solid #C2A46D',
-                boxShadow:
-                  '0 4px 10px rgba(64, 48, 22, 0.22), 0 22px 44px -12px rgba(56, 40, 16, 0.44), inset 0 1px 0 rgba(255,255,255,0.82), inset -8px 0 16px -10px rgba(84,60,24,0.28)',
-                willChange: 'transform, opacity',
-              }}
-              className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[6px] px-6 text-center"
-            >
-              {/* Die-cut Right Semi-Circle Thumb Notch Illusion */}
-              <div
-                aria-hidden="true"
-                style={{
-                  background: '#DFD2BE',
-                  borderLeft: '1px solid #C2A46D',
-                }}
-                className="absolute -right-[1px] top-1/2 h-10 w-5 -translate-y-1/2 rounded-l-full shadow-inner"
-              />
-
-              {/* Embossed Double Gold Border */}
-              <div className="pointer-events-none absolute inset-3 rounded-[4px] border border-[#B59252]/55" />
-
-              {/* Monogram Medallion on Slipcase Front */}
-              <div
-                style={{
-                  border: '1.5px solid #B59252',
-                  background: 'rgba(255,253,248,0.62)',
-                }}
-                className="flex h-14 w-14 items-center justify-center rounded-full shadow-xs"
-              >
-                <span
-                  style={CORMORANT}
-                  className="text-lg font-semibold italic tracking-wider text-[#7A5B26]"
-                >
-                  {sealText}
-                </span>
               </div>
 
-              <p className="mt-3 text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#7D6133]">
-                {isBirthday ? 'Thiệp mời sinh nhật' : 'Thiệp mời lễ thành hôn'}
-              </p>
-              <p
-                style={CORMORANT}
-                className="mt-1 max-w-[220px] truncate text-lg font-semibold text-[#473720]"
-              >
-                {cleanGuest ? `Kính gửi ${cleanGuest}` : coupleLine}
-              </p>
-
-              {/* Right Silk Pull-Tab Ribbon */}
+              {/* LAYER 2: TWO TRANSLUCENT FROSTED-VELLUM PAPER JACKET FLAPS
+                  (Pure 2D Flat-Lay Glide — Genuine Frosted Tracing Paper Over Letterpress!) */}
               <motion.div
+                aria-hidden="true"
                 animate={{
-                  x: isStarted ? 22 : p * 16,
-                  opacity: isStarted ? 0 : 1,
+                  x: isVellumParting ? '-106%' : `${-vellumDragOut}%`,
+                  opacity: isVellumParting ? 0 : 1,
                 }}
-                transition={isDragging ? dragTrans : { duration: 0.85, ease: SILK_EASE }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : { duration: 1.18, delay: isVellumParting ? 0.06 : 0, ease: SILK_EASE }
+                }
                 style={{
                   background:
-                    'linear-gradient(180deg, #D9B773 0%, #B38B40 55%, #8E6A28 100%)',
-                  boxShadow: '4px 4px 12px rgba(72,52,20,0.28)',
+                    'linear-gradient(90deg, rgba(252,248,241,0.88) 0%, rgba(250,245,236,0.78) 82%, rgba(242,233,218,0.86) 100%)',
+                  backdropFilter: 'blur(5.5px)',
+                  WebkitBackdropFilter: 'blur(5.5px)',
+                  borderRight: '1px solid rgba(255,255,255,0.85)',
+                  boxShadow: '4px 0 18px -6px rgba(82, 62, 34, 0.16)',
+                  willChange: 'transform, opacity',
                 }}
-                className="absolute -right-7 top-1/2 flex h-7 w-9 -translate-y-1/2 items-center justify-end rounded-r-full pr-2 text-[11px] font-bold text-[#FFF9EC]"
+                className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[51.5%]"
+              />
+
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  x: isVellumParting ? '106%' : `${vellumDragOut}%`,
+                  opacity: isVellumParting ? 0 : 1,
+                }}
+                transition={
+                  isDragging
+                    ? dragTrans
+                    : { duration: 1.18, delay: isVellumParting ? 0.06 : 0, ease: SILK_EASE }
+                }
+                style={{
+                  background:
+                    'linear-gradient(270deg, rgba(252,248,241,0.88) 0%, rgba(250,245,236,0.78) 82%, rgba(244,236,222,0.84) 100%)',
+                  backdropFilter: 'blur(5.5px)',
+                  WebkitBackdropFilter: 'blur(5.5px)',
+                  borderLeft: '1px solid rgba(255,255,255,0.82)',
+                  boxShadow: '-4px 0 18px -6px rgba(82, 62, 34, 0.14)',
+                  willChange: 'transform, opacity',
+                }}
+                className="pointer-events-none absolute inset-y-0 right-0 z-20 w-[51.5%]"
+              />
+
+              {/* Subtle White-Ink Calligraphy Printed Directly on Vellum Jacket Top */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  opacity: isUnsealing ? 0 : 0.92,
+                  y: isUnsealing ? -6 : 0,
+                }}
+                transition={isDragging ? dragTrans : { duration: 0.42, ease: SILK_EASE }}
+                className="pointer-events-none absolute inset-x-4 top-7 z-30 flex flex-col items-center text-center"
               >
-                ›
+                <p
+                  style={GREAT_VIBES}
+                  className="text-[30px] leading-none text-[#7E5D2B]/90 drop-shadow-[0_1px_0_rgba(255,255,255,0.7)]"
+                >
+                  {isBirthday ? 'Happy Birthday' : 'Save the Date'}
+                </p>
+                <p
+                  style={CORMORANT}
+                  className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6B4F27]"
+                >
+                  {dottedDate}
+                </p>
+              </motion.div>
+
+              {/* Subtle Couple Name Watermark Printed on Lower Vellum Jacket */}
+              <motion.div
+                aria-hidden="true"
+                animate={{
+                  opacity: isUnsealing ? 0 : 0.94,
+                  y: isUnsealing ? 8 : 0,
+                }}
+                transition={isDragging ? dragTrans : { duration: 0.42, ease: SILK_EASE }}
+                className="pointer-events-none absolute inset-x-4 bottom-7 z-30 flex flex-col items-center text-center"
+              >
+                <p
+                  style={PLAYFAIR}
+                  className="text-balance text-[clamp(16px,4.5vw,20px)] font-semibold tracking-[0.06em] text-[#4C361D]"
+                >
+                  {fullCoupleLine}
+                </p>
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.28em] text-[#9A763B]">
+                  {isBirthday ? 'Trân trọng kính mời' : 'Lễ Thành Hôn'}
+                </span>
               </motion.div>
             </motion.div>
+
+            {/* LAYER 3: REAL PHOTOGRAPHED FRESH CREAM-CHAMPAGNE GARDEN ROSE SPRIG
+                (Tucked naturally behind the silk bow & gold wax seal!) */}
+            <motion.img
+              src="/images/champagne-classic/champagne-rose-sprig-rgba.webp"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              animate={{
+                x: isUnsealing ? 34 : p * 14,
+                y: isUnsealing ? -18 : -(p * 6),
+                rotate: isUnsealing ? 18 : 6 + p * 6,
+                opacity: isUnsealing ? 0 : 0.96,
+              }}
+              transition={isDragging ? dragTrans : { duration: 0.78, ease: SILK_EASE }}
+              style={{
+                filter: 'drop-shadow(0 10px 16px rgba(68, 48, 22, 0.22))',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute left-[46%] top-[18%] z-[32] w-[112px] select-none object-contain sm:w-[126px]"
+            />
+
+            {/* LAYER 4: REAL PHOTOGRAPHED CHAMPAGNE SILK SATIN RIBBON BOW (Left & Right Halves)
+                Seamlessly joined behind the wax seal while tied, untying gracefully outward! */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-[12px] top-[50%] z-[35] flex -translate-y-1/2 items-center"
+            >
+              <motion.img
+                src="/images/champagne-classic/champagne-silk-left-rgba.webp"
+                alt=""
+                draggable={false}
+                animate={{
+                  x: isUnsealing ? '-52%' : `${-ribbonDragOut}%`,
+                  rotate: isUnsealing ? -3 : -(p * 1.5),
+                  opacity: isUnsealing ? 0 : 1,
+                }}
+                transition={
+                  isDragging ? dragTrans : { duration: 0.84, delay: isUnsealing ? 0.04 : 0, ease: SILK_EASE }
+                }
+                style={{
+                  filter: 'drop-shadow(0 8px 12px rgba(68, 48, 22, 0.20))',
+                  willChange: 'transform, opacity',
+                }}
+                className="w-1/2 select-none object-contain"
+              />
+              <motion.img
+                src="/images/champagne-classic/champagne-silk-right-rgba.webp"
+                alt=""
+                draggable={false}
+                animate={{
+                  x: isUnsealing ? '52%' : `${ribbonDragOut}%`,
+                  rotate: isUnsealing ? 3 : p * 1.5,
+                  opacity: isUnsealing ? 0 : 1,
+                }}
+                transition={
+                  isDragging ? dragTrans : { duration: 0.84, delay: isUnsealing ? 0.04 : 0, ease: SILK_EASE }
+                }
+                style={{
+                  filter: 'drop-shadow(0 8px 12px rgba(68, 48, 22, 0.20))',
+                  willChange: 'transform, opacity',
+                }}
+                className="w-1/2 select-none object-contain"
+              />
+            </div>
+
+            {/* LAYER 5: REAL PHOTOGRAPHED ANTIQUE CHAMPAGNE-GOLD BOTANICAL WAX SEAL */}
+            <motion.div
+              aria-hidden="true"
+              animate={
+                isUnsealing
+                  ? { y: -16, scale: 1.07, rotate: 9, opacity: 0 }
+                  : { y: 0, scale: 1 + p * 0.04, rotate: p * 5, opacity: 1 }
+              }
+              transition={isDragging ? dragTrans : { duration: 0.56, ease: SILK_EASE }}
+              style={{
+                filter: 'drop-shadow(0 8px 16px rgba(66, 46, 18, 0.34))',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute left-1/2 top-[48.5%] z-[40] h-[74px] w-[74px] -translate-x-1/2 -translate-y-1/2 sm:h-[82px] sm:w-[82px]"
+            >
+              <img
+                src="/images/champagne-classic/champagne-wax-seal-rgba.webp"
+                alt=""
+                draggable={false}
+                className="h-full w-full select-none object-contain transition-transform duration-300 group-hover:scale-[1.06] group-active:scale-95"
+              />
+            </motion.div>
+
+            {/* LAYER 6: WHISPER-LIGHT GOLDEN PETAL & SUNLIT DUST BURST ON UNSEAL */}
+            {isUnsealing && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[48.5%] z-[45] h-0 w-0"
+              >
+                {releasePetals.map((pt, idx) => (
+                  <motion.span
+                    key={idx}
+                    initial={{ x: 0, y: 0, scale: 0.4, rotate: 0, opacity: 0 }}
+                    animate={{
+                      x: pt.dx,
+                      y: pt.dy,
+                      scale: [0.4, 1, 0.72],
+                      rotate: pt.rot,
+                      opacity: [0, 0.92, 0],
+                    }}
+                    transition={{
+                      duration: 1.15,
+                      delay: pt.delay,
+                      ease: SILK_EASE,
+                    }}
+                    style={{
+                      width: `${pt.w}px`,
+                      height: `${pt.h}px`,
+                      backgroundColor: pt.color,
+                      borderRadius: '68% 22% 68% 22%',
+                      boxShadow: '0 2px 6px rgba(122, 88, 34, 0.18)',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="absolute -left-1 -top-1"
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="flex w-full flex-col items-center">
+          {/* Minimalist Refined CTA Directly on Sunlit Cotton Paper */}
+          <motion.div
+            animate={
+              isUnsealing
+                ? { opacity: 0, y: 10 }
+                : { opacity: 1, y: 0 }
+            }
+            transition={{ duration: 0.38, ease: SILK_EASE }}
+            className="flex w-full flex-col items-center"
+          >
             {renderPinField(false)}
             <button
               type="button"
@@ -1138,22 +1368,25 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                 onDirectOpen();
               }}
               style={{
-                minHeight: '48px',
-                padding: '0 30px',
-                border: '1px solid #6E542B',
-                background: 'linear-gradient(135deg, #6E542B 0%, #8C6C39 100%)',
-                color: '#FFFBF2',
-                fontSize: '12.5px',
+                minHeight: '44px',
+                padding: '0 28px',
+                border: '1px solid rgba(132, 98, 46, 0.55)',
+                background: 'linear-gradient(135deg, #6B4E24 0%, #8F6D36 100%)',
+                color: '#FFFDF7',
+                fontSize: '11px',
                 fontWeight: 600,
-                letterSpacing: '0.2em',
+                letterSpacing: '0.22em',
                 textTransform: 'uppercase',
-                boxShadow: '0 10px 22px -10px rgba(78, 56, 22, 0.5)',
+                boxShadow: '0 10px 24px -10px rgba(78, 56, 22, 0.48)',
               }}
-              className="cursor-pointer transition hover:brightness-110 active:scale-[0.98]"
+              className="cursor-pointer rounded-full transition duration-300 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.98]"
             >
-              Rút thiệp mời
+              Chạm mở nơ lụa Champagne
             </button>
-          </div>
+            <p className="mt-2 text-[9.5px] uppercase tracking-[0.22em] text-[#8E7043]">
+              Chạm dấu sáp vàng hoặc vuốt nhẹ để mở thiệp
+            </p>
+          </motion.div>
         </motion.div>
       </div>
     );

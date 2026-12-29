@@ -261,7 +261,6 @@ const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-hien-dai-bo-bien-xanh',
   'vn-hien-dai-dia-than-tinh-yeu',
   'vn-canh-luon-tinh-khoi',
-  'vn-kinh-mo-suong-hong',
   'vn-kinh-mo-rung-thong',
   'vn-lua-trang-hoa-bi',
   'vn-thiep-giay-lua-ngoc-trai',

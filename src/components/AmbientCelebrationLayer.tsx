@@ -156,14 +156,6 @@ function getPaletteForStyle(
       bokehColor: 'rgba(220, 196, 148, 0.28)',
     };
   }
-  if (coverLayout === 'vn-kinh-mo-suong-hong') {
-    return {
-      primary: 'petal',
-      secondary: 'gold',
-      colors: ['#F8BBD0', '#FCE4EC', '#F48FB1', '#F5D5C8', '#FFFFFF'],
-      bokehColor: 'rgba(230, 152, 174, 0.3)',
-    };
-  }
   if (coverLayout === 'vn-kinh-mo-rung-thong') {
     return {
       primary: 'leaf',

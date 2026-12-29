@@ -434,10 +434,6 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'cinema-spotlight-glow', 'ribbon-drift', 'silk-sway', 'breath-bloom',
     'wave-float', 'orbital-glide', 'wave-words', 'gold-shimmer', 4.7,
   ]),
-  'vn-kinh-mo-suong-hong': sig([
-    'romantic-bloom-float', 'silk-sway', 'wave-float', 'breath-bloom',
-    'ribbon-drift', 'wave-words', 'orbital-glide', 'gold-shimmer', 4.8,
-  ]),
   'vn-kinh-mo-rung-thong': sig([
     'arch-feather-settle', 'silk-sway', 'orbital-glide', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'gold-shimmer', 4.9,

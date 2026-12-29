@@ -612,14 +612,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'arch-arcade',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-kinh-mo-suong-hong': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'overlapping-polaroids',
-    storyLayout: 'pullquote-card',
-    eventsLayout: 'arch-pillars',
-    galleryLayout: 'polaroid-scatter',
-    countdownLayout: 'circular-rings',
-  },
   'vn-kinh-mo-rung-thong': {
     sectionOrder: ORDER_COUPLE_FIRST,
     coupleLayout: 'twin-arch',

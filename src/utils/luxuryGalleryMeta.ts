@@ -240,7 +240,6 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-hien-dai-bo-bien-xanh' ||
     tpl.coverLayout === 'vn-hien-dai-dia-than-tinh-yeu' ||
     tpl.coverLayout === 'vn-canh-luon-tinh-khoi' ||
-    tpl.coverLayout === 'vn-kinh-mo-suong-hong' ||
     tpl.coverLayout === 'vn-kinh-mo-rung-thong' ||
     tpl.coverLayout === 'vn-kinh-mo-hoang-hon' ||
     tpl.coverLayout === 'vn-doi-thien-nga-rococo' ||

@@ -768,14 +768,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Tròn Tinh Khôi',
     ctaLabel: 'Mở Hộp Quà Tinh Khôi',
   },
-  'vn-kinh-mo-suong-hong': {
-    vessel: 'cylindrical-hatbox',
-    palette: 'blush-peony',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Hộp Quà Tròn Sương Hồng',
-    ctaLabel: 'Mở Hộp Quà Sương Hồng',
-  },
   'vn-kinh-mo-rung-thong': {
     vessel: 'cylindrical-hatbox',
     palette: 'sage-botanical',

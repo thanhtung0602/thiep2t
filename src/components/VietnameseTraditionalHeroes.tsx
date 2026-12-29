@@ -40,7 +40,6 @@ export type VnTraditionalLayout =
   | 'vn-hien-dai-ky-uc-film'
   | 'vn-hien-dai-bo-bien-xanh'
   | 'vn-hien-dai-dia-than-tinh-yeu'
-  | 'vn-kinh-mo-suong-hong'
   | 'vn-kinh-mo-rung-thong'
   | 'vn-kinh-mo-hoang-hon'
   | 'vn-doi-thien-nga-rococo'
@@ -78,7 +77,6 @@ const VN_LAYOUT_SET = new Set<TemplateCoverLayout>([
   'vn-hien-dai-ky-uc-film',
   'vn-hien-dai-bo-bien-xanh',
   'vn-hien-dai-dia-than-tinh-yeu',
-  'vn-kinh-mo-suong-hong',
   'vn-kinh-mo-rung-thong',
   'vn-kinh-mo-hoang-hon',
   'vn-doi-thien-nga-rococo',
@@ -2884,132 +2882,6 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           <div className="mt-5 flex justify-center">{freeWatermark}</div>
-        </div>
-      </section>
-    );
-  }
-
-  // 0D-1. T2T-011 — SƯƠNG HỒNG ANH ĐÀO: CHỮ VIẾT TAY LỆCH NHỊP & ẢNH BO HỮU CƠ KHÔNG KHUNG
-  if (layout === 'vn-kinh-mo-suong-hong') {
-    const parsedDate = new Date(card.targetIsoDate);
-    const validDate = !Number.isNaN(parsedDate.getTime())
-      ? parsedDate
-      : new Date('2027-04-11T18:00:00+07:00');
-    const dd = String(validDate.getDate()).padStart(2, '0');
-    const mm = String(validDate.getMonth() + 1).padStart(2, '0');
-    const yyyy = validDate.getFullYear();
-    const primaryEvent = card.events[card.events.length - 1] || card.events[0];
-    const timeShort =
-      (card.weddingTimeDisplay || '18:00').match(/\d{1,2}:\d{2}/)?.[0] ||
-      card.weddingTimeDisplay ||
-      '18:00';
-
-    return (
-      <section
-        className={`relative ${topOffset} overflow-hidden bg-transparent px-5 pb-8 pt-7 text-center text-[#45242D] sm:px-10 sm:pb-12 sm:pt-11`}
-      >
-        <div className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[360px]' : 'max-w-[500px]'}`}>
-          {/* Airy Asymmetric Oversized Calligraphy Couple Names (Zero Boxes) */}
-          <div className="mb-6 flex flex-col">
-            <EditableSlot
-              slotId="hero-groom"
-              label="Tên chú rể"
-              defaultText={groom}
-              editableText
-              controls={subElementControls}
-            >
-              {({ text, color }) => (
-                <h1
-                  style={{
-                    fontFamily: '"Great Vibes", "Playfair Display", cursive',
-                    color: color || '#45242D',
-                  }}
-                  className="max-w-full self-start break-words px-2 py-1 text-[2.4rem] leading-[1.08] sm:pl-6 sm:text-[3.65rem]"
-                >
-                  {text}
-                </h1>
-              )}
-            </EditableSlot>
-
-            <div className="my-0.5 flex items-center justify-center gap-3">
-              <span className="h-px w-10 bg-[#C97B8D]/45" />
-              <span className="font-serif text-xl italic text-[#B85D72]">&amp;</span>
-              <span className="h-px w-10 bg-[#C97B8D]/45" />
-            </div>
-
-            <EditableSlot
-              slotId="hero-bride"
-              label="Tên cô dâu"
-              defaultText={bride}
-              editableText
-              controls={subElementControls}
-            >
-              {({ text, color }) => (
-                <h2
-                  style={{
-                    fontFamily: '"Great Vibes", "Playfair Display", cursive',
-                    color: color || '#45242D',
-                  }}
-                  className="max-w-full self-end break-words px-2 py-1 text-[2.4rem] leading-[1.08] sm:pr-6 sm:text-[3.65rem]"
-                >
-                  {text}
-                </h2>
-              )}
-            </EditableSlot>
-          </div>
-
-          {/* Frameless Organic-Petal Silhouette Portrait + Whisper Vertical Date Ribbon */}
-          <div className="relative mx-auto flex items-center justify-center">
-            <div className="hero-image-frame relative aspect-[4/4.85] w-[78%] max-w-[330px] overflow-hidden rounded-[48%_52%_44%_56%/34%_36%_64%_66%] shadow-[0_26px_54px_-22px_rgba(128,48,72,0.42)] sm:w-[82%]">
-              <img
-                src={card.heroPhotoUrl}
-                alt={`${groom} & ${bride}`}
-                data-image-asset="hero"
-                style={photoStyle}
-                className="wedding-photo-vivid h-full w-full object-cover"
-              />
-            </div>
-
-            <EditableSlot
-              slotId="hero-date"
-              label="Ngày cưới"
-              defaultText={`${dd} · ${mm} · ${yyyy}`}
-              editableText
-              controls={subElementControls}
-            >
-              {({ text, color }) => (
-                <p
-                  style={{
-                    writingMode: 'vertical-rl',
-                    color: color || '#9E4B5E',
-                  }}
-                  className="ml-2 shrink-0 whitespace-nowrap font-serif text-[10.5px] font-semibold tracking-[0.24em] opacity-90 sm:ml-4 sm:text-xs sm:tracking-[0.28em]"
-                >
-                  {text}
-                </p>
-              )}
-            </EditableSlot>
-          </div>
-
-          {/* Single Minimalist Whisper Footer Line */}
-          <EditableSlot
-            slotId="hero-venue"
-            label="Giờ & địa điểm ngắn"
-            defaultText={`${timeShort} · ${primaryEvent?.venueName || 'GEM CENTER'}`}
-            editableText
-            controls={subElementControls}
-          >
-            {({ text, color }) => (
-              <p
-                style={color ? { color } : undefined}
-                className="mt-6 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#8E4354]"
-              >
-                {text}
-              </p>
-            )}
-          </EditableSlot>
-
-          <div className="mt-4 flex justify-center">{freeWatermark}</div>
         </div>
       </section>
     );

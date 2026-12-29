@@ -2273,59 +2273,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-011: Sương Hồng Anh Đào — Thư Pháp Lệch Nhịp & Ảnh Bo Hữu Cơ Không Khung */}
-      {layout === 'vn-kinh-mo-suong-hong' && (
-        <div
-          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-2.5 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#45242D]`}
-        >
-          <img
-            loading="lazy"
-            decoding="async"
-            src={photo}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-[1.5px] brightness-[1.03]"
-          />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#FFF4F7]/12" />
-          <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-between overflow-hidden rounded-[16px] border border-white/80 bg-[#FFF6F9]/52 px-2.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(116,46,66,0.28)] backdrop-blur-[4px]">
-            <div className="flex w-full flex-col">
-              <p
-                style={{ fontFamily: '"Great Vibes", cursive' }}
-                className={`self-start pl-1 leading-none text-[#45242D] ${compact ? 'text-[16px]' : 'text-[19px]'}`}
-              >
-                {groomName}
-              </p>
-              <p
-                style={{ fontFamily: '"Great Vibes", cursive' }}
-                className={`self-end pr-1 -mt-1 leading-none text-[#8E3F53] ${compact ? 'text-[16px]' : 'text-[19px]'}`}
-              >
-                &amp; {brideName}
-              </p>
-            </div>
-            <div className="my-1 flex w-full flex-1 items-center justify-center gap-1">
-              <div className="aspect-[4/4.8] w-[76%] overflow-hidden rounded-[48%_52%_44%_56%/34%_36%_64%_66%] shadow-md">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={photo}
-                  alt={template.name}
-                  className="wedding-photo-vivid h-full w-full object-cover object-top"
-                />
-              </div>
-              <span
-                style={{ writingMode: 'vertical-rl' }}
-                className="font-serif text-[5.5px] font-semibold tracking-[0.22em] text-[#9E4B5E]"
-              >
-                11·04·2027
-              </span>
-            </div>
-            <p className="text-[4.8px] font-semibold uppercase tracking-[0.2em] text-[#8E4354]">
-              18:00 · GEM CENTER
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* T2T-012: Rừng Thông Đà Lạt — Kính Khói Lục Sâu Điện Ảnh Widescreen */}
       {layout === 'vn-kinh-mo-rung-thong' && (
         <div

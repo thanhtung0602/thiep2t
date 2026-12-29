@@ -527,13 +527,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
-  'vn-kinh-mo-suong-hong': {
-    architecture: 'cinema-acrylic-locket',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'rose-petals',
-    sealShape: 'heart-locket',
-    revealTransition: 'rise-float',
-  },
   'vn-kinh-mo-rung-thong': {
     architecture: 'cinema-atelier-window',
     cameraEntry: 'orbital-sweep-left',

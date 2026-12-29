@@ -644,7 +644,6 @@ export type TemplateCoverLayout =
   | 'vn-hien-dai-ky-uc-film'
   | 'vn-hien-dai-bo-bien-xanh'
   | 'vn-hien-dai-dia-than-tinh-yeu'
-  | 'vn-kinh-mo-suong-hong'
   | 'vn-kinh-mo-rung-thong'
   | 'vn-kinh-mo-hoang-hon'
   | 'vn-doi-thien-nga-rococo'

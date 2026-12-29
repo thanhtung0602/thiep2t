@@ -162,7 +162,6 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-hien-dai-ky-uc-film': 'editorial-newspaper',
   'vn-hien-dai-bo-bien-xanh': 'editorial-newspaper',
   'vn-hien-dai-dia-than-tinh-yeu': 'editorial-newspaper',
-  'vn-kinh-mo-suong-hong': 'botanical-garden',
   'vn-kinh-mo-rung-thong': 'gala-cinema',
   'vn-kinh-mo-hoang-hon': 'architectural-arch',
   'vn-doi-thien-nga-rococo': 'architectural-arch',

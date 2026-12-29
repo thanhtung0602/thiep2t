@@ -706,26 +706,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerAccentHex: '#6B5CA5',
   },
 
-  // FG-1. Sương Hồng Anh Đào — Romantic Rose-Quartz Calligraphy Glass
-  'vn-kinh-mo-suong-hong': {
-    label: 'Sương Hồng Anh Đào — Thư Pháp & Cánh Hoa',
-    isDark: false,
-    purePaperSheet: false,
-    texture: 'pastel-watercolor',
-    marginFrame: 'botanical-rails',
-    divider: 'heart-filigree',
-    outerBackdropHex: '#F3E5E8',
-    sheetGradient: 'linear-gradient(180deg, rgba(255,246,249,0.42) 0%, rgba(253,240,244,0.34) 60%, rgba(250,236,241,0.42) 100%)',
-    ambientAuraCss:
-      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(255,240,245,0.22) 0%, transparent 64%)',
-    patternStrokeHex: '#E0B2BE',
-    accentHex: '#A85568',
-    softSurfaceBg: 'rgba(255, 249, 250, 0.48)',
-    softBorderHex: 'rgba(255, 255, 255, 0.68)',
-    footerTextHex: '#45242D',
-    footerAccentHex: '#A85568',
-  },
-
   // FG-2. Rừng Thông Đà Lạt — Dark Smoked Pine-Emerald Cinema Glass
   'vn-kinh-mo-rung-thong': {
     label: 'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',

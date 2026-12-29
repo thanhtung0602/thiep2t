@@ -946,14 +946,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Cánh Lượn Tinh Khôi',
     intervalMs: 4400,
   },
-  'vn-kinh-mo-suong-hong': {
-    transition: 'silk-crossfade',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Cánh Lượn Sương Hồng',
-    intervalMs: 4200,
-  },
   'vn-kinh-mo-rung-thong': {
     transition: 'cinema-glide',
     frame: 'editorial-gold-thin',

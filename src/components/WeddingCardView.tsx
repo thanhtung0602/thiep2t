@@ -878,7 +878,6 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       : 'px-4 py-7 sm:py-9';
   const isCrystalGlassSheet =
     resolvedCoverLayout === 'vn-canh-luon-tinh-khoi' ||
-    resolvedCoverLayout === 'vn-kinh-mo-suong-hong' ||
     resolvedCoverLayout === 'vn-kinh-mo-rung-thong' ||
     resolvedCoverLayout === 'vn-kinh-mo-hoang-hon';
   const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet) && !isCrystalGlassSheet;

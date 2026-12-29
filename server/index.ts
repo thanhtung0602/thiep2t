@@ -777,6 +777,16 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
         if (ov.textAlign === 'left' || ov.textAlign === 'center' || ov.textAlign === 'right') {
           cleanOv.textAlign = ov.textAlign;
         }
+        if (ov.singleLine === true) {
+          cleanOv.singleLine = true;
+        }
+        if (ov.widthPx !== undefined) {
+          cleanOv.widthPx = Math.round(clampFinite(ov.widthPx, 80, 460, 240));
+        }
+        if (ov.letterSpacing !== undefined) {
+          cleanOv.letterSpacing =
+            Math.round(clampFinite(ov.letterSpacing, -0.05, 0.35, 0) * 1000) / 1000;
+        }
         if (ov.opacity !== undefined) {
           cleanOv.opacity = Math.round(clampFinite(ov.opacity, 0.15, 1, 1) * 100) / 100;
         }

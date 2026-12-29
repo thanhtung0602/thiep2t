@@ -1142,7 +1142,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       <div className="relative z-10 my-auto flex flex-col items-center px-2">
                         <p
                           style={{ fontFamily: resolvedScriptFont }}
-                          className="text-[22px] leading-[1.22] text-[#FFF9F8]"
+                          className="text-balance text-[clamp(17px,4.8vw,22px)] leading-[1.22] text-[#FFF9F8]"
                         >
                           {brideFull}
                         </p>
@@ -1154,7 +1154,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                         </span>
                         <p
                           style={{ fontFamily: resolvedScriptFont }}
-                          className="text-[22px] leading-[1.22] text-[#FFF9F8]"
+                          className="text-balance text-[clamp(17px,4.8vw,22px)] leading-[1.22] text-[#FFF9F8]"
                         >
                           {groomFull}
                         </p>
@@ -1377,7 +1377,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
 
                 <h1
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-7 px-2 text-[39px] font-normal leading-[1.26] text-[#FFF9F8] drop-shadow-[0_2px_12px_rgba(20,2,6,0.45)] sm:text-[43px]"
+                  className="mt-7 text-balance px-2 text-[clamp(28px,7.8vw,40px)] font-normal leading-[1.26] text-[#FFF9F8] drop-shadow-[0_2px_12px_rgba(20,2,6,0.45)]"
                 >
                   {brideFull}
                 </h1>
@@ -1391,7 +1391,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
 
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="px-2 text-[39px] font-normal leading-[1.26] text-[#FFF9F8] drop-shadow-[0_2px_12px_rgba(20,2,6,0.45)] sm:text-[43px]"
+                  className="text-balance px-2 text-[clamp(28px,7.8vw,40px)] font-normal leading-[1.26] text-[#FFF9F8] drop-shadow-[0_2px_12px_rgba(20,2,6,0.45)]"
                 >
                   {groomFull}
                 </p>
@@ -1486,13 +1486,13 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1.5 text-[14.5px] font-semibold leading-snug text-[#FFF9F8]"
+                        className="mt-1.5 text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#FFF9F8]"
                       >
                         {card.bride.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14.5px] font-semibold leading-snug text-[#FFF9F8]"
+                        className="text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#FFF9F8]"
                       >
                         {card.bride.motherName}
                       </p>
@@ -1509,13 +1509,13 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1.5 text-[14.5px] font-semibold leading-snug text-[#FFF9F8]"
+                        className="mt-1.5 text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#FFF9F8]"
                       >
                         {card.groom.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14.5px] font-semibold leading-snug text-[#FFF9F8]"
+                        className="text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#FFF9F8]"
                       >
                         {card.groom.motherName}
                       </p>
@@ -1553,7 +1553,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       </span>
                       <span
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[24px] leading-tight text-[#FFF9F8]"
+                        className="mt-0.5 whitespace-nowrap text-[clamp(18px,5.2vw,24px)] leading-tight text-[#FFF9F8]"
                       >
                         {brideShort}
                       </span>
@@ -1592,7 +1592,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       </span>
                       <span
                         style={{ fontFamily: resolvedScriptFont }}
-                        className="mt-0.5 text-[24px] leading-tight text-[#FFF9F8]"
+                        className="mt-0.5 whitespace-nowrap text-[clamp(18px,5.2vw,24px)] leading-tight text-[#FFF9F8]"
                       >
                         {groomShort}
                       </span>

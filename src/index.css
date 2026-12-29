@@ -293,6 +293,28 @@
   text-align: var(--studio-align) !important;
 }
 
+[data-studio-single-line="1"] {
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: none !important;
+}
+
+[data-studio-single-line="1"] * {
+  white-space: nowrap !important;
+}
+
+[data-studio-width="1"] {
+  width: var(--studio-width) !important;
+  max-width: var(--studio-width) !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+
+[data-studio-tracking="1"],
+[data-studio-tracking="1"] * {
+  letter-spacing: var(--studio-tracking) !important;
+}
+
 /* Pure GPU-composited ambient particle fall (0 JS main-thread frames during scroll) */
 @keyframes ambientDrift {
   0% {

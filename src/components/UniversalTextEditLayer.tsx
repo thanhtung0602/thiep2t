@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
+import { Move, MoveHorizontal, Pencil, RotateCw, Trash2 } from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { createDragAutoScroller } from '../utils/longPressDrag';
@@ -162,12 +162,17 @@ function resetAutoElementDom(el: HTMLElement, restoreText = true) {
   delete el.dataset.studioItalic;
   delete el.dataset.studioUnderline;
   delete el.dataset.studioAlign;
+  delete el.dataset.studioSingleLine;
+  delete el.dataset.studioWidth;
+  delete el.dataset.studioTracking;
 
   el.style.removeProperty('--studio-color');
   el.style.removeProperty('--studio-bg');
   el.style.removeProperty('--studio-font');
   el.style.removeProperty('--studio-weight');
   el.style.removeProperty('--studio-align');
+  el.style.removeProperty('--studio-width');
+  el.style.removeProperty('--studio-tracking');
   el.style.removeProperty('transform');
   el.style.removeProperty('opacity');
   if (el.dataset.studioPrevDisplay !== undefined) {
@@ -228,8 +233,9 @@ function applyAutoOverrideToDom(
     const scale = ov.scale ?? 1;
     const rotation = ov.rotation || 0;
     const hasTransform = offsetX !== 0 || offsetY !== 0 || scale !== 1 || rotation !== 0;
+    const needsBoxDisplay = hasTransform || Boolean(ov.singleLine) || typeof ov.widthPx === 'number';
 
-    if (hasTransform) {
+    if (needsBoxDisplay) {
       const computedDisplay = window.getComputedStyle(el).display;
       if (computedDisplay === 'inline') {
         if (el.dataset.studioPrevDisplay === undefined) {
@@ -237,6 +243,8 @@ function applyAutoOverrideToDom(
         }
         el.style.display = 'inline-block';
       }
+    }
+    if (hasTransform) {
       el.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale}) rotate(${rotation}deg)`;
     } else {
       el.style.removeProperty('transform');
@@ -309,6 +317,30 @@ function applyAutoOverrideToDom(
   } else {
     delete el.dataset.studioAlign;
     el.style.removeProperty('--studio-align');
+  }
+
+  // Single-line / Custom box width
+  if (ov.singleLine) {
+    el.dataset.studioSingleLine = '1';
+    delete el.dataset.studioWidth;
+    el.style.removeProperty('--studio-width');
+  } else if (typeof ov.widthPx === 'number' && Number.isFinite(ov.widthPx)) {
+    delete el.dataset.studioSingleLine;
+    el.dataset.studioWidth = '1';
+    el.style.setProperty('--studio-width', `${Math.max(80, Math.min(460, Math.round(ov.widthPx)))}px`);
+  } else {
+    delete el.dataset.studioSingleLine;
+    delete el.dataset.studioWidth;
+    el.style.removeProperty('--studio-width');
+  }
+
+  // Custom letter-spacing
+  if (typeof ov.letterSpacing === 'number' && Number.isFinite(ov.letterSpacing)) {
+    el.dataset.studioTracking = '1';
+    el.style.setProperty('--studio-tracking', `${ov.letterSpacing}em`);
+  } else {
+    delete el.dataset.studioTracking;
+    el.style.removeProperty('--studio-tracking');
   }
 
   // Opacity
@@ -430,6 +462,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const [dragging, setDragging] = useState(false);
   const [snappedCenter, setSnappedCenter] = useState(false);
   const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
+  const [resizingWidth, setResizingWidth] = useState<number | null>(null);
   const [inlineDraft, setInlineDraft] = useState('');
 
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -741,6 +774,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const activeRotation = activeOverride?.rotation || 0;
   const activeOffsetX = activeOverride?.offsetX || 0;
   const activeOffsetY = activeOverride?.offsetY || 0;
+  const activeSingleLine = Boolean(activeOverride?.singleLine);
 
   const beginSelectedTextDrag = (
     startX: number,
@@ -986,6 +1020,76 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     window.addEventListener('touchmove', preventTouchScroll, { passive: false });
   };
 
+  const handleSideWidthDown = (side: 'left' | 'right', e: React.PointerEvent) => {
+    if (!controls || !selectedSlotId || !selectedBox || !rootRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const root = rootRef.current;
+    const slotId = selectedSlotId;
+    const targetEl = resolveAutoTextElement(root, slotId);
+    if (!targetEl) return;
+
+    const zoom = getZoomScale(root);
+    const startX = e.clientX;
+    const computed = window.getComputedStyle(targetEl);
+    const isCentered = computed.textAlign === 'center';
+    const scaleDivisor = Math.max(0.45, activeScale);
+    const baseWidth = Math.max(
+      80,
+      Math.min(460, Math.round(activeOverride?.widthPx ?? selectedBox.width / scaleDivisor))
+    );
+    let liveWidth = baseWidth;
+    let rafId: number | null = null;
+
+    if (computed.display === 'inline') {
+      if (targetEl.dataset.studioPrevDisplay === undefined) {
+        targetEl.dataset.studioPrevDisplay = targetEl.style.display || '';
+      }
+      targetEl.style.display = 'inline-block';
+    }
+    delete targetEl.dataset.studioSingleLine;
+    targetEl.dataset.studioWidth = '1';
+    targetEl.style.setProperty('--studio-width', `${liveWidth}px`);
+    setResizingWidth(liveWidth);
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const flushWidth = () => {
+      rafId = null;
+      targetEl.style.setProperty('--studio-width', `${liveWidth}px`);
+      setResizingWidth(liveWidth);
+      setSelectedBox(measureRelativeBox(root, targetEl));
+    };
+
+    const onMove = (mv: PointerEvent) => {
+      const dx = (mv.clientX - startX) / (zoom * scaleDivisor);
+      const signed = side === 'right' ? dx : -dx;
+      const mult = isCentered ? 2 : 1;
+      liveWidth = Math.max(80, Math.min(460, Math.round(baseWidth + signed * mult)));
+      if (rafId === null) rafId = window.requestAnimationFrame(flushWidth);
+    };
+
+    const onEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      setResizingWidth(null);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+      lastHandledDownAtRef.current = Date.now();
+      controls.onUpdate(slotId, { widthPx: liveWidth, singleLine: false });
+      window.requestAnimationFrame(() => refreshSelectedBox());
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
   const handleRotateDown = (e: React.PointerEvent) => {
     if (!controls || !selectedSlotId || !selectedBox || !rootRef.current) return;
     e.stopPropagation();
@@ -1088,6 +1192,13 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
             </div>
           )}
 
+          {/* Live Horizontal Width Pill */}
+          {resizingWidth !== null && (
+            <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md">
+              Rộng {resizingWidth}px
+            </div>
+          )}
+
           {isInlineEditing ? (
             <div
               onPointerDown={(e) => e.stopPropagation()}
@@ -1160,7 +1271,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
               )}
 
               {/* Floating Mini Action Pill — Dedicated touch-action:none Drag Handle for 120fps mobile dragging! */}
-              {!dragging && (
+              {!dragging && resizingWidth === null && (
                 <div
                   onPointerDown={(e) => e.stopPropagation()}
                   className={`pointer-events-auto absolute left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl ${
@@ -1193,6 +1304,30 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      controls?.onUpdate(selectedSlotId, {
+                        singleLine: !activeSingleLine,
+                        widthPx: undefined,
+                      });
+                      window.requestAnimationFrame(() => refreshSelectedBox());
+                    }}
+                    title={
+                      activeSingleLine
+                        ? 'Cho phép tự xuống dòng lại'
+                        : 'Kéo chữ thành 1 dòng thẳng hàng (không xuống dòng)'
+                    }
+                    className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-[10px] font-semibold transition-colors ${
+                      activeSingleLine
+                        ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                        : 'bg-white/15 text-white hover:bg-white/25'
+                    }`}
+                  >
+                    <MoveHorizontal className="h-2.5 w-2.5" />
+                    <span>1 dòng</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       controls?.onUpdate(selectedSlotId, { hidden: true });
                       controls?.onSelect(null);
                     }}
@@ -1203,6 +1338,24 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
                   </button>
                 </div>
               )}
+
+              {/* Left & Right Canva-style Horizontal Width Drag Handles */}
+              <button
+                type="button"
+                onPointerDown={(e) => handleSideWidthDown('left', e)}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo ngang để mở rộng thành 1 dòng hoặc thu hẹp dòng chữ"
+                className="pointer-events-auto absolute -left-1.5 top-1/2 h-6 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border-[1.5px] border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-x-125 hover:bg-[#F5F3FF]"
+              />
+              <button
+                type="button"
+                onPointerDown={(e) => handleSideWidthDown('right', e)}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo ngang để mở rộng thành 1 dòng hoặc thu hẹp dòng chữ"
+                className="pointer-events-auto absolute -right-1.5 top-1/2 h-6 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border-[1.5px] border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-x-125 hover:bg-[#F5F3FF]"
+              />
 
               {/* 4 White Circular Corner Resize Handles */}
               {(

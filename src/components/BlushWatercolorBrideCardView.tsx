@@ -28,6 +28,7 @@ import {
 } from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
@@ -1080,9 +1081,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
               </p>
               <p
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-2 text-[36px] leading-[1.16] text-[#6B2737] sm:text-[40px]"
+                className="mt-2 text-[clamp(26px,7.5vw,38px)] leading-[1.16] text-[#6B2737]"
               >
-                {brideShort} <span className="text-[26px] text-[#C68EA0]">&amp;</span> {groomShort}
+                <SmartCoupleNames
+                  left={brideShort}
+                  sep={<span className="text-[0.68em] text-[#C68EA0]">&amp;</span>}
+                  right={groomShort}
+                />
               </p>
               <p
                 style={{ fontFamily: resolvedHeadingFont }}
@@ -1258,7 +1263,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
 
                 <h1
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-4 px-2 text-[42px] font-normal leading-[1.18] text-[#5B2230] sm:text-[46px]"
+                  className="mt-4 whitespace-nowrap px-2 text-[clamp(30px,8.5vw,44px)] font-normal leading-[1.18] text-[#5B2230]"
                 >
                   {brideShort}
                 </h1>
@@ -1270,7 +1275,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 </span>
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="px-2 text-[42px] font-normal leading-[1.18] text-[#5B2230] sm:text-[46px]"
+                  className="whitespace-nowrap px-2 text-[clamp(30px,8.5vw,44px)] font-normal leading-[1.18] text-[#5B2230]"
                 >
                   {groomShort}
                 </p>
@@ -1380,13 +1385,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#4A2E35]"
+                      className="mt-1.5 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#4A2E35]"
                     >
                       {card.bride?.fatherName || 'Ông Nguyễn Huy Đạt'}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[13.5px] font-bold leading-snug text-[#4A2E35]"
+                      className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#4A2E35]"
                     >
                       {card.bride?.motherName || 'Bà Nguyễn Thị Ánh'}
                     </p>
@@ -1403,13 +1408,13 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#4A2E35]"
+                      className="mt-1.5 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#4A2E35]"
                     >
                       {card.groom?.fatherName || 'Ông Trần Hoài Nam'}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[13.5px] font-bold leading-snug text-[#4A2E35]"
+                      className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#4A2E35]"
                     >
                       {card.groom?.motherName || 'Bà Nguyễn Thị Thọ'}
                     </p>
@@ -1431,7 +1436,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
                 {/* Full Couple Script Names with TRƯỞNG NỮ — Rings — ÚT NAM */}
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-4 text-[36px] leading-[1.2] text-[#5B2230] sm:text-[40px]"
+                  className="mt-4 text-balance text-[clamp(26px,7.5vw,38px)] leading-[1.2] text-[#5B2230]"
                 >
                   {brideFull}
                 </p>
@@ -1444,7 +1449,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
 
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="text-[36px] leading-[1.2] text-[#5B2230] sm:text-[40px]"
+                  className="text-balance text-[clamp(26px,7.5vw,38px)] leading-[1.2] text-[#5B2230]"
                 >
                   {groomFull}
                 </p>

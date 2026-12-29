@@ -178,6 +178,9 @@ export interface SubElementOverride {
   italic?: boolean;
   underline?: boolean;
   textAlign?: 'left' | 'center' | 'right';
+  singleLine?: boolean; // Force text onto 1 clean line (white-space: nowrap)
+  widthPx?: number; // Custom text box width (80..460px) via Canva-style side drag handles
+  letterSpacing?: number; // Custom letter-spacing in em (-0.05..0.35)
   opacity?: number;
   hidden?: boolean;
   // Smart uploaded photo framing controls

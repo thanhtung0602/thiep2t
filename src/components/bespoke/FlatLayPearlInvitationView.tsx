@@ -1041,7 +1041,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     </p>
                     <p
                       style={{ fontFamily: SCRIPT_FONT }}
-                      className="mt-1 text-[22px] leading-tight text-[#24211E]"
+                      className="mt-1 whitespace-nowrap text-[clamp(17px,4.8vw,22px)] leading-tight text-[#24211E]"
                     >
                       {groomName} &amp; {brideName}
                     </p>
@@ -1426,7 +1426,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         onActivate={() => onSelectEditSection?.('envelope')}
                         onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
+                        className="whitespace-nowrap text-[clamp(24px,6.8vw,36px)] font-normal"
                       />
                       <InlineFlatLayText
                         as="span"
@@ -1444,7 +1444,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         onActivate={() => onSelectEditSection?.('envelope')}
                         onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="whitespace-nowrap text-[34px] font-normal sm:text-[38px]"
+                        className="whitespace-nowrap text-[clamp(24px,6.8vw,36px)] font-normal"
                       />
                     </div>
 

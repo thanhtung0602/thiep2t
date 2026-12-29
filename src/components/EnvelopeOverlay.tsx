@@ -3,6 +3,7 @@ import { HeroCharacterFrame, STICKER_IMG } from '../data/themeStickerPacks';
 import { Envelope3DStyleOption, TemplateCoverLayout, ThemeId } from '../types/wedding';
 import { resolveBespokeEnvelopeVariant } from './BespokeEnvelopeCovers';
 import { Envelope3DStage } from './Envelope3DStage';
+import { SmartCoupleNames } from './SmartCoupleNames';
 
 interface EnvelopeOverlayProps {
   isOpen: boolean;
@@ -235,7 +236,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
                 囍
               </span>
               <h3 className="mt-1 font-serif text-base font-bold leading-tight text-[#8E1621]">
-                {groomName} &amp; {brideName}
+                <SmartCoupleNames left={groomName} sep="&" right={brideName} />
               </h3>
               <p className="mt-0.5 text-[10px] font-semibold text-[#8C5B60]">
                 {shortDate} • {weddingTimeDisplay}
@@ -260,7 +261,11 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
               className="text-lg font-medium tracking-[0.02em] text-[#192B23]"
             >
-              {groomName} <span className="italic text-[#4E6B5C]">&amp;</span> {brideName}
+              <SmartCoupleNames
+                left={groomName}
+                sep={<span className="italic text-[#4E6B5C]">&amp;</span>}
+                right={brideName}
+              />
             </h3>
             <p className="mt-1 text-[9.5px] font-medium tracking-[0.18em] text-[#4E6B5C]">
               {weddingTimeDisplay.replace(':', 'h')} · {shortDate}
@@ -284,7 +289,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
               className="text-lg font-semibold uppercase tracking-[0.06em] text-[#A78555]"
             >
-              {groomName} &amp; {brideName}
+              <SmartCoupleNames left={groomName} sep="&" right={brideName} />
             </h3>
             <p className="mt-1 text-[9.5px] font-bold tracking-[0.16em] text-[#8D7650]">
               {weddingTimeDisplay.replace(':', 'h')} | {shortDate}
@@ -321,7 +326,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
               className="mt-1 text-lg font-bold uppercase tracking-[0.06em] text-[#83521E]"
             >
-              {groomName} &amp; {brideName}
+              <SmartCoupleNames left={groomName} sep="&" right={brideName} />
             </h3>
             <p className="mt-1 text-[9.5px] font-bold tracking-[0.16em] text-[#8C6D46]">
               {weddingTimeDisplay.replace(':', 'h')} | {shortDate}
@@ -346,7 +351,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
               className="mt-1.5 text-lg italic leading-tight text-[#241F1C]"
             >
-              {groomName} &amp; {brideName}
+              <SmartCoupleNames left={groomName} sep="&" right={brideName} />
             </h3>
             <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#82776E]">
               {shortDate} • {weddingTimeDisplay}
@@ -374,7 +379,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
               className="relative z-10 mt-1 text-lg italic leading-tight text-[#5C2A34]"
             >
-              {groomName} &amp; {brideName}
+              <SmartCoupleNames left={groomName} sep="&" right={brideName} />
             </h3>
             <p className="relative z-10 mt-1 border-y border-[#B85D6E]/35 px-3 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#9B4858]">
               {shortDate} • {weddingTimeDisplay}
@@ -399,7 +404,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               LỄ THÀNH HÔN
             </span>
             <h3 className="relative z-10 mt-1 font-serif text-base font-bold uppercase tracking-wider text-[#243B2B]">
-              {groomName} &amp; {brideName}
+              <SmartCoupleNames left={groomName} sep="&" right={brideName} />
             </h3>
             <p className="relative z-10 mt-1 border-t border-[#C5A059]/45 pt-1 text-[10px] font-semibold text-[#3D5A45]">
               {shortDate} • {weddingTimeDisplay}
@@ -432,7 +437,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
               className="relative z-10 mt-1 text-2xl font-normal leading-tight text-[#1E3A5F]"
             >
-              {groomName} ♡ {brideName}
+              <SmartCoupleNames left={groomName} sep="♡" sepText="♡" right={brideName} />
             </h3>
             <span className="relative z-10 mt-1 border-y border-[#1E3A5F]/50 px-3 py-0.5 font-serif text-[11px] font-bold tracking-[0.16em] text-[#0F172A]">
               {shortDate}
@@ -461,7 +466,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
               style={{ fontFamily: '"Dancing Script", cursive' }}
               className="relative z-10 mt-1 text-xl font-bold leading-tight text-[#C81E2B]"
             >
-              {brideName} ♡ {groomName}
+              <SmartCoupleNames left={brideName} sep="♡" sepText="♡" right={groomName} />
             </h3>
             <p className="relative z-10 mt-0.5 text-[10px] font-semibold text-[#4B5563]">
               {shortDate} • {weddingTimeDisplay}
@@ -595,7 +600,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
             className={`mt-1.5 h-12 w-12 rounded-full border-2 ${m.borderClass} object-cover shadow`}
           />
           <h3 className="mt-1.5 font-serif text-base font-bold leading-tight">
-            {groomName} &amp; {brideName}
+            <SmartCoupleNames left={groomName} sep="&" right={brideName} />
           </h3>
           <p className="mt-0.5 text-[10px] font-semibold opacity-80">
             {shortDate} • {weddingTimeDisplay}
@@ -625,7 +630,7 @@ export const EnvelopeOverlay: React.FC<EnvelopeOverlayProps> = ({
         />
       </div>
       <h3 className="mt-2 font-serif text-lg font-bold leading-tight sm:text-xl">
-        {isBirthday ? groomName : `${groomName} & ${brideName}`}
+        {isBirthday ? groomName : <SmartCoupleNames left={groomName} sep="&" right={brideName} />}
       </h3>
       <p className="mt-0.5 text-[11px] font-semibold opacity-80">
         {shortDate} • {weddingTimeDisplay}

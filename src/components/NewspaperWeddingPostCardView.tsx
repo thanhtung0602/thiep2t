@@ -28,6 +28,7 @@ import {
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
@@ -1120,13 +1121,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 </p>
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-0.5 text-[34px] leading-[1.12] text-[#181715]"
+                  className="mt-0.5 whitespace-nowrap text-[clamp(26px,7vw,34px)] leading-[1.12] text-[#181715]"
                 >
                   {groomShort}
                 </p>
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="-mt-0.5 text-[28px] leading-[1.15] text-[#2B2926]"
+                  className="-mt-0.5 whitespace-nowrap text-[clamp(22px,6vw,28px)] leading-[1.15] text-[#2B2926]"
                 >
                   <span className="mr-1.5 text-[19px] text-[#6B665D]">and</span>
                   {brideShort}
@@ -1314,9 +1315,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#141311]/82 via-[#141311]/35 to-transparent px-4 pb-5 pt-16 text-center">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[28px] font-bold uppercase leading-[1.05] tracking-[0.12em] text-[#FAF8F4] sm:text-[31px]"
+                    className="text-[clamp(20px,5.8vw,29px)] font-bold uppercase leading-[1.08] tracking-[0.08em] text-[#FAF8F4]"
                   >
-                    {groomShort} <span className="font-normal italic">&amp;</span> {brideShort}
+                    <SmartCoupleNames
+                      left={groomShort}
+                      sep={<span className="font-normal italic">&amp;</span>}
+                      right={brideShort}
+                    />
                   </p>
                   <p
                     style={{ fontFamily: resolvedScriptFont }}
@@ -1410,13 +1415,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1 text-[13px] font-semibold leading-snug text-[#181715]"
+                        className="mt-1 text-balance text-[clamp(11.5px,3.1vw,13px)] font-semibold leading-snug text-[#181715]"
                       >
                         {card.groom?.fatherName || 'Ông Ngô Duy Hải'}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[13px] font-semibold leading-snug text-[#181715]"
+                        className="text-balance text-[clamp(11.5px,3.1vw,13px)] font-semibold leading-snug text-[#181715]"
                       >
                         {card.groom?.motherName || 'Bà Nguyễn Thanh Anh'}
                       </p>
@@ -1433,13 +1438,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1 text-[13px] font-semibold leading-snug text-[#181715]"
+                        className="mt-1 text-balance text-[clamp(11.5px,3.1vw,13px)] font-semibold leading-snug text-[#181715]"
                       >
                         {card.bride?.fatherName || 'Ông Đoàn Tùng Linh'}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[13px] font-semibold leading-snug text-[#181715]"
+                        className="text-balance text-[clamp(11.5px,3.1vw,13px)] font-semibold leading-snug text-[#181715]"
                       >
                         {card.bride?.motherName || 'Bà Hồ Thị Phương Thảo'}
                       </p>
@@ -1458,13 +1463,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 <div className="mt-6 border-t border-[#181715]/20 pt-5 text-left">
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[28px] font-bold leading-[1.16] text-[#181715] sm:text-[31px]"
+                    className="text-balance text-[clamp(22px,6.2vw,29px)] font-bold leading-[1.16] text-[#181715]"
                   >
                     {groomFull}
                   </p>
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[28px] font-bold leading-[1.16] text-[#181715] sm:text-[31px]"
+                    className="text-balance text-[clamp(22px,6.2vw,29px)] font-bold leading-[1.16] text-[#181715]"
                   >
                     {brideFull}
                   </p>
@@ -1523,9 +1528,13 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 <div className="mt-5 text-center">
                   <p
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="text-[32px] leading-none text-[#181715]"
+                    className="text-[clamp(24px,6.8vw,32px)] leading-tight text-[#181715]"
                   >
-                    {groomShort} <span className="text-[24px] text-[#8C2D2B]">&amp;</span> {brideShort}
+                    <SmartCoupleNames
+                      left={groomShort}
+                      sep={<span className="text-[0.75em] text-[#8C2D2B]">&amp;</span>}
+                      right={brideShort}
+                    />
                   </p>
                   <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#5B564E]">
                     {dateParts.dayPadded}.{dateParts.monthPadded}.{dateParts.year} &nbsp;|&nbsp; {venueNameDisplay}

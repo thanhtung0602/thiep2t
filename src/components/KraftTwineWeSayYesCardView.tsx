@@ -26,6 +26,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -943,7 +944,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               </div>
               <p
                 style={{ fontFamily: serifFont }}
-                className="mt-1.5 text-[11.5px] font-semibold uppercase tracking-[0.26em] text-[#5B4030]"
+                className="mt-1.5 text-balance text-[clamp(10px,2.9vw,11.5px)] font-semibold uppercase tracking-[0.2em] text-[#5B4030]"
               >
                 {groomShort} &amp; {brideShort} · {dayPadded}.{monthPadded}.{yearStr}
               </p>
@@ -1002,7 +1003,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   </div>
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="relative z-10 mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4F3829]"
+                    className="relative z-10 mt-2 whitespace-nowrap text-[clamp(10px,2.8vw,11px)] font-semibold uppercase tracking-[0.16em] text-[#4F3829]"
                   >
                     {groomShort} &amp; {brideShort}
                   </p>
@@ -1361,9 +1362,20 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
 
                 <h1
                   style={{ fontFamily: serifFont }}
-                  className="mt-4 text-[22px] font-semibold uppercase tracking-[0.2em] text-[#3F2B1F] sm:text-[24px]"
+                  className="mt-4 text-[clamp(16px,4.6vw,21px)] font-semibold uppercase tracking-[0.11em] text-[#3F2B1F]"
                 >
-                  {groomShort} <span style={{ fontFamily: scriptFont }} className="mx-1 text-[26px] font-normal lowercase tracking-normal text-[#8A674E]">&amp;</span> {brideShort}
+                  <SmartCoupleNames
+                    left={groomShort}
+                    sep={
+                      <span
+                        style={{ fontFamily: scriptFont }}
+                        className="mx-1 text-[clamp(21px,5.8vw,25px)] font-normal lowercase tracking-normal text-[#8A674E]"
+                      >
+                        &amp;
+                      </span>
+                    }
+                    right={brideShort}
+                  />
                 </h1>
 
                 <p
@@ -1441,10 +1453,10 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E6C53]">
                     Nhà Trai
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[13.5px] font-semibold text-[#3F2B1F]">
+                  <p style={{ fontFamily: serifFont }} className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-semibold leading-snug text-[#3F2B1F]">
                     {card.groom?.fatherName || 'Ông Huỳnh Minh Hải'}
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[13.5px] font-semibold text-[#3F2B1F]">
+                  <p style={{ fontFamily: serifFont }} className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-semibold leading-snug text-[#3F2B1F]">
                     {card.groom?.motherName || 'Bà Nguyễn Ngọc Thu'}
                   </p>
                   <p className="pt-0.5 text-[10.5px] leading-relaxed text-[#7E614D]">
@@ -1456,10 +1468,10 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E6C53]">
                     Nhà Gái
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[13.5px] font-semibold text-[#3F2B1F]">
+                  <p style={{ fontFamily: serifFont }} className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-semibold leading-snug text-[#3F2B1F]">
                     {card.bride?.fatherName || 'Ông Lê Thanh Hải'}
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="text-[13.5px] font-semibold text-[#3F2B1F]">
+                  <p style={{ fontFamily: serifFont }} className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-semibold leading-snug text-[#3F2B1F]">
                     {card.bride?.motherName || 'Bà Nguyễn Kim Cúc'}
                   </p>
                   <p className="pt-0.5 text-[10.5px] leading-relaxed text-[#7E614D]">
@@ -1486,7 +1498,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 <div className="mt-5 space-y-1.5">
                   <h2
                     style={{ fontFamily: serifFont }}
-                    className="text-[26px] font-semibold uppercase tracking-[0.12em] text-[#3B281C] sm:text-[28px]"
+                    className="text-balance text-[clamp(19px,5.4vw,25px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#3B281C]"
                   >
                     {groomFull}
                   </h2>
@@ -1500,7 +1512,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
 
                   <h2
                     style={{ fontFamily: serifFont }}
-                    className="text-[26px] font-semibold uppercase tracking-[0.12em] text-[#3B281C] sm:text-[28px]"
+                    className="text-balance text-[clamp(19px,5.4vw,25px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#3B281C]"
                   >
                     {brideFull}
                   </h2>

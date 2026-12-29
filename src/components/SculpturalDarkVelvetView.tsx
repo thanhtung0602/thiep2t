@@ -28,6 +28,7 @@ import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarExport
 import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
@@ -823,16 +824,20 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
               <div className="relative z-10 flex w-full flex-col items-center px-1">
                 <h1
                   style={{ fontFamily: serifFont, color: palette.cream }}
-                  className="text-[32px] font-semibold leading-[1.22] tracking-wide sm:text-[36px]"
+                  className="text-[clamp(24px,6.8vw,34px)] font-semibold leading-[1.22] tracking-wide"
                 >
-                  {card.groom.shortName}{' '}
-                  <span
-                    style={{ fontFamily: scriptFont, color: palette.gold }}
-                    className="mx-1 inline-block px-1 text-[34px] font-normal leading-[1.2]"
-                  >
-                    &amp;
-                  </span>{' '}
-                  {card.bride.shortName}
+                  <SmartCoupleNames
+                    left={card.groom.shortName}
+                    sep={
+                      <span
+                        style={{ fontFamily: scriptFont, color: palette.gold }}
+                        className="mx-1 inline-block px-1 text-[1.02em] font-normal leading-[1.2]"
+                      >
+                        &amp;
+                      </span>
+                    }
+                    right={card.bride.shortName}
+                  />
                 </h1>
 
                 <div className="mt-2.5 flex items-center justify-center gap-3">
@@ -923,10 +928,10 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                         >
                           NHÀ TRAI
                         </span>
-                        <p className="mt-2 text-[12px] font-semibold leading-snug text-[#2B1D1B]">
+                        <p className="mt-2 text-balance text-[clamp(11px,3.1vw,12.5px)] font-semibold leading-snug text-[#2B1D1B]">
                           {card.groom.fatherName}
                         </p>
-                        <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#2B1D1B]">
+                        <p className="mt-0.5 text-balance text-[clamp(11px,3.1vw,12.5px)] font-semibold leading-snug text-[#2B1D1B]">
                           {card.groom.motherName}
                         </p>
                         {card.groom.familyAddress && (
@@ -947,10 +952,10 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                         >
                           NHÀ GÁI
                         </span>
-                        <p className="mt-2 text-[12px] font-semibold leading-snug text-[#2B1D1B]">
+                        <p className="mt-2 text-balance text-[clamp(11px,3.1vw,12.5px)] font-semibold leading-snug text-[#2B1D1B]">
                           {card.bride.fatherName}
                         </p>
-                        <p className="mt-0.5 text-[12px] font-semibold leading-snug text-[#2B1D1B]">
+                        <p className="mt-0.5 text-balance text-[clamp(11px,3.1vw,12.5px)] font-semibold leading-snug text-[#2B1D1B]">
                           {card.bride.motherName}
                         </p>
                         {card.bride.familyAddress && (

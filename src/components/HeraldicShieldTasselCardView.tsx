@@ -1101,7 +1101,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     </p>
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mt-1.5 text-[30px] leading-none text-[#281E1A]"
+                      className="mt-1.5 whitespace-nowrap text-[clamp(22px,6.2vw,28px)] leading-none text-[#281E1A]"
                     >
                       {groomShort} &amp; {brideShort}
                     </p>
@@ -1439,14 +1439,14 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               </div>
 
               {/* SPLIT TWO-COLUMN EDITORIAL NAME LOCKUP WITH GIANT RUBY AMPERSAND */}
-              <div className="relative z-10 mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1">
-                <div className="text-right">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+              <div className="relative z-10 mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-1">
+                <div className="min-w-0 text-right">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#8A6D42]">
                     Chú Rể
                   </p>
                   <h1
                     style={{ fontFamily: serifFont }}
-                    className="mt-0.5 text-[22px] font-semibold uppercase leading-tight tracking-[0.1em] text-[#281E1A] sm:text-[25px]"
+                    className="mt-0.5 whitespace-nowrap text-[clamp(14.5px,4.3vw,21px)] font-semibold uppercase leading-tight tracking-[0.05em] text-[#281E1A]"
                   >
                     {groomShort}
                   </h1>
@@ -1454,18 +1454,18 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
 
                 <span
                   style={{ fontFamily: scriptFont }}
-                  className="px-2 text-[42px] leading-none text-[#961822]"
+                  className="shrink-0 px-1.5 text-[clamp(30px,8vw,40px)] leading-none text-[#961822]"
                 >
                   &amp;
                 </span>
 
-                <div className="text-left">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
+                <div className="min-w-0 text-left">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#8A6D42]">
                     Cô Dâu
                   </p>
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="mt-0.5 text-[22px] font-semibold uppercase leading-tight tracking-[0.1em] text-[#281E1A] sm:text-[25px]"
+                    className="mt-0.5 whitespace-nowrap text-[clamp(14.5px,4.3vw,21px)] font-semibold uppercase leading-tight tracking-[0.05em] text-[#281E1A]"
                   >
                     {brideShort}
                   </p>
@@ -1585,7 +1585,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     </p>
                     <h2
                       style={{ fontFamily: serifFont }}
-                      className="mt-0.5 text-[22px] font-semibold text-[#281E1A]"
+                      className="mt-0.5 text-balance text-[clamp(17px,4.8vw,21px)] font-semibold leading-snug text-[#281E1A]"
                     >
                       {groomFull}
                     </h2>
@@ -1603,7 +1603,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     </p>
                     <h2
                       style={{ fontFamily: serifFont }}
-                      className="mt-0.5 text-[22px] font-semibold text-[#281E1A]"
+                      className="mt-0.5 text-balance text-[clamp(17px,4.8vw,21px)] font-semibold leading-snug text-[#281E1A]"
                     >
                       {brideFull}
                     </h2>
@@ -1676,9 +1676,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
                     Gia Đình Nhà Trai
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-[15px] font-semibold text-[#281E1A]">
-                    {card.groom?.fatherName || 'Ông Nguyễn Văn Minh'} &amp;{' '}
-                    {card.groom?.motherName || 'Bà Phạm Thị Lan Anh'}
+                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-balance text-[clamp(13.5px,3.8vw,15px)] font-semibold leading-snug text-[#281E1A]">
+                    <span className="inline-block">{card.groom?.fatherName || 'Ông Nguyễn Văn Minh'}</span>{' '}
+                    <span className="text-[#961822]">&amp;</span>{' '}
+                    <span className="inline-block">{card.groom?.motherName || 'Bà Phạm Thị Lan Anh'}</span>
                   </p>
                   <p className="text-[11px] text-[#725F53]">
                     {card.groom?.familyAddress || 'Quận 1, TP. Hồ Chí Minh'}
@@ -1693,9 +1694,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-[#8A6D42]">
                     Gia Đình Nhà Gái
                   </p>
-                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-[15px] font-semibold text-[#281E1A]">
-                    {card.bride?.fatherName || 'Ông Trần Quốc Hùng'} &amp;{' '}
-                    {card.bride?.motherName || 'Bà Lê Ngọc Bích'}
+                  <p style={{ fontFamily: serifFont }} className="mt-0.5 text-balance text-[clamp(13.5px,3.8vw,15px)] font-semibold leading-snug text-[#281E1A]">
+                    <span className="inline-block">{card.bride?.fatherName || 'Ông Trần Quốc Hùng'}</span>{' '}
+                    <span className="text-[#961822]">&amp;</span>{' '}
+                    <span className="inline-block">{card.bride?.motherName || 'Bà Lê Ngọc Bích'}</span>
                   </p>
                   <p className="text-[11px] text-[#725F53]">
                     {card.bride?.familyAddress || 'Quận 3, TP. Hồ Chí Minh'}

@@ -127,7 +127,17 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
     if (!container) return;
 
     const compute = () => {
-      const containerStyle = window.getComputedStyle(container);
+      if (node.closest('[data-studio-single-line="1"]')) {
+        setLayout((prev) =>
+          !prev.stacked && prev.leftFits && prev.rightFits
+            ? prev
+            : { stacked: false, leftFits: true, rightFits: true }
+        );
+        return;
+      }
+      const widthOverrideEl = node.closest('[data-studio-width="1"]') as HTMLElement | null;
+      const measureBox = widthOverrideEl || container;
+      const containerStyle = window.getComputedStyle(measureBox);
       const padX =
         (parseFloat(containerStyle.paddingLeft) || 0) +
         (parseFloat(containerStyle.paddingRight) || 0);
@@ -139,7 +149,7 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
         styleCs.fontStyle === 'italic' || /script|vibes|dancing/i.test(styleCs.fontFamily)
           ? 28
           : 20;
-      const available = Math.max(0, container.clientWidth - padX - borderX - italicSafety);
+      const available = Math.max(0, measureBox.clientWidth - padX - borderX - italicSafety);
       if (available <= 0) return;
 
       const fullWidth = measureStyledTextWidth(styleSource, `${left} ${sepText} ${right}`);
@@ -173,6 +183,20 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(compute);
       ro.observe(container);
+      const contentSlot = node.closest('[data-editable-content="true"]') as HTMLElement | null;
+      if (contentSlot && contentSlot !== container) {
+        ro.observe(contentSlot);
+      }
+    }
+
+    let mo: MutationObserver | null = null;
+    const contentSlotForAttr = node.closest('[data-editable-content="true"]') as HTMLElement | null;
+    if (typeof MutationObserver !== 'undefined' && contentSlotForAttr) {
+      mo = new MutationObserver(compute);
+      mo.observe(contentSlotForAttr, {
+        attributes: true,
+        attributeFilter: ['data-studio-single-line', 'data-studio-width', 'style'],
+      });
     }
 
     let cancelled = false;
@@ -185,6 +209,7 @@ export const SmartCoupleNames: React.FC<SmartCoupleNamesProps> = ({
     return () => {
       cancelled = true;
       ro?.disconnect();
+      mo?.disconnect();
     };
   }, [left, sepText, right]);
 

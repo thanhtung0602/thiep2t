@@ -28,6 +28,7 @@ import {
 } from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
@@ -1117,9 +1118,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                 >
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="text-[19px] font-semibold uppercase tracking-[0.14em] text-[#1E201D] sm:text-[21px]"
+                    className="text-[clamp(15.5px,4.4vw,20px)] font-semibold uppercase tracking-[0.1em] text-[#1E201D]"
                   >
-                    {groomShort} <span className="mx-0.5 font-normal">&amp;</span> {brideShort}
+                    <SmartCoupleNames
+                      left={groomShort}
+                      sep={<span className="mx-0.5 font-normal">&amp;</span>}
+                      right={brideShort}
+                    />
                   </p>
 
                   {/* Twin-Hairline Date Strip: THỨ BA | 07.01 | NĂM 2025 */}
@@ -1237,9 +1242,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
             {/* Classic Spaced Serif Couple Names & Twin-Hairline Date Strip */}
             <h1
               style={{ fontFamily: resolvedHeadingFont }}
-              className="mt-2 text-[22px] font-semibold uppercase tracking-[0.14em] text-[#1E201D] sm:text-[24px]"
+              className="mt-2 text-[clamp(17px,4.8vw,23px)] font-semibold uppercase tracking-[0.1em] text-[#1E201D]"
             >
-              {groomShort} <span className="mx-0.5 font-normal">&amp;</span> {brideShort}
+              <SmartCoupleNames
+                left={groomShort}
+                sep={<span className="mx-0.5 font-normal">&amp;</span>}
+                right={brideShort}
+              />
             </h1>
 
             <div
@@ -1331,13 +1340,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[15px] font-semibold leading-snug text-[#1E201D]"
+                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {card.groom.fatherName}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[15px] font-semibold leading-snug text-[#1E201D]"
+                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {card.groom.motherName}
                     </p>
@@ -1354,13 +1363,13 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[15px] font-semibold leading-snug text-[#1E201D]"
+                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {card.bride.fatherName}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[15px] font-semibold leading-snug text-[#1E201D]"
+                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {card.bride.motherName}
                     </p>
@@ -1396,7 +1405,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                     </span>
                     <span
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-0.5 text-[17px] font-semibold text-[#1E201D]"
+                      className="mt-0.5 text-balance text-[clamp(13.5px,3.8vw,16.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {groomFull}
                     </span>
@@ -1435,7 +1444,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                     </span>
                     <span
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-0.5 text-[17px] font-semibold text-[#1E201D]"
+                      className="mt-0.5 text-balance text-[clamp(13.5px,3.8vw,16.5px)] font-semibold leading-snug text-[#1E201D]"
                     >
                       {brideFull}
                     </span>

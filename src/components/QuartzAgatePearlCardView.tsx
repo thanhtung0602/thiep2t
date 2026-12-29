@@ -28,6 +28,7 @@ import {
 } from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
@@ -1033,13 +1034,20 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 </p>
                 <p
                   style={{ fontFamily: resolvedHeadingFont }}
-                  className="mt-1.5 text-[28px] font-normal leading-tight text-[#4D5634] sm:text-[31px]"
+                  className="mt-1.5 text-[clamp(22px,6.2vw,30px)] font-normal leading-tight text-[#4D5634]"
                 >
-                  {groomShort}{' '}
-                  <span style={{ fontFamily: resolvedScriptFont }} className="text-[24px] text-[#947E4A]">
-                    &amp;
-                  </span>{' '}
-                  {brideShort}
+                  <SmartCoupleNames
+                    left={groomShort}
+                    sep={
+                      <span
+                        style={{ fontFamily: resolvedScriptFont }}
+                        className="text-[0.82em] text-[#947E4A]"
+                      >
+                        &amp;
+                      </span>
+                    }
+                    right={brideShort}
+                  />
                 </p>
                 <p className="mt-1 text-[10.5px] tracking-[0.26em] text-[#72775F]">
                   {dateParts.dayPadded} . {dateParts.monthPadded} . {dateParts.year}
@@ -1127,7 +1135,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                         </span>
                         <p
                           style={{ fontFamily: resolvedHeadingFont }}
-                          className="mt-1 text-[16px] font-medium leading-tight text-[#4D5634]"
+                          className="mt-1 whitespace-nowrap text-[clamp(13px,3.6vw,16px)] font-medium leading-tight text-[#4D5634]"
                         >
                           {groomShort} <span className="text-[#9A844E]">&amp;</span> {brideShort}
                         </p>
@@ -1387,7 +1395,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   </span>
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-0.5 text-[18px] font-normal uppercase tracking-[0.06em] text-[#5B643D] sm:text-[20px]"
+                    className="mt-0.5 whitespace-nowrap text-[clamp(14px,4.1vw,19px)] font-normal uppercase tracking-[0.04em] text-[#5B643D]"
                   >
                     {groomShort}
                   </p>
@@ -1405,7 +1413,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                   </span>
                   <p
                     style={{ fontFamily: resolvedHeadingFont }}
-                    className="mt-0.5 text-[18px] font-normal uppercase tracking-[0.06em] text-[#5B643D] sm:text-[20px]"
+                    className="mt-0.5 whitespace-nowrap text-[clamp(14px,4.1vw,19px)] font-normal uppercase tracking-[0.04em] text-[#5B643D]"
                   >
                     {brideShort}
                   </p>
@@ -1477,13 +1485,13 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                       <p className="text-[10.5px] text-[#7A7E67]">Ông Bà</p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1 text-[13.5px] font-bold leading-snug text-[#495231]"
+                        className="mt-1 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#495231]"
                       >
                         {card.groom.fatherName.replace(/^Ông:?\s*/i, '')}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[13.5px] font-bold leading-snug text-[#495231]"
+                        className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#495231]"
                       >
                         {card.groom.motherName.replace(/^Bà:?\s*/i, '')}
                       </p>
@@ -1498,13 +1506,13 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                       <p className="text-[10.5px] text-[#7A7E67]">Ông Bà</p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-1 text-[13.5px] font-bold leading-snug text-[#495231]"
+                        className="mt-1 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#495231]"
                       >
                         {card.bride.fatherName.replace(/^Ông:?\s*/i, '')}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[13.5px] font-bold leading-snug text-[#495231]"
+                        className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#495231]"
                       >
                         {card.bride.motherName.replace(/^Bà:?\s*/i, '')}
                       </p>

@@ -27,6 +27,7 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
   formatViTimeLabel,
@@ -924,11 +925,14 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
 
                 <div
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[42px] leading-[1.15] text-[#4E3926]"
+                  className="mt-4 text-[clamp(28px,8vw,42px)] leading-[1.15] text-[#4E3926]"
                 >
-                  <span>{groomShort}</span>
-                  <TinyLineHeart className="mt-1 h-4 w-4 text-[#8B6F50]" />
-                  <span>{brideShort}</span>
+                  <SmartCoupleNames
+                    left={groomShort}
+                    sep={<TinyLineHeart className="inline-block h-4 w-4 align-middle text-[#8B6F50]" />}
+                    sepText="♡"
+                    right={brideShort}
+                  />
                 </div>
 
                 <p
@@ -1059,11 +1063,14 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
               {/* Signature Slender Bronze Calligraphy Couple Names */}
               <h1
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-1.5 flex flex-wrap items-center justify-center gap-2.5 px-2 text-[44px] font-normal leading-[1.12] text-[#4D3825] sm:text-[50px]"
+                className="mt-1.5 px-2 text-[clamp(28px,8vw,46px)] font-normal leading-[1.12] text-[#4D3825]"
               >
-                <span>{groomShort}</span>
-                <TinyLineHeart className="mt-1 h-4 w-4 text-[#7D6247]" />
-                <span>{brideShort}</span>
+                <SmartCoupleNames
+                  left={groomShort}
+                  sep={<TinyLineHeart className="inline-block h-4 w-4 align-middle text-[#7D6247]" />}
+                  sepText="♡"
+                  right={brideShort}
+                />
               </h1>
             </div>
 
@@ -1217,13 +1224,13 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#453425]"
+                        className="mt-2 text-balance text-[clamp(12px,3.3vw,14px)] font-semibold leading-snug text-[#453425]"
                       >
                         {card.groom.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#453425]"
+                        className="text-balance text-[clamp(12px,3.3vw,14px)] font-semibold leading-snug text-[#453425]"
                       >
                         {card.groom.motherName}
                       </p>
@@ -1238,13 +1245,13 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14px] font-semibold leading-snug text-[#453425]"
+                        className="mt-2 text-balance text-[clamp(12px,3.3vw,14px)] font-semibold leading-snug text-[#453425]"
                       >
                         {card.bride.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14px] font-semibold leading-snug text-[#453425]"
+                        className="text-balance text-[clamp(12px,3.3vw,14px)] font-semibold leading-snug text-[#453425]"
                       >
                         {card.bride.motherName}
                       </p>

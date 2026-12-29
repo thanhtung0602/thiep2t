@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpToLine, Move, Pencil, RotateCw, Trash2 } from 'lucide-react';
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  Move,
+  MoveHorizontal,
+  Pencil,
+  RotateCw,
+  Trash2,
+} from 'lucide-react';
 import { SubElementOverride } from '../types/wedding';
 import { resolveCardFontCss } from '../utils/fontCatalog';
 import { createDragAutoScroller } from '../utils/longPressDrag';
@@ -152,6 +160,7 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
   const inlineInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const [rotating, setRotating] = useState(false);
+  const [resizingWidth, setResizingWidth] = useState<number | null>(null);
   const [localEditing, setLocalEditing] = useState(false);
   const [detectedText, setDetectedText] = useState('');
   const [autoEditable, setAutoEditable] = useState(false);
@@ -509,6 +518,64 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
     window.addEventListener('touchmove', preventTouchScroll, { passive: false });
   };
 
+  const handleSideWidthDown = (side: 'left' | 'right', e: React.PointerEvent) => {
+    if (!isEnabled || !controls || !contentRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    const targetEl = contentRef.current;
+    const zoomScale = getZoomScale(wrapperRef.current);
+    const scaleDivisor = Math.max(0.45, scale);
+    const startX = e.clientX;
+    const rect = targetEl.getBoundingClientRect();
+    const baseWidth = Math.max(
+      80,
+      Math.min(460, Math.round(override?.widthPx ?? rect.width / (zoomScale * scaleDivisor)))
+    );
+    const computedAlign = window.getComputedStyle(targetEl).textAlign;
+    const isCentered = computedAlign === 'center' || !override?.textAlign;
+    let liveWidth = baseWidth;
+    let rafId: number | null = null;
+
+    delete targetEl.dataset.studioSingleLine;
+    targetEl.dataset.studioWidth = '1';
+    targetEl.style.setProperty('--studio-width', `${liveWidth}px`);
+    setResizingWidth(liveWidth);
+
+    const preventTouchScroll = (te: TouchEvent) => {
+      if (te.cancelable) te.preventDefault();
+    };
+
+    const flushWidth = () => {
+      rafId = null;
+      targetEl.style.setProperty('--studio-width', `${liveWidth}px`);
+      setResizingWidth(liveWidth);
+    };
+
+    const handleMove = (mv: PointerEvent) => {
+      const dx = (mv.clientX - startX) / (zoomScale * scaleDivisor);
+      const signed = side === 'right' ? dx : -dx;
+      const mult = isCentered ? 2 : 1;
+      liveWidth = Math.max(80, Math.min(460, Math.round(baseWidth + signed * mult)));
+      if (rafId === null) rafId = window.requestAnimationFrame(flushWidth);
+    };
+
+    const handleEnd = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      setResizingWidth(null);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+      window.removeEventListener('touchmove', preventTouchScroll);
+      controls.onUpdate(slotId, { widthPx: liveWidth, singleLine: false });
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  };
+
   const handleRotateDown = (e: React.PointerEvent) => {
     if (!isEnabled || !controls || !wrapperRef.current) return;
     e.stopPropagation();
@@ -592,8 +659,15 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       ? { '--studio-weight': override.fontWeight === 'bold' ? '700' : '400' }
       : {}),
     ...(override?.textAlign ? { '--studio-align': override.textAlign } : {}),
+    ...(!override?.singleLine && typeof override?.widthPx === 'number'
+      ? { '--studio-width': `${Math.max(80, Math.min(460, Math.round(override.widthPx)))}px` }
+      : {}),
+    ...(typeof override?.letterSpacing === 'number'
+      ? { '--studio-tracking': `${override.letterSpacing}em` }
+      : {}),
     ...(resolvedOpacity !== undefined ? { opacity: resolvedOpacity } : {}),
   };
+  const hasExpandedBox = Boolean(override?.singleLine || typeof override?.widthPx === 'number');
 
   const useMultiline = rawInputValue.length > 42 || rawInputValue.includes('\n');
 
@@ -639,7 +713,13 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
       onClick={isEnabled ? handleSlotClick : undefined}
       onContextMenu={isEnabled ? (e) => e.preventDefault() : undefined}
       style={transformStyle}
-      className={`${inline ? 'inline-block max-w-full' : 'block w-full max-w-full'} relative ${
+      className={`${
+        hasExpandedBox
+          ? 'inline-block max-w-none'
+          : inline
+            ? 'inline-block max-w-full'
+            : 'block w-full max-w-full'
+      } relative ${
         isEnabled
           ? `pointer-events-auto ${
               isInlineEditing
@@ -686,77 +766,136 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
         </div>
       )}
 
-      {/* Selection Bounding Box Chrome (Floating Mini Pill + 4 White Corner Handles + Bottom Rotate Handle) */}
+      {/* Live Width Resize Pill */}
+      {resizingWidth !== null && (
+        <div
+          data-studio-chrome="true"
+          className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md"
+        >
+          Rộng {resizingWidth}px
+        </div>
+      )}
+
+      {/* Selection Bounding Box Chrome (Floating Mini Pill + Side Width Handles + 4 White Corner Handles + Bottom Rotate Handle) */}
       {isSelected && !isInlineEditing && !dragging && (
         <div data-studio-chrome="true" className="pointer-events-none absolute inset-0 z-50">
           {/* Quick Floating Pill Above Element — Dedicated touch-action:none Drag Handle for 120fps mobile dragging! */}
-          <div
-            onPointerDown={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute -top-10 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl"
-          >
-            <button
-              type="button"
-              onPointerDown={handleDragHandleDown}
-              onClick={(e) => e.stopPropagation()}
-              style={{ touchAction: 'none' }}
-              title="Giữ và kéo nút này để di chuyển mượt mọi hướng"
-              className="inline-flex h-6 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] shadow-xs active:cursor-grabbing"
+          {resizingWidth === null && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="pointer-events-auto absolute -top-10 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-[#1E1B2E]/95 px-2 py-1 text-[10px] font-semibold text-white shadow-xl"
             >
-              <Move className="h-3 w-3" />
-              <span>Kéo</span>
-            </button>
-            {effectiveEditableText && (
+              <button
+                type="button"
+                onPointerDown={handleDragHandleDown}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Giữ và kéo nút này để di chuyển mượt mọi hướng"
+                className="inline-flex h-6 cursor-grab items-center gap-1 rounded-full bg-[#C5A059] px-2.5 text-[10px] font-bold text-[#141414] shadow-xs active:cursor-grabbing"
+              >
+                <Move className="h-3 w-3" />
+                <span>Kéo</span>
+              </button>
+              {effectiveEditableText && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    startInlineEdit();
+                  }}
+                  className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
+                >
+                  <Pencil className="h-2.5 w-2.5" />
+                  <span>Sửa chữ</span>
+                </button>
+              )}
+              {effectiveEditableText && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    controls?.onUpdate(slotId, {
+                      singleLine: !override?.singleLine,
+                      widthPx: undefined,
+                    });
+                  }}
+                  title={
+                    override?.singleLine
+                      ? 'Cho phép tự xuống dòng lại'
+                      : 'Kéo chữ thành 1 dòng thẳng hàng (không xuống dòng)'
+                  }
+                  className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2 text-[10px] font-semibold transition-colors ${
+                    override?.singleLine
+                      ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                      : 'bg-white/15 text-white hover:bg-white/25'
+                  }`}
+                >
+                  <MoveHorizontal className="h-2.5 w-2.5" />
+                  <span>1 dòng</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  startInlineEdit();
+                  const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
+                  controls?.onUpdate(slotId, { zIndex: Math.min(90, curZ + 6) });
                 }}
-                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full bg-[#7C3AED] px-2.5 text-[10px] font-semibold text-white hover:bg-[#6D28D9]"
+                className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-emerald-500/25 px-2 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-500/45"
+                title="Nổi lên trên các phần tử khác"
               >
-                <Pencil className="h-2.5 w-2.5" />
-                <span>Sửa chữ</span>
+                <ArrowUpToLine className="h-2.5 w-2.5" />
+                <span>Nổi</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
-                controls?.onUpdate(slotId, { zIndex: Math.min(90, curZ + 6) });
-              }}
-              className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-emerald-500/25 px-2 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-500/45"
-              title="Nổi lên trên các phần tử khác"
-            >
-              <ArrowUpToLine className="h-2.5 w-2.5" />
-              <span>Nổi</span>
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
-                controls?.onUpdate(slotId, { zIndex: Math.max(-20, curZ - 6) });
-              }}
-              className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-sky-500/25 px-2 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/45"
-              title="Chìm xuống dưới các phần tử khác"
-            >
-              <ArrowDownToLine className="h-2.5 w-2.5" />
-              <span>Chìm</span>
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                controls?.onUpdate(slotId, { hidden: true });
-                controls?.onSelect(null);
-              }}
-              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
-              title="Ẩn phần tử này"
-            >
-              <Trash2 className="h-2.5 w-2.5" />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const curZ = typeof override?.zIndex === 'number' ? override.zIndex : 20;
+                  controls?.onUpdate(slotId, { zIndex: Math.max(-20, curZ - 6) });
+                }}
+                className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-full bg-sky-500/25 px-2 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/45"
+                title="Chìm xuống dưới các phần tử khác"
+              >
+                <ArrowDownToLine className="h-2.5 w-2.5" />
+                <span>Chìm</span>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  controls?.onUpdate(slotId, { hidden: true });
+                  controls?.onSelect(null);
+                }}
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 text-rose-300 hover:bg-rose-500 hover:text-white"
+                title="Ẩn phần tử này"
+              >
+                <Trash2 className="h-2.5 w-2.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Left & Right Canva-style Horizontal Width Drag Handles (for text slots) */}
+          {effectiveEditableText && (
+            <>
+              <button
+                type="button"
+                onPointerDown={(e) => handleSideWidthDown('left', e)}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo ngang để mở rộng thành 1 dòng hoặc thu hẹp dòng chữ"
+                className="pointer-events-auto absolute -left-1.5 top-1/2 h-6 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border-[1.5px] border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-x-125 hover:bg-[#F5F3FF]"
+              />
+              <button
+                type="button"
+                onPointerDown={(e) => handleSideWidthDown('right', e)}
+                onClick={(e) => e.stopPropagation()}
+                style={{ touchAction: 'none' }}
+                title="Kéo ngang để mở rộng thành 1 dòng hoặc thu hẹp dòng chữ"
+                className="pointer-events-auto absolute -right-1.5 top-1/2 h-6 w-2 -translate-y-1/2 cursor-ew-resize rounded-full border-[1.5px] border-[#7C3AED] bg-white shadow-md transition-transform hover:scale-x-125 hover:bg-[#F5F3FF]"
+              />
+            </>
+          )}
 
           {/* 4 White Circular Corner Resize Handles */}
           {(
@@ -851,8 +990,19 @@ export const EditableSlot: React.FC<EditableSlotProps> = ({
           data-studio-italic={override?.italic ? '1' : undefined}
           data-studio-underline={override?.underline ? '1' : undefined}
           data-studio-align={override?.textAlign ? '1' : undefined}
+          data-studio-single-line={override?.singleLine ? '1' : undefined}
+          data-studio-width={
+            !override?.singleLine && typeof override?.widthPx === 'number' ? '1' : undefined
+          }
+          data-studio-tracking={typeof override?.letterSpacing === 'number' ? '1' : undefined}
           style={contentStyle}
-          className={inline ? 'inline-block max-w-full' : 'block w-full max-w-full'}
+          className={
+            hasExpandedBox
+              ? 'mx-auto inline-block max-w-none'
+              : inline
+                ? 'inline-block max-w-full'
+                : 'block w-full max-w-full'
+          }
         >
           {isSelected || dragging || rotating ? (
             renderedChildren

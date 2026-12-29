@@ -28,6 +28,7 @@ import {
 } from '../utils/weddingDateSync';
 import { useCardAutoScroll } from '../hooks/useCardAutoScroll';
 import { CanvasElementsLayer } from './CanvasElementsLayer';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { SubElementControls } from './EditableSlot';
@@ -930,9 +931,13 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
 
                   <p
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-2 text-[36px] leading-[1.16] text-[#C23F42] sm:text-[40px]"
+                    className="mt-2 text-[clamp(26px,7.5vw,38px)] leading-[1.16] text-[#C23F42]"
                   >
-                    {brideShort} <span className="text-[24px] text-[#D79680]">&amp;</span> {groomShort}
+                    <SmartCoupleNames
+                      left={brideShort}
+                      sep={<span className="text-[0.68em] text-[#D79680]">&amp;</span>}
+                      right={groomShort}
+                    />
                   </p>
 
                   <p
@@ -1275,7 +1280,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
 
                 <h1
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-3 px-2 text-[42px] font-normal leading-[1.12] text-[#C23F42] sm:text-[46px]"
+                  className="mt-3 whitespace-nowrap px-2 text-[clamp(30px,8.5vw,44px)] font-normal leading-[1.12] text-[#C23F42]"
                 >
                   {brideShort}
                 </h1>
@@ -1285,7 +1290,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                 />
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="px-2 text-[42px] font-normal leading-[1.12] text-[#C23F42] sm:text-[46px]"
+                  className="whitespace-nowrap px-2 text-[clamp(30px,8.5vw,44px)] font-normal leading-[1.12] text-[#C23F42]"
                 >
                   {groomShort}
                 </p>
@@ -1407,13 +1412,13 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#3F332E]"
+                      className="mt-1.5 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#3F332E]"
                     >
                       {card.bride?.fatherName || 'Ông Huỳnh Văn Đăng'}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[13.5px] font-bold leading-snug text-[#3F332E]"
+                      className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#3F332E]"
                     >
                       {card.bride?.motherName || 'Bà Nguyễn Thị Trang Thư'}
                     </p>
@@ -1430,13 +1435,13 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="mt-1.5 text-[13.5px] font-bold leading-snug text-[#3F332E]"
+                      className="mt-1.5 text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#3F332E]"
                     >
                       {card.groom?.fatherName || 'Ông Ngô Ngọc Thịnh'}
                     </p>
                     <p
                       style={{ fontFamily: resolvedHeadingFont }}
-                      className="text-[13.5px] font-bold leading-snug text-[#3F332E]"
+                      className="text-balance text-[clamp(11.5px,3.2vw,13.5px)] font-bold leading-snug text-[#3F332E]"
                     >
                       {card.groom?.motherName || 'Bà Lê Thị Lệ Thủy'}
                     </p>
@@ -1460,7 +1465,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
 
                   <h2
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="mt-4 text-[36px] font-normal leading-tight text-[#C23F42] sm:text-[40px]"
+                    className="mt-4 text-balance text-[clamp(26px,7.5vw,38px)] font-normal leading-tight text-[#C23F42]"
                   >
                     {brideFull}
                   </h2>
@@ -1482,7 +1487,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
 
                   <p
                     style={{ fontFamily: resolvedScriptFont }}
-                    className="text-[36px] font-normal leading-tight text-[#C23F42] sm:text-[40px]"
+                    className="text-balance text-[clamp(26px,7.5vw,38px)] font-normal leading-tight text-[#C23F42]"
                   >
                     {groomFull}
                   </p>

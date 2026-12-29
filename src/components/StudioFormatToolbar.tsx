@@ -8,6 +8,7 @@ import {
   EyeOff,
   Italic,
   Minus,
+  MoveHorizontal,
   PaintBucket,
   Palette,
   Pencil,
@@ -16,6 +17,7 @@ import {
   RotateCw,
   Sparkles,
   Underline,
+  X,
 } from 'lucide-react';
 import { CardFontId, SubElementOverride } from '../types/wedding';
 import { CARD_FONT_OPTIONS } from '../utils/fontCatalog';
@@ -87,6 +89,24 @@ export const StudioFormatToolbar: React.FC<StudioFormatToolbarProps> = ({
     const next = steps[(idx + 1) % steps.length];
     onUpdate(slotId, { opacity: next });
   };
+
+  const cycleLetterSpacing = () => {
+    const steps: Array<number | undefined> = [undefined, -0.02, 0.04, 0.1, 0.18, 0.26];
+    const cur = override.letterSpacing;
+    const idx =
+      cur === undefined
+        ? 0
+        : steps.findIndex((s) => typeof s === 'number' && Math.abs(s - cur) < 0.015);
+    const next = steps[(idx + 1) % steps.length];
+    onUpdate(slotId, { letterSpacing: next });
+  };
+
+  const trackingLabel =
+    override.letterSpacing === undefined
+      ? 'Giãn chữ'
+      : override.letterSpacing < 0
+        ? 'Sát chữ'
+        : `Giãn +${Math.round(override.letterSpacing * 100)}%`;
 
   const controlPillBtn =
     'inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#E7E2F3] bg-[#FAF9FC] px-2.5 text-[11px] font-semibold text-[#1F1F1F] transition-colors hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:text-[#6D28D9]';
@@ -455,6 +475,57 @@ export const StudioFormatToolbar: React.FC<StudioFormatToolbarProps> = ({
               ) : (
                 <AlignCenter className="h-3.5 w-3.5" />
               )}
+            </button>
+
+            {/* 1-Line Toggle (Force Single Line / Prevent Awkward Wrapping) */}
+            <button
+              type="button"
+              onClick={() =>
+                onUpdate(slotId, {
+                  singleLine: !override.singleLine,
+                  widthPx: undefined,
+                })
+              }
+              title={
+                override.singleLine
+                  ? 'Tắt khóa 1 dòng (cho phép tự xuống dòng)'
+                  : 'Ép chữ nằm gọn trên 1 dòng (không xuống dòng)'
+              }
+              className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition-colors ${
+                override.singleLine
+                  ? 'border-emerald-500 bg-emerald-500 text-white shadow-xs hover:bg-emerald-600'
+                  : 'border-[#E7E2F3] bg-[#FAF9FC] text-[#1F1F1F] hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:text-[#6D28D9]'
+              }`}
+            >
+              <MoveHorizontal className="h-3.5 w-3.5" />
+              <span>1 dòng</span>
+            </button>
+
+            {/* Custom Width Reset Pill (shown when user dragged side width handles) */}
+            {!override.singleLine && typeof override.widthPx === 'number' && (
+              <button
+                type="button"
+                onClick={() => onUpdate(slotId, { widthPx: undefined })}
+                title="Đặt lại độ rộng khung chữ về tự động"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] px-2 text-[11px] font-semibold text-[#6D28D9] hover:bg-[#EDE9FE]"
+              >
+                <span className="tabular-nums">Rộng {override.widthPx}px</span>
+                <X className="h-3 w-3" />
+              </button>
+            )}
+
+            {/* Letter Spacing / Tracking */}
+            <button
+              type="button"
+              onClick={cycleLetterSpacing}
+              title="Điều chỉnh khoảng cách giữa các chữ cái"
+              className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition-colors ${
+                override.letterSpacing !== undefined
+                  ? 'border-[#7C3AED] bg-[#F5F3FF] text-[#6D28D9]'
+                  : 'border-[#E7E2F3] bg-[#FAF9FC] text-[#1F1F1F] hover:border-[#7C3AED] hover:bg-[#F5F3FF] hover:text-[#6D28D9]'
+              }`}
+            >
+              <span className="tabular-nums">{trackingLabel}</span>
             </button>
 
             {/* Opacity */}

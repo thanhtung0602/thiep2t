@@ -1659,7 +1659,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                 <div className="mt-7 flex flex-col items-center">
                   <h1
                     style={{ fontFamily: SCRIPT_FONT }}
-                    className="text-[36px] leading-tight text-[#2E3826] sm:text-[42px]"
+                    className="flex flex-wrap items-center justify-center gap-x-2 text-[clamp(26px,7.5vw,40px)] leading-tight text-[#2E3826]"
                   >
                     <InlineEditableText
                       value={card.groom.shortName}
@@ -1668,9 +1668,10 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                           ? (v) => onInlinePatchCouple({ groomName: v })
                           : undefined
                       }
+                      className="whitespace-nowrap"
                       ariaLabel="Tên chú rể"
-                    />{' '}
-                    <span className="mx-1 text-[#8D713E]">–</span>{' '}
+                    />
+                    <span className="text-[#8D713E]">–</span>
                     <InlineEditableText
                       value={card.bride.shortName}
                       onCommit={
@@ -1678,6 +1679,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                           ? (v) => onInlinePatchCouple({ brideName: v })
                           : undefined
                       }
+                      className="whitespace-nowrap"
                       ariaLabel="Tên cô dâu"
                     />
                   </h1>
@@ -1990,7 +1992,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6A785B]">
                         NHÀ TRAI
                       </p>
-                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                      <p className="text-balance text-[clamp(10.5px,2.9vw,11.5px)] font-bold uppercase leading-snug text-[#2F3927]">
                         <InlineEditableText
                           value={card.groom.fatherName}
                           onCommit={
@@ -2001,7 +2003,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                           ariaLabel="Bố chú rể"
                         />
                       </p>
-                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                      <p className="text-balance text-[clamp(10.5px,2.9vw,11.5px)] font-bold uppercase leading-snug text-[#2F3927]">
                         <InlineEditableText
                           value={card.groom.motherName}
                           onCommit={
@@ -2030,7 +2032,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#6A785B]">
                         NHÀ GÁI
                       </p>
-                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                      <p className="text-balance text-[clamp(10.5px,2.9vw,11.5px)] font-bold uppercase leading-snug text-[#2F3927]">
                         <InlineEditableText
                           value={card.bride.fatherName}
                           onCommit={
@@ -2041,7 +2043,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                           ariaLabel="Bố cô dâu"
                         />
                       </p>
-                      <p className="text-[11.5px] font-bold uppercase text-[#2F3927]">
+                      <p className="text-balance text-[clamp(10.5px,2.9vw,11.5px)] font-bold uppercase leading-snug text-[#2F3927]">
                         <InlineEditableText
                           value={card.bride.motherName}
                           onCommit={

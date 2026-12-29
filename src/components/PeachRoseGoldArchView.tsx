@@ -25,6 +25,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
   formatViTimeLabel,
@@ -1138,9 +1139,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
                 <p
                   style={{ fontFamily: resolvedScriptFont }}
-                  className="mt-1 text-[42px] leading-[1.12] text-[#FFF6E5]"
+                  className="mt-1 text-[clamp(28px,8vw,42px)] leading-[1.12] text-[#FFF6E5]"
                 >
-                  {groomShort} <span className="text-[28px] text-[#E2C082]">&amp;</span> {brideShort}
+                  <SmartCoupleNames
+                    left={groomShort}
+                    sep={<span className="text-[0.68em] text-[#E2C082]">&amp;</span>}
+                    right={brideShort}
+                  />
                 </p>
 
                 <p
@@ -1360,10 +1365,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
               <h1
                 style={{ fontFamily: resolvedScriptFont }}
-                className="mt-0.5 px-1 text-[44px] font-normal leading-[1.12] text-[#17382F] sm:text-[50px]"
+                className="mt-0.5 px-1 text-[clamp(28px,8vw,46px)] font-normal leading-[1.12] text-[#17382F]"
               >
-                {groomShort}{' '}
-                <span className="text-[31px] text-[#B38B4D]">&amp;</span> {brideShort}
+                <SmartCoupleNames
+                  left={groomShort}
+                  sep={<span className="text-[0.68em] text-[#B38B4D]">&amp;</span>}
+                  right={brideShort}
+                />
               </h1>
 
               <p
@@ -1479,13 +1487,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14.5px] font-semibold leading-snug text-[#15332B]"
+                        className="mt-2 text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#15332B]"
                       >
                         {card.groom.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14.5px] font-semibold leading-snug text-[#15332B]"
+                        className="text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#15332B]"
                       >
                         {card.groom.motherName}
                       </p>
@@ -1500,13 +1508,13 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                       </span>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="mt-2 text-[14.5px] font-semibold leading-snug text-[#15332B]"
+                        className="mt-2 text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#15332B]"
                       >
                         {card.bride.fatherName}
                       </p>
                       <p
                         style={{ fontFamily: resolvedHeadingFont }}
-                        className="text-[14.5px] font-semibold leading-snug text-[#15332B]"
+                        className="text-balance text-[clamp(12px,3.3vw,14.5px)] font-semibold leading-snug text-[#15332B]"
                       >
                         {card.bride.motherName}
                       </p>

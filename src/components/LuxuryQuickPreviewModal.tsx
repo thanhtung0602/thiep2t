@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-khien-hoang-gia-tua-rua-lua':
+      return {
+        envelopeLabel: 'Bao thiệp cắt khuôn huy hiệu khiên đỏ nhung, dây tua rua lụa đỏ & hiệu ứng kéo rút ruột thiệp mượt mà',
+        galleryLabel: 'Nền giấy cotton trắng ngà liền mạch không khung, hoa tulip trắng & bộ icon hoàng gia thiết kế riêng',
+      };
     case 'vn-kraft-day-day-we-say-yes':
       return {
         envelopeLabel: 'Phong bì giấy kraft buộc nơ dây đay thật, thẻ chữ cái lồng hoa nét mảnh & rẽ mở mượt mà',

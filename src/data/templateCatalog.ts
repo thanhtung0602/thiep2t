@@ -250,6 +250,7 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-hong-phan-co-dau-mau-nuoc',
   'vn-hong-dao-hoa-anemone-luc-giac',
   'vn-kraft-day-day-we-say-yes',
+  'vn-khien-hoang-gia-tua-rua-lua',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [

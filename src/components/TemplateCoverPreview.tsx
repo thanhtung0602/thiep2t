@@ -4675,7 +4675,69 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (NEW VIP): Giấy Kraft & Dây Đay — We Say Yes (Brand-New Editorial Flat-Lay Cover!) */}
+      {/* T2T-001 (NEW FREE): Huy Hiệu Khiên & Tua Rua Lụa — Imperial Crest */}
+      {layout === 'vn-khien-hoang-gia-tua-rua-lua' && (
+        <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#2E2019] text-[#FBF7EE]">
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/vn-wedding/shield-crest-cover-thumb.webp"
+            alt={template.name}
+            className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+
+          {/* Subtle bottom readability scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_58%,rgba(34,20,16,0.68)_100%)]"
+          />
+
+          {/* Live Monogram Initials Centered Inside the Deep Ruby Die-Cut Shield Window */}
+          <div
+            className={`pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center text-center ${
+              compact ? 'top-[42.5%]' : 'top-[43%]'
+            }`}
+          >
+            <span
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`font-medium leading-none tracking-tight text-[#FBF7EE] drop-shadow-[0_1px_4px_rgba(32,4,8,0.55)] ${
+                compact ? 'text-[14px]' : 'text-[20px]'
+              }`}
+            >
+              {groomName.split(/\s+/).pop()?.charAt(0) || 'K'}
+              <span
+                style={{ fontFamily: '"Great Vibes", cursive' }}
+                className={`mx-0.5 text-[#EAD196] ${compact ? 'text-[10px]' : 'text-[14px]'}`}
+              >
+                &amp;
+              </span>
+              {brideName.split(/\s+/).pop()?.charAt(0) || 'A'}
+            </span>
+          </div>
+
+          {/* Lower Editorial Caption */}
+          <div className="relative z-20 mt-auto flex w-full flex-col items-center px-3 pb-3 text-center">
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`leading-none text-[#FFF7EC] drop-shadow-[0_2px_6px_rgba(24,10,8,0.6)] ${
+                compact ? 'text-[15px]' : 'text-[20px]'
+              }`}
+            >
+              Thiệp Mời
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className={`mt-1 font-semibold uppercase tracking-[0.18em] text-[#F7ECE0] drop-shadow-[0_1px_4px_rgba(24,10,8,0.65)] ${
+                compact ? 'text-[6.5px]' : 'text-[8.5px]'
+              }`}
+            >
+              {groomName} &amp; {brideName} · 18.10.2027
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* T2T-002 (VIP): Giấy Kraft & Dây Đay — We Say Yes (Brand-New Editorial Flat-Lay Cover!) */}
       {layout === 'vn-kraft-day-day-we-say-yes' && (
         <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#DFD2C4] text-[#452E20]">
           {/* Bespoke Vogue/Kinfolk Editorial Flat-Lay Photography Backdrop */}

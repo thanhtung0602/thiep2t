@@ -122,6 +122,24 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-khien-hoang-gia-tua-rua-lua': {
+    styleLabel: 'Giấy Cotton Trắng Ngà & Huy Hiệu Khiên Đỏ • Imperial Crest',
+    isDark: false,
+    paperBg: '#F8F6F1',
+    paperBgSecondary: '#FDFBF7',
+    paperBgImageUrl: '/images/vn-wedding/shield-ivory-cotton-bg.webp',
+    inkPrimary: '#281E1A',
+    inkSecondary: '#4E3D33',
+    inkMuted: '#8A6D42',
+    accentColor: '#961822',
+    goldFoilColor: '#C6A262',
+    borderColor: '#D6C4A3',
+    frameStyle: 'classic-double',
+    emblemType: 'monogram',
+    cornerOrnamentUrl: '/images/vn-wedding/shield-cream-tulip-rgba.webp',
+    coverIllustrationUrl: '/images/vn-wedding/shield-crimson-tassel-rgba.webp',
+    saveTheDateHeading: 'Wedding Invitation',
+  },
   'vn-kraft-day-day-we-say-yes': {
     styleLabel: 'Giấy Cotton Kem Hạnh Nhân & Đai Kraft • We Say Yes',
     isDark: false,

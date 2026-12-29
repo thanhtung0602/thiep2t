@@ -1814,6 +1814,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#4F3829',
     footerAccentHex: '#7C5B44',
   },
+  'vn-khien-hoang-gia-tua-rua-lua': {
+    label: 'Huy Hiệu Khiên & Tua Rua Lụa — Giấy Trắng Ngà Liền Mạch',
+    texture: 'porcelain-minimal',
+    marginFrame: 'double-hairline',
+    divider: 'imperial-knot',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#EFECE6',
+    sheetGradient: 'linear-gradient(180deg, #F9F7F2 0%, #F8F6F1 52%, #F3EFE7 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 72% 300px at 50% 6%, rgba(198,162,98,0.16) 0%, transparent 64%), radial-gradient(ellipse 68% 320px at 50% 94%, rgba(150,24,34,0.08) 0%, transparent 64%)',
+    patternStrokeHex: '#D5C29E',
+    accentHex: '#961822',
+    softSurfaceBg: 'rgba(248, 246, 241, 0.58)',
+    softBorderHex: 'rgba(198, 162, 98, 0.44)',
+    footerTextHex: '#2F2420',
+    footerAccentHex: '#961822',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

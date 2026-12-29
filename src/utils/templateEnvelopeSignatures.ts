@@ -604,6 +604,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
+  'vn-khien-hoang-gia-tua-rua-lua': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'gold-sparks',
+    sealShape: 'monogram-crest',
+    revealTransition: 'rise-float',
+  },
   'vn-kraft-day-day-we-say-yes': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',

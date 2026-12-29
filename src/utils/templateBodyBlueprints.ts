@@ -860,6 +860,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'editorial-bento',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-khien-hoang-gia-tua-rua-lua': {
+    sectionOrder: ORDER_CLASSIC,
+    coupleLayout: 'editorial-dossier',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'timeline-rail',
+    galleryLayout: 'arch-arcade',
+    countdownLayout: 'minimal-hairline',
+  },
 };
 
 export function resolveTemplateCoverLayout(

@@ -1016,6 +1016,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bì Kraft Buộc Dây Đay',
     ctaLabel: 'Mở Phong Bì Giấy Kraft',
   },
+  'vn-khien-hoang-gia-tua-rua-lua': {
+    vessel: 'red-packet-curved',
+    palette: 'imperial-crimson',
+    motif: 'art-deco-fan',
+    emblem: 'crown',
+    titleLabel: 'Phong Bì Nhung Đỏ & Lụa Trắng',
+    ctaLabel: 'Mở Phong Bì Mừng Cưới',
+  },
 };
 
 export function resolveTemplateGiftSignature(

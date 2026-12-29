@@ -921,8 +921,8 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   //    (100% genuine tactile flat-lay — ZERO artificial 3D CSS boxes/hinges!)
   // =========================================================================
   if (architecture === 'cinema-editorial-magazine') {
-    const isUnsealing = phase === 'unsealing' || phase === 'lifting' || phase === 'finishing';
-    const isVellumParting = phase === 'lifting' || phase === 'finishing';
+    const isUnsealing = isStarted;
+    const isVellumParting = isStarted;
     const cardW = contained ? 286 : 332;
     const cardH = contained ? 372 : 426;
 
@@ -1055,7 +1055,9 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
                   : '0 20px 42px -16px rgba(68, 48, 22, 0.28), 0 4px 12px rgba(68, 48, 22, 0.10)',
               }}
               transition={
-                isDragging ? dragTrans : { duration: 1.05, ease: SILK_EASE }
+                isDragging
+                  ? dragTrans
+                  : { duration: 0.92, delay: isVellumParting ? 0.38 : 0, ease: SILK_EASE }
               }
               style={{
                 backgroundColor: '#FCF8F0',
@@ -1135,13 +1137,13 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               <motion.div
                 aria-hidden="true"
                 animate={{
-                  x: isVellumParting ? '-106%' : `${-vellumDragOut}%`,
+                  x: isVellumParting ? '-112%' : `${-vellumDragOut}%`,
                   opacity: isVellumParting ? 0 : 1,
                 }}
                 transition={
                   isDragging
                     ? dragTrans
-                    : { duration: 1.18, delay: isVellumParting ? 0.06 : 0, ease: SILK_EASE }
+                    : { duration: 1.05, delay: isVellumParting ? 0.34 : 0, ease: SILK_EASE }
                 }
                 style={{
                   background:
@@ -1158,13 +1160,13 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               <motion.div
                 aria-hidden="true"
                 animate={{
-                  x: isVellumParting ? '106%' : `${vellumDragOut}%`,
+                  x: isVellumParting ? '112%' : `${vellumDragOut}%`,
                   opacity: isVellumParting ? 0 : 1,
                 }}
                 transition={
                   isDragging
                     ? dragTrans
-                    : { duration: 1.18, delay: isVellumParting ? 0.06 : 0, ease: SILK_EASE }
+                    : { duration: 1.05, delay: isVellumParting ? 0.34 : 0, ease: SILK_EASE }
                 }
                 style={{
                   background:

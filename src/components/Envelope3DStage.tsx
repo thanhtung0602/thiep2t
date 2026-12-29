@@ -2106,10 +2106,12 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
     };
 
     if (isCinemaLuxuryStyle) {
-      const tFin = window.setTimeout(beginZoomHandoff, 3150);
+      const finDelay = architecture === 'cinema-editorial-magazine' ? 2100 : 3150;
+      const doneDelay = architecture === 'cinema-editorial-magazine' ? 2950 : 4650;
+      const tFin = window.setTimeout(beginZoomHandoff, finDelay);
       const tDone = window.setTimeout(() => {
         onOpen();
-      }, 4650);
+      }, doneDelay);
       timersRef.current = [tFin, tDone];
       return;
     }

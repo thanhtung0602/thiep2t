@@ -4686,13 +4686,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           }}
           className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#4F3829]"
         >
-          {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (No clustered roses) */}
+          {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (True RGBA transparent, zero box) */}
           <img
             loading="lazy"
             decoding="async"
             src="/images/vn-wedding/kraft-pampas-goldleaf.webp"
             alt=""
-            className="pointer-events-none absolute -right-3 -top-3 z-10 w-24 opacity-90 mix-blend-multiply"
+            className="pointer-events-none absolute -right-1 -top-1 z-10 w-20 opacity-95"
           />
 
           {/* Stacked Left Date Stamp (11 / 04 / 27) */}
@@ -4735,18 +4735,18 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </p>
           </div>
 
-          {/* Center Fine-Art Back-View Bridal Couple Watercolor */}
+          {/* Center Fine-Art Back-View Bridal Couple Watercolor (True RGBA transparent, zero cream box) */}
           <div className="relative z-20 -my-1 flex w-full items-center justify-center">
             <img
               loading="lazy"
               decoding="async"
               src="/images/vn-wedding/kraft-couple-backview.webp"
               alt={template.name}
-              className={`object-contain mix-blend-multiply ${compact ? 'h-[98px]' : 'h-[138px]'}`}
+              className={`object-contain ${compact ? 'h-[94px]' : 'h-[132px]'}`}
             />
           </div>
 
-          {/* Bottom Mini Kraft Belly-Band + Real Natural Twine Bow Strip */}
+          {/* Bottom Mini Kraft Belly-Band + Real Natural Twine Bow Strip (True RGBA transparent, zero white strip!) */}
           <div
             style={{
               backgroundColor: '#DEC7B5',
@@ -4760,7 +4760,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               decoding="async"
               src="/images/vn-wedding/kraft-twine-bow.webp"
               alt=""
-              className="pointer-events-none absolute inset-x-0 w-full object-contain opacity-90 mix-blend-multiply"
+              className="pointer-events-none absolute inset-x-0 w-full object-contain drop-shadow-[0_2px_3px_rgba(58,36,22,0.3)]"
             />
             <span
               style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}

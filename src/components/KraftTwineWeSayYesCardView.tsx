@@ -864,7 +864,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               pointerEvents: isPart ? 'none' : 'auto',
             }}
           >
-            {/* FULL-BLEED UPPER KRAFT SLEEVE (Glides smoothly upward when parted) */}
+            {/* FULL-BLEED UPPER KRAFT SLEEVE (54% height — generous editorial breathing room above belly-band) */}
             <div
               onClick={handleUntieAndOpen}
               style={{
@@ -873,9 +873,9 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 backgroundSize: 'cover',
                 backgroundPosition: 'center top',
                 transform: isPart ? 'translate3d(0, -108%, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 780ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="relative flex h-1/2 w-full max-w-[460px] cursor-pointer flex-col items-center justify-between overflow-hidden px-6 pb-8 pt-10 shadow-[0_14px_34px_-12px_rgba(62,40,26,0.28)]"
+              className="relative flex h-[54%] w-full max-w-[460px] cursor-pointer flex-col items-center justify-between overflow-hidden px-6 pb-16 pt-7 shadow-[0_14px_34px_-12px_rgba(62,40,26,0.22)]"
             >
               {/* Soft sunlit diagonal sheen across real kraft grain */}
               {!reducedMotion && (
@@ -883,8 +883,8 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   aria-hidden="true"
                   style={{
                     background:
-                      'linear-gradient(115deg, transparent 22%, rgba(255,248,238,0.44) 48%, transparent 74%)',
-                    animation: 'kraftPaperSheen 8s ease-in-out infinite',
+                      'linear-gradient(115deg, transparent 22%, rgba(255,248,238,0.40) 48%, transparent 74%)',
+                    animation: 'kraftPaperSheen 8.5s ease-in-out infinite',
                   }}
                   className="pointer-events-none absolute inset-0"
                 />
@@ -892,20 +892,20 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
 
               {/* Subtle realistic envelope triangular flap crease SVG (pure fine shadow line, zero 3D box) */}
               <svg
-                viewBox="0 0 460 175"
+                viewBox="0 0 460 155"
                 preserveAspectRatio="none"
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[38%] w-full opacity-55"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[32%] w-full opacity-58"
               >
                 <path
-                  d="M0 0 L216 142 Q230 151 244 142 L460 0"
+                  d="M0 0 L216 126 Q230 135 244 126 L460 0"
                   fill="none"
                   stroke="#8C6B54"
                   strokeWidth="1.2"
-                  strokeOpacity="0.45"
+                  strokeOpacity="0.46"
                 />
                 <path
-                  d="M0 2 L216 144 Q230 153 244 144 L460 2"
+                  d="M0 2 L216 128 Q230 137 244 128 L460 2"
                   fill="none"
                   stroke="#FFF7EE"
                   strokeWidth="1"
@@ -915,7 +915,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
 
               {/* Top Flap Fine-Line Wildflower Emblem */}
               <div className="relative z-10 flex flex-col items-center pt-1">
-                <FineLineCosmosSprig className="h-9 w-9 opacity-85" stroke="#5B3F2E" />
+                <FineLineCosmosSprig className="h-8 w-8 opacity-85" stroke="#5B3F2E" />
                 <p
                   style={{ fontFamily: serifFont }}
                   className="mt-1 text-[10px] font-semibold uppercase tracking-[0.34em] text-[#6B4E3B]"
@@ -924,26 +924,32 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 </p>
               </div>
 
-              {/* Stacked Left Editorial Date (11 / 04 / 27) + Sweeping "We say yes" Calligraphy */}
-              <div className="relative z-10 flex w-full items-center justify-center">
+              {/* Stacked Left Editorial Date (11 / 04 / 27) + Sweeping "We say yes" Calligraphy (Clears belly-band cleanly!) */}
+              <div className="relative z-10 my-auto flex w-full items-center justify-center pt-3">
                 <div
                   style={{ fontFamily: serifFont }}
-                  className="absolute left-1 top-1/2 flex -translate-y-1/2 flex-col items-center gap-0.5 text-[13px] font-semibold leading-none tracking-[0.14em] text-[#5B3F2E]"
+                  className="absolute left-1 top-1/2 flex -translate-y-1/2 flex-col items-center gap-0.5 text-[12px] font-semibold leading-none tracking-[0.14em] text-[#5B3F2E]"
                 >
                   <span>{dayPadded}</span>
-                  <span className="my-0.5 h-px w-4 bg-[#8A6850]/70" />
+                  <span className="my-0.5 h-px w-3.5 bg-[#8A6850]/70" />
                   <span>{monthPadded}</span>
-                  <span className="my-0.5 h-px w-4 bg-[#8A6850]/70" />
+                  <span className="my-0.5 h-px w-3.5 bg-[#8A6850]/70" />
                   <span>{yearShort}</span>
                 </div>
 
-                <div className="text-center">
-                  <p
-                    style={{ fontFamily: scriptFont }}
-                    className="text-[48px] leading-[0.86] text-[#4A3224] sm:text-[54px]"
-                  >
-                    We say yes
-                  </p>
+                <div className="relative px-8 text-center">
+                  <div className="relative inline-block">
+                    <p
+                      style={{ fontFamily: scriptFont }}
+                      className="text-[44px] leading-[0.94] text-[#4A3224] sm:text-[54px]"
+                    >
+                      We say yes
+                    </p>
+                    <FineLineCosmosSprig
+                      className="pointer-events-none absolute -right-5 -top-3 h-7 w-7 rotate-12 opacity-65"
+                      stroke="#6E4F3B"
+                    />
+                  </div>
                   <p
                     style={{ fontFamily: serifFont }}
                     className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#5C4131]"
@@ -954,7 +960,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               </div>
             </div>
 
-            {/* FULL-BLEED LOWER KRAFT SLEEVE (Glides smoothly downward when parted) */}
+            {/* FULL-BLEED LOWER KRAFT SLEEVE (46% height — clean clearance below twine tails, zero rectangular image boxes!) */}
             <div
               onClick={handleUntieAndOpen}
               style={{
@@ -963,20 +969,45 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 backgroundSize: 'cover',
                 backgroundPosition: 'center bottom',
                 transform: isPart ? 'translate3d(0, 108%, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 780ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="relative flex h-1/2 w-full max-w-[460px] cursor-pointer flex-col items-center justify-end overflow-hidden px-6 pb-10 pt-14 shadow-[0_-14px_34px_-12px_rgba(62,40,26,0.22)]"
+              className="relative flex h-[46%] w-full max-w-[460px] cursor-pointer flex-col items-center justify-end overflow-hidden px-6 pb-9 pt-16 shadow-[0_-14px_34px_-12px_rgba(62,40,26,0.18)]"
             >
-              {/* Subtle dried pampas silhouette tucked cleanly at bottom-right */}
-              <img
-                src={KRAFT_PAMPAS_GOLDLEAF}
-                alt=""
+              {/* Etched Fine-Line Sepia Wildflower Corner Accent (100% transparent SVG — ZERO rectangular box!) */}
+              <svg
+                viewBox="0 0 140 140"
+                fill="none"
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-8 -right-8 w-44 rotate-180 opacity-45 mix-blend-multiply"
-              />
+                className="pointer-events-none absolute bottom-3 right-3 h-28 w-28 opacity-40"
+              >
+                <path
+                  d="M126 132 C110 100, 94 74, 72 44"
+                  stroke="#6E4E39"
+                  strokeWidth="1.05"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M98 84 C112 72, 122 66, 130 52"
+                  stroke="#6E4E39"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M90 72 C76 66, 62 68, 48 62"
+                  stroke="#6E4E39"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+                <ellipse cx="70" cy="36" rx="5.5" ry="11" transform="rotate(-18 70 36)" stroke="#6E4E39" strokeWidth="0.9" />
+                <ellipse cx="81" cy="41" rx="5" ry="10" transform="rotate(34 81 41)" stroke="#6E4E39" strokeWidth="0.9" />
+                <ellipse cx="62" cy="45" rx="5" ry="9.5" transform="rotate(-64 62 45)" stroke="#6E4E39" strokeWidth="0.9" />
+                <circle cx="72" cy="44" r="2.2" fill="#6E4E39" />
+                <ellipse cx="131" cy="46" rx="4" ry="8" transform="rotate(24 131 46)" stroke="#6E4E39" strokeWidth="0.85" />
+                <ellipse cx="42" cy="61" rx="4" ry="8" transform="rotate(-76 42 61)" stroke="#6E4E39" strokeWidth="0.85" />
+              </svg>
 
               {/* Personalized Guest Name Line on Kraft Envelope */}
-              <div className="relative z-10 mb-6 w-full max-w-[300px] text-center">
+              <div className="relative z-10 mb-5 w-full max-w-[300px] text-center">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#6B4E3B]">
                   TRÂN TRỌNG KÍNH MỜI
                 </p>
@@ -1006,14 +1037,14 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               </p>
             </div>
 
-            {/* CENTER HORIZONTAL KRAFT BELLY-BAND + REAL NATURAL LINEN TWINE BOW + MONOGRAM TAG */}
+            {/* CENTER HORIZONTAL KRAFT BELLY-BAND + TRUE ALPHA-TRANSPARENT LINEN TWINE BOW + MONOGRAM TAG */}
             <div
               onClick={handleUntieAndOpen}
               style={{
                 opacity: isPart ? 0 : 1,
                 transition: 'opacity 420ms ease-out',
               }}
-              className="pointer-events-auto absolute inset-x-0 top-1/2 z-30 mx-auto flex w-full max-w-[460px] -translate-y-1/2 cursor-pointer items-center justify-center"
+              className="pointer-events-auto absolute inset-x-0 top-[54%] z-30 mx-auto flex w-full max-w-[460px] -translate-y-1/2 cursor-pointer items-center justify-center"
             >
               {/* Authentic Kraft Belly-Band Strip */}
               <div
@@ -1021,27 +1052,27 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   backgroundColor: '#CFAF96',
                   backgroundImage: `url("${KRAFT_SAND_BG}")`,
                   backgroundSize: 'cover',
-                  opacity: isUntie ? 0.35 : 0.96,
-                  transform: isUntie ? 'scaleY(0.88)' : 'scaleY(1)',
+                  opacity: isUntie ? 0.32 : 0.98,
+                  transform: isUntie ? 'scaleY(0.86)' : 'scaleY(1)',
                   transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease',
                 }}
-                className="absolute inset-x-0 h-[76px] border-y border-[#8A674E]/35 shadow-[0_12px_26px_-10px_rgba(62,40,26,0.34)]"
+                className="absolute inset-x-0 h-[66px] border-y border-[#8A674E]/35 shadow-[0_12px_26px_-10px_rgba(62,40,26,0.34)]"
               />
 
-              {/* Real Photographed Natural Linen Twine Bow (Stretches & glides gracefully apart when untied!) */}
+              {/* Real Photographed Natural Linen Twine Bow (TRUE RGBA TRANSPARENCY — ZERO WHITE BAND!) */}
               <img
                 src={KRAFT_TWINE_BOW}
                 alt=""
                 aria-hidden="true"
                 style={{
                   transform: isUntie
-                    ? 'scaleX(1.38) scaleY(0.72) translate3d(0, -10px, 0)'
+                    ? 'scaleX(1.24) scaleY(0.84) translate3d(0, -8px, 0)'
                     : 'scale(1)',
-                  opacity: isUntie ? 0 : 0.96,
+                  opacity: isUntie ? 0 : 1,
                   transition:
                     'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease-out',
                 }}
-                className="pointer-events-none relative z-20 w-full object-contain mix-blend-multiply"
+                className="pointer-events-none relative z-20 w-full object-contain drop-shadow-[0_6px_8px_rgba(58,36,22,0.34)]"
               />
 
               {/* Centered Rounded Almond-Cream Monogram Tag (T ✿ A — exact signature from Image 1!) */}
@@ -1056,18 +1087,22 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   backgroundImage: `url("${KRAFT_COTTON_BG}")`,
                   backgroundSize: 'cover',
                   transform: isUntie
-                    ? 'translate3d(0, -26px, 0) scale(1.08)'
+                    ? 'translate3d(0, -24px, 0) scale(1.06)'
                     : 'translate3d(0, 0, 0) scale(1)',
                   opacity: isUntie ? 0 : 1,
                   transition:
                     'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out',
                 }}
-                className="group absolute z-30 flex h-[86px] w-[86px] cursor-pointer items-center justify-center rounded-[16px] border border-[#D4BDA9] bg-[#F6EFE7] shadow-[0_16px_32px_-12px_rgba(52,32,20,0.42)] transition-shadow hover:shadow-[0_20px_38px_-10px_rgba(52,32,20,0.52)]"
+                className="group absolute z-30 flex h-[82px] w-[82px] cursor-pointer items-center justify-center rounded-[16px] border border-[#D4BDA9] bg-[#F6EFE7] shadow-[0_16px_32px_-12px_rgba(52,32,20,0.42)] transition-shadow hover:shadow-[0_20px_38px_-10px_rgba(52,32,20,0.52)]"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[5px] rounded-[11px] border border-[#D9C4B0]/65"
+                />
                 {!reducedMotion && !isUntie && (
                   <span
                     aria-hidden="true"
-                    style={{ animation: 'kraftPulseRing 2.6s ease-out infinite' }}
+                    style={{ animation: 'kraftPulseRing 2.8s ease-out infinite' }}
                     className="pointer-events-none absolute inset-0 rounded-[16px] border border-[#FFF6EB]/85"
                   />
                 )}
@@ -1169,12 +1204,12 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
             controls={blockControls}
           >
             <header className="relative z-10 overflow-hidden px-6 pb-8 pt-12 text-center">
-              {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (No clustered pink roses!) */}
+              {/* Sweeping Top-Right Dried Pampas & Antique Brushed-Gold Leaf (TRUE RGBA TRANSPARENCY — Zero Box!) */}
               <img
                 src={KRAFT_PAMPAS_GOLDLEAF}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-6 -top-6 z-0 w-52 opacity-90 mix-blend-multiply sm:w-56"
+                className="pointer-events-none absolute -right-1 -top-1 z-0 w-44 opacity-95 drop-shadow-[0_4px_10px_rgba(92,66,46,0.10)] sm:w-48"
               />
 
               {/* Subtle Top-Left Stacked Date Stamp (11 / 04 / 27) */}
@@ -1247,20 +1282,20 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 </div>
               </div>
 
-              {/* Signature Fine-Art Watercolor Couple Back-View (Blended directly onto #F5ECE4 paper!) */}
+              {/* Signature Fine-Art Watercolor Couple Back-View (TRUE RGBA TRANSPARENCY — Zero Cream Frame!) */}
               <div className="relative z-10 mx-auto mt-3 flex justify-center">
                 <img
                   src={KRAFT_COUPLE_WATERCOLOR}
                   alt={`${groomShort} & ${brideShort}`}
-                  className="w-[260px] object-contain mix-blend-multiply sm:w-[285px]"
+                  className="w-[235px] object-contain drop-shadow-[0_8px_16px_rgba(79,56,41,0.10)] sm:w-[255px]"
                 />
               </div>
 
-              {/* Softly Feathered Real Couple Hero Portrait (Editable in Studio via data-image-asset="hero") */}
+              {/* Softly Arch-Framed Real Couple Hero Portrait (Editable in Studio via data-image-asset="hero") */}
               <div
                 data-image-asset="hero"
                 onClick={() => onSelectImageAsset?.('hero')}
-                className={`relative z-10 mx-auto mt-4 w-[86%] overflow-hidden rounded-t-[160px] rounded-b-[12px] ${
+                className={`relative z-10 mx-auto mt-5 w-[86%] overflow-hidden rounded-t-[165px] rounded-b-[14px] shadow-[0_18px_42px_-20px_rgba(62,40,26,0.28)] ${
                   onSelectImageAsset ? 'cursor-pointer ring-offset-2 hover:ring-2 hover:ring-[#A88264]' : ''
                 }`}
               >
@@ -1767,14 +1802,14 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 Quý khách có thể chạm vào phong bì để gửi lời chúc từ xa.
               </p>
 
-              {/* Clickable Photographed Kraft Envelopes (Zero exposed QR!) */}
+              {/* Clickable Photographed Kraft Envelopes (TRUE RGBA TRANSPARENCY — Zero Beige Frame, Zero Exposed QR!) */}
               <button
                 type="button"
                 onClick={() => {
                   setGiftInitialTab('groom');
                   setGiftModalOpen(true);
                 }}
-                className="group relative mx-auto mt-4 block w-[250px] cursor-pointer transition duration-300 hover:-translate-y-1 active:scale-[0.98]"
+                className="group relative mx-auto mt-5 block w-[235px] cursor-pointer transition duration-300 hover:-translate-y-1 active:scale-[0.98]"
                 aria-label="Mở phong bì mừng cưới VietQR"
               >
                 <img
@@ -1782,7 +1817,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                   decoding="async"
                   src={KRAFT_GIFT_ENVELOPES}
                   alt="Phong bì mừng cưới"
-                  className="w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-[1.03]"
+                  className="w-full object-contain drop-shadow-[0_14px_24px_rgba(62,40,26,0.20)] transition duration-500 group-hover:scale-[1.03]"
                 />
               </button>
 
@@ -1966,7 +2001,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               src={KRAFT_PAMPAS_GOLDLEAF}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-10 z-0 w-44 rotate-180 opacity-65 mix-blend-multiply"
+              className="pointer-events-none absolute -bottom-4 -left-4 z-0 w-36 rotate-180 opacity-80"
             />
             <div className="relative z-10">
               <p

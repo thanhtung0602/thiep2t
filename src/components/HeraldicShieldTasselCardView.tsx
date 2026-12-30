@@ -1415,7 +1415,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 />
               </div>
 
-              {/* WIDE CINEMATIC CHAMFERED HERO PORTRAIT (Distinct from 002's vertical arch!) */}
+              {/* CHAMFERED HERO PORTRAIT (3:4 portrait aspect matches wedding photos 1:1 with zero crop!) */}
               <div
                 data-image-asset="hero"
                 onClick={() => onSelectImageAsset?.('hero')}
@@ -1423,13 +1423,13 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   clipPath:
                     'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)',
                 }}
-                className={`relative z-10 mx-auto mt-4 w-full overflow-hidden shadow-[0_18px_38px_-18px_rgba(44,24,18,0.34)] ${
+                className={`relative z-10 mx-auto mt-4 w-full max-w-[308px] overflow-hidden shadow-[0_18px_38px_-18px_rgba(44,24,18,0.34)] ${
                   onSelectImageAsset
                     ? 'cursor-pointer ring-offset-2 hover:ring-2 hover:ring-[#961822]'
                     : ''
                 }`}
               >
-                <div className="aspect-[16/11] w-full overflow-hidden">
+                <div className="aspect-[3/4] w-full overflow-hidden">
                   <img
                     src={heroPhoto}
                     alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
@@ -1918,13 +1918,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 ) : (
                   <div className="grid grid-cols-2 gap-2.5">
                     {galleryPhotos.map((src, idx) => {
-                      // Balanced editorial rhythm: wide cinematic leads + paired portraits, NEVER leaves an orphan gap!
-                      const total = galleryPhotos.length;
-                      const isWideSpan =
-                        (total >= 4 && idx === 0 && total % 2 === 1) ||
-                        (total >= 6 && (idx === 0 || idx === 3)) ||
-                        (total === 3 && idx === 0) ||
-                        total === 1;
+                      // Uniform 3:4 portrait frames match wedding photos natively (zero chopped heads or bodies!)
+                      const isOddLead = galleryPhotos.length % 2 === 1 && idx === 0;
                       return (
                         <button
                           key={`${src}-${idx}`}
@@ -1934,8 +1929,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                             if (onSelectImageAsset) onSelectImageAsset(`gallery:${idx}`);
                             else setLightboxIdx(idx);
                           }}
-                          className={`group relative cursor-pointer overflow-hidden rounded-[6px] ${
-                            isWideSpan ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/5]'
+                          className={`group relative cursor-pointer overflow-hidden rounded-[6px] bg-[#EFECE6] ${
+                            isOddLead
+                              ? 'col-span-2 mx-auto aspect-[3/4] w-full max-w-[300px]'
+                              : 'aspect-[3/4]'
                           }`}
                         >
                           <img

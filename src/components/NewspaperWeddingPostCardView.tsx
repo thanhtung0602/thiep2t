@@ -1781,7 +1781,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                         else setLightboxIdx(2 % galleryPhotos.length);
                       }
                     }}
-                    className="group relative aspect-[4/3.2] w-full cursor-pointer overflow-hidden bg-[#22211F]"
+                    className="group relative aspect-[3/3.9] w-full cursor-pointer overflow-hidden bg-[#22211F]"
                   >
                     <img
                       src={dresscodeSidePhoto}

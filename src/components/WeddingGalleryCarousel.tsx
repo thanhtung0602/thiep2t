@@ -804,9 +804,9 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                   1,
                   topHero.length === 2
                     ? 'sm:col-span-5 sm:row-span-2 aspect-[3/4] sm:aspect-auto sm:min-h-[420px]'
-                    : 'sm:col-span-5 aspect-[4/3.8]'
+                    : 'sm:col-span-5 aspect-[3/4]'
                 )}
-              {topHero[2] && renderBentoTile(topHero[2], 2, 'sm:col-span-5 aspect-[4/3.8]')}
+              {topHero[2] && renderBentoTile(topHero[2], 2, 'sm:col-span-5 aspect-[3/4]')}
             </div>
           )}
 
@@ -1113,7 +1113,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                       aria-label={`Chọn ảnh ${idx + 1}`}
                       className={`group relative w-full cursor-pointer overflow-hidden rounded-[14px] border p-1 transition-all duration-300 ${mobileColsClass} ${
                         isMdOrphan
-                          ? 'md:col-span-2 md:aspect-[4/3.6]'
+                          ? 'md:col-span-2 md:mx-auto md:aspect-[3/4] md:max-w-[260px]'
                           : 'md:col-span-1 md:aspect-[3/4]'
                       } ${
                         active
@@ -1846,7 +1846,7 @@ export const WeddingGalleryCarousel: React.FC<WeddingGalleryCarouselProps> = Rea
                 onSelectPhoto(safeIndex);
               }}
               style={{ ...creativeShapeCenter.innerStyle, perspective: '1100px' }}
-              className={`relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-black sm:aspect-[16/10] ${creativeShapeCenter.innerClass}`}
+              className={`relative mx-auto aspect-[3/4] w-full max-w-[440px] cursor-pointer overflow-hidden bg-black ${creativeShapeCenter.innerClass}`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.img

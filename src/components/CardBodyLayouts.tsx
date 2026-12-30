@@ -498,7 +498,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
               >
                 <div
                   data-image-asset={key === 'groom' ? 'groom-avatar' : 'bride-avatar'}
-                  className="relative aspect-[4/3.5] w-full overflow-hidden"
+                  className="relative aspect-[3/4] w-full overflow-hidden"
                 >
                   <GentlePortraitPhoto
                     src={person.avatarUrl}
@@ -506,7 +506,7 @@ export const CardCoupleSection: React.FC<SharedBodyProps> = React.memo(({
                     alt={person.fullName}
                     delay={0.16 + pIdx * 0.28}
                     bidirectional={bidirectionalMotion}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
                   />
                   <div
                     className={`absolute inset-0 bg-gradient-to-t ${
@@ -1089,12 +1089,12 @@ export const CardStorySection: React.FC<SharedBodyProps> = React.memo(({
             </div>
 
             <div className="relative mt-6 sm:mt-0">
-              <div className="rotate-2 rounded-2xl border-2 border-[#3B2F2F] bg-white p-2 shadow-[5px_5px_0_rgba(0,0,0,0.16)]">
-                <div className="aspect-[4/3] overflow-hidden rounded-xl">
+              <div className="mx-auto max-w-[280px] rotate-2 rounded-2xl border-2 border-[#3B2F2F] bg-white p-2 shadow-[5px_5px_0_rgba(0,0,0,0.16)]">
+                <div className="aspect-[3/4] overflow-hidden rounded-xl">
                   <img loading="lazy" decoding="async"
                     src={secondaryPhoto}
                     alt={card.loveStoryTitle}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
               </div>

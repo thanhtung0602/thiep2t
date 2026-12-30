@@ -1842,10 +1842,10 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
 
           {/* Triple-Pane Editorial Window Grid + Centered Porcelain Monogram Seal */}
           <div className="relative mx-auto mt-5 max-w-[420px] space-y-2.5">
-            {/* Top Wide Panoramic Pane */}
+            {/* Top Feature Portrait Pane */}
             <div
               data-image-asset="hero"
-              className="hero-image-frame aspect-[16/10] w-full overflow-hidden rounded-t-2xl rounded-b-md border-2 border-[#7FA3C2]/55 bg-white p-1 shadow-[0_14px_34px_rgba(28,59,87,0.14)]"
+              className="hero-image-frame mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-t-2xl rounded-b-md border-2 border-[#7FA3C2]/55 bg-white p-1 shadow-[0_14px_34px_rgba(28,59,87,0.14)]"
             >
               <img
                 src={card.heroPhotoUrl}
@@ -2869,8 +2869,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           </div>
 
           {/* Clean Editable Couple Photo Frame */}
-          <div className="mt-4 overflow-hidden rounded-2xl border-2 border-[#E6C3C5]/50 bg-white/95 p-2 shadow-xl">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl">
+          <div className="mx-auto mt-4 max-w-[320px] overflow-hidden rounded-2xl border-2 border-[#E6C3C5]/50 bg-white/95 p-2 shadow-xl">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}
@@ -2907,8 +2907,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
         className={`relative ${topOffset} overflow-hidden bg-transparent px-4 pb-8 pt-6 text-[#F2F7F3] sm:px-8 sm:pb-12 sm:pt-10`}
       >
         <div className={`relative z-10 mx-auto ${isMobileFrame ? 'max-w-[380px]' : 'max-w-[660px]'}`}>
-          {/* Frameless 16:10 Cinema Widescreen Hero Photo */}
-          <div className="hero-image-frame relative aspect-[16/10.5] w-full overflow-hidden rounded-[18px] shadow-[0_28px_60px_-24px_rgba(0,0,0,0.65)]">
+          {/* Frameless 3:4 Cinema Portrait Hero Photo (fits portrait wedding photos 1:1 with zero crop!) */}
+          <div className="hero-image-frame relative mx-auto aspect-[3/4] w-full max-w-[348px] overflow-hidden rounded-[18px] shadow-[0_28px_60px_-24px_rgba(0,0,0,0.65)]">
             <img
               src={card.heroPhotoUrl}
               alt={`${groom} & ${bride}`}
@@ -3312,8 +3312,8 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
           {/* Seamless Pure-White Rose Blush Editorial Layout (No nested boxes, no repeated floral clipart) */}
           <div className="relative text-center text-[#5C2432]">
             {/* ===== TOP FRAMED COUPLE PORTRAIT ===== */}
-            <div className="mx-auto overflow-hidden rounded-2xl border border-[#E6C2CA] bg-white p-1.5 shadow-[0_14px_34px_rgba(92,36,50,0.1)]">
-              <div className="relative aspect-[16/11] w-full overflow-hidden rounded-xl">
+            <div className="mx-auto max-w-[320px] overflow-hidden rounded-2xl border border-[#E6C2CA] bg-white p-1.5 shadow-[0_14px_34px_rgba(92,36,50,0.1)]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl">
                 <img
                   src={card.heroPhotoUrl}
                   alt={`${groom} & ${bride}`}
@@ -3785,9 +3785,9 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             </div>
           </div>
 
-          {/* Clean Champagne-Gold Framed Couple Photo Strip (1-tap editable) */}
-          <div className="mt-5 overflow-hidden rounded-2xl border border-[#D4B97B]/70 bg-white p-2.5 shadow-md">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl sm:aspect-[21/9]">
+          {/* Clean Champagne-Gold Framed Couple Photo (1-tap editable, 3:4 portrait fit) */}
+          <div className="mx-auto mt-5 max-w-[320px] overflow-hidden rounded-2xl border border-[#D4B97B]/70 bg-white p-2.5 shadow-md">
+            <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}
@@ -4179,7 +4179,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                   data-image-asset="hero"
                   className="mx-auto mt-7 max-w-[300px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-2 shadow-sm"
                 >
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg">
+                  <div className="aspect-[3/4] overflow-hidden rounded-lg">
                     <img
                       src={card.heroPhotoUrl}
                       alt={`${groom} & ${bride}`}
@@ -4916,12 +4916,12 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
             )}
           </EditableSlot>
 
-          {/* Crisp Framed Landscape Portrait directly on Pure White Paper */}
+          {/* Crisp Framed Couple Portrait directly on Pure White Paper */}
           <div
             data-image-asset="hero"
-            className="relative mt-5 overflow-hidden rounded-2xl border border-[#C2CFC3] bg-white p-2 shadow-[0_14px_34px_rgba(31,58,44,0.1)]"
+            className="relative mx-auto mt-5 max-w-[320px] overflow-hidden rounded-2xl border border-[#C2CFC3] bg-white p-2 shadow-[0_14px_34px_rgba(31,58,44,0.1)]"
           >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-xl">
               <img
                 src={card.heroPhotoUrl}
                 alt={`${groom} & ${bride}`}

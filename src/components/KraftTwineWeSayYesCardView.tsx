@@ -1879,8 +1879,10 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                             if (onSelectImageAsset) onSelectImageAsset(`gallery:${idx}`);
                             else setLightboxIdx(idx);
                           }}
-                          className={`group relative cursor-pointer overflow-hidden rounded-[10px] ${
-                            isWideFeature ? 'col-span-2 aspect-[16/10]' : 'aspect-[3/4]'
+                          className={`group relative cursor-pointer overflow-hidden rounded-[10px] bg-[#EFE3D5] ${
+                            isWideFeature
+                              ? 'col-span-2 mx-auto aspect-[3/4] w-full max-w-[300px]'
+                              : 'aspect-[3/4]'
                           }`}
                         >
                           <img

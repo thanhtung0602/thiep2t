@@ -257,13 +257,13 @@ export const LuxuryQuickPreviewModal: React.FC<LuxuryQuickPreviewModalProps> = (
                         </div>
 
                         {/* Authentic Full-Proportion Editorial Photo Preview */}
-                        <div className="relative z-10 mx-auto my-2.5 aspect-[4/3] w-full overflow-hidden rounded-[10px] border border-white/60 shadow-sm">
+                        <div className="relative z-10 mx-auto my-2 aspect-[3/4] w-[72%] overflow-hidden rounded-[10px] border border-white/60 shadow-sm">
                           <img
                             src={template.previewImage}
                             alt={`Mặt trong ${template.name}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover object-top"
                           />
                         </div>
 

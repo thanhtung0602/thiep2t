@@ -2621,7 +2621,7 @@ const VN_TRADITIONAL_SEEDS: VnTraditionalSeed[] = [
     brideMother: 'Bà Phạm Ngọc Lan',
     brideAddress: 'Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
     heroPhoto: '/images/vn-wedding/couple-studio-ivory.webp',
-    previewImage: '/images/sketchbook-love/sketch-ivory-cotton.webp',
+    previewImage: '/images/sketchbook-love/sketch-cover-envelope-thumb.webp',
     groomAvatar: '/images/vn-wedding/groom-vest-classic.webp',
     brideAvatar: '/images/vn-wedding/bride-gown-classic.webp',
     gallery: [

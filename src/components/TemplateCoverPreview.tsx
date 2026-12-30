@@ -5126,117 +5126,138 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* Let's Get Married — Sổ Tay Nét Vẽ Tay & Phong Bì Cotton (Free) */}
+      {/* Let's Get Married — Sổ Tay Nét Vẽ Tay & Phong Bì Cotton (Envelope Flat-Lay Preview) */}
       {layout === 'vn-so-tay-ve-tay-lets-get-married' && (
         <div
-          className={`relative flex h-full w-full flex-col justify-between overflow-hidden text-left ${bottomSafe || 'pb-2'}`}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
           style={{
-            backgroundColor: '#FDFBF4',
+            backgroundColor: '#FAF3E7',
             backgroundImage: 'url(/images/sketchbook-love/sketch-ivory-cotton.webp)',
             backgroundSize: '200px 200px',
             backgroundRepeat: 'repeat',
           }}
         >
-          {/* Soft Pastel Watercolor Auras */}
+          {/* Soft Pastel Watercolor Light Wash */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 86% 18%, rgba(247,232,190,0.68) 0%, transparent 46%), radial-gradient(circle at 14% 48%, rgba(210,220,252,0.58) 0%, transparent 46%), radial-gradient(circle at 74% 82%, rgba(248,220,226,0.52) 0%, transparent 48%)',
+                'radial-gradient(circle at 18% 16%, rgba(247,232,190,0.65) 0%, transparent 48%), radial-gradient(circle at 86% 24%, rgba(212,222,252,0.55) 0%, transparent 48%), radial-gradient(circle at 50% 86%, rgba(248,220,226,0.55) 0%, transparent 52%)',
             }}
           />
 
-          {/* Top Espresso-Burgundy Script Ribbon */}
-          <div className="relative z-10 w-full overflow-hidden bg-[#561A14] px-2 py-0.5 text-center">
-            <p
-              style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="truncate text-[7px] text-[#F8EFE2]"
-            >
-              thiệp mời đám cưới · thiệp mời đám cưới · thiệp mời đám cưới
+          {/* Top Editorial Header */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.28em] text-[#7D4A3F]">
+              SAVE THE DATE
             </p>
-          </div>
-
-          {/* Outlined Headline + Mini Rings Doodle */}
-          <div className="relative z-10 px-2.5 pt-2">
-            <div
+            <p
               style={{
                 fontFamily: '"Plus Jakarta Sans", sans-serif',
                 fontWeight: 800,
                 color: '#FFFDF8',
-                WebkitTextStroke: '0.9px #4E1D15',
+                WebkitTextStroke: '0.75px #4E1D15',
                 paintOrder: 'stroke fill',
               }}
-              className={`leading-[0.98] tracking-[0.04em] ${compact ? 'text-[12px]' : 'text-[16px]'}`}
+              className={`mt-0.5 leading-none tracking-[0.04em] ${compact ? 'text-[9.5px]' : 'text-[12px]'}`}
             >
-              <div>LET&apos;S</div>
-              <div className="flex items-center gap-1">
-                <span>GET</span>
-                <svg viewBox="0 0 42 26" fill="none" className="h-3.5 w-5">
-                  <circle cx="14" cy="14" r="7.5" stroke="#4E1D15" strokeWidth="1.2" />
-                  <circle cx="26" cy="15" r="7.5" stroke="#4E1D15" strokeWidth="1.2" />
-                </svg>
-              </div>
-              <div>MARRIED</div>
-            </div>
-          </div>
-
-          {/* Twin Circular Couple Portraits Preview */}
-          <div className="relative z-10 my-auto grid grid-cols-2 gap-1.5 px-2.5 pt-1">
-            <div className="flex flex-col items-center">
-              <p
-                style={{ fontFamily: '"Great Vibes", cursive' }}
-                className="text-[9.5px] leading-none text-[#4E1D15]"
-              >
-                {groomName}
-              </p>
-              <div className="mt-1 aspect-square w-[82%] overflow-hidden rounded-full border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={template.preset.groom?.avatarUrl || '/images/vn-wedding/groom-vest-classic.webp'}
-                  alt={groomName}
-                  className="h-full w-full rounded-full object-cover object-top"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col items-center">
-              <p
-                style={{ fontFamily: '"Great Vibes", cursive' }}
-                className="text-[9.5px] leading-none text-[#4E1D15]"
-              >
-                {brideName}
-              </p>
-              <div className="mt-1 aspect-square w-[82%] overflow-hidden rounded-full border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={template.preset.bride?.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp'}
-                  alt={brideName}
-                  className="h-full w-full rounded-full object-cover object-top"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Mini Heart-Circled Date Strip + Bottom Ribbon */}
-          <div className="relative z-10 flex flex-col items-center px-2 pb-1">
-            <div className="flex items-center gap-1.5 text-[7.5px] text-[#5B2E24]">
-              <span>8</span>
-              <span>9</span>
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#561A14] font-bold text-[#4E1D15]">
-                10
-              </span>
-              <span>11</span>
-              <span>12</span>
-            </div>
-          </div>
-          <div className="relative z-10 w-full overflow-hidden bg-[#561A14] px-2 py-0.5 text-center">
+              LET&apos;S GET MARRIED
+            </p>
             <p
               style={{ fontFamily: '"Great Vibes", cursive' }}
-              className="truncate text-[6.5px] text-[#F8EFE2]"
+              className={`mt-0.5 leading-tight text-[#4E1D15] ${compact ? 'text-[12px]' : 'text-[16px]'}`}
             >
-              sổ tay vẽ tay · phong bì cotton
+              {groomName} <span className="text-[0.76em] text-[#8E4B3E]">&amp;</span> {brideName}
             </p>
+          </div>
+
+          {/* Centerpiece: Photorealistic Open Cotton Envelope With Groom & Bride Prints Tucked Inside */}
+          <div className="relative z-10 my-auto w-[92%] pt-5">
+            <div className="relative aspect-[3/2] w-full">
+              {/* Open Top Cotton Flap Connected Seamlessly Behind Photos */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/sketchbook-love/sketch-env-flap.webp"
+                alt=""
+                style={{ transformOrigin: 'top center', transform: 'scaleY(-1)' }}
+                className="pointer-events-none absolute inset-x-0 top-0 z-[4] w-full object-contain"
+              />
+              {/* Inner Cotton Cavity */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/sketchbook-love/sketch-env-cavity.webp"
+                alt=""
+                className="pointer-events-none absolute inset-0 z-[5] h-full w-full rounded-[3px] object-cover shadow-[0_12px_24px_-12px_rgba(78,29,21,0.34)]"
+              />
+              {/* Two Real Groom & Bride Prints Tucked Inside Cotton V-Pocket */}
+              <div
+                style={{ clipPath: 'inset(-220% -35% 0% -35%)' }}
+                className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center"
+              >
+                <div
+                  style={{ transform: 'translate3d(-32%, -42%, 0) rotate(-8deg)' }}
+                  className="absolute w-[42%] rounded-[1.5px] border border-[#C9B8A3]/80 bg-[#FFFDF9] p-[2px] pb-1.5 shadow-sm"
+                >
+                  <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={template.preset.groom?.avatarUrl || '/images/vn-wedding/groom-vest-classic.webp'}
+                      alt={groomName}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+                <div
+                  style={{ transform: 'translate3d(32%, -36%, 0) rotate(8deg)' }}
+                  className="absolute w-[42%] rounded-[1.5px] border border-[#C9B8A3]/80 bg-[#FFFDF9] p-[2px] pb-1.5 shadow-sm"
+                >
+                  <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={template.preset.bride?.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp'}
+                      alt={brideName}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+              {/* Front V-Cut Cotton Pocket */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/sketchbook-love/sketch-env-front-pocket-v2.webp"
+                alt="Phong bì cotton"
+                className="pointer-events-none relative z-20 h-full w-full rounded-[3px] object-cover"
+              />
+              {/* Espresso-Burgundy Wax Seal */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/sketchbook-love/espresso-wax-seal-rgba.webp"
+                alt=""
+                className={`pointer-events-none absolute left-1/2 top-[56%] z-30 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_4px_6px_rgba(64,20,14,0.32)] ${
+                  compact ? 'h-6 w-6' : 'h-8 w-8'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Date & Tag */}
+          <div className="relative z-10 flex flex-col items-center pb-0.5">
+            <p className="text-[6.5px] font-semibold tracking-[0.22em] text-[#7D4A3F]">
+              10 · 07 · 2027
+            </p>
+            <span
+              className={`mt-1 inline-flex rounded-full bg-[#561A14] px-2.5 py-0.5 font-semibold tracking-[0.14em] text-[#FDFBF4] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              PHONG BÌ COTTON · VẼ TAY
+            </span>
           </div>
         </div>
       )}

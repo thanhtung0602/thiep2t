@@ -58,6 +58,8 @@ const ENV_CAVITY_IMG = '/images/sketchbook-love/sketch-env-cavity.webp';
 const ENV_FRONT_POCKET_IMG = '/images/sketchbook-love/sketch-env-front-pocket-v2.webp';
 const ENV_FLAP_IMG = '/images/sketchbook-love/sketch-env-flap.webp';
 const ESPRESSO_WAX_SEAL = '/images/sketchbook-love/espresso-wax-seal-rgba.webp';
+const GROOM_FRAME_SKETCH_RGBA = '/images/sketchbook-love/groom-frame-sketch-rgba.webp';
+const BRIDE_FRAME_SKETCH_RGBA = '/images/sketchbook-love/bride-frame-sketch-rgba.webp';
 
 const DEFAULT_SKETCH_GALLERY = [
   '/images/vn-wedding/couple-studio-ivory.webp',
@@ -1391,188 +1393,143 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                   </div>
                 </div>
 
-                {/* SIGNATURE HAND-DRAWN GROOM & BRIDE WITH CIRCULAR STUDIO-EDITABLE PORTRAITS! */}
-                <div className="relative z-10 mt-6 grid grid-cols-2 items-end gap-2">
-                  {/* LEFT: GROOM CIRCULAR PORTRAIT OVER HAND-DRAWN PLAID SUIT */}
-                  <div className="relative flex flex-col items-center">
+                {/* SIGNATURE HAND-DRAWN WATERCOLOR GROOM & BRIDE HOLDING BEVELED WOODEN FRAMES WITH LIVE STUDIO PHOTOS! */}
+                <div className="relative z-10 mt-5 grid grid-cols-2 items-end gap-1">
+                  {/* Soft Dreamy Buttercream Heart Aura Glowing Gently Behind the Couple */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 68% 64% at 50% 48%, rgba(244,232,198,0.68) 0%, rgba(244,232,198,0) 72%)',
+                    }}
+                    className="pointer-events-none absolute -inset-x-2 inset-y-0 z-0"
+                  />
+
+                  {/* LEFT: GROOM WATERCOLOR SUIT & BOW TIE HOLDING WOODEN FRAME */}
+                  <div className="relative z-10 flex flex-col items-center">
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mb-1.5 text-[24px] leading-tight text-[#4E1D15]"
+                      className="mb-0.5 text-[24px] leading-tight text-[#4E1D15]"
                     >
                       {groomShort}
                     </p>
 
-                    <div className="relative w-full max-w-[186px]">
-                      {/* Editable Circular Groom Portrait Medallion */}
-                      <div
-                        data-image-asset="groom-avatar"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() =>
-                          isEditing && onSelectImageAsset
-                            ? onSelectImageAsset('groom-avatar')
-                            : setLightboxIdx(0)
+                    <div
+                      data-image-asset="groom-avatar"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() =>
+                        isEditing && onSelectImageAsset
+                          ? onSelectImageAsset('groom-avatar')
+                          : setLightboxIdx(0)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (isEditing && onSelectImageAsset) onSelectImageAsset('groom-avatar');
+                          else setLightboxIdx(0);
                         }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            if (isEditing && onSelectImageAsset) onSelectImageAsset('groom-avatar');
-                            else setLightboxIdx(0);
-                          }
+                      }}
+                      className="group relative aspect-[541/760] w-full max-w-[196px] cursor-pointer select-none focus:outline-none"
+                    >
+                      {/* Live Studio-Editable Groom Photo Positioned Precisely Behind the Tilted Wooden Frame Window */}
+                      <div
+                        style={{
+                          left: '31.4%',
+                          top: '6.8%',
+                          width: '40.0%',
+                          height: '35.2%',
+                          transform: 'rotate(3.6deg)',
                         }}
-                        className="group relative z-20 mx-auto aspect-square w-[64%] cursor-pointer rounded-full border-[2px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_8px_18px_-10px_rgba(78,29,21,0.32)]"
+                        className="absolute z-10 overflow-hidden bg-[#ECE5DA]"
                       >
-                        <div className="h-full w-full overflow-hidden rounded-full border border-[#4E1D15]/35 bg-[#ECE5DA]">
-                          <img
-                            src={groomAvatar}
-                            alt={`Chú rể ${groomShort}`}
-                            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
-                          />
-                        </div>
-                        {isEditing && onSelectImageAsset && (
-                          <span
-                            data-studio-chrome="true"
-                            className="absolute right-0.5 top-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
-                          >
-                            <Camera className="h-2.5 w-2.5" /> Đổi
-                          </span>
-                        )}
+                        <img
+                          src={groomAvatar}
+                          alt={`Chú rể ${groomShort}`}
+                          className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+                        />
                       </div>
 
-                      {/* Hand-Drawn Ink Groom Plaid Jacket Cradling Circular Portrait (Pure SVG!) */}
-                      <svg
-                        viewBox="0 0 180 106"
-                        fill="none"
-                        aria-hidden="true"
-                        className="pointer-events-none relative z-10 -mt-5 w-full overflow-visible"
-                      >
-                        {/* Natural curved tailored shoulders meeting the circular portrait cleanly */}
-                        <path
-                          d="M52 24 C36 28, 22 42, 18 70 L18 100 L44 100 L48 70 L52 102 L128 102 L132 70 L136 100 L162 100 L162 70 C158 42, 144 28, 128 24 C114 34, 66 34, 52 24 Z"
-                          fill="#D4BEB0"
-                          fillOpacity="0.48"
-                          stroke="#4E1D15"
-                          strokeWidth="1.4"
-                          strokeLinejoin="round"
-                        />
-                        {/* Subtle Hand-Drawn Plaid Lines */}
-                        <path
-                          d="M28 50 H152 M22 68 H158 M20 86 H160 M66 34 V101 M114 34 V101"
-                          stroke="#4E1D15"
-                          strokeWidth="0.6"
-                          strokeOpacity="0.32"
-                        />
-                        {/* Crisp White Shirt V-Neck, Tie & Lapels */}
-                        <path
-                          d="M72 28 L90 74 L108 28 Z"
-                          fill="#FFFDF8"
-                          stroke="#4E1D15"
-                          strokeWidth="1.35"
-                        />
-                        <path
-                          d="M62 30 L74 72 L90 74 M118 30 L106 72 L90 74"
-                          stroke="#4E1D15"
-                          strokeWidth="1.35"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M87 38 L93 38 L91 60 L89 60 Z"
-                          stroke="#4E1D15"
-                          strokeWidth="1.2"
-                          fill="#8C594E"
-                          fillOpacity="0.45"
-                        />
-                        <circle cx="90" cy="84" r="1.7" fill="#4E1D15" />
-                        <circle cx="90" cy="94" r="1.7" fill="#4E1D15" />
-                      </svg>
+                      {/* Transparent RGBA Watercolor & Ink Groom Illustration Overlapping In Front (Frame + Fingers!) */}
+                      <img
+                        src={GROOM_FRAME_SKETCH_RGBA}
+                        alt=""
+                        draggable={false}
+                        className="pointer-events-none relative z-20 h-full w-full object-contain"
+                      />
+
+                      {isEditing && onSelectImageAsset && (
+                        <span
+                          data-studio-chrome="true"
+                          className="absolute right-[26%] top-[9%] z-30 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
+                        >
+                          <Camera className="h-2.5 w-2.5" /> Đổi
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  {/* RIGHT: BRIDE CIRCULAR PORTRAIT OVER HAND-DRAWN WEDDING GOWN */}
-                  <div className="relative flex flex-col items-center">
+                  {/* RIGHT: BRIDE FINE-INK SWEETHEART GOWN HOLDING WOODEN FRAME */}
+                  <div className="relative z-10 flex flex-col items-center">
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mb-1.5 text-[24px] leading-tight text-[#4E1D15]"
+                      className="mb-0.5 text-[24px] leading-tight text-[#4E1D15]"
                     >
                       {brideShort}
                     </p>
 
-                    <div className="relative w-full max-w-[186px]">
-                      {/* Editable Circular Bride Portrait Medallion */}
-                      <div
-                        data-image-asset="bride-avatar"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() =>
-                          isEditing && onSelectImageAsset
-                            ? onSelectImageAsset('bride-avatar')
-                            : setLightboxIdx(1)
+                    <div
+                      data-image-asset="bride-avatar"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() =>
+                        isEditing && onSelectImageAsset
+                          ? onSelectImageAsset('bride-avatar')
+                          : setLightboxIdx(1)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (isEditing && onSelectImageAsset) onSelectImageAsset('bride-avatar');
+                          else setLightboxIdx(1);
                         }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            if (isEditing && onSelectImageAsset) onSelectImageAsset('bride-avatar');
-                            else setLightboxIdx(1);
-                          }
+                      }}
+                      className="group relative aspect-[529/760] w-full max-w-[192px] cursor-pointer select-none focus:outline-none"
+                    >
+                      {/* Live Studio-Editable Bride Photo Positioned Precisely Behind the Tilted Wooden Frame Window */}
+                      <div
+                        style={{
+                          left: '24.2%',
+                          top: '7.8%',
+                          width: '49.2%',
+                          height: '28.0%',
+                          transform: 'rotate(-4.8deg)',
                         }}
-                        className="group relative z-20 mx-auto aspect-square w-[64%] cursor-pointer rounded-full border-[2px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_8px_18px_-10px_rgba(78,29,21,0.32)]"
+                        className="absolute z-10 overflow-hidden bg-[#ECE5DA]"
                       >
-                        <div className="h-full w-full overflow-hidden rounded-full border border-[#4E1D15]/35 bg-[#ECE5DA]">
-                          <img
-                            src={brideAvatar}
-                            alt={`Cô dâu ${brideShort}`}
-                            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
-                          />
-                        </div>
-                        {isEditing && onSelectImageAsset && (
-                          <span
-                            data-studio-chrome="true"
-                            className="absolute right-0.5 top-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
-                          >
-                            <Camera className="h-2.5 w-2.5" /> Đổi
-                          </span>
-                        )}
+                        <img
+                          src={brideAvatar}
+                          alt={`Cô dâu ${brideShort}`}
+                          className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+                        />
                       </div>
 
-                      {/* Hand-Drawn Ink Bride Delicate Shoulders & Flowing Gown Cradling Circular Portrait (Pure SVG!) */}
-                      <svg
-                        viewBox="0 0 180 106"
-                        fill="none"
-                        aria-hidden="true"
-                        className="pointer-events-none relative z-10 -mt-5 w-full overflow-visible"
-                      >
-                        {/* Graceful off-shoulder sleeves & slender arms */}
-                        <path
-                          d="M58 34 C42 36, 32 48, 34 68 C36 78, 44 82, 52 74"
-                          stroke="#4E1D15"
-                          strokeWidth="1.35"
-                          strokeLinecap="round"
-                        />
-                        <path
-                          d="M122 34 C138 36, 148 48, 146 68 C144 78, 136 82, 128 74"
-                          stroke="#4E1D15"
-                          strokeWidth="1.35"
-                          strokeLinecap="round"
-                        />
-                        {/* Sweetheart Bridal Bodice & Flowing Skirt */}
-                        <path
-                          d="M56 40 C65 34, 78 34, 90 43 C102 34, 115 34, 124 40 L120 74 C131 82, 137 91, 141 102 H39 C43 91, 49 82, 60 74 Z"
-                          fill="#FFFDF8"
-                          fillOpacity="0.86"
-                          stroke="#4E1D15"
-                          strokeWidth="1.4"
-                          strokeLinejoin="round"
-                        />
-                        {/* Waistline & soft pleated skirt ink strokes */}
-                        <path d="M60 74 C76 77, 104 77, 120 74" stroke="#4E1D15" strokeWidth="1.2" />
-                        <path
-                          d="M68 78 L62 100 M82 79 L80 101 M98 79 L100 101 M112 78 L118 100"
-                          stroke="#4E1D15"
-                          strokeWidth="1"
-                          strokeOpacity="0.65"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                      {/* Transparent RGBA Watercolor & Ink Bride Illustration Overlapping In Front (Frame + Fingers!) */}
+                      <img
+                        src={BRIDE_FRAME_SKETCH_RGBA}
+                        alt=""
+                        draggable={false}
+                        className="pointer-events-none relative z-20 h-full w-full object-contain"
+                      />
+
+                      {isEditing && onSelectImageAsset && (
+                        <span
+                          data-studio-chrome="true"
+                          className="absolute right-[24%] top-[9%] z-30 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
+                        >
+                          <Camera className="h-2.5 w-2.5" /> Đổi
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

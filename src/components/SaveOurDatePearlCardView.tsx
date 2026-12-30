@@ -53,7 +53,7 @@ export interface SaveOurDatePearlCardViewProps {
   ) => void;
 }
 
-const PEARL_COTTON_BG = '/images/save-our-date-pearl/alabaster-sunlit-cotton.webp';
+const PEARL_COTTON_BG = '/images/save-our-date-pearl/alabaster-cotton-seamless-v2.webp';
 const SUNLIT_LINEN_BG = '/images/save-our-date-pearl/sunlit-linen-drape.webp';
 const BRASS_WAX_SEAL_RGBA = '/images/champagne-classic/champagne-wax-seal-rgba.webp';
 
@@ -873,23 +873,30 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
 
     return (
       <div
-        ref={rootRef}
-        data-studio-card-root="true"
-        style={{
-          backgroundColor: '#F6F5F2',
-          backgroundImage: `url("${PEARL_COTTON_BG}")`,
-          backgroundSize: '100% auto',
-          backgroundRepeat: 'repeat-y',
-          backgroundPosition: 'top center',
-          fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
-          color: '#262321',
-        }}
-        className={`relative mx-auto w-full overflow-x-clip ${
+        className={
           isMobileFrame
-            ? 'max-w-full'
-            : 'max-w-[448px] shadow-[0_28px_72px_-24px_rgba(44,36,28,0.24)]'
-        } ${!isOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}
+            ? 'w-full'
+            : 'min-h-[100dvh] w-full bg-gradient-to-b from-[#E7E3DC] via-[#ECE8E1] to-[#E5E1D9]'
+        }
       >
+        <div
+          ref={rootRef}
+          data-studio-card-root="true"
+          style={{
+            backgroundColor: '#F6F4F0',
+            backgroundImage: `url("${PEARL_COTTON_BG}")`,
+            backgroundSize: '320px 320px',
+            backgroundRepeat: 'repeat',
+            backgroundPosition: 'top center',
+            fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+            color: '#262321',
+          }}
+          className={`relative mx-auto w-full overflow-x-clip ${
+            isMobileFrame
+              ? 'max-w-full'
+              : 'max-w-[448px] shadow-[0_28px_72px_-24px_rgba(44,36,28,0.24)]'
+          } ${!isOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}
+        >
         <style>{PEARL_KEYFRAMES}</style>
 
         {/* Studio Universal Direct Click-to-Edit Text Layer */}
@@ -1218,7 +1225,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
             opacity: isOpen || isDissolving ? 1 : 0,
             transition: reducedMotion ? 'none' : 'opacity 640ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className={`relative z-10 pb-24 ${
+          className={`relative z-10 pb-10 ${
             !isOpen && !isDissolving
               ? 'pointer-events-none invisible select-none'
               : !isOpen
@@ -1728,7 +1735,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
                 </div>
 
                 {/* Balanced 6-Photo Editorial Grid (ZERO gaps, clean uniform aspect ratios!) */}
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="mx-auto mt-4 grid max-w-[344px] grid-cols-2 gap-3">
                   {galleryPhotos.map((photoUrl, idx) => (
                     <div
                       key={`${photoUrl}-${idx}`}
@@ -1747,19 +1754,21 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
                           else setLightboxIdx(idx);
                         }
                       }}
-                      className="group relative aspect-[3/3.9] cursor-pointer overflow-hidden rounded-[5px] bg-[#ECE8E1]"
+                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[6px] border border-[#B89B67]/28 bg-[#ECE8E1] p-1 shadow-[0_10px_24px_-16px_rgba(44,36,28,0.22)]"
                     >
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={photoUrl}
-                        alt={`Ảnh cưới ${idx + 1}`}
-                        className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
-                      />
+                      <div className="h-full w-full overflow-hidden rounded-[4px] bg-[#ECE8E1]">
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={photoUrl}
+                          alt={`Ảnh cưới ${idx + 1}`}
+                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                        />
+                      </div>
                       {isEditing && onSelectImageAsset && (
                         <span
                           data-studio-chrome="true"
-                          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
                         >
                           <Camera className="h-2.5 w-2.5" /> Đổi
                         </span>
@@ -2113,6 +2122,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
             />
           </Suspense>
         )}
+        </div>
       </div>
     );
   }

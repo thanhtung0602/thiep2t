@@ -56,7 +56,7 @@ export interface LuaNangRingCardViewProps {
 const SOLITAIRE_RING_RGBA = '/images/lua-nang-ring/solitaire-diamond-ring-rgba.webp';
 const SOLITAIRE_RING_CROWN_RGBA = '/images/lua-nang-ring/solitaire-ring-crown-rgba.webp';
 const SOLITAIRE_RING_BACK_RGBA = '/images/lua-nang-ring/solitaire-ring-back-rgba.webp';
-const LUA_NANG_SILK_BG = '/images/lua-nang-ring/lua-nang-silk-paper.webp';
+const LUA_NANG_SILK_BG = '/images/lua-nang-ring/lua-nang-silk-seamless-v2.webp';
 const SUNLIT_DRAPE_BG = '/images/save-our-date-pearl/sunlit-linen-drape.webp';
 
 const DEFAULT_LUA_NANG_GALLERY = [
@@ -129,26 +129,43 @@ const AMBIENT_SUN_DUST = [
   { left: '80%', top: '76%', size: 4, dur: 4.8, delay: 0.5 },
 ];
 
+type RingPathMode = 'margin-right' | 'margin-left' | 'soft-right' | 'soft-left' | 'direct';
+
 interface RingWaypointConfig {
   dockId: string;
   rotX: number;
   rotY: number;
   rotZ: number;
   scale: number;
-  swingDir: number; // +1 sweeps gracefully right between docks, -1 sweeps left
+  offsetY?: number;
+  calmIdle?: boolean;
+  /** Path shape when gliding OUT of this dock to the next dock (margin-* hugs outer silk rail so photos are NEVER covered!) */
+  pathMode: RingPathMode;
   /** Extra 360° pirouette turn performed while gliding out of this dock to the next */
   spinOutDeg: number;
 }
 
 const RING_WAYPOINT_CONFIGS: RingWaypointConfig[] = [
-  { dockId: 'hero', rotX: 8, rotY: 0, rotZ: 0, scale: 1.06, swingDir: 1, spinOutDeg: 0 },
-  { dockId: 'couple', rotX: 14, rotY: -22, rotZ: -3, scale: 0.92, swingDir: -1, spinOutDeg: 360 },
-  { dockId: 'story', rotX: 20, rotY: 24, rotZ: 4, scale: 0.88, swingDir: 1, spinOutDeg: 0 },
-  { dockId: 'countdown', rotX: 16, rotY: -26, rotZ: -4, scale: 0.9, swingDir: -1, spinOutDeg: -360 },
-  { dockId: 'events', rotX: 22, rotY: 22, rotZ: 3, scale: 0.88, swingDir: 1, spinOutDeg: 0 },
-  { dockId: 'gallery', rotX: 15, rotY: -24, rotZ: -3, scale: 0.88, swingDir: -1, spinOutDeg: 0 },
-  { dockId: 'rsvp', rotX: 18, rotY: 20, rotZ: 3, scale: 0.88, swingDir: 1, spinOutDeg: 360 },
-  { dockId: 'footer', rotX: 10, rotY: 0, rotZ: 0, scale: 1.14, swingDir: 0, spinOutDeg: 0 },
+  { dockId: 'hero', rotX: 8, rotY: 0, rotZ: 0, scale: 1.04, pathMode: 'margin-right', spinOutDeg: 0 },
+  { dockId: 'couple', rotX: 14, rotY: -18, rotZ: -2, scale: 0.9, pathMode: 'soft-left', spinOutDeg: 360 },
+  { dockId: 'story', rotX: 18, rotY: 20, rotZ: 3, scale: 0.86, pathMode: 'margin-left', spinOutDeg: 0 },
+  { dockId: 'countdown', rotX: 14, rotY: -16, rotZ: -2, scale: 0.86, pathMode: 'direct', spinOutDeg: 0 },
+  // Flies directly onto the exact wedding date cell in the calendar so the hollow platinum band circles the date!
+  {
+    dockId: 'calendar-day',
+    rotX: 4,
+    rotY: 0,
+    rotZ: 0,
+    scale: 0.72,
+    offsetY: -7,
+    calmIdle: true,
+    pathMode: 'soft-left',
+    spinOutDeg: -360,
+  },
+  { dockId: 'events', rotX: 18, rotY: 20, rotZ: 2, scale: 0.86, pathMode: 'soft-right', spinOutDeg: 0 },
+  { dockId: 'gallery', rotX: 14, rotY: -18, rotZ: -2, scale: 0.86, pathMode: 'margin-right', spinOutDeg: 0 },
+  { dockId: 'rsvp', rotX: 16, rotY: 18, rotZ: 2, scale: 0.86, pathMode: 'soft-left', spinOutDeg: 360 },
+  { dockId: 'footer', rotX: 10, rotY: 0, rotZ: 0, scale: 1.12, pathMode: 'direct', spinOutDeg: 0 },
 ];
 
 interface MeasuredRingPoint {
@@ -159,7 +176,8 @@ interface MeasuredRingPoint {
   rotY: number;
   rotZ: number;
   scale: number;
-  swingDir: number;
+  calmIdle: boolean;
+  pathMode: RingPathMode;
   spinOutDeg: number;
 }
 
@@ -817,15 +835,11 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     // =========================================================================
     // PIXEL-EXACT 120FPS 3D MULTI-ANGLE TRAVELING DIAMOND RING ENGINE
-    // - scrollY = 0  -> LOCKED DEAD-CENTER in Hero Dock #0 with living 3D sway!
-    // - Scrolling    -> Sweeps in S-arcs with real 3/4 3D turns & 360° pirouettes!
-    // - Volumetric   -> Raised diamond crown + 5 platinum depth slices + reverse face
-    // - Grounded     -> Reactive sunlit shadow tracking 3D pitch, yaw & float height
+    // - scrollY = 0     -> LOCKED DEAD-CENTER in Hero Dock #0
+    // - Photo sections  -> Cubic Bezier hugs outer silk margin (NEVER covers photos!)
+    // - Calendar day    -> Swoops straight onto the exact wedding date cell (e.g. 20/21)!
+    // - Volumetric 3D   -> Raised diamond crown + 5 platinum depth slices + reverse face
     // =========================================================================
-    const [silkTrailSvgPath, setSilkTrailSvgPath] = useState<string>('');
-    const [cardHeightPx, setCardHeightPx] = useState<number>(3800);
-    const [cardWidthPx, setCardWidthPx] = useState<number>(448);
-
     useEffect(() => {
       if (!isOpen) return;
       const rootEl = rootRef.current;
@@ -844,7 +858,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         rotX: 8,
         rotY: 0,
         rotZ: 0,
-        scale: 1.06,
+        scale: 1.04,
+        idleWeight: 1,
         initialized: false,
       };
       const target = {
@@ -853,7 +868,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         rotX: 8,
         rotY: 0,
         rotZ: 0,
-        scale: 1.06,
+        scale: 1.04,
+        idleWeight: 1,
       };
 
       const getScrollContainer = (): HTMLElement | null => {
@@ -892,7 +908,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         );
 
         for (let i = 1; i < lastIdx; i++) {
-          const ideal = cardTopInScroll + pts[i].y - viewportH * 0.42;
+          const focalFraction = pts[i].dockId === 'calendar-day' ? 0.52 : 0.4;
+          const ideal = cardTopInScroll + pts[i].y - viewportH * focalFraction;
           const minAllowed = anchors[i - 1] + 20;
           const maxAllowed = anchors[lastIdx] - 20 * (lastIdx - i);
           anchors[i] = Math.max(minAllowed, Math.min(maxAllowed, ideal));
@@ -915,33 +932,18 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           measured.push({
             dockId: cfg.dockId,
             x: dr.left - rootRect.left + dr.width / 2,
-            y: dr.top - rootRect.top + dr.height / 2,
+            y: dr.top - rootRect.top + dr.height / 2 + (cfg.offsetY || 0),
             rotX: cfg.rotX,
             rotY: cfg.rotY,
             rotZ: cfg.rotZ,
             scale: cfg.scale,
-            swingDir: cfg.swingDir,
+            calmIdle: Boolean(cfg.calmIdle),
+            pathMode: cfg.pathMode,
             spinOutDeg: cfg.spinOutDeg,
           });
         }
         waypoints = measured;
         scrollAnchors = computeScrollAnchors(measured, rootRect);
-
-        setCardWidthPx(Math.round(rootRect.width));
-        setCardHeightPx(Math.round(rootEl.scrollHeight || rootRect.height));
-
-        if (measured.length >= 2) {
-          const swingAmp = Math.min(118, rootRect.width * 0.3);
-          let d = `M ${measured[0].x.toFixed(1)} ${measured[0].y.toFixed(1)}`;
-          for (let i = 0; i < measured.length - 1; i++) {
-            const a = measured[i];
-            const b = measured[i + 1];
-            const midY = (a.y + b.y) * 0.5;
-            const ctrlX = (a.x + b.x) * 0.5 + a.swingDir * swingAmp;
-            d += ` Q ${ctrlX.toFixed(1)} ${midY.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-          }
-          setSilkTrailSvgPath(d);
-        }
       };
 
       const computeTargetFromScroll = () => {
@@ -957,12 +959,12 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           target.rotY = waypoints[0].rotY;
           target.rotZ = waypoints[0].rotZ;
           target.scale = waypoints[0].scale;
+          target.idleWeight = waypoints[0].calmIdle ? 0.3 : 1;
           return;
         }
 
         const lastIdx = waypoints.length - 1;
         if (scrollTop >= scrollAnchors[lastIdx] - 1) {
-          // Accumulate total completed 360° spins so there's zero unwind jump at bottom!
           let totalSpins = 0;
           for (let i = 0; i < lastIdx; i++) totalSpins += waypoints[i].spinOutDeg;
           target.x = waypoints[lastIdx].x;
@@ -971,6 +973,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           target.rotY = waypoints[lastIdx].rotY + totalSpins;
           target.rotZ = waypoints[lastIdx].rotZ;
           target.scale = waypoints[lastIdx].scale;
+          target.idleWeight = waypoints[lastIdx].calmIdle ? 0.3 : 1;
           return;
         }
 
@@ -990,41 +993,76 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         const span = Math.max(1, scrollAnchors[segIdx + 1] - scrollAnchors[segIdx]);
         const rawT = Math.max(0, Math.min(1, (scrollTop - scrollAnchors[segIdx]) / span));
 
-        // Gentle dwell at each dock sanctuary
-        const activeT = Math.max(0, Math.min(1, (rawT - 0.06) / 0.88));
+        // Gentle dwell at sanctuaries (extra-clear dwell when landing on calendar wedding day!)
+        const dwellEdge = a.dockId === 'calendar-day' || b.dockId === 'calendar-day' ? 0.1 : 0.06;
+        const activeT = Math.max(0, Math.min(1, (rawT - dwellEdge) / (1 - dwellEdge * 2)));
         const e = activeT * activeT * activeT * (activeT * (activeT * 6 - 15) + 10);
+        const u = 1 - e;
 
-        // Quadratic Bezier S-curve sweep around content
-        const swingAmp = Math.min(118, rootWidth * 0.3);
-        const midX = (a.x + b.x) * 0.5 + a.swingDir * swingAmp;
-        const midY = (a.y + b.y) * 0.5;
-        const oneMinusE = 1 - e;
+        // Cubic Bezier curve: margin-* segments hug the outer open silk rail so photos are NEVER covered!
+        let c1x = a.x;
+        let c2x = b.x;
+        const c1y = a.y + (b.y - a.y) * 0.24;
+        const c2y = a.y + (b.y - a.y) * 0.76;
+        let bankSign = 0;
+        let isMarginHug = false;
 
-        const bezX = oneMinusE * oneMinusE * a.x + 2 * oneMinusE * e * midX + e * e * b.x;
-        const bezY = oneMinusE * oneMinusE * a.y + 2 * oneMinusE * e * midY + e * e * b.y;
+        if (a.pathMode === 'margin-right') {
+          const railX = rootWidth - 26;
+          c1x = railX;
+          c2x = railX;
+          bankSign = 1;
+          isMarginHug = true;
+        } else if (a.pathMode === 'margin-left') {
+          const railX = 26;
+          c1x = railX;
+          c2x = railX;
+          bankSign = -1;
+          isMarginHug = true;
+        } else if (a.pathMode === 'soft-right') {
+          const railX = Math.min(rootWidth - 36, (a.x + b.x) * 0.5 + Math.min(82, rootWidth * 0.2));
+          c1x = railX;
+          c2x = railX;
+          bankSign = 1;
+        } else if (a.pathMode === 'soft-left') {
+          const railX = Math.max(36, (a.x + b.x) * 0.5 - Math.min(82, rootWidth * 0.2));
+          c1x = railX;
+          c2x = railX;
+          bankSign = -1;
+        }
+
+        const bezX =
+          u * u * u * a.x + 3 * u * u * e * c1x + 3 * u * e * e * c2x + e * e * e * b.x;
+        const bezY =
+          u * u * u * a.y + 3 * u * u * e * c1y + 3 * u * e * e * c2y + e * e * e * b.y;
 
         const arcPulse = Math.sin(e * Math.PI);
-        // Sculptural 3/4 banking + smooth 360° pirouette spins along designated segments!
-        const bankYaw = arcPulse * a.swingDir * 44;
-        const bankPitch = arcPulse * 14;
-        const bankRoll = arcPulse * a.swingDir * 14;
+        const bankYaw = arcPulse * bankSign * (isMarginHug ? 42 : 28);
+        const bankPitch = arcPulse * 12;
+        const bankRoll = arcPulse * bankSign * 12;
         const segSpin = a.spinOutDeg * e;
+
+        // Gracefully slim down along photo margins so the ring looks like a delicate floating jewel!
+        const marginScaleDip = isMarginHug ? arcPulse * 0.3 : arcPulse * 0.08;
 
         target.x = bezX;
         target.y = bezY;
         target.rotX = a.rotX + (b.rotX - a.rotX) * e + bankPitch;
         target.rotY = priorSpins + a.rotY + (b.rotY - a.rotY) * e + bankYaw + segSpin;
         target.rotZ = a.rotZ + (b.rotZ - a.rotZ) * e + bankRoll;
-        target.scale = a.scale + (b.scale - a.scale) * e - arcPulse * 0.06;
+        target.scale = Math.max(0.56, a.scale + (b.scale - a.scale) * e - marginScaleDip);
+        const wA = a.calmIdle ? 0.28 : 1;
+        const wB = b.calmIdle ? 0.28 : 1;
+        target.idleWeight = wA + (wB - wA) * e;
       };
 
       const applyTransform = (nowMs: number) => {
         const sec = (nowMs - startTs) * 0.001;
-        // Living multi-axis jewelry sway even while resting at a dock (NEVER stuck flat on 1 face!)
-        const idleFloatY = reducedMotion ? 0 : Math.sin(sec * 1.55) * 3.2;
-        const idleYaw = reducedMotion ? 0 : Math.sin(sec * 1.05) * 22;
-        const idlePitch = reducedMotion ? 0 : Math.cos(sec * 0.82) * 9;
-        const idleRoll = reducedMotion ? 0 : Math.sin(sec * 0.92) * 3.5;
+        const iw = cur.idleWeight;
+        const idleFloatY = reducedMotion ? 0 : Math.sin(sec * 1.55) * 3.0 * iw;
+        const idleYaw = reducedMotion ? 0 : Math.sin(sec * 1.05) * 21 * iw;
+        const idlePitch = reducedMotion ? 0 : Math.cos(sec * 0.82) * 8.5 * iw;
+        const idleRoll = reducedMotion ? 0 : Math.sin(sec * 0.92) * 3.2 * iw;
 
         const finalX = cur.x;
         const finalY = cur.y + idleFloatY;
@@ -1032,13 +1070,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         const finalRotY = cur.rotY + idleYaw;
         const finalRotZ = cur.rotZ + idleRoll;
 
-        // Outer positioning container (2D coordinates + scale)
         ringEl.style.transform = `translate3d(${finalX.toFixed(2)}px, ${finalY.toFixed(2)}px, 0) translate(-50%, -50%) scale(${cur.scale.toFixed(3)})`;
-
-        // Inner volumetric 3D jewelry assembly (real perspective yaw/pitch/roll!)
         innerEl.style.transform = `perspective(700px) rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg)`;
 
-        // Reactive sunlit ground shadow shifting with 3D yaw & float height
         if (ringShadowRef.current) {
           const radY = (finalRotY * Math.PI) / 180;
           const cosAbs = Math.abs(Math.cos(radY));
@@ -1046,10 +1080,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           const shadowShiftX = Math.sin(radY) * 8;
           const liftFactor = 1 - idleFloatY * 0.025;
           ringShadowRef.current.style.transform = `translate3d(${shadowShiftX.toFixed(1)}px, 0, 0) scaleX(${(shadowScaleX * liftFactor).toFixed(3)}) scaleY(${liftFactor.toFixed(3)})`;
-          ringShadowRef.current.style.opacity = String(0.24 + cosAbs * 0.14);
+          ringShadowRef.current.style.opacity = String((0.22 + cosAbs * 0.14) * (0.45 + iw * 0.55));
         }
 
-        // Reactive diamond prism sparkle intensity driven by angular & scroll velocity
         const velocity = Math.min(
           1,
           (Math.hypot(target.x - cur.x, target.y - cur.y) + Math.abs(target.rotY - cur.rotY) * 0.4) /
@@ -1075,6 +1108,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           cur.rotY = target.rotY;
           cur.rotZ = target.rotZ;
           cur.scale = target.scale;
+          cur.idleWeight = target.idleWeight;
           cur.initialized = true;
           applyTransform(nowMs);
           return;
@@ -1087,9 +1121,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         cur.rotY += (target.rotY - cur.rotY) * damp;
         cur.rotZ += (target.rotZ - cur.rotZ) * damp;
         cur.scale += (target.scale - cur.scale) * damp;
+        cur.idleWeight += (target.idleWeight - cur.idleWeight) * damp;
         applyTransform(nowMs);
 
-        // Keep continuous living 3D sway smoothly running while tab is visible
         if (!document.hidden) {
           rafId = window.requestAnimationFrame(tick);
         }
@@ -1105,6 +1139,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           cur.rotY = target.rotY;
           cur.rotZ = target.rotZ;
           cur.scale = target.scale;
+          cur.idleWeight = target.idleWeight;
           cur.initialized = true;
           applyTransform(performance.now());
           return;
@@ -1123,6 +1158,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         cur.rotY = target.rotY;
         cur.rotZ = target.rotZ;
         cur.scale = target.scale;
+        cur.idleWeight = target.idleWeight;
         cur.initialized = true;
         applyTransform(performance.now());
         ensureLoop();
@@ -1197,7 +1233,15 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         sc?.removeEventListener('scroll', onScroll);
         ro?.disconnect();
       };
-    }, [isOpen, reducedMotion, scrollContainerRef, card.customDesign?.hiddenSections]);
+    }, [
+      isOpen,
+      reducedMotion,
+      scrollContainerRef,
+      card.customDesign?.hiddenSections,
+      dateParts.day,
+      dateParts.month,
+      dateParts.year,
+    ]);
 
     // Direct Studio Text Editing Sync
     const resolvedSubControls: SubElementControls = useMemo(
@@ -1371,8 +1415,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           style={{
             backgroundColor: '#FAF2E6',
             backgroundImage: `url("${LUA_NANG_SILK_BG}")`,
-            backgroundSize: '100% auto',
-            backgroundRepeat: 'repeat-y',
+            backgroundSize: '320px 320px',
+            backgroundRepeat: 'repeat',
             backgroundPosition: 'top center',
             fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
             color: '#3D2B1D',
@@ -1689,28 +1733,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         )}
 
         {/* ====================================================================
-            SUBTLE GOLDEN SILK CURVED PATH + PERSISTENT TRAVELING SOLITAIRE RING
+            PERSISTENT 3D MULTI-ANGLE TRAVELING SOLITAIRE DIAMOND RING
            ==================================================================== */}
-        {isOpen && silkTrailSvgPath && (
-          <svg
-            aria-hidden="true"
-            viewBox={`0 0 ${cardWidthPx} ${cardHeightPx}`}
-            width={cardWidthPx}
-            height={cardHeightPx}
-            fill="none"
-            className="pointer-events-none absolute left-0 top-0 z-[5] overflow-visible"
-          >
-            <path
-              d={silkTrailSvgPath}
-              stroke="#C59D58"
-              strokeWidth="1"
-              strokeOpacity="0.16"
-              strokeDasharray="3 7"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-
         {isOpen && (
           <div
             ref={travelingRingRef}
@@ -1770,7 +1794,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             opacity: isOpen || isFlying ? 1 : 0,
             transition: reducedMotion ? 'none' : 'opacity 620ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className={`relative z-10 pb-24 ${
+          className={`relative z-10 pb-10 ${
             !isOpen && !isFlying
               ? 'pointer-events-none invisible select-none'
               : !isOpen
@@ -1842,8 +1866,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 VÀO LÚC {banquetTime} · {venueName.split('—')[0].trim()}
               </p>
 
-              {/* Editorial Arched Portrait with Double-Gold Fine Hairline */}
-              <div className="relative z-10 mx-auto mt-6 max-w-[308px]">
+              {/* Editorial Arched Portrait with Clean Open Margins for the Ring Rail */}
+              <div className="relative z-10 mx-auto mt-6 max-w-[288px]">
                 <div
                   data-image-asset="hero"
                   role="button"
@@ -2050,57 +2074,36 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   ”
                 </blockquote>
 
-                {/* Magazine Editorial Photo Diptych (Staggered Tall + Framed) */}
-                <div className="mx-auto mt-7 grid max-w-[348px] grid-cols-12 items-end gap-3">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setLightboxIdx(1)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setLightboxIdx(1);
-                      }
-                    }}
-                    className="group col-span-7 aspect-[3/4] cursor-pointer overflow-hidden rounded-t-[90px] rounded-b-[6px] border border-[#C8A262]/45 p-1 shadow-[0_18px_36px_-22px_rgba(92,62,32,0.35)]"
-                  >
-                    <div className="h-full w-full overflow-hidden rounded-t-[84px] rounded-b-[4px] bg-[#EFE3CF]">
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={galleryPhotos[1] || heroPhoto}
-                        alt="Khoảnh khắc tình yêu 1"
-                        className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
-                      />
-                    </div>
-                  </div>
-                  <div className="col-span-5 space-y-2.5 text-left">
+                {/* Balanced Symmetrical 2-Photo Editorial Diptych (Clean Open Margins for Ring Rail!) */}
+                <div className="mx-auto mt-7 grid max-w-[304px] grid-cols-2 gap-3">
+                  {[
+                    { idx: 1, alt: 'Khoảnh khắc tình yêu 1' },
+                    { idx: 2, alt: 'Khoảnh khắc tình yêu 2' },
+                  ].map((item) => (
                     <div
+                      key={item.idx}
                       role="button"
                       tabIndex={0}
-                      onClick={() => setLightboxIdx(2)}
+                      onClick={() => setLightboxIdx(item.idx)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setLightboxIdx(2);
+                          setLightboxIdx(item.idx);
                         }
                       }}
-                      className="group aspect-[3/3.8] cursor-pointer overflow-hidden rounded-[6px] border border-[#C8A262]/45 p-1 shadow-[0_14px_28px_-18px_rgba(92,62,32,0.3)]"
+                      className="group aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/45 p-1 shadow-[0_14px_30px_-20px_rgba(92,62,32,0.32)]"
                     >
-                      <div className="h-full w-full overflow-hidden rounded-[4px] bg-[#EFE3CF]">
+                      <div className="h-full w-full overflow-hidden rounded-[5px] bg-[#EFE3CF]">
                         <img
                           loading="lazy"
                           decoding="async"
-                          src={galleryPhotos[2] || heroPhoto}
-                          alt="Khoảnh khắc tình yêu 2"
+                          src={galleryPhotos[item.idx] || heroPhoto}
+                          alt={item.alt}
                           className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
                         />
                       </div>
                     </div>
-                    <p className="pl-0.5 text-[9.5px] uppercase tracking-[0.2em] text-[#8E6C3E]">
-                      Forever Begins · {dateParts.year}
-                    </p>
-                  </div>
+                  ))}
                 </div>
 
                 {vipVideoEmbed && (
@@ -2174,41 +2177,35 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   </div>
                 )}
 
-                {/* Open-Air Calendar Grid Directly on Sunlit Silk */}
-                <div className="mx-auto mt-6 max-w-[320px]">
+                {/* Open-Air Calendar Grid — The Traveling Solitaire Diamond Ring Flies Onto the Exact Wedding Day! */}
+                <div className="mx-auto mt-6 max-w-[308px]">
                   <div className="grid grid-cols-7 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9C763B]">
                     {WEEKDAYS_VI.map((w) => (
                       <span key={w}>{w}</span>
                     ))}
                   </div>
-                  <div className="mt-2.5 grid grid-cols-7 gap-y-1.5 text-[12.5px] font-medium text-[#523D2B]">
+                  <div className="mt-2.5 grid grid-cols-7 gap-y-2.5 text-[12.5px] font-medium text-[#523D2B]">
                     {calendarCells.map((dayNum, idx) => {
                       const isWeddingDay = dayNum === dateParts.day;
                       return (
                         <div
                           key={idx}
-                          className="relative flex h-8 items-center justify-center tabular-nums"
+                          data-ring-dock={isWeddingDay ? 'calendar-day' : undefined}
+                          className="relative flex h-9 items-center justify-center tabular-nums"
                         >
                           {dayNum !== null && (
                             <>
                               {isWeddingDay && (
-                                <svg
-                                  viewBox="0 0 36 36"
-                                  fill="none"
+                                <span
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 m-auto h-8 w-8"
-                                >
-                                  <path
-                                    d="M19 4 C28 4, 33 10, 32 19 C31 27, 25 32, 16 32 C8 32, 4 26, 4 18 C4 10, 11 5, 21 5"
-                                    stroke="#9C763B"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                  />
-                                </svg>
+                                  className="pointer-events-none absolute h-7 w-7 rounded-full bg-[#C8A262]/18 ring-1 ring-[#C8A262]/45"
+                                />
                               )}
                               <span
                                 className={
-                                  isWeddingDay ? 'relative z-10 font-bold text-[#8E652B]' : ''
+                                  isWeddingDay
+                                    ? 'relative z-10 text-[13px] font-bold text-[#7C521D]'
+                                    : ''
                                 }
                               >
                                 {dayNum}
@@ -2219,6 +2216,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                       );
                     })}
                   </div>
+                  <p className="mt-3 text-[9.5px] italic tracking-[0.12em] text-[#9A7847]">
+                    Ngày {dateParts.dayPadded} tháng {dateParts.monthPadded} — Ngày chung đôi của chúng mình
+                  </p>
                 </div>
               </section>
             </LuaNangReveal>
@@ -2345,37 +2345,30 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   Khoảnh Khắc Chung Đôi
                 </p>
 
-                {/* Curated 6-Photo Editorial Magazine Grid (Wide Hero + 2x2 Portraits + Wide Closing) */}
-                <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  {galleryPhotos.map((photoUrl, idx) => {
-                    const isWideFeature = idx === 0 || idx === 5;
-                    return (
-                      <div
-                        key={`${photoUrl}-${idx}`}
-                        data-image-asset={`gallery:${idx}`}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() =>
-                          isEditing && onSelectImageAsset
-                            ? onSelectImageAsset(`gallery:${idx}`)
-                            : setLightboxIdx(idx)
+                {/* Balanced Uniform 6-Photo Editorial Grid (Clean Open Margins for the Ring Rail!) */}
+                <div className="mx-auto mt-5 grid max-w-[320px] grid-cols-2 gap-3">
+                  {galleryPhotos.map((photoUrl, idx) => (
+                    <div
+                      key={`${photoUrl}-${idx}`}
+                      data-image-asset={`gallery:${idx}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() =>
+                        isEditing && onSelectImageAsset
+                          ? onSelectImageAsset(`gallery:${idx}`)
+                          : setLightboxIdx(idx)
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (isEditing && onSelectImageAsset)
+                            onSelectImageAsset(`gallery:${idx}`);
+                          else setLightboxIdx(idx);
                         }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            if (isEditing && onSelectImageAsset)
-                              onSelectImageAsset(`gallery:${idx}`);
-                            else setLightboxIdx(idx);
-                          }
-                        }}
-                        className={`group relative cursor-pointer overflow-hidden border border-[#C8A262]/35 bg-[#EFE3CF] ${
-                          isWideFeature
-                            ? 'col-span-2 aspect-[16/10] rounded-[8px]'
-                            : idx === 1 || idx === 2
-                              ? 'aspect-[3/4] rounded-t-[76px] rounded-b-[6px]'
-                              : 'aspect-[3/4] rounded-[6px]'
-                        }`}
-                      >
+                      }}
+                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/35 bg-[#EFE3CF] p-1 shadow-[0_12px_26px_-18px_rgba(92,62,32,0.28)]"
+                    >
+                      <div className="h-full w-full overflow-hidden rounded-[5px] bg-[#EFE3CF]">
                         <img
                           loading="lazy"
                           decoding="async"
@@ -2383,17 +2376,17 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                           alt={`Ảnh cưới ${idx + 1}`}
                           className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
                         />
-                        {isEditing && onSelectImageAsset && (
-                          <span
-                            data-studio-chrome="true"
-                            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
-                          >
-                            <Camera className="h-2.5 w-2.5" /> Đổi
-                          </span>
-                        )}
                       </div>
-                    );
-                  })}
+                      {isEditing && onSelectImageAsset && (
+                        <span
+                          data-studio-chrome="true"
+                          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                        >
+                          <Camera className="h-2.5 w-2.5" /> Đổi
+                        </span>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </section>
             </LuaNangReveal>

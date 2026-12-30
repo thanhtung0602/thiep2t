@@ -1218,6 +1218,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: "Let's Get Married • Polaroid",
     intervalMs: 4400,
   },
+  'vn-o-liu-nhung-do-italian-old-money': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Italian Old Money • Villa Olive',
+    intervalMs: 4400,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1271,6 +1279,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-ngoc-trai-anh-nang-save-our-date': 'editorial-split-duo',
   'vn-lua-nang-nhan-kim-cuong': 'editorial-masonry-grid',
   'vn-so-tay-ve-tay-lets-get-married': 'polaroid-scrapbook-wall',
+  'vn-o-liu-nhung-do-italian-old-money': 'editorial-masonry-grid',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

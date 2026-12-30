@@ -1040,6 +1040,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bì Cotton Dấu Sáp Rượu Vang',
     ctaLabel: 'Mở Mã QR Mừng Cưới',
   },
+  'vn-o-liu-nhung-do-italian-old-money': {
+    vessel: 'red-packet-curved',
+    palette: 'imperial-crimson',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Hộp Quà Lụa Ô-Liu & Dấu Sáp Đỏ Rượu',
+    ctaLabel: 'Mở Mã QR Mừng Cưới',
+  },
 };
 
 export function resolveTemplateGiftSignature(

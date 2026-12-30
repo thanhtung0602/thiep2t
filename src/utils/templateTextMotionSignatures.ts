@@ -514,6 +514,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
     'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.2,
   ]),
+  'vn-o-liu-nhung-do-italian-old-money': sig([
+    'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.1,
+  ]),
 };
 
 /**

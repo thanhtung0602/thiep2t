@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-o-liu-nhung-do-italian-old-money': {
+    styleLabel: 'Giấy Toile Chim Hoa • Hương Lụa Ô-Liu & Đỏ Rượu VIP',
+    isDark: false,
+    paperBg: '#F6F3EB',
+    paperBgSecondary: '#FAF7F0',
+    paperBgImageUrl: '/images/italian-olive-velvet/italian-toile-seamless.webp',
+    inkPrimary: '#2F2A22',
+    inkSecondary: '#4C463B',
+    inkMuted: '#6E6859',
+    accentColor: '#6F1224',
+    goldFoilColor: '#6F7A4D',
+    borderColor: '#C8C4B2',
+    frameStyle: 'olive-botanical',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Italian Old Money',
+  },
   'vn-so-tay-ve-tay-lets-get-married': {
     styleLabel: "Giấy Cotton Kem Vẽ Tay • Let's Get Married",
     isDark: false,

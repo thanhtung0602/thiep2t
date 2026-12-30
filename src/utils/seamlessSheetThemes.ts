@@ -1868,6 +1868,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#4E1D15',
     footerAccentHex: '#561A14',
   },
+  'vn-o-liu-nhung-do-italian-old-money': {
+    label: 'Hương Lụa Ô-Liu & Đỏ Rượu — Italian Old Money VIP',
+    texture: 'porcelain-minimal',
+    marginFrame: 'double-hairline',
+    divider: 'botanical-sprig',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#E5E2D7',
+    sheetGradient: 'linear-gradient(180deg, #F6F3EB 0%, #F4F0E6 52%, #F1ECE0 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 82% 14%, rgba(111,122,77,0.12) 0%, transparent 48%), radial-gradient(circle at 18% 64%, rgba(111,18,36,0.08) 0%, transparent 48%)',
+    patternStrokeHex: '#C5C3B6',
+    accentHex: '#6F1224',
+    softSurfaceBg: 'rgba(246, 243, 235, 0.78)',
+    softBorderHex: 'rgba(111, 122, 77, 0.28)',
+    footerTextHex: '#2F2A22',
+    footerAccentHex: '#6F1224',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

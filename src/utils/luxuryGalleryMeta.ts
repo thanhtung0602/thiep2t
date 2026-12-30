@@ -259,7 +259,8 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-khien-hoang-gia-tua-rua-lua' ||
     tpl.coverLayout === 'vn-ngoc-trai-anh-nang-save-our-date' ||
     tpl.coverLayout === 'vn-lua-nang-nhan-kim-cuong' ||
-    tpl.coverLayout === 'vn-so-tay-ve-tay-lets-get-married'
+    tpl.coverLayout === 'vn-so-tay-ve-tay-lets-get-married' ||
+    tpl.coverLayout === 'vn-o-liu-nhung-do-italian-old-money'
       ? tpl.categoryLabel
       : isBirthday
         ? 'Sinh nhật'

@@ -5262,6 +5262,92 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Hương Lụa Ô-Liu & Dấu Sáp Đỏ Rượu — Italian Old Money (VIP Envelope Flat-Lay Preview) */}
+      {layout === 'vn-o-liu-nhung-do-italian-old-money' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
+          style={{
+            backgroundColor: '#F6F3EB',
+            backgroundImage: 'url(/images/italian-olive-velvet/italian-toile-seamless.webp)',
+            backgroundSize: '210px 210px',
+            backgroundRepeat: 'repeat',
+          }}
+        >
+          {/* Soft Warm Ivory Glow */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 84% 66% at 50% 48%, rgba(252,249,242,0.52) 0%, rgba(246,243,235,0.18) 65%, rgba(226,222,208,0.3) 100%)',
+            }}
+          />
+
+          {/* Top Editorial Header */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.26em] text-[#5B663D]">
+              WE&apos;RE GETTING MARRIED
+            </p>
+            <p
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className={`mt-0.5 leading-tight text-[#2F2A22] ${compact ? 'text-[13px]' : 'text-[17px]'}`}
+            >
+              {groomName} <span className="text-[0.74em] text-[#6F1224]">&amp;</span> {brideName}
+            </p>
+          </div>
+
+          {/* Centerpiece: Real Photographed Moss-Olive Silk Envelope + Burgundy Wax Seal + Rose & Calla Sprigs */}
+          <div className="relative z-10 my-auto w-[92%] pt-1">
+            <div className="relative aspect-[1.39/1] w-full">
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/italian-olive-velvet/olive-env-closed.webp"
+                alt="Phong bì lụa ô-liu"
+                className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(40,36,24,0.3)]"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/italian-olive-velvet/burgundy-calla-nosegay-rgba.webp"
+                alt=""
+                className="pointer-events-none absolute -left-2.5 -top-2.5 z-20 w-[34%] object-contain"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/italian-olive-velvet/burgundy-calla-nosegay-rgba.webp"
+                alt=""
+                style={{ transform: 'rotate(180deg)' }}
+                className="pointer-events-none absolute -bottom-2.5 -right-2.5 z-20 w-[32%] object-contain"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/italian-olive-velvet/burgundy-wax-seal-rgba.webp"
+                alt=""
+                className={`pointer-events-none absolute left-1/2 top-[66%] z-30 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_4px_7px_rgba(52,8,16,0.42)] ${
+                  compact ? 'h-6 w-6' : 'h-8 w-8'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Date & VIP Pill */}
+          <div className="relative z-10 flex flex-col items-center pb-0.5">
+            <p className="text-[6.5px] font-semibold tracking-[0.22em] text-[#5B663D]">
+              17 · 07 · 2027
+            </p>
+            <span
+              className={`mt-1 inline-flex rounded-full bg-[#6F1224] px-2.5 py-0.5 font-semibold tracking-[0.14em] text-[#FAF6ED] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              ITALIAN OLD MONEY · VIP
+            </span>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

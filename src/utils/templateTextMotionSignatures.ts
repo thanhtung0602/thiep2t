@@ -502,6 +502,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'silk-ribbon-unfurl', 'calligraphy-brush', 'gold-shimmer', 'wave-words',
     'breath-bloom', 'silk-sway', 'orbital-glide', 'ribbon-drift', 5.2,
   ]),
+  'vn-hong-phan-net-muc-do-ruou': sig([
+    'romantic-bloom-float', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.1,
+  ]),
 };
 
 /**

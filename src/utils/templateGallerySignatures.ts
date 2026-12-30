@@ -1034,6 +1034,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Khoảnh Khắc Huy Hiệu Hoàng Gia',
     intervalMs: 4300,
   },
+  'vn-hong-phan-net-muc-do-ruou': {
+    transition: 'silk-crossfade',
+    frame: 'cathedral-arch',
+    kenBurns: 'breathe-soft',
+    indicator: 'minimal-fraction',
+    captionLabel: 'Khoảnh Khắc Hồng Phấn Thủy Mặc',
+    intervalMs: 4300,
+  },
   'vn-kraft-day-day-we-say-yes': {
     transition: 'iris-circle-bloom',
     frame: 'bridal-gold-mat',
@@ -1244,6 +1252,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-hong-dao-hoa-anemone-luc-giac': 'arch-gallery-colonade',
   'vn-kraft-day-day-we-say-yes': 'editorial-split-duo',
   'vn-khien-hoang-gia-tua-rua-lua': 'arch-gallery-colonade',
+  'vn-hong-phan-net-muc-do-ruou': 'arch-gallery-colonade',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

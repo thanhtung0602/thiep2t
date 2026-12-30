@@ -1814,6 +1814,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#2F2420',
     footerAccentHex: '#961822',
   },
+  'vn-hong-phan-net-muc-do-ruou': {
+    label: 'Hồng Phấn Thủy Mặc & Nét Mực Đỏ Rượu — Giấy Màu Nước Liền Mạch',
+    texture: 'pastel-watercolor',
+    marginFrame: 'double-hairline',
+    divider: 'heart-filigree',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#F3EEEC',
+    sheetGradient: 'linear-gradient(180deg, #FCF7F6 0%, #FBF4F3 52%, #F6EAEB 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 72% 300px at 50% 8%, rgba(235,176,190,0.22) 0%, transparent 64%), radial-gradient(ellipse 68% 320px at 50% 92%, rgba(124,25,33,0.08) 0%, transparent 64%)',
+    patternStrokeHex: '#E0C0C5',
+    accentHex: '#7C1921',
+    softSurfaceBg: 'rgba(251, 244, 243, 0.56)',
+    softBorderHex: 'rgba(124, 25, 33, 0.25)',
+    footerTextHex: '#2B2122',
+    footerAccentHex: '#7C1921',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

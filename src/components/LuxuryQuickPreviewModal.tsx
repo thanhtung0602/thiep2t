@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-hong-phan-net-muc-do-ruou':
+      return {
+        envelopeLabel: 'Phong bì giấy cotton hồng phấn đóng dấu tròn Song Hỷ đỏ rượu kèm đường sóng bưu điện mở mượt trên voan lụa xếp ly',
+        galleryLabel: 'Nền giấy màu nước hồng phấn liền mạch không khung, hoa nét mực đỏ rượu & bộ icon cưới thuần SVG',
+      };
     case 'vn-khien-hoang-gia-tua-rua-lua':
       return {
         envelopeLabel: 'Bao thiệp cắt khuôn huy hiệu khiên đỏ nhung, dây tua rua lụa đỏ & hiệu ứng kéo rút ruột thiệp mượt mà',

@@ -860,6 +860,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'arch-arcade',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-hong-phan-net-muc-do-ruou': {
+    sectionOrder: ORDER_CLASSIC,
+    coupleLayout: 'editorial-dossier',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'timeline-rail',
+    galleryLayout: 'arch-arcade',
+    countdownLayout: 'minimal-hairline',
+  },
 };
 
 export function resolveTemplateCoverLayout(

@@ -4622,6 +4622,110 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* T2T-001 (NEWEST FREE): Hồng Phấn Thủy Mặc & Nét Mực Đỏ Rượu (Flat-Lay Pleated Silk + V·H Monogram + Song Hỷ Envelope) */}
+      {layout === 'vn-hong-phan-net-muc-do-ruou' && (
+        <div
+          style={{
+            backgroundColor: '#F3EEEC',
+            backgroundImage: 'url("/images/blush-ink-monogram/pleated-silk-backdrop.webp")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 pt-3 ${
+            bottomSafe || 'pb-3'
+          } text-center text-[#2B2122]`}
+        >
+          {/* Upper Arched Blush-Watercolor Monogram Card (Exact Image 1!) */}
+          <div
+            style={{
+              backgroundColor: '#FBF5F4',
+              backgroundImage: 'url("/images/blush-ink-monogram/blush-watercolor-cotton.webp")',
+              backgroundSize: 'cover',
+            }}
+            className="relative z-10 flex w-[84%] flex-col items-center rounded-t-[86px] rounded-b-[4px] border border-[#E5CFD1] px-2.5 pb-3 pt-4 shadow-[0_14px_26px_-12px_rgba(92,34,42,0.28)]"
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(235,176,190,0.42) 0%, transparent 72%)',
+              }}
+              className="pointer-events-none absolute left-1/2 top-[44%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            />
+            <span className="relative z-10 text-[5px] font-semibold uppercase tracking-[0.26em] text-[#8E6C70]">
+              TRÂN TRỌNG KÍNH MỜI
+            </span>
+            <div className="relative z-10 mt-1 flex items-center justify-center gap-1">
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`font-light leading-none text-[#7C1921] ${compact ? 'text-[22px]' : 'text-[28px]'}`}
+              >
+                {groomName.split(/\s+/).pop()?.charAt(0) || 'V'}
+              </span>
+              <svg viewBox="0 0 40 72" fill="none" aria-hidden="true" className={compact ? 'h-9 w-5' : 'h-11 w-6'}>
+                <path d="M20 68 V16" stroke="#7C1921" strokeWidth="1.2" strokeLinecap="round" />
+                <path
+                  d="M20 16 C14 14, 11 9, 14 5 C17 3, 20 7, 20 9 C20 7, 23 3, 26 5 C29 9, 26 14, 20 16 Z"
+                  stroke="#7C1921"
+                  strokeWidth="1.15"
+                />
+                <path d="M20 38 C28 34, 33 30, 35 26 C29 29, 24 33, 20 37" stroke="#7C1921" strokeWidth="1" />
+                <path d="M20 48 C12 45, 7 42, 4 38 C10 40, 15 43, 20 47" stroke="#7C1921" strokeWidth="1" />
+              </svg>
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className={`font-light leading-none text-[#7C1921] ${compact ? 'text-[22px]' : 'text-[28px]'}`}
+              >
+                {brideName.split(/\s+/).pop()?.charAt(0) || 'H'}
+              </span>
+            </div>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`relative z-10 mt-0.5 whitespace-nowrap leading-tight text-[#2B2122] ${
+                compact ? 'text-[11px]' : 'text-[13.5px]'
+              }`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+              className="relative z-10 mt-0.5 text-[6.5px] font-bold tracking-[0.2em] text-[#7C1921]"
+            >
+              14 . 09 . 2027
+            </p>
+          </div>
+
+          {/* Lower Blush V-Flap Envelope with Iconic Circular Crimson Song Hỷ Stamp & Wavy Postmark Lines */}
+          <div
+            style={{
+              backgroundColor: '#FAF2F1',
+              backgroundImage: 'url("/images/blush-ink-monogram/blush-watercolor-cotton.webp")',
+              backgroundSize: 'cover',
+            }}
+            className="relative z-20 -mt-3 aspect-[1.6/1] w-[86%] overflow-hidden rounded-[3px] border border-[#E5D0D2] shadow-[0_14px_24px_-10px_rgba(92,34,42,0.28)]"
+          >
+            <svg viewBox="0 0 220 138" fill="none" aria-hidden="true" className="absolute inset-0 h-full w-full">
+              <path d="M0 0 L110 82 L220 0" stroke="rgba(124,25,33,0.26)" strokeWidth="1.2" />
+              <path d="M0 138 L88 68 M220 138 L132 68" stroke="rgba(124,25,33,0.12)" strokeWidth="1" />
+              {/* Wavy postal cancellation lines */}
+              <g stroke="#7C1921" strokeWidth="1" strokeOpacity="0.65" strokeLinecap="round">
+                <path d="M58 76 Q68 72, 78 76 T96 76" />
+                <path d="M56 83 Q66 79, 76 83 T94 83" />
+                <path d="M58 90 Q68 86, 78 90 T96 90" />
+              </g>
+              {/* Circular Crimson Song Hỷ Stamp */}
+              <circle cx="110" cy="82" r="19" fill="#FBF3F2" stroke="#7C1921" strokeWidth="1.8" />
+              <circle cx="110" cy="82" r="15.5" stroke="#7C1921" strokeWidth="0.7" strokeOpacity="0.6" />
+              <g stroke="#7C1921" strokeWidth="1.4" strokeLinecap="round">
+                <path d="M104 71 V79 M116 71 V79 M100 74 H108 M112 74 H120 M98 81 H122 M98 89 H122" />
+                <rect x="101" y="83" width="7" height="4" fill="none" />
+                <rect x="112" y="83" width="7" height="4" fill="none" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      )}
+
       {/* T2T-001 (NEW FREE): Huy Hiệu Khiên & Tua Rua Lụa — Imperial Crest */}
       {layout === 'vn-khien-hoang-gia-tua-rua-lua' && (
         <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#2E2019] text-[#FBF7EE]">

@@ -661,7 +661,8 @@ export type TemplateCoverLayout =
   | 'vn-hong-dao-hoa-anemone-luc-giac'
   | 'vn-kraft-day-day-we-say-yes'
   | 'vn-khien-hoang-gia-tua-rua-lua'
-  | 'vn-ngoc-trai-anh-nang-save-our-date';
+  | 'vn-ngoc-trai-anh-nang-save-our-date'
+  | 'vn-lua-nang-nhan-kim-cuong';
 
 export interface TemplateItem {
   id: string;

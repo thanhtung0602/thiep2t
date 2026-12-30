@@ -180,6 +180,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-kraft-day-day-we-say-yes': 'botanical-garden',
   'vn-khien-hoang-gia-tua-rua-lua': 'imperial-royal',
   'vn-ngoc-trai-anh-nang-save-our-date': 'architectural-arch',
+  'vn-lua-nang-nhan-kim-cuong': 'architectural-arch',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

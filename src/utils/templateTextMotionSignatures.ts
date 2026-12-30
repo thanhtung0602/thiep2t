@@ -506,6 +506,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
     'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.1,
   ]),
+  'vn-lua-nang-nhan-kim-cuong': sig([
+    'silk-ribbon-unfurl', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.0,
+  ]),
 };
 
 /**

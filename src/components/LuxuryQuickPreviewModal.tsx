@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-lua-nang-nhan-kim-cuong':
+      return {
+        envelopeLabel: 'Màn rèm lụa nắng kem champagne rẽ đôi 2D mượt mà & nhẫn kim cương solitaire bay thẳng vào thiệp',
+        galleryLabel: 'Chiếc nhẫn kim cương du hành uốn lượn 120fps qua cả 8 trạm nội dung thiệp trên nền lụa nắng liền mạch',
+      };
     case 'vn-ngoc-trai-anh-nang-save-our-date':
       return {
         envelopeLabel: 'Bộ thiệp giấy ngọc trai nghiêng lớp đặt trên vải voan lanh nắng sớm, dấu sáp đồng cổ & trượt mở 2D mượt mà',

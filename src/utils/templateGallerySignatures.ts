@@ -1202,6 +1202,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Cuốn Thư Hoàng Gia',
     intervalMs: 4500,
   },
+  'vn-lua-nang-nhan-kim-cuong': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Lụa Nắng • Khoảnh Khắc Chung Đôi',
+    intervalMs: 4400,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1253,6 +1261,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-kraft-day-day-we-say-yes': 'editorial-split-duo',
   'vn-khien-hoang-gia-tua-rua-lua': 'arch-gallery-colonade',
   'vn-ngoc-trai-anh-nang-save-our-date': 'editorial-split-duo',
+  'vn-lua-nang-nhan-kim-cuong': 'editorial-masonry-grid',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

@@ -15,7 +15,7 @@ export interface ServerRetailTemplateSpec {
 export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    code: 'T2T-021',
+    code: 'T2T-022',
     name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     amountVnd: 349000,
     aliases: [
@@ -28,7 +28,7 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
   },
   'olive-vinyl-botanical': {
     id: 'olive-vinyl-botanical',
-    code: 'T2T-022',
+    code: 'T2T-023',
     name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     amountVnd: 139000,
     aliases: [
@@ -76,6 +76,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'hoang-bach-khanh-chi-khuynh-diep',
   'hoang-long-minh-chau-hoang-hon',
   'hoang-minh-bao-anh-vom-hoa-hong-dao',
+  'hoang-nam-khanh-vy-lua-nang',
   'hoang-nam-minh-anh',
   'hoang-phuc-kieu-trinh-hoa-mai',
   'hoang-son-mie-y2k',

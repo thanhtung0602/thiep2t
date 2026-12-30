@@ -5010,6 +5010,122 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Lụa Nắng — Nhẫn Kim Cương Du Hành (Free, Traveling Solitaire Diamond Ring) */}
+      {layout === 'vn-lua-nang-nhan-kim-cuong' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 pt-4 ${bottomSafe || 'pb-3'} text-center`}
+          style={{
+            backgroundColor: '#FAF0E2',
+            backgroundImage: 'url(/images/lua-nang-ring/lua-nang-silk-paper.webp)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        >
+          {/* Warm Sunlit Diagonal Silk Glow */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 85% 60% at 24% 16%, rgba(255,253,247,0.72) 0%, rgba(250,240,226,0.18) 54%, rgba(232,213,183,0.34) 100%)',
+            }}
+          />
+
+          {/* Subtle Dashed Golden S-Trail Suggesting Ring Travel Path */}
+          <svg
+            viewBox="0 0 180 280"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          >
+            <path
+              d="M90 66 C 148 112, 34 156, 94 206 C 122 230, 108 252, 90 264"
+              stroke="#B88E4A"
+              strokeWidth="0.85"
+              strokeDasharray="3 4.5"
+              strokeLinecap="round"
+            />
+            <circle cx="90" cy="66" r="2.2" fill="#C9A05B" opacity="0.7" />
+            <circle cx="94" cy="206" r="2" fill="#C9A05B" opacity="0.55" />
+          </svg>
+
+          {/* Top Editorial Eyebrow & Title */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[6px] font-semibold uppercase tracking-[0.34em] text-[#9C763B]">
+              LỤA NẮNG • SAVE THE DATE
+            </p>
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className={`mt-1 italic leading-none text-[#4A3521] ${compact ? 'text-[13px]' : 'text-[18px]'}`}
+            >
+              Lụa Nắng
+            </p>
+          </div>
+
+          {/* Center Photorealistic Solitaire Diamond Ring with Prism Glint */}
+          <div className="relative z-10 my-auto flex flex-col items-center">
+            <div className="relative flex items-center justify-center">
+              <div
+                className="pointer-events-none absolute h-20 w-20 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255,250,238,0.92) 0%, rgba(212,175,106,0.22) 52%, transparent 74%)',
+                }}
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/lua-nang-ring/solitaire-diamond-ring-rgba.webp"
+                alt="Nhẫn kim cương Lụa Nắng"
+                className={`relative z-10 object-contain drop-shadow-[0_12px_18px_rgba(92,66,34,0.22)] ${
+                  compact ? 'h-16 w-16' : 'h-24 w-24'
+                }`}
+              />
+              {/* 4-Point Diamond Glint */}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2 top-1 z-20 h-5 w-5 text-[#FFFDF7] drop-shadow-[0_0_6px_rgba(214,174,102,0.95)]"
+              >
+                <path
+                  d="M12 1 L13.8 10.2 L23 12 L13.8 13.8 L12 23 L10.2 13.8 L1 12 L10.2 10.2 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </div>
+
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <span className="h-px w-5 bg-[#B89151]/60" />
+              <span className="h-1 w-1 rotate-45 bg-[#B89151]" />
+              <span className="h-px w-5 bg-[#B89151]/60" />
+            </div>
+
+            <p
+              style={{ fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif' }}
+              className={`mt-2 font-semibold leading-tight tracking-[0.04em] text-[#3B2A1A] ${
+                compact ? 'text-[11px]' : 'text-[15px]'
+              }`}
+            >
+              {groomName} <span className="italic font-normal text-[#A1783B]">&amp;</span> {brideName}
+            </p>
+            <p className="mt-0.5 text-[6.5px] font-medium tracking-[0.22em] text-[#7D6344]">
+              21 • 11 • 2027
+            </p>
+          </div>
+
+          {/* Bottom Motion Tag */}
+          <div className="relative z-10 pb-0.5">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border border-[#B89151]/45 bg-[#FFFDF8]/80 px-2.5 py-0.5 font-medium tracking-[0.14em] text-[#7A5B2C] backdrop-blur-xs ${
+                compact ? 'text-[4.8px]' : 'text-[6px]'
+              }`}
+            >
+              NHẪN KIM CƯƠNG DU HÀNH
+            </span>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

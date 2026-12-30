@@ -46,7 +46,7 @@ function resolveCatalogCode(coverLayout: TemplateCoverLayout, fallbackCode: stri
 export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplateMeta> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    code: resolveCatalogCode('vn-thiep-giay-lua-ngoc-trai', 'T2T-021'),
+    code: resolveCatalogCode('vn-thiep-giay-lua-ngoc-trai', 'T2T-022'),
     name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     tagline: 'Thiệp giấy cotton dập nổi, thẻ oval tua rua vàng, RSVP trượt ngang & xe cưới cổ điển',
     coverLayout: 'vn-thiep-giay-lua-ngoc-trai',
@@ -60,7 +60,7 @@ export const BESPOKE_TEMPLATE_REGISTRY: Record<BespokeTemplateId, BespokeTemplat
   },
   'olive-vinyl-botanical': {
     id: 'olive-vinyl-botanical',
-    code: resolveCatalogCode('vn-thiep-olive-dia-than', 'T2T-022'),
+    code: resolveCatalogCode('vn-thiep-olive-dia-than', 'T2T-023'),
     name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     tagline: 'Phong bì xanh ô-liu dấu sáp đồng, đĩa than xoay phát nhạc thật, sổ lưu bút vòm cong & lịch trái tim',
     coverLayout: 'vn-thiep-olive-dia-than',

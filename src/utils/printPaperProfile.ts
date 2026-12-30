@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-lua-nang-nhan-kim-cuong': {
+    styleLabel: 'Lụa Nắng Kem Champagne • Nhẫn Kim Cương Du Hành',
+    isDark: false,
+    paperBg: '#FAF0E2',
+    paperBgSecondary: '#FFFDF8',
+    paperBgImageUrl: '/images/lua-nang-ring/lua-nang-silk-paper.webp',
+    inkPrimary: '#3B2A1A',
+    inkSecondary: '#54402C',
+    inkMuted: '#876F52',
+    accentColor: '#9C763B',
+    goldFoilColor: '#C5A059',
+    borderColor: '#DECBA8',
+    frameStyle: 'minimal-fine',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Lụa Nắng',
+  },
   'vn-ngoc-trai-anh-nang-save-our-date': {
     styleLabel: 'Giấy Cotton Trắng Ngọc Trai Ánh Nắng • Save Our Date',
     isDark: false,

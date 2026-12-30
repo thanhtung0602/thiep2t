@@ -1832,6 +1832,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#262321',
     footerAccentHex: '#8E6E3B',
   },
+  'vn-lua-nang-nhan-kim-cuong': {
+    label: 'Lụa Nắng — Nhẫn Kim Cương Du Hành Liền Mạch',
+    texture: 'porcelain-minimal',
+    marginFrame: 'double-hairline',
+    divider: 'heart-filigree',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#EEDFC9',
+    sheetGradient: 'linear-gradient(180deg, #FCF5EA 0%, #FAF0E2 52%, #F5E7D2 100%)',
+    ambientAuraCss:
+      'radial-gradient(ellipse 75% 320px at 26% 10%, rgba(255,253,247,0.68) 0%, transparent 64%), radial-gradient(ellipse 70% 340px at 78% 88%, rgba(196,154,84,0.14) 0%, transparent 64%)',
+    patternStrokeHex: '#D8C098',
+    accentHex: '#9C763B',
+    softSurfaceBg: 'rgba(250, 240, 226, 0.62)',
+    softBorderHex: 'rgba(184, 145, 81, 0.38)',
+    footerTextHex: '#3B2A1A',
+    footerAccentHex: '#9C763B',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

@@ -1024,6 +1024,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bì Ngọc Trai Dấu Sáp Đồng',
     ctaLabel: 'Mở Mã QR Mừng Cưới',
   },
+  'vn-lua-nang-nhan-kim-cuong': {
+    vessel: 'red-packet-curved',
+    palette: 'ivory-champagne',
+    motif: 'art-deco-fan',
+    emblem: 'heart',
+    titleLabel: 'Hộp Quà Lụa Nắng & Nhẫn Kim Cương',
+    ctaLabel: 'Mở Hộp Mừng Cưới VietQR',
+  },
 };
 
 export function resolveTemplateGiftSignature(

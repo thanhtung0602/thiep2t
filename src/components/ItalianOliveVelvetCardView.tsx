@@ -495,15 +495,20 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
           onSelectImageAsset)
     );
 
-    // 4-Beat Photorealistic Olive Silk Envelope Opening Choreography (ZERO cartoon 3D!)
-    const [openPhase, setOpenPhase] = useState<'sealed' | 'unseal' | 'unfold' | 'emerge' | 'open'>(
-      () => (envelopeOpenExternal ? 'open' : 'sealed')
-    );
+    // 5-Beat Tactile Flat-Lay Olive Silk Envelope Opening -> Reveals 2 Live Groom & Bride Portraits (ZERO 3D!)
+    const [openPhase, setOpenPhase] = useState<
+      'sealed' | 'unseal' | 'unfold' | 'emerge' | 'dissolve' | 'open'
+    >(() => (envelopeOpenExternal ? 'open' : 'sealed'));
     const openTimersRef = useRef<number[]>([]);
     const isOpen = openPhase === 'open';
     const isUnsealing = openPhase !== 'sealed';
-    const isUnfolded = openPhase === 'unfold' || openPhase === 'emerge' || openPhase === 'open';
-    const isEmerging = openPhase === 'emerge';
+    const isUnfolded =
+      openPhase === 'unfold' ||
+      openPhase === 'emerge' ||
+      openPhase === 'dissolve' ||
+      openPhase === 'open';
+    const isEmerging = openPhase === 'emerge' || openPhase === 'dissolve';
+    const isDissolving = openPhase === 'dissolve';
 
     const clearOpenTimers = useCallback(() => {
       openTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -844,7 +849,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
       startDelayMs: 950,
     });
 
-    // Smooth 4-Beat Photorealistic Olive Silk Envelope Opening
+    // Smooth Tactile Flat-Lay Opening -> Two Real Groom & Bride Prints Emerge From Inside Olive Pocket!
     const handleOpenEnvelope = useCallback(() => {
       if (openPhase !== 'sealed') return;
       startCardAudio();
@@ -854,13 +859,14 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
         return;
       }
       setOpenPhase('unseal');
-      const t1 = window.setTimeout(() => setOpenPhase('unfold'), 460);
-      const t2 = window.setTimeout(() => setOpenPhase('emerge'), 1120);
-      const t3 = window.setTimeout(() => {
+      const t1 = window.setTimeout(() => setOpenPhase('unfold'), 400);
+      const t2 = window.setTimeout(() => setOpenPhase('emerge'), 920);
+      const t3 = window.setTimeout(() => setOpenPhase('dissolve'), 2280);
+      const t4 = window.setTimeout(() => {
         setOpenPhase('open');
         onEnvelopeOpenChange?.(true);
-      }, 1920);
-      openTimersRef.current = [t1, t2, t3];
+      }, 2880);
+      openTimersRef.current = [t1, t2, t3, t4];
     }, [openPhase, reducedMotion, startCardAudio, onEnvelopeOpenChange]);
 
     const handleReplayEnvelope = () => {
@@ -1124,10 +1130,10 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
             <div
               style={{
                 ...seamlessToileStyle,
-                opacity: isEmerging ? 0 : 1,
+                opacity: isDissolving ? 0 : 1,
                 transition: reducedMotion
                   ? 'none'
-                  : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms',
+                  : 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
               className={`${
                 isMobileFrame ? 'absolute' : 'fixed'
@@ -1215,9 +1221,11 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                 <div
                   style={{
                     transform: isEmerging
-                      ? 'translate3d(0, 42px, 0) scale(0.97)'
-                      : 'translate3d(0, 0, 0) scale(1)',
-                    transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      ? 'translate3d(0, 48px, 0)'
+                      : isUnfolded
+                        ? 'translate3d(0, 22px, 0)'
+                        : 'translate3d(0, 0, 0)',
+                    transition: 'transform 820ms cubic-bezier(0.22, 1, 0.36, 1)',
                   }}
                   className="relative aspect-[1.39/1] w-full"
                 >
@@ -1236,15 +1244,17 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                     className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain"
                   />
 
-                  {/* LAYER 2 (z-15): Real Open Top Olive Silk V-Flap (Connected seamlessly upward when unfolded!) */}
+                  {/* LAYER 2 (z-12): Smooth Flat-Lay Open Olive V-Flap Resting Behind Emerging Portraits */}
                   <div
                     aria-hidden="true"
                     style={{
                       transformOrigin: '50% 4%',
-                      transform: isUnfolded ? 'scaleY(-0.92)' : 'scaleY(0.02)',
-                      opacity: isUnfolded ? 1 : 0,
+                      transform: isUnfolded
+                        ? 'translate3d(0, 0, 0) scaleY(-0.86)'
+                        : 'translate3d(0, 0, 0) scaleY(-0.12)',
+                      opacity: isUnfolded ? 0.94 : 0,
                       transition:
-                        'transform 660ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+                        'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease',
                     }}
                     className="pointer-events-none absolute inset-0 z-[12]"
                   >
@@ -1252,59 +1262,80 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                       src={OLIVE_ENV_FLAP}
                       alt=""
                       draggable={false}
-                      className="h-full w-full object-contain brightness-[0.88] contrast-[1.04]"
+                      className="h-full w-full object-contain brightness-[0.86] contrast-[1.04]"
                     />
                   </div>
 
-                  {/* LAYER 3 (z-20): INNER CREAM LETTERPRESS INVITATION CARD GLIDING OUT OF THE REAL OLIVE V-POCKET! */}
+                  {/* LAYER 3 (z-20): TWO LIVE STUDIO-SYNCED GROOM & BRIDE PORTRAIT PRINTS EMERGING OUT OF THE REAL OLIVE V-POCKET! */}
                   <div
                     aria-hidden="true"
-                    style={{
-                      transform: isEmerging
-                        ? 'translate3d(0, -56%, 0) scale(1.01)'
-                        : isUnfolded
-                          ? 'translate3d(0, -24%, 0) scale(0.99)'
-                          : 'translate3d(0, 6%, 0) scale(0.96)',
-                      opacity: isUnfolded ? 1 : 0,
-                      transition:
-                        'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease 100ms',
-                    }}
-                    className="pointer-events-none absolute inset-x-[7.5%] bottom-[10%] top-[8%] z-20 flex flex-col items-center justify-start overflow-hidden rounded-[3px] border border-[#D4C7AD] bg-[#FAF7F0] px-4 pt-4 text-center shadow-[0_-10px_28px_-10px_rgba(32,26,18,0.34)]"
+                    style={{ clipPath: 'inset(-240% -35% 3% -35%)' }}
+                    className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center"
                   >
+                    {/* Left Portrait Print — Groom (Live synced with card.groom.avatarUrl & groomShort!) */}
                     <div
                       style={{
-                        backgroundImage: `url("${TOILE_PAPER_BG}")`,
-                        backgroundSize: '260px 260px',
-                        opacity: 0.45,
+                        transform: isEmerging
+                          ? 'translate3d(-35%, -54%, 0) rotate(-7.5deg) scale(1)'
+                          : isUnfolded
+                            ? 'translate3d(-18%, -16%, 0) rotate(-3.5deg) scale(0.95)'
+                            : 'translate3d(-8%, 36%, 0) rotate(-1deg) scale(0.9)',
+                        opacity: isUnfolded ? 1 : 0,
+                        transition:
+                          'transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease 80ms',
+                        willChange: 'transform, opacity',
                       }}
-                      className="pointer-events-none absolute inset-0"
-                    />
-                    <div className="relative z-10 flex flex-col items-center">
-                      <p className="text-[7.5px] font-semibold uppercase tracking-[0.3em] text-[#6F1224]">
-                        TRÂN TRỌNG KÍNH MỜI
-                      </p>
+                      className="absolute bottom-[10%] w-[45%] rounded-[3px] border border-[#DDD1BC] bg-[#FFFDF8] p-1.5 pb-4 shadow-[0_18px_34px_-12px_rgba(32,26,18,0.42)]"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#EAE4D6]">
+                        <img
+                          src={groomAvatar}
+                          alt={`Chú rể ${groomShort}`}
+                          draggable={false}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
                       <p
                         style={{ fontFamily: scriptFont }}
-                        className="mt-1 text-[23px] leading-tight text-[#2F2A22]"
+                        className="mt-1.5 truncate text-center text-[15px] leading-none text-[#2F2A22]"
                       >
-                        {groomShort} &amp; {brideShort}
+                        {groomShort}
                       </p>
-                      <div className="mt-1 h-px w-16 bg-[#C5A46A]/65" />
+                    </div>
+
+                    {/* Right Portrait Print — Bride (Live synced with card.bride.avatarUrl & brideShort!) */}
+                    <div
+                      style={{
+                        transform: isEmerging
+                          ? 'translate3d(35%, -50%, 0) rotate(7.5deg) scale(1)'
+                          : isUnfolded
+                            ? 'translate3d(18%, -14%, 0) rotate(3.5deg) scale(0.95)'
+                            : 'translate3d(8%, 36%, 0) rotate(1deg) scale(0.9)',
+                        opacity: isUnfolded ? 1 : 0,
+                        transition:
+                          'transform 1020ms cubic-bezier(0.22, 1, 0.36, 1) 70ms, opacity 360ms ease 120ms',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="absolute bottom-[10%] w-[45%] rounded-[3px] border border-[#DDD1BC] bg-[#FFFDF8] p-1.5 pb-4 shadow-[0_18px_34px_-12px_rgba(32,26,18,0.42)]"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#EAE4D6]">
+                        <img
+                          src={brideAvatar}
+                          alt={`Cô dâu ${brideShort}`}
+                          draggable={false}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
                       <p
-                        style={{ fontFamily: serifFont }}
-                        className="mt-1 text-[10px] font-semibold tracking-[0.22em] text-[#5B663D]"
+                        style={{ fontFamily: scriptFont }}
+                        className="mt-1.5 truncate text-center text-[15px] leading-none text-[#6F1224]"
                       >
-                        {dateParts.dotStamp}
+                        {brideShort}
                       </p>
-                      {effectiveGuestName && (
-                        <p className="mt-1 text-[9.5px] font-medium italic text-[#6F1224]">
-                          {effectiveGuestName}
-                        </p>
-                      )}
                     </div>
                   </div>
 
-                  {/* LAYER 4 (z-30): Real Photographed Olive Front V-Pocket (Sits IN FRONT of the emerging card!) */}
+                  {/* LAYER 4 (z-30): Real Photographed Olive Front V-Pocket (Physically overlaps the bottom of BOTH portraits!) */}
                   <img
                     src={OLIVE_ENV_POCKET}
                     alt=""
@@ -1313,15 +1344,15 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                     className="pointer-events-none absolute inset-0 z-30 h-full w-full object-contain"
                   />
 
-                  {/* LAYER 5 (z-35): Real Closed Top Olive Silk V-Flap (Collapses smoothly to top crease before inverted open flap blooms!) */}
+                  {/* LAYER 5 (z-35): Real Closed Top Olive Silk V-Flap (Glides softly away on unfold — ZERO cartoon 3D!) */}
                   <div
                     aria-hidden="true"
                     style={{
                       transformOrigin: '50% 4%',
-                      transform: isUnfolded ? 'scaleY(0.02)' : 'scaleY(1)',
+                      transform: isUnfolded ? 'translate3d(0, -10%, 0) scaleY(0.18)' : 'translate3d(0, 0, 0) scaleY(1)',
                       opacity: isUnfolded ? 0 : 1,
                       transition:
-                        'transform 420ms cubic-bezier(0.32, 0, 0.25, 1), opacity 220ms ease 200ms',
+                        'transform 420ms cubic-bezier(0.32, 0, 0.25, 1), opacity 280ms ease 120ms',
                     }}
                     className="pointer-events-none absolute inset-0 z-[35]"
                   >
@@ -1342,7 +1373,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                     </p>
                   </div>
 
-                  {/* LAYER 6 (z-40): Real Photographed Burgundy Rose & White Calla Lily Corner Nosegays (NO PEACH FLOWERS!) */}
+                  {/* LAYER 6 (z-40): Real Photographed Burgundy Rose & White Calla Lily Corner Nosegays */}
                   <img
                     src={BURGUNDY_CALLA_NOSEGAY}
                     alt=""
@@ -1350,9 +1381,9 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                     draggable={false}
                     style={{
                       transform: isUnfolded
-                        ? 'translate3d(-10px, -8px, 0) scale(0.95)'
+                        ? 'translate3d(-10px, 6px, 0) scale(0.95)'
                         : 'translate3d(0, 0, 0)',
-                      opacity: isEmerging ? 0 : 1,
+                      opacity: isDissolving ? 0 : 1,
                       transition: 'transform 620ms ease, opacity 480ms ease',
                     }}
                     className="pointer-events-none absolute -left-5 -top-5 z-40 w-[34%] object-contain drop-shadow-[0_6px_12px_rgba(32,22,16,0.28)]"
@@ -1364,9 +1395,9 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                     draggable={false}
                     style={{
                       transform: isUnfolded
-                        ? 'rotate(180deg) translate3d(-10px, -8px, 0) scale(0.95)'
+                        ? 'rotate(180deg) translate3d(-10px, -6px, 0) scale(0.95)'
                         : 'rotate(180deg)',
-                      opacity: isEmerging ? 0 : 1,
+                      opacity: isDissolving ? 0 : 1,
                       transition: 'transform 620ms ease, opacity 480ms ease',
                     }}
                     className="pointer-events-none absolute -bottom-5 -right-5 z-40 w-[32%] object-contain drop-shadow-[0_6px_12px_rgba(32,22,16,0.28)]"
@@ -1485,11 +1516,11 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
           <main
             aria-hidden={!isOpen}
             style={{
-              opacity: isOpen || isEmerging ? 1 : 0,
-              transition: reducedMotion ? 'none' : 'opacity 640ms cubic-bezier(0.22, 1, 0.36, 1)',
+              opacity: isOpen || isDissolving ? 1 : 0,
+              transition: reducedMotion ? 'none' : 'opacity 600ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
             className={`relative z-10 pb-12 ${
-              !isOpen && !isEmerging
+              !isOpen && !isDissolving
                 ? 'pointer-events-none invisible select-none'
                 : !isOpen
                   ? 'pointer-events-none select-none'

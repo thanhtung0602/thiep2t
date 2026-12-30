@@ -32,7 +32,7 @@ export function resolveBespokeFeatureLabels(
   switch (coverLayout) {
     case 'vn-o-liu-nhung-do-italian-old-money':
       return {
-        envelopeLabel: 'Phong bì lụa ô-liu nếp gấp thật đóng dấu sáp đỏ rượu vang, cụm hoa hồng nhung & hoa rum trắng mở 2D mượt mà',
+        envelopeLabel: 'Phong bì lụa ô-liu nếp gấp thật đóng dấu sáp đỏ rượu vang, mở nắp lật lộ 2 ảnh chân dung cô dâu & chú rể trượt nhẹ ra ngoài',
         galleryLabel: 'Nền giấy toile chim hoa liền mạch không khung, khung Baroque gỗ ô-liu cổ điển & lịch trình uốn lượn nét đỏ rượu',
       };
     case 'vn-so-tay-ve-tay-lets-get-married':

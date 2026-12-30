@@ -54,7 +54,8 @@ export interface SketchbookLoveCardViewProps {
 }
 
 const SKETCH_COTTON_BG = '/images/sketchbook-love/sketch-ivory-cotton.webp';
-const ENV_POCKET_IMG = '/images/sketchbook-love/sketch-env-pocket.webp';
+const ENV_CAVITY_IMG = '/images/sketchbook-love/sketch-env-cavity.webp';
+const ENV_FRONT_POCKET_IMG = '/images/sketchbook-love/sketch-env-front-pocket.webp';
 const ENV_FLAP_IMG = '/images/sketchbook-love/sketch-env-flap.webp';
 const ESPRESSO_WAX_SEAL = '/images/sketchbook-love/espresso-wax-seal-rgba.webp';
 
@@ -492,15 +493,20 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
           onSelectImageAsset)
     );
 
-    // Calm, Tactile 4-Stage Cotton Envelope Unfolding Ritual (NO cartoon 3D, NO abrupt zoom!)
+    // Calm, Unhurried 5-Stage Tactile Cotton Envelope Opening Ritual:
+    // sealed -> unsealing (wax seal lifts) -> unfolding (cotton V-flap opens)
+    // -> peeking (TWO real Groom & Bride photos slide up & fan out of pocket for 1.55s!)
+    // -> dissolving (gentle cross-fade into the full sketchbook invitation) -> open
     const [openPhase, setOpenPhase] = useState<
-      'sealed' | 'unsealing' | 'unfolding' | 'rising' | 'open'
+      'sealed' | 'unsealing' | 'unfolding' | 'peeking' | 'dissolving' | 'open'
     >(() => (envelopeOpenExternal ? 'open' : 'sealed'));
     const openTimersRef = useRef<number[]>([]);
     const isOpen = openPhase === 'open';
     const isUnsealing = openPhase !== 'sealed';
-    const isUnfolding = openPhase === 'unfolding' || openPhase === 'rising';
-    const isRising = openPhase === 'rising';
+    const isUnfolding =
+      openPhase === 'unfolding' || openPhase === 'peeking' || openPhase === 'dissolving';
+    const isPeeking = openPhase === 'peeking' || openPhase === 'dissolving';
+    const isDissolving = openPhase === 'dissolving';
 
     const clearOpenTimers = useCallback(() => {
       openTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -685,7 +691,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
       startDelayMs: 1100,
     });
 
-    // Calm, Unhurried 4-Stage Tactile Opening Ritual (~2.15s total — gentle, zero abrupt jump!)
+    // Calm, Unhurried 5-Stage Tactile Opening Ritual (~3.25s total so both emerging Bride & Groom photos shine clearly!)
     const handleOpenEnvelope = useCallback(() => {
       if (openPhase !== 'sealed') return;
       startCardAudio();
@@ -695,13 +701,14 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
         return;
       }
       setOpenPhase('unsealing');
-      const t1 = window.setTimeout(() => setOpenPhase('unfolding'), 480);
-      const t2 = window.setTimeout(() => setOpenPhase('rising'), 1280);
-      const t3 = window.setTimeout(() => {
+      const t1 = window.setTimeout(() => setOpenPhase('unfolding'), 440);
+      const t2 = window.setTimeout(() => setOpenPhase('peeking'), 1020);
+      const t3 = window.setTimeout(() => setOpenPhase('dissolving'), 2580);
+      const t4 = window.setTimeout(() => {
         setOpenPhase('open');
         onEnvelopeOpenChange?.(true);
-      }, 2120);
-      openTimersRef.current = [t1, t2, t3];
+      }, 3280);
+      openTimersRef.current = [t1, t2, t3, t4];
     }, [openPhase, reducedMotion, startCardAudio, onEnvelopeOpenChange]);
 
     const handleReplayEnvelope = () => {
@@ -1006,10 +1013,10 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
           {!isOpen && (
             <div
               style={{
-                opacity: isRising ? 0 : 1,
+                opacity: isDissolving ? 0 : 1,
                 transition: reducedMotion
                   ? 'none'
-                  : 'opacity 760ms cubic-bezier(0.22, 1, 0.36, 1) 120ms',
+                  : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1)',
                 backgroundColor: '#FAF3E7',
                 backgroundImage: `url("${SKETCH_COTTON_BG}")`,
                 backgroundSize: '320px 320px',
@@ -1081,7 +1088,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                 </p>
               </div>
 
-              {/* CENTERPIECE: REAL FOLDED 600GSM COTTON ENVELOPE WITH CREASE SHADOWS & WAX SEAL */}
+              {/* CENTERPIECE: REAL FOLDED 600GSM COTTON ENVELOPE WITH TWO EMERGING GROOM & BRIDE PHOTOS */}
               <div
                 role="button"
                 tabIndex={0}
@@ -1093,73 +1100,122 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                   }
                 }}
                 aria-label="Chạm dấu sáp để mở phong bì thiệp cưới"
-                className="group relative z-30 my-auto w-full max-w-[346px] cursor-pointer select-none focus:outline-none"
+                className="group relative z-30 my-auto w-full max-w-[344px] cursor-pointer select-none focus:outline-none"
               >
                 <div
                   style={{
-                    transform: isRising
-                      ? 'translate3d(0, 34px, 0)'
-                      : 'translate3d(0, 0, 0)',
-                    transition: 'transform 860ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transform: isDissolving
+                      ? 'translate3d(0, 38px, 0)'
+                      : isPeeking
+                        ? 'translate3d(0, 32px, 0)'
+                        : 'translate3d(0, 0, 0)',
+                    transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)',
                   }}
                   className="relative aspect-[3/2] w-full"
                 >
-                  {/* Inner Sketchbook Invitation Card Sliding Smoothly Up Out of the Pocket! */}
-                  <div
-                    style={{
-                      transform: isRising
-                        ? 'translate3d(0, -68%, 0)'
-                        : isUnfolding
-                          ? 'translate3d(0, -24%, 0)'
-                          : 'translate3d(0, 4%, 0)',
-                      opacity: isUnfolding ? 1 : 0,
-                      transition:
-                        'transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
-                      backgroundImage: `url("${SKETCH_COTTON_BG}")`,
-                      backgroundSize: '260px 260px',
-                    }}
-                    className="pointer-events-none absolute inset-x-4 top-3 z-10 flex h-[86%] flex-col items-center justify-center rounded-[4px] border border-[#D8C7B2] bg-[#FDFBF4] px-4 py-4 text-center shadow-[0_12px_28px_-14px_rgba(78,29,21,0.28)]"
-                  >
-                    <SketchRingsDoodle className="h-9 w-12" />
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="mt-1 text-[24px] leading-tight text-[#4E1D15]"
-                    >
-                      {groomShort} &amp; {brideShort}
-                    </p>
-                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#7D4A3F]">
-                      {dateParts.dotStamp}
-                    </p>
+                  {/* Back Inner Cotton Cavity (physically behind the two emerging couple photos!) */}
+                  <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden rounded-[4px] shadow-[0_24px_52px_-20px_rgba(78,29,21,0.34)]">
+                    <img
+                      src={ENV_CAVITY_IMG}
+                      alt=""
+                      draggable={false}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
 
-                  {/* Real Folded 600gsm Cotton Envelope Body (Genuine Paper Fiber & Diagonal Creases!) */}
-                  <div className="relative z-20 h-full w-full overflow-hidden rounded-[4px] shadow-[0_24px_52px_-20px_rgba(78,29,21,0.34)]">
+                  {/* TWO REAL GROOM & BRIDE PORTRAIT PHOTOS EMERGING GRACEFULLY OUT OF THE COTTON POCKET! */}
+                  <div className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center">
+                    {/* LEFT EMERGING PHOTO — CHÚ RỂ */}
+                    <div
+                      style={{
+                        transform: isDissolving
+                          ? 'translate3d(-38%, -92%, 0) rotate(-11deg) scale(1.03)'
+                          : isPeeking
+                            ? 'translate3d(-36%, -68%, 0) rotate(-10deg) scale(1)'
+                            : isUnfolding
+                              ? 'translate3d(-26%, -18%, 0) rotate(-5deg) scale(0.95)'
+                              : 'translate3d(-18%, 12%, 0) rotate(-2deg) scale(0.9)',
+                        opacity: isUnfolding ? 1 : 0,
+                        transition:
+                          'transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                      }}
+                      className="absolute w-[44%] border-[2px] border-[#4E1D15]/85 bg-[#FFFDF8] p-1.5 pb-3 shadow-[0_16px_30px_-14px_rgba(78,29,21,0.42)]"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
+                        <img
+                          src={groomAvatar}
+                          alt={`Chú rể ${groomShort}`}
+                          draggable={false}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <p
+                        style={{ fontFamily: scriptFont }}
+                        className="mt-1 text-center text-[17px] leading-none text-[#4E1D15]"
+                      >
+                        {groomShort}
+                      </p>
+                    </div>
+
+                    {/* RIGHT EMERGING PHOTO — CÔ DÂU */}
+                    <div
+                      style={{
+                        transform: isDissolving
+                          ? 'translate3d(38%, -86%, 0) rotate(11deg) scale(1.03)'
+                          : isPeeking
+                            ? 'translate3d(36%, -62%, 0) rotate(10deg) scale(1)'
+                            : isUnfolding
+                              ? 'translate3d(26%, -14%, 0) rotate(5deg) scale(0.95)'
+                              : 'translate3d(18%, 14%, 0) rotate(2deg) scale(0.9)',
+                        opacity: isUnfolding ? 1 : 0,
+                        transition:
+                          'transform 1020ms cubic-bezier(0.22, 1, 0.36, 1) 70ms, opacity 420ms ease 60ms',
+                      }}
+                      className="absolute w-[44%] border-[2px] border-[#4E1D15]/85 bg-[#FFFDF8] p-1.5 pb-3 shadow-[0_16px_30px_-14px_rgba(78,29,21,0.42)]"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
+                        <img
+                          src={brideAvatar}
+                          alt={`Cô dâu ${brideShort}`}
+                          draggable={false}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                      <p
+                        style={{ fontFamily: scriptFont }}
+                        className="mt-1 text-center text-[17px] leading-none text-[#4E1D15]"
+                      >
+                        {brideShort}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Front V-Cut Cotton Envelope Pocket (RGBA transparent top V-notch so photos emerge physically from INSIDE!) */}
+                  <div className="pointer-events-none relative z-20 h-full w-full overflow-hidden rounded-[4px]">
                     <img
-                      src={ENV_POCKET_IMG}
+                      src={ENV_FRONT_POCKET_IMG}
                       alt="Phong bì giấy cotton"
                       draggable={false}
                       className="h-full w-full object-cover"
                     />
-                    {/* Fine Handwritten Date Stamp Gently Inked on Lower Right Corner of Envelope */}
+                    {/* Fine Handwritten Date Stamp Gently Inked on Lower Pocket */}
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[17px] text-[#5C251C]/80"
+                      className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-[17px] text-[#5C251C]/82"
                     >
                       {dateParts.dotStamp}
                     </p>
                   </div>
 
-                  {/* Real Folded Cotton Triangular Top Flap — Smoothly Unfolds Upward on Open! */}
+                  {/* Real Folded Cotton Triangular Top Flap — Unfolds Upward Behind the Emerging Photos! */}
                   <div
                     style={{
                       transformOrigin: 'top center',
-                      transform: isUnfolding
-                        ? 'scaleY(-0.92)'
-                        : 'scaleY(1)',
-                      opacity: isRising ? 0.25 : 1,
+                      transform: isUnfolding ? 'scaleY(-0.92)' : 'scaleY(1)',
+                      opacity: isDissolving ? 0.35 : 1,
                       transition:
-                        'transform 880ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease',
-                      zIndex: isUnfolding ? 5 : 30,
+                        'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease',
+                      zIndex: isUnfolding ? 4 : 30,
                     }}
                     className="pointer-events-none absolute inset-x-0 top-0 w-full"
                   >
@@ -1269,11 +1325,11 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
           <main
             aria-hidden={!isOpen}
             style={{
-              opacity: isOpen || isRising ? 1 : 0,
-              transition: reducedMotion ? 'none' : 'opacity 760ms cubic-bezier(0.22, 1, 0.36, 1)',
+              opacity: isOpen || isDissolving ? 1 : 0,
+              transition: reducedMotion ? 'none' : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
             className={`relative z-10 ${
-              !isOpen && !isRising
+              !isOpen && !isDissolving
                 ? 'pointer-events-none invisible select-none'
                 : !isOpen
                   ? 'pointer-events-none select-none'

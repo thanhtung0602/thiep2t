@@ -510,6 +510,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'silk-ribbon-unfurl', 'calligraphy-brush', 'silk-sway', 'wave-words',
     'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.0,
   ]),
+  'vn-so-tay-ve-tay-lets-get-married': sig([
+    'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.2,
+  ]),
 };
 
 /**

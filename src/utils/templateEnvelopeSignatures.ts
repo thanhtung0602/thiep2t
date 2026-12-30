@@ -618,6 +618,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'diamond-gem',
     revealTransition: 'rise-float',
   },
+  'vn-so-tay-ve-tay-lets-get-married': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
   'vn-kraft-day-day-we-say-yes': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',

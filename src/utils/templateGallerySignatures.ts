@@ -1210,6 +1210,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Lụa Nắng • Khoảnh Khắc Chung Đôi',
     intervalMs: 4400,
   },
+  'vn-so-tay-ve-tay-lets-get-married': {
+    transition: 'polaroid-toss',
+    frame: 'polaroid-handwritten',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: "Let's Get Married • Polaroid",
+    intervalMs: 4400,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1262,6 +1270,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-khien-hoang-gia-tua-rua-lua': 'arch-gallery-colonade',
   'vn-ngoc-trai-anh-nang-save-our-date': 'editorial-split-duo',
   'vn-lua-nang-nhan-kim-cuong': 'editorial-masonry-grid',
+  'vn-so-tay-ve-tay-lets-get-married': 'polaroid-scrapbook-wall',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

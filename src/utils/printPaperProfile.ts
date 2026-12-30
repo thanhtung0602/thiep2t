@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-so-tay-ve-tay-lets-get-married': {
+    styleLabel: "Giấy Cotton Kem Vẽ Tay • Let's Get Married",
+    isDark: false,
+    paperBg: '#FDFBF4',
+    paperBgSecondary: '#FFFDF8',
+    paperBgImageUrl: '/images/sketchbook-love/sketch-ivory-cotton.webp',
+    inkPrimary: '#4E1D15',
+    inkSecondary: '#5B2E24',
+    inkMuted: '#8A5A4E',
+    accentColor: '#561A14',
+    goldFoilColor: '#B89151',
+    borderColor: '#D8C7B2',
+    frameStyle: 'minimal-fine',
+    emblemType: 'monogram',
+    saveTheDateHeading: "Let's Get Married",
+  },
   'vn-lua-nang-nhan-kim-cuong': {
     styleLabel: 'Lụa Nắng Kem Champagne • Nhẫn Kim Cương Du Hành',
     isDark: false,

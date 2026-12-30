@@ -181,6 +181,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-khien-hoang-gia-tua-rua-lua': 'imperial-royal',
   'vn-ngoc-trai-anh-nang-save-our-date': 'architectural-arch',
   'vn-lua-nang-nhan-kim-cuong': 'architectural-arch',
+  'vn-so-tay-ve-tay-lets-get-married': 'editorial-newspaper',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

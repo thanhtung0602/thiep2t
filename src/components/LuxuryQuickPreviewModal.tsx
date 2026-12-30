@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-so-tay-ve-tay-lets-get-married':
+      return {
+        envelopeLabel: 'Phong bì giấy cotton 600gsm nếp gấp thật đóng dấu sáp rượu vang & mở nắp 2D nhẹ nhàng',
+        galleryLabel: 'Nền giấy cotton vẽ tay liền mạch, cô dâu chú rể cầm khung ảnh thật & dải lịch khoanh trái tim',
+      };
     case 'vn-lua-nang-nhan-kim-cuong':
       return {
         envelopeLabel: 'Màn rèm lụa nắng kem champagne rẽ đôi 2D mượt mà & nhẫn kim cương solitaire bay thẳng vào thiệp',

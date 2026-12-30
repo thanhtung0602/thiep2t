@@ -1850,6 +1850,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#3B2A1A',
     footerAccentHex: '#9C763B',
   },
+  'vn-so-tay-ve-tay-lets-get-married': {
+    label: "Let's Get Married — Sổ Tay Nét Vẽ Tay Liền Mạch",
+    texture: 'porcelain-minimal',
+    marginFrame: 'double-hairline',
+    divider: 'heart-filigree',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#F5DCE0',
+    sheetGradient: 'linear-gradient(180deg, #FDFBF4 0%, #FCF9F0 52%, #FAF6EA 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 84% 12%, rgba(247,232,190,0.52) 0%, transparent 48%), radial-gradient(circle at 14% 58%, rgba(210,220,252,0.46) 0%, transparent 48%)',
+    patternStrokeHex: '#D8C7B2',
+    accentHex: '#561A14',
+    softSurfaceBg: 'rgba(253, 251, 244, 0.72)',
+    softBorderHex: 'rgba(78, 29, 21, 0.25)',
+    footerTextHex: '#4E1D15',
+    footerAccentHex: '#561A14',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

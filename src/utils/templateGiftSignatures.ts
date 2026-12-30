@@ -1032,6 +1032,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Lụa Nắng & Nhẫn Kim Cương',
     ctaLabel: 'Mở Hộp Mừng Cưới VietQR',
   },
+  'vn-so-tay-ve-tay-lets-get-married': {
+    vessel: 'red-packet-curved',
+    palette: 'ivory-champagne',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Cotton Dấu Sáp Rượu Vang',
+    ctaLabel: 'Mở Mã QR Mừng Cưới',
+  },
 };
 
 export function resolveTemplateGiftSignature(

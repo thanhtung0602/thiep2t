@@ -253,6 +253,7 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-khien-hoang-gia-tua-rua-lua',
   'vn-ngoc-trai-anh-nang-save-our-date',
   'vn-lua-nang-nhan-kim-cuong',
+  'vn-so-tay-ve-tay-lets-get-married',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [

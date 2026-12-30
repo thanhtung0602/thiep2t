@@ -5126,6 +5126,121 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Let's Get Married — Sổ Tay Nét Vẽ Tay & Phong Bì Cotton (Free) */}
+      {layout === 'vn-so-tay-ve-tay-lets-get-married' && (
+        <div
+          className={`relative flex h-full w-full flex-col justify-between overflow-hidden text-left ${bottomSafe || 'pb-2'}`}
+          style={{
+            backgroundColor: '#FDFBF4',
+            backgroundImage: 'url(/images/sketchbook-love/sketch-ivory-cotton.webp)',
+            backgroundSize: '200px 200px',
+            backgroundRepeat: 'repeat',
+          }}
+        >
+          {/* Soft Pastel Watercolor Auras */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 86% 18%, rgba(247,232,190,0.68) 0%, transparent 46%), radial-gradient(circle at 14% 48%, rgba(210,220,252,0.58) 0%, transparent 46%), radial-gradient(circle at 74% 82%, rgba(248,220,226,0.52) 0%, transparent 48%)',
+            }}
+          />
+
+          {/* Top Espresso-Burgundy Script Ribbon */}
+          <div className="relative z-10 w-full overflow-hidden bg-[#561A14] px-2 py-0.5 text-center">
+            <p
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className="truncate text-[7px] text-[#F8EFE2]"
+            >
+              thiệp mời đám cưới · thiệp mời đám cưới · thiệp mời đám cưới
+            </p>
+          </div>
+
+          {/* Outlined Headline + Mini Rings Doodle */}
+          <div className="relative z-10 px-2.5 pt-2">
+            <div
+              style={{
+                fontFamily: '"Plus Jakarta Sans", sans-serif',
+                fontWeight: 800,
+                color: '#FFFDF8',
+                WebkitTextStroke: '0.9px #4E1D15',
+                paintOrder: 'stroke fill',
+              }}
+              className={`leading-[0.98] tracking-[0.04em] ${compact ? 'text-[12px]' : 'text-[16px]'}`}
+            >
+              <div>LET&apos;S</div>
+              <div className="flex items-center gap-1">
+                <span>GET</span>
+                <svg viewBox="0 0 42 26" fill="none" className="h-3.5 w-5">
+                  <circle cx="14" cy="14" r="7.5" stroke="#4E1D15" strokeWidth="1.2" />
+                  <circle cx="26" cy="15" r="7.5" stroke="#4E1D15" strokeWidth="1.2" />
+                </svg>
+              </div>
+              <div>MARRIED</div>
+            </div>
+          </div>
+
+          {/* Twin Hand-Drawn Held Photo Frames Preview */}
+          <div className="relative z-10 my-auto grid grid-cols-2 gap-1.5 px-2.5 pt-1">
+            <div className="flex flex-col items-center">
+              <p
+                style={{ fontFamily: '"Great Vibes", cursive' }}
+                className="text-[9.5px] leading-none text-[#4E1D15]"
+              >
+                {groomName}
+              </p>
+              <div className="mt-1 aspect-[3/3.6] w-[84%] -rotate-2 border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.preset.groom?.avatarUrl || '/images/vn-wedding/groom-vest-classic.webp'}
+                  alt={groomName}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col items-center">
+              <p
+                style={{ fontFamily: '"Great Vibes", cursive' }}
+                className="text-[9.5px] leading-none text-[#4E1D15]"
+              >
+                {brideName}
+              </p>
+              <div className="mt-1 aspect-[3/3.6] w-[84%] rotate-2 border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={template.preset.bride?.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp'}
+                  alt={brideName}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Mini Heart-Circled Date Strip + Bottom Ribbon */}
+          <div className="relative z-10 flex flex-col items-center px-2 pb-1">
+            <div className="flex items-center gap-1.5 text-[7.5px] text-[#5B2E24]">
+              <span>8</span>
+              <span>9</span>
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#561A14] font-bold text-[#4E1D15]">
+                10
+              </span>
+              <span>11</span>
+              <span>12</span>
+            </div>
+          </div>
+          <div className="relative z-10 w-full overflow-hidden bg-[#561A14] px-2 py-0.5 text-center">
+            <p
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className="truncate text-[6.5px] text-[#F8EFE2]"
+            >
+              sổ tay vẽ tay · phong bì cotton
+            </p>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

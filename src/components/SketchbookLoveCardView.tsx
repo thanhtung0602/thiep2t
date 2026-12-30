@@ -1391,19 +1391,19 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                   </div>
                 </div>
 
-                {/* SIGNATURE HAND-DRAWN GROOM & BRIDE HOLDING REAL STUDIO-EDITABLE PORTRAIT FRAMES! */}
+                {/* SIGNATURE HAND-DRAWN GROOM & BRIDE WITH CIRCULAR STUDIO-EDITABLE PORTRAITS! */}
                 <div className="relative z-10 mt-6 grid grid-cols-2 items-end gap-2">
-                  {/* LEFT: GROOM IN HAND-DRAWN PLAID SUIT HOLDING REAL PHOTO FRAME */}
+                  {/* LEFT: GROOM CIRCULAR PORTRAIT OVER HAND-DRAWN PLAID SUIT */}
                   <div className="relative flex flex-col items-center">
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mb-1 text-[24px] leading-tight text-[#4E1D15]"
+                      className="mb-1.5 text-[24px] leading-tight text-[#4E1D15]"
                     >
                       {groomShort}
                     </p>
 
                     <div className="relative w-full max-w-[186px]">
-                      {/* Editable Real Groom Portrait Frame Held Up */}
+                      {/* Editable Circular Groom Portrait Medallion */}
                       <div
                         data-image-asset="groom-avatar"
                         role="button"
@@ -1420,9 +1420,9 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                             else setLightboxIdx(0);
                           }
                         }}
-                        className="group relative z-20 mx-auto aspect-[3/3.6] w-[62%] -rotate-[2deg] cursor-pointer border-[2.5px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_6px_14px_-8px_rgba(78,29,21,0.3)]"
+                        className="group relative z-20 mx-auto aspect-square w-[64%] cursor-pointer rounded-full border-[2px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_8px_18px_-10px_rgba(78,29,21,0.32)]"
                       >
-                        <div className="h-full w-full overflow-hidden border border-[#4E1D15]/45 bg-[#ECE5DA]">
+                        <div className="h-full w-full overflow-hidden rounded-full border border-[#4E1D15]/35 bg-[#ECE5DA]">
                           <img
                             src={groomAvatar}
                             alt={`Chú rể ${groomShort}`}
@@ -1432,38 +1432,23 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                         {isEditing && onSelectImageAsset && (
                           <span
                             data-studio-chrome="true"
-                            className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
+                            className="absolute right-0.5 top-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
                           >
                             <Camera className="h-2.5 w-2.5" /> Đổi
                           </span>
                         )}
                       </div>
 
-                      {/* Hand-Drawn Ink Groom Body, Hands & Plaid Jacket Directly Beneath Frame (Pure SVG!) */}
+                      {/* Hand-Drawn Ink Groom Plaid Jacket Cradling Circular Portrait (Pure SVG!) */}
                       <svg
-                        viewBox="0 0 180 120"
+                        viewBox="0 0 180 106"
                         fill="none"
                         aria-hidden="true"
-                        className="pointer-events-none relative z-10 -mt-12 w-full overflow-visible"
+                        className="pointer-events-none relative z-10 -mt-5 w-full overflow-visible"
                       >
-                        {/* Left & Right hands gripping the photo frame edges */}
+                        {/* Natural curved tailored shoulders meeting the circular portrait cleanly */}
                         <path
-                          d="M28 42 C24 34, 28 24, 35 24 C38 24, 39 30, 38 38 M29 30 C32 30, 35 30, 37 31 M28 35 C31 35, 34 35, 37 36"
-                          stroke="#4E1D15"
-                          strokeWidth="1.4"
-                          strokeLinecap="round"
-                          fill="#FDFBF4"
-                        />
-                        <path
-                          d="M150 42 C154 34, 150 24, 143 24 C140 24, 139 30, 140 38 M149 30 C146 30, 143 30, 141 31 M150 35 C147 35, 144 35, 141 36"
-                          stroke="#4E1D15"
-                          strokeWidth="1.4"
-                          strokeLinecap="round"
-                          fill="#FDFBF4"
-                        />
-                        {/* Tailored Plaid Groom Suit Jacket */}
-                        <path
-                          d="M26 44 C18 62, 16 86, 20 112 L42 112 L46 82 L50 115 L128 115 L132 82 L138 112 L160 112 C164 86, 160 62, 152 44 L132 54 C118 46, 62 46, 48 54 Z"
+                          d="M52 24 C36 28, 22 42, 18 70 L18 100 L44 100 L48 70 L52 102 L128 102 L132 70 L136 100 L162 100 L162 70 C158 42, 144 28, 128 24 C114 34, 66 34, 52 24 Z"
                           fill="#D4BEB0"
                           fillOpacity="0.48"
                           stroke="#4E1D15"
@@ -1472,37 +1457,48 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                         />
                         {/* Subtle Hand-Drawn Plaid Lines */}
                         <path
-                          d="M32 62 H148 M24 80 H154 M22 98 H156 M66 54 V114 M114 54 V114"
+                          d="M28 50 H152 M22 68 H158 M20 86 H160 M66 34 V101 M114 34 V101"
                           stroke="#4E1D15"
                           strokeWidth="0.6"
                           strokeOpacity="0.32"
                         />
                         {/* Crisp White Shirt V-Neck, Tie & Lapels */}
                         <path
-                          d="M72 48 L90 88 L108 48 Z"
+                          d="M72 28 L90 74 L108 28 Z"
                           fill="#FFFDF8"
                           stroke="#4E1D15"
                           strokeWidth="1.35"
                         />
-                        <path d="M62 50 L74 86 L90 88 M118 50 L106 86 L90 88" stroke="#4E1D15" strokeWidth="1.35" strokeLinecap="round" />
-                        <path d="M87 54 L93 54 L91 74 L89 74 Z" stroke="#4E1D15" strokeWidth="1.2" fill="#8C594E" fillOpacity="0.45" />
-                        <circle cx="90" cy="98" r="1.7" fill="#4E1D15" />
-                        <circle cx="90" cy="108" r="1.7" fill="#4E1D15" />
+                        <path
+                          d="M62 30 L74 72 L90 74 M118 30 L106 72 L90 74"
+                          stroke="#4E1D15"
+                          strokeWidth="1.35"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d="M87 38 L93 38 L91 60 L89 60 Z"
+                          stroke="#4E1D15"
+                          strokeWidth="1.2"
+                          fill="#8C594E"
+                          fillOpacity="0.45"
+                        />
+                        <circle cx="90" cy="84" r="1.7" fill="#4E1D15" />
+                        <circle cx="90" cy="94" r="1.7" fill="#4E1D15" />
                       </svg>
                     </div>
                   </div>
 
-                  {/* RIGHT: BRIDE IN HAND-DRAWN WEDDING GOWN HOLDING REAL PHOTO FRAME */}
+                  {/* RIGHT: BRIDE CIRCULAR PORTRAIT OVER HAND-DRAWN WEDDING GOWN */}
                   <div className="relative flex flex-col items-center">
                     <p
                       style={{ fontFamily: scriptFont }}
-                      className="mb-1 text-[24px] leading-tight text-[#4E1D15]"
+                      className="mb-1.5 text-[24px] leading-tight text-[#4E1D15]"
                     >
                       {brideShort}
                     </p>
 
                     <div className="relative w-full max-w-[186px]">
-                      {/* Editable Real Bride Portrait Frame Held Up */}
+                      {/* Editable Circular Bride Portrait Medallion */}
                       <div
                         data-image-asset="bride-avatar"
                         role="button"
@@ -1519,9 +1515,9 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                             else setLightboxIdx(1);
                           }
                         }}
-                        className="group relative z-20 mx-auto aspect-[3/3.6] w-[62%] rotate-[2deg] cursor-pointer border-[2.5px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_6px_14px_-8px_rgba(78,29,21,0.3)]"
+                        className="group relative z-20 mx-auto aspect-square w-[64%] cursor-pointer rounded-full border-[2px] border-[#4E1D15] bg-[#FFFDF8] p-1 shadow-[0_8px_18px_-10px_rgba(78,29,21,0.32)]"
                       >
-                        <div className="h-full w-full overflow-hidden border border-[#4E1D15]/45 bg-[#ECE5DA]">
+                        <div className="h-full w-full overflow-hidden rounded-full border border-[#4E1D15]/35 bg-[#ECE5DA]">
                           <img
                             src={brideAvatar}
                             alt={`Cô dâu ${brideShort}`}
@@ -1531,46 +1527,46 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                         {isEditing && onSelectImageAsset && (
                           <span
                             data-studio-chrome="true"
-                            className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
+                            className="absolute right-0.5 top-0.5 inline-flex items-center gap-0.5 rounded-full bg-black/75 px-1.5 py-0.5 text-[8.5px] font-semibold text-white"
                           >
                             <Camera className="h-2.5 w-2.5" /> Đổi
                           </span>
                         )}
                       </div>
 
-                      {/* Hand-Drawn Ink Bride Arms, Delicate Shoulders & Flowing Gown (Pure SVG!) */}
+                      {/* Hand-Drawn Ink Bride Delicate Shoulders & Flowing Gown Cradling Circular Portrait (Pure SVG!) */}
                       <svg
-                        viewBox="0 0 180 120"
+                        viewBox="0 0 180 106"
                         fill="none"
                         aria-hidden="true"
-                        className="pointer-events-none relative z-10 -mt-12 w-full overflow-visible"
+                        className="pointer-events-none relative z-10 -mt-5 w-full overflow-visible"
                       >
-                        {/* Slender raised arms & hands holding frame */}
+                        {/* Graceful off-shoulder sleeves & slender arms */}
                         <path
-                          d="M36 22 C28 32, 24 62, 34 86 C38 94, 46 92, 50 74 C52 64, 54 58, 56 54"
+                          d="M58 34 C42 36, 32 48, 34 68 C36 78, 44 82, 52 74"
                           stroke="#4E1D15"
                           strokeWidth="1.35"
                           strokeLinecap="round"
                         />
                         <path
-                          d="M144 22 C152 32, 156 62, 146 86 C142 94, 134 92, 130 74 C128 64, 126 58, 124 54"
+                          d="M122 34 C138 36, 148 48, 146 68 C144 78, 136 82, 128 74"
                           stroke="#4E1D15"
                           strokeWidth="1.35"
                           strokeLinecap="round"
                         />
                         {/* Sweetheart Bridal Bodice & Flowing Skirt */}
                         <path
-                          d="M56 58 C64 52, 78 52, 90 60 C102 52, 116 52, 124 58 L120 90 C130 98, 136 106, 140 116 H40 C44 106, 50 98, 60 90 Z"
+                          d="M56 40 C65 34, 78 34, 90 43 C102 34, 115 34, 124 40 L120 74 C131 82, 137 91, 141 102 H39 C43 91, 49 82, 60 74 Z"
                           fill="#FFFDF8"
-                          fillOpacity="0.82"
+                          fillOpacity="0.86"
                           stroke="#4E1D15"
                           strokeWidth="1.4"
                           strokeLinejoin="round"
                         />
                         {/* Waistline & soft pleated skirt ink strokes */}
-                        <path d="M60 90 C76 93, 104 93, 120 90" stroke="#4E1D15" strokeWidth="1.2" />
+                        <path d="M60 74 C76 77, 104 77, 120 74" stroke="#4E1D15" strokeWidth="1.2" />
                         <path
-                          d="M68 94 L62 114 M82 95 L80 115 M98 95 L100 115 M112 94 L118 114"
+                          d="M68 78 L62 100 M82 79 L80 101 M98 79 L100 101 M112 78 L118 100"
                           stroke="#4E1D15"
                           strokeWidth="1"
                           strokeOpacity="0.65"

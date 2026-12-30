@@ -5180,7 +5180,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             </div>
           </div>
 
-          {/* Twin Hand-Drawn Held Photo Frames Preview */}
+          {/* Twin Circular Couple Portraits Preview */}
           <div className="relative z-10 my-auto grid grid-cols-2 gap-1.5 px-2.5 pt-1">
             <div className="flex flex-col items-center">
               <p
@@ -5189,13 +5189,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               >
                 {groomName}
               </p>
-              <div className="mt-1 aspect-[3/3.6] w-[84%] -rotate-2 border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
+              <div className="mt-1 aspect-square w-[82%] overflow-hidden rounded-full border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
                 <img
                   loading="lazy"
                   decoding="async"
                   src={template.preset.groom?.avatarUrl || '/images/vn-wedding/groom-vest-classic.webp'}
                   alt={groomName}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full rounded-full object-cover object-top"
                 />
               </div>
             </div>
@@ -5206,13 +5206,13 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
               >
                 {brideName}
               </p>
-              <div className="mt-1 aspect-[3/3.6] w-[84%] rotate-2 border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
+              <div className="mt-1 aspect-square w-[82%] overflow-hidden rounded-full border-[1.5px] border-[#4E1D15] bg-[#FFFDF8] p-0.5 shadow-xs">
                 <img
                   loading="lazy"
                   decoding="async"
                   src={template.preset.bride?.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp'}
                   alt={brideName}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full rounded-full object-cover object-top"
                 />
               </div>
             </div>

@@ -37,7 +37,7 @@ const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
 );
 
-export interface BlushInkMonogramCardViewProps {
+export interface SaveOurDatePearlCardViewProps {
   card: WeddingCardData;
   isPreview?: boolean;
   isMobileFrame?: boolean;
@@ -53,10 +53,11 @@ export interface BlushInkMonogramCardViewProps {
   ) => void;
 }
 
-const BLUSH_PAPER_BG = '/images/blush-ink-monogram/blush-watercolor-cotton.webp';
-const PLEATED_SILK_BG = '/images/blush-ink-monogram/pleated-silk-backdrop.webp';
+const PEARL_COTTON_BG = '/images/save-our-date-pearl/alabaster-sunlit-cotton.webp';
+const SUNLIT_LINEN_BG = '/images/save-our-date-pearl/sunlit-linen-drape.webp';
+const BRASS_WAX_SEAL_RGBA = '/images/champagne-classic/champagne-wax-seal-rgba.webp';
 
-const DEFAULT_BLUSH_GALLERY = [
+const DEFAULT_PEARL_GALLERY = [
   '/images/vn-wedding/couple-studio-ivory.webp',
   '/images/vn-wedding/couple-aodai-ivory.webp',
   '/images/vn-wedding/couple-garden-sunlight.webp',
@@ -65,58 +66,55 @@ const DEFAULT_BLUSH_GALLERY = [
   '/images/vn-wedding/couple-aodai-red.webp',
 ];
 
-const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+const WEEKDAYS_SHORT_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-const BLUSH_KEYFRAMES = `
-@keyframes biFloatDust {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.2; }
-  50% { transform: translate3d(4px, -12px, 0); opacity: 0.68; }
+const PEARL_KEYFRAMES = `
+@keyframes sodSunMote {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.22; }
+  50% { transform: translate3d(6px, -12px, 0); opacity: 0.72; }
 }
-@keyframes biSealPulse {
+@keyframes sodSealBreathe {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.035); }
 }
-@keyframes biInkRipple {
-  0% { transform: scale(0.72); opacity: 0.72; }
-  100% { transform: scale(2.25); opacity: 0; }
+@keyframes sodGoldRipple {
+  0% { transform: scale(0.7); opacity: 0.75; }
+  100% { transform: scale(2.3); opacity: 0; }
 }
-@keyframes biPetalDrift {
+@keyframes sodPetalFloat {
   0% { transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg); opacity: 0; }
-  24% { opacity: 0.9; }
-  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.85) rotate(var(--rot)); opacity: 0; }
+  22% { opacity: 0.92; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.86) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes sodSunbeamSweep {
+  0%, 100% { opacity: 0.22; transform: translate3d(-4%, 0, 0); }
+  50% { opacity: 0.42; transform: translate3d(4%, 0, 0); }
 }
 `;
 
-const UNSEAL_PETALS = [
-  { dx: '-86px', dy: '-58px', rot: '-42deg', w: 9, h: 6, color: '#EFAEB9', delay: 20 },
-  { dx: '90px', dy: '-52px', rot: '46deg', w: 8, h: 5, color: '#F5CAD2', delay: 50 },
-  { dx: '-104px', dy: '14px', rot: '-64deg', w: 8, h: 5, color: '#E79CA9', delay: 80 },
-  { dx: '102px', dy: '20px', rot: '54deg', w: 9, h: 6, color: '#F3C0CA', delay: 65 },
-  { dx: '-62px', dy: '72px', rot: '-30deg', w: 7, h: 5, color: '#9E313B', delay: 95 },
-  { dx: '68px', dy: '76px', rot: '34deg', w: 7, h: 5, color: '#EFAEB9', delay: 110 },
-  { dx: '-24px', dy: '-84px', rot: '-18deg', w: 6, h: 4, color: '#F8D8DE', delay: 35 },
-  { dx: '30px', dy: '-82px', rot: '26deg', w: 6, h: 4, color: '#C2535E', delay: 75 },
-  { dx: '-78px', dy: '-14px', rot: '-24deg', w: 5, h: 4, color: '#F6CFD6', delay: 120 },
-  { dx: '80px', dy: '-12px', rot: '28deg', w: 5, h: 4, color: '#E6A0AC', delay: 135 },
+const UNSEAL_MOTES = [
+  { dx: '-84px', dy: '-58px', rot: '-38deg', w: 9, h: 6, color: '#DEC189', delay: 20 },
+  { dx: '88px', dy: '-54px', rot: '44deg', w: 8, h: 5, color: '#EAD6AE', delay: 50 },
+  { dx: '-102px', dy: '14px', rot: '-62deg', w: 8, h: 5, color: '#C9A462', delay: 75 },
+  { dx: '100px', dy: '20px', rot: '56deg', w: 9, h: 6, color: '#F2E5C9', delay: 60 },
+  { dx: '-60px', dy: '74px', rot: '-28deg', w: 7, h: 5, color: '#D4A8B2', delay: 95 },
+  { dx: '68px', dy: '78px', rot: '34deg', w: 7, h: 5, color: '#D8BA80', delay: 110 },
+  { dx: '-24px', dy: '-86px', rot: '-16deg', w: 6, h: 4, color: '#FFF6E2', delay: 35 },
+  { dx: '28px', dy: '-84px', rot: '24deg', w: 6, h: 4, color: '#C49A55', delay: 70 },
+  { dx: '-76px', dy: '-14px', rot: '-22deg', w: 5, h: 4, color: '#E8D5B0', delay: 120 },
+  { dx: '78px', dy: '-12px', rot: '28deg', w: 5, h: 4, color: '#DFC38D', delay: 135 },
 ];
 
-const AMBIENT_DUST = [
-  { left: '12%', top: '16%', size: 4, dur: 4.8, delay: 0.2 },
+const SUN_DUST = [
+  { left: '14%', top: '16%', size: 4, dur: 4.8, delay: 0.2 },
   { left: '84%', top: '20%', size: 5, dur: 5.4, delay: 0.9 },
-  { left: '18%', top: '74%', size: 4, dur: 5.1, delay: 1.4 },
-  { left: '80%', top: '78%', size: 4, dur: 4.6, delay: 0.6 },
-  { left: '52%', top: '10%', size: 3, dur: 4.9, delay: 1.2 },
+  { left: '18%', top: '76%', size: 4, dur: 5.1, delay: 1.4 },
+  { left: '82%', top: '78%', size: 4, dur: 4.6, delay: 0.6 },
+  { left: '54%', top: '11%', size: 3, dur: 4.9, delay: 1.2 },
 ];
-
-function extractInitial(name: string, fallback: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const last = words[words.length - 1] || fallback;
-  const ch = last.charAt(0).toUpperCase();
-  return ch || fallback;
-}
 
 function buildMonthGrid(year: number, monthIndex0: number): Array<number | null> {
-  const firstDay = new Date(year, monthIndex0, 1).getDay(); // 0=Sun..6=Sat
+  const firstDay = new Date(year, monthIndex0, 1).getDay();
   const mondayOffset = firstDay === 0 ? 6 : firstDay - 1;
   const daysInMonth = new Date(year, monthIndex0 + 1, 0).getDate();
   const cells: Array<number | null> = [];
@@ -143,228 +141,109 @@ function parseEmbedVideoUrl(rawUrl?: string): string | null {
 }
 
 /* ============================================================================
-   PURE INLINE VECTOR BOTANICAL LINE-ART & BESPOKE WEDDING ICONS
+   PURE INLINE VECTOR EDITORIAL ICONS & SIGNATURE LOCKUPS
    100% transparent <svg fill="none"> — GUARANTEED ZERO square boxes/frames!
    ============================================================================ */
 
-/** Signature tall slender burgundy monoline blossom stem dividing V & H (Image 1 top-left) */
-const BotanicalMonogramStemSvg: React.FC<{ className?: string }> = ({ className = 'h-28 w-16' }) => (
-  <svg
-    viewBox="0 0 84 150"
-    fill="none"
-    aria-hidden="true"
-    className={`pointer-events-none select-none ${className}`}
-  >
-    {/* Main delicate ink stem */}
-    <path
-      d="M42 142 C41 116, 43 86, 42 54 C42 44, 41 36, 42 29"
-      stroke="#7C1921"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-    />
-    {/* Layered ruffled carnation / peony blossom crown */}
-    <path
-      d="M42 28 C33 26, 26 19, 29 12 C32 7, 38 11, 42 15 C46 11, 52 7, 55 12 C58 19, 51 26, 42 28 Z"
-      stroke="#7C1921"
-      strokeWidth="1.15"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M35 16 C35 10, 40 6, 42 6 C44 6, 49 10, 49 16"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-    />
-    <path
-      d="M31 20 C24 22, 23 30, 31 32 C35 33, 39 30, 42 28 C45 30, 49 33, 53 32 C61 30, 60 22, 53 20"
-      stroke="#7C1921"
-      strokeWidth="1.1"
-      strokeLinecap="round"
-    />
-    {/* Inner petal calligraphy strokes */}
-    <path
-      d="M38 19 C40 16, 44 16, 46 19 M40 23 C41 21, 43 21, 44 23"
-      stroke="#7C1921"
-      strokeWidth="0.95"
-      strokeLinecap="round"
-    />
-    {/* Secondary side bud on left */}
-    <path
-      d="M42 66 C34 62, 26 56, 22 48"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-    />
-    <path
-      d="M22 48 C16 45, 14 39, 19 36 C23 34, 27 38, 25 45 C24 47, 23 48, 22 48 Z"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-    />
-    {/* Graceful narrow botanical leaves alternating left & right */}
-    <path
-      d="M42 84 C52 78, 63 72, 69 64 C62 67, 52 72, 42 80"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M42 96 C30 92, 20 88, 13 82 C20 82, 31 86, 42 93"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M42 112 C52 108, 61 104, 67 98 C59 100, 50 104, 42 110"
-      stroke="#7C1921"
-      strokeWidth="1.05"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M42 122 C33 118, 25 114, 19 109 C26 110, 34 114, 42 120"
-      stroke="#7C1921"
-      strokeWidth="1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
+/** Signature Handwritten "Save our Date" Lockup Matching Image 1 1:1 */
+const SaveOurDateCalligraphyLockup: React.FC<{
+  scriptFont: string;
+  serifFont: string;
+  compact?: boolean;
+}> = ({ scriptFont, serifFont, compact = false }) => (
+  <div className="relative inline-flex flex-col items-center select-none leading-none text-[#8B6A37]">
+    <span
+      style={{ fontFamily: scriptFont }}
+      className={`-rotate-[8deg] -translate-x-5 font-normal tracking-wide ${
+        compact ? 'text-[34px]' : 'text-[46px] sm:text-[52px]'
+      }`}
+    >
+      Save
+    </span>
+    <div className="relative -mt-2.5 flex items-start justify-center translate-x-4">
+      <span
+        style={{ fontFamily: scriptFont }}
+        className={`-rotate-[7deg] font-normal ${
+          compact ? 'text-[36px]' : 'text-[48px] sm:text-[54px]'
+        }`}
+      >
+        Date
+      </span>
+      <span
+        style={{ fontFamily: serifFont }}
+        className={`absolute -top-1 right-1 font-semibold uppercase tracking-[0.26em] text-[#7D5E2F] ${
+          compact ? 'text-[6.5px]' : 'text-[8px]'
+        }`}
+      >
+        OUR
+      </span>
+    </div>
+  </div>
 );
 
-/** Asymmetric fine burgundy monoline floral sketch along margins (Image 1 arched & inner cards) */
-const MarginBotanicalSketchSvg: React.FC<{ className?: string; flip?: boolean }> = ({
-  className = 'w-28',
-  flip = false,
-}) => (
-  <svg
-    viewBox="0 0 130 220"
-    fill="none"
-    aria-hidden="true"
-    style={flip ? { transform: 'scaleX(-1)' } : undefined}
-    className={`pointer-events-none select-none ${className}`}
+/** Iconic Architectural Horizontal Date Lockup From Image 1:
+ *                NGÀY
+ *   CHỦ NHẬT  |   04   |  THÁNG 09
+ *                2027
+ */
+const ArchitecturalDateLockup: React.FC<{
+  weekday: string;
+  dayPadded: string;
+  monthPadded: string;
+  year: number;
+  serifFont: string;
+  compact?: boolean;
+}> = ({ weekday, dayPadded, monthPadded, year, serifFont, compact = false }) => (
+  <div
+    style={{ fontFamily: serifFont }}
+    className={`mx-auto flex w-full flex-col items-center text-[#262321] ${
+      compact ? 'max-w-[218px]' : 'max-w-[276px]'
+    }`}
   >
-    {/* Delicate curving twin stems */}
-    <path
-      d="M66 212 C62 178, 56 142, 62 102 C66 76, 74 52, 82 28"
-      stroke="#7C1921"
-      strokeWidth="1.1"
-      strokeOpacity="0.72"
-      strokeLinecap="round"
-    />
-    <path
-      d="M58 164 C44 138, 34 114, 34 86"
-      stroke="#7C1921"
-      strokeWidth="1"
-      strokeOpacity="0.65"
-      strokeLinecap="round"
-    />
-    {/* Upper open 5-petal wild rose sketch */}
-    <g stroke="#7C1921" strokeWidth="1.05" strokeOpacity="0.78" strokeLinejoin="round">
-      <path d="M82 28 C74 18, 76 6, 86 6 C94 6, 98 15, 92 24" />
-      <path d="M92 24 C103 20, 114 27, 110 37 C106 45, 96 44, 89 37" />
-      <path d="M89 37 C94 47, 88 57, 78 55 C70 53, 69 44, 76 37" />
-      <path d="M76 37 C65 40, 56 32, 61 23 C65 16, 75 18, 82 28" />
-      <circle cx="84" cy="30" r="3.5" />
-      <circle cx="80" cy="26" r="0.9" fill="#7C1921" stroke="none" />
-      <circle cx="88" cy="27" r="0.9" fill="#7C1921" stroke="none" />
-      <circle cx="84" cy="35" r="0.9" fill="#7C1921" stroke="none" />
-    </g>
-    {/* Mid-left open blossom sketch */}
-    <g stroke="#7C1921" strokeWidth="1" strokeOpacity="0.7" strokeLinejoin="round">
-      <path d="M34 86 C23 80, 18 68, 27 62 C34 57, 42 64, 41 74" />
-      <path d="M41 74 C51 70, 58 78, 53 88 C49 95, 40 94, 35 88" />
-      <path d="M35 88 C36 98, 26 105, 18 99 C12 94, 15 84, 26 83" />
-      <circle cx="34" cy="82" r="2.6" />
-    </g>
-    {/* Fine sketched foliage leaves */}
-    <path
-      d="M60 124 C74 116, 89 114, 99 106 C90 120, 77 128, 60 128"
-      stroke="#7C1921"
-      strokeWidth="0.95"
-      strokeOpacity="0.65"
-      strokeLinecap="round"
-    />
-    <path
-      d="M60 125 L88 113"
-      stroke="#7C1921"
-      strokeWidth="0.7"
-      strokeOpacity="0.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M59 152 C43 148, 29 144, 18 134 C29 136, 44 140, 58 148"
-      stroke="#7C1921"
-      strokeWidth="0.95"
-      strokeOpacity="0.65"
-      strokeLinecap="round"
-    />
-    <path
-      d="M62 178 C76 172, 90 169, 100 161 C91 174, 78 182, 62 182"
-      stroke="#7C1921"
-      strokeWidth="0.95"
-      strokeOpacity="0.62"
-      strokeLinecap="round"
-    />
-    <path
-      d="M64 196 C52 192, 41 188, 33 181 C43 183, 53 188, 64 194"
-      stroke="#7C1921"
-      strokeWidth="0.9"
-      strokeOpacity="0.58"
-      strokeLinecap="round"
-    />
-  </svg>
+    <span
+      className={`font-semibold uppercase tracking-[0.26em] text-[#7A6A55] ${
+        compact ? 'text-[7.5px]' : 'text-[9px]'
+      }`}
+    >
+      NGÀY
+    </span>
+    <div className="mt-1 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+      <span
+        className={`whitespace-nowrap border-y border-[#8E744B]/55 py-1 text-center font-semibold uppercase tracking-[0.16em] text-[#352F2A] ${
+          compact ? 'text-[8px]' : 'text-[10px]'
+        }`}
+      >
+        {weekday}
+      </span>
+      <span
+        className={`px-1 font-bold leading-none tabular-nums tracking-[0.04em] text-[#262321] ${
+          compact ? 'text-[26px]' : 'text-[34px]'
+        }`}
+      >
+        {dayPadded}
+      </span>
+      <span
+        className={`whitespace-nowrap border-y border-[#8E744B]/55 py-1 text-center font-semibold uppercase tracking-[0.16em] text-[#352F2A] ${
+          compact ? 'text-[8px]' : 'text-[10px]'
+        }`}
+      >
+        THÁNG {monthPadded}
+      </span>
+    </div>
+    <span
+      className={`mt-1 font-semibold tracking-[0.28em] text-[#5B4F40] ${
+        compact ? 'text-[9px]' : 'text-[11px]'
+      }`}
+    >
+      {year}
+    </span>
+  </div>
 );
 
-/** Iconic Circular Crimson Song Hỷ (囍) Stamp Seal with Wavy Postmark Lines (Image 1 envelope!) */
-const SongHyPostmarkSealSvg: React.FC<{
-  withWaves?: boolean;
-  className?: string;
-}> = ({ withWaves = true, className = 'h-16 w-28' }) => (
-  <svg
-    viewBox={withWaves ? '0 0 132 74' : '0 0 74 74'}
-    fill="none"
-    aria-hidden="true"
-    className={`select-none ${className}`}
-  >
-    {/* Delicate wavy postal cancellation lines extending to the left (exact Image 1 envelope!) */}
-    {withWaves && (
-      <g stroke="#7C1921" strokeWidth="1.05" strokeOpacity="0.72" strokeLinecap="round">
-        <path d="M6 27 Q16 23, 26 27 T46 27 T58 27" />
-        <path d="M4 35 Q14 31, 24 35 T44 35 T56 35" />
-        <path d="M6 43 Q16 39, 26 43 T46 43 T58 43" />
-        <path d="M10 51 Q19 47, 29 51 T49 51 T60 51" />
-      </g>
-    )}
-    <g transform={withWaves ? 'translate(58, 0)' : undefined}>
-      {/* Soft warm pearl-blush fill inside circular stamp so it pops cleanly off the flap */}
-      <circle cx="37" cy="37" r="31" fill="#FBF3F2" />
-      {/* Double Crimson Heritage Stamp Rim */}
-      <circle cx="37" cy="37" r="30" stroke="#7C1921" strokeWidth="2.4" />
-      <circle cx="37" cy="37" r="25.5" stroke="#7C1921" strokeWidth="1" strokeOpacity="0.65" />
-      {/* Geometric Editorial Song Hỷ (囍) Character Drawn in Crisp Matching Vector Strokes */}
-      <g stroke="#7C1921" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        {/* Top twin pillars & bars */}
-        <path d="M27 18 V32 M47 18 V32" />
-        <path d="M21 22 H33 M41 22 H53" />
-        <path d="M23 27 H31 M43 27 H51" />
-        {/* Center connecting bridge */}
-        <path d="M17 34 H57" />
-        {/* Mid twin mouths */}
-        <rect x="21" y="38" width="12" height="6" rx="1" fill="none" />
-        <rect x="41" y="38" width="12" height="6" rx="1" fill="none" />
-        {/* Lower bar & twin mouths */}
-        <path d="M17 48 H57" />
-        <rect x="21" y="51" width="12" height="6" rx="1" fill="none" />
-        <rect x="41" y="51" width="12" height="6" rx="1" fill="none" />
-      </g>
-    </g>
-  </svg>
-);
-
-/** Bespoke Fine-Line Burgundy Editorial Wedding Icons — 100% Pure Transparent SVG (ZERO square boxes!) */
-const BespokeBlushLineIcon: React.FC<{
+/** Bespoke Fine-Line Antique-Brass Editorial Wedding Icons — 100% Pure Transparent SVG (ZERO square boxes!) */
+const PearlCoutureLineIcon: React.FC<{
   kind:
+    | 'wax-stamp'
     | 'rings'
     | 'ceremony'
     | 'banquet'
@@ -374,20 +253,29 @@ const BespokeBlushLineIcon: React.FC<{
     | 'rsvp'
     | 'gift'
     | 'heart'
-    | 'sparkle';
+    | 'olive';
   className?: string;
 }> = ({ kind, className = 'h-5 w-5' }) => {
   const shared = {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.35,
+    strokeWidth: 1.3,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     'aria-hidden': true,
     className: `shrink-0 ${className}`,
   };
 
+  if (kind === 'wax-stamp') {
+    return (
+      <svg {...shared}>
+        <path d="M9.5 3.5 H14.5 C15 3.5, 15.2 5, 14 7.2 C13.2 8.8, 13.2 10.2, 13.8 11.5 L15.5 14 H8.5 L10.2 11.5 C10.8 10.2, 10.8 8.8, 10 7.2 C8.8 5, 9 3.5, 9.5 3.5 Z" />
+        <path d="M6.5 14 H17.5 V17 A1 1 0 0 1 16.5 18 H7.5 A1 1 0 0 1 6.5 17 Z" />
+        <path d="M5 20.5 H19" />
+      </svg>
+    );
+  }
   if (kind === 'rings') {
     return (
       <svg {...shared}>
@@ -462,10 +350,13 @@ const BespokeBlushLineIcon: React.FC<{
       </svg>
     );
   }
-  if (kind === 'sparkle') {
+  if (kind === 'olive') {
     return (
       <svg {...shared}>
-        <path d="M12 3 L13.8 9.2 L20 11 L13.8 12.8 L12 19 L10.2 12.8 L4 11 L10.2 9.2 Z" />
+        <path d="M4 20 C8 15, 13 10, 20 4" />
+        <path d="M10 14 C7 12, 7 8.5, 10 8 C12.5 8, 12 11.5, 10 14 Z" />
+        <path d="M14 10 C15 7, 18.5 6.5, 19 9 C19 11.5, 16 11.5, 14 10 Z" />
+        <path d="M8 16 C10.5 17.5, 13.5 16.5, 13 14.2" />
       </svg>
     );
   }
@@ -476,28 +367,28 @@ const BespokeBlushLineIcon: React.FC<{
   );
 };
 
-/** Hairline Divider With Pure Inline SVG Botanical Motif */
-const BlushInkDivider: React.FC<{ className?: string }> = ({ className = 'my-2' }) => (
+/** Delicate Inline SVG Hairline & Olive Leaf Divider (ZERO boxes!) */
+const PearlOliveDivider: React.FC<{ className?: string }> = ({ className = 'my-2' }) => (
   <div
     aria-hidden="true"
-    className={`relative z-10 mx-auto flex max-w-[260px] items-center justify-center gap-3 px-4 ${className}`}
+    className={`relative z-10 mx-auto flex max-w-[260px] items-center justify-center gap-3 px-4 text-[#8E6E3B] ${className}`}
   >
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#7C1921]/35 to-[#7C1921]/45" />
-    <svg viewBox="0 0 36 16" fill="none" className="h-3.5 w-8 shrink-0">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B89B67]/45 to-[#B89B67]/60" />
+    <svg viewBox="0 0 40 16" fill="none" className="h-3.5 w-9 shrink-0">
       <path
-        d="M3 8 C8 4, 13 4, 18 8 C23 4, 28 4, 33 8 C28 12, 23 12, 18 8 C13 12, 8 12, 3 8 Z"
-        stroke="#7C1921"
+        d="M3 8 C9 4.5, 14 5, 20 8 C26 5, 31 4.5, 37 8 C31 11.5, 26 11, 20 8 C14 11, 9 11.5, 3 8 Z"
+        stroke="currentColor"
         strokeWidth="1"
-        strokeOpacity="0.6"
+        strokeOpacity="0.7"
       />
-      <circle cx="18" cy="8" r="1.6" fill="#7C1921" fillOpacity="0.7" />
+      <circle cx="20" cy="8" r="1.5" fill="currentColor" fillOpacity="0.8" />
     </svg>
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#7C1921]/35 to-[#7C1921]/45" />
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#B89B67]/45 to-[#B89B67]/60" />
   </div>
 );
 
 /** Subtle GPU-only Scroll Reveal */
-const BlushInkReveal: React.FC<{
+const PearlReveal: React.FC<{
   children: React.ReactNode;
   disabled?: boolean;
   scrollRootRef?: React.RefObject<HTMLDivElement | null>;
@@ -545,9 +436,9 @@ const BlushInkReveal: React.FC<{
 };
 
 /* ============================================================================
-   MAIN COMPONENT — BLUSH INK MONOGRAM WEDDING CARD (T2T-001 FREE)
+   MAIN COMPONENT — SAVE OUR DATE PEARL & SUNLIT BRASS WAX SEAL (T2T-001 FREE)
    ============================================================================ */
-export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> = React.memo(
+export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> = React.memo(
   ({
     card,
     isPreview = false,
@@ -583,15 +474,15 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
           onSelectImageAsset)
     );
 
-    // Envelope opening state (3 smooth tactile flat-lay beats — ZERO 3D distortion!)
+    // 3-Beat Flat-Lay Envelope Opening State (ZERO 3D cartoon hinges!)
     const [openPhase, setOpenPhase] = useState<
-      'sealed' | 'unsealing' | 'extracting' | 'dissolving' | 'open'
+      'sealed' | 'unsealing' | 'gliding' | 'dissolving' | 'open'
     >(() => (envelopeOpenExternal ? 'open' : 'sealed'));
     const openTimersRef = useRef<number[]>([]);
     const isOpen = openPhase === 'open';
     const isUnsealing =
-      openPhase === 'unsealing' || openPhase === 'extracting' || openPhase === 'dissolving';
-    const isExtracting = openPhase === 'extracting' || openPhase === 'dissolving';
+      openPhase === 'unsealing' || openPhase === 'gliding' || openPhase === 'dissolving';
+    const isGliding = openPhase === 'gliding' || openPhase === 'dissolving';
     const isDissolving = openPhase === 'dissolving';
 
     const clearOpenTimers = useCallback(() => {
@@ -609,7 +500,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       setOpenPhase(envelopeOpenExternal ? 'open' : 'sealed');
     }, [envelopeOpenExternal, clearOpenTimers]);
 
-    // Fonts (ensure Cormorant Garamond, Great Vibes, Playfair Display, Be Vietnam Pro are loaded)
+    // Fonts
     const customScriptFontId = card.customDesign?.scriptFontFamily || card.customDesign?.fontFamily;
     const customBodyFontId = card.customDesign?.bodyFontFamily;
     useEffect(() => {
@@ -625,12 +516,10 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       '"Great Vibes", "Dancing Script", cursive';
 
     // Couple & Event Data (100% live-synced to card prop)
-    const groomFull = card.groom?.fullName?.trim() || 'Hoàng Công Vinh';
-    const brideFull = card.bride?.fullName?.trim() || 'Nguyễn Hồng Hạnh';
-    const groomShort = card.groom?.shortName?.trim() || 'Công Vinh';
-    const brideShort = card.bride?.shortName?.trim() || 'Hồng Hạnh';
-    const groomInitial = extractInitial(groomShort, 'V');
-    const brideInitial = extractInitial(brideShort, 'H');
+    const brideFull = card.bride?.fullName?.trim() || 'Nguyễn Hồng Liên';
+    const groomFull = card.groom?.fullName?.trim() || 'Trần Minh Đức';
+    const brideShort = card.bride?.shortName?.trim() || 'Hồng Liên';
+    const groomShort = card.groom?.shortName?.trim() || 'Minh Đức';
     const effectiveGuestName = (guestName || '').trim();
 
     const featuredEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
@@ -644,12 +533,16 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       const fallbackYmd =
         parseVietnameseDateToYmd(featuredEvent?.date || '') ||
         parseVietnameseDateToYmd(card.weddingDateDisplay) ||
-        '2027-09-14';
-      const parsed = extractYmdHmFromIso(card.targetIsoDate, fallbackYmd, card.weddingTimeDisplay || '18:00');
+        '2027-09-04';
+      const parsed = extractYmdHmFromIso(
+        card.targetIsoDate,
+        fallbackYmd,
+        card.weddingTimeDisplay || '18:00'
+      );
       const [yrNum, moNum, dyNum] = parsed.ymd.split('-').map((n) => parseInt(n, 10));
       const year = yrNum || 2027;
       const month = moNum || 9;
-      const day = dyNum || 14;
+      const day = dyNum || 4;
       const dt = new Date(year, month - 1, day);
       const weekdayNames = [
         'Chủ Nhật',
@@ -678,22 +571,21 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
 
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '18:00';
     const ceremonyTime = ceremonyEvent?.time || '09:00';
-    const venueName =
-      banquetEvent?.venueName || 'Trung Tâm Tiệc Cưới The Adora Grand View — Sảnh Ruby';
+    const venueName = banquetEvent?.venueName || 'White Palace Hoàng Văn Thụ — Sảnh Alabaster';
     const venueAddress =
-      banquetEvent?.address || '421 Ngô Gia Tự, Phường 9, Quận 5, TP. Hồ Chí Minh';
+      banquetEvent?.address || '194 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận, TP. Hồ Chí Minh';
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
     );
 
-    const heroPhoto = card.heroPhotoUrl || DEFAULT_BLUSH_GALLERY[0];
+    const heroPhoto = card.heroPhotoUrl || DEFAULT_PEARL_GALLERY[0];
     const galleryPhotos = useMemo(() => {
       const src = Array.isArray(card.gallery)
         ? card.gallery.filter((u) => typeof u === 'string' && u.trim().length > 0)
         : [];
       const merged = [...src];
-      for (const fallback of DEFAULT_BLUSH_GALLERY) {
+      for (const fallback of DEFAULT_PEARL_GALLERY) {
         if (merged.length >= 6) break;
         if (!merged.includes(fallback)) merged.push(fallback);
       }
@@ -712,7 +604,8 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
     useEffect(() => {
       const update = () => {
         const target = new Date(
-          card.targetIsoDate || `${dateParts.year}-${dateParts.monthPadded}-${dateParts.dayPadded}T18:00:00+07:00`
+          card.targetIsoDate ||
+            `${dateParts.year}-${dateParts.monthPadded}-${dateParts.dayPadded}T18:00:00+07:00`
         ).getTime();
         const diff = target - Date.now();
         if (!Number.isFinite(diff) || diff <= 0) {
@@ -733,7 +626,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       return () => window.clearInterval(id);
     }, [card.targetIsoDate, dateParts.year, dateParts.monthPadded, dateParts.dayPadded]);
 
-    // Music playback (preserves auto-play on envelope open + Spotify/YouTube/MP3)
+    // Music playback
     const musicSpec = useMemo(() => resolveMusicPlaybackSpec(card.music), [card.music]);
     const [isMusicPlaying, setIsMusicPlaying] = useState(false);
 
@@ -781,7 +674,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       }
     };
 
-    // Smooth 3-Beat Tactile Envelope Opening (ZERO 3D distortion!)
+    // Smooth 3-Beat Tactile Envelope Opening (ZERO 3D distortion, ZERO jarring zoom!)
     const handleOpenEnvelope = useCallback(() => {
       if (openPhase !== 'sealed') return;
       startCardAudio();
@@ -791,12 +684,12 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
         return;
       }
       setOpenPhase('unsealing');
-      const t1 = window.setTimeout(() => setOpenPhase('extracting'), 440);
-      const t2 = window.setTimeout(() => setOpenPhase('dissolving'), 1620);
+      const t1 = window.setTimeout(() => setOpenPhase('gliding'), 420);
+      const t2 = window.setTimeout(() => setOpenPhase('dissolving'), 1600);
       const t3 = window.setTimeout(() => {
         setOpenPhase('open');
         onEnvelopeOpenChange?.(true);
-      }, 2280);
+      }, 2240);
       openTimersRef.current = [t1, t2, t3];
     }, [openPhase, reducedMotion, startCardAudio, onEnvelopeOpenChange]);
 
@@ -810,7 +703,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
     const [giftModalOpen, setGiftModalOpen] = useState(false);
 
-    // Smooth Auto-Scroll (matches all other cards!)
+    // Auto-Scroll
     const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
       enabled: Boolean(isOpen && !isPreview && !isEditing),
       isPreview,
@@ -835,12 +728,12 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
     );
 
     const autoTextSyncKey = [
-      'blush-ink-monogram',
+      'save-our-date-pearl',
       card.slug,
-      groomFull,
-      groomShort,
       brideFull,
       brideShort,
+      groomFull,
+      groomShort,
       card.weddingDateDisplay,
       card.weddingTimeDisplay,
       venueName,
@@ -855,9 +748,12 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
       if (lightboxIdx === null) return;
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') setLightboxIdx(null);
-        if (e.key === 'ArrowRight') setLightboxIdx((i) => (i === null ? null : (i + 1) % galleryPhotos.length));
+        if (e.key === 'ArrowRight')
+          setLightboxIdx((i) => (i === null ? null : (i + 1) % galleryPhotos.length));
         if (e.key === 'ArrowLeft')
-          setLightboxIdx((i) => (i === null ? null : (i - 1 + galleryPhotos.length) % galleryPhotos.length));
+          setLightboxIdx((i) =>
+            i === null ? null : (i - 1 + galleryPhotos.length) % galleryPhotos.length
+          );
       };
       window.addEventListener('keydown', onKey);
       return () => window.removeEventListener('keydown', onKey);
@@ -865,7 +761,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
 
     // RSVP & Wish State
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
-    const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
+    const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('bride');
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpCount, setRsvpCount] = useState(1);
     const [rsvpMessage, setRsvpMessage] = useState('');
@@ -919,7 +815,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
     const handleAddCalendar = () => {
       downloadIcsFile(
         {
-          title: `Lễ Thành Hôn ${groomShort} & ${brideShort}`,
+          title: `Lễ Thành Hôn ${brideShort} & ${groomShort}`,
           targetIsoDate:
             card.targetIsoDate ||
             `${dateParts.year}-${dateParts.monthPadded}-${dateParts.dayPadded}T18:00:00+07:00`,
@@ -964,7 +860,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
         { id: 't1', time: '17:30', title: 'Đón Khách & Chụp Ảnh Lưu Niệm' },
         { id: 't2', time: '18:30', title: 'Nghi Lễ Thành Hôn & Trao Nhẫn' },
         { id: 't3', time: '19:00', title: 'Khai Tiệc Rượu Chung Vui' },
-        { id: 't4', time: '20:15', title: 'Giao Lưu Âm Nhạc & Chúc Phúc' },
+        { id: 't4', time: '20:30', title: 'Âm Nhạc & Gửi Trao Lời Chúc' },
       ];
     }, [card.timeline]);
 
@@ -980,19 +876,21 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
         ref={rootRef}
         data-studio-card-root="true"
         style={{
-          backgroundColor: '#FBF4F3',
-          backgroundImage: `url("${BLUSH_PAPER_BG}")`,
+          backgroundColor: '#F6F5F2',
+          backgroundImage: `url("${PEARL_COTTON_BG}")`,
           backgroundSize: '100% auto',
           backgroundRepeat: 'repeat-y',
           backgroundPosition: 'top center',
           fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
-          color: '#2B2122',
+          color: '#262321',
         }}
         className={`relative mx-auto w-full overflow-x-clip ${
-          isMobileFrame ? 'max-w-full' : 'max-w-[448px] shadow-[0_28px_72px_-24px_rgba(92,32,42,0.28)]'
+          isMobileFrame
+            ? 'max-w-full'
+            : 'max-w-[448px] shadow-[0_28px_72px_-24px_rgba(44,36,28,0.24)]'
         } ${!isOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}
       >
-        <style>{BLUSH_KEYFRAMES}</style>
+        <style>{PEARL_KEYFRAMES}</style>
 
         {/* Studio Universal Direct Click-to-Edit Text Layer */}
         <UniversalTextEditLayer
@@ -1002,16 +900,17 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
         />
 
         {/* ====================================================================
-            PHOTOREALISTIC FLAT-LAY BLUSH COTTON ENVELOPE ON PLEATED IVORY SILK
-            (Exact inspiration from Image 1 — ZERO fake 3D cartoon hinges!)
+            PHOTOREALISTIC FLAT-LAY SUNLIT PEARL ENVELOPE & BRASS WAX SEAL
+            (Exact angled minimalist pearl stationery aesthetic from Image 1 —
+             ZERO fake 3D cartoon hinges, pure smooth 2D flat-lay paper physics!)
            ==================================================================== */}
         {!isOpen && (
           <div
             style={{
               opacity: isDissolving ? 0 : 1,
               transition: reducedMotion ? 'none' : 'opacity 640ms cubic-bezier(0.22, 1, 0.36, 1)',
-              backgroundColor: '#F4EFEC',
-              backgroundImage: `url("${PLEATED_SILK_BG}")`,
+              backgroundColor: '#EAE6E1',
+              backgroundImage: `url("${SUNLIT_LINEN_BG}")`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -1019,22 +918,23 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
               isMobileFrame ? 'absolute' : 'fixed'
             } inset-0 z-50 mx-auto flex h-full w-full ${
               isMobileFrame ? 'max-w-full' : 'max-w-[448px]'
-            } flex-col items-center justify-between overflow-hidden px-5 pb-[max(2.2rem,env(safe-area-inset-bottom))] pt-[max(2.6rem,env(safe-area-inset-top))]`}
+            } flex-col items-center justify-between overflow-hidden px-5 pb-[max(2.2rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]`}
           >
-            {/* Soft Warm Diffused Morning Window Wash Over Pleated Chiffon */}
+            {/* Soft Diagonal Morning Sunlight Beam Sweeping Gently Over Linen */}
             <div
               aria-hidden="true"
               style={{
                 background:
-                  'radial-gradient(ellipse 80% 65% at 50% 45%, rgba(255,252,251,0.38) 0%, rgba(244,232,232,0.18) 58%, rgba(168,132,138,0.16) 100%)',
+                  'linear-gradient(148deg, rgba(64,56,48,0.12) 0%, transparent 28%, rgba(255,253,247,0.44) 48%, transparent 68%, rgba(72,62,52,0.14) 100%)',
+                animation: reducedMotion ? 'none' : 'sodSunbeamSweep 8s ease-in-out infinite',
               }}
               className="pointer-events-none absolute inset-0"
             />
 
-            {/* Subtle Sunlit Dust Motes */}
+            {/* Whisper Sunlit Morning Dust Motes */}
             {!reducedMotion && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                {AMBIENT_DUST.map((d, i) => (
+                {SUN_DUST.map((d, i) => (
                   <span
                     key={i}
                     style={{
@@ -1042,16 +942,16 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                       top: d.top,
                       width: `${d.size}px`,
                       height: `${d.size}px`,
-                      backgroundColor: '#D99EA8',
-                      animation: `biFloatDust ${d.dur}s ease-in-out ${d.delay}s infinite`,
+                      backgroundColor: '#D4B475',
+                      animation: `sodSunMote ${d.dur}s ease-in-out ${d.delay}s infinite`,
                     }}
-                    className="absolute rounded-full opacity-45 blur-[0.5px]"
+                    className="absolute rounded-full opacity-55 blur-[0.5px]"
                   />
                 ))}
               </div>
             )}
 
-            {/* TOP EDITORIAL HEADER DIRECTLY ON PLEATED SILK */}
+            {/* TOP MINIMAL EDITORIAL HEADER DIRECTLY ON SUNLIT LINEN */}
             <div
               style={{
                 opacity: isUnsealing ? 0 : 1,
@@ -1060,28 +960,25 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
               }}
               className="relative z-20 flex flex-col items-center text-center"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-[#7C1921]">
-                THE WEDDING INVITATION
-              </p>
-              <p
-                style={{ fontFamily: scriptFont }}
-                className="mt-1.5 text-[clamp(26px,7.4vw,34px)] leading-tight text-[#2B2122]"
-              >
-                <SmartCoupleNames
-                  left={groomShort}
-                  sep={<span className="text-[0.76em] text-[#7C1921]">&amp;</span>}
-                  right={brideShort}
-                />
-              </p>
+              <div className="flex items-center gap-2 text-[#7E6133]">
+                <PearlCoutureLineIcon kind="wax-stamp" className="h-4 w-4" />
+                <p className="text-[10px] font-semibold uppercase tracking-[0.34em]">
+                  THE WEDDING INVITATION
+                </p>
+              </div>
               <p
                 style={{ fontFamily: serifFont }}
-                className="mt-0.5 text-[12px] font-semibold tracking-[0.26em] text-[#7A5E62]"
+                className="mt-1.5 text-[clamp(14px,4vw,17px)] font-semibold uppercase tracking-[0.2em] text-[#262321]"
               >
-                {dateParts.dotStamp}
+                <SmartCoupleNames
+                  left={brideShort}
+                  sep={<span className="mx-1 text-[#8E6E3B]">&amp;</span>}
+                  right={groomShort}
+                />
               </p>
             </div>
 
-            {/* CENTERPIECE: REAL FLAT-LAY BLUSH COTTON V-FLAP ENVELOPE + EMERGING ARCHED CARD */}
+            {/* CENTERPIECE: ANGLED OVERLAPPING PEARL-WHITE COTTON STATIONERY STACK (Image 1!) */}
             <div
               role="button"
               tabIndex={0}
@@ -1092,248 +989,169 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   handleOpenEnvelope();
                 }
               }}
-              aria-label="Chạm vào con dấu Song Hỷ đỏ rượu để mở phong bì thiệp cưới"
-              className="group relative z-20 my-auto flex w-full max-w-[338px] cursor-pointer items-center justify-center py-6 focus:outline-none"
+              aria-label="Chạm vào con dấu sáp đồng cổ để trượt mở phong bì thiệp cưới"
+              className="group relative z-20 my-auto flex w-full max-w-[336px] cursor-pointer items-center justify-center py-6 focus:outline-none"
             >
-              <div
-                style={{
-                  transform: isExtracting
-                    ? 'translate3d(0, 34px, 0)'
-                    : 'translate3d(0, 0, 0)',
-                  transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="relative aspect-[1.46/1] w-full overflow-visible"
-              >
-                {/* LAYER 1: ENVELOPE INNER BACK CAVITY (Soft Blush Cotton Paper) */}
+              <div className="relative h-[284px] w-full sm:h-[304px]">
+                {/* LAYER 1: INNER ALABASTER PEARL LETTERPRESS CARD (Settles straight to center when opened!) */}
                 <div
                   style={{
-                    backgroundColor: '#F3E5E5',
-                    backgroundImage: `url("${BLUSH_PAPER_BG}")`,
+                    backgroundColor: '#F9F8F5',
+                    backgroundImage: `url("${PEARL_COTTON_BG}")`,
                     backgroundSize: 'cover',
-                    boxShadow:
-                      '0 22px 44px -16px rgba(84, 42, 48, 0.30), 0 4px 12px rgba(84, 42, 48, 0.10)',
+                    transform: isGliding
+                      ? 'translate3d(0, 0, 0) rotate(0deg) scale(1.02)'
+                      : 'translate3d(8px, 24px, 0) rotate(2.5deg) scale(0.96)',
+                    boxShadow: isGliding
+                      ? '0 26px 52px -18px rgba(48, 38, 28, 0.30), 0 4px 12px rgba(48, 38, 28, 0.10)'
+                      : '0 18px 34px -14px rgba(48, 38, 28, 0.24)',
+                    transition:
+                      'transform 1080ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 900ms ease',
+                    willChange: 'transform',
                   }}
-                  className="absolute inset-0 rounded-[3px] border border-[#E5D3D3]"
-                />
-
-                {/* LAYER 2: CONCEALED ARCHED BLUSH-WATERCOLOR INVITATION CARD
-                    (Matches top-center arched card in Image 1 — glides UPWARD smoothly!) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-[11%] bottom-[6%] top-[-92%] z-20 overflow-hidden"
+                  className="absolute inset-x-3 inset-y-2 z-10 flex flex-col items-center justify-between overflow-hidden rounded-[6px] border border-[#E2DDD4] px-5 py-6 text-center"
                 >
+                  {/* Diagonal Sunlit Shaft Across Paper Surface */}
                   <div
+                    aria-hidden="true"
                     style={{
-                      backgroundColor: '#FBF5F4',
-                      backgroundImage: `url("${BLUSH_PAPER_BG}")`,
-                      backgroundSize: 'cover',
-                      opacity: isUnsealing ? 1 : 0,
-                      transform: isExtracting
-                        ? 'translate3d(0, 12%, 0)'
-                        : 'translate3d(0, 62%, 0)',
-                      boxShadow:
-                        '0 16px 34px -12px rgba(88, 36, 44, 0.28), 0 2px 8px rgba(88, 36, 44, 0.08)',
-                      transition:
-                        'transform 1120ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out',
-                      willChange: 'transform, opacity',
+                      background:
+                        'linear-gradient(142deg, transparent 22%, rgba(255,254,250,0.68) 46%, transparent 72%)',
                     }}
-                    className="relative mx-auto flex h-[84%] w-full flex-col items-center justify-center rounded-t-[130px] rounded-b-[4px] border border-[#E6CFD1] px-4 py-5 text-center"
-                  >
-                    {/* Subtle Soft Rose Watercolor Halo Behind Monogram */}
-                    <div
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(238,184,196,0.42) 0%, transparent 70%)',
-                      }}
-                      className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    className="pointer-events-none absolute inset-0"
+                  />
+
+                  <div className="relative z-10">
+                    <SaveOurDateCalligraphyLockup
+                      scriptFont={scriptFont}
+                      serifFont={serifFont}
+                      compact
                     />
-                    <p className="relative z-10 text-[7.5px] font-semibold uppercase tracking-[0.28em] text-[#8E6C70]">
-                      TRÂN TRỌNG KÍNH MỜI
-                    </p>
-                    <div className="relative z-10 mt-1 flex items-center justify-center gap-2">
-                      <span
-                        style={{ fontFamily: serifFont }}
-                        className="text-[32px] font-light leading-none text-[#7C1921]"
-                      >
-                        {groomInitial}
-                      </span>
-                      <BotanicalMonogramStemSvg className="h-16 w-9" />
-                      <span
-                        style={{ fontFamily: serifFont }}
-                        className="text-[32px] font-light leading-none text-[#7C1921]"
-                      >
-                        {brideInitial}
-                      </span>
-                    </div>
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="relative z-10 mt-1 whitespace-nowrap text-[clamp(17px,4.8vw,21px)] leading-tight text-[#2B2122]"
-                    >
-                      {groomShort} &amp; {brideShort}
-                    </p>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="relative z-10 mt-1 text-[10px] font-semibold tracking-[0.24em] text-[#7C1921]"
-                    >
-                      {dateParts.dotStamp}
-                    </p>
+                  </div>
+
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="relative z-10 mt-1 whitespace-nowrap text-[clamp(11px,3.2vw,13px)] font-semibold uppercase tracking-[0.22em] text-[#262321]"
+                  >
+                    {brideShort}{' '}
+                    <span className="mx-1 text-[#8E6E3B]">♥</span>{' '}
+                    {groomShort}
+                  </p>
+
+                  <div className="relative z-10 mt-2 w-full">
+                    <ArchitecturalDateLockup
+                      weekday={dateParts.weekday}
+                      dayPadded={dateParts.dayPadded}
+                      monthPadded={dateParts.monthPadded}
+                      year={dateParts.year}
+                      serifFont={serifFont}
+                      compact
+                    />
                   </div>
                 </div>
 
-                {/* LAYER 3: OPAQUE FRONT FOLDED BLUSH COTTON POCKET (Always in front of lower card!) */}
-                <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[3px]">
-                  {/* Left & Right Diagonal Paper Flaps */}
-                  <div
-                    style={{
-                      backgroundColor: '#F8EFEF',
-                      backgroundImage: `url("${BLUSH_PAPER_BG}")`,
-                      backgroundSize: 'cover',
-                      clipPath: 'polygon(0 0, 50.5% 53%, 0 100%)',
-                    }}
-                    className="absolute inset-0"
-                  />
-                  <div
-                    style={{
-                      backgroundColor: '#F6ECEC',
-                      backgroundImage: `url("${BLUSH_PAPER_BG}")`,
-                      backgroundSize: 'cover',
-                      clipPath: 'polygon(100% 0, 49.5% 53%, 100% 100%)',
-                    }}
-                    className="absolute inset-0"
-                  />
-                  {/* Bottom Envelope Fold */}
-                  <div
-                    style={{
-                      backgroundColor: '#FAF2F1',
-                      backgroundImage: `url("${BLUSH_PAPER_BG}")`,
-                      backgroundSize: 'cover',
-                      clipPath: 'polygon(0 100%, 44% 48%, 56% 48%, 100% 100%)',
-                    }}
-                    className="absolute inset-0"
-                  />
-                  {/* Crisp Natural Fold Shadow Crease Lines */}
-                  <svg
-                    viewBox="0 0 340 232"
-                    fill="none"
-                    className="absolute inset-0 h-full w-full"
-                  >
-                    <path
-                      d="M0 232 L148 112 L192 112 L340 232"
-                      stroke="rgba(124, 25, 33, 0.14)"
-                      strokeWidth="1.1"
-                    />
-                    <path
-                      d="M0 0 L156 120 M340 0 L184 120"
-                      stroke="rgba(124, 25, 33, 0.09)"
-                      strokeWidth="1"
-                    />
-                  </svg>
-                </div>
-
-                {/* LAYER 4: POINTED BLUSH COTTON TOP V-FLAP + FINE-LINE FLORAL SKETCH
-                    (Pure 2D Flat-Lay Slide Upward — ZERO fake 3D trapezoid flip!) */}
+                {/* LAYER 2: UPPER ANGLED PEARL-WHITE ENVELOPE COVER SLEEVE
+                    (Exact angled pearl envelope from Image 1 — glides smoothly up-left & dissolves!) */}
                 <div
-                  aria-hidden="true"
                   style={{
-                    zIndex: isExtracting ? 15 : 36,
-                    opacity: isExtracting ? 0 : 1,
-                    transform: isExtracting
-                      ? 'translate3d(0, -18%, 0)'
-                      : 'translate3d(0, 0, 0)',
+                    backgroundColor: '#F6F5F2',
+                    backgroundImage: `url("${PEARL_COTTON_BG}")`,
+                    backgroundSize: 'cover',
+                    transform: isGliding
+                      ? 'translate3d(-18%, -42%, 0) rotate(-13deg)'
+                      : 'translate3d(-4px, -10px, 0) rotate(-5.5deg)',
+                    opacity: isGliding ? 0 : 1,
+                    boxShadow:
+                      '0 22px 44px -14px rgba(42, 34, 24, 0.30), 0 4px 10px rgba(42, 34, 24, 0.09)',
                     transition:
-                      'transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease-out',
+                      'transform 1040ms cubic-bezier(0.22, 1, 0.36, 1), opacity 640ms ease-out 180ms',
                     willChange: 'transform, opacity',
                   }}
-                  className="pointer-events-none absolute inset-0"
+                  className="pointer-events-none absolute inset-x-2 inset-y-3 z-20 flex flex-col items-center justify-between overflow-hidden rounded-[5px] border border-[#E6E1D9] px-5 py-6 text-center"
                 >
+                  {/* Realistic Diagonal Morning Window Sunlight & Soft Edge Shadow */}
                   <div
-                    style={{
-                      backgroundColor: '#FCF6F5',
-                      backgroundImage: `url("${BLUSH_PAPER_BG}")`,
-                      backgroundSize: 'cover',
-                      clipPath: 'polygon(0 0, 100% 0, 50% 62%)',
-                      filter: 'drop-shadow(0 4px 8px rgba(102, 48, 56, 0.14))',
-                    }}
-                    className="absolute inset-0 rounded-t-[3px]"
-                  />
-                  {/* Soft Watercolor Rose Halo & Burgundy Line-Art Blossom Above the Stamp (Exact Image 1!) */}
-                  <div
+                    aria-hidden="true"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(235,176,188,0.44) 0%, transparent 72%)',
+                        'linear-gradient(138deg, rgba(120,112,104,0.10) 0%, transparent 32%, rgba(255,254,250,0.75) 54%, transparent 74%, rgba(112,104,96,0.12) 100%)',
                     }}
-                    className="absolute left-1/2 top-[52%] h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    className="pointer-events-none absolute inset-0"
                   />
-                  <svg
-                    viewBox="0 0 340 232"
-                    fill="none"
-                    className="absolute inset-0 h-full w-full"
-                  >
-                    <path
-                      d="M1 1 L170 144 L339 1"
-                      stroke="rgba(124, 25, 33, 0.22)"
-                      strokeWidth="1.2"
+
+                  <div className="relative z-10 mt-1">
+                    <SaveOurDateCalligraphyLockup
+                      scriptFont={scriptFont}
+                      serifFont={serifFont}
+                      compact
                     />
-                    {/* Fine Burgundy Sketched Rose Petals Peeking Above the Song Hỷ Seal */}
-                    <g
-                      transform="translate(136, 76)"
-                      stroke="#7C1921"
-                      strokeWidth="1"
-                      strokeOpacity="0.62"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M22 44 C14 34, 14 20, 24 16 C32 13, 38 20, 35 30" />
-                      <path d="M35 30 C44 20, 56 24, 54 35 C52 44, 42 46, 34 42" />
-                      <path d="M26 24 C28 14, 38 12, 43 20" />
-                      <path d="M12 40 C6 34, 6 24, 14 22" />
-                      <path d="M54 32 C62 28, 66 36, 58 43" />
-                    </g>
-                  </svg>
+                  </div>
+
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="relative z-10 whitespace-nowrap text-[clamp(11.5px,3.3vw,13.5px)] font-semibold uppercase tracking-[0.22em] text-[#262321]"
+                  >
+                    {brideShort} <span className="mx-1 text-[#8E6E3B]">&amp;</span> {groomShort}
+                  </p>
+
+                  <div className="relative z-10 w-full">
+                    <ArchitecturalDateLockup
+                      weekday={dateParts.weekday}
+                      dayPadded={dateParts.dayPadded}
+                      monthPadded={dateParts.monthPadded}
+                      year={dateParts.year}
+                      serifFont={serifFont}
+                      compact
+                    />
+                  </div>
+
+                  <p className="relative z-10 mt-1 text-[8px] font-semibold uppercase tracking-[0.28em] text-[#7A6A55]">
+                    TRÂN TRỌNG KÍNH MỜI
+                  </p>
                 </div>
 
-                {/* LAYER 5: ICONIC CIRCULAR CRIMSON SONG HỶ (囍) POSTMARK STAMP SEAL (Exact Image 1!) */}
+                {/* LAYER 3: REAL PHOTOGRAPHED ANTIQUE BRASS WAX SEAL (True RGBA, Zero White Halo!) */}
                 <div
                   aria-hidden="true"
                   style={{
-                    left: '41.5%',
-                    top: '61%',
+                    left: '84%',
+                    top: '84%',
                     opacity: isUnsealing ? 0 : 1,
                     transform: isUnsealing
-                      ? 'translate(-50%, -50%) translate3d(0, -16px, 0) scale(1.08) rotate(8deg)'
+                      ? 'translate(-50%, -50%) translate3d(10px, -18px, 0) scale(1.08) rotate(12deg)'
                       : 'translate(-50%, -50%)',
+                    filter: 'drop-shadow(0 10px 16px rgba(56, 40, 18, 0.34))',
                     transition:
                       'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease-out 100ms',
                     willChange: 'transform, opacity',
                   }}
-                  className="pointer-events-none absolute z-40"
+                  className="pointer-events-none absolute z-30 h-[68px] w-[68px] sm:h-[74px] sm:w-[74px]"
                 >
-                  <div
+                  <img
+                    src={BRASS_WAX_SEAL_RGBA}
+                    alt=""
+                    draggable={false}
                     style={{
                       animation:
                         !reducedMotion && !isUnsealing
-                          ? 'biSealPulse 3.6s ease-in-out infinite'
+                          ? 'sodSealBreathe 3.6s ease-in-out infinite'
                           : undefined,
                     }}
-                    className="transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
-                  >
-                    <SongHyPostmarkSealSvg
-                      withWaves
-                      className="h-[66px] w-[118px] drop-shadow-[0_6px_12px_rgba(124,25,33,0.22)] sm:h-[72px] sm:w-[128px]"
-                    />
-                  </div>
+                    className="h-full w-full select-none object-contain transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                  />
                 </div>
 
-                {/* LAYER 6: INK RIPPLE & WHISPER-LIGHT BLUSH PETAL RELEASE ON UNSEAL */}
+                {/* LAYER 4: GOLDEN SUNLIGHT RIPPLE & PETAL BURST ON UNSEAL */}
                 {!reducedMotion && isUnsealing && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-[61%] z-50 h-0 w-0"
+                    className="pointer-events-none absolute left-[84%] top-[84%] z-40 h-0 w-0"
                   >
                     <span
-                      style={{ animation: 'biInkRipple 680ms ease-out forwards' }}
-                      className="absolute -left-8 -top-8 h-16 w-16 rounded-full border border-[#7C1921]/55"
+                      style={{ animation: 'sodGoldRipple 680ms ease-out forwards' }}
+                      className="absolute -left-8 -top-8 h-16 w-16 rounded-full border border-[#B89452]/65"
                     />
-                    {UNSEAL_PETALS.map((pt, idx) => (
+                    {UNSEAL_MOTES.map((pt, idx) => (
                       <span
                         key={idx}
                         style={
@@ -1345,7 +1163,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                             height: `${pt.h}px`,
                             backgroundColor: pt.color,
                             borderRadius: '70% 25% 70% 25%',
-                            animation: `biPetalDrift 1080ms cubic-bezier(0.22, 1, 0.36, 1) ${pt.delay}ms forwards`,
+                            animation: `sodPetalFloat 1080ms cubic-bezier(0.22, 1, 0.36, 1) ${pt.delay}ms forwards`,
                           } as React.CSSProperties
                         }
                         className="absolute -left-1 -top-1"
@@ -1365,34 +1183,34 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
               }}
               className="relative z-20 flex w-full max-w-[300px] flex-col items-center text-center"
             >
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#8E6C70]">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#7A6A55]">
                 TRÂN TRỌNG KÍNH MỜI
               </p>
               <p
                 style={{ fontFamily: serifFont }}
-                className="mt-0.5 text-[17px] font-semibold italic text-[#2B2122]"
+                className="mt-0.5 text-[17.5px] font-semibold italic text-[#262321]"
               >
                 {effectiveGuestName || 'Quý Khách & Gia Đình'}
               </p>
-              <div className="mt-1 w-44 border-b border-dotted border-[#7C1921]/35" />
+              <div className="mt-1 w-44 border-b border-dotted border-[#8E6E3B]/45" />
 
               <button
                 type="button"
                 onClick={handleOpenEnvelope}
-                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#7C1921] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F9] shadow-[0_12px_26px_-10px_rgba(124,25,33,0.48)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#641219] active:scale-[0.98]"
+                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#2B2622] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FAF8F4] shadow-[0_12px_26px_-10px_rgba(38,32,26,0.48)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#3F3831] active:scale-[0.98]"
               >
-                <span>Chạm Mở Phong Bì Song Hỷ</span>
+                <span>Chạm Mở Thiệp Ngọc Trai</span>
               </button>
-              <p className="mt-2 text-[9px] uppercase tracking-[0.22em] text-[#8E6E72]">
-                Chạm con dấu đỏ để mở thiệp mời
+              <p className="mt-2 text-[9px] uppercase tracking-[0.22em] text-[#7A6A55]">
+                Chạm dấu sáp đồng cổ hoặc tấm thiệp để mở
               </p>
             </div>
           </div>
         )}
 
         {/* ====================================================================
-            MAIN CONTINUOUS FRAMELESS BLUSH-WATERCOLOR INVITATION BODY
-            100% directly on blush-watercolor cotton paper — ZERO boxes!
+            MAIN CONTINUOUS FRAMELESS ALABASTER PEARL-WHITE INVITATION BODY
+            100% directly on sunlit 600gsm cotton rag paper — ZERO boxes!
            ==================================================================== */}
         <main
           aria-hidden={!isOpen}
@@ -1409,12 +1227,12 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
           }`}
         >
           {/* ------------------------------------------------------------------
-              ZONE 1: MONOGRAM V·H + SKETCHED BLOSSOM + ARCHED HERO PORTRAIT
-              (Exact visual harmony of top-left & top-center cards in Image 1!)
+              ZONE 1: HERO "SAVE OUR DATE" + ARCHITECTURAL DATE + PORTRAIT
+              (100% faithful to Image 1's pure minimalist sunlit pearl design!)
              ------------------------------------------------------------------ */}
           <InteractiveSectionBlock
             blockId="hero"
-            label="Bìa chính & Monogram"
+            label="Bìa chính Save Our Date"
             controls={blockControls}
           >
             <header className="relative overflow-hidden px-6 pb-8 pt-10 text-center">
@@ -1434,71 +1252,64 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                 />
               )}
 
-              {/* Top Editorial Kicker */}
-              <p className="relative z-10 text-[9.5px] font-semibold uppercase tracking-[0.36em] text-[#8E6C70]">
-                THE WEDDING INVITATION
-              </p>
-
-              {/* Signature Oversized V — Botanical Sketch — H Monogram Over Soft Rose Watercolor Cloud */}
-              <div className="relative z-10 mx-auto mt-4 flex max-w-[280px] items-center justify-center">
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse 68% 58% at 50% 52%, rgba(235,178,190,0.44) 0%, rgba(242,202,210,0.16) 56%, transparent 78%)',
-                  }}
-                  className="pointer-events-none absolute inset-x-4 -inset-y-2 rounded-full"
-                />
-                <span
-                  style={{ fontFamily: serifFont }}
-                  className="relative z-10 text-[clamp(56px,15vw,70px)] font-light leading-none tracking-tight text-[#7C1921]"
-                >
-                  {groomInitial}
-                </span>
-                <BotanicalMonogramStemSvg className="relative z-10 -mx-1 h-[126px] w-[72px]" />
-                <span
-                  style={{ fontFamily: serifFont }}
-                  className="relative z-10 text-[clamp(56px,15vw,70px)] font-light leading-none tracking-tight text-[#7C1921]"
-                >
-                  {brideInitial}
-                </span>
+              {/* Subtle Top Editorial Kicker */}
+              <div className="relative z-10 flex items-center justify-center gap-2 text-[#8E6E3B]">
+                <PearlCoutureLineIcon kind="olive" className="h-4 w-4" />
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.34em]">
+                  THE WEDDING INVITATION
+                </p>
               </div>
 
-              {/* Couple Script Names + Dotted Date (Zero Awkward Wrapping!) */}
+              {/* Signature Slanted Handwritten "Save our Date" Lockup (Exact Image 1!) */}
+              <div className="relative z-10 mt-5">
+                <SaveOurDateCalligraphyLockup scriptFont={scriptFont} serifFont={serifFont} />
+              </div>
+
+              {/* Spaced Uppercase Couple Names With Delicate Brass Ink Heart */}
               <h1
-                style={{ fontFamily: scriptFont }}
-                className="relative z-10 mt-2 text-[clamp(30px,8.2vw,40px)] font-normal leading-[1.18] text-[#2B2122]"
+                style={{ fontFamily: serifFont }}
+                className="relative z-10 mt-5 text-[clamp(17px,4.8vw,22px)] font-semibold uppercase tracking-[0.2em] text-[#262321]"
               >
                 <SmartCoupleNames
-                  left={groomShort}
-                  sep={<span className="text-[0.76em] text-[#7C1921]">&amp;</span>}
-                  right={brideShort}
+                  left={brideShort}
+                  sep={
+                    <PearlCoutureLineIcon
+                      kind="heart"
+                      className="inline-block h-3.5 w-3.5 align-middle text-[#8E6E3B]"
+                    />
+                  }
+                  sepText="♥"
+                  right={groomShort}
                 />
               </h1>
 
-              <p
-                style={{ fontFamily: serifFont }}
-                className="relative z-10 mt-1.5 text-[14px] font-bold tracking-[0.26em] text-[#2B2122]"
-              >
-                {dateParts.dotStamp}
-              </p>
+              {/* Signature Architectural Horizontal Date Lockup (Exact Image 1!) */}
+              <div className="relative z-10 mt-6">
+                <ArchitecturalDateLockup
+                  weekday={dateParts.weekday}
+                  dayPadded={dateParts.dayPadded}
+                  monthPadded={dateParts.monthPadded}
+                  year={dateParts.year}
+                  serifFont={serifFont}
+                />
+              </div>
 
-              {/* Filled Personalized Guest Salutation Line (Never Blank!) */}
-              <div className="relative z-10 mx-auto mt-5 max-w-[260px]">
-                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6C70]">
+              {/* Always-Filled Personalized Guest Greeting Line */}
+              <div className="relative z-10 mx-auto mt-6 max-w-[260px]">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#7A6A55]">
                   TRÂN TRỌNG KÍNH MỜI
                 </p>
                 <p
                   style={{ fontFamily: serifFont }}
-                  className="mt-1 text-[18px] font-semibold italic text-[#7C1921]"
+                  className="mt-1 text-[18.5px] font-semibold italic text-[#262321]"
                 >
                   {effectiveGuestName || 'Quý Khách & Gia Đình'}
                 </p>
-                <div className="mx-auto mt-1.5 w-full border-b border-dotted border-[#7C1921]/35" />
+                <div className="mx-auto mt-1.5 w-full border-b border-dotted border-[#8E6E3B]/45" />
               </div>
 
-              {/* Arched-Top Couple Hero Portrait (Mirrors Top-Center Arched Card in Image 1!) */}
-              <div className="relative z-10 mx-auto mt-8 max-w-[292px]">
+              {/* Clean Minimalist Sunlit Couple Portrait Directly on Alabaster Cotton Paper */}
+              <div className="relative z-10 mx-auto mt-8 max-w-[300px]">
                 <div
                   data-image-asset="hero"
                   role="button"
@@ -1515,12 +1326,12 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                       else setLightboxIdx(0);
                     }
                   }}
-                  className="group relative aspect-[3/3.9] w-full cursor-pointer overflow-hidden rounded-t-[155px] rounded-b-[10px] border border-[#7C1921]/25 p-1.5 shadow-[0_22px_44px_-22px_rgba(104,28,38,0.34)]"
+                  className="group relative aspect-[3/3.9] w-full cursor-pointer overflow-hidden rounded-[6px] border border-[#DFD8CC] p-1.5 shadow-[0_22px_46px_-22px_rgba(38,32,24,0.30)]"
                 >
-                  <div className="h-full w-full overflow-hidden rounded-t-[147px] rounded-b-[6px] bg-[#F2E3E4]">
+                  <div className="h-full w-full overflow-hidden rounded-[3px] bg-[#ECE8E1]">
                     <img
                       src={heroPhoto}
-                      alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
+                      alt={`Ảnh cưới ${brideShort} & ${groomShort}`}
                       style={{
                         objectPosition: card.customDesign?.heroImageFocalPoint
                           ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
@@ -1542,161 +1353,146 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
             </header>
           </InteractiveSectionBlock>
 
-          <BlushInkDivider />
+          <PearlOliveDivider />
 
           {/* ------------------------------------------------------------------
-              ZONE 2: BÁO TIN LỄ THÀNH HÔN (EXACT BOTTOM-CENTER CARD IN IMAGE 1!)
-              Signature open hairline left-top corner + right burgundy ink sketch
+              ZONE 2: GIA ĐÌNH HAI BÊN & BÁO TIN LỄ THÀNH HÔN (100% FRAMELESS!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'couple',
             'Báo Tin & Hai Gia Đình',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative overflow-hidden px-6 py-7">
-                {/* Delicate Right-Edge Burgundy Monoline Floral Sketch Over Soft Blush Mist */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(235,176,190,0.32) 0%, transparent 70%)',
-                  }}
-                  className="pointer-events-none absolute -right-6 top-6 h-52 w-52 rounded-full"
-                />
-                <MarginBotanicalSketchSvg className="absolute -right-2 top-3 z-0 w-28 opacity-85" />
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="relative px-6 py-7 text-center">
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="ceremony" className="h-4.5 w-4.5" />
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+                    TRÂN TRỌNG BÁO TIN
+                  </p>
+                </div>
 
-                {/* Signature Open Top-Left Editorial Hairline Corner (Exact Image 1 bottom-center!) */}
-                <div className="relative z-10 border-l border-t border-[#7C1921]/30 pl-5 pt-5">
-                  <div className="flex items-center gap-2 text-[#7C1921]">
-                    <BespokeBlushLineIcon kind="ceremony" className="h-4 w-4" />
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em]">
-                      TRÂN TRỌNG BÁO TIN
-                    </p>
-                  </div>
-
-                  {/* Parents of Both Families Directly on Watercolor Cotton Paper */}
-                  <div className="mt-4 space-y-3.5 text-left">
-                    <div>
-                      <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6C70]">
-                        Ông Bà Nhà Trai
-                      </p>
-                      <p
-                        style={{ fontFamily: serifFont }}
-                        className="mt-0.5 text-balance text-[clamp(14px,3.8vw,16px)] font-semibold leading-snug text-[#2B2122]"
-                      >
-                        {card.groom?.fatherName || 'Ông Hoàng Minh Đức'}
-                      </p>
-                      <p
-                        style={{ fontFamily: serifFont }}
-                        className="text-balance text-[clamp(14px,3.8vw,16px)] font-semibold leading-snug text-[#2B2122]"
-                      >
-                        {card.groom?.motherName || 'Bà Nguyễn Thị Mai'}
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] text-[#7A6165]">
-                        {card.groom?.familyAddress || 'Quận 5, TP. Hồ Chí Minh'}
-                      </p>
-                    </div>
-
-                    <div className="h-px w-14 bg-[#7C1921]/20" />
-
-                    <div>
-                      <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6C70]">
-                        Ông Bà Nhà Gái
-                      </p>
-                      <p
-                        style={{ fontFamily: serifFont }}
-                        className="mt-0.5 text-balance text-[clamp(14px,3.8vw,16px)] font-semibold leading-snug text-[#2B2122]"
-                      >
-                        {card.bride?.fatherName || 'Ông Nguyễn Văn Hùng'}
-                      </p>
-                      <p
-                        style={{ fontFamily: serifFont }}
-                        className="text-balance text-[clamp(14px,3.8vw,16px)] font-semibold leading-snug text-[#2B2122]"
-                      >
-                        {card.bride?.motherName || 'Bà Lê Thị Thu Hà'}
-                      </p>
-                      <p className="mt-0.5 text-[10.5px] text-[#7A6165]">
-                        {card.bride?.familyAddress || 'Quận 3, TP. Hồ Chí Minh'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Tall Editorial Condensed Serif Couple Full Names */}
-                  <div className="mt-6">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#7C1921]">
-                      LỄ THÀNH HÔN CỦA CON CHÚNG TÔI
-                    </p>
-                    <h2
-                      style={{ fontFamily: serifFont }}
-                      className="mt-2 text-balance text-[clamp(23px,6.4vw,30px)] font-semibold uppercase leading-[1.16] tracking-[0.06em] text-[#2B2122]"
-                    >
-                      {groomFull}
-                    </h2>
-                    <div className="my-1.5 flex items-center gap-2.5 text-[#7C1921]">
-                      <span className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E6C70]">
-                        {card.groom?.roleTitle || 'Trưởng Nam'}
-                      </span>
-                      <BespokeBlushLineIcon kind="rings" className="h-4 w-4" />
-                      <span className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E6C70]">
-                        {card.bride?.roleTitle || 'Út Nữ'}
-                      </span>
-                    </div>
-                    <h2
-                      style={{ fontFamily: serifFont }}
-                      className="text-balance text-[clamp(23px,6.4vw,30px)] font-semibold uppercase leading-[1.16] tracking-[0.06em] text-[#2B2122]"
-                    >
-                      {brideFull}
-                    </h2>
-                  </div>
-
-                  {/* Open Ceremony Date & Lunar Date Directly on Paper */}
-                  <div className="mt-5 border-t border-[#7C1921]/20 pt-3.5 text-left">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E6C70]">
-                      HÔN LỄ CỬ HÀNH LÚC {ceremonyTime} · {dateParts.weekday.toUpperCase()}
+                {/* Balanced 2-Column Parents Divided Only By 1px Antique-Brass Hairline */}
+                <div className="mt-6 grid grid-cols-[1fr_1px_1fr] items-start gap-3">
+                  <div className="px-1">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6E3B]">
+                      Nhà Gái
                     </p>
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-0.5 text-[21px] font-bold tracking-[0.16em] text-[#7C1921]"
+                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#262321]"
                     >
-                      {dateParts.dotStamp}
+                      {card.bride?.fatherName || 'Ông Nguyễn Văn Quang'}
                     </p>
-                    {card.lunarDateDisplay && (
-                      <p className="mt-0.5 text-[11.5px] italic text-[#7A6165]">
-                        ({card.lunarDateDisplay})
-                      </p>
-                    )}
+                    <p
+                      style={{ fontFamily: serifFont }}
+                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#262321]"
+                    >
+                      {card.bride?.motherName || 'Bà Phạm Thị Lan'}
+                    </p>
+                    <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#6E6358]">
+                      {card.bride?.familyAddress || 'Quận Phú Nhuận, TP. Hồ Chí Minh'}
+                    </p>
+                  </div>
+
+                  <div className="mt-2 h-20 w-px bg-[#B89B67]/45" />
+
+                  <div className="px-1">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6E3B]">
+                      Nhà Trai
+                    </p>
+                    <p
+                      style={{ fontFamily: serifFont }}
+                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#262321]"
+                    >
+                      {card.groom?.fatherName || 'Ông Trần Quốc Khánh'}
+                    </p>
+                    <p
+                      style={{ fontFamily: serifFont }}
+                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#262321]"
+                    >
+                      {card.groom?.motherName || 'Bà Lê Ngọc Bích'}
+                    </p>
+                    <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#6E6358]">
+                      {card.groom?.familyAddress || 'Quận 1, TP. Hồ Chí Minh'}
+                    </p>
                   </div>
                 </div>
+
+                {/* Formal Full Names Announcement */}
+                <div className="mt-8">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#7A6A55]">
+                    LỄ THÀNH HÔN CỦA HAI CON CHÚNG TÔI
+                  </p>
+                  <h2
+                    style={{ fontFamily: serifFont }}
+                    className="mt-3 text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#262321]"
+                  >
+                    {brideFull}
+                  </h2>
+                  <div className="my-2 flex items-center justify-center gap-3 text-[#8E6E3B]">
+                    <span className="text-[9.5px] uppercase tracking-[0.22em] text-[#7A6A55]">
+                      {card.bride?.roleTitle || 'Trưởng Nữ'}
+                    </span>
+                    <PearlCoutureLineIcon kind="rings" className="h-4.5 w-4.5" />
+                    <span className="text-[9.5px] uppercase tracking-[0.22em] text-[#7A6A55]">
+                      {card.groom?.roleTitle || 'Trưởng Nam'}
+                    </span>
+                  </div>
+                  <h2
+                    style={{ fontFamily: serifFont }}
+                    className="text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#262321]"
+                  >
+                    {groomFull}
+                  </h2>
+                </div>
+
+                {/* Ceremony Timestamp Directly on Paper */}
+                <div className="mt-6 space-y-1">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#7A6A55]">
+                    Nghi Lễ Cử Hành Lúc {ceremonyTime} · {dateParts.weekday}
+                  </p>
+                  <p
+                    style={{ fontFamily: serifFont }}
+                    className="text-[20px] font-bold tracking-[0.18em] text-[#8E6E3B]"
+                  >
+                    {dateParts.dotStamp}
+                  </p>
+                  {card.lunarDateDisplay && (
+                    <p className="text-[11.5px] italic text-[#6E6358]">
+                      ({card.lunarDateDisplay})
+                    </p>
+                  )}
+                </div>
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
-          <BlushInkDivider />
+          <PearlOliveDivider />
 
           {/* ------------------------------------------------------------------
-              ZONE 3: ĐẾM NGƯỢC & LỊCH THÁNG THỦY MẶC (100% FRAMELESS!)
+              ZONE 3: ĐẾM NGƯỢC & LỊCH THÁNG TỐI GIẢN (100% FRAMELESS!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'countdown',
             'Đếm Ngược & Lịch Ngày Cưới',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-6 py-7 text-center">
-                <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                  <BespokeBlushLineIcon kind="calendar" className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="calendar" className="h-4.5 w-4.5" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
-                    SAVE THE DATE
+                    COUNTDOWN TO OUR DAY
                   </p>
                 </div>
 
-                {/* Frameless Open Hairline Countdown Row */}
+                {/* Open-Air Hairline Countdown Row (ZERO boxes!) */}
                 {countdown.isPast ? (
                   <p
                     style={{ fontFamily: scriptFont }}
-                    className="mt-3 text-[28px] text-[#7C1921]"
+                    className="mt-3 text-[28px] text-[#8E6E3B]"
                   >
-                    Ngày hạnh phúc đã đến — Trân trọng đón tiếp!
+                    Ngày chung đôi đã tới — Hân hạnh đón tiếp!
                   </p>
                 ) : (
-                  <div className="mx-auto mt-4 grid max-w-[330px] grid-cols-4 divide-x divide-[#7C1921]/20 border-y border-[#7C1921]/25 py-3">
+                  <div className="mx-auto mt-4 grid max-w-[330px] grid-cols-4 divide-x divide-[#B89B67]/30 border-y border-[#B89B67]/35 py-3">
                     {[
                       { val: countdown.days, label: 'Ngày' },
                       { val: countdown.hours, label: 'Giờ' },
@@ -1706,11 +1502,11 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                       <div key={c.label} className="flex flex-col items-center px-1">
                         <span
                           style={{ fontFamily: serifFont }}
-                          className="text-[28px] font-semibold tabular-nums leading-none text-[#7C1921]"
+                          className="text-[28px] font-semibold tabular-nums leading-none text-[#262321]"
                         >
                           {String(c.val).padStart(2, '0')}
                         </span>
-                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8E6C70]">
+                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8E6E3B]">
                           {c.label}
                         </span>
                       </div>
@@ -1718,22 +1514,22 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   </div>
                 )}
 
-                {/* Open-Air Month Calendar Directly on Blush Paper (ZERO Calendar Box!) */}
+                {/* Frameless Open-Air Month Calendar Directly on Alabaster Paper */}
                 <div className="mx-auto mt-7 max-w-[320px]">
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="text-[18px] font-semibold uppercase tracking-[0.22em] text-[#2B2122]"
+                    className="text-[18px] font-semibold uppercase tracking-[0.22em] text-[#262321]"
                   >
                     Tháng {dateParts.monthPadded} · {dateParts.year}
                   </p>
 
-                  <div className="mt-3.5 grid grid-cols-7 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8E6C70]">
-                    {WEEKDAYS_VI.map((w) => (
+                  <div className="mt-3.5 grid grid-cols-7 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8E6E3B]">
+                    {WEEKDAYS_SHORT_VI.map((w) => (
                       <span key={w}>{w}</span>
                     ))}
                   </div>
 
-                  <div className="mt-2 grid grid-cols-7 gap-y-1.5 text-[12.5px] font-medium text-[#3A2B2D]">
+                  <div className="mt-2 grid grid-cols-7 gap-y-1.5 text-[12.5px] font-medium text-[#352F2A]">
                     {calendarCells.map((dayNum, idx) => {
                       const isWeddingDay = dayNum === dateParts.day;
                       return (
@@ -1752,7 +1548,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                                 >
                                   <path
                                     d="M19 4 C28 4, 33 10, 32 19 C31 27, 25 32, 16 32 C8 32, 4 26, 4 18 C4 10, 11 5, 21 5"
-                                    stroke="#7C1921"
+                                    stroke="#8E6E3B"
                                     strokeWidth="1.5"
                                     strokeLinecap="round"
                                   />
@@ -1761,7 +1557,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                               <span
                                 className={
                                   isWeddingDay
-                                    ? 'relative z-10 font-bold text-[#7C1921]'
+                                    ? 'relative z-10 font-bold text-[#8E6E3B]'
                                     : ''
                                 }
                               >
@@ -1775,59 +1571,53 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   </div>
                 </div>
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
-          <BlushInkDivider />
+          <PearlOliveDivider />
 
           {/* ------------------------------------------------------------------
-              ZONE 4: THÔNG TIN TIỆC CƯỚI & LỊCH TRÌNH (TOP-CENTER ARCHED CARD!)
+              ZONE 4: ĐỊA ĐIỂM TIỆC CƯỚI & LỊCH TRÌNH (100% FRAMELESS!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'events',
             'Địa Điểm & Lịch Trình Tiệc',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative overflow-hidden px-6 py-7 text-center">
-                {/* Delicate Left-Margin Burgundy Ink Floral Sketch (Exact Image 1 top-center arched card!) */}
-                <MarginBotanicalSketchSvg
-                  flip
-                  className="absolute -left-4 top-8 z-0 w-24 opacity-65"
-                />
-
-                <div className="relative z-10 mx-auto max-w-[340px]">
-                  <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                    <BespokeBlushLineIcon kind="banquet" className="h-4.5 w-4.5" />
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+              <section className="relative px-6 py-7 text-center">
+                <div className="mx-auto max-w-[340px]">
+                  <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                    <PearlCoutureLineIcon kind="banquet" className="h-4.5 w-4.5" />
                     <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
-                      TRÂN TRỌNG KÍNH MỜI DỰ TIỆC
+                      TIỆC RƯỢU CHUNG VUI
                     </p>
                   </div>
 
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="mt-2.5 text-[16px] font-bold tracking-[0.22em] text-[#2B2122]"
+                    className="mt-2.5 text-[16px] font-bold tracking-[0.22em] text-[#262321]"
                   >
                     {banquetTime} · {dateParts.dotStamp}
                   </p>
 
                   <h2
                     style={{ fontFamily: serifFont }}
-                    className="mt-3 text-balance text-[clamp(22px,6vw,27px)] font-semibold italic leading-snug text-[#7C1921]"
+                    className="mt-3 text-balance text-[clamp(22px,6vw,27px)] font-semibold italic leading-snug text-[#262321]"
                   >
                     {venueName}
                   </h2>
 
-                  <div className="mt-2 flex items-start justify-center gap-1.5 text-[12px] leading-relaxed text-[#5E4A4D]">
-                    <BespokeBlushLineIcon kind="location" className="mt-0.5 h-4 w-4" />
+                  <div className="mt-2 flex items-start justify-center gap-1.5 text-[12px] leading-relaxed text-[#5E544B]">
+                    <PearlCoutureLineIcon kind="location" className="mt-0.5 h-4 w-4 text-[#8E6E3B]" />
                     <p className="text-balance">{venueAddress}</p>
                   </div>
 
-                  {/* Clean Open-Air Action Buttons */}
+                  {/* Action Buttons Directly on Paper */}
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                     <a
                       href={venueMapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#7C1921] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FFF9F9] shadow-xs transition hover:bg-[#641219]"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#2B2622] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FAF8F4] shadow-xs transition hover:bg-[#3F3831]"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>Chỉ đường Google Maps</span>
@@ -1836,27 +1626,27 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                     <button
                       type="button"
                       onClick={handleAddCalendar}
-                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#7C1921]/45 bg-transparent px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7C1921] transition hover:bg-[#7C1921]/8"
+                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#8E6E3B]/55 bg-transparent px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#6E5327] transition hover:bg-[#8E6E3B]/10"
                     >
-                      <BespokeBlushLineIcon kind="calendar" className="h-3.5 w-3.5" />
+                      <PearlCoutureLineIcon kind="calendar" className="h-3.5 w-3.5" />
                       <span>Lưu Lịch</span>
                     </button>
                   </div>
 
-                  {/* Frameless Vertical Hairline Timeline Rail With Bespoke SVG Line Icons */}
-                  <div className="relative mx-auto mt-8 max-w-[300px] border-t border-[#7C1921]/20 pt-6 text-left">
-                    <p className="mb-4 text-center text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6C70]">
-                      CHƯƠNG TRÌNH HÔN LỄ
+                  {/* Frameless Vertical Hairline Timeline With Pure SVG Icons */}
+                  <div className="relative mx-auto mt-8 max-w-[300px] border-t border-[#B89B67]/30 pt-6 text-left">
+                    <p className="mb-4 text-center text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#7A6A55]">
+                      LỊCH TRÌNH BUỔI LỄ
                     </p>
                     <div className="relative space-y-4 pl-7">
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-2 left-[11px] top-2 w-px bg-[#7C1921]/25"
+                        className="absolute bottom-2 left-[11px] top-2 w-px bg-[#B89B67]/40"
                       />
                       {timelineItems.map((item, idx) => (
                         <div key={item.id || idx} className="relative flex items-start gap-3">
-                          <span className="absolute -left-7 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#FBF4F3]">
-                            <BespokeBlushLineIcon
+                          <span className="absolute -left-7 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#F6F5F2] text-[#8E6E3B]">
+                            <PearlCoutureLineIcon
                               kind={timelineIconKinds[idx % timelineIconKinds.length]}
                               className="h-4 w-4"
                             />
@@ -1864,11 +1654,11 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                           <div className="min-w-0 flex-1">
                             <p
                               style={{ fontFamily: serifFont }}
-                              className="text-[14px] font-bold tracking-[0.14em] text-[#7C1921]"
+                              className="text-[14px] font-bold tracking-[0.14em] text-[#8E6E3B]"
                             >
                               {item.time}
                             </p>
-                            <p className="text-[12.5px] font-medium leading-snug text-[#2B2122]">
+                            <p className="text-[12.5px] font-medium leading-snug text-[#262321]">
                               {item.title}
                             </p>
                           </div>
@@ -1878,38 +1668,38 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   </div>
                 </div>
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
-          <BlushInkDivider />
+          <PearlOliveDivider />
 
           {/* ------------------------------------------------------------------
-              ZONE 5: CÂU CHUYỆN TÌNH YÊU & ALBUM ẢNH CƯỚI (GAP-FREE 6 PHOTOS)
+              ZONE 5: LỜI NGỎ & ALBUM ẢNH CƯỚI (GAP-FREE 6 PHOTOS)
              ------------------------------------------------------------------ */}
           {renderSection(
             'story',
-            'Câu Chuyện Tình Yêu',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            'Lời Ngỏ & Chuyện Tình',
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-6 py-6 text-center">
-                <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                  <BespokeBlushLineIcon kind="heart" className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="heart" className="h-4 w-4" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
                     OUR LOVE STORY
                   </p>
                 </div>
                 <p
                   style={{ fontFamily: scriptFont }}
-                  className="mt-1 text-[30px] leading-snug text-[#7C1921]"
+                  className="mt-1 text-[32px] leading-snug text-[#8B6A37]"
                 >
-                  {card.loveStoryTitle || 'Viết Tiếp Chuyện Trăm Năm'}
+                  {card.loveStoryTitle || 'Hành Trình Chung Đôi'}
                 </p>
-                <blockquote className="mx-auto mt-3 max-w-[340px] border-l-2 border-[#7C1921]/45 pl-4 text-left text-[12.5px] italic leading-[1.85] text-[#4E3B3E]">
+                <blockquote className="mx-auto mt-3 max-w-[340px] border-l-2 border-[#B89B67]/60 pl-4 text-left text-[12.5px] italic leading-[1.85] text-[#4E453D]">
                   {card.loveStoryText ||
-                    'Giữa hàng triệu khoảnh khắc lướt qua, chúng mình chọn dừng lại bên nhau để viết tiếp những ngày bình yên nhất. Sự hiện diện và lời chúc phúc của bạn là món quà trân quý nhất trong ngày chung đôi.'}
+                    'Giữa ánh nắng dịu dàng của những ngày tháng đẹp nhất, chúng mình chọn nắm tay nhau bước sang chương mới của cuộc đời. Sự hiện diện của Quý khách là niềm vinh hạnh trọn vẹn cho gia đình chúng tôi.'}
                 </blockquote>
 
                 {vipVideoEmbed && (
-                  <div className="mx-auto mt-5 overflow-hidden rounded-lg border border-[#7C1921]/20">
+                  <div className="mx-auto mt-5 overflow-hidden rounded-lg border border-[#D8CEBE]">
                     <div className="aspect-video w-full">
                       <iframe
                         title="Video Pre-Wedding"
@@ -1922,22 +1712,22 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   </div>
                 )}
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
           {renderSection(
             'gallery',
             'Album Ảnh Cưới',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-5 py-6 text-center">
-                <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                  <BespokeBlushLineIcon kind="camera" className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="camera" className="h-4 w-4" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
-                    ALBUM HẠNH PHÚC
+                    ALBUM KỶ NIỆM
                   </p>
                 </div>
 
-                {/* Balanced 6-Photo Editorial Grid (ZERO uneven gaps!) */}
+                {/* Balanced 6-Photo Editorial Grid (ZERO gaps, clean uniform aspect ratios!) */}
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
                   {galleryPhotos.map((photoUrl, idx) => (
                     <div
@@ -1957,17 +1747,13 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                           else setLightboxIdx(idx);
                         }
                       }}
-                      className={`group relative cursor-pointer overflow-hidden bg-[#F0E1E2] ${
-                        idx === 0 || idx === 1
-                          ? 'aspect-[3/4] rounded-t-[80px] rounded-b-[6px]'
-                          : 'aspect-[3/3.8] rounded-[6px]'
-                      }`}
+                      className="group relative aspect-[3/3.9] cursor-pointer overflow-hidden rounded-[5px] bg-[#ECE8E1]"
                     >
                       <img
                         loading="lazy"
                         decoding="async"
                         src={photoUrl}
-                        alt={`Khoảnh khắc cưới ${idx + 1}`}
+                        alt={`Ảnh cưới ${idx + 1}`}
                         className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
                       />
                       {isEditing && onSelectImageAsset && (
@@ -1982,46 +1768,46 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   ))}
                 </div>
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
-          <BlushInkDivider />
+          <PearlOliveDivider />
 
           {/* ------------------------------------------------------------------
-              ZONE 6: XÁC NHẬN THAM DỰ (RSVP), LỜI CHÚC & MỪNG CƯỚI SONG HỶ
-              100% Underline-Only Frameless Directly on Watercolor Cotton Paper!
+              ZONE 6: XÁC NHẬN THAM DỰ (RSVP), LỜI CHÚC & MỪNG CƯỚI DẤU SÁP ĐỒNG
+              100% Frameless Directly on Alabaster Paper!
              ------------------------------------------------------------------ */}
           {renderSection(
             'rsvp',
             'Xác Nhận Tham Dự & Lời Chúc',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section ref={rsvpSectionRef} className="relative px-6 py-7 text-center">
-                <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                  <BespokeBlushLineIcon kind="rsvp" className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="rsvp" className="h-4 w-4" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
                     XÁC NHẬN THAM DỰ &amp; LỜI CHÚC
                   </p>
                 </div>
                 <p
                   style={{ fontFamily: serifFont }}
-                  className="mx-auto mt-1.5 max-w-[320px] text-[14px] italic text-[#5E4A4D]"
+                  className="mx-auto mt-1.5 max-w-[320px] text-[14px] italic text-[#5E544B]"
                 >
-                  Sự hiện diện của bạn là niềm vinh hạnh lớn lao của gia đình chúng tôi.
+                  Hân hạnh đón tiếp bạn trong ngày vui trọn vẹn của gia đình chúng tôi.
                 </p>
 
                 {rsvpDone ? (
-                  <div className="mx-auto mt-5 max-w-[330px] border-y border-[#7C1921]/30 py-4 text-center">
-                    <CheckCircle2 className="mx-auto h-6 w-6 text-[#7C1921]" />
+                  <div className="mx-auto mt-5 max-w-[330px] border-y border-[#B89B67]/40 py-4 text-center">
+                    <CheckCircle2 className="mx-auto h-6 w-6 text-[#8E6E3B]" />
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-[16px] font-semibold text-[#7C1921]"
+                      className="mt-1.5 text-[16px] font-semibold text-[#262321]"
                     >
                       Cảm ơn bạn đã gửi xác nhận &amp; lời chúc phúc!
                     </p>
                     <button
                       type="button"
                       onClick={() => setRsvpDone(false)}
-                      className="mt-2 cursor-pointer text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8E6C70] underline underline-offset-4 hover:text-[#7C1921]"
+                      className="mt-2 cursor-pointer text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A6A55] underline underline-offset-4 hover:text-[#262321]"
                     >
                       Gửi thêm lời chúc khác
                     </button>
@@ -2037,32 +1823,32 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                         value={rsvpName}
                         onChange={(e) => setRsvpName(e.target.value)}
                         placeholder="Tên của bạn hoặc gia đình..."
-                        className="w-full border-0 border-b border-[#7C1921]/35 bg-transparent px-1 py-2 text-[13px] text-[#2B2122] outline-none placeholder:text-[#9A7E82] focus:border-[#7C1921]"
+                        className="w-full border-0 border-b border-[#B89B67]/50 bg-transparent px-1 py-2 text-[13px] text-[#262321] outline-none placeholder:text-[#8E8275] focus:border-[#262321]"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
-                        onClick={() => setRsvpSide('groom')}
-                        className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
-                          rsvpSide === 'groom'
-                            ? 'border-[#7C1921] bg-[#7C1921] text-white'
-                            : 'border-[#7C1921]/35 text-[#6D4D51] hover:border-[#7C1921]'
-                        }`}
-                      >
-                        Khách Nhà Trai
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => setRsvpSide('bride')}
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpSide === 'bride'
-                            ? 'border-[#7C1921] bg-[#7C1921] text-white'
-                            : 'border-[#7C1921]/35 text-[#6D4D51] hover:border-[#7C1921]'
+                            ? 'border-[#2B2622] bg-[#2B2622] text-white'
+                            : 'border-[#B89B67]/50 text-[#5E544B] hover:border-[#2B2622]'
                         }`}
                       >
                         Khách Nhà Gái
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRsvpSide('groom')}
+                        className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
+                          rsvpSide === 'groom'
+                            ? 'border-[#2B2622] bg-[#2B2622] text-white'
+                            : 'border-[#B89B67]/50 text-[#5E544B] hover:border-[#2B2622]'
+                        }`}
+                      >
+                        Khách Nhà Trai
                       </button>
                     </div>
 
@@ -2072,8 +1858,8 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                         onClick={() => setRsvpStatus('attending')}
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpStatus === 'attending'
-                            ? 'border-[#7C1921] bg-[#7C1921]/12 text-[#7C1921]'
-                            : 'border-[#7C1921]/25 text-[#6D4D51]'
+                            ? 'border-[#8E6E3B] bg-[#8E6E3B]/14 text-[#5C431C]'
+                            : 'border-[#B89B67]/35 text-[#6E6358]'
                         }`}
                       >
                         Sẽ Tham Dự
@@ -2083,8 +1869,8 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                         onClick={() => setRsvpStatus('declined')}
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpStatus === 'declined'
-                            ? 'border-[#7C1921] bg-[#7C1921]/12 text-[#7C1921]'
-                            : 'border-[#7C1921]/25 text-[#6D4D51]'
+                            ? 'border-[#8E6E3B] bg-[#8E6E3B]/14 text-[#5C431C]'
+                            : 'border-[#B89B67]/35 text-[#6E6358]'
                         }`}
                       >
                         Gửi Lời Chúc
@@ -2092,23 +1878,23 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                     </div>
 
                     {rsvpStatus === 'attending' && (
-                      <div className="flex items-center justify-between border-b border-[#7C1921]/25 pb-2 text-[12px] text-[#5E4A4D]">
+                      <div className="flex items-center justify-between border-b border-[#B89B67]/35 pb-2 text-[12px] text-[#5E544B]">
                         <span>Số lượng người tham dự:</span>
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.max(1, c - 1))}
-                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#7C1921]/40 text-sm font-bold text-[#7C1921]"
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#8E6E3B]/55 text-sm font-bold text-[#6E5327]"
                           >
                             −
                           </button>
-                          <span className="w-5 text-center font-bold tabular-nums text-[#2B2122]">
+                          <span className="w-5 text-center font-bold tabular-nums text-[#262321]">
                             {rsvpCount}
                           </span>
                           <button
                             type="button"
                             onClick={() => setRsvpCount((c) => Math.min(20, c + 1))}
-                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#7C1921]/40 text-sm font-bold text-[#7C1921]"
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#8E6E3B]/55 text-sm font-bold text-[#6E5327]"
                           >
                             +
                           </button>
@@ -2122,7 +1908,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                         value={rsvpMessage}
                         onChange={(e) => setRsvpMessage(e.target.value)}
                         placeholder="Gửi lời chúc phúc tới cô dâu & chú rể..."
-                        className="w-full resize-none border-0 border-b border-[#7C1921]/35 bg-transparent px-1 py-2 text-[13px] text-[#2B2122] outline-none placeholder:text-[#9A7E82] focus:border-[#7C1921]"
+                        className="w-full resize-none border-0 border-b border-[#B89B67]/50 bg-transparent px-1 py-2 text-[13px] text-[#262321] outline-none placeholder:text-[#8E8275] focus:border-[#262321]"
                       />
                     </div>
 
@@ -2133,7 +1919,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                     <button
                       type="submit"
                       disabled={rsvpSubmitting}
-                      className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#7C1921] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FFF9F9] shadow-sm transition hover:bg-[#641219] disabled:opacity-60"
+                      className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#2B2622] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FAF8F4] shadow-sm transition hover:bg-[#3F3831] disabled:opacity-60"
                     >
                       <PenLine className="h-3.5 w-3.5" />
                       <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi Xác Nhận & Lời Chúc'}</span>
@@ -2143,21 +1929,21 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
 
                 {/* Frameless Recent Wishes Feed */}
                 {wishes.length > 0 && (
-                  <div className="mx-auto mt-7 max-w-[330px] divide-y divide-[#7C1921]/15 border-t border-[#7C1921]/20 text-left">
+                  <div className="mx-auto mt-7 max-w-[330px] divide-y divide-[#B89B67]/25 border-t border-[#B89B67]/30 text-left">
                     {wishes.slice(0, 6).map((w) => (
                       <div key={w.id} className="py-3">
                         <div className="flex items-baseline justify-between gap-2">
                           <p
                             style={{ fontFamily: serifFont }}
-                            className="text-[14px] font-bold text-[#7C1921]"
+                            className="text-[14px] font-bold text-[#6E5327]"
                           >
                             {w.authorName}
                           </p>
-                          <span className="text-[10px] text-[#9A7E82]">
+                          <span className="text-[10px] text-[#8E8275]">
                             {formatRelativeDateVi(w.createdAt)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[12px] leading-relaxed text-[#4E3B3E]">
+                        <p className="mt-0.5 text-[12px] leading-relaxed text-[#4E453D]">
                           {w.message}
                         </p>
                       </div>
@@ -2165,19 +1951,19 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   </div>
                 )}
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
-          {/* Mừng Cưới VietQR — Crimson Song Hỷ Circular Stamp Trigger (NO bulky box!) */}
+          {/* Mừng Cưới VietQR — Real Photographed Antique Brass Wax Seal Trigger */}
           {renderSection(
             'gift',
             'Hộp Mừng Cưới (VietQR)',
-            <BlushInkReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
+            <PearlReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-6 py-6 text-center">
-                <div className="flex items-center justify-center gap-2 text-[#7C1921]">
-                  <BespokeBlushLineIcon kind="gift" className="h-4 w-4" />
+                <div className="flex items-center justify-center gap-2 text-[#8E6E3B]">
+                  <PearlCoutureLineIcon kind="gift" className="h-4.5 w-4.5" />
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
-                    GỬI MỪNG HỶ &amp; CHÚC PHÚC
+                    GỬI TÂM Ý MỪNG HỶ
                   </p>
                 </div>
 
@@ -2186,40 +1972,42 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                   onClick={() => setGiftModalOpen(true)}
                   className="group mx-auto mt-4 flex cursor-pointer flex-col items-center focus:outline-none"
                 >
-                  <SongHyPostmarkSealSvg
-                    withWaves={false}
-                    className="h-20 w-20 drop-shadow-[0_8px_16px_rgba(124,25,33,0.18)] transition duration-300 group-hover:scale-105"
+                  <img
+                    src={BRASS_WAX_SEAL_RGBA}
+                    alt="Dấu sáp mừng cưới"
+                    draggable={false}
+                    className="h-20 w-20 object-contain drop-shadow-[0_8px_16px_rgba(68,48,18,0.24)] transition duration-300 group-hover:scale-105"
                   />
-                  <span className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#7C1921]/55 px-6 py-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#7C1921] transition group-hover:bg-[#7C1921] group-hover:text-white">
-                    <BespokeBlushLineIcon kind="gift" className="h-3.5 w-3.5" />
+                  <span className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#8E6E3B]/60 px-6 py-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#6E5327] transition group-hover:bg-[#2B2622] group-hover:border-[#2B2622] group-hover:text-white">
+                    <PearlCoutureLineIcon kind="gift" className="h-3.5 w-3.5" />
                     <span>Mở Mã QR Mừng Cưới</span>
                   </span>
                 </button>
               </section>
-            </BlushInkReveal>
+            </PearlReveal>
           )}
 
           {/* FOOTER */}
           <footer className="relative z-10 mt-4 px-6 pb-8 pt-6 text-center">
-            <BlushInkDivider className="mb-5" />
+            <PearlOliveDivider className="mb-5" />
             <p
               style={{ fontFamily: scriptFont }}
-              className="text-[32px] leading-tight text-[#7C1921]"
+              className="text-[32px] leading-tight text-[#8B6A37]"
             >
               Thank You!
             </p>
             <p
               style={{ fontFamily: serifFont }}
-              className="mt-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#4E3B3E]"
+              className="mt-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#4E453D]"
             >
-              {groomShort} &amp; {brideShort} · {dateParts.dotStamp}
+              {brideShort} &amp; {groomShort} · {dateParts.dotStamp}
             </p>
 
             {!isEditing && (
               <button
                 type="button"
                 onClick={handleReplayEnvelope}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8E6C70] transition hover:text-[#7C1921]"
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#7A6A55] transition hover:text-[#262321]"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Xem lại mở phong bì</span>
@@ -2227,14 +2015,14 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
             )}
 
             {!card.hideBranding && (
-              <p className="mt-4 text-[10px] tracking-[0.16em] text-[#9C8084]">
+              <p className="mt-4 text-[10px] tracking-[0.16em] text-[#8E8275]">
                 Thiết kế bởi Thiệp 2T
               </p>
             )}
           </footer>
         </main>
 
-        {/* FLOATING COMPACT MUSIC & AUTO-SCROLL CONTROLS (when open) */}
+        {/* FLOATING COMPACT MUSIC & AUTO-SCROLL CONTROLS */}
         {isOpen && !isEditing && (
           <div
             data-studio-ignore="true"
@@ -2252,7 +2040,7 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
                 type="button"
                 onClick={toggleMusic}
                 aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Phát nhạc nền'}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#7C1921]/35 bg-[#FBF4F3]/92 text-[#7C1921] shadow-md backdrop-blur-md transition hover:scale-105"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#8E6E3B]/45 bg-[#F6F5F2]/94 text-[#6E5327] shadow-md backdrop-blur-md transition hover:scale-105"
               >
                 {isMusicPlaying ? (
                   <Music className="h-4 w-4 animate-pulse" />
@@ -2330,4 +2118,4 @@ export const BlushInkMonogramCardView: React.FC<BlushInkMonogramCardViewProps> =
   }
 );
 
-BlushInkMonogramCardView.displayName = 'BlushInkMonogramCardView';
+SaveOurDatePearlCardView.displayName = 'SaveOurDatePearlCardView';

@@ -860,12 +860,12 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'arch-arcade',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-hong-phan-net-muc-do-ruou': {
+  'vn-ngoc-trai-anh-nang-save-our-date': {
     sectionOrder: ORDER_CLASSIC,
     coupleLayout: 'editorial-dossier',
     storyLayout: 'stationery-letter',
     eventsLayout: 'timeline-rail',
-    galleryLayout: 'arch-arcade',
+    galleryLayout: 'editorial-bento',
     countdownLayout: 'minimal-hairline',
   },
 };

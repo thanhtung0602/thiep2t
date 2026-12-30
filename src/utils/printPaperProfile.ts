@@ -122,21 +122,21 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
-  'vn-hong-phan-net-muc-do-ruou': {
-    styleLabel: 'Giấy Cotton Hồng Phấn Thủy Mặc & Nét Mực Đỏ Rượu',
+  'vn-ngoc-trai-anh-nang-save-our-date': {
+    styleLabel: 'Giấy Cotton Trắng Ngọc Trai Ánh Nắng • Save Our Date',
     isDark: false,
-    paperBg: '#FBF4F3',
-    paperBgSecondary: '#FDF9F8',
-    paperBgImageUrl: '/images/blush-ink-monogram/blush-watercolor-cotton.webp',
-    inkPrimary: '#2B2122',
-    inkSecondary: '#4E3B3E',
-    inkMuted: '#8E6C70',
-    accentColor: '#7C1921',
-    goldFoilColor: '#B85D66',
-    borderColor: '#E2C9CC',
+    paperBg: '#F6F5F2',
+    paperBgSecondary: '#FAF9F6',
+    paperBgImageUrl: '/images/save-our-date-pearl/alabaster-sunlit-cotton.webp',
+    inkPrimary: '#262321',
+    inkSecondary: '#4E453D',
+    inkMuted: '#7A6A55',
+    accentColor: '#8E6E3B',
+    goldFoilColor: '#B89B67',
+    borderColor: '#DFD8CC',
     frameStyle: 'minimal-fine',
-    emblemType: 'song-hy',
-    saveTheDateHeading: 'The Wedding Invitation',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Save Our Date',
   },
   'vn-khien-hoang-gia-tua-rua-lua': {
     styleLabel: 'Giấy Cotton Trắng Ngà & Huy Hiệu Khiên Đỏ • Imperial Crest',

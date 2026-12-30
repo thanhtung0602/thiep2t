@@ -30,10 +30,10 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
-    case 'vn-hong-phan-net-muc-do-ruou':
+    case 'vn-ngoc-trai-anh-nang-save-our-date':
       return {
-        envelopeLabel: 'Phong bì giấy cotton hồng phấn đóng dấu tròn Song Hỷ đỏ rượu kèm đường sóng bưu điện mở mượt trên voan lụa xếp ly',
-        galleryLabel: 'Nền giấy màu nước hồng phấn liền mạch không khung, hoa nét mực đỏ rượu & bộ icon cưới thuần SVG',
+        envelopeLabel: 'Bộ thiệp giấy ngọc trai nghiêng lớp đặt trên vải voan lanh nắng sớm, dấu sáp đồng cổ & trượt mở 2D mượt mà',
+        galleryLabel: 'Nền giấy cotton trắng ngọc trai ánh nắng liền mạch không khung & bộ icon nét mảnh thuần SVG',
       };
     case 'vn-khien-hoang-gia-tua-rua-lua':
       return {

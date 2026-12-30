@@ -1016,12 +1016,12 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bì Nhung Đỏ & Lụa Trắng',
     ctaLabel: 'Mở Phong Bì Mừng Cưới',
   },
-  'vn-hong-phan-net-muc-do-ruou': {
+  'vn-ngoc-trai-anh-nang-save-our-date': {
     vessel: 'red-packet-curved',
-    palette: 'blush-peony',
+    palette: 'ivory-champagne',
     motif: 'botanical-sprig',
-    emblem: 'song-hy',
-    titleLabel: 'Phong Bì Hồng Phấn Dấu Song Hỷ',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Ngọc Trai Dấu Sáp Đồng',
     ctaLabel: 'Mở Mã QR Mừng Cưới',
   },
 };

@@ -4622,106 +4622,131 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 (NEWEST FREE): Hồng Phấn Thủy Mặc & Nét Mực Đỏ Rượu (Flat-Lay Pleated Silk + V·H Monogram + Song Hỷ Envelope) */}
-      {layout === 'vn-hong-phan-net-muc-do-ruou' && (
+      {/* T2T-001 (NEWEST FREE): Save Our Date — Giấy Ngọc Trai Ánh Nắng (Exact Angled Pearl Stationery Stack from Image 1!) */}
+      {layout === 'vn-ngoc-trai-anh-nang-save-our-date' && (
         <div
           style={{
-            backgroundColor: '#F3EEEC',
-            backgroundImage: 'url("/images/blush-ink-monogram/pleated-silk-backdrop.webp")',
+            backgroundColor: '#EAE6E1',
+            backgroundImage: 'url("/images/save-our-date-pearl/sunlit-linen-drape.webp")',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 pt-3 ${
+          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-3 pt-3 ${
             bottomSafe || 'pb-3'
-          } text-center text-[#2B2122]`}
+          } text-center text-[#262321]`}
         >
-          {/* Upper Arched Blush-Watercolor Monogram Card (Exact Image 1!) */}
+          {/* Diagonal Morning Sunlight Shaft Matching Image 1 */}
           <div
+            aria-hidden="true"
             style={{
-              backgroundColor: '#FBF5F4',
-              backgroundImage: 'url("/images/blush-ink-monogram/blush-watercolor-cotton.webp")',
-              backgroundSize: 'cover',
+              background:
+                'linear-gradient(142deg, rgba(64,56,48,0.12) 0%, transparent 30%, rgba(255,253,247,0.46) 50%, transparent 72%, rgba(72,62,52,0.14) 100%)',
             }}
-            className="relative z-10 flex w-[84%] flex-col items-center rounded-t-[86px] rounded-b-[4px] border border-[#E5CFD1] px-2.5 pb-3 pt-4 shadow-[0_14px_26px_-12px_rgba(92,34,42,0.28)]"
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(235,176,190,0.42) 0%, transparent 72%)',
-              }}
-              className="pointer-events-none absolute left-1/2 top-[44%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            />
-            <span className="relative z-10 text-[5px] font-semibold uppercase tracking-[0.26em] text-[#8E6C70]">
-              TRÂN TRỌNG KÍNH MỜI
-            </span>
-            <div className="relative z-10 mt-1 flex items-center justify-center gap-1">
-              <span
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className={`font-light leading-none text-[#7C1921] ${compact ? 'text-[22px]' : 'text-[28px]'}`}
-              >
-                {groomName.split(/\s+/).pop()?.charAt(0) || 'V'}
-              </span>
-              <svg viewBox="0 0 40 72" fill="none" aria-hidden="true" className={compact ? 'h-9 w-5' : 'h-11 w-6'}>
-                <path d="M20 68 V16" stroke="#7C1921" strokeWidth="1.2" strokeLinecap="round" />
-                <path
-                  d="M20 16 C14 14, 11 9, 14 5 C17 3, 20 7, 20 9 C20 7, 23 3, 26 5 C29 9, 26 14, 20 16 Z"
-                  stroke="#7C1921"
-                  strokeWidth="1.15"
-                />
-                <path d="M20 38 C28 34, 33 30, 35 26 C29 29, 24 33, 20 37" stroke="#7C1921" strokeWidth="1" />
-                <path d="M20 48 C12 45, 7 42, 4 38 C10 40, 15 43, 20 47" stroke="#7C1921" strokeWidth="1" />
-              </svg>
-              <span
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className={`font-light leading-none text-[#7C1921] ${compact ? 'text-[22px]' : 'text-[28px]'}`}
-              >
-                {brideName.split(/\s+/).pop()?.charAt(0) || 'H'}
-              </span>
-            </div>
-            <p
-              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
-              className={`relative z-10 mt-0.5 whitespace-nowrap leading-tight text-[#2B2122] ${
-                compact ? 'text-[11px]' : 'text-[13.5px]'
-              }`}
-            >
-              {groomName} &amp; {brideName}
-            </p>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className="relative z-10 mt-0.5 text-[6.5px] font-bold tracking-[0.2em] text-[#7C1921]"
-            >
-              14 . 09 . 2027
-            </p>
-          </div>
+            className="pointer-events-none absolute inset-0"
+          />
 
-          {/* Lower Blush V-Flap Envelope with Iconic Circular Crimson Song Hỷ Stamp & Wavy Postmark Lines */}
-          <div
-            style={{
-              backgroundColor: '#FAF2F1',
-              backgroundImage: 'url("/images/blush-ink-monogram/blush-watercolor-cotton.webp")',
-              backgroundSize: 'cover',
-            }}
-            className="relative z-20 -mt-3 aspect-[1.6/1] w-[86%] overflow-hidden rounded-[3px] border border-[#E5D0D2] shadow-[0_14px_24px_-10px_rgba(92,34,42,0.28)]"
-          >
-            <svg viewBox="0 0 220 138" fill="none" aria-hidden="true" className="absolute inset-0 h-full w-full">
-              <path d="M0 0 L110 82 L220 0" stroke="rgba(124,25,33,0.26)" strokeWidth="1.2" />
-              <path d="M0 138 L88 68 M220 138 L132 68" stroke="rgba(124,25,33,0.12)" strokeWidth="1" />
-              {/* Wavy postal cancellation lines */}
-              <g stroke="#7C1921" strokeWidth="1" strokeOpacity="0.65" strokeLinecap="round">
-                <path d="M58 76 Q68 72, 78 76 T96 76" />
-                <path d="M56 83 Q66 79, 76 83 T94 83" />
-                <path d="M58 90 Q68 86, 78 90 T96 90" />
-              </g>
-              {/* Circular Crimson Song Hỷ Stamp */}
-              <circle cx="110" cy="82" r="19" fill="#FBF3F2" stroke="#7C1921" strokeWidth="1.8" />
-              <circle cx="110" cy="82" r="15.5" stroke="#7C1921" strokeWidth="0.7" strokeOpacity="0.6" />
-              <g stroke="#7C1921" strokeWidth="1.4" strokeLinecap="round">
-                <path d="M104 71 V79 M116 71 V79 M100 74 H108 M112 74 H120 M98 81 H122 M98 89 H122" />
-                <rect x="101" y="83" width="7" height="4" fill="none" />
-                <rect x="112" y="83" width="7" height="4" fill="none" />
-              </g>
-            </svg>
+          {/* Overlapping Minimalist Pearl-White Stationery Stack */}
+          <div className="relative z-10 flex w-[90%] flex-col items-center">
+            {/* Lower Card Peeking Beneath */}
+            <div
+              style={{
+                backgroundColor: '#F9F8F5',
+                backgroundImage: 'url("/images/save-our-date-pearl/alabaster-sunlit-cotton.webp")',
+                backgroundSize: 'cover',
+              }}
+              className="absolute -bottom-5 left-2 right-1 z-10 flex flex-col items-center rounded-[4px] border border-[#E2DDD4] px-2 pb-2.5 pt-7 shadow-[0_12px_22px_-10px_rgba(38,32,24,0.28)]"
+            >
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="whitespace-nowrap text-[6px] font-semibold uppercase tracking-[0.2em] text-[#352F2A]"
+              >
+                {brideName} <span className="text-[#8E6E3B]">♥</span> {groomName}
+              </p>
+            </div>
+
+            {/* Upper Angled Sunlit Pearl Card (Exact Image 1 Composition!) */}
+            <div
+              style={{
+                backgroundColor: '#F7F6F3',
+                backgroundImage: 'url("/images/save-our-date-pearl/alabaster-sunlit-cotton.webp")',
+                backgroundSize: 'cover',
+              }}
+              className="relative z-20 flex w-full -rotate-[5.5deg] flex-col items-center overflow-hidden rounded-[4px] border border-[#E4DFD6] px-2.5 py-3.5 shadow-[0_16px_28px_-10px_rgba(38,32,24,0.32)]"
+            >
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(138deg, transparent 26%, rgba(255,254,250,0.72) 50%, transparent 74%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+              <div className="relative z-10 flex flex-col items-center leading-none text-[#8B6A37]">
+                <span
+                  style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+                  className={`-translate-x-2.5 -rotate-[7deg] ${compact ? 'text-[17px]' : 'text-[22px]'}`}
+                >
+                  Save
+                </span>
+                <div className="relative -mt-1 translate-x-2">
+                  <span
+                    style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+                    className={`-rotate-[6deg] ${compact ? 'text-[18px]' : 'text-[23px]'}`}
+                  >
+                    Date
+                  </span>
+                  <span
+                    style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                    className="absolute -top-0.5 right-0 text-[4.5px] font-bold uppercase tracking-[0.2em] text-[#7D5E2F]"
+                  >
+                    OUR
+                  </span>
+                </div>
+              </div>
+
+              <p
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="relative z-10 mt-1.5 whitespace-nowrap text-[6.5px] font-semibold uppercase tracking-[0.18em] text-[#262321]"
+              >
+                {brideName} <span className="text-[#8E6E3B]">&amp;</span> {groomName}
+              </p>
+
+              {/* Architectural Date Lockup: CHỦ NHẬT | 04 | THÁNG 09 */}
+              <div
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="relative z-10 mt-1.5 flex flex-col items-center"
+              >
+                <span className="text-[4.5px] font-semibold uppercase tracking-[0.2em] text-[#7A6A55]">
+                  NGÀY
+                </span>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <span className="border-y border-[#8E744B]/55 px-1 py-0.5 text-[4.8px] font-semibold uppercase tracking-[0.1em]">
+                    CHỦ NHẬT
+                  </span>
+                  <span className={`font-bold leading-none ${compact ? 'text-[12px]' : 'text-[14px]'}`}>
+                    04
+                  </span>
+                  <span className="border-y border-[#8E744B]/55 px-1 py-0.5 text-[4.8px] font-semibold uppercase tracking-[0.1em]">
+                    THÁNG 09
+                  </span>
+                </div>
+                <span className="mt-0.5 text-[5px] font-semibold tracking-[0.22em] text-[#5B4F40]">
+                  2027
+                </span>
+              </div>
+            </div>
+
+            {/* Real Photographed Antique Brass Wax Seal Tucked at Corner */}
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/images/champagne-classic/champagne-wax-seal-rgba.webp"
+              alt=""
+              aria-hidden="true"
+              className={`pointer-events-none absolute -bottom-2 -right-2 z-30 object-contain drop-shadow-[0_6px_10px_rgba(48,34,14,0.34)] ${
+                compact ? 'h-8 w-8' : 'h-10 w-10'
+              }`}
+            />
           </div>
         </div>
       )}

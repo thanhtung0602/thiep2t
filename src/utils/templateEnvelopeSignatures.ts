@@ -604,10 +604,10 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
-  'vn-hong-phan-net-muc-do-ruou': {
+  'vn-ngoc-trai-anh-nang-save-our-date': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'rose-petals',
+    particleTheme: 'gold-sparks',
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },

@@ -54,6 +54,8 @@ export interface LuaNangRingCardViewProps {
 }
 
 const SOLITAIRE_RING_RGBA = '/images/lua-nang-ring/solitaire-diamond-ring-rgba.webp';
+const SOLITAIRE_RING_CROWN_RGBA = '/images/lua-nang-ring/solitaire-ring-crown-rgba.webp';
+const SOLITAIRE_RING_BACK_RGBA = '/images/lua-nang-ring/solitaire-ring-back-rgba.webp';
 const LUA_NANG_SILK_BG = '/images/lua-nang-ring/lua-nang-silk-paper.webp';
 const SUNLIT_DRAPE_BG = '/images/save-our-date-pearl/sunlit-linen-drape.webp';
 
@@ -69,78 +71,96 @@ const DEFAULT_LUA_NANG_GALLERY = [
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 const LUA_NANG_KEYFRAMES = `
-@keyframes lnRingFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
-  50% { transform: translate3d(0, -7px, 0) rotate(3deg); }
+@keyframes lnRingOrbit3D {
+  0%   { transform: translate3d(0, 0, 0) rotateX(10deg) rotateY(-24deg) rotateZ(-4deg); }
+  25%  { transform: translate3d(0, -5px, 0) rotateX(18deg) rotateY(4deg) rotateZ(1deg); }
+  50%  { transform: translate3d(0, -2px, 0) rotateX(12deg) rotateY(26deg) rotateZ(4deg); }
+  75%  { transform: translate3d(0, -6px, 0) rotateX(20deg) rotateY(-4deg) rotateZ(-1deg); }
+  100% { transform: translate3d(0, 0, 0) rotateX(10deg) rotateY(-24deg) rotateZ(-4deg); }
+}
+@keyframes lnRingOpenPirouette {
+  0%   { transform: translate3d(0, 0, 0) rotateX(12deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  28%  { transform: translate3d(0, -22px, 0) rotateX(24deg) rotateY(155deg) rotateZ(-10deg) scale(1.06); }
+  68%  { transform: translate3d(0, -148px, 0) rotateX(16deg) rotateY(325deg) rotateZ(6deg) scale(0.76); }
+  100% { transform: translate3d(0, -195px, 0) rotateX(8deg) rotateY(360deg) rotateZ(0deg) scale(0.68); }
 }
 @keyframes lnDiamondSparkle {
-  0%, 100% { opacity: 0.28; transform: scale(0.65) rotate(0deg); }
-  45% { opacity: 1; transform: scale(1.22) rotate(32deg); }
-  65% { opacity: 0.45; transform: scale(0.85) rotate(48deg); }
+  0%, 100% { opacity: 0.25; transform: scale(0.62) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.2) rotate(32deg); }
+  68% { opacity: 0.42; transform: scale(0.84) rotate(48deg); }
+}
+@keyframes lnDiamondSparkleIce {
+  0%, 100% { opacity: 0.15; transform: scale(0.5) rotate(18deg); }
+  55% { opacity: 0.92; transform: scale(1.12) rotate(58deg); }
+  78% { opacity: 0.3; transform: scale(0.72) rotate(72deg); }
 }
 @keyframes lnPrismFlare {
-  0% { transform: scale(0.45); opacity: 0.9; }
-  100% { transform: scale(2.6); opacity: 0; }
+  0% { transform: scale(0.42); opacity: 0.88; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 @keyframes lnSparkDrift {
   0% { transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg); opacity: 0; }
-  20% { opacity: 0.95; }
-  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.9) rotate(var(--rot)); opacity: 0; }
+  22% { opacity: 0.92; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.88) rotate(var(--rot)); opacity: 0; }
 }
 @keyframes lnSunDust {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.22; }
-  50% { transform: translate3d(5px, -11px, 0); opacity: 0.68; }
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.18; }
+  50% { transform: translate3d(4px, -10px, 0); opacity: 0.62; }
 }
 `;
 
 const UNSEAL_SPARKS = [
-  { dx: '-96px', dy: '-64px', rot: '-42deg', w: 8, h: 8, color: '#FFFDF7', delay: 15 },
-  { dx: '98px', dy: '-60px', rot: '48deg', w: 7, h: 7, color: '#F0D59C', delay: 40 },
-  { dx: '-114px', dy: '12px', rot: '-64deg', w: 9, h: 5, color: '#F6E4C2', delay: 65 },
-  { dx: '112px', dy: '18px', rot: '58deg', w: 9, h: 5, color: '#DFBA76', delay: 55 },
-  { dx: '-68px', dy: '80px', rot: '-30deg', w: 7, h: 5, color: '#FFF9EC', delay: 90 },
-  { dx: '72px', dy: '82px', rot: '36deg', w: 8, h: 5, color: '#E8C688', delay: 105 },
-  { dx: '-28px', dy: '-96px', rot: '-18deg', w: 6, h: 6, color: '#FFFFFF', delay: 25 },
-  { dx: '32px', dy: '-92px', rot: '26deg', w: 6, h: 6, color: '#F5DEC0', delay: 60 },
-  { dx: '-84px', dy: '-18px', rot: '-26deg', w: 5, h: 5, color: '#EED3A1', delay: 115 },
-  { dx: '86px', dy: '-16px', rot: '30deg', w: 5, h: 5, color: '#FFFBF0', delay: 130 },
-  { dx: '-46px', dy: '52px', rot: '-40deg', w: 6, h: 4, color: '#D7AE67', delay: 80 },
-  { dx: '48px', dy: '56px', rot: '42deg', w: 6, h: 4, color: '#F9EBD0', delay: 95 },
+  { dx: '-88px', dy: '-58px', rot: '-38deg', w: 7, h: 7, color: '#FFFDF7', delay: 15 },
+  { dx: '90px', dy: '-54px', rot: '44deg', w: 6, h: 6, color: '#F0D59C', delay: 35 },
+  { dx: '-104px', dy: '14px', rot: '-60deg', w: 8, h: 5, color: '#F6E4C2', delay: 60 },
+  { dx: '102px', dy: '18px', rot: '54deg', w: 8, h: 5, color: '#DFBA76', delay: 50 },
+  { dx: '-64px', dy: '74px', rot: '-28deg', w: 6, h: 4, color: '#FFF9EC', delay: 85 },
+  { dx: '68px', dy: '76px', rot: '34deg', w: 7, h: 4, color: '#E8C688', delay: 95 },
+  { dx: '-24px', dy: '-88px', rot: '-16deg', w: 5, h: 5, color: '#FFFFFF', delay: 25 },
+  { dx: '28px', dy: '-84px', rot: '22deg', w: 5, h: 5, color: '#F5DEC0', delay: 55 },
+  { dx: '-76px', dy: '-14px', rot: '-24deg', w: 5, h: 5, color: '#EED3A1', delay: 105 },
+  { dx: '78px', dy: '-12px', rot: '28deg', w: 5, h: 5, color: '#FFFBF0', delay: 115 },
 ];
 
 const AMBIENT_SUN_DUST = [
-  { left: '12%', top: '14%', size: 4, dur: 4.9, delay: 0.2 },
-  { left: '86%', top: '18%', size: 5, dur: 5.5, delay: 0.8 },
-  { left: '16%', top: '74%', size: 4, dur: 5.1, delay: 1.3 },
-  { left: '82%', top: '78%', size: 4, dur: 4.6, delay: 0.5 },
-  { left: '50%', top: '10%', size: 3, dur: 4.8, delay: 1.1 },
+  { left: '14%', top: '16%', size: 4, dur: 5.1, delay: 0.2 },
+  { left: '84%', top: '20%', size: 4, dur: 5.6, delay: 0.8 },
+  { left: '18%', top: '74%', size: 3.5, dur: 5.0, delay: 1.2 },
+  { left: '80%', top: '76%', size: 4, dur: 4.8, delay: 0.5 },
 ];
 
 interface RingWaypointConfig {
   dockId: string;
-  rotDeg: number;
+  rotX: number;
+  rotY: number;
+  rotZ: number;
   scale: number;
-  swingDir: number; // +1 curves right, -1 curves left between waypoints
+  swingDir: number; // +1 sweeps gracefully right between docks, -1 sweeps left
+  /** Extra 360° pirouette turn performed while gliding out of this dock to the next */
+  spinOutDeg: number;
 }
 
 const RING_WAYPOINT_CONFIGS: RingWaypointConfig[] = [
-  { dockId: 'hero', rotDeg: -6, scale: 1.04, swingDir: 1 },
-  { dockId: 'couple', rotDeg: 14, scale: 0.88, swingDir: -1 },
-  { dockId: 'story', rotDeg: -22, scale: 0.82, swingDir: 1 },
-  { dockId: 'countdown', rotDeg: 19, scale: 0.86, swingDir: -1 },
-  { dockId: 'events', rotDeg: -16, scale: 0.84, swingDir: 1 },
-  { dockId: 'gallery', rotDeg: 23, scale: 0.8, swingDir: -1 },
-  { dockId: 'rsvp', rotDeg: -15, scale: 0.82, swingDir: 1 },
-  { dockId: 'footer', rotDeg: 0, scale: 1.14, swingDir: 0 },
+  { dockId: 'hero', rotX: 8, rotY: 0, rotZ: 0, scale: 1.06, swingDir: 1, spinOutDeg: 0 },
+  { dockId: 'couple', rotX: 14, rotY: -22, rotZ: -3, scale: 0.92, swingDir: -1, spinOutDeg: 360 },
+  { dockId: 'story', rotX: 20, rotY: 24, rotZ: 4, scale: 0.88, swingDir: 1, spinOutDeg: 0 },
+  { dockId: 'countdown', rotX: 16, rotY: -26, rotZ: -4, scale: 0.9, swingDir: -1, spinOutDeg: -360 },
+  { dockId: 'events', rotX: 22, rotY: 22, rotZ: 3, scale: 0.88, swingDir: 1, spinOutDeg: 0 },
+  { dockId: 'gallery', rotX: 15, rotY: -24, rotZ: -3, scale: 0.88, swingDir: -1, spinOutDeg: 0 },
+  { dockId: 'rsvp', rotX: 18, rotY: 20, rotZ: 3, scale: 0.88, swingDir: 1, spinOutDeg: 360 },
+  { dockId: 'footer', rotX: 10, rotY: 0, rotZ: 0, scale: 1.14, swingDir: 0, spinOutDeg: 0 },
 ];
 
 interface MeasuredRingPoint {
   dockId: string;
   x: number;
   y: number;
-  rotDeg: number;
+  rotX: number;
+  rotY: number;
+  rotZ: number;
   scale: number;
   swingDir: number;
+  spinOutDeg: number;
 }
 
 function buildMonthGrid(year: number, monthIndex0: number): Array<number | null> {
@@ -174,14 +194,24 @@ function parseEmbedVideoUrl(rawUrl?: string): string | null {
    PURE INLINE VECTOR SUNLIT-GOLD ICONS (ZERO square boxes!)
    ============================================================================ */
 const LuaNangLineIcon: React.FC<{
-  kind: 'rings' | 'ceremony' | 'banquet' | 'calendar' | 'location' | 'camera' | 'rsvp' | 'gift' | 'heart' | 'sun';
+  kind:
+    | 'rings'
+    | 'ceremony'
+    | 'banquet'
+    | 'calendar'
+    | 'location'
+    | 'camera'
+    | 'rsvp'
+    | 'gift'
+    | 'heart'
+    | 'sun';
   className?: string;
-}> = ({ kind, className = 'h-4.5 w-4.5' }) => {
+}> = ({ kind, className = 'h-4 w-4' }) => {
   const shared = {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.3,
+    strokeWidth: 1.25,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     'aria-hidden': true,
@@ -191,7 +221,7 @@ const LuaNangLineIcon: React.FC<{
   if (kind === 'sun') {
     return (
       <svg {...shared}>
-        <circle cx="12" cy="12" r="4" />
+        <circle cx="12" cy="12" r="3.8" />
         <path d="M12 3 V5.5 M12 18.5 V21 M3 12 H5.5 M18.5 12 H21 M5.6 5.6 L7.4 7.4 M16.6 16.6 L18.4 18.4 M18.4 5.6 L16.6 7.4 M7.4 16.6 L5.6 18.4" />
       </svg>
     );
@@ -199,9 +229,9 @@ const LuaNangLineIcon: React.FC<{
   if (kind === 'rings') {
     return (
       <svg {...shared}>
-        <circle cx="9.2" cy="14" r="5.2" />
-        <circle cx="15" cy="14" r="5.2" />
-        <path d="M9.2 8.8 L7.5 6.2 L9.2 4.5 L10.9 6.2 Z" />
+        <circle cx="9.2" cy="14" r="5" />
+        <circle cx="15" cy="14" r="5" />
+        <path d="M9.2 9 L7.5 6.4 L9.2 4.6 L10.9 6.4 Z" />
       </svg>
     );
   }
@@ -210,18 +240,18 @@ const LuaNangLineIcon: React.FC<{
       <svg {...shared}>
         <path d="M5 20 V11 A7 7 0 0 1 19 11 V20" />
         <path d="M3 20 H21" />
-        <path d="M12 7.5 C12 7.5, 9.6 5.7, 9.6 4.3 A1.35 1.35 0 0 1 12 3.5 A1.35 1.35 0 0 1 14.4 4.3 C14.4 5.7, 12 7.5, 12 7.5 Z" />
-        <path d="M9 20 V13.5 A3 3 0 0 1 15 13.5 V20" />
+        <path d="M12 7.6 C12 7.6, 9.7 5.8, 9.7 4.4 A1.3 1.3 0 0 1 12 3.6 A1.3 1.3 0 0 1 14.3 4.4 C14.3 5.8, 12 7.6, 12 7.6 Z" />
+        <path d="M9.2 20 V13.8 A2.8 2.8 0 0 1 14.8 13.8 V20" />
       </svg>
     );
   }
   if (kind === 'banquet') {
     return (
       <svg {...shared}>
-        <path d="M7 4 L5.8 10.2 A2.7 2.7 0 0 0 11 11.2 L9.5 4 Z" />
-        <path d="M8.3 12.6 V19.5 M6.2 19.5 H10.4" />
-        <path d="M17 4 L18.2 10.2 A2.7 2.7 0 0 1 13 11.2 L14.5 4 Z" />
-        <path d="M15.7 12.6 V19.5 M13.6 19.5 H17.8" />
+        <path d="M7 4 L5.9 10.2 A2.6 2.6 0 0 0 10.9 11.2 L9.5 4 Z" />
+        <path d="M8.3 12.6 V19.5 M6.3 19.5 H10.3" />
+        <path d="M17 4 L18.1 10.2 A2.6 2.6 0 0 1 13.1 11.2 L14.5 4 Z" />
+        <path d="M15.7 12.6 V19.5 M13.7 19.5 H17.7" />
         <path d="M12 2.2 V3.6 M9.8 2.8 L10.4 3.8 M14.2 2.8 L13.6 3.8" />
       </svg>
     );
@@ -232,7 +262,7 @@ const LuaNangLineIcon: React.FC<{
         <path d="M4.5 8.5 H19.5" />
         <path d="M7.5 3.5 V6 M16.5 3.5 V6" />
         <path d="M5 5.5 H19 A1.5 1.5 0 0 1 20.5 7 V18.5 A1.5 1.5 0 0 1 19 20 H5 A1.5 1.5 0 0 1 3.5 18.5 V7 A1.5 1.5 0 0 1 5 5.5 Z" />
-        <path d="M12 16.5 C12 16.5, 9.2 14.5, 9.2 12.8 A1.6 1.6 0 0 1 12 11.8 A1.6 1.6 0 0 1 14.8 12.8 C14.8 14.5, 12 16.5, 12 16.5 Z" />
+        <path d="M12 16.5 C12 16.5, 9.3 14.5, 9.3 12.9 A1.55 1.55 0 0 1 12 11.9 A1.55 1.55 0 0 1 14.7 12.9 C14.7 14.5, 12 16.5, 12 16.5 Z" />
       </svg>
     );
   }
@@ -248,7 +278,7 @@ const LuaNangLineIcon: React.FC<{
     return (
       <svg {...shared}>
         <path d="M4 8.5 A1.5 1.5 0 0 1 5.5 7 H8 L9.4 5 H14.6 L16 7 H18.5 A1.5 1.5 0 0 1 20 8.5 V17.5 A1.5 1.5 0 0 1 18.5 19 H5.5 A1.5 1.5 0 0 1 4 17.5 Z" />
-        <circle cx="12" cy="13" r="3.2" />
+        <circle cx="12" cy="13" r="3.1" />
       </svg>
     );
   }
@@ -278,30 +308,181 @@ const LuaNangLineIcon: React.FC<{
 };
 
 /** 4-Point Diamond Prism Star Glint (Pure SVG, zero square box!) */
-const DiamondStarGlintSvg: React.FC<{ className?: string }> = ({ className = 'h-7 w-7' }) => (
+const DiamondStarGlintSvg: React.FC<{ className?: string; tint?: string }> = ({
+  className = 'h-6 w-6',
+  tint = '#FFFFFF',
+}) => (
   <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
     <path
       d="M16 1 L18.4 13.6 L31 16 L18.4 18.4 L16 31 L13.6 18.4 L1 16 L13.6 13.6 Z"
-      fill="#FFFFFF"
+      fill={tint}
     />
-    <circle cx="16" cy="16" r="3.4" fill="#FFFDF4" />
+    <circle cx="16" cy="16" r="3.2" fill="#FFFDF4" />
   </svg>
 );
 
-const SilkSunDivider: React.FC<{ className?: string }> = ({ className = 'my-2' }) => (
+/**
+ * Volumetric Multi-Layer 3D Solitaire Diamond Ring Assembly:
+ * - 5 extruded metallic platinum depth slices (true physical band thickness when turning!)
+ * - Photorealistic reverse platinum gallery face (visible during full 360° pirouette spins!)
+ * - Elevated 6-prong solitaire diamond crown projected forward at translateZ(+7.5px) for true 3D parallax!
+ * - Dual reactive diamond prism fire sparkles (warm champagne + cool ice facet fire)
+ */
+const SolitaireRing3DAssembly: React.FC<{
+  reducedMotion?: boolean;
+  glintRef?: React.RefObject<HTMLDivElement>;
+  iceGlintRef?: React.RefObject<HTMLDivElement>;
+  glintSizeClass?: string;
+}> = ({ reducedMotion = false, glintRef, iceGlintRef, glintSizeClass = 'h-5 w-5' }) => (
   <div
-    aria-hidden="true"
-    className={`relative z-10 mx-auto flex max-w-[260px] items-center justify-center gap-3 px-4 text-[#B68D4A] ${className}`}
+    style={{ transformStyle: 'preserve-3d' }}
+    className="relative h-full w-full select-none"
   >
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C6A264]/45 to-[#C6A264]/65" />
-    <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 shrink-0">
-      <path
-        d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
+    {/* Reverse Platinum Gallery Face (revealed smoothly during 360° 3D spins!) */}
+    <img
+      src={SOLITAIRE_RING_BACK_RGBA}
+      alt=""
+      draggable={false}
+      style={{
+        transform: 'translateZ(-5px) rotateY(180deg)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+      }}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+    />
+
+    {/* Volumetric Platinum Extrusion Slices (gives authentic solid metallic thickness on oblique turns!) */}
+    {[-4, -2.5, -1, 0.5, 1.8].map((zPx, idx) => (
+      <img
+        key={zPx}
+        src={SOLITAIRE_RING_RGBA}
+        alt=""
+        draggable={false}
+        style={{
+          transform: `translateZ(${zPx}px)`,
+          filter: `brightness(${0.74 + idx * 0.055}) contrast(1.08) saturate(0.75)`,
+        }}
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
       />
-    </svg>
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C6A264]/45 to-[#C6A264]/65" />
+    ))}
+
+    {/* Front Master Photorealistic Solitaire Ring */}
+    <img
+      src={SOLITAIRE_RING_RGBA}
+      alt=""
+      draggable={false}
+      style={{
+        transform: 'translateZ(2.6px)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+      }}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+    />
+
+    {/* Elevated 6-Prong Solitaire Diamond Crown Layer (Physical 3D Z-Parallax!) */}
+    <img
+      src={SOLITAIRE_RING_CROWN_RGBA}
+      alt=""
+      draggable={false}
+      style={{
+        transform: 'translateZ(7.5px)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        filter: 'drop-shadow(0 2px 4px rgba(255,255,255,0.45))',
+      }}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+    />
+
+    {/* Primary Warm White-Gold Diamond Facet Fire */}
+    <div
+      ref={glintRef}
+      style={{
+        transform: 'translate(-50%, -50%) translateZ(9.5px)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        animation: reducedMotion ? 'none' : 'lnDiamondSparkle 2.7s ease-in-out infinite',
+      }}
+      className="pointer-events-none absolute left-[43%] top-[18%]"
+    >
+      <DiamondStarGlintSvg
+        className={`${glintSizeClass} drop-shadow-[0_0_8px_rgba(255,252,240,0.95)]`}
+        tint="#FFFFFF"
+      />
+    </div>
+
+    {/* Secondary Cool Crystalline Facet Sparkle */}
+    <div
+      ref={iceGlintRef}
+      style={{
+        transform: 'translate(-50%, -50%) translateZ(9.5px)',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+        animation: reducedMotion ? 'none' : 'lnDiamondSparkleIce 3.3s ease-in-out 0.9s infinite',
+      }}
+      className="pointer-events-none absolute left-[55%] top-[27%]"
+    >
+      <DiamondStarGlintSvg
+        className="h-3.5 w-3.5 drop-shadow-[0_0_6px_rgba(216,236,255,0.9)]"
+        tint="#EAF5FF"
+      />
+    </div>
+  </div>
+);
+
+/**
+ * Refined Self-Sufficient Jewel Pedestal Sanctuary (NO hollow dashed wireframe circle!).
+ * Looks like an intentional haute-couture gold hairline divider even when the ring is away,
+ * and cradles the solitaire diamond ring dead-center when docked!
+ */
+const RingSanctuaryDock: React.FC<{
+  dockId: string;
+  heightClass?: string;
+  leftLabel?: string;
+  rightLabel?: string;
+  className?: string;
+}> = ({ dockId, heightClass = 'h-[72px]', leftLabel, rightLabel, className = '' }) => (
+  <div
+    className={`relative mx-auto flex w-full max-w-[300px] items-center justify-center gap-3 ${heightClass} ${className}`}
+  >
+    <div className="flex flex-1 items-center justify-end gap-2">
+      {leftLabel && (
+        <span className="whitespace-nowrap text-[9px] font-medium uppercase tracking-[0.22em] text-[#9A7847]">
+          {leftLabel}
+        </span>
+      )}
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C8A262]/45 to-[#C8A262]/70" />
+    </div>
+
+    <div
+      data-ring-dock={dockId}
+      aria-hidden="true"
+      className="relative flex h-[64px] w-[72px] shrink-0 items-center justify-center"
+    >
+      {/* Subtle sunlit pillow glow + tiny 4-point star jewel marker */}
+      <span
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,252,244,0.88) 0%, rgba(226,196,144,0.18) 54%, transparent 74%)',
+        }}
+        className="pointer-events-none absolute inset-0 rounded-full"
+      />
+      <svg viewBox="0 0 18 18" fill="none" className="relative h-3 w-3 text-[#C8A262]/65">
+        <path
+          d="M9 1 L10.6 7.4 L17 9 L10.6 10.6 L9 17 L7.4 10.6 L1 9 L7.4 7.4 Z"
+          stroke="currentColor"
+          strokeWidth="1.05"
+        />
+      </svg>
+    </div>
+
+    <div className="flex flex-1 items-center justify-start gap-2">
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C8A262]/45 to-[#C8A262]/70" />
+      {rightLabel && (
+        <span className="whitespace-nowrap text-[9px] font-medium uppercase tracking-[0.22em] text-[#9A7847]">
+          {rightLabel}
+        </span>
+      )}
+    </div>
   </div>
 );
 
@@ -372,7 +553,11 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
     const rootRef = useRef<HTMLDivElement | null>(null);
     const travelingRingRef = useRef<HTMLDivElement | null>(null);
-    const ringGlintRef = useRef<HTMLDivElement | null>(null);
+    const ring3DInnerRef = useRef<HTMLDivElement>(null);
+    const ringShadowRef = useRef<HTMLDivElement>(null);
+    const ringGlintRef = useRef<HTMLDivElement>(null);
+    const ringIceGlintRef = useRef<HTMLDivElement>(null);
+    const ringEngineRemeasureRef = useRef<(() => void) | null>(null);
 
     const [reducedMotion, setReducedMotion] = useState(false);
     useEffect(() => {
@@ -392,10 +577,10 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           onSelectImageAsset)
     );
 
-    // 3-Stage Opening Ritual with Continuous Traveling Diamond Ring!
-    const [openPhase, setOpenPhase] = useState<
-      'sealed' | 'unsealing' | 'flying' | 'open'
-    >(() => (envelopeOpenExternal ? 'open' : 'sealed'));
+    // 3-Stage Opening Ritual with Continuous Solitaire Diamond Ring Flight
+    const [openPhase, setOpenPhase] = useState<'sealed' | 'unsealing' | 'flying' | 'open'>(() =>
+      envelopeOpenExternal ? 'open' : 'sealed'
+    );
     const openTimersRef = useRef<number[]>([]);
     const isOpen = openPhase === 'open';
     const isUnsealing = openPhase === 'unsealing' || openPhase === 'flying';
@@ -426,12 +611,11 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       resolveCardFontCss(customBodyFontId) ||
       '"Cormorant Garamond", "Playfair Display", Georgia, serif';
     const scriptFont =
-      resolveCardFontCss(customScriptFontId) ||
-      '"Great Vibes", "Dancing Script", cursive';
+      resolveCardFontCss(customScriptFontId) || '"Great Vibes", "Dancing Script", cursive';
 
     // Couple & Event Data
     const groomFull = card.groom?.fullName?.trim() || 'Nguyễn Hoàng Nam';
-    const brideFull = card.bride?.fullName?.trim() || 'Trần Khánh Vy';
+    const brideFull = card.bride?.fullName?.trim() || 'Lê Khánh Vy';
     const groomShort = card.groom?.shortName?.trim() || 'Hoàng Nam';
     const brideShort = card.bride?.shortName?.trim() || 'Khánh Vy';
     const effectiveGuestName = (guestName || '').trim();
@@ -447,7 +631,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       const fallbackYmd =
         parseVietnameseDateToYmd(featuredEvent?.date || '') ||
         parseVietnameseDateToYmd(card.weddingDateDisplay) ||
-        '2027-11-20';
+        '2027-11-21';
       const parsed = extractYmdHmFromIso(
         card.targetIsoDate,
         fallbackYmd,
@@ -456,7 +640,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       const [yrNum, moNum, dyNum] = parsed.ymd.split('-').map((n) => parseInt(n, 10));
       const year = yrNum || 2027;
       const month = moNum || 11;
-      const day = dyNum || 20;
+      const day = dyNum || 21;
       const dt = new Date(year, month - 1, day);
       const weekdayNames = [
         'Chủ Nhật',
@@ -473,8 +657,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         day,
         dayPadded: String(day).padStart(2, '0'),
         monthPadded: String(month).padStart(2, '0'),
-        weekday: weekdayNames[dt.getDay()] || 'Thứ Bảy',
-        dotStamp: `${String(day).padStart(2, '0')} . ${String(month).padStart(2, '0')} . ${year}`,
+        weekday: weekdayNames[dt.getDay()] || 'Chủ Nhật',
+        dotStamp: `${String(day).padStart(2, '0')} · ${String(month).padStart(2, '0')} · ${year}`,
       };
     }, [card.targetIsoDate, card.weddingDateDisplay, card.weddingTimeDisplay, featuredEvent?.date]);
 
@@ -485,9 +669,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '18:00';
     const ceremonyTime = ceremonyEvent?.time || '09:00';
-    const venueName = banquetEvent?.venueName || 'Villa Song Saigon — Sảnh Lụa Nắng';
+    const venueName = banquetEvent?.venueName || 'GEM CENTER SAIGON — Sảnh Solis';
     const venueAddress =
-      banquetEvent?.address || '197/2 Nguyễn Văn Hưởng, Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh';
+      banquetEvent?.address || '08 Nguyễn Bỉnh Khiêm, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh';
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
@@ -592,17 +776,17 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
     const [giftModalOpen, setGiftModalOpen] = useState(false);
 
-    // Smooth Auto-Scroll (Watching the solitaire ring glide smoothly down with auto-scroll!)
+    // Smooth Auto-Scroll
     const { isAutoScrolling, toggleAutoScroll } = useCardAutoScroll({
       enabled: Boolean(isOpen && !isPreview && !isEditing),
       isPreview,
       isPaused: Boolean(lightboxIdx !== null || giftModalOpen),
       speed: card.customDesign?.autoScrollSpeed || 'gentle',
       scrollContainerRef,
-      startDelayMs: 900,
+      startDelayMs: 950,
     });
 
-    // Opening Ritual: Ring Sparkles & Flies Smoothly Into Hero Dock!
+    // Opening Ritual: Ring Sparkles & Flies Smoothly Into Hero Jewel Sanctuary
     const handleOpenEnvelope = useCallback(() => {
       if (openPhase !== 'sealed') return;
       startCardAudio();
@@ -612,11 +796,11 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         return;
       }
       setOpenPhase('unsealing');
-      const t1 = window.setTimeout(() => setOpenPhase('flying'), 420);
+      const t1 = window.setTimeout(() => setOpenPhase('flying'), 380);
       const t2 = window.setTimeout(() => {
         setOpenPhase('open');
         onEnvelopeOpenChange?.(true);
-      }, 1520);
+      }, 1360);
       openTimersRef.current = [t1, t2];
     }, [openPhase, reducedMotion, startCardAudio, onEnvelopeOpenChange]);
 
@@ -632,26 +816,45 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     };
 
     // =========================================================================
-    // 120FPS SCROLL-CHOREOGRAPHED TRAVELING DIAMOND SOLITAIRE RING ENGINE
-    // Smoothly tracks scroll across 8 semantic waypoints along a curved S-path!
+    // PIXEL-EXACT 120FPS 3D MULTI-ANGLE TRAVELING DIAMOND RING ENGINE
+    // - scrollY = 0  -> LOCKED DEAD-CENTER in Hero Dock #0 with living 3D sway!
+    // - Scrolling    -> Sweeps in S-arcs with real 3/4 3D turns & 360° pirouettes!
+    // - Volumetric   -> Raised diamond crown + 5 platinum depth slices + reverse face
+    // - Grounded     -> Reactive sunlit shadow tracking 3D pitch, yaw & float height
     // =========================================================================
     const [silkTrailSvgPath, setSilkTrailSvgPath] = useState<string>('');
-    const [cardHeightPx, setCardHeightPx] = useState<number>(3600);
+    const [cardHeightPx, setCardHeightPx] = useState<number>(3800);
     const [cardWidthPx, setCardWidthPx] = useState<number>(448);
 
     useEffect(() => {
       if (!isOpen) return;
       const rootEl = rootRef.current;
       const ringEl = travelingRingRef.current;
-      if (!rootEl || !ringEl) return;
+      const innerEl = ring3DInnerRef.current;
+      if (!rootEl || !ringEl || !innerEl) return;
 
       let waypoints: MeasuredRingPoint[] = [];
+      let scrollAnchors: number[] = [];
       let rafId: number | null = null;
-      let running = false;
+      let startTs = performance.now();
 
-      // Current damped spring state (initializes cleanly right at Hero Dock!)
-      const cur = { x: 224, y: 120, rot: -6, scale: 1.04, initialized: false };
-      const target = { x: 224, y: 120, rot: -6, scale: 1.04 };
+      const cur = {
+        x: 224,
+        y: 100,
+        rotX: 8,
+        rotY: 0,
+        rotZ: 0,
+        scale: 1.06,
+        initialized: false,
+      };
+      const target = {
+        x: 224,
+        y: 100,
+        rotX: 8,
+        rotY: 0,
+        rotZ: 0,
+        scale: 1.06,
+      };
 
       const getScrollContainer = (): HTMLElement | null => {
         const sc = scrollContainerRef?.current;
@@ -661,30 +864,74 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         return null;
       };
 
+      const computeScrollAnchors = (pts: MeasuredRingPoint[], rootRect: DOMRect) => {
+        if (pts.length === 0) return [];
+        const sc = getScrollContainer();
+        const scrollTop = sc ? sc.scrollTop : window.scrollY;
+        const scTop = sc ? sc.getBoundingClientRect().top : 0;
+        const viewportH = sc ? sc.clientHeight : window.innerHeight;
+        const maxScroll = Math.max(
+          1,
+          sc
+            ? sc.scrollHeight - sc.clientHeight
+            : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+                window.innerHeight
+        );
+
+        const cardTopInScroll = Math.max(0, rootRect.top - scTop + scrollTop);
+        const anchors = new Array<number>(pts.length);
+        anchors[0] = cardTopInScroll;
+
+        if (pts.length === 1) return anchors;
+
+        const lastIdx = pts.length - 1;
+        const idealLast = cardTopInScroll + pts[lastIdx].y - viewportH * 0.56;
+        anchors[lastIdx] = Math.max(
+          anchors[0] + pts.length * 16,
+          Math.min(maxScroll, idealLast)
+        );
+
+        for (let i = 1; i < lastIdx; i++) {
+          const ideal = cardTopInScroll + pts[i].y - viewportH * 0.42;
+          const minAllowed = anchors[i - 1] + 20;
+          const maxAllowed = anchors[lastIdx] - 20 * (lastIdx - i);
+          anchors[i] = Math.max(minAllowed, Math.min(maxAllowed, ideal));
+        }
+
+        return anchors;
+      };
+
       const measureWaypoints = () => {
         const rootRect = rootEl.getBoundingClientRect();
         if (rootRect.width <= 0) return;
+
         const measured: MeasuredRingPoint[] = [];
         for (const cfg of RING_WAYPOINT_CONFIGS) {
-          const dock = rootEl.querySelector(`[data-ring-dock="${cfg.dockId}"]`) as HTMLElement | null;
+          const dock = rootEl.querySelector(
+            `[data-ring-dock="${cfg.dockId}"]`
+          ) as HTMLElement | null;
           if (!dock) continue;
           const dr = dock.getBoundingClientRect();
           measured.push({
             dockId: cfg.dockId,
             x: dr.left - rootRect.left + dr.width / 2,
             y: dr.top - rootRect.top + dr.height / 2,
-            rotDeg: cfg.rotDeg,
+            rotX: cfg.rotX,
+            rotY: cfg.rotY,
+            rotZ: cfg.rotZ,
             scale: cfg.scale,
             swingDir: cfg.swingDir,
+            spinOutDeg: cfg.spinOutDeg,
           });
         }
         waypoints = measured;
+        scrollAnchors = computeScrollAnchors(measured, rootRect);
+
         setCardWidthPx(Math.round(rootRect.width));
         setCardHeightPx(Math.round(rootEl.scrollHeight || rootRect.height));
 
-        // Build delicate background SVG golden silk thread connecting all measured waypoints!
         if (measured.length >= 2) {
-          const swingAmp = Math.min(44, rootRect.width * 0.11);
+          const swingAmp = Math.min(118, rootRect.width * 0.3);
           let d = `M ${measured[0].x.toFixed(1)} ${measured[0].y.toFixed(1)}`;
           for (let i = 0; i < measured.length - 1; i++) {
             const a = measured[i];
@@ -699,150 +946,254 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
       const computeTargetFromScroll = () => {
         if (waypoints.length === 0) return;
-        const rootRect = rootEl.getBoundingClientRect();
         const sc = getScrollContainer();
-        const viewportH = sc ? sc.clientHeight : window.innerHeight;
-        const scTop = sc ? sc.getBoundingClientRect().top : 0;
+        const scrollTop = sc ? sc.scrollTop : window.scrollY;
+        const rootWidth = rootEl.getBoundingClientRect().width || 448;
 
-        // Focal point: where the reader's eyes naturally look (~40% down the viewport)
-        const focalInRootY = scTop - rootRect.top + viewportH * 0.4;
-
-        // Clamp cleanly to first / last waypoint
-        if (focalInRootY <= waypoints[0].y || waypoints.length === 1) {
+        if (scrollTop <= scrollAnchors[0] + 1 || waypoints.length === 1) {
           target.x = waypoints[0].x;
           target.y = waypoints[0].y;
-          target.rot = waypoints[0].rotDeg;
+          target.rotX = waypoints[0].rotX;
+          target.rotY = waypoints[0].rotY;
+          target.rotZ = waypoints[0].rotZ;
           target.scale = waypoints[0].scale;
           return;
         }
-        const last = waypoints[waypoints.length - 1];
-        if (focalInRootY >= last.y) {
-          target.x = last.x;
-          target.y = last.y;
-          target.rot = last.rotDeg;
-          target.scale = last.scale;
+
+        const lastIdx = waypoints.length - 1;
+        if (scrollTop >= scrollAnchors[lastIdx] - 1) {
+          // Accumulate total completed 360° spins so there's zero unwind jump at bottom!
+          let totalSpins = 0;
+          for (let i = 0; i < lastIdx; i++) totalSpins += waypoints[i].spinOutDeg;
+          target.x = waypoints[lastIdx].x;
+          target.y = waypoints[lastIdx].y;
+          target.rotX = waypoints[lastIdx].rotX;
+          target.rotY = waypoints[lastIdx].rotY + totalSpins;
+          target.rotZ = waypoints[lastIdx].rotZ;
+          target.scale = waypoints[lastIdx].scale;
           return;
         }
 
-        // Find active segment [a, b]
         let segIdx = 0;
-        for (let i = 0; i < waypoints.length - 1; i++) {
-          if (focalInRootY >= waypoints[i].y && focalInRootY <= waypoints[i + 1].y) {
+        for (let i = 0; i < lastIdx; i++) {
+          if (scrollTop >= scrollAnchors[i] && scrollTop <= scrollAnchors[i + 1]) {
             segIdx = i;
             break;
           }
         }
+
+        let priorSpins = 0;
+        for (let i = 0; i < segIdx; i++) priorSpins += waypoints[i].spinOutDeg;
+
         const a = waypoints[segIdx];
         const b = waypoints[segIdx + 1];
-        const span = Math.max(1, b.y - a.y);
-        const rawT = Math.max(0, Math.min(1, (focalInRootY - a.y) / span));
-        // Smoothstep easing for graceful silk arrival & departure at each dock!
-        const e = rawT * rawT * (3 - 2 * rawT);
+        const span = Math.max(1, scrollAnchors[segIdx + 1] - scrollAnchors[segIdx]);
+        const rawT = Math.max(0, Math.min(1, (scrollTop - scrollAnchors[segIdx]) / span));
 
-        // Quadratic Bezier S-curve swing matching the faint golden silk thread!
-        const swingAmp = Math.min(44, rootRect.width * 0.11);
-        const arcOffset = Math.sin(e * Math.PI) * a.swingDir * swingAmp;
-        const turnTilt = Math.sin(e * Math.PI) * a.swingDir * 14;
+        // Gentle dwell at each dock sanctuary
+        const activeT = Math.max(0, Math.min(1, (rawT - 0.06) / 0.88));
+        const e = activeT * activeT * activeT * (activeT * (activeT * 6 - 15) + 10);
 
-        target.x = a.x + (b.x - a.x) * e + arcOffset;
-        target.y = a.y + (b.y - a.y) * e;
-        target.rot = a.rotDeg + (b.rotDeg - a.rotDeg) * e + turnTilt;
-        target.scale = a.scale + (b.scale - a.scale) * e;
+        // Quadratic Bezier S-curve sweep around content
+        const swingAmp = Math.min(118, rootWidth * 0.3);
+        const midX = (a.x + b.x) * 0.5 + a.swingDir * swingAmp;
+        const midY = (a.y + b.y) * 0.5;
+        const oneMinusE = 1 - e;
+
+        const bezX = oneMinusE * oneMinusE * a.x + 2 * oneMinusE * e * midX + e * e * b.x;
+        const bezY = oneMinusE * oneMinusE * a.y + 2 * oneMinusE * e * midY + e * e * b.y;
+
+        const arcPulse = Math.sin(e * Math.PI);
+        // Sculptural 3/4 banking + smooth 360° pirouette spins along designated segments!
+        const bankYaw = arcPulse * a.swingDir * 44;
+        const bankPitch = arcPulse * 14;
+        const bankRoll = arcPulse * a.swingDir * 14;
+        const segSpin = a.spinOutDeg * e;
+
+        target.x = bezX;
+        target.y = bezY;
+        target.rotX = a.rotX + (b.rotX - a.rotX) * e + bankPitch;
+        target.rotY = priorSpins + a.rotY + (b.rotY - a.rotY) * e + bankYaw + segSpin;
+        target.rotZ = a.rotZ + (b.rotZ - a.rotZ) * e + bankRoll;
+        target.scale = a.scale + (b.scale - a.scale) * e - arcPulse * 0.06;
       };
 
-      const applyTransform = () => {
-        ringEl.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${cur.rot.toFixed(2)}deg) scale(${cur.scale.toFixed(3)})`;
+      const applyTransform = (nowMs: number) => {
+        const sec = (nowMs - startTs) * 0.001;
+        // Living multi-axis jewelry sway even while resting at a dock (NEVER stuck flat on 1 face!)
+        const idleFloatY = reducedMotion ? 0 : Math.sin(sec * 1.55) * 3.2;
+        const idleYaw = reducedMotion ? 0 : Math.sin(sec * 1.05) * 22;
+        const idlePitch = reducedMotion ? 0 : Math.cos(sec * 0.82) * 9;
+        const idleRoll = reducedMotion ? 0 : Math.sin(sec * 0.92) * 3.5;
+
+        const finalX = cur.x;
+        const finalY = cur.y + idleFloatY;
+        const finalRotX = cur.rotX + idlePitch;
+        const finalRotY = cur.rotY + idleYaw;
+        const finalRotZ = cur.rotZ + idleRoll;
+
+        // Outer positioning container (2D coordinates + scale)
+        ringEl.style.transform = `translate3d(${finalX.toFixed(2)}px, ${finalY.toFixed(2)}px, 0) translate(-50%, -50%) scale(${cur.scale.toFixed(3)})`;
+
+        // Inner volumetric 3D jewelry assembly (real perspective yaw/pitch/roll!)
+        innerEl.style.transform = `perspective(700px) rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg)`;
+
+        // Reactive sunlit ground shadow shifting with 3D yaw & float height
+        if (ringShadowRef.current) {
+          const radY = (finalRotY * Math.PI) / 180;
+          const cosAbs = Math.abs(Math.cos(radY));
+          const shadowScaleX = 0.42 + cosAbs * 0.58;
+          const shadowShiftX = Math.sin(radY) * 8;
+          const liftFactor = 1 - idleFloatY * 0.025;
+          ringShadowRef.current.style.transform = `translate3d(${shadowShiftX.toFixed(1)}px, 0, 0) scaleX(${(shadowScaleX * liftFactor).toFixed(3)}) scaleY(${liftFactor.toFixed(3)})`;
+          ringShadowRef.current.style.opacity = String(0.24 + cosAbs * 0.14);
+        }
+
+        // Reactive diamond prism sparkle intensity driven by angular & scroll velocity
+        const velocity = Math.min(
+          1,
+          (Math.hypot(target.x - cur.x, target.y - cur.y) + Math.abs(target.rotY - cur.rotY) * 0.4) /
+            28
+        );
         if (ringGlintRef.current) {
-          const velocity = Math.min(1, Math.hypot(target.x - cur.x, target.y - cur.y) / 28);
-          ringGlintRef.current.style.opacity = String(0.42 + velocity * 0.58);
+          ringGlintRef.current.style.opacity = String(0.46 + velocity * 0.54);
+        }
+        if (ringIceGlintRef.current) {
+          ringIceGlintRef.current.style.opacity = String(0.32 + velocity * 0.68);
         }
       };
 
-      const tick = () => {
+      let disposed = false;
+      const tick = (nowMs: number) => {
+        if (disposed) return;
         rafId = null;
         computeTargetFromScroll();
         if (!cur.initialized || reducedMotion) {
           cur.x = target.x;
           cur.y = target.y;
-          cur.rot = target.rot;
+          cur.rotX = target.rotX;
+          cur.rotY = target.rotY;
+          cur.rotZ = target.rotZ;
           cur.scale = target.scale;
           cur.initialized = true;
-          applyTransform();
-          running = false;
+          applyTransform(nowMs);
           return;
         }
+
         const damp = 0.135;
         cur.x += (target.x - cur.x) * damp;
         cur.y += (target.y - cur.y) * damp;
-        cur.rot += (target.rot - cur.rot) * damp;
+        cur.rotX += (target.rotX - cur.rotX) * damp;
+        cur.rotY += (target.rotY - cur.rotY) * damp;
+        cur.rotZ += (target.rotZ - cur.rotZ) * damp;
         cur.scale += (target.scale - cur.scale) * damp;
-        applyTransform();
+        applyTransform(nowMs);
 
-        const settled =
-          Math.abs(target.x - cur.x) < 0.2 &&
-          Math.abs(target.y - cur.y) < 0.2 &&
-          Math.abs(target.rot - cur.rot) < 0.15 &&
-          Math.abs(target.scale - cur.scale) < 0.004;
-
-        if (!settled) {
+        // Keep continuous living 3D sway smoothly running while tab is visible
+        if (!document.hidden) {
           rafId = window.requestAnimationFrame(tick);
-        } else {
+        }
+      };
+
+      const ensureLoop = () => {
+        if (disposed) return;
+        if (reducedMotion) {
+          computeTargetFromScroll();
           cur.x = target.x;
           cur.y = target.y;
-          cur.rot = target.rot;
+          cur.rotX = target.rotX;
+          cur.rotY = target.rotY;
+          cur.rotZ = target.rotZ;
           cur.scale = target.scale;
-          applyTransform();
-          running = false;
+          cur.initialized = true;
+          applyTransform(performance.now());
+          return;
         }
-      };
-
-      const wakeLoop = () => {
-        if (!running) {
-          running = true;
+        if (rafId === null && !document.hidden) {
           rafId = window.requestAnimationFrame(tick);
         }
       };
 
-      const onScroll = () => wakeLoop();
-      const onResize = () => {
+      const snapSync = () => {
         measureWaypoints();
-        wakeLoop();
+        computeTargetFromScroll();
+        cur.x = target.x;
+        cur.y = target.y;
+        cur.rotX = target.rotX;
+        cur.rotY = target.rotY;
+        cur.rotZ = target.rotZ;
+        cur.scale = target.scale;
+        cur.initialized = true;
+        applyTransform(performance.now());
+        ensureLoop();
       };
 
-      // Initial measurement + delayed re-measure after images/fonts settle
-      measureWaypoints();
-      computeTargetFromScroll();
-      cur.x = target.x;
-      cur.y = target.y;
-      cur.rot = target.rot;
-      cur.scale = target.scale;
-      cur.initialized = true;
-      applyTransform();
-
-      const settleTimer = window.setTimeout(() => {
+      ringEngineRemeasureRef.current = () => {
         measureWaypoints();
-        wakeLoop();
-      }, 450);
+        ensureLoop();
+      };
+
+      const onScroll = () => ensureLoop();
+      const onResize = () => {
+        measureWaypoints();
+        ensureLoop();
+      };
+      const onVisibility = () => {
+        if (!document.hidden) {
+          startTs = performance.now();
+          ensureLoop();
+        } else if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+
+      snapSync();
+
+      const settle1 = window.setTimeout(() => {
+        measureWaypoints();
+        ensureLoop();
+      }, 280);
+      const settle2 = window.setTimeout(() => {
+        measureWaypoints();
+        ensureLoop();
+      }, 900);
+
+      let fontsCancelled = false;
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          if (!fontsCancelled) {
+            measureWaypoints();
+            ensureLoop();
+          }
+        });
+      }
 
       const sc = scrollContainerRef?.current;
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onResize, { passive: true });
+      document.addEventListener('visibilitychange', onVisibility);
       sc?.addEventListener('scroll', onScroll, { passive: true });
 
       let ro: ResizeObserver | null = null;
       if (typeof ResizeObserver !== 'undefined') {
         ro = new ResizeObserver(() => {
           measureWaypoints();
-          wakeLoop();
+          ensureLoop();
         });
         ro.observe(rootEl);
       }
 
       return () => {
-        window.clearTimeout(settleTimer);
+        disposed = true;
+        fontsCancelled = true;
+        ringEngineRemeasureRef.current = null;
+        window.clearTimeout(settle1);
+        window.clearTimeout(settle2);
         if (rafId !== null) window.cancelAnimationFrame(rafId);
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onResize);
+        document.removeEventListener('visibilitychange', onVisibility);
         sc?.removeEventListener('scroll', onScroll);
         ro?.disconnect();
       };
@@ -1008,24 +1359,51 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     return (
       <div
-        ref={rootRef}
-        data-studio-card-root="true"
-        style={{
-          backgroundColor: '#FAF0E2',
-          backgroundImage: `url("${LUA_NANG_SILK_BG}")`,
-          backgroundSize: '100% auto',
-          backgroundRepeat: 'repeat-y',
-          backgroundPosition: 'top center',
-          fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
-          color: '#463222',
-        }}
-        className={`relative mx-auto w-full overflow-x-clip ${
+        className={
           isMobileFrame
-            ? 'max-w-full'
-            : 'max-w-[448px] shadow-[0_28px_72px_-24px_rgba(92,62,32,0.26)]'
-        } ${!isOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}
+            ? 'w-full'
+            : 'min-h-[100dvh] w-full bg-gradient-to-b from-[#EDE1CE] via-[#F3E9DA] to-[#EAE0CE]'
+        }
       >
+        <div
+          ref={rootRef}
+          data-studio-card-root="true"
+          style={{
+            backgroundColor: '#FAF2E6',
+            backgroundImage: `url("${LUA_NANG_SILK_BG}")`,
+            backgroundSize: '100% auto',
+            backgroundRepeat: 'repeat-y',
+            backgroundPosition: 'top center',
+            fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+            color: '#3D2B1D',
+          }}
+          className={`relative mx-auto w-full overflow-x-clip ${
+            isMobileFrame
+              ? 'max-w-full'
+              : 'max-w-[448px] shadow-[0_32px_90px_-24px_rgba(92,62,32,0.28)]'
+          } ${!isOpen ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}
+        >
         <style>{LUA_NANG_KEYFRAMES}</style>
+
+        {/* Subtle Haute-Couture Continuous Inner Hairline Border (No boxes — pure fine-art stationery sheet!) */}
+        {isOpen && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 z-[4] border border-[#C8A262]/28"
+          />
+        )}
+
+        {/* Warm Sunlit Diagonal Light Wash at Top Hero */}
+        {isOpen && (
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                'radial-gradient(ellipse 92% 440px at 18% 0%, rgba(255,253,247,0.72) 0%, rgba(255,248,236,0.24) 52%, transparent 78%)',
+            }}
+            className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-[520px]"
+          />
+        )}
 
         {/* Studio Universal Direct Click-to-Edit Text Layer */}
         <UniversalTextEditLayer
@@ -1036,8 +1414,6 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
         {/* ====================================================================
             OPENING RITUAL: SUNLIT SILK VEIL & THE TRAVELING SOLITAIRE DIAMOND RING
-            (Zero fake 3D boxes — silk panels part smoothly while the diamond ring
-             glides upward straight into the Hero dock!)
            ==================================================================== */}
         {!isOpen && (
           <div
@@ -1045,7 +1421,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               opacity: isFlying ? 0 : 1,
               transition: reducedMotion
                 ? 'none'
-                : 'opacity 720ms cubic-bezier(0.22, 1, 0.36, 1) 360ms',
+                : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) 340ms',
               backgroundColor: '#F6E8D4',
               backgroundImage: `url("${SUNLIT_DRAPE_BG}")`,
               backgroundSize: 'cover',
@@ -1055,27 +1431,27 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               isMobileFrame ? 'absolute' : 'fixed'
             } inset-0 z-50 mx-auto flex h-full w-full ${
               isMobileFrame ? 'max-w-full' : 'max-w-[448px]'
-            } flex-col items-center justify-between overflow-hidden px-5 pb-[max(2.2rem,env(safe-area-inset-bottom))] pt-[max(2.5rem,env(safe-area-inset-top))]`}
+            } flex-col items-center justify-between overflow-hidden px-6 pb-[max(2.2rem,env(safe-area-inset-bottom))] pt-[max(2.6rem,env(safe-area-inset-top))]`}
           >
-            {/* Warm Golden Sunlit Silk Tint Overlay */}
+            {/* Warm Champagne Sunlit Silk Overlay */}
             <div
               aria-hidden="true"
               style={{
                 background:
-                  'radial-gradient(ellipse 84% 68% at 50% 44%, rgba(255,248,236,0.58) 0%, rgba(246,232,210,0.44) 55%, rgba(212,182,140,0.34) 100%)',
+                  'radial-gradient(ellipse 84% 68% at 50% 44%, rgba(255,250,240,0.62) 0%, rgba(246,232,210,0.48) 56%, rgba(214,184,142,0.34) 100%)',
               }}
               className="pointer-events-none absolute inset-0"
             />
 
-            {/* Two Translucent Sunlit Silk Veil Panels Parting Smoothly Left & Right */}
+            {/* Two Parting Sunlit Silk Drape Panels */}
             <div
               aria-hidden="true"
               style={{
                 transform: isFlying ? 'translate3d(-104%, 0, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 980ms cubic-bezier(0.22, 1, 0.36, 1)',
                 background:
-                  'linear-gradient(90deg, rgba(250,240,226,0.92) 0%, rgba(252,245,235,0.72) 86%, rgba(235,214,182,0.52) 100%)',
-                borderRight: '1px solid rgba(196, 158, 94, 0.35)',
+                  'linear-gradient(90deg, rgba(250,242,230,0.94) 0%, rgba(252,246,237,0.74) 86%, rgba(235,214,182,0.52) 100%)',
+                borderRight: '1px solid rgba(196, 158, 94, 0.32)',
               }}
               className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2"
             />
@@ -1083,17 +1459,30 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               aria-hidden="true"
               style={{
                 transform: isFlying ? 'translate3d(104%, 0, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 980ms cubic-bezier(0.22, 1, 0.36, 1)',
                 background:
-                  'linear-gradient(270deg, rgba(250,240,226,0.92) 0%, rgba(252,245,235,0.72) 86%, rgba(235,214,182,0.52) 100%)',
-                borderLeft: '1px solid rgba(196, 158, 94, 0.35)',
+                  'linear-gradient(270deg, rgba(250,242,230,0.94) 0%, rgba(252,246,237,0.74) 86%, rgba(235,214,182,0.52) 100%)',
+                borderLeft: '1px solid rgba(196, 158, 94, 0.32)',
               }}
               className="pointer-events-none absolute inset-y-0 right-0 z-10 w-1/2"
             />
 
-            {/* Floating Sunlit Dust Motes */}
+            {/* Inner Fine Gold Hairline Frame on Cover */}
+            <div
+              aria-hidden="true"
+              style={{
+                opacity: isUnsealing ? 0 : 0.7,
+                transition: 'opacity 360ms ease',
+              }}
+              className="pointer-events-none absolute inset-3 z-20 border border-[#C8A262]/35"
+            />
+
+            {/* Ambient Sun Dust */}
             {!reducedMotion && (
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
+              >
                 {AMBIENT_SUN_DUST.map((d, i) => (
                   <span
                     key={i}
@@ -1111,28 +1500,28 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               </div>
             )}
 
-            {/* TOP EDITORIAL HEADER */}
+            {/* TOP COVER HEADER */}
             <div
               style={{
                 opacity: isUnsealing ? 0 : 1,
-                transform: isUnsealing ? 'translate3d(0, -12px, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'opacity 380ms ease, transform 460ms ease',
+                transform: isUnsealing ? 'translate3d(0, -10px, 0)' : 'translate3d(0, 0, 0)',
+                transition: 'opacity 340ms ease, transform 420ms ease',
               }}
               className="relative z-20 flex flex-col items-center text-center"
             >
               <div className="flex items-center gap-2 text-[#9C763B]">
-                <LuaNangLineIcon kind="sun" className="h-4 w-4" />
-                <p className="text-[10px] font-semibold uppercase tracking-[0.36em]">
-                  LỤA NẮNG • WEDDING INVITATION
+                <LuaNangLineIcon kind="sun" className="h-3.5 w-3.5" />
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.36em]">
+                  LỤA NẮNG · WEDDING INVITATION
                 </p>
               </div>
               <p
                 style={{ fontFamily: scriptFont }}
-                className="mt-2 text-[clamp(30px,8.2vw,40px)] leading-tight text-[#4A3423]"
+                className="mt-2.5 text-[clamp(30px,8vw,40px)] leading-tight text-[#3D2B1D]"
               >
                 <SmartCoupleNames
                   left={groomShort}
-                  sep={<span className="text-[0.74em] text-[#B68D4A]">&amp;</span>}
+                  sep={<span className="text-[0.72em] text-[#B68D4A]">&amp;</span>}
                   right={brideShort}
                 />
               </p>
@@ -1144,7 +1533,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               </p>
             </div>
 
-            {/* CENTERPIECE: THE SOLITAIRE DIAMOND RING — FLIES UP INTO HERO ON OPEN! */}
+            {/* CENTERPIECE SOLITAIRE DIAMOND RING — LIFTS SMOOTHLY INTO HERO SANCTUARY */}
             <div
               role="button"
               tabIndex={0}
@@ -1158,95 +1547,89 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               aria-label="Chạm vào chiếc nhẫn kim cương để mở thiệp cưới Lụa Nắng"
               className="group relative z-30 my-auto flex cursor-pointer flex-col items-center justify-center p-6 focus:outline-none"
             >
-              {/* Soft Sunlit Champagne Aura Behind the Ring */}
+              {/* Soft Sunlit Silk Glow Halo */}
               <div
                 aria-hidden="true"
                 style={{
                   opacity: isFlying ? 0 : 1,
-                  transition: 'opacity 500ms ease',
+                  transition: 'opacity 480ms ease',
                   background:
-                    'radial-gradient(circle, rgba(255,253,246,0.92) 0%, rgba(236,204,152,0.34) 48%, transparent 74%)',
+                    'radial-gradient(circle, rgba(255,253,246,0.92) 0%, rgba(236,204,152,0.32) 48%, transparent 74%)',
                 }}
-                className="pointer-events-none absolute h-52 w-52 rounded-full"
+                className="pointer-events-none absolute h-48 w-48 rounded-full"
               />
 
-              {/* Delicate Hairline Double Circle Halo Around the Ring */}
+              {/* Delicate Twin Fine Gold Rings */}
               <div
                 aria-hidden="true"
                 style={{
-                  opacity: isUnsealing ? 0 : 0.72,
-                  transform: isUnsealing ? 'scale(1.24)' : 'scale(1)',
-                  transition: 'opacity 420ms ease, transform 520ms ease',
+                  opacity: isUnsealing ? 0 : 0.65,
+                  transform: isUnsealing ? 'scale(1.22)' : 'scale(1)',
+                  transition: 'opacity 380ms ease, transform 480ms ease',
                 }}
-                className="pointer-events-none absolute h-40 w-40 rounded-full border border-[#C49D5C]/45"
+                className="pointer-events-none absolute h-36 w-36 rounded-full border border-[#C8A262]/45"
               />
               <div
                 aria-hidden="true"
                 style={{
-                  opacity: isUnsealing ? 0 : 0.42,
-                  transform: isUnsealing ? 'scale(1.36)' : 'scale(1)',
-                  transition: 'opacity 420ms ease, transform 520ms ease',
+                  opacity: isUnsealing ? 0 : 0.35,
+                  transform: isUnsealing ? 'scale(1.32)' : 'scale(1)',
+                  transition: 'opacity 380ms ease, transform 480ms ease',
                 }}
-                className="pointer-events-none absolute h-48 w-48 rounded-full border border-dashed border-[#C49D5C]/40"
+                className="pointer-events-none absolute h-44 w-44 rounded-full border border-[#C8A262]/30"
               />
 
-              {/* THE SOLITAIRE DIAMOND RING — Glides smoothly upward into Hero Dock #1! */}
+              {/* VOLUMETRIC 3D SOLITAIRE RING — ORBITS ALIVE & SPINS 360° ON OPEN! */}
               <div
-                style={{
-                  transform: isFlying
-                    ? 'translate3d(0, -168px, 0) scale(0.76) rotate(-6deg)'
-                    : isUnsealing
-                      ? 'translate3d(0, -14px, 0) scale(1.12) rotate(-14deg)'
-                      : 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
-                  transition: isFlying
-                    ? 'transform 1060ms cubic-bezier(0.22, 1, 0.36, 1)'
-                    : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  willChange: 'transform',
-                }}
-                className="relative z-20 h-[132px] w-[132px] sm:h-[144px] sm:w-[144px]"
+                style={{ perspective: '760px' }}
+                className="relative z-20 h-[122px] w-[122px] sm:h-[132px] sm:w-[132px]"
               >
                 <div
                   style={{
-                    animation:
-                      !reducedMotion && !isUnsealing
-                        ? 'lnRingFloat 4.2s ease-in-out infinite'
+                    transformStyle: 'preserve-3d',
+                    animation: reducedMotion
+                      ? undefined
+                      : isFlying
+                        ? 'lnRingOpenPirouette 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards'
+                        : !isUnsealing
+                          ? 'lnRingOrbit3D 6.4s ease-in-out infinite'
+                          : undefined,
+                    transform:
+                      isUnsealing && !isFlying
+                        ? 'translate3d(0, -10px, 0) rotateX(18deg) rotateY(-38deg) scale(1.08)'
                         : undefined,
+                    transition: 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    willChange: 'transform',
                   }}
                   className="relative h-full w-full transition-transform duration-300 group-hover:scale-[1.06] group-active:scale-95"
                 >
-                  <img
-                    src={SOLITAIRE_RING_RGBA}
-                    alt="Nhẫn kim cương Lụa Nắng"
-                    draggable={false}
-                    style={{
-                      filter: 'drop-shadow(0 16px 24px rgba(108, 76, 36, 0.28))',
-                    }}
-                    className="h-full w-full select-none object-contain"
+                  <SolitaireRing3DAssembly
+                    reducedMotion={reducedMotion}
+                    glintSizeClass="h-6 w-6"
                   />
-                  {/* Living 4-Point Diamond Fire Sparkle on the Top Crown */}
-                  {!reducedMotion && (
-                    <div
-                      aria-hidden="true"
-                      style={{
-                        animation: 'lnDiamondSparkle 2.8s ease-in-out infinite',
-                      }}
-                      className="pointer-events-none absolute left-[45%] top-[19%] -translate-x-1/2 -translate-y-1/2"
-                    >
-                      <DiamondStarGlintSvg className="h-7 w-7 drop-shadow-[0_0_8px_rgba(255,255,255,0.95)]" />
-                    </div>
-                  )}
                 </div>
+                {/* Soft Ground Cast Shadow Under Opening Ring */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    opacity: isFlying ? 0 : 0.32,
+                    transition: 'opacity 360ms ease',
+                    background:
+                      'radial-gradient(ellipse at center, rgba(102,72,34,0.45) 0%, transparent 72%)',
+                  }}
+                  className="pointer-events-none absolute -bottom-3 left-1/2 h-4 w-20 -translate-x-1/2 blur-[4px]"
+                />
               </div>
 
-              {/* Prism Flare & Stardust Release on Tap */}
+              {/* Prism Flare & Gold Dust on Tap */}
               {!reducedMotion && isUnsealing && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-1/2 top-1/2 z-30 h-0 w-0"
                 >
                   <span
-                    style={{ animation: 'lnPrismFlare 720ms ease-out forwards' }}
-                    className="absolute -left-10 -top-10 h-20 w-20 rounded-full border border-[#D4AF6A]/70 bg-[#FFFDF4]/30"
+                    style={{ animation: 'lnPrismFlare 680ms ease-out forwards' }}
+                    className="absolute -left-9 -top-9 h-18 w-18 rounded-full border border-[#D4AF6A]/65 bg-[#FFFDF4]/30"
                   />
                   {UNSEAL_SPARKS.map((sp, idx) => (
                     <span
@@ -1260,8 +1643,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                           height: `${sp.h}px`,
                           backgroundColor: sp.color,
                           borderRadius: '68% 24% 68% 24%',
-                          boxShadow: '0 0 8px rgba(235, 200, 130, 0.55)',
-                          animation: `lnSparkDrift 1080ms cubic-bezier(0.22, 1, 0.36, 1) ${sp.delay}ms forwards`,
+                          boxShadow: '0 0 7px rgba(235, 200, 130, 0.5)',
+                          animation: `lnSparkDrift 980ms cubic-bezier(0.22, 1, 0.36, 1) ${sp.delay}ms forwards`,
                         } as React.CSSProperties
                       }
                       className="absolute -left-1 -top-1"
@@ -1271,43 +1654,42 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               )}
             </div>
 
-            {/* BOTTOM PERSONALIZED GUEST GREETING & CTA */}
+            {/* BOTTOM GUEST GREETING & CTA */}
             <div
               style={{
                 opacity: isUnsealing ? 0 : 1,
                 transform: isUnsealing ? 'translate3d(0, 10px, 0)' : 'translate3d(0, 0, 0)',
-                transition: 'opacity 360ms ease, transform 420ms ease',
+                transition: 'opacity 340ms ease, transform 400ms ease',
               }}
-              className="relative z-20 flex w-full max-w-[300px] flex-col items-center text-center"
+              className="relative z-20 flex w-full max-w-[290px] flex-col items-center text-center"
             >
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#8E6C3E]">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#8E6C3E]">
                 TRÂN TRỌNG KÍNH MỜI
               </p>
               <p
                 style={{ fontFamily: serifFont }}
-                className="mt-0.5 text-[18px] font-semibold italic text-[#463222]"
+                className="mt-0.5 text-[18px] font-semibold italic text-[#3D2B1D]"
               >
                 {effectiveGuestName || 'Quý Khách & Gia Đình'}
               </p>
-              <div className="mt-1 w-44 border-b border-dotted border-[#B68D4A]/50" />
+              <div className="mt-1.5 h-px w-36 bg-gradient-to-r from-transparent via-[#C8A262]/60 to-transparent" />
 
               <button
                 type="button"
                 onClick={handleOpenEnvelope}
-                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#7C5A2C] via-[#9C763B] to-[#7C5A2C] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFFBF4] shadow-[0_12px_28px_-10px_rgba(124,90,44,0.52)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]"
+                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#7C5A2C] via-[#9C763B] to-[#7C5A2C] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFFBF4] shadow-[0_12px_26px_-10px_rgba(124,90,44,0.5)] transition duration-300 hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.98]"
               >
                 <span>Chạm Chiếc Nhẫn Mở Thiệp</span>
               </button>
-              <p className="mt-2 text-[9px] uppercase tracking-[0.22em] text-[#8E6C3E]">
-                Chiếc nhẫn sẽ dẫn lối qua từng khoảnh khắc
+              <p className="mt-2 text-[9px] tracking-[0.16em] text-[#8E6C3E]">
+                Cuộn nhẹ để chiếc nhẫn dẫn lối qua từng khoảnh khắc
               </p>
             </div>
           </div>
         )}
 
         {/* ====================================================================
-            PERSISTENT SCROLL-CHOREOGRAPHED TRAVELING SOLITAIRE DIAMOND RING
-            + DELICATE GOLDEN SILK THREAD TRAIL CONNECTING EVERY SECTION!
+            SUBTLE GOLDEN SILK CURVED PATH + PERSISTENT TRAVELING SOLITAIRE RING
            ==================================================================== */}
         {isOpen && silkTrailSvgPath && (
           <svg
@@ -1321,9 +1703,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             <path
               d={silkTrailSvgPath}
               stroke="#C59D58"
-              strokeWidth="1.25"
-              strokeOpacity="0.24"
-              strokeDasharray="4 6"
+              strokeWidth="1"
+              strokeOpacity="0.16"
+              strokeDasharray="3 7"
               strokeLinecap="round"
             />
           </svg>
@@ -1339,47 +1721,54 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               top: 0,
               willChange: 'transform',
             }}
-            className="pointer-events-none absolute z-30 h-[92px] w-[92px] select-none sm:h-[100px] sm:w-[100px]"
+            className="pointer-events-none absolute z-30 h-[78px] w-[78px] select-none sm:h-[84px] sm:w-[84px]"
           >
-            {/* Soft Warm Champagne Sunlight Halo Under the Floating Diamond Ring */}
+            {/* Soft Warm Champagne Glow Directly Beneath the Ring */}
             <div
               style={{
                 background:
-                  'radial-gradient(circle, rgba(255,252,242,0.72) 0%, rgba(232,198,142,0.22) 52%, transparent 74%)',
+                  'radial-gradient(circle, rgba(255,252,244,0.78) 0%, rgba(232,198,142,0.2) 54%, transparent 74%)',
               }}
               className="pointer-events-none absolute -inset-3 rounded-full"
             />
-            <img
-              src={SOLITAIRE_RING_RGBA}
-              alt=""
-              draggable={false}
-              style={{
-                filter: 'drop-shadow(0 12px 18px rgba(102, 72, 34, 0.28))',
-              }}
-              className="relative z-10 h-full w-full object-contain"
-            />
-            {/* Live Reactive 4-Point Diamond Prism Sparkle Glint */}
+            {/* Dynamic Ground Cast Shadow Reacting to 3D Yaw & Float Height */}
             <div
-              ref={ringGlintRef}
+              ref={ringShadowRef}
               style={{
-                animation: reducedMotion ? 'none' : 'lnDiamondSparkle 2.9s ease-in-out infinite',
+                background:
+                  'radial-gradient(ellipse at center, rgba(102,72,34,0.48) 0%, rgba(102,72,34,0.16) 46%, transparent 74%)',
+                willChange: 'transform, opacity',
               }}
-              className="pointer-events-none absolute left-[45%] top-[19%] z-20 -translate-x-1/2 -translate-y-1/2"
+              className="pointer-events-none absolute -bottom-2.5 left-1/2 h-3.5 w-14 -translate-x-1/2 blur-[3.5px]"
+            />
+            {/* Volumetric Multi-Layer 3D Rotating Solitaire Ring Stage */}
+            <div
+              ref={ring3DInnerRef}
+              style={{
+                transformStyle: 'preserve-3d',
+                willChange: 'transform',
+              }}
+              className="relative z-10 h-full w-full"
             >
-              <DiamondStarGlintSvg className="h-6 w-6 drop-shadow-[0_0_8px_rgba(255,255,255,0.95)]" />
+              <SolitaireRing3DAssembly
+                reducedMotion={reducedMotion}
+                glintRef={ringGlintRef}
+                iceGlintRef={ringIceGlintRef}
+                glintSizeClass="h-5 w-5"
+              />
             </div>
           </div>
         )}
 
         {/* ====================================================================
-            MAIN CONTINUOUS FRAMELESS LỤA NẮNG WEDDING INVITATION BODY
-            100% directly on sunlit golden-cream silk paper — ZERO boxes!
+            MAIN HAUTE-COUTURE EDITORIAL LỤA NẮNG INVITATION BODY
+            100% continuous seamless sunlit cream silk — ZERO boxes, ZERO gaps!
            ==================================================================== */}
         <main
           aria-hidden={!isOpen}
           style={{
             opacity: isOpen || isFlying ? 1 : 0,
-            transition: reducedMotion ? 'none' : 'opacity 640ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition: reducedMotion ? 'none' : 'opacity 620ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
           className={`relative z-10 pb-24 ${
             !isOpen && !isFlying
@@ -1390,14 +1779,14 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           }`}
         >
           {/* ------------------------------------------------------------------
-              ZONE 1: HERO COVER — DOCK #0 (RING LANDS DIRECTLY ABOVE COUPLE NAMES!)
+              ZONE 1: EDITORIAL HERO COVER — DOCK #0 (DEAD-CENTER AT SCROLL = 0!)
              ------------------------------------------------------------------ */}
           <InteractiveSectionBlock
             blockId="hero"
             label="Bìa chính Lụa Nắng"
             controls={blockControls}
           >
-            <header className="relative overflow-hidden px-6 pb-8 pt-10 text-center">
+            <header className="relative overflow-hidden px-6 pb-8 pt-9 text-center">
               {(canvasOverlay || (card.customDesign?.canvasElements?.length ?? 0) > 0) && (
                 <CanvasElementsLayer
                   elements={card.customDesign?.canvasElements || []}
@@ -1414,57 +1803,47 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 />
               )}
 
-              <p className="relative z-10 text-[9.5px] font-semibold uppercase tracking-[0.36em] text-[#9C763B]">
+              <p className="relative z-10 text-[9px] font-semibold uppercase tracking-[0.38em] text-[#9C763B]">
                 SAVE THE DATE · LỤA NẮNG
               </p>
 
-              {/* RING DOCK #0 — Hero Landing Sanctuary (The Diamond Ring lands right here!) */}
-              <div
-                data-ring-dock="hero"
-                aria-hidden="true"
-                className="relative mx-auto my-3 flex h-[96px] w-[96px] items-center justify-center"
-              >
-                <span className="h-20 w-20 rounded-full border border-[#C6A264]/35" />
-              </div>
+              {/* RING DOCK #0 — Dedicated Hero Jewel Pedestal (Ring rests DEAD-CENTER here at scroll=0!) */}
+              <RingSanctuaryDock dockId="hero" heightClass="h-[82px]" className="mt-2" />
 
-              {/* Couple Calligraphy Names */}
+              {/* Editorial Couple Calligraphy Lockup — Generous clearance below ring */}
               <h1
                 style={{ fontFamily: scriptFont }}
-                className="relative z-10 mt-1 text-[clamp(34px,9vw,44px)] font-normal leading-[1.15] text-[#463222]"
+                className="relative z-10 mt-1 text-[clamp(36px,9.4vw,46px)] font-normal leading-[1.12] text-[#3D2B1D]"
               >
                 <SmartCoupleNames
                   left={groomShort}
-                  sep={<span className="text-[0.72em] text-[#B68D4A]">&amp;</span>}
+                  sep={<span className="text-[0.7em] text-[#B68D4A]">&amp;</span>}
                   right={brideShort}
                 />
               </h1>
 
-              {/* Minimal Hairline Date Ribbon */}
+              {/* Architectural 3-Column Date Lockup */}
               <div
                 style={{ fontFamily: serifFont }}
-                className="relative z-10 mx-auto mt-3 flex max-w-[270px] items-center justify-center gap-3 border-y border-[#C6A264]/45 py-1.5 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#8A6633]"
+                className="relative z-10 mx-auto mt-4 grid max-w-[286px] grid-cols-[1fr_auto_1fr] items-center border-y border-[#C8A262]/45 py-2 text-[#7A5B2C]"
               >
-                <span>{banquetTime}</span>
-                <span className="h-1 w-1 rotate-45 bg-[#C6A264]" />
-                <span>{dateParts.dotStamp}</span>
+                <span className="text-right pr-3 text-[10.5px] font-semibold uppercase tracking-[0.2em]">
+                  {dateParts.weekday}
+                </span>
+                <span className="border-x border-[#C8A262]/45 px-3.5 text-[18px] font-bold tracking-[0.14em] text-[#3D2B1D]">
+                  {dateParts.dayPadded} · {dateParts.monthPadded}
+                </span>
+                <span className="text-left pl-3 text-[11px] font-semibold uppercase tracking-[0.22em]">
+                  {dateParts.year}
+                </span>
               </div>
 
-              {/* Always-Filled Personalized Guest Greeting */}
-              <div className="relative z-10 mx-auto mt-5 max-w-[260px]">
-                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6C3E]">
-                  TRÂN TRỌNG KÍNH MỜI
-                </p>
-                <p
-                  style={{ fontFamily: serifFont }}
-                  className="mt-0.5 text-[18.5px] font-semibold italic text-[#463222]"
-                >
-                  {effectiveGuestName || 'Quý Khách & Gia Đình'}
-                </p>
-                <div className="mx-auto mt-1.5 w-full border-b border-dotted border-[#C6A264]/50" />
-              </div>
+              <p className="relative z-10 mt-2 text-[10px] font-medium uppercase tracking-[0.26em] text-[#8E6C3E]">
+                VÀO LÚC {banquetTime} · {venueName.split('—')[0].trim()}
+              </p>
 
-              {/* Arched Sunlit Couple Hero Portrait */}
-              <div className="relative z-10 mx-auto mt-8 max-w-[296px]">
+              {/* Editorial Arched Portrait with Double-Gold Fine Hairline */}
+              <div className="relative z-10 mx-auto mt-6 max-w-[308px]">
                 <div
                   data-image-asset="hero"
                   role="button"
@@ -1481,18 +1860,24 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                       else setLightboxIdx(0);
                     }
                   }}
-                  className="group relative aspect-[3/3.9] w-full cursor-pointer overflow-hidden rounded-t-[155px] rounded-b-[12px] border border-[#C6A264]/55 p-1.5 shadow-[0_22px_46px_-22px_rgba(112,78,34,0.34)]"
+                  className="group relative aspect-[3/3.75] w-full cursor-pointer overflow-hidden rounded-t-[160px] rounded-b-[10px] border border-[#C8A262]/60 p-1.5 shadow-[0_24px_48px_-24px_rgba(104,72,30,0.34)]"
                 >
-                  <div className="h-full w-full overflow-hidden rounded-t-[147px] rounded-b-[8px] bg-[#EFE2CE]">
+                  <div className="relative h-full w-full overflow-hidden rounded-t-[152px] rounded-b-[6px] bg-[#EFE3CF]">
                     <img
                       src={heroPhoto}
                       alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
+                      onLoad={() => ringEngineRemeasureRef.current?.()}
                       style={{
                         objectPosition: card.customDesign?.heroImageFocalPoint
                           ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
                           : '50% 22%',
                       }}
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                    />
+                    {/* Subtle warm bottom sheen */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#3D2B1D]/28 to-transparent"
                     />
                   </div>
                   {isEditing && onSelectImageAsset && (
@@ -1505,115 +1890,120 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   )}
                 </div>
               </div>
+
+              {/* Personalized Guest Greeting */}
+              <div className="relative z-10 mx-auto mt-6 max-w-[268px]">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.32em] text-[#8E6C3E]">
+                  TRÂN TRỌNG KÍNH MỜI
+                </p>
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="mt-1 text-[19.5px] font-semibold italic text-[#3D2B1D]"
+                >
+                  {effectiveGuestName || 'Quý Khách & Gia Đình'}
+                </p>
+                <div className="mx-auto mt-2 h-px w-40 bg-gradient-to-r from-transparent via-[#C8A262]/65 to-transparent" />
+              </div>
             </header>
           </InteractiveSectionBlock>
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 2: GIA ĐÌNH HAI BÊN & BÁO TIN — DOCK #1 (BETWEEN GROOM & BRIDE!)
+              ZONE 2: GIA ĐÌNH HAI BÊN & BÁO TIN — DOCK #1 (HEART BETWEEN COUPLE!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'couple',
             'Gia Đình Hai Bên & Báo Tin',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-6 py-7 text-center">
+              <section className="relative px-6 py-8 text-center">
                 <div className="flex items-center justify-center gap-2 text-[#9C763B]">
-                  <LuaNangLineIcon kind="ceremony" className="h-4.5 w-4.5" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+                  <LuaNangLineIcon kind="ceremony" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
                     TRÂN TRỌNG BÁO TIN
                   </p>
                 </div>
 
-                {/* Balanced 2-Column Parents Directly on Sunlit Silk */}
+                {/* Symmetrical 2-Column Parents Directly on Sunlit Silk */}
                 <div className="mt-6 grid grid-cols-[1fr_1px_1fr] items-start gap-3">
                   <div className="px-1">
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#9C763B]">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#9C763B]">
                       Nhà Trai
                     </p>
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#463222]"
+                      className="mt-2 text-balance text-[clamp(12.5px,3.5vw,14.5px)] font-semibold leading-snug text-[#3D2B1D]"
                     >
-                      {card.groom?.fatherName || 'Ông Nguyễn Văn Hùng'}
+                      {card.groom?.fatherName || 'Ông Nguyễn Minh Tuấn'}
                     </p>
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#463222]"
+                      className="text-balance text-[clamp(12.5px,3.5vw,14.5px)] font-semibold leading-snug text-[#3D2B1D]"
                     >
-                      {card.groom?.motherName || 'Bà Phạm Thị Thanh'}
+                      {card.groom?.motherName || 'Bà Trần Thị Thu Hà'}
                     </p>
                     <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#7E664E]">
-                      {card.groom?.familyAddress || 'Quận 1, TP. Hồ Chí Minh'}
+                      {card.groom?.familyAddress || 'Phường Thảo Điền, TP. Thủ Đức, TP. HCM'}
                     </p>
                   </div>
 
-                  <div className="mt-2 h-20 w-px bg-[#C6A264]/45" />
+                  <div className="mt-2 h-20 w-px bg-[#C8A262]/40" />
 
                   <div className="px-1">
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#9C763B]">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#9C763B]">
                       Nhà Gái
                     </p>
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#463222]"
+                      className="mt-2 text-balance text-[clamp(12.5px,3.5vw,14.5px)] font-semibold leading-snug text-[#3D2B1D]"
                     >
-                      {card.bride?.fatherName || 'Ông Trần Quốc Bảo'}
+                      {card.bride?.fatherName || 'Ông Lê Quốc Bảo'}
                     </p>
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="text-balance text-[clamp(12px,3.4vw,14.5px)] font-semibold leading-snug text-[#463222]"
+                      className="text-balance text-[clamp(12.5px,3.5vw,14.5px)] font-semibold leading-snug text-[#3D2B1D]"
                     >
-                      {card.bride?.motherName || 'Bà Lê Ngọc Hân'}
+                      {card.bride?.motherName || 'Bà Phạm Ngọc Mai'}
                     </p>
                     <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#7E664E]">
-                      {card.bride?.familyAddress || 'Thảo Điền, TP. Thủ Đức, TP. HCM'}
+                      {card.bride?.familyAddress || 'Phường Võ Thị Sáu, Quận 3, TP. HCM'}
                     </p>
                   </div>
                 </div>
 
-                {/* Full Couple Names With RING DOCK #1 Right At Their Heart! */}
-                <div className="mt-8">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8E6C3E]">
+                {/* Formal Full Names with RING DOCK #1 Centered Between Groom & Bride */}
+                <div className="mt-9">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#8E6C3E]">
                     LỄ THÀNH HÔN CỦA HAI CON CHÚNG TÔI
                   </p>
                   <h2
                     style={{ fontFamily: serifFont }}
-                    className="mt-3 text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#463222]"
+                    className="mt-3 text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#3D2B1D]"
                   >
                     {groomFull}
                   </h2>
 
-                  {/* RING DOCK #1 — Ring glides right between Groom & Bride! */}
-                  <div className="my-2 flex items-center justify-center gap-4">
-                    <span className="text-[9.5px] uppercase tracking-[0.22em] text-[#8E6C3E]">
-                      {card.groom?.roleTitle || 'Trưởng Nam'}
-                    </span>
-                    <div
-                      data-ring-dock="couple"
-                      aria-hidden="true"
-                      className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#C6A264]/35"
-                    />
-                    <span className="text-[9.5px] uppercase tracking-[0.22em] text-[#8E6C3E]">
-                      {card.bride?.roleTitle || 'Ái Nữ'}
-                    </span>
-                  </div>
+                  <RingSanctuaryDock
+                    dockId="couple"
+                    heightClass="h-[72px]"
+                    leftLabel={card.groom?.roleTitle || 'Trưởng Nam'}
+                    rightLabel={card.bride?.roleTitle || 'Ái Nữ'}
+                    className="my-1"
+                  />
 
                   <h2
                     style={{ fontFamily: serifFont }}
-                    className="text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#463222]"
+                    className="text-balance text-[clamp(22px,6.2vw,28px)] font-semibold uppercase leading-snug tracking-[0.08em] text-[#3D2B1D]"
                   >
                     {brideFull}
                   </h2>
                 </div>
 
                 <div className="mt-6 space-y-1">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#8E6C3E]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8E6C3E]">
                     Nghi Lễ Gia Tiên · {ceremonyTime} · {dateParts.weekday}
                   </p>
                   <p
                     style={{ fontFamily: serifFont }}
-                    className="text-[20px] font-bold tracking-[0.18em] text-[#9C763B]"
+                    className="text-[19px] font-bold tracking-[0.18em] text-[#9C763B]"
                   >
                     {dateParts.dotStamp}
                   </p>
@@ -1627,45 +2017,94 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             </LuaNangReveal>
           )}
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 3: CHUYỆN TÌNH LỤA NẮNG — DOCK #2 (LEFT EDITORIAL MARGIN!)
+              ZONE 3: CHUYỆN TÌNH LỤA NẮNG & EDITORIAL DIPTYCH — DOCK #2
              ------------------------------------------------------------------ */}
           {renderSection(
             'story',
             'Câu Chuyện Tình Yêu',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-6 py-7">
-                <div className="grid grid-cols-[78px_1fr] items-center gap-3">
-                  {/* RING DOCK #2 — Left Margin Companion */}
+              <section className="relative px-6 py-7 text-center">
+                <RingSanctuaryDock dockId="story" heightClass="h-[68px]" />
+
+                <div className="mt-1 flex items-center justify-center gap-1.5 text-[#9C763B]">
+                  <LuaNangLineIcon kind="heart" className="h-3.5 w-3.5" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
+                    OUR LOVE STORY
+                  </p>
+                </div>
+                <p
+                  style={{ fontFamily: scriptFont }}
+                  className="mt-1 text-[34px] leading-tight text-[#3D2B1D]"
+                >
+                  {card.loveStoryTitle || 'Hành Trình Chiếc Nhẫn Hứa Hẹn'}
+                </p>
+
+                <blockquote
+                  style={{ fontFamily: serifFont }}
+                  className="mx-auto mt-3 max-w-[330px] text-[15.5px] italic leading-[1.78] text-[#5C4532]"
+                >
+                  “
+                  {card.loveStoryText ||
+                    'Như vệt nắng sớm chạm khẽ lên dải lụa mềm và ánh lấp lánh của chiếc nhẫn trao tay, chúng mình hạnh phúc mời Quý khách cùng đồng hành trong từng khoảnh khắc ngọt ngào của ngày chung đôi.'}
+                  ”
+                </blockquote>
+
+                {/* Magazine Editorial Photo Diptych (Staggered Tall + Framed) */}
+                <div className="mx-auto mt-7 grid max-w-[348px] grid-cols-12 items-end gap-3">
                   <div
-                    data-ring-dock="story"
-                    aria-hidden="true"
-                    className="mx-auto flex h-[74px] w-[74px] items-center justify-center rounded-full border border-dashed border-[#C6A264]/35"
-                  />
-                  <div className="text-left">
-                    <div className="flex items-center gap-1.5 text-[#9C763B]">
-                      <LuaNangLineIcon kind="heart" className="h-4 w-4" />
-                      <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em]">
-                        OUR LOVE STORY
-                      </p>
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setLightboxIdx(1)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setLightboxIdx(1);
+                      }
+                    }}
+                    className="group col-span-7 aspect-[3/4] cursor-pointer overflow-hidden rounded-t-[90px] rounded-b-[6px] border border-[#C8A262]/45 p-1 shadow-[0_18px_36px_-22px_rgba(92,62,32,0.35)]"
+                  >
+                    <div className="h-full w-full overflow-hidden rounded-t-[84px] rounded-b-[4px] bg-[#EFE3CF]">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={galleryPhotos[1] || heroPhoto}
+                        alt="Khoảnh khắc tình yêu 1"
+                        className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                      />
                     </div>
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="mt-0.5 text-[30px] leading-snug text-[#463222]"
+                  </div>
+                  <div className="col-span-5 space-y-2.5 text-left">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setLightboxIdx(2)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setLightboxIdx(2);
+                        }
+                      }}
+                      className="group aspect-[3/3.8] cursor-pointer overflow-hidden rounded-[6px] border border-[#C8A262]/45 p-1 shadow-[0_14px_28px_-18px_rgba(92,62,32,0.3)]"
                     >
-                      {card.loveStoryTitle || 'Dệt Nắng Thành Duyên'}
+                      <div className="h-full w-full overflow-hidden rounded-[4px] bg-[#EFE3CF]">
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={galleryPhotos[2] || heroPhoto}
+                          alt="Khoảnh khắc tình yêu 2"
+                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    </div>
+                    <p className="pl-0.5 text-[9.5px] uppercase tracking-[0.2em] text-[#8E6C3E]">
+                      Forever Begins · {dateParts.year}
                     </p>
-                    <blockquote className="mt-2 border-l-2 border-[#C6A264]/65 pl-3.5 text-[12.5px] italic leading-[1.82] text-[#634C38]">
-                      {card.loveStoryText ||
-                        'Như sợi nắng dịu nhẹ đan qua dải lụa mềm, tình yêu của chúng mình lớn lên từ những điều bình dị nhất để hôm nay trao nhau chiếc nhẫn hẹn ước trăm năm.'}
-                    </blockquote>
                   </div>
                 </div>
 
                 {vipVideoEmbed && (
-                  <div className="mx-auto mt-6 overflow-hidden rounded-lg border border-[#D8C4A6]">
+                  <div className="mx-auto mt-7 overflow-hidden rounded-lg border border-[#D8C4A6]">
                     <div className="aspect-video w-full">
                       <iframe
                         title="Video Pre-Wedding"
@@ -1681,40 +2120,30 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             </LuaNangReveal>
           )}
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 4: ĐẾM NGƯỢC & LỊCH THÁNG — DOCK #3 (RIGHT CROWN!)
+              ZONE 4: ĐẾM NGƯỢC & LỊCH THÁNG — DOCK #3 (CENTERED CROWN)
              ------------------------------------------------------------------ */}
           {renderSection(
             'countdown',
             'Đếm Ngược & Lịch Ngày Cưới',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-6 py-7 text-center">
-                <div className="grid grid-cols-[1fr_76px] items-center gap-2">
-                  <div className="text-left">
-                    <div className="flex items-center gap-2 text-[#9C763B]">
-                      <LuaNangLineIcon kind="calendar" className="h-4.5 w-4.5" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.28em]">
-                        COUNTDOWN TO OUR DAY
-                      </p>
-                    </div>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="mt-1 text-[20px] font-semibold uppercase tracking-[0.18em] text-[#463222]"
-                    >
-                      Tháng {dateParts.monthPadded} · {dateParts.year}
-                    </p>
-                  </div>
-                  {/* RING DOCK #3 — Right Side Above Calendar */}
-                  <div
-                    data-ring-dock="countdown"
-                    aria-hidden="true"
-                    className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full border border-dashed border-[#C6A264]/35"
-                  />
-                </div>
+                <RingSanctuaryDock dockId="countdown" heightClass="h-[68px]" />
 
-                {/* Frameless Hairline Countdown Row */}
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#9C763B]">
+                  <LuaNangLineIcon kind="calendar" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
+                    COUNTDOWN TO OUR DAY
+                  </p>
+                </div>
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="mt-1 text-[22px] font-semibold uppercase tracking-[0.18em] text-[#3D2B1D]"
+                >
+                  Tháng {dateParts.monthPadded} · {dateParts.year}
+                </p>
+
+                {/* Minimal Hairline Tabular Countdown */}
                 {countdown.isPast ? (
                   <p
                     style={{ fontFamily: scriptFont }}
@@ -1723,7 +2152,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                     Ngày hạnh phúc đã tới — Hân hạnh đón tiếp!
                   </p>
                 ) : (
-                  <div className="mx-auto mt-4 grid max-w-[330px] grid-cols-4 divide-x divide-[#C6A264]/35 border-y border-[#C6A264]/40 py-3">
+                  <div className="mx-auto mt-5 grid max-w-[330px] grid-cols-4 divide-x divide-[#C8A262]/35 border-y border-[#C8A262]/40 py-3.5">
                     {[
                       { val: countdown.days, label: 'Ngày' },
                       { val: countdown.hours, label: 'Giờ' },
@@ -1733,11 +2162,11 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                       <div key={c.label} className="flex flex-col items-center px-1">
                         <span
                           style={{ fontFamily: serifFont }}
-                          className="text-[28px] font-semibold tabular-nums leading-none text-[#463222]"
+                          className="text-[28px] font-semibold tabular-nums leading-none text-[#3D2B1D]"
                         >
                           {String(c.val).padStart(2, '0')}
                         </span>
-                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9C763B]">
+                        <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9C763B]">
                           {c.label}
                         </span>
                       </div>
@@ -1745,14 +2174,14 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   </div>
                 )}
 
-                {/* Frameless Open-Air Month Calendar Directly on Silk Paper */}
+                {/* Open-Air Calendar Grid Directly on Sunlit Silk */}
                 <div className="mx-auto mt-6 max-w-[320px]">
-                  <div className="grid grid-cols-7 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9C763B]">
+                  <div className="grid grid-cols-7 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9C763B]">
                     {WEEKDAYS_VI.map((w) => (
                       <span key={w}>{w}</span>
                     ))}
                   </div>
-                  <div className="mt-2 grid grid-cols-7 gap-y-1.5 text-[12.5px] font-medium text-[#523D2B]">
+                  <div className="mt-2.5 grid grid-cols-7 gap-y-1.5 text-[12.5px] font-medium text-[#523D2B]">
                     {calendarCells.map((dayNum, idx) => {
                       const isWeddingDay = dayNum === dateParts.day;
                       return (
@@ -1772,7 +2201,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                                   <path
                                     d="M19 4 C28 4, 33 10, 32 19 C31 27, 25 32, 16 32 C8 32, 4 26, 4 18 C4 10, 11 5, 21 5"
                                     stroke="#9C763B"
-                                    strokeWidth="1.6"
+                                    strokeWidth="1.5"
                                     strokeLinecap="round"
                                   />
                                 </svg>
@@ -1795,56 +2224,52 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             </LuaNangReveal>
           )}
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 5: ĐỊA ĐIỂM TIỆC CƯỚI & LỊCH TRÌNH — DOCK #4 (LEFT RAIL!)
+              ZONE 5: ĐỊA ĐIỂM TIỆC CƯỚI & LỊCH TRÌNH — DOCK #4 (CENTERED!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'events',
             'Địa Điểm & Lịch Trình Tiệc',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-6 py-7">
-                <div className="grid grid-cols-[74px_1fr] items-center gap-3">
-                  {/* RING DOCK #4 — Left Rail Along Venue Spotlight */}
-                  <div
-                    data-ring-dock="events"
-                    aria-hidden="true"
-                    className="mx-auto flex h-[72px] w-[72px] items-center justify-center rounded-full border border-dashed border-[#C6A264]/35"
-                  />
-                  <div className="text-left">
-                    <div className="flex items-center gap-2 text-[#9C763B]">
-                      <LuaNangLineIcon kind="banquet" className="h-4.5 w-4.5" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.28em]">
-                        TIỆC RƯỢU CHUNG VUI
-                      </p>
-                    </div>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-[15.5px] font-bold tracking-[0.18em] text-[#463222]"
-                    >
-                      {banquetTime} · {dateParts.dotStamp}
-                    </p>
-                    <h2
-                      style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-balance text-[clamp(20px,5.6vw,25px)] font-semibold italic leading-snug text-[#463222]"
-                    >
-                      {venueName}
-                    </h2>
-                    <div className="mt-1.5 flex items-start gap-1.5 text-[12px] leading-relaxed text-[#6E5641]">
-                      <LuaNangLineIcon kind="location" className="mt-0.5 h-4 w-4 text-[#9C763B]" />
-                      <p className="text-balance">{venueAddress}</p>
-                    </div>
-                  </div>
+              <section className="relative px-6 py-7 text-center">
+                <RingSanctuaryDock dockId="events" heightClass="h-[68px]" />
+
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#9C763B]">
+                  <LuaNangLineIcon kind="banquet" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
+                    TIỆC RƯỢU CHUNG VUI
+                  </p>
                 </div>
 
-                {/* Action Buttons */}
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="mt-2.5 text-[15.5px] font-bold tracking-[0.2em] text-[#9C763B]"
+                >
+                  {banquetTime} · {dateParts.dotStamp}
+                </p>
+
+                <h2
+                  style={{ fontFamily: serifFont }}
+                  className="mx-auto mt-1.5 max-w-[330px] text-balance text-[clamp(21px,5.8vw,26px)] font-semibold italic leading-snug text-[#3D2B1D]"
+                >
+                  {venueName}
+                </h2>
+
+                <div className="mx-auto mt-2 flex max-w-[310px] items-start justify-center gap-1.5 text-[12px] leading-relaxed text-[#6E5641]">
+                  <LuaNangLineIcon
+                    kind="location"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9C763B]"
+                  />
+                  <p className="text-balance">{venueAddress}</p>
+                </div>
+
+                {/* Action Pills */}
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                   <a
                     href={venueMapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#7C5A2C] px-5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FFFBF4] shadow-xs transition hover:bg-[#654820]"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#7C5A2C] px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FFFBF4] shadow-xs transition hover:bg-[#654820]"
                   >
                     <Navigation className="h-3.5 w-3.5" />
                     <span>Chỉ đường Google Maps</span>
@@ -1853,39 +2278,39 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   <button
                     type="button"
                     onClick={handleAddCalendar}
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#9C763B]/55 bg-transparent px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#7C5A2C] transition hover:bg-[#9C763B]/10"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#9C763B]/55 bg-transparent px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7C5A2C] transition hover:bg-[#9C763B]/10"
                   >
                     <LuaNangLineIcon kind="calendar" className="h-3.5 w-3.5" />
                     <span>Lưu Lịch</span>
                   </button>
                 </div>
 
-                {/* Frameless Vertical Timeline Rail */}
-                <div className="relative mx-auto mt-8 max-w-[304px] border-t border-[#C6A264]/35 pt-6 text-left">
-                  <p className="mb-4 text-center text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6C3E]">
+                {/* Clean Centered Vertical Ceremony Timeline */}
+                <div className="relative mx-auto mt-8 max-w-[300px] border-t border-[#C8A262]/35 pt-6 text-left">
+                  <p className="mb-5 text-center text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E6C3E]">
                     CHƯƠNG TRÌNH HÔN LỄ
                   </p>
                   <div className="relative space-y-4 pl-7">
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-2 left-[11px] top-2 w-px bg-[#C6A264]/45"
+                      className="absolute bottom-2 left-[11px] top-2 w-px bg-[#C8A262]/45"
                     />
                     {timelineItems.map((item, idx) => (
                       <div key={item.id || idx} className="relative flex items-start gap-3">
-                        <span className="absolute -left-7 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#FAF0E2] text-[#9C763B]">
+                        <span className="absolute -left-7 top-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#FAF2E6] text-[#9C763B]">
                           <LuaNangLineIcon
                             kind={timelineIconKinds[idx % timelineIconKinds.length]}
-                            className="h-4 w-4"
+                            className="h-3.5 w-3.5"
                           />
                         </span>
                         <div className="min-w-0 flex-1">
                           <p
                             style={{ fontFamily: serifFont }}
-                            className="text-[14px] font-bold tracking-[0.14em] text-[#9C763B]"
+                            className="text-[14px] font-bold tracking-[0.16em] text-[#9C763B]"
                           >
                             {item.time}
                           </p>
-                          <p className="text-[12.5px] font-medium leading-snug text-[#463222]">
+                          <p className="text-[12.5px] font-medium leading-snug text-[#3D2B1D]">
                             {item.title}
                           </p>
                         </div>
@@ -1897,133 +2322,119 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             </LuaNangReveal>
           )}
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 6: ALBUM ẢNH CƯỚI — DOCK #5 (RIGHT FLOATING CROWN!)
+              ZONE 6: ALBUM ẢNH CƯỚI — CURATED MAGAZINE EDITORIAL GRID — DOCK #5
              ------------------------------------------------------------------ */}
           {renderSection(
             'gallery',
             'Album Ảnh Cưới',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-5 py-6">
-                <div className="grid grid-cols-[1fr_74px] items-center gap-2 px-1">
-                  <div className="text-left">
-                    <div className="flex items-center gap-2 text-[#9C763B]">
-                      <LuaNangLineIcon kind="camera" className="h-4 w-4" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.28em]">
-                        ALBUM HẠNH PHÚC
-                      </p>
-                    </div>
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="mt-0.5 text-[28px] leading-tight text-[#463222]"
-                    >
-                      Khoảnh Khắc Chung Đôi
-                    </p>
-                  </div>
-                  {/* RING DOCK #5 — Right Corner Above Album */}
-                  <div
-                    data-ring-dock="gallery"
-                    aria-hidden="true"
-                    className="mx-auto flex h-[70px] w-[70px] items-center justify-center rounded-full border border-dashed border-[#C6A264]/35"
-                  />
-                </div>
+              <section className="relative px-5 py-7 text-center">
+                <RingSanctuaryDock dockId="gallery" heightClass="h-[68px]" />
 
-                {/* Gap-Free Balanced 6-Photo Editorial Grid */}
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  {galleryPhotos.map((photoUrl, idx) => (
-                    <div
-                      key={`${photoUrl}-${idx}`}
-                      data-image-asset={`gallery:${idx}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() =>
-                        isEditing && onSelectImageAsset
-                          ? onSelectImageAsset(`gallery:${idx}`)
-                          : setLightboxIdx(idx)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          if (isEditing && onSelectImageAsset) onSelectImageAsset(`gallery:${idx}`);
-                          else setLightboxIdx(idx);
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#9C763B]">
+                  <LuaNangLineIcon kind="camera" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
+                    ALBUM HẠNH PHÚC
+                  </p>
+                </div>
+                <p
+                  style={{ fontFamily: scriptFont }}
+                  className="mt-0.5 text-[32px] leading-tight text-[#3D2B1D]"
+                >
+                  Khoảnh Khắc Chung Đôi
+                </p>
+
+                {/* Curated 6-Photo Editorial Magazine Grid (Wide Hero + 2x2 Portraits + Wide Closing) */}
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  {galleryPhotos.map((photoUrl, idx) => {
+                    const isWideFeature = idx === 0 || idx === 5;
+                    return (
+                      <div
+                        key={`${photoUrl}-${idx}`}
+                        data-image-asset={`gallery:${idx}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() =>
+                          isEditing && onSelectImageAsset
+                            ? onSelectImageAsset(`gallery:${idx}`)
+                            : setLightboxIdx(idx)
                         }
-                      }}
-                      className={`group relative aspect-[3/3.9] cursor-pointer overflow-hidden bg-[#EFE2CE] ${
-                        idx === 0 || idx === 1
-                          ? 'rounded-t-[76px] rounded-b-[6px]'
-                          : 'rounded-[6px]'
-                      }`}
-                    >
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={photoUrl}
-                        alt={`Ảnh cưới ${idx + 1}`}
-                        className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
-                      />
-                      {isEditing && onSelectImageAsset && (
-                        <span
-                          data-studio-chrome="true"
-                          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
-                        >
-                          <Camera className="h-2.5 w-2.5" /> Đổi
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            if (isEditing && onSelectImageAsset)
+                              onSelectImageAsset(`gallery:${idx}`);
+                            else setLightboxIdx(idx);
+                          }
+                        }}
+                        className={`group relative cursor-pointer overflow-hidden border border-[#C8A262]/35 bg-[#EFE3CF] ${
+                          isWideFeature
+                            ? 'col-span-2 aspect-[16/10] rounded-[8px]'
+                            : idx === 1 || idx === 2
+                              ? 'aspect-[3/4] rounded-t-[76px] rounded-b-[6px]'
+                              : 'aspect-[3/4] rounded-[6px]'
+                        }`}
+                      >
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={photoUrl}
+                          alt={`Ảnh cưới ${idx + 1}`}
+                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                        />
+                        {isEditing && onSelectImageAsset && (
+                          <span
+                            data-studio-chrome="true"
+                            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                          >
+                            <Camera className="h-2.5 w-2.5" /> Đổi
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             </LuaNangReveal>
           )}
 
-          <SilkSunDivider />
-
           {/* ------------------------------------------------------------------
-              ZONE 7: XÁC NHẬN THAM DỰ (RSVP) & LỜI CHÚC — DOCK #6 (LEFT!)
+              ZONE 7: XÁC NHẬN THAM DỰ (RSVP) & LỜI CHÚC — DOCK #6 (CENTERED!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'rsvp',
             'Xác Nhận Tham Dự & Lời Chúc',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-6 py-7">
-                <div className="grid grid-cols-[74px_1fr] items-center gap-3">
-                  {/* RING DOCK #6 — Left Companion Beside RSVP */}
-                  <div
-                    data-ring-dock="rsvp"
-                    aria-hidden="true"
-                    className="mx-auto flex h-[70px] w-[70px] items-center justify-center rounded-full border border-dashed border-[#C6A264]/35"
-                  />
-                  <div className="text-left">
-                    <div className="flex items-center gap-2 text-[#9C763B]">
-                      <LuaNangLineIcon kind="rsvp" className="h-4 w-4" />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.28em]">
-                        XÁC NHẬN THAM DỰ
-                      </p>
-                    </div>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="mt-1 text-[14.5px] italic text-[#6E5641]"
-                    >
-                      Gửi xác nhận &amp; lời chúc phúc tới đôi uyên ương.
-                    </p>
-                  </div>
+              <section className="relative px-6 py-7 text-center">
+                <RingSanctuaryDock dockId="rsvp" heightClass="h-[68px]" />
+
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#9C763B]">
+                  <LuaNangLineIcon kind="rsvp" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
+                    XÁC NHẬN THAM DỰ
+                  </p>
                 </div>
+                <p
+                  style={{ fontFamily: serifFont }}
+                  className="mt-1.5 text-[15px] italic text-[#6E5641]"
+                >
+                  Sự hiện diện của Quý khách là niềm hạnh phúc trọn vẹn của chúng mình.
+                </p>
 
                 {rsvpDone ? (
-                  <div className="mx-auto mt-5 max-w-[330px] border-y border-[#C6A264]/45 py-4 text-center">
+                  <div className="mx-auto mt-6 max-w-[330px] border-y border-[#C8A262]/45 py-4 text-center">
                     <CheckCircle2 className="mx-auto h-6 w-6 text-[#9C763B]" />
                     <p
                       style={{ fontFamily: serifFont }}
-                      className="mt-1.5 text-[16px] font-semibold text-[#463222]"
+                      className="mt-1.5 text-[16px] font-semibold text-[#3D2B1D]"
                     >
                       Cảm ơn bạn đã gửi xác nhận &amp; lời chúc phúc!
                     </p>
                     <button
                       type="button"
                       onClick={() => setRsvpDone(false)}
-                      className="mt-2 cursor-pointer text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8E6C3E] underline underline-offset-4 hover:text-[#463222]"
+                      className="mt-2 cursor-pointer text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8E6C3E] underline underline-offset-4 hover:text-[#3D2B1D]"
                     >
                       Gửi thêm lời chúc khác
                     </button>
@@ -2031,7 +2442,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 ) : (
                   <form
                     onSubmit={handleSubmitRsvp}
-                    className="mx-auto mt-5 max-w-[330px] space-y-4 text-left"
+                    className="mx-auto mt-6 max-w-[330px] space-y-4 text-left"
                   >
                     <div>
                       <input
@@ -2039,7 +2450,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         value={rsvpName}
                         onChange={(e) => setRsvpName(e.target.value)}
                         placeholder="Tên của bạn hoặc gia đình..."
-                        className="w-full border-0 border-b border-[#C6A264]/55 bg-transparent px-1 py-2 text-[13px] text-[#463222] outline-none placeholder:text-[#9A8168] focus:border-[#7C5A2C]"
+                        className="w-full border-0 border-b border-[#C8A262]/55 bg-transparent px-1 py-2 text-[13px] text-[#3D2B1D] outline-none placeholder:text-[#9A8168] focus:border-[#7C5A2C]"
                       />
                     </div>
 
@@ -2050,7 +2461,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpSide === 'groom'
                             ? 'border-[#7C5A2C] bg-[#7C5A2C] text-white'
-                            : 'border-[#C6A264]/55 text-[#6E5641] hover:border-[#7C5A2C]'
+                            : 'border-[#C8A262]/55 text-[#6E5641] hover:border-[#7C5A2C]'
                         }`}
                       >
                         Khách Nhà Trai
@@ -2061,7 +2472,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpSide === 'bride'
                             ? 'border-[#7C5A2C] bg-[#7C5A2C] text-white'
-                            : 'border-[#C6A264]/55 text-[#6E5641] hover:border-[#7C5A2C]'
+                            : 'border-[#C8A262]/55 text-[#6E5641] hover:border-[#7C5A2C]'
                         }`}
                       >
                         Khách Nhà Gái
@@ -2075,7 +2486,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpStatus === 'attending'
                             ? 'border-[#9C763B] bg-[#9C763B]/15 text-[#6E4D1F]'
-                            : 'border-[#C6A264]/40 text-[#7E664E]'
+                            : 'border-[#C8A262]/40 text-[#7E664E]'
                         }`}
                       >
                         Sẽ Tham Dự
@@ -2086,7 +2497,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         className={`min-h-[38px] cursor-pointer rounded-full border px-3 text-[11px] font-semibold transition ${
                           rsvpStatus === 'declined'
                             ? 'border-[#9C763B] bg-[#9C763B]/15 text-[#6E4D1F]'
-                            : 'border-[#C6A264]/40 text-[#7E664E]'
+                            : 'border-[#C8A262]/40 text-[#7E664E]'
                         }`}
                       >
                         Gửi Lời Chúc
@@ -2094,7 +2505,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                     </div>
 
                     {rsvpStatus === 'attending' && (
-                      <div className="flex items-center justify-between border-b border-[#C6A264]/40 pb-2 text-[12px] text-[#6E5641]">
+                      <div className="flex items-center justify-between border-b border-[#C8A262]/40 pb-2 text-[12px] text-[#6E5641]">
                         <span>Số lượng người tham dự:</span>
                         <div className="flex items-center gap-3">
                           <button
@@ -2104,7 +2515,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                           >
                             −
                           </button>
-                          <span className="w-5 text-center font-bold tabular-nums text-[#463222]">
+                          <span className="w-5 text-center font-bold tabular-nums text-[#3D2B1D]">
                             {rsvpCount}
                           </span>
                           <button
@@ -2124,7 +2535,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         value={rsvpMessage}
                         onChange={(e) => setRsvpMessage(e.target.value)}
                         placeholder="Gửi lời chúc phúc tới cô dâu & chú rể..."
-                        className="w-full resize-none border-0 border-b border-[#C6A264]/55 bg-transparent px-1 py-2 text-[13px] text-[#463222] outline-none placeholder:text-[#9A8168] focus:border-[#7C5A2C]"
+                        className="w-full resize-none border-0 border-b border-[#C8A262]/55 bg-transparent px-1 py-2 text-[13px] text-[#3D2B1D] outline-none placeholder:text-[#9A8168] focus:border-[#7C5A2C]"
                       />
                     </div>
 
@@ -2135,7 +2546,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                     <button
                       type="submit"
                       disabled={rsvpSubmitting}
-                      className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#7C5A2C] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FFFBF4] shadow-sm transition hover:bg-[#654820] disabled:opacity-60"
+                      className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#7C5A2C] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FFFBF4] shadow-sm transition hover:bg-[#654820] disabled:opacity-60"
                     >
                       <PenLine className="h-3.5 w-3.5" />
                       <span>{rsvpSubmitting ? 'Đang gửi...' : 'Gửi Xác Nhận & Lời Chúc'}</span>
@@ -2144,7 +2555,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 )}
 
                 {wishes.length > 0 && (
-                  <div className="mx-auto mt-7 max-w-[330px] divide-y divide-[#C6A264]/25 border-t border-[#C6A264]/35 text-left">
+                  <div className="mx-auto mt-7 max-w-[330px] divide-y divide-[#C8A262]/25 border-t border-[#C8A262]/35 text-left">
                     {wishes.slice(0, 6).map((w) => (
                       <div key={w.id} className="py-3">
                         <div className="flex items-baseline justify-between gap-2">
@@ -2170,16 +2581,16 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           )}
 
           {/* ------------------------------------------------------------------
-              ZONE 8: MỪNG CƯỚI & GRAND FINALE — DOCK #7 (DEAD CENTER FINALE!)
+              ZONE 8: MỪNG CƯỚI & GRAND FINALE — DOCK #7 (DEAD-CENTER FINALE!)
              ------------------------------------------------------------------ */}
           {renderSection(
             'gift',
             'Hộp Mừng Cưới (VietQR)',
             <LuaNangReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
-              <section className="relative px-6 py-6 text-center">
+              <section className="relative px-6 py-5 text-center">
                 <div className="flex items-center justify-center gap-2 text-[#9C763B]">
-                  <LuaNangLineIcon kind="gift" className="h-4.5 w-4.5" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+                  <LuaNangLineIcon kind="gift" className="h-4 w-4" />
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.32em]">
                     GỬI TÂM Ý MỪNG HỶ
                   </p>
                 </div>
@@ -2197,25 +2608,18 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           )}
 
           {/* FOOTER WITH GRAND CENTER FINALE RING DOCK #7 */}
-          <footer className="relative z-10 mt-4 px-6 pb-10 pt-6 text-center">
-            <SilkSunDivider className="mb-5" />
-
-            {/* RING DOCK #7 — Grand Center Finale Above Thank You! */}
-            <div
-              data-ring-dock="footer"
-              aria-hidden="true"
-              className="mx-auto mb-3 flex h-[108px] w-[108px] items-center justify-center rounded-full border border-[#C6A264]/40"
-            />
+          <footer className="relative z-10 mt-2 px-6 pb-12 pt-4 text-center">
+            <RingSanctuaryDock dockId="footer" heightClass="h-[92px]" className="mb-2" />
 
             <p
               style={{ fontFamily: scriptFont }}
-              className="text-[36px] leading-tight text-[#7C5A2C]"
+              className="text-[40px] leading-tight text-[#7C5A2C]"
             >
               Thank You!
             </p>
             <p
               style={{ fontFamily: serifFont }}
-              className="mt-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-[#634C38]"
+              className="mt-1 text-[13px] font-semibold uppercase tracking-[0.24em] text-[#634C38]"
             >
               {groomShort} &amp; {brideShort} · {dateParts.dotStamp}
             </p>
@@ -2224,7 +2628,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               <button
                 type="button"
                 onClick={handleReplayEnvelope}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8E6C3E] transition hover:text-[#463222]"
+                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E6C3E] transition hover:text-[#3D2B1D]"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Xem lại hành trình chiếc nhẫn</span>
@@ -2257,7 +2661,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 type="button"
                 onClick={toggleMusic}
                 aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Phát nhạc nền'}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C6A264]/55 bg-[#FAF0E2]/94 text-[#7C5A2C] shadow-md backdrop-blur-md transition hover:scale-105"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#C8A262]/55 bg-[#FAF2E6]/94 text-[#7C5A2C] shadow-md backdrop-blur-md transition hover:scale-105"
               >
                 {isMusicPlaying ? (
                   <Music className="h-4 w-4 animate-pulse" />
@@ -2330,6 +2734,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             />
           </Suspense>
         )}
+        </div>
       </div>
     );
   }

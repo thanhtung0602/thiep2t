@@ -55,7 +55,7 @@ export interface SketchbookLoveCardViewProps {
 
 const SKETCH_COTTON_BG = '/images/sketchbook-love/sketch-ivory-cotton.webp';
 const ENV_CAVITY_IMG = '/images/sketchbook-love/sketch-env-cavity.webp';
-const ENV_FRONT_POCKET_IMG = '/images/sketchbook-love/sketch-env-front-pocket.webp';
+const ENV_FRONT_POCKET_IMG = '/images/sketchbook-love/sketch-env-front-pocket-v2.webp';
 const ENV_FLAP_IMG = '/images/sketchbook-love/sketch-env-flap.webp';
 const ESPRESSO_WAX_SEAL = '/images/sketchbook-love/espresso-wax-seal-rgba.webp';
 
@@ -1123,23 +1123,26 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                     />
                   </div>
 
-                  {/* TWO REAL GROOM & BRIDE PORTRAIT PHOTOS EMERGING GRACEFULLY OUT OF THE COTTON POCKET! */}
-                  <div className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center">
-                    {/* LEFT EMERGING PHOTO — CHÚ RỂ */}
+                  {/* TWO REAL GROOM & BRIDE KEEPSAKE PRINTS PHYSICALLY TUCKED INSIDE THE COTTON POCKET! */}
+                  <div
+                    style={{ clipPath: 'inset(-220% -35% 0% -35%)' }}
+                    className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center"
+                  >
+                    {/* LEFT EMERGING PRINT — CHÚ RỂ */}
                     <div
                       style={{
                         transform: isDissolving
-                          ? 'translate3d(-38%, -92%, 0) rotate(-11deg) scale(1.03)'
+                          ? 'translate3d(-34%, -62%, 0) rotate(-9deg) scale(1.02)'
                           : isPeeking
-                            ? 'translate3d(-36%, -68%, 0) rotate(-10deg) scale(1)'
+                            ? 'translate3d(-32%, -46%, 0) rotate(-8deg) scale(1)'
                             : isUnfolding
-                              ? 'translate3d(-26%, -18%, 0) rotate(-5deg) scale(0.95)'
-                              : 'translate3d(-18%, 12%, 0) rotate(-2deg) scale(0.9)',
+                              ? 'translate3d(-24%, -10%, 0) rotate(-4deg) scale(0.96)'
+                              : 'translate3d(-16%, 22%, 0) rotate(-2deg) scale(0.92)',
                         opacity: isUnfolding ? 1 : 0,
                         transition:
-                          'transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                          'transform 960ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease',
                       }}
-                      className="absolute w-[44%] border-[2px] border-[#4E1D15]/85 bg-[#FFFDF8] p-1.5 pb-3 shadow-[0_16px_30px_-14px_rgba(78,29,21,0.42)]"
+                      className="absolute w-[42%] rounded-[2px] border border-[#C9B8A3]/75 bg-[#FFFDF9] p-1.5 pb-4 shadow-[0_14px_28px_-12px_rgba(78,38,22,0.34)]"
                     >
                       <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
                         <img
@@ -1149,29 +1152,23 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                           className="h-full w-full object-cover object-top"
                         />
                       </div>
-                      <p
-                        style={{ fontFamily: scriptFont }}
-                        className="mt-1 text-center text-[17px] leading-none text-[#4E1D15]"
-                      >
-                        {groomShort}
-                      </p>
                     </div>
 
-                    {/* RIGHT EMERGING PHOTO — CÔ DÂU */}
+                    {/* RIGHT EMERGING PRINT — CÔ DÂU */}
                     <div
                       style={{
                         transform: isDissolving
-                          ? 'translate3d(38%, -86%, 0) rotate(11deg) scale(1.03)'
+                          ? 'translate3d(34%, -56%, 0) rotate(9deg) scale(1.02)'
                           : isPeeking
-                            ? 'translate3d(36%, -62%, 0) rotate(10deg) scale(1)'
+                            ? 'translate3d(32%, -40%, 0) rotate(8deg) scale(1)'
                             : isUnfolding
-                              ? 'translate3d(26%, -14%, 0) rotate(5deg) scale(0.95)'
-                              : 'translate3d(18%, 14%, 0) rotate(2deg) scale(0.9)',
+                              ? 'translate3d(24%, -6%, 0) rotate(4deg) scale(0.96)'
+                              : 'translate3d(16%, 24%, 0) rotate(2deg) scale(0.92)',
                         opacity: isUnfolding ? 1 : 0,
                         transition:
-                          'transform 1020ms cubic-bezier(0.22, 1, 0.36, 1) 70ms, opacity 420ms ease 60ms',
+                          'transform 1020ms cubic-bezier(0.22, 1, 0.36, 1) 70ms, opacity 380ms ease 50ms',
                       }}
-                      className="absolute w-[44%] border-[2px] border-[#4E1D15]/85 bg-[#FFFDF8] p-1.5 pb-3 shadow-[0_16px_30px_-14px_rgba(78,29,21,0.42)]"
+                      className="absolute w-[42%] rounded-[2px] border border-[#C9B8A3]/75 bg-[#FFFDF9] p-1.5 pb-4 shadow-[0_14px_28px_-12px_rgba(78,38,22,0.34)]"
                     >
                       <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
                         <img
@@ -1181,16 +1178,10 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                           className="h-full w-full object-cover object-top"
                         />
                       </div>
-                      <p
-                        style={{ fontFamily: scriptFont }}
-                        className="mt-1 text-center text-[17px] leading-none text-[#4E1D15]"
-                      >
-                        {brideShort}
-                      </p>
                     </div>
                   </div>
 
-                  {/* Front V-Cut Cotton Envelope Pocket (RGBA transparent top V-notch so photos emerge physically from INSIDE!) */}
+                  {/* Front V-Cut Cotton Envelope Pocket (100% transparent top V-mouth, solid cotton below!) */}
                   <div className="pointer-events-none relative z-20 h-full w-full overflow-hidden rounded-[4px]">
                     <img
                       src={ENV_FRONT_POCKET_IMG}
@@ -1207,14 +1198,12 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                     </p>
                   </div>
 
-                  {/* Real Folded Cotton Triangular Top Flap — Unfolds Upward Behind the Emerging Photos! */}
+                  {/* Real Folded Cotton Triangular Top Flap — Connected Seamlessly Along Top Crease! */}
                   <div
                     style={{
                       transformOrigin: 'top center',
-                      transform: isUnfolding ? 'scaleY(-0.92)' : 'scaleY(1)',
-                      opacity: isDissolving ? 0.35 : 1,
-                      transition:
-                        'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease',
+                      transform: isUnfolding ? 'scaleY(-1)' : 'scaleY(1)',
+                      transition: 'transform 760ms cubic-bezier(0.22, 1, 0.36, 1)',
                       zIndex: isUnfolding ? 4 : 30,
                     }}
                     className="pointer-events-none absolute inset-x-0 top-0 w-full"

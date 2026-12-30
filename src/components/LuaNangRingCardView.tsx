@@ -56,6 +56,7 @@ export interface LuaNangRingCardViewProps {
 const SOLITAIRE_RING_RGBA = '/images/lua-nang-ring/solitaire-diamond-ring-rgba.webp';
 const SOLITAIRE_RING_CROWN_RGBA = '/images/lua-nang-ring/solitaire-ring-crown-rgba.webp';
 const SOLITAIRE_RING_BACK_RGBA = '/images/lua-nang-ring/solitaire-ring-back-rgba.webp';
+const SOLITAIRE_RING_CIRCLE_RGBA = '/images/lua-nang-ring/solitaire-ring-circle-rgba.webp';
 const LUA_NANG_SILK_BG = '/images/lua-nang-ring/lua-nang-silk-seamless-v2.webp';
 const SUNLIT_DRAPE_BG = '/images/save-our-date-pearl/sunlit-linen-drape.webp';
 
@@ -150,14 +151,14 @@ const RING_WAYPOINT_CONFIGS: RingWaypointConfig[] = [
   { dockId: 'couple', rotX: 14, rotY: -18, rotZ: -2, scale: 0.9, pathMode: 'soft-left', spinOutDeg: 360 },
   { dockId: 'story', rotX: 18, rotY: 20, rotZ: 3, scale: 0.86, pathMode: 'margin-left', spinOutDeg: 0 },
   { dockId: 'countdown', rotX: 14, rotY: -16, rotZ: -2, scale: 0.86, pathMode: 'direct', spinOutDeg: 0 },
-  // Flies directly onto the exact wedding date cell in the calendar so the hollow platinum band circles the date!
+  // Flies directly onto the exact wedding date cell in the calendar & morphs into an upright circular diamond ring encircling the date!
   {
     dockId: 'calendar-day',
-    rotX: 4,
+    rotX: 0,
     rotY: 0,
     rotZ: 0,
-    scale: 0.72,
-    offsetY: -7,
+    scale: 0.9,
+    offsetY: 0,
     calmIdle: true,
     pathMode: 'soft-left',
     spinOutDeg: -360,
@@ -572,6 +573,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     const rootRef = useRef<HTMLDivElement | null>(null);
     const travelingRingRef = useRef<HTMLDivElement | null>(null);
     const ring3DInnerRef = useRef<HTMLDivElement>(null);
+    const ringCircleRef = useRef<HTMLDivElement>(null);
+    const ringGlowRef = useRef<HTMLDivElement>(null);
     const ringShadowRef = useRef<HTMLDivElement>(null);
     const ringGlintRef = useRef<HTMLDivElement>(null);
     const ringIceGlintRef = useRef<HTMLDivElement>(null);
@@ -860,6 +863,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         rotZ: 0,
         scale: 1.04,
         idleWeight: 1,
+        circleMorph: 0,
         initialized: false,
       };
       const target = {
@@ -870,6 +874,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         rotZ: 0,
         scale: 1.04,
         idleWeight: 1,
+        circleMorph: 0,
       };
 
       const getScrollContainer = (): HTMLElement | null => {
@@ -959,7 +964,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           target.rotY = waypoints[0].rotY;
           target.rotZ = waypoints[0].rotZ;
           target.scale = waypoints[0].scale;
-          target.idleWeight = waypoints[0].calmIdle ? 0.3 : 1;
+          target.idleWeight = waypoints[0].calmIdle ? 0 : 1;
+          target.circleMorph = waypoints[0].dockId === 'calendar-day' ? 1 : 0;
           return;
         }
 
@@ -973,7 +979,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           target.rotY = waypoints[lastIdx].rotY + totalSpins;
           target.rotZ = waypoints[lastIdx].rotZ;
           target.scale = waypoints[lastIdx].scale;
-          target.idleWeight = waypoints[lastIdx].calmIdle ? 0.3 : 1;
+          target.idleWeight = waypoints[lastIdx].calmIdle ? 0 : 1;
+          target.circleMorph = waypoints[lastIdx].dockId === 'calendar-day' ? 1 : 0;
           return;
         }
 
@@ -1051,14 +1058,23 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         target.rotY = priorSpins + a.rotY + (b.rotY - a.rotY) * e + bankYaw + segSpin;
         target.rotZ = a.rotZ + (b.rotZ - a.rotZ) * e + bankRoll;
         target.scale = Math.max(0.56, a.scale + (b.scale - a.scale) * e - marginScaleDip);
-        const wA = a.calmIdle ? 0.28 : 1;
-        const wB = b.calmIdle ? 0.28 : 1;
+        const wA = a.calmIdle ? 0 : 1;
+        const wB = b.calmIdle ? 0 : 1;
         target.idleWeight = wA + (wB - wA) * e;
+        // Smoothly morph into the upright crystal-clear circular diamond ring when docking onto the calendar wedding day!
+        if (b.dockId === 'calendar-day') {
+          target.circleMorph = Math.max(0, Math.min(1, (e - 0.35) / 0.65));
+        } else if (a.dockId === 'calendar-day') {
+          target.circleMorph = Math.max(0, Math.min(1, 1 - e / 0.55));
+        } else {
+          target.circleMorph = 0;
+        }
       };
 
       const applyTransform = (nowMs: number) => {
         const sec = (nowMs - startTs) * 0.001;
-        const iw = cur.idleWeight;
+        const m = Math.max(0, Math.min(1, cur.circleMorph));
+        const iw = cur.idleWeight * (1 - m);
         const idleFloatY = reducedMotion ? 0 : Math.sin(sec * 1.55) * 3.0 * iw;
         const idleYaw = reducedMotion ? 0 : Math.sin(sec * 1.05) * 21 * iw;
         const idlePitch = reducedMotion ? 0 : Math.cos(sec * 0.82) * 8.5 * iw;
@@ -1072,6 +1088,17 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
         ringEl.style.transform = `translate3d(${finalX.toFixed(2)}px, ${finalY.toFixed(2)}px, 0) translate(-50%, -50%) scale(${cur.scale.toFixed(3)})`;
         innerEl.style.transform = `perspective(700px) rotateX(${finalRotX.toFixed(2)}deg) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg)`;
+        innerEl.style.opacity = String(1 - m);
+
+        if (ringCircleRef.current) {
+          ringCircleRef.current.style.opacity = String(m);
+          const circleScale = 0.86 + m * 0.14;
+          ringCircleRef.current.style.transform = `translate(-50%, -58.3%) scale(${circleScale.toFixed(3)})`;
+        }
+
+        if (ringGlowRef.current) {
+          ringGlowRef.current.style.opacity = String(1 - m);
+        }
 
         if (ringShadowRef.current) {
           const radY = (finalRotY * Math.PI) / 180;
@@ -1080,7 +1107,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           const shadowShiftX = Math.sin(radY) * 8;
           const liftFactor = 1 - idleFloatY * 0.025;
           ringShadowRef.current.style.transform = `translate3d(${shadowShiftX.toFixed(1)}px, 0, 0) scaleX(${(shadowScaleX * liftFactor).toFixed(3)}) scaleY(${liftFactor.toFixed(3)})`;
-          ringShadowRef.current.style.opacity = String((0.22 + cosAbs * 0.14) * (0.45 + iw * 0.55));
+          ringShadowRef.current.style.opacity = String((0.22 + cosAbs * 0.14) * (1 - m * 0.85));
         }
 
         const velocity = Math.min(
@@ -1109,6 +1136,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           cur.rotZ = target.rotZ;
           cur.scale = target.scale;
           cur.idleWeight = target.idleWeight;
+          cur.circleMorph = target.circleMorph;
           cur.initialized = true;
           applyTransform(nowMs);
           return;
@@ -1122,6 +1150,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         cur.rotZ += (target.rotZ - cur.rotZ) * damp;
         cur.scale += (target.scale - cur.scale) * damp;
         cur.idleWeight += (target.idleWeight - cur.idleWeight) * damp;
+        cur.circleMorph += (target.circleMorph - cur.circleMorph) * 0.18;
         applyTransform(nowMs);
 
         if (!document.hidden) {
@@ -1140,6 +1169,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
           cur.rotZ = target.rotZ;
           cur.scale = target.scale;
           cur.idleWeight = target.idleWeight;
+          cur.circleMorph = target.circleMorph;
           cur.initialized = true;
           applyTransform(performance.now());
           return;
@@ -1159,6 +1189,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         cur.rotZ = target.rotZ;
         cur.scale = target.scale;
         cur.idleWeight = target.idleWeight;
+        cur.circleMorph = target.circleMorph;
         cur.initialized = true;
         applyTransform(performance.now());
         ensureLoop();
@@ -1747,11 +1778,13 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             }}
             className="pointer-events-none absolute z-30 h-[78px] w-[78px] select-none sm:h-[84px] sm:w-[84px]"
           >
-            {/* Soft Warm Champagne Glow Directly Beneath the Ring */}
+            {/* Soft Warm Champagne Glow Beneath Ring (fades to 0 when circling the calendar date so number stays 100% crisp!) */}
             <div
+              ref={ringGlowRef}
               style={{
                 background:
-                  'radial-gradient(circle, rgba(255,252,244,0.78) 0%, rgba(232,198,142,0.2) 54%, transparent 74%)',
+                  'radial-gradient(circle, rgba(255,252,244,0.68) 0%, rgba(232,198,142,0.18) 54%, transparent 74%)',
+                willChange: 'opacity',
               }}
               className="pointer-events-none absolute -inset-3 rounded-full"
             />
@@ -1770,7 +1803,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               ref={ring3DInnerRef}
               style={{
                 transformStyle: 'preserve-3d',
-                willChange: 'transform',
+                willChange: 'transform, opacity',
               }}
               className="relative z-10 h-full w-full"
             >
@@ -1780,6 +1813,38 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                 iceGlintRef={ringIceGlintRef}
                 glintSizeClass="h-5 w-5"
               />
+            </div>
+            {/* Upright Circular Platinum Diamond Ring — Crystal-Clear Hollow Center Encircles the Wedding Date! */}
+            <div
+              ref={ringCircleRef}
+              style={{
+                left: '50%',
+                top: '50%',
+                opacity: 0,
+                transform: 'translate(-50%, -58.3%) scale(0.86)',
+                willChange: 'transform, opacity',
+              }}
+              className="pointer-events-none absolute z-20 h-[66px] w-[60px] sm:h-[70px] sm:w-[64px]"
+            >
+              <img
+                src={SOLITAIRE_RING_CIRCLE_RGBA}
+                alt=""
+                draggable={false}
+                style={{
+                  filter: 'drop-shadow(0 4px 8px rgba(102, 72, 34, 0.22))',
+                }}
+                className="h-full w-full object-contain"
+              />
+              {!reducedMotion && (
+                <div
+                  style={{
+                    animation: 'lnDiamondSparkle 2.5s ease-in-out infinite',
+                  }}
+                  className="pointer-events-none absolute left-[48%] top-[18%] -translate-x-1/2 -translate-y-1/2"
+                >
+                  <DiamondStarGlintSvg className="h-4.5 w-4.5 drop-shadow-[0_0_6px_rgba(255,255,255,0.95)]" />
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -2194,23 +2259,15 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                           className="relative flex h-9 items-center justify-center tabular-nums"
                         >
                           {dayNum !== null && (
-                            <>
-                              {isWeddingDay && (
-                                <span
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute h-7 w-7 rounded-full bg-[#C8A262]/18 ring-1 ring-[#C8A262]/45"
-                                />
-                              )}
-                              <span
-                                className={
-                                  isWeddingDay
-                                    ? 'relative z-10 text-[13px] font-bold text-[#7C521D]'
-                                    : ''
-                                }
-                              >
-                                {dayNum}
-                              </span>
-                            </>
+                            <span
+                              className={
+                                isWeddingDay
+                                  ? 'relative z-10 text-[13.5px] font-bold text-[#6E4718]'
+                                  : ''
+                              }
+                            >
+                              {dayNum}
+                            </span>
                           )}
                         </div>
                       );

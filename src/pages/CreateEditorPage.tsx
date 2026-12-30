@@ -3540,10 +3540,17 @@ const StandardCreateEditorPage: React.FC = () => {
                                           if (selectedDirectImage === 'bride-avatar') {
                                             return { ...prev, bride: { ...prev.bride, avatarUrl: url } };
                                           }
-                                          if (galleryIndex >= 0 && prev.gallery[galleryIndex]) {
+                                          if (galleryIndex >= 0 && galleryIndex < prev.gallery.length) {
                                             const gallery = [...prev.gallery];
                                             gallery[galleryIndex] = url;
                                             return { ...prev, gallery };
+                                          }
+                                          if (selectedDirectImage.startsWith('gallery:')) {
+                                            const gallery = [...prev.gallery, url];
+                                            return {
+                                              ...prev,
+                                              gallery: isVip ? gallery : gallery.slice(0, FREE_GALLERY_LIMIT),
+                                            };
                                           }
                                           return prev;
                                         })
@@ -5751,6 +5758,17 @@ const StandardCreateEditorPage: React.FC = () => {
                 : { x: 50, y: 50 };
 
           const applyDirectImageUrl = (nextUrl: string) => {
+            const shouldAppend =
+              isGalleryAsset &&
+              (rawGalleryIdx < 0 || rawGalleryIdx >= draft.gallery.length) &&
+              nextUrl.trim().length > 0;
+            const nextAppendedIdx = shouldAppend
+              ? Math.min(
+                  draft.gallery.length,
+                  isVip ? draft.gallery.length : FREE_GALLERY_LIMIT - 1
+                )
+              : null;
+
             updateDraft((prev) => {
               if (selectedDirectImage === 'hero') {
                 return { ...prev, heroPhotoUrl: nextUrl };
@@ -5761,13 +5779,26 @@ const StandardCreateEditorPage: React.FC = () => {
               if (selectedDirectImage === 'bride-avatar') {
                 return { ...prev, bride: { ...prev.bride, avatarUrl: nextUrl } };
               }
-              if (galleryIndex >= 0 && prev.gallery[galleryIndex] !== undefined) {
-                const gallery = [...prev.gallery];
-                gallery[galleryIndex] = nextUrl;
-                return { ...prev, gallery };
+              if (isGalleryAsset) {
+                if (rawGalleryIdx >= 0 && rawGalleryIdx < prev.gallery.length) {
+                  const gallery = [...prev.gallery];
+                  gallery[rawGalleryIdx] = nextUrl;
+                  return { ...prev, gallery };
+                }
+                if (nextUrl.trim().length > 0) {
+                  const gallery = [...prev.gallery, nextUrl];
+                  return {
+                    ...prev,
+                    gallery: isVip ? gallery : gallery.slice(0, FREE_GALLERY_LIMIT),
+                  };
+                }
               }
               return prev;
             });
+            if (nextAppendedIdx !== null) {
+              setSelectedDirectImage(`gallery:${nextAppendedIdx}`);
+              setEditingGalleryImageIndex(nextAppendedIdx);
+            }
           };
 
           const setDirectFocalPoint = (nextPoint: { x: number; y: number }) => {

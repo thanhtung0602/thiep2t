@@ -698,18 +698,95 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
     );
 
-    const heroPhoto = card.heroPhotoUrl || DEFAULT_LUA_NANG_GALLERY[0];
-    const galleryPhotos = useMemo(() => {
-      const src = Array.isArray(card.gallery)
-        ? card.gallery.filter((u) => typeof u === 'string' && u.trim().length > 0)
-        : [];
-      const merged = [...src];
-      for (const fallback of DEFAULT_LUA_NANG_GALLERY) {
-        if (merged.length >= 6) break;
-        if (!merged.includes(fallback)) merged.push(fallback);
+    const heroPhoto = card.heroPhotoUrl?.trim() || DEFAULT_LUA_NANG_GALLERY[0];
+    const galleryEntries = useMemo(() => {
+      const raw = Array.isArray(card.gallery) ? card.gallery : [];
+      const userEntries: Array<{ url: string; rawIdx: number }> = [];
+      raw.forEach((u, idx) => {
+        if (typeof u === 'string' && u.trim().length > 0) {
+          userEntries.push({ url: u.trim(), rawIdx: idx });
+        }
+      });
+      if (userEntries.length > 0) {
+        return userEntries;
       }
-      return merged.slice(0, 6);
+      return DEFAULT_LUA_NANG_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
     }, [card.gallery]);
+
+    const galleryPhotos = useMemo(
+      () => galleryEntries.map((item) => item.url),
+      [galleryEntries]
+    );
+
+    const lightboxPhotos = useMemo(() => {
+      const list = [heroPhoto];
+      for (const url of galleryPhotos) {
+        if (!list.includes(url)) list.push(url);
+      }
+      return list;
+    }, [heroPhoto, galleryPhotos]);
+
+    const storyDiptychSlots = useMemo(() => {
+      if (galleryEntries.length >= 3) {
+        return [
+          {
+            key: 'story-1',
+            url: galleryEntries[1].url,
+            asset: `gallery:${galleryEntries[1].rawIdx}` as const,
+            alt: 'Khoảnh khắc tình yêu 1',
+          },
+          {
+            key: 'story-2',
+            url: galleryEntries[2].url,
+            asset: `gallery:${galleryEntries[2].rawIdx}` as const,
+            alt: 'Khoảnh khắc tình yêu 2',
+          },
+        ];
+      }
+      if (galleryEntries.length === 2) {
+        return [
+          {
+            key: 'story-1',
+            url: galleryEntries[0].url,
+            asset: `gallery:${galleryEntries[0].rawIdx}` as const,
+            alt: 'Khoảnh khắc tình yêu 1',
+          },
+          {
+            key: 'story-2',
+            url: galleryEntries[1].url,
+            asset: `gallery:${galleryEntries[1].rawIdx}` as const,
+            alt: 'Khoảnh khắc tình yêu 2',
+          },
+        ];
+      }
+      const only = galleryEntries[0];
+      return [
+        {
+          key: 'story-1',
+          url: only ? only.url : heroPhoto,
+          asset: only ? (`gallery:${only.rawIdx}` as const) : ('hero' as const),
+          alt: 'Khoảnh khắc tình yêu 1',
+        },
+        {
+          key: 'story-2',
+          url: heroPhoto,
+          asset: 'hero' as const,
+          alt: 'Khoảnh khắc tình yêu 2',
+        },
+      ];
+    }, [galleryEntries, heroPhoto]);
+
+    const resolveGalleryFocalPosition = useCallback(
+      (url: string, isHeroSlot = false) => {
+        if (isHeroSlot) {
+          const hp = card.customDesign?.heroImageFocalPoint;
+          return hp ? `${hp.x}% ${hp.y}%` : '50% 22%';
+        }
+        const fp = card.customDesign?.galleryImageFocalPoints?.[url];
+        return fp ? `${fp.x}% ${fp.y}%` : '50% 20%';
+      },
+      [card.customDesign?.galleryImageFocalPoints, card.customDesign?.heroImageFocalPoint]
+    );
 
     // Countdown timer
     const [countdown, setCountdown] = useState({
@@ -1272,6 +1349,8 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       dateParts.day,
       dateParts.month,
       dateParts.year,
+      galleryEntries.length,
+      heroPhoto,
     ]);
 
     // Direct Studio Text Editing Sync
@@ -1310,15 +1389,15 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') setLightboxIdx(null);
         if (e.key === 'ArrowRight')
-          setLightboxIdx((i) => (i === null ? null : (i + 1) % galleryPhotos.length));
+          setLightboxIdx((i) => (i === null ? null : (i + 1) % lightboxPhotos.length));
         if (e.key === 'ArrowLeft')
           setLightboxIdx((i) =>
-            i === null ? null : (i - 1 + galleryPhotos.length) % galleryPhotos.length
+            i === null ? null : (i - 1 + lightboxPhotos.length) % lightboxPhotos.length
           );
       };
       window.addEventListener('keydown', onKey);
       return () => window.removeEventListener('keydown', onKey);
-    }, [lightboxIdx, galleryPhotos.length]);
+    }, [lightboxIdx, lightboxPhotos.length]);
 
     // RSVP & Wish State
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
@@ -1443,6 +1522,26 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
         <div
           ref={rootRef}
           data-studio-card-root="true"
+          onClickCapture={(e) => {
+            if (!isEditing || !onSelectImageAsset) return;
+            const targetEl = e.target instanceof Element ? e.target : null;
+            if (!targetEl) return;
+            const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+            if (!explicitAssetEl) return;
+            const rawAsset = explicitAssetEl.dataset.imageAsset;
+            if (
+              rawAsset === 'hero' ||
+              rawAsset === 'groom-avatar' ||
+              rawAsset === 'bride-avatar' ||
+              (rawAsset && rawAsset.startsWith('gallery:'))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectImageAsset(
+                rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+              );
+            }
+          }}
           style={{
             backgroundColor: '#FAF2E6',
             backgroundImage: `url("${LUA_NANG_SILK_BG}")`,
@@ -1937,11 +2036,14 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   data-image-asset="hero"
                   role="button"
                   tabIndex={0}
-                  onClick={() =>
-                    isEditing && onSelectImageAsset
-                      ? onSelectImageAsset('hero')
-                      : setLightboxIdx(0)
-                  }
+                  onClick={(e) => {
+                    if (isEditing && onSelectImageAsset) {
+                      e.stopPropagation();
+                      onSelectImageAsset('hero');
+                    } else {
+                      setLightboxIdx(0);
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
@@ -2141,32 +2243,58 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
                 {/* Balanced Symmetrical 2-Photo Editorial Diptych (Clean Open Margins for Ring Rail!) */}
                 <div className="mx-auto mt-7 grid max-w-[304px] grid-cols-2 gap-3">
-                  {[
-                    { idx: 1, alt: 'Khoảnh khắc tình yêu 1' },
-                    { idx: 2, alt: 'Khoảnh khắc tình yêu 2' },
-                  ].map((item) => (
+                  {storyDiptychSlots.map((item) => (
                     <div
-                      key={item.idx}
+                      key={item.key}
+                      data-image-asset={item.asset}
                       role="button"
                       tabIndex={0}
-                      onClick={() => setLightboxIdx(item.idx)}
+                      onClick={(e) => {
+                        if (isEditing && onSelectImageAsset) {
+                          e.stopPropagation();
+                          onSelectImageAsset(item.asset);
+                        } else {
+                          const lbIdx = lightboxPhotos.indexOf(item.url);
+                          setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
+                        }
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setLightboxIdx(item.idx);
+                          if (isEditing && onSelectImageAsset) {
+                            onSelectImageAsset(item.asset);
+                          } else {
+                            const lbIdx = lightboxPhotos.indexOf(item.url);
+                            setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
+                          }
                         }
                       }}
-                      className="group aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/45 p-1 shadow-[0_14px_30px_-20px_rgba(92,62,32,0.32)]"
+                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/45 p-1 shadow-[0_14px_30px_-20px_rgba(92,62,32,0.32)]"
                     >
                       <div className="h-full w-full overflow-hidden rounded-[5px] bg-[#EFE3CF]">
                         <img
                           loading="lazy"
                           decoding="async"
-                          src={galleryPhotos[item.idx] || heroPhoto}
+                          src={item.url}
                           alt={item.alt}
-                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                          onLoad={() => ringEngineRemeasureRef.current?.()}
+                          style={{
+                            objectPosition: resolveGalleryFocalPosition(
+                              item.url,
+                              item.asset === 'hero'
+                            ),
+                          }}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                         />
                       </div>
+                      {isEditing && onSelectImageAsset && (
+                        <span
+                          data-studio-chrome="true"
+                          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                        >
+                          <Camera className="h-2.5 w-2.5" /> Đổi
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -2402,25 +2530,32 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   Khoảnh Khắc Chung Đôi
                 </p>
 
-                {/* Balanced Uniform 6-Photo Editorial Grid (Clean Open Margins for the Ring Rail!) */}
+                {/* Balanced Uniform Editorial Grid (Clean Open Margins for the Ring Rail!) */}
                 <div className="mx-auto mt-5 grid max-w-[320px] grid-cols-2 gap-3">
-                  {galleryPhotos.map((photoUrl, idx) => (
+                  {galleryEntries.map((entry, displayIdx) => (
                     <div
-                      key={`${photoUrl}-${idx}`}
-                      data-image-asset={`gallery:${idx}`}
+                      key={`${entry.url}-${entry.rawIdx}`}
+                      data-image-asset={`gallery:${entry.rawIdx}`}
                       role="button"
                       tabIndex={0}
-                      onClick={() =>
-                        isEditing && onSelectImageAsset
-                          ? onSelectImageAsset(`gallery:${idx}`)
-                          : setLightboxIdx(idx)
-                      }
+                      onClick={(e) => {
+                        if (isEditing && onSelectImageAsset) {
+                          e.stopPropagation();
+                          onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                        } else {
+                          const lbIdx = lightboxPhotos.indexOf(entry.url);
+                          setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
+                        }
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          if (isEditing && onSelectImageAsset)
-                            onSelectImageAsset(`gallery:${idx}`);
-                          else setLightboxIdx(idx);
+                          if (isEditing && onSelectImageAsset) {
+                            onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                          } else {
+                            const lbIdx = lightboxPhotos.indexOf(entry.url);
+                            setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
+                          }
                         }
                       }}
                       className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/35 bg-[#EFE3CF] p-1 shadow-[0_12px_26px_-18px_rgba(92,62,32,0.28)]"
@@ -2429,9 +2564,13 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                         <img
                           loading="lazy"
                           decoding="async"
-                          src={photoUrl}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
+                          src={entry.url}
+                          alt={`Ảnh cưới ${displayIdx + 1}`}
+                          onLoad={() => ringEngineRemeasureRef.current?.()}
+                          style={{
+                            objectPosition: resolveGalleryFocalPosition(entry.url),
+                          }}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                         />
                       </div>
                       {isEditing && onSelectImageAsset && (
@@ -2743,7 +2882,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setLightboxIdx((lightboxIdx - 1 + galleryPhotos.length) % galleryPhotos.length);
+                setLightboxIdx((lightboxIdx - 1 + lightboxPhotos.length) % lightboxPhotos.length);
               }}
               aria-label="Ảnh trước"
               className="absolute left-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
@@ -2751,7 +2890,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               <ChevronLeft className="h-5 w-5" />
             </button>
             <img
-              src={galleryPhotos[lightboxIdx]}
+              src={lightboxPhotos[lightboxIdx] || heroPhoto}
               alt={`Ảnh cưới ${lightboxIdx + 1}`}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[84vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
@@ -2760,7 +2899,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setLightboxIdx((lightboxIdx + 1) % galleryPhotos.length);
+                setLightboxIdx((lightboxIdx + 1) % lightboxPhotos.length);
               }}
               aria-label="Ảnh tiếp theo"
               className="absolute right-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"

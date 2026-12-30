@@ -443,13 +443,8 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -491,8 +486,19 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     startDelayMs: 900,
   });
 
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
+
   // RSVP & Guestbook state
-  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+  const seededGuestRef = useRef(effectiveGuestName);
+  useEffect(() => {
+    if (effectiveGuestName && effectiveGuestName !== seededGuestRef.current) {
+      seededGuestRef.current = effectiveGuestName;
+      setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
   const [rsvpPhone, setRsvpPhone] = useState('');
   const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
   const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
@@ -575,6 +581,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
 
     // Synchronous user-gesture music start (iOS Safari / Android Chrome autoplay compliance)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -636,6 +643,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -765,6 +773,26 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
       {/* MAIN SUNLIT IVORY EDITORIAL COLUMN (ALWAYS stable natural height on desktop = 0px jolt!) */}
       <div
         ref={cardRootRef}
+        onClickCapture={(e) => {
+          if (!isEditing || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         style={{
           backgroundColor: '#FAF6EF',
           backgroundImage: SUNLIT_PAPER_GRAIN_URI,
@@ -904,9 +932,9 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
               >
                 <TwinLineHearts className="h-9 w-14 opacity-90" />
 
-                {guestName && (
+                {effectiveGuestName && (
                   <p className="mt-3 rounded-full border border-[#D4C2AB] bg-[#FFFDF9]/90 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#6A543E]">
-                    Kính mời: <strong className="font-semibold text-[#463628]">{guestName}</strong>
+                    Kính mời: <strong className="font-semibold text-[#463628]">{effectiveGuestName}</strong>
                   </p>
                 )}
 
@@ -973,13 +1001,19 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
           <section className="relative flex min-h-[760px] w-full flex-col justify-between overflow-hidden sm:min-h-[790px]">
             {/* Full-Bleed Sunlit Garden Gazebo Portrait */}
             <div
+              data-image-asset="hero"
               onClick={isEditing ? () => onSelectImageAsset?.('hero') : undefined}
               className={`absolute inset-0 z-0 ${isEditing ? 'cursor-pointer' : ''}`}
             >
               <img
                 src={heroPhoto}
                 alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
-                className="h-full w-full object-cover object-center"
+                style={{
+                  objectPosition: card.customDesign?.heroImageFocalPoint
+                    ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                    : '50% 30%',
+                }}
+                className="h-full w-full object-cover"
               />
               {/* Soft Top Sunlit Ivory Mist Veil for Crisp Dark-Bronze Calligraphy Legibility */}
               <div
@@ -1072,6 +1106,13 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                   right={brideShort}
                 />
               </h1>
+
+              {effectiveGuestName && (
+                <p className="mt-2 rounded-full border border-[#D4C2AB]/85 bg-[#FFFDF9]/88 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#6A543E] shadow-xs backdrop-blur-xs">
+                  Trân trọng kính mời:{' '}
+                  <strong className="font-semibold text-[#463628]">{effectiveGuestName}</strong>
+                </p>
+              )}
             </div>
 
             {/* Open Breathing Window Over the Sunlit Couple Portrait */}

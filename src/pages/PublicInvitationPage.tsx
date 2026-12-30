@@ -21,7 +21,12 @@ export const PublicInvitationPage: React.FC = () => {
   const isCatalogPreviewMode =
     searchParams.get('mau') === '1' || searchParams.get('preview') === 'template';
   const rawGuestParam =
-    searchParams.get('khach') || searchParams.get('to') || searchParams.get('guest') || '';
+    searchParams.get('khach') ||
+    searchParams.get('nhom') ||
+    searchParams.get('group') ||
+    searchParams.get('to') ||
+    searchParams.get('guest') ||
+    '';
   const guestNameParam = rawGuestParam.trim().slice(0, 64);
 
   const { getCardBySlug, loadPublicCard, applyTemplateToDraft, syncCardFeedback, draft } = useWedding();

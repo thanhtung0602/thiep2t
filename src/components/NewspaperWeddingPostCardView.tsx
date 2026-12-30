@@ -515,7 +515,9 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   );
   const timersRef = useRef<number[]>([]);
 
-  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
@@ -578,13 +580,8 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -613,6 +610,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
 
     // Synchronous user-gesture music start (iOS Safari / Android autoplay-safe)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -663,6 +661,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -882,6 +881,26 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   return (
     <div
       ref={cardRootRef}
+      onClickCapture={(e) => {
+        if (!isPreview || !onSelectImageAsset) return;
+        const targetEl = e.target instanceof Element ? e.target : null;
+        if (!targetEl) return;
+        const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+        if (!explicitAssetEl) return;
+        const rawAsset = explicitAssetEl.dataset.imageAsset;
+        if (
+          rawAsset === 'hero' ||
+          rawAsset === 'groom-avatar' ||
+          rawAsset === 'bride-avatar' ||
+          (rawAsset && rawAsset.startsWith('gallery:'))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelectImageAsset(
+            rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+          );
+        }
+      }}
       style={{
         fontFamily: resolvedBodyFont,
         fontSize: `${14 * fontScale}px`,
@@ -1309,7 +1328,12 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
                 <img
                   src={heroPhoto}
                   alt={`${groomFull} & ${brideFull}`}
-                  className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.02]"
+                  style={{
+                    objectPosition: card.customDesign?.heroImageFocalPoint
+                      ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                      : '50% 20%',
+                  }}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]"
                 />
                 {/* Classic Front-Page Bottom Editorial Headline Overlay */}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#141311]/82 via-[#141311]/35 to-transparent px-4 pb-5 pt-16 text-center">

@@ -471,7 +471,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
   >(isPreview || isEditing ? 'open' : 'sealed');
   const timersRef = useRef<number[]>([]);
 
-  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
@@ -534,13 +536,8 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -569,6 +566,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
 
     // Synchronous user-gesture music start (iOS Safari / Android autoplay-safe)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -620,6 +618,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -920,6 +919,26 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
          ======================================================================== */}
       <div
         ref={cardRootRef}
+        onClickCapture={(e) => {
+          if (!isEditing || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         style={seamlessBurgundyCanvasStyle}
         className={`relative mx-auto w-full overflow-x-clip ${
           isMobileFrame
@@ -1282,6 +1301,28 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                 </button>
               </div>
 
+              {/* PERSONALIZED VIP GUEST INVITATION LINE ON ENVELOPE */}
+              {effectiveGuestName && (
+                <div
+                  style={{
+                    opacity: isUntying ? 0 : 1,
+                    transform: isUntying ? 'translate3d(0, 8px, 0)' : 'translate3d(0, 0, 0)',
+                    transition: 'opacity 360ms ease-out, transform 420ms ease-out',
+                  }}
+                  className="relative z-20 mt-6 flex flex-col items-center text-center"
+                >
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#E5BC9B]/80">
+                    TRÂN TRỌNG KÍNH MỜI
+                  </p>
+                  <p
+                    style={{ fontFamily: resolvedHeadingFont }}
+                    className="mt-1 text-[17px] font-semibold italic text-[#FFF6EB]"
+                  >
+                    {effectiveGuestName}
+                  </p>
+                </div>
+              )}
+
               {/* WHISPER-SOFT BORDERLESS TAP CUE BELOW CENTERED ENVELOPE */}
               <p
                 style={{
@@ -1291,7 +1332,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                   transition: 'opacity 360ms ease-out, transform 420ms ease-out',
                 }}
                 onClick={handleOpenEnvelope}
-                className="relative z-20 mt-7 cursor-pointer text-[11px] font-medium uppercase tracking-[0.3em] text-[#E5BC9B]"
+                className={`relative z-20 ${effectiveGuestName ? 'mt-3.5' : 'mt-7'} cursor-pointer text-[11px] font-medium uppercase tracking-[0.3em] text-[#E5BC9B]`}
               >
                 Chạm mở phong bì
               </p>
@@ -1447,7 +1488,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                     style={{
                       clipPath:
                         'polygon(14% 0%, 86% 0%, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0% 86%, 0% 14%)',
-                      objectPosition: '50% 20%',
+                      objectPosition: card.customDesign?.heroImageFocalPoint
+                        ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                        : '50% 20%',
                     }}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                   />

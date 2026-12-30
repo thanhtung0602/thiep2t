@@ -512,13 +512,8 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -562,8 +557,19 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     startDelayMs: 1100,
   });
 
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
+
   // Guestbook & RSVP form state
-  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+  const seededGuestRef = useRef(effectiveGuestName);
+  useEffect(() => {
+    if (effectiveGuestName && effectiveGuestName !== seededGuestRef.current) {
+      seededGuestRef.current = effectiveGuestName;
+      setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
   const [rsvpWish, setRsvpWish] = useState('');
   const [showRsvpOptions, setShowRsvpOptions] = useState(false);
   const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
@@ -685,6 +691,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     clearOpenTimers();
 
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -751,6 +758,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -910,6 +918,26 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
       {/* ONE UNBROKEN CONTINUOUS ALABASTER-PEARL MARBLE FLAT-LAY CANVAS */}
       <div
         ref={cardRootRef}
+        onClickCapture={(e) => {
+          if (!isPreview || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         style={{
           backgroundColor: '#F2F0E8',
           backgroundImage: `url('${ALABASTER_MARBLE_BG}')`,
@@ -1263,9 +1291,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 }}
                 className="relative z-20 mt-7 flex flex-col items-center text-center"
               >
-                {guestName && (
+                {effectiveGuestName && (
                   <p className="mb-3 rounded-full border border-[#C6C9B4] bg-[#FAF9F3]/92 px-4 py-1 text-[11px] text-[#555D3D] shadow-2xs">
-                    Kính mời: <strong className="font-semibold text-[#3D442A]">{guestName}</strong>
+                    Kính mời: <strong className="font-semibold text-[#3D442A]">{effectiveGuestName}</strong>
                   </p>
                 )}
 
@@ -1345,9 +1373,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
               >
                 SAVE THE DATE
               </p>
-              {guestName && (
+              {effectiveGuestName && (
                 <p className="mx-auto mt-2 inline-block rounded-full border border-[#C8CBB8] bg-[#FAF9F3]/85 px-3.5 py-0.5 text-[10.5px] text-[#555D3E]">
-                  Kính mời: <strong className="font-semibold text-[#3C4329]">{guestName}</strong>
+                  Kính mời: <strong className="font-semibold text-[#3C4329]">{effectiveGuestName}</strong>
                 </p>
               )}
             </div>
@@ -1357,6 +1385,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
               {/* Row 1: Tilted Groom Portrait on Left + Groom Name on Right */}
               <div className="flex items-start justify-between">
                 <div
+                  data-image-asset="groom-avatar"
                   role="button"
                   tabIndex={0}
                   onClick={() =>
@@ -1420,6 +1449,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                 </div>
 
                 <div
+                  data-image-asset="bride-avatar"
                   role="button"
                   tabIndex={0}
                   onClick={() =>

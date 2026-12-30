@@ -388,8 +388,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
+
   // RSVP form state
-  const [rsvpGuestName, setRsvpGuestName] = useState(guestName || '');
+  const [rsvpGuestName, setRsvpGuestName] = useState(effectiveGuestName);
   const [rsvpPhone, setRsvpPhone] = useState('');
   const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
   const [rsvpGuestCount, setRsvpGuestCount] = useState(1);
@@ -401,7 +405,15 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   const lastRsvpAtRef = useRef(0);
 
   // Guestbook wish form state
-  const [wishAuthor, setWishAuthor] = useState(guestName || '');
+  const [wishAuthor, setWishAuthor] = useState(effectiveGuestName);
+  const seededGuestRef = useRef(effectiveGuestName);
+  useEffect(() => {
+    if (effectiveGuestName && effectiveGuestName !== seededGuestRef.current) {
+      seededGuestRef.current = effectiveGuestName;
+      setRsvpGuestName((prev) => (prev.trim() ? prev : effectiveGuestName));
+      setWishAuthor((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
   const [wishRelation, setWishRelation] = useState('Bạn bè thân thiết');
   const [wishMessage, setWishMessage] = useState('');
   const [wishSubmitted, setWishSubmitted] = useState(false);
@@ -879,9 +891,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 style={{ willChange: 'transform, opacity' }}
                 className="relative z-10 flex flex-col items-center gap-2 sm:gap-2.5"
               >
-                {guestName && (
+                {effectiveGuestName && (
                   <p className="rounded-full border border-[#DFD8CC] bg-white/75 px-3 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.2em] text-[#6B6257]">
-                    Kính gửi: {guestName}
+                    Kính gửi: {effectiveGuestName}
                   </p>
                 )}
 
@@ -1417,6 +1429,12 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       onCommit={(v) => onInlinePatchBespoke?.({ heroEyebrow: v })}
                       className="relative z-10 text-[8.5px] font-normal uppercase tracking-[0.22em] text-[#35302B]"
                     />
+
+                    {effectiveGuestName && (
+                      <p className="relative z-10 mt-2 text-[9.5px] font-medium tracking-[0.08em] text-[#5B5248]">
+                        Kính mời: <strong className="font-semibold text-[#1D1B19]">{effectiveGuestName}</strong>
+                      </p>
+                    )}
 
                     <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[0.94] text-[#1D1B19]">
                       <InlineFlatLayText

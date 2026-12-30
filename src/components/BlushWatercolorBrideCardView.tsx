@@ -431,7 +431,9 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   );
   const timersRef = useRef<number[]>([]);
 
-  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const clearTimers = useCallback(() => {
@@ -494,13 +496,8 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -529,6 +526,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
 
     // Synchronous user-gesture music start (iOS Safari / Android autoplay-safe)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -579,6 +577,7 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -805,6 +804,26 @@ export const BlushWatercolorBrideCardView: React.FC<BlushWatercolorBrideCardView
   return (
     <div
       ref={cardRootRef}
+      onClickCapture={(e) => {
+        if (!isPreview || !onSelectImageAsset) return;
+        const targetEl = e.target instanceof Element ? e.target : null;
+        if (!targetEl) return;
+        const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+        if (!explicitAssetEl) return;
+        const rawAsset = explicitAssetEl.dataset.imageAsset;
+        if (
+          rawAsset === 'hero' ||
+          rawAsset === 'groom-avatar' ||
+          rawAsset === 'bride-avatar' ||
+          (rawAsset && rawAsset.startsWith('gallery:'))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelectImageAsset(
+            rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+          );
+        }
+      }}
       style={{
         fontFamily: resolvedBodyFont,
         fontSize: `${14 * fontScale}px`,

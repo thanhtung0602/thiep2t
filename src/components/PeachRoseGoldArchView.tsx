@@ -489,13 +489,8 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -536,8 +531,19 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
     startDelayMs: 1200,
   });
 
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
+
   // RSVP & Guestbook
-  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+  const seededGuestRef = useRef(effectiveGuestName);
+  useEffect(() => {
+    if (effectiveGuestName && effectiveGuestName !== seededGuestRef.current) {
+      seededGuestRef.current = effectiveGuestName;
+      setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
   const [rsvpPhone, setRsvpPhone] = useState('');
   const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
   const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
@@ -610,6 +616,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
     // Synchronous user-gesture music start (iOS Safari / Android Chrome autoplay compliance)
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -681,6 +688,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -807,6 +815,26 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       {/* MAIN BOTANICAL CELADON-JADE & PEACH-ROSE EDITORIAL SHEET (Distinct from ivory website!) */}
       <div
         ref={cardRootRef}
+        onClickCapture={(e) => {
+          if (!isPreview || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         style={{
           backgroundColor: '#E6EFEA',
           backgroundImage: `${JADE_STARDUST_URI}, radial-gradient(circle at 14% 20%, rgba(236,204,152,0.22) 0%, transparent 46%), radial-gradient(circle at 86% 60%, rgba(164,200,185,0.28) 0%, transparent 46%)`,
@@ -1124,9 +1152,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 }}
                 className="relative z-40 flex max-w-[332px] flex-col items-center px-6 text-center"
               >
-                {guestName && (
+                {effectiveGuestName && (
                   <p className="mb-3 rounded-full border border-[#DFC086]/65 bg-[#122D25]/85 px-4 py-1 text-[10.5px] font-medium tracking-[0.14em] text-[#E9D3A9] shadow-xs">
-                    Kính mời: <strong className="font-semibold text-[#FFF6E5]">{guestName}</strong>
+                    Kính mời: <strong className="font-semibold text-[#FFF6E5]">{effectiveGuestName}</strong>
                   </p>
                 )}
 
@@ -1350,9 +1378,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
             {/* TOP CALLIGRAPHY TYPOGRAPHY STACK (DEEP FOREST JADE + ANTIQUE GOLD) */}
             <div className="relative z-30 mt-7 flex flex-col items-center px-6">
-              {guestName && (
+              {effectiveGuestName && (
                 <p className="mb-2 rounded-full border border-[#B5CEC3] bg-[#F5FAF7]/92 px-3.5 py-0.5 text-[10px] font-medium tracking-[0.14em] text-[#355950] shadow-xs">
-                  Kính mời: <strong className="font-semibold text-[#15332B]">{guestName}</strong>
+                  Kính mời: <strong className="font-semibold text-[#15332B]">{effectiveGuestName}</strong>
                 </p>
               )}
 
@@ -1391,6 +1419,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
             {/* CENTER DREAMY FEATHERED COUPLE PORTRAIT FLOATING IN SUNLIT HALO */}
             <div
+              data-image-asset="hero"
               onClick={isEditing ? () => onSelectImageAsset?.('hero') : undefined}
               className={`relative z-20 -my-2 flex w-full max-w-[332px] items-center justify-center ${
                 isEditing ? 'cursor-pointer' : ''
@@ -1408,7 +1437,12 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 <img
                   src={heroPhoto}
                   alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
-                  className="h-full w-full object-cover object-center"
+                  style={{
+                    objectPosition: card.customDesign?.heroImageFocalPoint
+                      ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                      : '50% 25%',
+                  }}
+                  className="h-full w-full object-cover"
                 />
               </div>
 

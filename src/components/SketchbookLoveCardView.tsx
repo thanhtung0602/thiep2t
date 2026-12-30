@@ -30,8 +30,11 @@ import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { SubElementControls } from './EditableSlot';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import { OfficialSpotifyDock } from './OfficialSpotifyDock';
 import { SmartCoupleNames } from './SmartCoupleNames';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -541,7 +544,9 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
     const brideFull = card.bride?.fullName?.trim() || 'Trần Minh Thư';
     const groomShort = card.groom?.shortName?.trim() || 'Quốc Anh';
     const brideShort = card.bride?.shortName?.trim() || 'Minh Thư';
-    const effectiveGuestName = (guestName || '').trim();
+    const effectiveGuestName =
+      (guestName || '').trim() ||
+      (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
 
     const featuredEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
     const ceremonyEvent = card.events?.[0] || featuredEvent;
@@ -610,17 +615,30 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
     const brideAvatar =
       card.bride?.avatarUrl?.trim() || '/images/vn-wedding/bride-gown-classic.webp';
 
-    const galleryPhotos = useMemo(() => {
-      const src = Array.isArray(card.gallery)
-        ? card.gallery.filter((u) => typeof u === 'string' && u.trim().length > 0)
-        : [];
-      const merged = [...src];
-      for (const fallback of DEFAULT_SKETCH_GALLERY) {
-        if (merged.length >= 6) break;
-        if (!merged.includes(fallback)) merged.push(fallback);
+    const galleryEntries = useMemo(() => {
+      const raw = Array.isArray(card.gallery) ? card.gallery : [];
+      const userEntries: Array<{ url: string; rawIdx: number }> = [];
+      raw.forEach((u, idx) => {
+        if (typeof u === 'string' && u.trim().length > 0) {
+          userEntries.push({ url: u.trim(), rawIdx: idx });
+        }
+      });
+      if (userEntries.length > 0) {
+        return userEntries;
       }
-      return merged.slice(0, 6);
+      return DEFAULT_SKETCH_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
     }, [card.gallery]);
+
+    const galleryPhotos = useMemo(
+      () => galleryEntries.map((item) => item.url),
+      [galleryEntries]
+    );
+
+    const hasCustomGalleryDesign = Boolean(
+      (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+        (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+        (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+    );
 
     const dressSwatches = useMemo(() => {
       const custom = card.customDesign?.vipDressCode?.colors;
@@ -636,16 +654,16 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
 
     useEffect(() => {
       const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-      if (
-        !isPreview &&
-        card.music?.enabled &&
-        musicSpec.source === 'youtube' &&
-        musicSpec.youtubeVideoId
-      ) {
-        musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
-          startSeconds: musicSpec.startSeconds,
-          endSeconds: musicSpec.endSeconds,
-        });
+      if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.prepare(
+          musicSpec.trackId,
+          musicSpec.customAudioUrl,
+          musicSpec.youtubeVideoId,
+          {
+            startSeconds: musicSpec.startSeconds,
+            endSeconds: musicSpec.endSeconds,
+          }
+        );
       }
       return () => {
         unsub();
@@ -656,6 +674,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
       card.music?.enabled,
       musicSpec.source,
       musicSpec.trackId,
+      musicSpec.customAudioUrl,
       musicSpec.youtubeVideoId,
       musicSpec.startSeconds,
       musicSpec.endSeconds,
@@ -663,6 +682,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
 
     const startCardAudio = useCallback(() => {
       if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.unlockAudioContext();
         musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
           startSeconds: musicSpec.startSeconds,
           endSeconds: musicSpec.endSeconds,
@@ -773,6 +793,13 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
 
     // RSVP & Wish State
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+    const seededGuestNameRef = useRef(effectiveGuestName);
+    useEffect(() => {
+      if (effectiveGuestName && effectiveGuestName !== seededGuestNameRef.current) {
+        seededGuestNameRef.current = effectiveGuestName;
+        setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+      }
+    }, [effectiveGuestName]);
     const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpCount, setRsvpCount] = useState(1);
@@ -928,6 +955,26 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
         <div
           ref={rootRef}
           data-studio-card-root="true"
+          onClickCapture={(e) => {
+            if (!isEditing || !onSelectImageAsset) return;
+            const targetEl = e.target instanceof Element ? e.target : null;
+            if (!targetEl) return;
+            const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+            if (!explicitAssetEl) return;
+            const rawAsset = explicitAssetEl.dataset.imageAsset;
+            if (
+              rawAsset === 'hero' ||
+              rawAsset === 'groom-avatar' ||
+              rawAsset === 'bride-avatar' ||
+              (rawAsset && rawAsset.startsWith('gallery:'))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectImageAsset(
+                rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+              );
+            }
+          }}
           style={{
             backgroundColor: '#FDFBF4',
             backgroundImage: `url("${SKETCH_COTTON_BG}")`,
@@ -1778,51 +1825,88 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                     Những khoảnh khắc ngọt ngào
                   </p>
 
-                  {/* Uniform 2x3 3:4 Portrait Grid (Zero cropped faces!) */}
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    {galleryPhotos.map((photoUrl, idx) => (
-                      <div
-                        key={`${photoUrl}-${idx}`}
-                        data-image-asset={`gallery:${idx}`}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() =>
-                          isEditing && onSelectImageAsset
-                            ? onSelectImageAsset(`gallery:${idx}`)
-                            : setLightboxIdx(idx)
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            if (isEditing && onSelectImageAsset)
-                              onSelectImageAsset(`gallery:${idx}`);
-                            else setLightboxIdx(idx);
+                  {hasCustomGalleryDesign ? (
+                    <div className="mt-5">
+                      <WeddingGalleryCarousel
+                        gallery={galleryPhotos}
+                        focalPoints={card.customDesign?.galleryImageFocalPoints}
+                        coverLayout="vn-so-tay-ve-tay-lets-get-married"
+                        galleryStyleOverride={card.customDesign?.galleryStyle}
+                        galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                        galleryTransitionOverride={card.customDesign?.galleryTransition}
+                        tokens={resolveCardVisualTokens(
+                          card.themeId,
+                          'vn-so-tay-ve-tay-lets-get-married'
+                        )}
+                        isPreview={isPreview}
+                        isMobileFrame
+                        pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                        onSelectPhoto={(idx) => {
+                          const targetRawIdx = galleryEntries[idx]?.rawIdx ?? idx;
+                          if (isEditing && onSelectImageAsset) {
+                            onSelectImageAsset(`gallery:${targetRawIdx}`);
+                          } else {
+                            setLightboxIdx(idx);
                           }
                         }}
-                        className={`group relative cursor-pointer border-[1.5px] border-[#4E1D15]/75 bg-[#FFFDF8] p-1.5 pb-4 shadow-[0_10px_22px_-14px_rgba(78,29,21,0.28)] transition duration-500 hover:rotate-0 ${
-                          idx % 2 === 0 ? '-rotate-[1.2deg]' : 'rotate-[1.2deg]'
-                        }`}
-                      >
-                        <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            src={photoUrl}
-                            alt={`Ảnh cưới ${idx + 1}`}
-                            className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
-                          />
-                        </div>
-                        {isEditing && onSelectImageAsset && (
-                          <span
-                            data-studio-chrome="true"
-                            className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-semibold text-white"
+                      />
+                    </div>
+                  ) : (
+                    /* Uniform 3:4 Portrait Polaroid Grid (Zero cropped faces!) */
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                      {galleryEntries.map((entry, idx) => {
+                        const fp = card.customDesign?.galleryImageFocalPoints?.[entry.url];
+                        return (
+                          <div
+                            key={`${entry.url}-${entry.rawIdx}`}
+                            data-image-asset={`gallery:${entry.rawIdx}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              if (isEditing && onSelectImageAsset) {
+                                e.stopPropagation();
+                                onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                              } else {
+                                setLightboxIdx(idx);
+                              }
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                if (isEditing && onSelectImageAsset)
+                                  onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                                else setLightboxIdx(idx);
+                              }
+                            }}
+                            className={`group relative cursor-pointer border-[1.5px] border-[#4E1D15]/75 bg-[#FFFDF8] p-1.5 pb-4 shadow-[0_10px_22px_-14px_rgba(78,29,21,0.28)] transition duration-500 hover:rotate-0 ${
+                              idx % 2 === 0 ? '-rotate-[1.2deg]' : 'rotate-[1.2deg]'
+                            }`}
                           >
-                            <Camera className="h-2.5 w-2.5" /> Đổi
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                            <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA]">
+                              <img
+                                loading="lazy"
+                                decoding="async"
+                                src={entry.url}
+                                alt={`Ảnh cưới ${idx + 1}`}
+                                style={{
+                                  objectPosition: fp ? `${fp.x}% ${fp.y}%` : '50% 20%',
+                                }}
+                                className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                              />
+                            </div>
+                            {isEditing && onSelectImageAsset && (
+                              <span
+                                data-studio-chrome="true"
+                                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-semibold text-white"
+                              >
+                                <Camera className="h-2.5 w-2.5" /> Đổi
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               </SketchReveal>
             )}
@@ -2202,6 +2286,14 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
               )}
             </div>
           )}
+
+          {/* OFFICIAL SPOTIFY MINI-PLAYER DOCK */}
+          <OfficialSpotifyDock
+            visible={Boolean(isOpen && !isPreview && card.music?.enabled && musicSpec.source === 'spotify')}
+            spotifyTrackId={musicSpec.spotifyTrackId}
+            trackTitle={card.music?.trackTitle}
+            contained={isMobileFrame}
+          />
 
           {/* FULLSCREEN PHOTO LIGHTBOX */}
           {lightboxIdx !== null && (

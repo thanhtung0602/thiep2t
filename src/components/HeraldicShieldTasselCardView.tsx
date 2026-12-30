@@ -553,13 +553,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
 
     useEffect(() => {
       const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-      if (
-        !isPreview &&
-        card.music?.enabled &&
-        musicSpec.source === 'youtube' &&
-        musicSpec.youtubeVideoId
-      ) {
-        musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+      if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
           startSeconds: musicSpec.startSeconds,
           endSeconds: musicSpec.endSeconds,
         });
@@ -802,9 +797,11 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
 
     // Personalized Guest Name & Correspondence RSVP / Quoted Guestbook
     const effectiveGuestName = useMemo(() => {
-      const trimmed = (guestName || '').trim();
+      const trimmed =
+        (guestName || '').trim() ||
+        (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
       return trimmed.length > 0 ? trimmed : '';
-    }, [guestName]);
+    }, [guestName, isPreview, card.customDesign?.vipGuestPreviewName]);
 
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
     const [rsvpPhone, setRsvpPhone] = useState('');
@@ -891,6 +888,26 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       <div
         ref={rootRef}
         data-studio-card-root="true"
+        onClickCapture={(e) => {
+          if (!isPreview || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         style={{
           fontFamily: bodyFont,
           backgroundColor: '#EFECE6',
@@ -1433,7 +1450,12 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                   <img
                     src={heroPhoto}
                     alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
-                    className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                    style={{
+                      objectPosition: card.customDesign?.heroImageFocalPoint
+                        ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                        : '50% 20%',
+                    }}
+                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                   />
                 </div>
               </div>
@@ -1900,13 +1922,16 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               </p>
 
               <div className="mt-5">
-                {card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto' ? (
+                {(card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+                (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+                (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto') ? (
                   <WeddingGalleryCarousel
                     gallery={galleryPhotos}
+                    focalPoints={card.customDesign?.galleryImageFocalPoints}
                     coverLayout="vn-khien-hoang-gia-tua-rua-lua"
-                    galleryStyleOverride={card.customDesign.galleryStyle}
-                    galleryPhotoShapeOverride={card.customDesign.galleryPhotoShape}
-                    galleryTransitionOverride={card.customDesign.galleryTransition}
+                    galleryStyleOverride={card.customDesign?.galleryStyle}
+                    galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                    galleryTransitionOverride={card.customDesign?.galleryTransition}
                     tokens={visualTokens}
                     isPreview={isPreview}
                     isMobileFrame={isMobileFrame}
@@ -1920,6 +1945,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                     {galleryPhotos.map((src, idx) => {
                       // Uniform 3:4 portrait frames match wedding photos natively (zero chopped heads or bodies!)
                       const isOddLead = galleryPhotos.length % 2 === 1 && idx === 0;
+                      const fp = card.customDesign?.galleryImageFocalPoints?.[src];
                       return (
                         <button
                           key={`${src}-${idx}`}
@@ -1940,7 +1966,10 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                             decoding="async"
                             src={src}
                             alt={`Ảnh cưới ${idx + 1}`}
-                            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]"
+                            style={{
+                              objectPosition: fp ? `${fp.x}% ${fp.y}%` : '50% 20%',
+                            }}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                           />
                         </button>
                       );

@@ -30,8 +30,11 @@ import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { SubElementControls } from './EditableSlot';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import { OfficialSpotifyDock } from './OfficialSpotifyDock';
 import { SmartCoupleNames } from './SmartCoupleNames';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -520,7 +523,9 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
     const groomFull = card.groom?.fullName?.trim() || 'Trần Minh Đức';
     const brideShort = card.bride?.shortName?.trim() || 'Hồng Liên';
     const groomShort = card.groom?.shortName?.trim() || 'Minh Đức';
-    const effectiveGuestName = (guestName || '').trim();
+    const effectiveGuestName =
+      (guestName || '').trim() ||
+      (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
 
     const featuredEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
     const ceremonyEvent = card.events?.[0] || featuredEvent;
@@ -579,18 +584,31 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
     );
 
-    const heroPhoto = card.heroPhotoUrl || DEFAULT_PEARL_GALLERY[0];
-    const galleryPhotos = useMemo(() => {
-      const src = Array.isArray(card.gallery)
-        ? card.gallery.filter((u) => typeof u === 'string' && u.trim().length > 0)
-        : [];
-      const merged = [...src];
-      for (const fallback of DEFAULT_PEARL_GALLERY) {
-        if (merged.length >= 6) break;
-        if (!merged.includes(fallback)) merged.push(fallback);
+    const heroPhoto = card.heroPhotoUrl?.trim() || DEFAULT_PEARL_GALLERY[0];
+    const galleryEntries = useMemo(() => {
+      const raw = Array.isArray(card.gallery) ? card.gallery : [];
+      const userEntries: Array<{ url: string; rawIdx: number }> = [];
+      raw.forEach((u, idx) => {
+        if (typeof u === 'string' && u.trim().length > 0) {
+          userEntries.push({ url: u.trim(), rawIdx: idx });
+        }
+      });
+      if (userEntries.length > 0) {
+        return userEntries;
       }
-      return merged.slice(0, 6);
+      return DEFAULT_PEARL_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
     }, [card.gallery]);
+
+    const galleryPhotos = useMemo(
+      () => galleryEntries.map((item) => item.url),
+      [galleryEntries]
+    );
+
+    const hasCustomGalleryDesign = Boolean(
+      (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+        (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+        (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
+    );
 
     // Countdown timer
     const [countdown, setCountdown] = useState({
@@ -632,16 +650,16 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
 
     useEffect(() => {
       const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-      if (
-        !isPreview &&
-        card.music?.enabled &&
-        musicSpec.source === 'youtube' &&
-        musicSpec.youtubeVideoId
-      ) {
-        musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
-          startSeconds: musicSpec.startSeconds,
-          endSeconds: musicSpec.endSeconds,
-        });
+      if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.prepare(
+          musicSpec.trackId,
+          musicSpec.customAudioUrl,
+          musicSpec.youtubeVideoId,
+          {
+            startSeconds: musicSpec.startSeconds,
+            endSeconds: musicSpec.endSeconds,
+          }
+        );
       }
       return () => {
         unsub();
@@ -652,6 +670,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
       card.music?.enabled,
       musicSpec.source,
       musicSpec.trackId,
+      musicSpec.customAudioUrl,
       musicSpec.youtubeVideoId,
       musicSpec.startSeconds,
       musicSpec.endSeconds,
@@ -659,6 +678,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
 
     const startCardAudio = useCallback(() => {
       if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.unlockAudioContext();
         musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
           startSeconds: musicSpec.startSeconds,
           endSeconds: musicSpec.endSeconds,
@@ -761,6 +781,13 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
 
     // RSVP & Wish State
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+    const seededGuestNameRef = useRef(effectiveGuestName);
+    useEffect(() => {
+      if (effectiveGuestName && effectiveGuestName !== seededGuestNameRef.current) {
+        seededGuestNameRef.current = effectiveGuestName;
+        setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+      }
+    }, [effectiveGuestName]);
     const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('bride');
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpCount, setRsvpCount] = useState(1);
@@ -882,6 +909,26 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
         <div
           ref={rootRef}
           data-studio-card-root="true"
+          onClickCapture={(e) => {
+            if (!isEditing || !onSelectImageAsset) return;
+            const targetEl = e.target instanceof Element ? e.target : null;
+            if (!targetEl) return;
+            const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+            if (!explicitAssetEl) return;
+            const rawAsset = explicitAssetEl.dataset.imageAsset;
+            if (
+              rawAsset === 'hero' ||
+              rawAsset === 'groom-avatar' ||
+              rawAsset === 'bride-avatar' ||
+              (rawAsset && rawAsset.startsWith('gallery:'))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectImageAsset(
+                rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+              );
+            }
+          }}
           style={{
             backgroundColor: '#F6F4F0',
             backgroundImage: `url("${PEARL_COTTON_BG}")`,
@@ -1734,48 +1781,86 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
                   </p>
                 </div>
 
-                {/* Balanced 6-Photo Editorial Grid (ZERO gaps, clean uniform aspect ratios!) */}
-                <div className="mx-auto mt-4 grid max-w-[344px] grid-cols-2 gap-3">
-                  {galleryPhotos.map((photoUrl, idx) => (
-                    <div
-                      key={`${photoUrl}-${idx}`}
-                      data-image-asset={`gallery:${idx}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() =>
-                        isEditing && onSelectImageAsset
-                          ? onSelectImageAsset(`gallery:${idx}`)
-                          : setLightboxIdx(idx)
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          if (isEditing && onSelectImageAsset) onSelectImageAsset(`gallery:${idx}`);
-                          else setLightboxIdx(idx);
+                {hasCustomGalleryDesign ? (
+                  <div className="mx-auto mt-4 max-w-[356px]">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-ngoc-trai-anh-nang-save-our-date"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(
+                        card.themeId,
+                        'vn-ngoc-trai-anh-nang-save-our-date'
+                      )}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) => {
+                        const targetRawIdx = galleryEntries[idx]?.rawIdx ?? idx;
+                        if (isEditing && onSelectImageAsset) {
+                          onSelectImageAsset(`gallery:${targetRawIdx}`);
+                        } else {
+                          setLightboxIdx(idx);
                         }
                       }}
-                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[6px] border border-[#B89B67]/28 bg-[#ECE8E1] p-1 shadow-[0_10px_24px_-16px_rgba(44,36,28,0.22)]"
-                    >
-                      <div className="h-full w-full overflow-hidden rounded-[4px] bg-[#ECE8E1]">
-                        <img
-                          loading="lazy"
-                          decoding="async"
-                          src={photoUrl}
-                          alt={`Ảnh cưới ${idx + 1}`}
-                          className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]"
-                        />
-                      </div>
-                      {isEditing && onSelectImageAsset && (
-                        <span
-                          data-studio-chrome="true"
-                          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                    />
+                  </div>
+                ) : (
+                  /* Balanced Editorial Grid (ZERO gaps, clean uniform aspect ratios!) */
+                  <div className="mx-auto mt-4 grid max-w-[344px] grid-cols-2 gap-3">
+                    {galleryEntries.map((entry, idx) => {
+                      const fp = card.customDesign?.galleryImageFocalPoints?.[entry.url];
+                      return (
+                        <div
+                          key={`${entry.url}-${entry.rawIdx}`}
+                          data-image-asset={`gallery:${entry.rawIdx}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => {
+                            if (isEditing && onSelectImageAsset) {
+                              e.stopPropagation();
+                              onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                            } else {
+                              setLightboxIdx(idx);
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              if (isEditing && onSelectImageAsset)
+                                onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                              else setLightboxIdx(idx);
+                            }
+                          }}
+                          className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[6px] border border-[#B89B67]/28 bg-[#ECE8E1] p-1 shadow-[0_10px_24px_-16px_rgba(44,36,28,0.22)]"
                         >
-                          <Camera className="h-2.5 w-2.5" /> Đổi
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                          <div className="h-full w-full overflow-hidden rounded-[4px] bg-[#ECE8E1]">
+                            <img
+                              loading="lazy"
+                              decoding="async"
+                              src={entry.url}
+                              alt={`Ảnh cưới ${idx + 1}`}
+                              style={{
+                                objectPosition: fp ? `${fp.x}% ${fp.y}%` : '50% 20%',
+                              }}
+                              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                            />
+                          </div>
+                          {isEditing && onSelectImageAsset && (
+                            <span
+                              data-studio-chrome="true"
+                              className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                            >
+                              <Camera className="h-2.5 w-2.5" /> Đổi
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             </PearlReveal>
           )}
@@ -2060,6 +2145,14 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
             )}
           </div>
         )}
+
+        {/* OFFICIAL SPOTIFY MINI-PLAYER DOCK */}
+        <OfficialSpotifyDock
+          visible={Boolean(isOpen && !isPreview && card.music?.enabled && musicSpec.source === 'spotify')}
+          spotifyTrackId={musicSpec.spotifyTrackId}
+          trackTitle={card.music?.trackTitle}
+          contained={isMobileFrame}
+        />
 
         {/* FULLSCREEN PHOTO LIGHTBOX */}
         {lightboxIdx !== null && (

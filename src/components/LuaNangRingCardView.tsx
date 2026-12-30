@@ -30,8 +30,11 @@ import { CompactAutoScrollButton } from './CompactAutoScrollButton';
 import { SubElementControls } from './EditableSlot';
 import { HeroCanvasOverlayProps } from './CardHeroSection';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
+import { OfficialSpotifyDock } from './OfficialSpotifyDock';
 import { SmartCoupleNames } from './SmartCoupleNames';
+import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
+import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -639,7 +642,9 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     const brideFull = card.bride?.fullName?.trim() || 'Lê Khánh Vy';
     const groomShort = card.groom?.shortName?.trim() || 'Hoàng Nam';
     const brideShort = card.bride?.shortName?.trim() || 'Khánh Vy';
-    const effectiveGuestName = (guestName || '').trim();
+    const effectiveGuestName =
+      (guestName || '').trim() ||
+      (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
 
     const featuredEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
     const ceremonyEvent = card.events?.[0] || featuredEvent;
@@ -716,6 +721,12 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
     const galleryPhotos = useMemo(
       () => galleryEntries.map((item) => item.url),
       [galleryEntries]
+    );
+
+    const hasCustomGalleryDesign = Boolean(
+      (card.customDesign?.galleryStyle && card.customDesign.galleryStyle !== 'auto') ||
+        (card.customDesign?.galleryPhotoShape && card.customDesign.galleryPhotoShape !== 'auto') ||
+        (card.customDesign?.galleryTransition && card.customDesign.galleryTransition !== 'auto')
     );
 
     const lightboxPhotos = useMemo(() => {
@@ -828,16 +839,16 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     useEffect(() => {
       const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-      if (
-        !isPreview &&
-        card.music?.enabled &&
-        musicSpec.source === 'youtube' &&
-        musicSpec.youtubeVideoId
-      ) {
-        musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
-          startSeconds: musicSpec.startSeconds,
-          endSeconds: musicSpec.endSeconds,
-        });
+      if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.prepare(
+          musicSpec.trackId,
+          musicSpec.customAudioUrl,
+          musicSpec.youtubeVideoId,
+          {
+            startSeconds: musicSpec.startSeconds,
+            endSeconds: musicSpec.endSeconds,
+          }
+        );
       }
       return () => {
         unsub();
@@ -848,6 +859,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
       card.music?.enabled,
       musicSpec.source,
       musicSpec.trackId,
+      musicSpec.customAudioUrl,
       musicSpec.youtubeVideoId,
       musicSpec.startSeconds,
       musicSpec.endSeconds,
@@ -855,6 +867,7 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     const startCardAudio = useCallback(() => {
       if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+        musicPlayer.unlockAudioContext();
         musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
           startSeconds: musicSpec.startSeconds,
           endSeconds: musicSpec.endSeconds,
@@ -1401,6 +1414,13 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
 
     // RSVP & Wish State
     const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+    const seededGuestNameRef = useRef(effectiveGuestName);
+    useEffect(() => {
+      if (effectiveGuestName && effectiveGuestName !== seededGuestNameRef.current) {
+        seededGuestNameRef.current = effectiveGuestName;
+        setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+      }
+    }, [effectiveGuestName]);
     const [rsvpSide, setRsvpSide] = useState<'groom' | 'bride'>('groom');
     const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
     const [rsvpCount, setRsvpCount] = useState(1);
@@ -2530,60 +2550,86 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
                   Khoảnh Khắc Chung Đôi
                 </p>
 
-                {/* Balanced Uniform Editorial Grid (Clean Open Margins for the Ring Rail!) */}
-                <div className="mx-auto mt-5 grid max-w-[320px] grid-cols-2 gap-3">
-                  {galleryEntries.map((entry, displayIdx) => (
-                    <div
-                      key={`${entry.url}-${entry.rawIdx}`}
-                      data-image-asset={`gallery:${entry.rawIdx}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={(e) => {
+                {hasCustomGalleryDesign ? (
+                  <div className="mx-auto mt-5 max-w-[332px]">
+                    <WeddingGalleryCarousel
+                      gallery={galleryPhotos}
+                      focalPoints={card.customDesign?.galleryImageFocalPoints}
+                      coverLayout="vn-lua-nang-nhan-kim-cuong"
+                      galleryStyleOverride={card.customDesign?.galleryStyle}
+                      galleryPhotoShapeOverride={card.customDesign?.galleryPhotoShape}
+                      galleryTransitionOverride={card.customDesign?.galleryTransition}
+                      tokens={resolveCardVisualTokens(card.themeId, 'vn-lua-nang-nhan-kim-cuong')}
+                      isPreview={isPreview}
+                      isMobileFrame
+                      pauseAutoPlay={lightboxIdx !== null || !isOpen}
+                      onSelectPhoto={(idx) => {
+                        const entry = galleryEntries[idx];
                         if (isEditing && onSelectImageAsset) {
-                          e.stopPropagation();
-                          onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                          onSelectImageAsset(`gallery:${entry?.rawIdx ?? idx}`);
                         } else {
-                          const lbIdx = lightboxPhotos.indexOf(entry.url);
+                          const lbIdx = entry ? lightboxPhotos.indexOf(entry.url) : idx;
                           setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
                         }
                       }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
+                    />
+                  </div>
+                ) : (
+                  /* Balanced Uniform Editorial Grid (Clean Open Margins for the Ring Rail!) */
+                  <div className="mx-auto mt-5 grid max-w-[320px] grid-cols-2 gap-3">
+                    {galleryEntries.map((entry, displayIdx) => (
+                      <div
+                        key={`${entry.url}-${entry.rawIdx}`}
+                        data-image-asset={`gallery:${entry.rawIdx}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
                           if (isEditing && onSelectImageAsset) {
+                            e.stopPropagation();
                             onSelectImageAsset(`gallery:${entry.rawIdx}`);
                           } else {
                             const lbIdx = lightboxPhotos.indexOf(entry.url);
                             setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
                           }
-                        }
-                      }}
-                      className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/35 bg-[#EFE3CF] p-1 shadow-[0_12px_26px_-18px_rgba(92,62,32,0.28)]"
-                    >
-                      <div className="h-full w-full overflow-hidden rounded-[5px] bg-[#EFE3CF]">
-                        <img
-                          loading="lazy"
-                          decoding="async"
-                          src={entry.url}
-                          alt={`Ảnh cưới ${displayIdx + 1}`}
-                          onLoad={() => ringEngineRemeasureRef.current?.()}
-                          style={{
-                            objectPosition: resolveGalleryFocalPosition(entry.url),
-                          }}
-                          className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                        />
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            if (isEditing && onSelectImageAsset) {
+                              onSelectImageAsset(`gallery:${entry.rawIdx}`);
+                            } else {
+                              const lbIdx = lightboxPhotos.indexOf(entry.url);
+                              setLightboxIdx(lbIdx >= 0 ? lbIdx : 0);
+                            }
+                          }
+                        }}
+                        className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-[8px] border border-[#C8A262]/35 bg-[#EFE3CF] p-1 shadow-[0_12px_26px_-18px_rgba(92,62,32,0.28)]"
+                      >
+                        <div className="h-full w-full overflow-hidden rounded-[5px] bg-[#EFE3CF]">
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            src={entry.url}
+                            alt={`Ảnh cưới ${displayIdx + 1}`}
+                            onLoad={() => ringEngineRemeasureRef.current?.()}
+                            style={{
+                              objectPosition: resolveGalleryFocalPosition(entry.url),
+                            }}
+                            className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                          />
+                        </div>
+                        {isEditing && onSelectImageAsset && (
+                          <span
+                            data-studio-chrome="true"
+                            className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
+                          >
+                            <Camera className="h-2.5 w-2.5" /> Đổi
+                          </span>
+                        )}
                       </div>
-                      {isEditing && onSelectImageAsset && (
-                        <span
-                          data-studio-chrome="true"
-                          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold text-white"
-                        >
-                          <Camera className="h-2.5 w-2.5" /> Đổi
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
             </LuaNangReveal>
           )}
@@ -2861,6 +2907,14 @@ export const LuaNangRingCardView: React.FC<LuaNangRingCardViewProps> = React.mem
             )}
           </div>
         )}
+
+        {/* OFFICIAL SPOTIFY MINI-PLAYER DOCK */}
+        <OfficialSpotifyDock
+          visible={Boolean(isOpen && !isPreview && card.music?.enabled && musicSpec.source === 'spotify')}
+          spotifyTrackId={musicSpec.spotifyTrackId}
+          trackTitle={card.music?.trackTitle}
+          contained={isMobileFrame}
+        />
 
         {/* FULLSCREEN PHOTO LIGHTBOX */}
         {lightboxIdx !== null && (

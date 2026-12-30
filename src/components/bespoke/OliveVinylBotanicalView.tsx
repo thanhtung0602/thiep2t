@@ -580,8 +580,19 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxUrl]);
 
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
+
   // Live Guestbook & RSVP state
-  const [rsvpName, setRsvpName] = useState(guestName || '');
+  const [rsvpName, setRsvpName] = useState(effectiveGuestName);
+  const seededGuestRef = useRef(effectiveGuestName);
+  useEffect(() => {
+    if (effectiveGuestName && effectiveGuestName !== seededGuestRef.current) {
+      seededGuestRef.current = effectiveGuestName;
+      setRsvpName((prev) => (prev.trim() ? prev : effectiveGuestName));
+    }
+  }, [effectiveGuestName]);
   const [rsvpMessage, setRsvpMessage] = useState('');
   const [rsvpStatus, setRsvpStatus] = useState<'attending' | 'declined'>('attending');
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
@@ -1137,7 +1148,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                 </div>
               )}
 
-              {guestName && (
+              {effectiveGuestName && (
                 <motion.p
                   animate={{ opacity: isFlapOpen ? 0 : 1, y: isFlapOpen ? -12 : 0 }}
                   transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
@@ -1145,7 +1156,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   className="relative z-10 mb-4 text-sm italic tracking-wide text-[#5B694C] sm:text-base"
                 >
                   Trân trọng kính mời{' '}
-                  <strong className="font-semibold text-[#334426]">{guestName}</strong>
+                  <strong className="font-semibold text-[#334426]">{effectiveGuestName}</strong>
                 </motion.p>
               )}
 
@@ -1606,6 +1617,12 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     >
                       {calendar.dotted}
                     </p>
+                    {effectiveGuestName && (
+                      <p className="mt-1.5 text-[10px] font-medium tracking-[0.06em] text-[#475639]">
+                        Kính mời:{' '}
+                        <strong className="font-semibold text-[#2E3826]">{effectiveGuestName}</strong>
+                      </p>
+                    )}
                   </BespokeDraggableItem>
 
                   {/* Front Moss-Olive Pocket Overlay */}

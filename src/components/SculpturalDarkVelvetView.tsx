@@ -223,7 +223,9 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
   // Opening state (Studio preview defaults open; live guest view starts at Phase 0 3D Ring Box)
   const [internalOpen, setInternalOpen] = useState(Boolean(isPreview));
   const [ringBoxReplayKey, setRingBoxReplayKey] = useState(0);
-  const effectiveGuestName = guestName || card.customDesign?.vipGuestPreviewName || '';
+  const effectiveGuestName =
+    (guestName || '').trim() ||
+    (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
   const isOpen = envelopeOpenExternal !== undefined ? envelopeOpenExternal : internalOpen;
 
   const prevReplayRef = useRef(animationReplayNonce);
@@ -296,13 +298,8 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
 
   useEffect(() => {
     const unsub = musicPlayer.subscribe((playing) => setIsMusicPlaying(playing));
-    if (
-      !isPreview &&
-      card.music?.enabled &&
-      musicSpec.source === 'youtube' &&
-      musicSpec.youtubeVideoId
-    ) {
-      musicPlayer.prepare(musicSpec.trackId, undefined, musicSpec.youtubeVideoId, {
+    if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.prepare(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
       });
@@ -325,6 +322,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
 
   const handleSyncStartAudio = useCallback(() => {
     if (!isPreview && card.music?.enabled && musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -336,6 +334,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     if (isMusicPlaying) {
       musicPlayer.stop();
     } else if (musicSpec.source !== 'spotify') {
+      musicPlayer.unlockAudioContext();
       musicPlayer.start(musicSpec.trackId, musicSpec.customAudioUrl, musicSpec.youtubeVideoId, {
         startSeconds: musicSpec.startSeconds,
         endSeconds: musicSpec.endSeconds,
@@ -648,6 +647,26 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
     <div
       ref={rootRef}
       data-studio-card-root="true"
+      onClickCapture={(e) => {
+        if (!isPreview || !onSelectImageAsset) return;
+        const targetEl = e.target instanceof Element ? e.target : null;
+        if (!targetEl) return;
+        const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+        if (!explicitAssetEl) return;
+        const rawAsset = explicitAssetEl.dataset.imageAsset;
+        if (
+          rawAsset === 'hero' ||
+          rawAsset === 'groom-avatar' ||
+          rawAsset === 'bride-avatar' ||
+          (rawAsset && rawAsset.startsWith('gallery:'))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelectImageAsset(
+            rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+          );
+        }
+      }}
       className={`relative w-full overflow-x-clip ${
         isMobileFrame
           ? !isOpen
@@ -799,7 +818,12 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
                     <img
                       src={card.heroPhotoUrl || '/images/vn-wedding/couple-aodai-red.webp'}
                       alt={`Ảnh cưới ${card.groom.shortName} và ${card.bride.shortName}`}
-                      className="wedding-photo-vivid h-full w-full object-cover object-top"
+                      style={{
+                        objectPosition: card.customDesign?.heroImageFocalPoint
+                          ? `${card.customDesign.heroImageFocalPoint.x}% ${card.customDesign.heroImageFocalPoint.y}%`
+                          : '50% 20%',
+                      }}
+                      className="wedding-photo-vivid h-full w-full object-cover"
                     />
                     <div
                       style={{

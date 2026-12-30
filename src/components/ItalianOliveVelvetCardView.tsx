@@ -64,7 +64,6 @@ const OLIVE_ENV_CAVITY = '/images/italian-olive-velvet/olive-env-cavity.webp';
 const OLIVE_ENV_POCKET = '/images/italian-olive-velvet/olive-env-pocket.webp';
 const OLIVE_ENV_FLAP = '/images/italian-olive-velvet/olive-env-flap.webp';
 const BURGUNDY_WAX_SEAL = '/images/italian-olive-velvet/burgundy-wax-seal-rgba.webp';
-const OLIVE_BAROQUE_FRAME = '/images/italian-olive-velvet/olive-baroque-frame-rgba.webp';
 const BURGUNDY_CALLA_NOSEGAY = '/images/italian-olive-velvet/burgundy-calla-nosegay-rgba.webp';
 
 const DEFAULT_ITALIAN_GALLERY = [
@@ -1528,7 +1527,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
             }`}
           >
             {/* ------------------------------------------------------------------
-                1. HERO — ITALIAN OLD MONEY BAROQUE OLIVE FRAME & SCALLOPED CRESTS
+                1. HERO — ITALIAN VILLA ARCHED PORTRAIT & SCALLOPED CRESTS
                ------------------------------------------------------------------ */}
             <InteractiveSectionBlock
               blockId="hero"
@@ -1593,8 +1592,8 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                   <div className="mx-auto mt-1.5 h-px w-36 bg-gradient-to-r from-transparent via-[#6E7A4D]/55 to-transparent" />
                 </div>
 
-                {/* Photorealistic Antique Sage-Olive Painted Baroque Frame Cradling Live Hero Photo */}
-                <div className="relative z-10 mx-auto mt-6 w-full max-w-[304px]">
+                {/* Airy Italian Villa Cathedral Arch Portrait Floating Directly on Toile Paper */}
+                <div className="relative z-10 mx-auto mt-6 w-full max-w-[286px]">
                   <div
                     data-image-asset="hero"
                     role="button"
@@ -1614,18 +1613,21 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                         else setLightboxIdx(0);
                       }
                     }}
-                    className="group relative aspect-[720/865] w-full cursor-pointer"
+                    className="group relative aspect-[3/3.88] w-full cursor-pointer"
                   >
-                    {/* Live Hero Photo Seated Precisely Behind the Carved Baroque Window Opening */}
+                    {/* Delicate Floating Champagne-Gold Outer Arch Hairline */}
                     <div
-                      style={{
-                        left: '16.5%',
-                        top: '14%',
-                        width: '67%',
-                        height: '72%',
-                      }}
-                      className="absolute z-10 overflow-hidden bg-[#EAE4D6]"
-                    >
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-[8px] z-10 rounded-t-[166px] rounded-b-[18px] border border-[#C5A46A]/65 transition duration-500 group-hover:border-[#6F7A4D]/65"
+                    />
+                    {/* Fine Apex Botanical Diamond Accent */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 -top-[12px] z-20 h-[7px] w-[7px] -translate-x-1/2 rotate-45 border border-[#C5A46A] bg-[#FAF7F0]"
+                    />
+
+                    {/* Live Hero Photo Inside Graceful Tuscan Villa Arch Window */}
+                    <div className="relative z-10 h-full w-full overflow-hidden rounded-t-[158px] rounded-b-[12px] bg-[#EAE4D6] ring-1 ring-[#6F7A4D]/35 shadow-[0_24px_48px_-22px_rgba(68,78,44,0.34)]">
                       <img
                         src={heroPhoto}
                         alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
@@ -1634,38 +1636,40 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                         }}
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
                       />
+                      {/* Soft Warm Ivory Inner Hairline Highlight */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[6px] rounded-t-[152px] rounded-b-[8px] border border-[#FFFDF7]/55"
+                      />
+                      {/* Subtle Golden-Hour Atmospheric Bottom Feather */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#3E3528]/18 via-transparent to-transparent"
+                      />
                     </div>
 
-                    {/* Photorealistic RGBA Antique Sage-Olive Baroque Wooden Frame Overlay */}
-                    <img
-                      src={OLIVE_BAROQUE_FRAME}
-                      alt=""
-                      aria-hidden="true"
-                      draggable={false}
-                      className="pointer-events-none relative z-20 h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(44,38,28,0.28)]"
-                    />
-
-                    {/* Real Photographed Burgundy Rose & Ivory Calla Lily Corner Accents */}
+                    {/* Photorealistic Burgundy Rose & White Calla Lily Botanical Nosegays */}
                     <img
                       src={BURGUNDY_CALLA_NOSEGAY}
                       alt=""
                       aria-hidden="true"
                       draggable={false}
-                      className="pointer-events-none absolute -left-4 -top-4 z-30 w-[34%] object-contain drop-shadow-[0_6px_12px_rgba(32,20,16,0.28)]"
+                      style={{ transform: 'rotate(-14deg)' }}
+                      className="pointer-events-none absolute -bottom-5 -left-5 z-30 w-[34%] object-contain drop-shadow-[0_8px_14px_rgba(44,24,18,0.24)]"
                     />
                     <img
                       src={BURGUNDY_CALLA_NOSEGAY}
                       alt=""
                       aria-hidden="true"
                       draggable={false}
-                      style={{ transform: 'rotate(180deg)' }}
-                      className="pointer-events-none absolute -bottom-4 -right-4 z-30 w-[32%] object-contain drop-shadow-[0_6px_12px_rgba(32,20,16,0.28)]"
+                      style={{ transform: 'rotate(162deg)' }}
+                      className="pointer-events-none absolute -right-4 top-7 z-30 w-[28%] object-contain drop-shadow-[0_6px_12px_rgba(44,24,18,0.22)]"
                     />
 
                     {isEditing && onSelectImageAsset && (
                       <span
                         data-studio-chrome="true"
-                        className="absolute right-6 top-6 z-40 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                        className="absolute bottom-3 right-3 z-40 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white"
                       >
                         <Camera className="h-3 w-3" /> Đổi ảnh bìa
                       </span>
@@ -1674,7 +1678,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                 </div>
 
                 {/* Iconic Dual Scalloped Crests (Venetian Burgundy + Italian Moss Olive) Directly on Toile Paper */}
-                <div className="relative z-10 mx-auto mt-6 grid max-w-[324px] grid-cols-2 items-center gap-3.5">
+                <div className="relative z-10 mx-auto mt-8 grid max-w-[324px] grid-cols-2 items-center gap-3.5">
                   <div className="relative flex min-h-[146px] flex-col items-center justify-center px-5 py-4 text-center text-[#FAF5EB] drop-shadow-[0_12px_22px_rgba(82,12,24,0.26)]">
                     <ScallopedCrestBackdrop fill="#6F1224" stroke="#E8D2AA" />
                     <p className="relative z-10 text-[8px] font-semibold uppercase tracking-[0.24em] text-[#EBD6AE]">

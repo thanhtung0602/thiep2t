@@ -5348,6 +5348,94 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Tơ Duyên Xanh — Lụa Ngọc Bích & Hoa Rum Trắng (VIP Envelope Flat-Lay Preview) */}
+      {layout === 'vn-to-duyen-xanh-hoa-rum-lua' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
+          style={{
+            backgroundColor: '#FAFBF7',
+            backgroundImage: 'url(/images/to-duyen-xanh/ivory-cotton-seamless.webp)',
+            backgroundSize: '192px 192px',
+            backgroundRepeat: 'repeat',
+          }}
+        >
+          {/* Soft Celadon Morning Glow */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 84% 66% at 50% 48%, rgba(255,255,252,0.68) 0%, rgba(235,243,228,0.24) 65%, rgba(215,227,204,0.34) 100%)',
+            }}
+          />
+
+          {/* Flowing Sage Satin Silk Ribbon Across Lower Backdrop */}
+          <img
+            loading="lazy"
+            decoding="async"
+            src="/images/to-duyen-xanh/sage-silk-ribbon-rgba.webp"
+            alt=""
+            className="pointer-events-none absolute -left-2 bottom-[14%] z-[5] w-[108%] max-w-none object-contain opacity-90"
+          />
+
+          {/* Top Editorial Header */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[5.5px] font-semibold uppercase tracking-[0.28em] text-[#5B7547]">
+              TƠ DUYÊN TRĂM NĂM
+            </p>
+            <p
+              style={{ fontFamily: '"Great Vibes", cursive' }}
+              className={`mt-0.5 leading-tight text-[#283E27] ${compact ? 'text-[13px]' : 'text-[17px]'}`}
+            >
+              {groomName} <span className="text-[0.74em] text-[#6E8559]">&amp;</span> {brideName}
+            </p>
+          </div>
+
+          {/* Centerpiece: Real Photographed Celadon-Sage Cotton Envelope + Pearl Wax Seal + Fresh White Calla Lilies */}
+          <div className="relative z-10 my-auto w-[90%] pt-1">
+            <div className="relative aspect-[1.36/1] w-full">
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/to-duyen-xanh/sage-env-closed-rgba.webp"
+                alt="Phong bì cotton xanh ngọc bích"
+                className="pointer-events-none h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(38,56,34,0.24)]"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/to-duyen-xanh/white-calla-pair-rgba.webp"
+                alt=""
+                style={{ transform: 'rotate(16deg)' }}
+                className="pointer-events-none absolute -right-3 -top-7 z-20 w-[36%] object-contain drop-shadow-[0_6px_12px_rgba(38,54,32,0.18)]"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/to-duyen-xanh/pearl-celadon-wax-seal-rgba.webp"
+                alt=""
+                className={`pointer-events-none absolute left-1/2 top-[62%] z-30 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_4px_8px_rgba(34,50,28,0.34)] ${
+                  compact ? 'h-6 w-6' : 'h-8 w-8'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Date & VIP Pill */}
+          <div className="relative z-10 flex flex-col items-center pb-0.5">
+            <p className="text-[6.5px] font-semibold tracking-[0.22em] text-[#4C6142]">
+              19 · 12 · 2026
+            </p>
+            <span
+              className={`mt-1 inline-flex rounded-full bg-[#5B7547] px-2.5 py-0.5 font-semibold tracking-[0.14em] text-[#FAFBF7] ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              TƠ DUYÊN XANH · VIP
+            </span>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-to-duyen-xanh-hoa-rum-lua': {
+    styleLabel: 'Giấy Cotton Kem Sứ • Tơ Duyên Xanh & Hoa Rum Trắng VIP',
+    isDark: false,
+    paperBg: '#FAFBF7',
+    paperBgSecondary: '#F3F6EE',
+    paperBgImageUrl: '/images/to-duyen-xanh/ivory-cotton-seamless.webp',
+    inkPrimary: '#283E27',
+    inkSecondary: '#465643',
+    inkMuted: '#6A7A64',
+    accentColor: '#5B7547',
+    goldFoilColor: '#8CA375',
+    borderColor: '#D4DEC9',
+    frameStyle: 'olive-botanical',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Tơ Duyên Xanh',
+  },
   'vn-o-liu-nhung-do-italian-old-money': {
     styleLabel: 'Giấy Toile Chim Hoa • Hương Lụa Ô-Liu & Đỏ Rượu VIP',
     isDark: false,

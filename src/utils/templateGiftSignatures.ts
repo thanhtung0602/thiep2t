@@ -1048,6 +1048,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Lụa Ô-Liu & Dấu Sáp Đỏ Rượu',
     ctaLabel: 'Mở Mã QR Mừng Cưới',
   },
+  'vn-to-duyen-xanh-hoa-rum-lua': {
+    vessel: 'red-packet-curved',
+    palette: 'sage-botanical',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Mừng Cưới Hoa Rum & Lụa Xanh',
+    ctaLabel: 'Nhấn Để Mở Mã QR Mừng Cưới',
+  },
 };
 
 export function resolveTemplateGiftSignature(

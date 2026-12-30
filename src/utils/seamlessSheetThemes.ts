@@ -1886,6 +1886,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#2F2A22',
     footerAccentHex: '#6F1224',
   },
+  'vn-to-duyen-xanh-hoa-rum-lua': {
+    label: 'Tơ Duyên Xanh — Lụa Ngọc Bích & Hoa Rum Trắng VIP',
+    texture: 'porcelain-minimal',
+    marginFrame: 'organic-deckle',
+    divider: 'botanical-sprig',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#DCE6D4',
+    sheetGradient: 'linear-gradient(180deg, #FAFBF7 0%, #F7F9F2 54%, #F4F7EE 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 86% 12%, rgba(110,133,89,0.12) 0%, transparent 48%), radial-gradient(circle at 14% 62%, rgba(182,152,94,0.07) 0%, transparent 48%)',
+    patternStrokeHex: '#D1DCC6',
+    accentHex: '#5B7547',
+    softSurfaceBg: 'rgba(250, 251, 247, 0.85)',
+    softBorderHex: 'rgba(110, 133, 89, 0.26)',
+    footerTextHex: '#283E27',
+    footerAccentHex: '#5B7547',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

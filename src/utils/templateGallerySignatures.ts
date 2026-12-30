@@ -1226,6 +1226,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Italian Old Money • Villa Olive',
     intervalMs: 4400,
   },
+  'vn-to-duyen-xanh-hoa-rum-lua': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Tơ Duyên Xanh • Hoa Rum Trắng',
+    intervalMs: 4300,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1280,6 +1288,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-lua-nang-nhan-kim-cuong': 'editorial-masonry-grid',
   'vn-so-tay-ve-tay-lets-get-married': 'polaroid-scrapbook-wall',
   'vn-o-liu-nhung-do-italian-old-money': 'editorial-masonry-grid',
+  'vn-to-duyen-xanh-hoa-rum-lua': 'coverflow-3d',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

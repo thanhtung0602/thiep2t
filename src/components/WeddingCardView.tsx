@@ -109,6 +109,7 @@ import { SaveOurDatePearlCardView } from './SaveOurDatePearlCardView';
 import { LuaNangRingCardView } from './LuaNangRingCardView';
 import { SketchbookLoveCardView } from './SketchbookLoveCardView';
 import { ItalianOliveVelvetCardView } from './ItalianOliveVelvetCardView';
+import { ToDuyenXanhCardView } from './ToDuyenXanhCardView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2744,6 +2745,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((rawPr
     props.card.templateName === 'Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối'
   ) {
     return <QuartzAgatePearlCardView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-to-duyen-xanh-hoa-rum-lua' ||
+    props.card.templateName === 'Tơ Duyên Xanh — Lụa Ngọc Bích & Hoa Rum Trắng'
+  ) {
+    return <ToDuyenXanhCardView {...props} />;
   }
 
   if (

@@ -183,6 +183,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-lua-nang-nhan-kim-cuong': 'architectural-arch',
   'vn-so-tay-ve-tay-lets-get-married': 'editorial-newspaper',
   'vn-o-liu-nhung-do-italian-old-money': 'botanical-garden',
+  'vn-to-duyen-xanh-hoa-rum-lua': 'botanical-garden',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

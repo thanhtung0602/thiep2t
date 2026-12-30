@@ -255,6 +255,7 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-lua-nang-nhan-kim-cuong',
   'vn-so-tay-ve-tay-lets-get-married',
   'vn-o-liu-nhung-do-italian-old-money',
+  'vn-to-duyen-xanh-hoa-rum-lua',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [

@@ -94,13 +94,22 @@ const BSR_KEYFRAMES = `
   72% { transform: translate3d(175%, 0, 0) rotate(22deg); opacity: 0; }
 }
 @keyframes bsrSealHalo {
-  0%, 100% { transform: scale(0.96); opacity: 0.28; }
-  50% { transform: scale(1.1); opacity: 0.65; }
+  0%, 100% { transform: scale(0.95); opacity: 0.28; }
+  50% { transform: scale(1.12); opacity: 0.65; }
+}
+@keyframes bsrRippleWave {
+  0% { transform: scale(0.6); opacity: 0.65; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 @keyframes bsrMoteDrift {
   0% { transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg); opacity: 0; }
   22% { opacity: 0.85; }
   100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.95) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes bsrSilkSparkleRise {
+  0% { transform: translate3d(0, 12px, 0) scale(0.5); opacity: 0; }
+  30% { opacity: 0.78; }
+  100% { transform: translate3d(var(--sx), -78px, 0) scale(1); opacity: 0; }
 }
 @keyframes bsrAmbientDust {
   0%, 100% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.24; }
@@ -113,12 +122,20 @@ const BSR_KEYFRAMES = `
 `;
 
 const UNSEAL_MOTES = [
-  { dx: '-88px', dy: '-60px', rot: '-26deg', w: 7, h: 4, color: '#E8B5C4', delay: 20 },
-  { dx: '90px', dy: '-54px', rot: '32deg', w: 6.5, h: 4, color: '#9BA989', delay: 45 },
-  { dx: '-104px', dy: '14px', rot: '-40deg', w: 7.5, h: 3.8, color: '#6E1938', delay: 65 },
-  { dx: '96px', dy: '18px', rot: '38deg', w: 7, h: 3.8, color: '#F6E4E8', delay: 55 },
-  { dx: '-52px', dy: '-82px', rot: '-18deg', w: 5.5, h: 5.5, color: '#D498AA', delay: 35 },
-  { dx: '54px', dy: '-76px', rot: '22deg', w: 5.5, h: 5.5, color: '#B3C0A1', delay: 80 },
+  { dx: '-94px', dy: '-62px', rot: '-26deg', w: 7, h: 4, color: '#E8B5C4', delay: 20 },
+  { dx: '96px', dy: '-58px', rot: '32deg', w: 6.5, h: 4, color: '#9BA989', delay: 45 },
+  { dx: '-108px', dy: '14px', rot: '-40deg', w: 7.5, h: 3.8, color: '#6E1938', delay: 65 },
+  { dx: '102px', dy: '18px', rot: '38deg', w: 7, h: 3.8, color: '#F6E4E8', delay: 55 },
+  { dx: '-54px', dy: '-86px', rot: '-18deg', w: 5.5, h: 5.5, color: '#D498AA', delay: 35 },
+  { dx: '56px', dy: '-80px', rot: '22deg', w: 5.5, h: 5.5, color: '#B3C0A1', delay: 80 },
+];
+
+const FAN_SPARKLES = [
+  { left: '18%', top: '42%', sx: '-16px', size: 5, delay: 80, color: '#F7E7EC' },
+  { left: '34%', top: '34%', sx: '-8px', size: 4, delay: 210, color: '#E5B2C2' },
+  { left: '50%', top: '28%', sx: '4px', size: 5.5, delay: 140, color: '#FFF8FA' },
+  { left: '66%', top: '35%', sx: '12px', size: 4, delay: 280, color: '#C2CFAF' },
+  { left: '82%', top: '43%', sx: '18px', size: 5, delay: 160, color: '#E5B2C2' },
 ];
 
 const AMBIENT_DUST = [
@@ -611,13 +628,13 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
 
       setStage('unsealing');
       stageTimersRef.current.push(
-        window.setTimeout(() => setStage('flap-open'), 680),
-        window.setTimeout(() => setStage('card-rise'), 1380),
-        window.setTimeout(() => setStage('reveal'), 2780),
+        window.setTimeout(() => setStage('flap-open'), 780),
+        window.setTimeout(() => setStage('card-rise'), 1520),
+        window.setTimeout(() => setStage('reveal'), 3080),
         window.setTimeout(() => {
           setStage('opened');
           onEnvelopeOpenChange?.(true);
-        }, 3650)
+        }, 3950)
       );
     }, [
       stage,
@@ -1910,12 +1927,12 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
                 />
               ))}
 
-            {/* Top Couple Announcement on Cover */}
+            {/* Top Couple Announcement on Cover (Fades cleanly out as soon as ribbon unties so zero text clashes behind open envelope) */}
             <div
-              className="relative z-20 mb-5 max-w-[340px] transition-all duration-700"
+              className="relative z-20 mb-4 max-w-[340px] transition-all duration-500"
               style={{
-                opacity: areCardsRising ? 0.12 : 1,
-                transform: areCardsRising ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
+                opacity: isSealLifted ? 0 : 1,
+                transform: isSealLifted ? 'translate3d(0, -14px, 0)' : 'translate3d(0, 0, 0)',
               }}
             >
               <p className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#7C8C68]">
@@ -1937,133 +1954,194 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
               </p>
             </div>
 
-            {/* CENTERPIECE: REAL PHOTOGRAPHED PLEATED BLUSH SILK ENVELOPE + WINE SWAN WAX SEAL */}
-            <div className="relative z-20 mx-auto w-full max-w-[332px]">
-              {/* Layer A: Closed Pleated Blush Silk Envelope */}
+            {/* CENTERPIECE STAGE (Strictly Flexbox-Centered — Zero Tailwind translate + inline transform stacking bug!) */}
+            <div className="relative z-20 mx-auto flex h-[380px] w-full max-w-[336px] items-center justify-center sm:h-[410px]">
+              {/* Layer A: Closed Pleated Blush Silk Envelope Wrapped in Sheer Wine Silk Ribbon + Twin-Swans Wax Seal */}
               <div
-                className="relative mx-auto aspect-[760/568] w-full transition-all duration-[820ms]"
+                className="absolute inset-0 flex items-center justify-center transition-all duration-[880ms]"
                 style={{
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   opacity: isOpenEnvelopeVisible ? 0 : 1,
                   transform: isOpenEnvelopeVisible
-                    ? 'translate3d(0, 18px, 0) scale(0.985)'
+                    ? 'translate3d(0, 18px, 0) scale(0.97)'
                     : 'translate3d(0, 0, 0) scale(1)',
+                  pointerEvents: isOpenEnvelopeVisible ? 'none' : 'auto',
                 }}
               >
-                <img
-                  src={ENV_CLOSED_IMG}
-                  alt="Phong bì lụa hồng gấp nếp"
-                  className="h-full w-full object-contain drop-shadow-[0_22px_36px_rgba(74,24,42,0.26)]"
-                />
+                <div className="relative aspect-[760/568] w-full">
+                  <img
+                    src={ENV_CLOSED_IMG}
+                    alt="Phong bì lụa hồng gấp nếp"
+                    className="h-full w-full object-contain drop-shadow-[0_22px_36px_rgba(74,24,42,0.24)]"
+                  />
 
-                {/* Flat letterpress couple monogram printed onto silk flap (mix-blend-mode: multiply, zero 3D!) */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    fontFamily: headingFontCss,
-                    mixBlendMode: 'multiply',
-                  }}
-                  className="pointer-events-none absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 text-base font-medium italic tracking-[0.22em] text-[#6E1938]/85"
-                >
-                  {monogramText}
-                </span>
+                  {/* Sheer Rose-Wine Silk Ribbon Band Wrapping the Envelope — Unties & Glides Outward Left/Right! */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-[56%] z-20 flex h-[22px] -translate-y-1/2 items-center overflow-visible"
+                  >
+                    {/* Left Silk Ribbon Half */}
+                    <div
+                      className="h-full flex-1"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(145,42,78,0.22) 0%, rgba(110,25,56,0.58) 48%, rgba(86,16,42,0.42) 100%)',
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255,236,242,0.45), 0 4px 10px rgba(66,23,40,0.16)',
+                        transition:
+                          'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease-out',
+                        transform: isSealLifted
+                          ? 'translate3d(-72%, 6px, 0) rotate(-4deg)'
+                          : 'translate3d(0, 0, 0)',
+                        opacity: isSealLifted ? 0 : 1,
+                      }}
+                    />
+                    {/* Right Silk Ribbon Half */}
+                    <div
+                      className="h-full flex-1"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(145,42,78,0.22) 0%, rgba(110,25,56,0.58) 48%, rgba(86,16,42,0.42) 100%)',
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255,236,242,0.45), 0 4px 10px rgba(66,23,40,0.16)',
+                        transition:
+                          'transform 760ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease-out',
+                        transform: isSealLifted
+                          ? 'translate3d(72%, 6px, 0) rotate(4deg)'
+                          : 'translate3d(0, 0, 0)',
+                        opacity: isSealLifted ? 0 : 1,
+                      }}
+                    />
+                  </div>
 
-                {/* Interactive Deep Wine-Burgundy Twin-Swans Wax Seal Button */}
-                <button
-                  type="button"
-                  onClick={handleOpenEnvelope}
-                  disabled={stage !== 'sealed' || (requiresPin && !pinUnlocked)}
-                  aria-label="Chạm dấu sáp thiên nga để mở thiệp cưới"
-                  className="group absolute left-1/2 top-[56%] z-30 flex h-[86px] w-[86px] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1938]"
-                  style={{
-                    transition:
-                      'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 580ms ease-out',
-                    transform: isSealLifted
-                      ? 'translate3d(52px, -64px, 0) scale(0.82) rotate(14deg)'
-                      : 'translate3d(0, 0, 0) scale(1)',
-                    opacity: isSealLifted ? 0 : 1,
-                  }}
-                >
-                  {!reducedMotion && stage === 'sealed' && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-2 rounded-full border border-[#6E1938]/40"
-                      style={{ animation: 'bsrSealHalo 2.8s ease-in-out infinite' }}
-                    />
-                  )}
-                  <span className="relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-full transition-transform duration-300 group-hover:scale-[1.05] group-active:scale-95">
-                    <img
-                      src={WINE_SWAN_SEAL_IMG}
-                      alt="Dấu sáp đỏ rượu đôi thiên nga"
-                      className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(58,12,28,0.44)]"
-                    />
-                    {!reducedMotion && stage === 'sealed' && (
+                  {/* Flat letterpress couple monogram printed onto silk flap (mix-blend-mode: multiply, zero 3D!) */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      fontFamily: headingFontCss,
+                      mixBlendMode: 'multiply',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 top-[30%] text-center text-base font-medium italic tracking-[0.22em] text-[#6E1938]/85"
+                  >
+                    {monogramText}
+                  </span>
+
+                  {/* Interactive Deep Wine-Burgundy Twin-Swans Wax Seal (Flexbox-Centered Wrapper -> Clean Transform!) */}
+                  <div className="pointer-events-none absolute inset-x-0 top-[56%] z-30 flex -translate-y-1/2 items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={handleOpenEnvelope}
+                      disabled={stage !== 'sealed' || (requiresPin && !pinUnlocked)}
+                      aria-label="Chạm dấu sáp thiên nga để tháo dải lụa mở thiệp"
+                      className="pointer-events-auto group relative flex h-[88px] w-[88px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E1938]"
+                      style={{
+                        transition:
+                          'transform 720ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease-out',
+                        transform: isSealLifted
+                          ? 'translate3d(0, -44px, 0) scale(0.76) rotate(-10deg)'
+                          : 'translate3d(0, 0, 0) scale(1)',
+                        opacity: isSealLifted ? 0 : 1,
+                      }}
+                    >
+                      {!reducedMotion && stage === 'sealed' && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-2 rounded-full border border-[#6E1938]/40"
+                          style={{ animation: 'bsrSealHalo 2.8s ease-in-out infinite' }}
+                        />
+                      )}
+                      <span className="relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-full transition-transform duration-300 group-hover:scale-[1.06] group-active:scale-95">
+                        <img
+                          src={WINE_SWAN_SEAL_IMG}
+                          alt="Dấu sáp đỏ rượu đôi thiên nga"
+                          className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(58,12,28,0.44)]"
+                        />
+                        {!reducedMotion && stage === 'sealed' && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                            style={{ animation: 'bsrSealGleam 4.2s ease-in-out infinite' }}
+                          />
+                        )}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Soft Expanding Ripple & Silk Pearl Unseal Motes */}
+                  {isSealLifted && !reducedMotion && (
+                    <div className="pointer-events-none absolute inset-x-0 top-[56%] z-40 flex -translate-y-1/2 items-center justify-center">
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-                        style={{ animation: 'bsrSealGleam 4.2s ease-in-out infinite' }}
+                        className="absolute h-16 w-16 rounded-full border border-[#C996A6]/75"
+                        style={{ animation: 'bsrRippleWave 900ms ease-out forwards' }}
                       />
-                    )}
-                  </span>
-                </button>
-
-                {/* Delicate silk & pearl unseal motes */}
-                {isSealLifted &&
-                  !reducedMotion &&
-                  UNSEAL_MOTES.map((m, idx) => (
-                    <span
-                      key={idx}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-[56%] z-40 rounded-full"
-                      style={
-                        {
-                          width: m.w,
-                          height: m.h,
-                          backgroundColor: m.color,
-                          '--dx': m.dx,
-                          '--dy': m.dy,
-                          '--rot': m.rot,
-                          animation: `bsrMoteDrift 1150ms cubic-bezier(0.22,1,0.36,1) ${m.delay}ms forwards`,
-                        } as React.CSSProperties
-                      }
-                    />
-                  ))}
+                      {UNSEAL_MOTES.map((m, idx) => (
+                        <span
+                          key={idx}
+                          aria-hidden="true"
+                          className="absolute rounded-full"
+                          style={
+                            {
+                              width: m.w,
+                              height: m.h,
+                              backgroundColor: m.color,
+                              '--dx': m.dx,
+                              '--dy': m.dy,
+                              '--rot': m.rot,
+                              animation: `bsrMoteDrift 1150ms cubic-bezier(0.22,1,0.36,1) ${m.delay}ms forwards`,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Layer B: Real Open Pleated Blush Silk Envelope Sandwiching Rising Groom/Bride Polaroids + Card */}
+              {/* Layer B: Perfectly Centered Open Pleated Blush Silk Envelope + Creative Trio Photo Fan (ZERO 3D Name Card!) */}
               <div
                 aria-hidden={!isOpenEnvelopeVisible}
-                className="pointer-events-none absolute left-1/2 top-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2 transition-all duration-[900ms]"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-[950ms]"
                 style={{
                   transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   opacity: isOpenEnvelopeVisible ? (isFadingOut ? 0 : 1) : 0,
                   transform: isFadingOut
-                    ? 'translate3d(-50%, -40%, 0) scale(0.97)'
+                    ? 'translate3d(0, 22px, 0) scale(0.97)'
                     : isOpenEnvelopeVisible
-                      ? 'translate3d(-50%, -50%, 0) scale(1)'
-                      : 'translate3d(-50%, -46%, 0) scale(0.95)',
+                      ? 'translate3d(0, 14px, 0) scale(1)'
+                      : 'translate3d(0, 26px, 0) scale(0.94)',
                 }}
               >
-                <div className="relative aspect-[720/912] w-full">
-                  {/* Back open flap with vintage French Toile lining */}
+                <div className="relative aspect-[720/912] w-[86%]">
+                  {/* Soft Warm Champagne-Blush Glow Radiating Out of Open French Toile Pocket */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[10%] top-[14%] z-[15] h-[44%] rounded-full bg-[radial-gradient(circle,rgba(255,248,250,0.92)_0%,rgba(235,190,204,0.38)_54%,transparent_76%)] blur-xl transition-opacity duration-1000"
+                    style={{ opacity: areCardsRising ? 0.9 : 0.25 }}
+                  />
+
+                  {/* Back Open Flap with Vintage French Toile Lining */}
                   <img
                     src={ENV_OPEN_BACK_IMG}
                     alt=""
                     className="absolute inset-0 z-10 h-full w-full object-contain"
                   />
 
-                  {/* Left Rising Polaroid: Groom (live synced!) */}
+                  {/* Left Rising Fine-Art Photo Print: Chú Rể (Live Synced!) */}
                   <div
-                    className="absolute left-[11%] top-[32%] z-20 w-[34%] rounded-[2px] border-[3px] border-[#FFFDFD] bg-[#FFFDFD] pb-3 shadow-[0_14px_26px_-10px_rgba(66,23,40,0.35)]"
+                    className="absolute left-[8%] top-[35%] z-20 w-[37%] rounded-[2px] border-[3px] border-[#FFFDFD] bg-[#FFFDFD] pb-2.5 shadow-[0_14px_26px_-10px_rgba(66,23,40,0.3)]"
                     style={{
-                      transition: 'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), opacity 800ms ease',
-                      transform: areCardsRising
-                        ? 'translate3d(-12px, -54px, 0) rotate(-10deg)'
-                        : 'translate3d(14px, 34px, 0) rotate(-3deg)',
+                      transition:
+                        'transform 1250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 850ms ease',
+                      transform: isFadingOut
+                        ? 'translate3d(-24px, -96px, 0) rotate(-14deg)'
+                        : areCardsRising
+                          ? 'translate3d(-18px, -68px, 0) rotate(-13deg)'
+                          : 'translate3d(24px, 34px, 0) rotate(-3deg)',
                       opacity: areCardsRising ? 1 : 0,
                     }}
                   >
-                    <div className="aspect-[4/4.6] overflow-hidden bg-[#F5E6EA]">
+                    <div className="aspect-[4/4.8] overflow-hidden bg-[#F5E6EA]">
                       {groomAvatar && (
                         <img
                           src={groomAvatar}
@@ -2074,19 +2152,21 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
                     </div>
                   </div>
 
-                  {/* Right Rising Polaroid: Bride (live synced!) */}
+                  {/* Right Rising Fine-Art Photo Print: Cô Dâu (Live Synced!) */}
                   <div
-                    className="absolute right-[11%] top-[32%] z-20 w-[34%] rounded-[2px] border-[3px] border-[#FFFDFD] bg-[#FFFDFD] pb-3 shadow-[0_14px_26px_-10px_rgba(66,23,40,0.35)]"
+                    className="absolute right-[8%] top-[35%] z-20 w-[37%] rounded-[2px] border-[3px] border-[#FFFDFD] bg-[#FFFDFD] pb-2.5 shadow-[0_14px_26px_-10px_rgba(66,23,40,0.3)]"
                     style={{
                       transition:
-                        'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1) 90ms, opacity 800ms ease 90ms',
-                      transform: areCardsRising
-                        ? 'translate3d(12px, -50px, 0) rotate(10deg)'
-                        : 'translate3d(-14px, 34px, 0) rotate(3deg)',
+                        'transform 1280ms cubic-bezier(0.22, 1, 0.36, 1) 80ms, opacity 850ms ease 80ms',
+                      transform: isFadingOut
+                        ? 'translate3d(24px, -96px, 0) rotate(14deg)'
+                        : areCardsRising
+                          ? 'translate3d(18px, -68px, 0) rotate(13deg)'
+                          : 'translate3d(-24px, 34px, 0) rotate(3deg)',
                       opacity: areCardsRising ? 1 : 0,
                     }}
                   >
-                    <div className="aspect-[4/4.6] overflow-hidden bg-[#F5E6EA]">
+                    <div className="aspect-[4/4.8] overflow-hidden bg-[#F5E6EA]">
                       {brideAvatar && (
                         <img
                           src={brideAvatar}
@@ -2097,42 +2177,75 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
                     </div>
                   </div>
 
-                  {/* Center Rising Blush-Ivory Keepsake Card */}
-                  <div
-                    className="absolute left-1/2 top-[30%] z-[25] w-[58%] -translate-x-1/2 rounded-t-[26px] border border-[#D498AA] bg-[#FAF3F4] px-3 py-4 text-center shadow-[0_16px_30px_-12px_rgba(66,23,40,0.36)]"
-                    style={{
-                      transition:
-                        'transform 1200ms cubic-bezier(0.22, 1, 0.36, 1) 140ms, opacity 820ms ease 140ms',
-                      transform: areCardsRising
-                        ? 'translate3d(-50%, -68px, 0)'
-                        : 'translate3d(-50%, 28px, 0)',
-                      opacity: areCardsRising ? 1 : 0,
-                    }}
-                  >
-                    <RoseSilkIcon name="swans" className="mx-auto h-5 w-10 text-[#6E1938]" />
-                    <p
-                      style={{ fontFamily: scriptFontCss }}
-                      className="mt-1 text-lg leading-[1.35] text-[#6E1938]"
-                    >
-                      {groomShort} &amp; {brideShort}
-                    </p>
-                    <p className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#7C8C68]">
-                      {formattedDotDate}
-                    </p>
-                  </div>
+                  {/* Center Arched Hero Couple Photograph — Pure Fine-Art Photo, ZERO 3D Name Card! */}
+                  {heroPhoto && (
+                    <div className="pointer-events-none absolute inset-x-0 top-[29%] z-[25] flex justify-center">
+                      <div
+                        className="w-[46%] overflow-hidden rounded-t-full border-[3px] border-[#FFFDFD] bg-[#FFFDFD] p-[2px] shadow-[0_18px_34px_-12px_rgba(66,23,40,0.38)]"
+                        style={{
+                          transition:
+                            'transform 1350ms cubic-bezier(0.22, 1, 0.36, 1) 150ms, opacity 900ms ease 150ms',
+                          transform: isFadingOut
+                            ? 'translate3d(0, -112px, 0) scale(1.03)'
+                            : areCardsRising
+                              ? 'translate3d(0, -86px, 0) scale(1)'
+                              : 'translate3d(0, 34px, 0) scale(0.92)',
+                          opacity: areCardsRising ? 1 : 0,
+                        }}
+                      >
+                        <div className="aspect-[3/3.85] overflow-hidden rounded-t-full bg-[#F5E6EA]">
+                          <img
+                            src={heroPhoto}
+                            alt={`${groomShort} & ${brideShort}`}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-                  {/* Foreground Pleated Blush Silk Pocket masking the lower half naturally! */}
+                  {/* Rising Silk Pearl Light Sparkles Accompanying the Photo Fan */}
+                  {areCardsRising &&
+                    !reducedMotion &&
+                    FAN_SPARKLES.map((sp, idx) => (
+                      <span
+                        key={idx}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute z-[35] rounded-full"
+                        style={
+                          {
+                            left: sp.left,
+                            top: sp.top,
+                            width: sp.size,
+                            height: sp.size,
+                            backgroundColor: sp.color,
+                            boxShadow: '0 0 8px rgba(255,248,250,0.85)',
+                            '--sx': sp.sx,
+                            animation: `bsrSilkSparkleRise 1600ms cubic-bezier(0.22,1,0.36,1) ${sp.delay}ms forwards`,
+                          } as React.CSSProperties
+                        }
+                      />
+                    ))}
+
+                  {/* Foreground Pleated Blush Silk Pocket Masking the Lower Photo Edges Naturally! */}
                   <img
                     src={ENV_OPEN_POCKET_IMG}
                     alt=""
-                    className="absolute inset-0 z-30 h-full w-full object-contain drop-shadow-[0_16px_28px_rgba(66,23,40,0.28)]"
+                    className="absolute inset-0 z-30 h-full w-full object-contain drop-shadow-[0_16px_28px_rgba(66,23,40,0.26)]"
                   />
                 </div>
               </div>
             </div>
 
             {/* PIN Unlock Gate (VIP Private Card) or Subtle Open Prompt */}
-            <div className="relative z-20 mt-6 w-full max-w-[310px]">
+            <div
+              className="relative z-20 mt-4 w-full max-w-[310px] transition-all duration-500"
+              style={{
+                opacity: isSealLifted ? 0 : 1,
+                transform: isSealLifted ? 'translate3d(0, 12px, 0)' : 'translate3d(0, 0, 0)',
+                pointerEvents: isSealLifted ? 'none' : 'auto',
+              }}
+            >
               {requiresPin && !pinUnlocked ? (
                 <form onSubmit={handleVerifyPin} className="space-y-2.5">
                   <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#6E1938]">

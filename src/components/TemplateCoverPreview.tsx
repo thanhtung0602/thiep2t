@@ -5128,7 +5128,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* Phong Bì Ô-Liu & Giấy Kem — Olive Paper Editorial (VIP Matte Olive Envelope + Rising Polaroid Preview) */}
+      {/* Phong Bì Ô-Liu & Giấy Kem — Olive Paper Editorial (VIP Photorealistic Olive Cotton Envelope Preview) */}
       {layout === 'vn-phong-bi-o-liu-giay-kem-editorial' && (
         <div
           className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
@@ -5150,70 +5150,60 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             <p className="text-[5.5px] tracking-[0.2em] text-[#66695A]">16 · 05 · 2027</p>
           </div>
 
-          {/* Centerpiece: Matte Olive Paper Open Envelope + Rising Couple Photo + Brass Wax Seal + Pure SVG Rings */}
-          <div className="relative z-10 my-auto w-[86%] pt-2">
-            {/* Pure Inline SVG Intertwined Rings (Zero Box, Zero Flowers) */}
+          {/* Centerpiece: Real Photographed Handmade Olive Cotton Open Envelope + Rising Couple Photo + Champagne Wax Seal */}
+          <div className="relative z-10 my-auto w-[84%]">
             <svg
               viewBox="0 0 36 22"
               fill="none"
               aria-hidden="true"
-              className="pointer-events-none absolute -right-0.5 -top-1 z-30 h-4 w-6 bg-transparent text-[#6E774A]"
+              className="pointer-events-none absolute right-0 top-1 z-40 h-3.5 w-5 bg-transparent text-[#6E774A]"
             >
               <circle cx="13" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.2" />
               <circle cx="22" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.2" />
               <path d="M22 3L24 5L22 6.8L20 5L22 3Z" stroke="#B89B5E" strokeWidth="1" />
             </svg>
 
-            {/* Open Top Triangle + Cream Inner Liner */}
-            <svg
-              viewBox="0 0 220 54"
-              fill="none"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              className="h-[30px] w-full"
-            >
-              <polygon points="0,54 110,2 220,54" fill="#5C653C" />
-              <polygon points="12,54 110,10 208,54" fill="#ECE7DA" />
-            </svg>
-
-            {/* Rising Polaroid Photo Inside Pocket */}
-            <div className="relative z-20 mx-auto -mt-5 aspect-square w-[58%] bg-[#FFFDF9] p-1 shadow-[0_8px_16px_-6px_rgba(38,42,28,0.3)]">
+            <div className="relative aspect-[656/816] w-full">
               <img
                 loading="lazy"
                 decoding="async"
-                src={photo || '/images/vn-wedding/couple-garden-sunlight.webp'}
-                alt={`${groomName} & ${brideName}`}
-                className="h-full w-full object-cover object-top"
+                src="/images/olive-editorial/olive-cream-open-flap-rgba.webp"
+                alt=""
+                style={{ height: '43.14%' }}
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 w-full object-contain"
               />
-            </div>
-
-            {/* Front Matte Olive Pocket + Brass Wax Seal */}
-            <div className="relative z-30 -mt-5 h-[50px] w-full shadow-[0_10px_18px_-8px_rgba(38,44,24,0.38)]">
-              <svg
-                viewBox="0 0 220 74"
-                fill="none"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="h-full w-full"
-              >
-                <polygon points="0,0 110,44 0,74" fill="#6E774A" />
-                <polygon points="220,0 110,44 220,74" fill="#646D42" />
-                <polygon points="0,74 110,32 220,74" fill="#778053" />
-                <polyline
-                  points="0,74 110,32 220,74"
-                  stroke="#E2E5CF"
-                  strokeOpacity="0.42"
-                  strokeWidth="1"
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/olive-editorial/olive-cream-cavity-rgba.webp"
+                alt=""
+                style={{ height: '57.84%' }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full object-contain"
+              />
+              <div className="absolute left-1/2 top-[16%] z-20 aspect-square w-[60%] -translate-x-1/2 rounded-[2px] bg-[#FFFDF9] p-1 shadow-[0_8px_16px_-6px_rgba(38,42,28,0.32)]">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo || '/images/vn-wedding/couple-garden-sunlight.webp'}
+                  alt={`${groomName} & ${brideName}`}
+                  className="h-full w-full object-cover object-top"
                 />
-              </svg>
-              <div
-                aria-hidden="true"
-                style={{
-                  background:
-                    'radial-gradient(circle at 35% 32%, #D7BE84 0%, #B89B5E 58%, #8B6E38 100%)',
-                }}
-                className={`absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#755B2B]/40 shadow-sm ${
-                  compact ? 'h-4 w-4' : 'h-5 w-5'
+              </div>
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/italian-olive-velvet/olive-env-pocket.webp"
+                alt="Phong bì giấy ô-liu thủ công"
+                style={{ height: '57.84%' }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-30 w-full object-contain drop-shadow-[0_10px_16px_rgba(36,42,22,0.26)]"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/champagne-classic/champagne-wax-seal-rgba.webp"
+                alt=""
+                className={`pointer-events-none absolute left-1/2 top-[80%] z-40 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_4px_7px_rgba(36,28,12,0.36)] ${
+                  compact ? 'h-5 w-5' : 'h-7 w-7'
                 }`}
               />
             </div>
@@ -5221,7 +5211,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
 
           {/* Minimalist Paper Music Bar + VIP Pill */}
           <div className="relative z-10 flex w-full flex-col items-center pb-0.5">
-            <div className="mb-1.5 flex w-[62%] items-center gap-1 opacity-75">
+            <div className="mb-1 flex w-[62%] items-center gap-1 opacity-75">
               <span className="h-[1px] flex-1 bg-[#2C2E24]/35" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#2C2E24]" />
               <span className="h-[1px] flex-1 bg-[#2C2E24]/20" />

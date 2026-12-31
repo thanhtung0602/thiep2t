@@ -29,6 +29,7 @@ import { SubElementControls } from './EditableSlot';
 import { CalendarDateSelection } from './EventCalendarCard';
 import { InteractiveBlockControls, InteractiveSectionBlock } from './InteractiveSectionBlock';
 import { OfficialSpotifyDock } from './OfficialSpotifyDock';
+import { SmartCoupleNames } from './SmartCoupleNames';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { UniversalTextEditLayer, useAutoTextSync } from './UniversalTextEditLayer';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
@@ -60,6 +61,53 @@ const DEMO_GALLERY = [
   '/images/vn-wedding/couple-studio-ivory.webp',
   '/images/vn-wedding/couple-aodai-ivory.webp',
   '/images/vn-wedding/couple-dalat-pine.webp',
+];
+
+// Real studio-photographed handmade olive cotton paper envelope & antique champagne wax seal layers
+const OLIVE_ENV_CLOSED_IMG = '/images/italian-olive-velvet/olive-env-closed.webp';
+const OLIVE_ENV_FLAP_CLOSED_IMG = '/images/italian-olive-velvet/olive-env-flap.webp';
+const OLIVE_ENV_POCKET_IMG = '/images/italian-olive-velvet/olive-env-pocket.webp';
+const OLIVE_CREAM_OPEN_FLAP_IMG = '/images/olive-editorial/olive-cream-open-flap-rgba.webp';
+const OLIVE_CREAM_CAVITY_IMG = '/images/olive-editorial/olive-cream-cavity-rgba.webp';
+const CHAMPAGNE_WAX_SEAL_IMG = '/images/champagne-classic/champagne-wax-seal-rgba.webp';
+
+const OLIVE_ENVELOPE_KEYFRAMES = `
+@keyframes opeSealGleam {
+  0%, 100% { transform: translate3d(-135%, 0, 0) rotate(22deg); opacity: 0; }
+  42% { opacity: 0.48; }
+  72% { transform: translate3d(175%, 0, 0) rotate(22deg); opacity: 0; }
+}
+@keyframes opeSealHalo {
+  0%, 100% { transform: scale(0.97); opacity: 0.26; }
+  50% { transform: scale(1.1); opacity: 0.62; }
+}
+@keyframes opeMoteFloat {
+  0% { transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg); opacity: 0; }
+  22% { opacity: 0.78; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(0.95) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes opeAmbientDust {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.2; }
+  50% { transform: translate3d(5px, -10px, 0) scale(1.06); opacity: 0.52; }
+}
+`;
+
+const UNSEAL_PAPER_MOTES = [
+  { dx: '-78px', dy: '-54px', rot: '-26deg', w: 6.5, h: 4, color: '#D8C394', delay: 20 },
+  { dx: '82px', dy: '-48px', rot: '32deg', w: 6, h: 3.5, color: '#848C61', delay: 40 },
+  { dx: '-94px', dy: '12px', rot: '-42deg', w: 7, h: 3.5, color: '#EFE8D6', delay: 65 },
+  { dx: '90px', dy: '16px', rot: '38deg', w: 6.5, h: 3.5, color: '#B89B5E', delay: 55 },
+  { dx: '-46px', dy: '-76px', rot: '-18deg', w: 5, h: 5, color: '#F6F1E5', delay: 35 },
+  { dx: '48px', dy: '-72px', rot: '22deg', w: 5, h: 5, color: '#9BA379', delay: 75 },
+];
+
+const AMBIENT_PAPER_DUST = [
+  { left: '12%', top: '16%', size: 4, dur: 6.4, delay: 0.2 },
+  { left: '86%', top: '20%', size: 3.5, dur: 6.8, delay: 1.1 },
+  { left: '16%', top: '73%', size: 3.5, dur: 5.9, delay: 1.5 },
+  { left: '84%', top: '70%', size: 4, dur: 6.2, delay: 0.6 },
+  { left: '23%', top: '38%', size: 3, dur: 7.0, delay: 1.8 },
+  { left: '77%', top: '44%', size: 3, dur: 6.5, delay: 0.9 },
 ];
 
 const DEFAULT_OLIVE_DRESS_SWATCHES = ['#2C2E24', '#6E774A', '#B89B5E', '#EFEADF'];
@@ -450,44 +498,6 @@ const OliveEditorialIcon: React.FC<{
 };
 
 /* ============================================================================
-   EMBOSSED ANTIQUE BRASS-GOLD WAX SEAL (FLAT LETTERPRESS — ZERO 3D CARTOON!)
-   ============================================================================ */
-const BrassWaxSealEmblem: React.FC<{
-  monogram?: string;
-  sizeClass?: string;
-}> = ({ monogram, sizeClass = 'h-14 w-14' }) => (
-  <div
-    aria-hidden="true"
-    style={{
-      background:
-        'radial-gradient(circle at 36% 32%, #D7BE84 0%, #B89B5E 52%, #92763E 92%, #7D6332 100%)',
-      boxShadow:
-        '0 8px 18px -6px rgba(42, 44, 30, 0.38), inset 0 1px 1.5px rgba(255, 248, 228, 0.55), inset 0 -2px 3px rgba(78, 58, 24, 0.45)',
-    }}
-    className={`relative flex items-center justify-center rounded-full ${sizeClass}`}
-  >
-    <div className="flex h-[78%] w-[78%] items-center justify-center rounded-full border border-[#755B2B]/45 shadow-[inset_0_1px_2px_rgba(68,50,18,0.38)]">
-      {monogram ? (
-        <span
-          style={{
-            fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
-            mixBlendMode: 'multiply',
-          }}
-          className="select-none text-[11px] font-semibold tracking-[0.14em] text-[#4E3B18]"
-        >
-          {monogram}
-        </span>
-      ) : (
-        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-[#4E3B18]">
-          <circle cx="9.5" cy="12.5" r="4.8" stroke="currentColor" strokeWidth="1.35" />
-          <circle cx="14.8" cy="12.5" r="4.8" stroke="currentColor" strokeWidth="1.35" />
-        </svg>
-      )}
-    </div>
-  </div>
-);
-
-/* ============================================================================
    GENTLE PAPER SCROLL REVEAL (ONLY TRANSFORM + OPACITY, REDUCED-MOTION SAFE)
    ============================================================================ */
 const PaperScrollReveal: React.FC<{
@@ -589,25 +599,22 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
     );
 
     // ------------------------------------------------------------------------
-    // 5-LAYER REALISTIC PHYSICAL ENVELOPE CHOREOGRAPHY (~1.42s, ZERO 3D CARTOON)
-    // Phases: sealed -> sealPress -> flapOpen -> cardRise (past 90°, z-index drops) -> dissolve -> open
+    // PHOTOREALISTIC 2D FLAT-LAY OLIVE COTTON ENVELOPE RITUAL (~3.58s, GENTLE & ZERO 3D!)
+    // Phases: sealed -> unseal -> unfold -> emerge -> dissolve -> open
     // ------------------------------------------------------------------------
     const [openPhase, setOpenPhase] = useState<
-      'sealed' | 'sealPress' | 'flapOpen' | 'cardRise' | 'dissolve' | 'open'
+      'sealed' | 'unseal' | 'unfold' | 'emerge' | 'dissolve' | 'open'
     >(() => (envelopeOpenExternal ? 'open' : 'sealed'));
     const openTimersRef = useRef<number[]>([]);
 
     const isOpen = openPhase === 'open';
-    const isSealPressed = openPhase !== 'sealed';
-    const isFlapRotating =
-      openPhase === 'flapOpen' ||
-      openPhase === 'cardRise' ||
+    const isUnsealing = openPhase !== 'sealed';
+    const isUnfolded =
+      openPhase === 'unfold' ||
+      openPhase === 'emerge' ||
       openPhase === 'dissolve' ||
       openPhase === 'open';
-    // Only drop flap z-index behind inner card AFTER crossing ~90° rotation
-    const isFlapPast90 =
-      openPhase === 'cardRise' || openPhase === 'dissolve' || openPhase === 'open';
-    const isCardRising = openPhase === 'cardRise' || openPhase === 'dissolve';
+    const isEmerging = openPhase === 'emerge' || openPhase === 'dissolve';
     const isDissolving = openPhase === 'dissolve';
 
     const clearOpenTimers = useCallback(() => {
@@ -772,6 +779,19 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
 
     const galleryPhotos = useMemo(() => galleryEntries.map((e) => e.url), [galleryEntries]);
 
+    // Live Groom & Bride Polaroid Portraits Inside Envelope (syncs with avatarUrl -> heroPhoto/gallery)
+    const envelopeGroomPhoto =
+      card.groom?.avatarUrl?.trim() ||
+      heroPhoto ||
+      galleryPhotos[0] ||
+      (isDemo ? '/images/vn-wedding/groom-vest-ivory.webp' : '');
+    const envelopeBridePhoto =
+      card.bride?.avatarUrl?.trim() ||
+      galleryPhotos[1] ||
+      galleryPhotos[0] ||
+      heroPhoto ||
+      (isDemo ? '/images/vn-wedding/bride-gown-classic.webp' : '');
+
     const lightboxPhotos = useMemo(() => {
       const list: string[] = [];
       if (heroPhoto) list.push(heroPhoto);
@@ -930,7 +950,7 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
     });
 
     // ------------------------------------------------------------------------
-    // REALISTIC 5-LAYER ENVELOPE OPEN TRIGGER (~1.42s, Reduced-Motion = 200ms)
+    // GENTLE, UNHURRIED FLAT-LAY ENVELOPE OPENING (~3.58s, ZERO 3D, Reduced-Motion = 260ms)
     // ------------------------------------------------------------------------
     const handleOpenEnvelope = useCallback(() => {
       if (openPhase !== 'sealed') return;
@@ -952,20 +972,24 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
         const tFast = window.setTimeout(() => {
           setOpenPhase('open');
           onEnvelopeOpenChange?.(true);
-        }, 200);
+        }, 260);
         openTimersRef.current = [tFast];
         return;
       }
 
-      setOpenPhase('sealPress');
-      const t1 = window.setTimeout(() => setOpenPhase('flapOpen'), 150);
-      // At ~480ms into flap rotation (~90°), drop flap z-index behind card & slide flat card up
-      const t2 = window.setTimeout(() => setOpenPhase('cardRise'), 490);
-      const t3 = window.setTimeout(() => setOpenPhase('dissolve'), 1050);
+      // Beat 1 (0ms): Lift real champagne wax seal gently aside
+      setOpenPhase('unseal');
+      // Beat 2 (500ms): Unfold real cream-lined olive cotton V-flap in soft 2D flat-lay
+      const t1 = window.setTimeout(() => setOpenPhase('unfold'), 500);
+      // Beat 3 (1160ms): Glide Groom & Bride Polaroid prints + cotton letterpress slip unhurriedly out of pocket
+      const t2 = window.setTimeout(() => setOpenPhase('emerge'), 1160);
+      // Beat 4 (2820ms): After ~1.66s of calm visual enjoyment, cross-dissolve softly into main invitation sheet
+      const t3 = window.setTimeout(() => setOpenPhase('dissolve'), 2820);
+      // Beat 5 (3600ms): Unmount envelope overlay cleanly
       const t4 = window.setTimeout(() => {
         setOpenPhase('open');
         onEnvelopeOpenChange?.(true);
-      }, 1430);
+      }, 3600);
       openTimersRef.current = [t1, t2, t3, t4];
     }, [
       openPhase,
@@ -1347,35 +1371,30 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
             'Lễ Thành Hôn & Tiệc Cưới Chung Vui',
             <PaperScrollReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section className="relative px-5 py-6">
-                {/* 1. CEREMONY: MATTE OLIVE ENVELOPE CORNER WITH BRASS WAX SEAL + PAPER SLIP */}
+                {/* 1. CEREMONY: REAL PHOTOGRAPHED MATTE OLIVE ENVELOPE + CHAMPAGNE WAX SEAL + PAPER SLIP */}
                 <div className="relative mx-auto max-w-[356px] pt-16">
-                  {/* Decorative Matte Olive Sealed Envelope Backing */}
+                  {/* Real Studio-Photographed Matte Olive Cotton Sealed Envelope Backing */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-0 h-[132px] w-[212px] shadow-[0_14px_26px_-14px_rgba(44,48,32,0.38)]"
-                    style={{ backgroundColor: '#6E774A' }}
+                    className="pointer-events-none absolute left-0 top-0 w-[216px]"
                   >
-                    {/* Envelope side & bottom folds */}
-                    <svg
-                      viewBox="0 0 212 132"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polygon points="0,0 106,74 0,132" fill="#656E43" />
-                      <polygon points="212,0 106,74 212,132" fill="#616A40" />
-                      <polygon points="0,132 106,68 212,132" fill="#6B7448" />
-                      {/* Top Flap + 1px Crease Highlight */}
-                      <polygon points="0,0 106,76 212,0" fill="#7D865A" />
-                      <polyline
-                        points="0,1 106,76 212,1"
-                        stroke="#DCE0C8"
-                        strokeOpacity="0.42"
-                        strokeWidth="1"
+                    <div className="relative aspect-[656/472] w-full drop-shadow-[0_14px_24px_rgba(38,44,24,0.28)]">
+                      <img
+                        src={OLIVE_ENV_CLOSED_IMG}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="h-full w-full object-contain"
                       />
-                    </svg>
-                    <div className="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2">
-                      <BrassWaxSealEmblem sizeClass="h-10 w-10" />
+                      <img
+                        src={CHAMPAGNE_WAX_SEAL_IMG}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="absolute left-1/2 top-[67%] h-11 w-11 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_5px_10px_rgba(38,30,14,0.34)]"
+                      />
                     </div>
                   </div>
 
@@ -1899,26 +1918,21 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
             'Xác Nhận Tham Dự & Sổ Lưu Bút',
             <PaperScrollReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
               <section ref={rsvpSectionRef} className="relative px-5 py-6">
-                {/* BOTTOM OPEN MATTE OLIVE ENVELOPE WITH RISING COTTON RSVP SHEET */}
-                <div className="relative mx-auto max-w-[344px] pt-10">
-                  {/* Back Open Olive Flap + Cream Inner Liner */}
-                  <div
+                {/* BOTTOM REAL PHOTOGRAPHED OPEN OLIVE COTTON ENVELOPE WITH RISING COTTON RSVP SHEET */}
+                <div className="relative mx-auto max-w-[344px] pt-16">
+                  {/* Back Cream-Lined Open Olive Cotton Top Flap */}
+                  <img
+                    src={OLIVE_CREAM_OPEN_FLAP_IMG}
+                    alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-3 top-0 h-[110px]"
-                  >
-                    <svg
-                      viewBox="0 0 320 110"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polygon points="0,110 160,6 320,110" fill="#5C653C" />
-                      <polygon points="14,110 160,18 306,110" fill="#EBE6D8" />
-                    </svg>
-                  </div>
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="pointer-events-none absolute inset-x-3 top-0 z-[5] w-[calc(100%-24px)] object-contain drop-shadow-[0_-6px_14px_rgba(38,44,24,0.12)]"
+                  />
 
-                  {/* Rising Flat White-Ivory RSVP Card Inside Olive Pocket */}
-                  <div className="relative z-10 mx-auto w-[86%] bg-[#FFFDF9] px-5 pb-7 pt-6 text-center shadow-[0_16px_34px_-16px_rgba(38,42,28,0.28)]">
+                  {/* Rising Flat White-Ivory RSVP Card Inside Real Olive Cotton Pocket */}
+                  <div className="relative z-10 mx-auto w-[84%] rounded-[2px] border border-[#E6DFCF] bg-[#FFFDF9] px-5 pb-12 pt-6 text-center shadow-[0_16px_34px_-16px_rgba(38,42,28,0.28)]">
                     <h2
                       style={{ fontFamily: serifFont }}
                       className="text-[16px] font-semibold uppercase leading-[1.35] tracking-[0.16em] text-[#2C2E24]"
@@ -2041,27 +2055,19 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
                     )}
                   </div>
 
-                  {/* Matte Olive Lower Envelope Pocket Overlapping Bottom of RSVP Sheet */}
+                  {/* Real Photographed Matte Olive Cotton Front Pocket Overlapping Bottom of RSVP Sheet */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none relative z-20 mx-3 -mt-5 h-[94px] shadow-[0_18px_32px_-16px_rgba(38,44,24,0.42)]"
+                    className="pointer-events-none relative z-20 mx-3 -mt-20 aspect-[656/472] w-[calc(100%-24px)] drop-shadow-[0_18px_30px_rgba(34,40,22,0.34)]"
                   >
-                    <svg
-                      viewBox="0 0 320 94"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polygon points="0,0 160,54 0,94" fill="#6E774A" />
-                      <polygon points="320,0 160,54 320,94" fill="#666F44" />
-                      <polygon points="0,94 160,40 320,94" fill="#778053" />
-                      <polyline
-                        points="0,94 160,40 320,94"
-                        stroke="#DCE0C8"
-                        strokeOpacity="0.38"
-                        strokeWidth="1"
-                      />
-                    </svg>
+                    <img
+                      src={OLIVE_ENV_POCKET_IMG}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                 </div>
 
@@ -2161,6 +2167,8 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
             className="pointer-events-none absolute inset-0 z-[1]"
           />
 
+          <style>{OLIVE_ENVELOPE_KEYFRAMES}</style>
+
           {/* Universal Studio Direct Text Editing & Guest Override Layer */}
           <UniversalTextEditLayer
             rootRef={rootRef}
@@ -2169,253 +2177,409 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
           />
 
           {/* ==================================================================
-              5-LAYER REALISTIC PHYSICAL OLIVE ENVELOPE STAGE (100dvh, ZERO 3D CARTOON!)
-              1. Back + Cream Liner -> 2. Flat Letterpress Card -> 3. Front Pocket
-              -> 4. Hinged Triangular Flap (top center, z-index drops past 90°) -> 5. Brass Wax Seal
+              PHOTOREALISTIC FLAT-LAY HANDMADE OLIVE COTTON ENVELOPE STAGE (~3.58s)
+              - 100% real studio-photographed olive cotton paper & antique champagne wax seal
+              - Zero CSS 3D perspective/rotateX geometric polygons!
+              - Gentle, unhurried 5-beat choreography: unseal -> 2D cream-lined flap unfold
+                -> Groom & Bride Polaroid portraits + cotton letterpress slip glide out -> soft dissolve
              ================================================================== */}
           {!isOpen && (
             <div
               role="region"
               aria-label="Mở phong bì thiệp cưới"
               style={{
+                background: 'linear-gradient(180deg, #FAF7F2 0%, #F7F3EC 52%, #F4EFE6 100%)',
                 opacity: isDissolving ? 0 : 1,
                 transform:
                   isDissolving && !reducedMotion
-                    ? 'translate3d(0, 18px, 0)'
-                    : 'translate3d(0, 0, 0)',
+                    ? 'translate3d(0, -8px, 0) scale(1.012)'
+                    : 'translate3d(0, 0, 0) scale(1)',
                 transition: reducedMotion
-                  ? 'opacity 200ms ease-out'
-                  : 'opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
-                paddingTop: 'max(1.25rem, env(safe-area-inset-top))',
-                paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+                  ? 'opacity 260ms ease-out'
+                  : 'opacity 780ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className={`relative z-30 flex w-full flex-col items-center justify-between px-5 ${
-                isMobileFrame ? 'min-h-[640px]' : 'min-h-[100dvh]'
-              }`}
+              className={`${
+                isMobileFrame ? 'absolute' : 'fixed'
+              } inset-0 z-50 mx-auto flex h-full w-full ${
+                isMobileFrame ? 'max-w-full' : 'max-w-[440px]'
+              } flex-col items-center justify-between overflow-hidden px-5 pb-[max(1.6rem,env(safe-area-inset-bottom))] pt-[max(1.8rem,env(safe-area-inset-top))]`}
             >
-              {/* Top Minimalist Editorial Monogram & Personalized Guest Header */}
+              {/* Subtle Cotton Paper Fiber Grain & Soft Sunlight Vignette */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage: COTTON_PAPER_NOISE_DATA_URI,
+                  backgroundRepeat: 'repeat',
+                  opacity: 0.055,
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 86% 64% at 50% 48%, rgba(255,253,248,0.72) 0%, rgba(238,233,220,0.28) 62%, rgba(219,216,198,0.34) 100%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              {/* Delicate Ambient Warm Sunlight & Olive Paper Dust */}
+              {!reducedMotion && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+                >
+                  {AMBIENT_PAPER_DUST.map((d, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        left: d.left,
+                        top: d.top,
+                        width: `${d.size}px`,
+                        height: `${d.size}px`,
+                        backgroundColor: idx % 2 === 0 ? '#848C61' : '#C9B17E',
+                        animation: `opeAmbientDust ${d.dur}s ease-in-out ${d.delay}s infinite`,
+                      }}
+                      className="absolute rounded-full"
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* TOP EDITORIAL COUPLE HEADER ABOVE ENVELOPE */}
               <div
                 style={{
-                  opacity: isSealPressed ? 0 : 1,
-                  transition: 'opacity 280ms ease',
+                  opacity: isDissolving ? 0 : 1,
+                  transform: isUnfolded ? 'translate3d(0, -6px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 480ms ease, transform 860ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="relative z-10 flex flex-col items-center pt-2 text-center"
+                className="relative z-20 flex w-full flex-col items-center text-center"
               >
-                <p className="text-[9.5px] font-semibold uppercase tracking-[0.28em] text-[#6E774A]">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#6E774A]">
                   THIỆP MỜI LỄ CƯỚI
                 </p>
                 <p
-                  style={{ fontFamily: serifFont, mixBlendMode: 'multiply' }}
-                  className="mt-1.5 text-[21px] font-medium uppercase leading-[1.35] tracking-[0.14em] text-[#2C2E24]"
+                  style={{ fontFamily: scriptFont }}
+                  className="mt-1 py-0.5 text-[clamp(31px,8.2vw,39px)] leading-[1.24] text-[#2C2E24]"
                 >
-                  {groomShort} <span className="italic text-[#6E774A]">&amp;</span> {brideShort}
+                  <SmartCoupleNames
+                    left={groomShort}
+                    sep={<span className="text-[0.74em] text-[#6E774A]">&amp;</span>}
+                    right={brideShort}
+                  />
                 </p>
                 <p
                   style={{ fontFamily: serifFont }}
-                  className="mt-0.5 text-[11.5px] tracking-[0.22em] text-[#686B5B]"
+                  className="mt-0.5 text-[11.5px] font-medium tracking-[0.26em] text-[#626554]"
                 >
                   {dateParts.dotStamp}
                 </p>
               </div>
 
-              {/* CENTERPIECE: 5-LAYER PHYSICAL MATTE OLIVE PAPER ENVELOPE */}
-              {/* IMPORTANT: NO overflow-hidden on this stage wrapper so rotateX flap is never clipped on Safari/Zalo! */}
+              {/* CENTERPIECE: REAL PHOTOGRAPHED HANDMADE OLIVE COTTON ENVELOPE (656x816 STAGE, ZERO 3D!) */}
               <div
-                style={{ perspective: '1100px' }}
-                className="relative my-auto flex w-full max-w-[324px] items-center justify-center py-8"
+                role="button"
+                tabIndex={0}
+                aria-label="Chạm dấu sáp vàng đồng để mở phong bì thiệp cưới"
+                onClick={handleOpenEnvelope}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenEnvelope();
+                  }
+                }}
+                className="group relative z-20 my-auto flex w-full max-w-[330px] cursor-pointer items-center justify-center select-none focus:outline-none"
               >
                 <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Chạm dấu sáp để mở phong bì thiệp cưới"
-                  onClick={handleOpenEnvelope}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleOpenEnvelope();
-                    }
-                  }}
                   style={{
-                    transformStyle: 'preserve-3d',
+                    transform: isEmerging
+                      ? 'translate3d(0, 14px, 0)'
+                      : isUnfolded
+                        ? 'translate3d(0, 6px, 0)'
+                        : 'translate3d(0, -18px, 0)',
+                    transition: reducedMotion
+                      ? 'none'
+                      : 'transform 1150ms cubic-bezier(0.22, 1, 0.36, 1)',
                   }}
-                  className="relative aspect-[1.42/1] w-full cursor-pointer select-none"
+                  className="relative aspect-[656/816] w-full"
                 >
-                  {/* LAYER 1: Envelope Back + Warm Cream Cotton Inner Liner */}
+                  {/* Natural Tabletop Contact Shadow Under Lower Rectangular Envelope Body */}
                   <div
-                    style={{ backgroundColor: '#5C653C' }}
-                    className="absolute inset-0 z-[10] rounded-[3px] shadow-[0_24px_44px_-18px_rgba(38,44,24,0.45)]"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[4%] bottom-[2%] top-[44%] rounded-[10px] bg-[#2D311E]/22 blur-[15px]"
+                  />
+
+                  {/* LAYER 1 (z-10, bottom 57.84%): Real Photographed Olive Cotton Back + Warm Cream Cotton Inner Liner */}
+                  <img
+                    src={OLIVE_CREAM_CAVITY_IMG}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{ height: '57.84%' }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full object-contain"
+                  />
+
+                  {/* LAYER 2 (z-12, top 43.14%): Real Photographed Cream-Lined Olive Top V-Flap (Unfolds Gently in Pure 2D!) */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: '43.14%',
+                      transformOrigin: '50% 100%',
+                      transform: isUnfolded
+                        ? 'translate3d(0, 0, 0) scaleY(1)'
+                        : 'translate3d(0, 4px, 0) scaleY(0.06)',
+                      opacity: isUnfolded ? 1 : 0,
+                      transition: reducedMotion
+                        ? 'none'
+                        : 'transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease',
+                    }}
+                    className="pointer-events-none absolute z-[12]"
                   >
-                    <div
-                      style={{
-                        backgroundColor: '#F2EEE4',
-                        backgroundImage: COTTON_PAPER_NOISE_DATA_URI,
-                      }}
-                      className="absolute inset-[7px] rounded-[2px] border border-[#D8D1C0]/70"
+                    <img
+                      src={OLIVE_CREAM_OPEN_FLAP_IMG}
+                      alt=""
+                      draggable={false}
+                      className="h-full w-full object-contain drop-shadow-[0_-6px_14px_rgba(40,46,26,0.13)]"
                     />
                   </div>
 
-                  {/* LAYER 2: Flat Letterpress Invitation Card Inside Pocket (Glides upward along Y!) */}
+                  {/* LAYER 3 (z-20): THREE REAL COTTON KEEPSAKES GLIDING GENTLY OUT OF THE POCKET */}
                   <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-[6%] bottom-[5%] top-[8%] z-20 flex items-end justify-center"
+                  >
+                    {/* Center Cotton Letterpress Invitation Slip */}
+                    <div
+                      style={{
+                        transform: isEmerging
+                          ? 'translate3d(0, -66%, 0) scale(1)'
+                          : isUnfolded
+                            ? 'translate3d(0, -20%, 0) scale(0.96)'
+                            : 'translate3d(0, 28%, 0) scale(0.92)',
+                        opacity: isUnfolded ? 0.98 : 0,
+                        transition: reducedMotion
+                          ? 'none'
+                          : 'transform 1460ms cubic-bezier(0.16, 1, 0.3, 1), opacity 480ms ease 80ms',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="absolute bottom-[12%] w-[54%] rounded-[3px] border border-[#DDD6C5] bg-[#FAF7F2]/96 px-3 py-3.5 text-center shadow-[0_14px_28px_-12px_rgba(38,44,26,0.26)]"
+                    >
+                      <div className="pointer-events-none absolute inset-[4px] border border-[#B89B5E]/40" />
+                      <p
+                        style={{ mixBlendMode: 'multiply' }}
+                        className="text-[7px] font-semibold uppercase tracking-[0.24em] text-[#6E774A]"
+                      >
+                        TRÂN TRỌNG KÍNH MỜI
+                      </p>
+                      <p
+                        style={{ fontFamily: scriptFont, mixBlendMode: 'multiply' }}
+                        className="mt-1 truncate py-0.5 text-[18px] leading-[1.3] text-[#2C2E24]"
+                      >
+                        {groomInitial} &amp; {brideInitial}
+                      </p>
+                      <div className="mx-auto mt-0.5 h-px w-12 bg-[#6E774A]/35" />
+                      <p
+                        style={{ fontFamily: serifFont, mixBlendMode: 'multiply' }}
+                        className="mt-1 text-[9px] font-semibold tracking-[0.2em] text-[#555849]"
+                      >
+                        {dateParts.dotStamp}
+                      </p>
+                    </div>
+
+                    {/* Left Fine-Art Polaroid Portrait — Groom */}
+                    {envelopeGroomPhoto && (
+                      <div
+                        style={{
+                          transform: isEmerging
+                            ? 'translate3d(-37%, -43%, 0) rotate(-6.5deg) scale(1)'
+                            : isUnfolded
+                              ? 'translate3d(-15%, -10%, 0) rotate(-2.8deg) scale(0.95)'
+                              : 'translate3d(-6%, 34%, 0) rotate(-1deg) scale(0.9)',
+                          opacity: isUnfolded ? 1 : 0,
+                          transition: reducedMotion
+                            ? 'none'
+                            : 'transform 1420ms cubic-bezier(0.16, 1, 0.3, 1) 50ms, opacity 460ms ease 110ms',
+                          willChange: 'transform, opacity',
+                        }}
+                        className="absolute bottom-[9%] w-[43%] rounded-[3px] border border-[#E2DAC8] bg-[#FFFDF9] p-1.5 pb-3 shadow-[0_18px_32px_-12px_rgba(34,40,24,0.34)]"
+                      >
+                        <div className="aspect-[3/3.75] w-full overflow-hidden bg-[#EAE6DC]">
+                          <img
+                            src={envelopeGroomPhoto}
+                            alt={`Chú rể ${groomShort}`}
+                            draggable={false}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                        <p
+                          style={{ fontFamily: scriptFont }}
+                          className="mt-1 truncate py-0.5 text-center text-[14.5px] leading-[1.32] text-[#2C2E24]"
+                        >
+                          {groomShort}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Right Fine-Art Polaroid Portrait — Bride */}
+                    {envelopeBridePhoto && (
+                      <div
+                        style={{
+                          transform: isEmerging
+                            ? 'translate3d(37%, -43%, 0) rotate(6.5deg) scale(1)'
+                            : isUnfolded
+                              ? 'translate3d(15%, -10%, 0) rotate(2.8deg) scale(0.95)'
+                              : 'translate3d(6%, 34%, 0) rotate(1deg) scale(0.9)',
+                          opacity: isUnfolded ? 1 : 0,
+                          transition: reducedMotion
+                            ? 'none'
+                            : 'transform 1480ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 460ms ease 150ms',
+                          willChange: 'transform, opacity',
+                        }}
+                        className="absolute bottom-[9%] w-[43%] rounded-[3px] border border-[#E2DAC8] bg-[#FFFDF9] p-1.5 pb-3 shadow-[0_18px_32px_-12px_rgba(34,40,24,0.34)]"
+                      >
+                        <div className="aspect-[3/3.75] w-full overflow-hidden bg-[#EAE6DC]">
+                          <img
+                            src={envelopeBridePhoto}
+                            alt={`Cô dâu ${brideShort}`}
+                            draggable={false}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                        <p
+                          style={{ fontFamily: scriptFont }}
+                          className="mt-1 truncate py-0.5 text-center text-[14.5px] leading-[1.32] text-[#5C653C]"
+                        >
+                          {brideShort}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* LAYER 4 (z-30, bottom 57.84%): Real Photographed Olive Cotton Front V-Pocket */}
+                  <img
+                    src={OLIVE_ENV_POCKET_IMG}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{ height: '57.84%' }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-30 w-full object-contain"
+                  />
+
+                  {/* LAYER 5 (z-35, bottom 57.84%): Real Photographed Closed Olive Top V-Flap (Lifts Softly in 2D!) */}
+                  <div
+                    aria-hidden="true"
                     style={{
-                      transform: isCardRising
-                        ? 'translate3d(0, -104px, 0)'
-                        : 'translate3d(0, 0, 0)',
+                      height: '57.84%',
+                      transformOrigin: '50% 2%',
+                      transform: isUnfolded
+                        ? 'translate3d(0, -8%, 0) scaleY(0.12)'
+                        : 'translate3d(0, 0, 0) scaleY(1)',
+                      opacity: isUnfolded ? 0 : 1,
                       transition: reducedMotion
                         ? 'none'
-                        : 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1)',
-                      backgroundColor: '#FAF7F2',
-                      WebkitBackfaceVisibility: 'hidden',
-                      backfaceVisibility: 'hidden',
+                        : 'transform 680ms cubic-bezier(0.32, 0, 0.24, 1), opacity 420ms ease 140ms',
                     }}
-                    className="absolute inset-x-[18px] bottom-[12px] top-[14px] z-[20] flex flex-col items-center justify-center rounded-[2px] border border-[#DCD4C3] px-4 py-3 text-center shadow-[0_10px_24px_-12px_rgba(38,42,28,0.28)]"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-[35]"
                   >
+                    <img
+                      src={OLIVE_ENV_FLAP_CLOSED_IMG}
+                      alt=""
+                      draggable={false}
+                      className="h-full w-full object-contain drop-shadow-[0_4px_7px_rgba(26,30,16,0.26)]"
+                    />
+                    {/* Flat Letterpress Warm Ivory Monogram on Olive Cotton Flap */}
+                    <p
+                      style={{ fontFamily: scriptFont }}
+                      className="absolute inset-x-0 top-[21%] text-center text-[24px] leading-none text-[#F4EFE3]/90 drop-shadow-[0_1px_2px_rgba(26,30,14,0.38)]"
+                    >
+                      {groomInitial}
+                      <span className="mx-0.5 text-[0.74em] text-[#E4CFA0]">&amp;</span>
+                      {brideInitial}
+                    </p>
+                  </div>
+
+                  {/* LAYER 6 (z-50): REAL MACRO ANTIQUE CHAMPAGNE-GOLD WAX SEAL AT V-FLAP APEX */}
+                  <div
+                    style={{
+                      left: '50%',
+                      top: '81.5%',
+                      transform: isUnsealing
+                        ? 'translate(-50%, -50%) translate3d(10px, -18px, 0) scale(1.06) rotate(7deg)'
+                        : 'translate(-50%, -50%) scale(1)',
+                      opacity: isUnsealing ? 0 : 1,
+                      transition: reducedMotion
+                        ? 'none'
+                        : 'transform 640ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease 140ms',
+                    }}
+                    className="pointer-events-none absolute z-50 h-[70px] w-[70px] sm:h-[74px] sm:w-[74px]"
+                  >
+                    {!reducedMotion && !isUnsealing && (
+                      <span
+                        aria-hidden="true"
+                        style={{ animation: 'opeSealHalo 3.6s ease-in-out infinite' }}
+                        className="pointer-events-none absolute -inset-2 rounded-full border border-[#E6D5AE]/70"
+                      />
+                    )}
+                    <div className="relative h-full w-full overflow-hidden rounded-full drop-shadow-[0_8px_14px_rgba(40,32,14,0.4)]">
+                      <img
+                        src={CHAMPAGNE_WAX_SEAL_IMG}
+                        alt=""
+                        draggable={false}
+                        className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.05]"
+                      />
+                      {!reducedMotion && !isUnsealing && (
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, transparent 0%, rgba(255,250,236,0.52) 50%, transparent 100%)',
+                            animation: 'opeSealGleam 4.6s ease-in-out infinite',
+                          }}
+                          className="pointer-events-none absolute inset-y-0 w-1/2"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Delicate Champagne & Olive Paper Motes Released on Unseal */}
+                  {!reducedMotion && isUnsealing && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-[5px] border border-[#B89B5E]/40"
-                    />
-                    <p
-                      style={{ mixBlendMode: 'multiply' }}
-                      className="text-[8px] font-semibold uppercase tracking-[0.24em] text-[#6E774A]"
+                      style={{ left: '50%', top: '81.5%' }}
+                      className="pointer-events-none absolute z-50 h-0 w-0"
                     >
-                      {effectiveGuestName ? `Kính mời · ${effectiveGuestName}` : 'Trân trọng kính mời'}
-                    </p>
-                    <p
-                      style={{
-                        fontFamily: scriptFont,
-                        mixBlendMode: 'multiply',
-                      }}
-                      className="mt-1 line-clamp-1 py-0.5 text-[23px] leading-[1.3] text-[#2C2E24]"
-                    >
-                      {groomShort} &amp; {brideShort}
-                    </p>
-                    <p
-                      style={{
-                        fontFamily: serifFont,
-                        mixBlendMode: 'multiply',
-                      }}
-                      className="mt-0.5 text-[10px] font-semibold tracking-[0.2em] text-[#555849]"
-                    >
-                      {dateParts.dotStamp}
-                    </p>
-                  </div>
-
-                  {/* LAYER 3: Front Matte Olive Envelope Pocket with Soft Paper Folds */}
-                  <div className="pointer-events-none absolute inset-0 z-[30]">
-                    <svg
-                      viewBox="0 0 324 228"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full rounded-[3px]"
-                    >
-                      {/* Left Fold */}
-                      <polygon points="0,0 162,126 0,228" fill="#6B7448" />
-                      {/* Right Fold */}
-                      <polygon points="324,0 162,126 324,228" fill="#656E43" />
-                      {/* Bottom Trapezoid Pocket Fold */}
-                      <polygon points="0,228 162,110 324,228" fill="#737C50" />
-                      {/* Subtle 1px Paper Crease Highlights */}
-                      <polyline
-                        points="0,228 162,110 324,228"
-                        stroke="#E2E5CF"
-                        strokeOpacity="0.38"
-                        strokeWidth="1"
-                      />
-                    </svg>
-                  </div>
-
-                  {/* LAYER 4: Top Triangular Hinged Flap (transform-origin: top center; z-index drops ONLY past ~90°) */}
-                  <div
-                    style={{
-                      transformOrigin: 'top center',
-                      transformStyle: 'preserve-3d',
-                      transform: isFlapRotating ? 'rotateX(175deg)' : 'rotateX(0deg)',
-                      transition: reducedMotion
-                        ? 'none'
-                        : 'transform 660ms cubic-bezier(0.22, 1, 0.36, 1)',
-                      zIndex: isFlapPast90 ? 15 : 40,
-                    }}
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
-                  >
-                    {/* Front Olive Face of Flap */}
-                    <div
-                      style={{
-                        WebkitBackfaceVisibility: 'hidden',
-                        backfaceVisibility: 'hidden',
-                      }}
-                      className="absolute inset-0"
-                    >
-                      <svg
-                        viewBox="0 0 324 132"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        className="h-full w-full drop-shadow-[0_6px_10px_rgba(34,38,22,0.22)]"
-                      >
-                        <polygon points="0,0 162,128 324,0" fill="#7E875B" />
-                        {/* Top 1px Hinge Crease Highlight */}
-                        <line
-                          x1="0"
-                          y1="0.75"
-                          x2="324"
-                          y2="0.75"
-                          stroke="#ECEFD9"
-                          strokeOpacity="0.55"
-                          strokeWidth="1.2"
+                      {UNSEAL_PAPER_MOTES.map((m, i) => (
+                        <span
+                          key={i}
+                          style={
+                            {
+                              '--dx': m.dx,
+                              '--dy': m.dy,
+                              '--rot': m.rot,
+                              width: `${m.w}px`,
+                              height: `${m.h}px`,
+                              backgroundColor: m.color,
+                              borderRadius: '68% 26% 68% 26%',
+                              animation: `opeMoteFloat 1250ms cubic-bezier(0.22, 1, 0.36, 1) ${m.delay}ms forwards`,
+                            } as React.CSSProperties
+                          }
+                          className="absolute -left-1 -top-1"
                         />
-                        <polyline
-                          points="1,0 162,127 323,0"
-                          stroke="#DCE0C6"
-                          strokeOpacity="0.45"
-                          strokeWidth="1"
-                        />
-                      </svg>
+                      ))}
                     </div>
-
-                    {/* Back Cream Cotton Liner Face of Flap (visible once rotated > 90°) */}
-                    <div
-                      style={{
-                        transform: 'rotateX(180deg)',
-                        WebkitBackfaceVisibility: 'hidden',
-                        backfaceVisibility: 'hidden',
-                      }}
-                      className="absolute inset-0"
-                    >
-                      <svg
-                        viewBox="0 0 324 132"
-                        fill="none"
-                        preserveAspectRatio="none"
-                        className="h-full w-full"
-                      >
-                        <polygon points="0,132 162,4 324,132" fill="#6E774A" />
-                        <polygon points="12,132 162,14 312,132" fill="#EFEBE0" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* LAYER 5: Antique Brass-Gold Wax Seal (Tactile inward press then clean fade) */}
-                  <div
-                    style={{
-                      opacity: isFlapRotating ? 0 : 1,
-                      transform: isSealPressed
-                        ? 'translate(-50%, -50%) scale(0.91)'
-                        : 'translate(-50%, -50%) scale(1)',
-                      transition: reducedMotion
-                        ? 'none'
-                        : 'transform 160ms ease-out, opacity 220ms ease-out',
-                      WebkitBackfaceVisibility: 'hidden',
-                      backfaceVisibility: 'hidden',
-                    }}
-                    className="pointer-events-none absolute left-1/2 top-[55%] z-[50]"
-                  >
-                    <BrassWaxSealEmblem monogram={sealMonogram} sizeClass="h-14 w-14" />
-                  </div>
+                  )}
                 </div>
               </div>
 
-              {/* Bottom VIP Guest Name, Optional PIN Input & Safe-Area Open CTA */}
+              {/* BOTTOM VIP GUEST NAME, OPTIONAL PIN INPUT & SAFE-AREA OPEN CTA */}
               <div
                 style={{
-                  opacity: isSealPressed ? 0 : 1,
-                  transition: 'opacity 260ms ease',
+                  opacity: isUnsealing ? 0 : 1,
+                  transform: isUnsealing ? 'translate3d(0, 8px, 0)' : 'translate3d(0, 0, 0)',
+                  transition: 'opacity 420ms ease, transform 520ms ease',
                 }}
                 className="relative z-20 flex w-full max-w-[304px] flex-col items-center text-center"
               >
@@ -2428,6 +2592,7 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
                 >
                   {effectiveGuestName || 'Quý Khách & Gia Đình'}
                 </p>
+                <div className="mt-1.5 h-px w-36 bg-gradient-to-r from-transparent via-[#6E774A]/45 to-transparent" />
 
                 {activePasscode && !pinUnlocked && (
                   <div className="mt-3 w-full max-w-[230px]">
@@ -2465,7 +2630,7 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
                 <button
                   type="button"
                   onClick={handleOpenEnvelope}
-                  className="mt-3.5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#5C653C] bg-[#6E774A] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FAF7F2] shadow-[0_12px_26px_-10px_rgba(52,58,34,0.45)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#5C653C] active:scale-[0.98]"
+                  className="mt-3.5 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-[#6E774A] px-7 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#FAF7F2] shadow-[0_14px_28px_-10px_rgba(52,58,34,0.48)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#5C653C] active:scale-[0.98]"
                 >
                   <span>Chạm Mở Phong Bì</span>
                 </button>
@@ -2478,21 +2643,18 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
 
           {/* ==================================================================
               CONTINUOUS FRAMELESS MATTE IVORY INVITATION BODY
+              (Rendered cleanly underneath fixed envelope overlay so cross-dissolve is 100% seamless!)
              ================================================================== */}
           <main
             aria-hidden={!isOpen}
             style={{
-              opacity: isOpen || isDissolving ? 1 : 0,
+              opacity: isOpen || isUnfolded ? 1 : 0,
               transition: reducedMotion
-                ? 'opacity 200ms ease-out'
-                : 'opacity 540ms cubic-bezier(0.22, 1, 0.36, 1)',
+                ? 'opacity 220ms ease-out'
+                : 'opacity 680ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
             className={`relative z-10 pb-12 ${
-              !isOpen && !isDissolving
-                ? 'pointer-events-none invisible h-0 overflow-hidden select-none'
-                : !isOpen
-                  ? 'pointer-events-none select-none'
-                  : 'visible'
+              !isOpen ? 'pointer-events-none select-none' : 'visible'
             }`}
           >
             {/* ----------------------------------------------------------------
@@ -2555,102 +2717,104 @@ export const OlivePaperEditorialCardView: React.FC<OlivePaperEditorialCardViewPr
                   </p>
                 )}
 
-                {/* Open Matte Olive Paper Envelope Pocket with Couple Hero Photo Peeking Out */}
-                <div className="relative mx-auto mt-7 w-full max-w-[292px] pt-10">
+                {/* Real Studio-Photographed Open Olive Cotton Paper Envelope with Couple Hero Photo Peeking Out */}
+                <div className="relative mx-auto mt-7 w-full max-w-[300px]">
                   {/* Fine-Line Intertwined Rings Accent (Pure Inline SVG — Zero Flowers, Zero Boxes!) */}
-                  <div className="pointer-events-none absolute right-2 top-1 z-30 text-[#6E774A]">
+                  <div className="pointer-events-none absolute right-2 top-3 z-40 text-[#6E774A]">
                     <OliveEditorialIcon kind="weddingRings" className="h-7 w-11" />
                   </div>
 
-                  {/* Open Triangular Olive Flap & Cream Liner Behind Photo */}
-                  <div aria-hidden="true" className="pointer-events-none relative z-10 h-[86px] w-full">
-                    <svg
-                      viewBox="0 0 292 86"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polygon points="0,86 146,2 292,86" fill="#5C653C" />
-                      <polygon points="14,86 146,13 278,86" fill="#EBE6D8" />
-                    </svg>
-                  </div>
+                  <div className="relative aspect-[656/816] w-full">
+                    {/* Soft Natural Tabletop Contact Shadow */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-[5%] bottom-[2%] top-[45%] rounded-[10px] bg-[#2D311E]/22 blur-[14px]"
+                    />
 
-                  {/* Couple Main Photo Print Emerging From Envelope */}
-                  <div
-                    data-image-asset="hero"
-                    role="button"
-                    tabIndex={0}
-                    onClick={(e) => {
-                      if (isEditing && onSelectImageAsset) {
-                        e.stopPropagation();
-                        onSelectImageAsset('hero');
-                      } else if (heroPhoto) {
-                        setLightboxIdx(0);
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        if (isEditing && onSelectImageAsset) onSelectImageAsset('hero');
-                        else if (heroPhoto) setLightboxIdx(0);
-                      }
-                    }}
-                    className="group relative z-20 mx-auto -mt-14 aspect-square w-[62%] cursor-pointer bg-[#FFFDF9] p-1.5 shadow-[0_14px_28px_-12px_rgba(34,38,24,0.34)] transition duration-300 hover:scale-[1.02]"
-                  >
-                    {heroPhoto ? (
-                      <div className="h-full w-full overflow-hidden bg-[#EAE6DC]">
-                        <img
-                          src={heroPhoto}
-                          alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
-                          style={{
-                            objectPosition: resolveFocalPosition(heroPhoto, true),
-                          }}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center border border-[#6E774A]/30 bg-[#F7F3EC] text-[#6E774A]">
-                        <OliveEditorialIcon kind="weddingRings" className="h-8 w-12" />
+                    {/* Back Open Cream-Lined Olive Top Flap */}
+                    <img
+                      src={OLIVE_CREAM_OPEN_FLAP_IMG}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      style={{ height: '43.14%' }}
+                      className="pointer-events-none absolute inset-x-0 top-0 z-10 w-full object-contain drop-shadow-[0_-5px_12px_rgba(38,44,24,0.12)]"
+                    />
+
+                    {/* Lower Cream-Lined Olive Envelope Cavity */}
+                    <img
+                      src={OLIVE_CREAM_CAVITY_IMG}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      style={{ height: '57.84%' }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 w-full object-contain"
+                    />
+
+                    {/* Couple Main Photo Print Emerging From Real Olive Cotton Pocket */}
+                    <div
+                      data-image-asset="hero"
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        if (isEditing && onSelectImageAsset) {
+                          e.stopPropagation();
+                          onSelectImageAsset('hero');
+                        } else if (heroPhoto) {
+                          setLightboxIdx(0);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (isEditing && onSelectImageAsset) onSelectImageAsset('hero');
+                          else if (heroPhoto) setLightboxIdx(0);
+                        }
+                      }}
+                      className="group absolute left-1/2 top-[16%] z-20 aspect-square w-[61%] -translate-x-1/2 cursor-pointer rounded-[2px] bg-[#FFFDF9] p-1.5 shadow-[0_16px_30px_-12px_rgba(34,38,24,0.36)] transition duration-300 hover:scale-[1.02]"
+                    >
+                      {heroPhoto ? (
+                        <div className="h-full w-full overflow-hidden bg-[#EAE6DC]">
+                          <img
+                            src={heroPhoto}
+                            alt={`Ảnh cưới ${groomShort} & ${brideShort}`}
+                            style={{
+                              objectPosition: resolveFocalPosition(heroPhoto, true),
+                            }}
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center border border-[#6E774A]/30 bg-[#F7F3EC] text-[#6E774A]">
+                          <OliveEditorialIcon kind="weddingRings" className="h-8 w-12" />
+                          <span
+                            style={{ fontFamily: serifFont }}
+                            className="mt-1 text-[11px] uppercase tracking-[0.18em]"
+                          >
+                            {sealMonogram}
+                          </span>
+                        </div>
+                      )}
+
+                      {isEditing && onSelectImageAsset && (
                         <span
-                          style={{ fontFamily: serifFont }}
-                          className="mt-1 text-[11px] uppercase tracking-[0.18em]"
+                          data-studio-chrome="true"
+                          className="absolute right-2 top-2 z-40 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-white"
                         >
-                          {sealMonogram}
+                          <Camera className="h-2.5 w-2.5" /> Đổi ảnh bìa
                         </span>
-                      </div>
-                    )}
+                      )}
+                    </div>
 
-                    {isEditing && onSelectImageAsset && (
-                      <span
-                        data-studio-chrome="true"
-                        className="absolute right-2 top-2 z-40 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold text-white"
-                      >
-                        <Camera className="h-2.5 w-2.5" /> Đổi ảnh bìa
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Front Matte Olive Envelope Pocket Overlapping Lower Edge of Photo */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none relative z-30 -mt-12 h-[116px] w-full shadow-[0_20px_36px_-16px_rgba(38,44,24,0.42)]"
-                  >
-                    <svg
-                      viewBox="0 0 292 116"
-                      fill="none"
-                      preserveAspectRatio="none"
-                      className="h-full w-full"
-                    >
-                      <polygon points="0,0 146,68 0,116" fill="#6E774A" />
-                      <polygon points="292,0 146,68 292,116" fill="#656E43" />
-                      <polygon points="0,116 146,50 292,116" fill="#788154" />
-                      <polyline
-                        points="0,116 146,50 292,116"
-                        stroke="#E2E5CF"
-                        strokeOpacity="0.4"
-                        strokeWidth="1"
-                      />
-                    </svg>
+                    {/* Front Real Photographed Olive Cotton Pocket Overlapping Lower Edge of Photo */}
+                    <img
+                      src={OLIVE_ENV_POCKET_IMG}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      style={{ height: '57.84%' }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-30 w-full object-contain"
+                    />
                   </div>
                 </div>
 

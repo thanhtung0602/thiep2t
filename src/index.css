@@ -148,6 +148,89 @@
   .ny2027-cta-shimmer::after {
     display: none !important;
   }
+  .ny2027-branch-sway-left,
+  .ny2027-branch-sway-right,
+  .ny2027-lantern-sway,
+  .ny2027-lantern-sway-alt,
+  .ny2027-tree-breathe {
+    animation: none !important;
+  }
+}
+
+/* Organic spring breeze motion for realistic photographed Vietnamese peach branches, tree & silk lanterns */
+@keyframes ny2027BranchSwayLeft {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.75deg) translate3d(2px, 2px, 0);
+  }
+}
+
+@keyframes ny2027BranchSwayRight {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-1.65deg) translate3d(-2px, 2px, 0);
+  }
+}
+
+@keyframes ny2027LanternSway {
+  0%, 100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(2.6deg);
+  }
+}
+
+@keyframes ny2027LanternSwayAlt {
+  0%, 100% {
+    transform: rotate(2.2deg);
+  }
+  50% {
+    transform: rotate(-2.3deg);
+  }
+}
+
+@keyframes ny2027TreeBreathe {
+  0%, 100% {
+    transform: rotate(-0.55deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(0.6deg) translate3d(0, -1.5px, 0);
+  }
+}
+
+.ny2027-branch-sway-left {
+  transform-origin: 0% 8%;
+  animation: ny2027BranchSwayLeft 7.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ny2027-branch-sway-right {
+  transform-origin: 100% 8%;
+  animation: ny2027BranchSwayRight 8.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ny2027-lantern-sway {
+  transform-origin: 50% 0%;
+  animation: ny2027LanternSway 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ny2027-lantern-sway-alt {
+  transform-origin: 50% 0%;
+  animation: ny2027LanternSwayAlt 6.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ny2027-tree-breathe {
+  transform-origin: 50% 92%;
+  animation: ny2027TreeBreathe 8.8s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* ============================================================================

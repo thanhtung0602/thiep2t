@@ -36,8 +36,10 @@ import {
   NewYear2027GreetingCard,
 } from "../components/NewYear2027Banner";
 import {
+  NewYear2027AmbientPetals,
   NewYear2027AtmosphereToggle,
   NewYear2027Overlay,
+  triggerNewYear2027Fireworks,
 } from "../components/NewYear2027Overlay";
 import { TemplateCoverPreview } from "../components/TemplateCoverPreview";
 import { useAuth } from "../context/AuthContext";
@@ -344,12 +346,26 @@ export const LandingPage: React.FC = () => {
           decoding="async"
           className="h-full w-full scale-[1.02] object-cover object-center brightness-[1.01] saturate-[1.02]"
         />
-        {/* Soft Ivory & Warm Cream Scrim — guarantees >= 4.5:1 contrast for headings & buttons on both desktop and mobile */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6F0]/68 via-[#F7F1E8]/58 to-[#F4EDE4]/72" />
+        {/* Soft Ivory & Warm Cream Scrim — lets festive New Year courtyard lanterns, blossoms & fireworks shine while keeping glass cards >= 4.5:1 contrast */}
+        <div
+          className={
+            ENABLE_NEW_YEAR_2027_THEME
+              ? "absolute inset-0 bg-gradient-to-b from-[#FAF3E9]/46 via-[#F7EEE5]/44 to-[#F3E8DE]/64"
+              : "absolute inset-0 bg-gradient-to-b from-[#FAF6F0]/68 via-[#F7F1E8]/58 to-[#F4EDE4]/72"
+          }
+        />
         {ENABLE_NEW_YEAR_2027_THEME && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_14%,rgba(200,162,90,0.14)_0%,transparent_54%),radial-gradient(ellipse_at_84%_18%,rgba(122,30,44,0.08)_0%,transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_12%_10%,rgba(220,96,128,0.16)_0%,transparent_48%),radial-gradient(ellipse_at_88%_12%,rgba(206,158,64,0.18)_0%,transparent_48%),radial-gradient(ellipse_at_50%_0%,rgba(122,30,44,0.11)_0%,transparent_42%)]" />
         )}
       </div>
+
+      {/* GENTLE VIEWPORT-EDGE FALLING PEACH BLOSSOM PETALS (Non-obstructive, toggleable & reduced-motion aware) */}
+      {ENABLE_NEW_YEAR_2027_THEME && (
+        <NewYear2027AmbientPetals
+          enabled={atmosphereEnabled}
+          reducedMotion={Boolean(prefersReducedMotion)}
+        />
+      )}
 
       {/* SMART VIETNAM-TIME NEW YEAR 2027 ANNOUNCEMENT / COUNTDOWN BAR (Dismissible -> sessionStorage) */}
       {ENABLE_NEW_YEAR_2027_THEME && (
@@ -597,8 +613,8 @@ export const LandingPage: React.FC = () => {
 
       <main className="relative z-10">
         {/* 2. EDITORIAL SPLIT-STAGE FROSTED GLASS HERO OVER SCENIC BACKDROP (100dvh-aware) */}
-        <section className="relative flex min-h-[calc(100dvh-5.5rem)] items-center overflow-hidden bg-transparent pb-12 pt-8 sm:pb-16 sm:pt-12 lg:pb-20 lg:pt-14">
-          {/* Hero-Scoped Ultra-Lightweight Champagne Stardust & Fine Hairline Firework Canvas (<=22 particles) */}
+        <section className="relative flex min-h-[calc(100dvh-5.5rem)] items-center overflow-hidden bg-transparent pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
+          {/* Hero-Scoped Realistic Peach Petals + Celebratory 2027 Fireworks Canvas */}
           {ENABLE_NEW_YEAR_2027_THEME && (
             <NewYear2027Overlay
               enabled={atmosphereEnabled}
@@ -606,14 +622,62 @@ export const LandingPage: React.FC = () => {
             />
           )}
 
-          <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
-            {/* Subtle Static/Ambient Atmosphere Toggle (Hero corner, hidden when prefers-reduced-motion) */}
+          {/* REAL PHOTOGRAPHED OVERHANGING NHẬT TÂN PEACH BLOSSOM BRANCHES & SILK LANTERNS (Top Canopy Frame) */}
+          {ENABLE_NEW_YEAR_2027_THEME && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[14] overflow-hidden"
+              style={{ height: "420px" }}
+            >
+              {/* Left Overhanging Peach Branch */}
+              <img
+                src="/images/newyear-2027/peach-branch-left-rgba.webp"
+                alt=""
+                decoding="async"
+                className="ny2027-branch-sway-left absolute -left-2 -top-2 w-[168px] select-none object-contain opacity-95 drop-shadow-[0_12px_20px_rgba(74,22,34,0.18)] sm:-left-1 sm:-top-1 sm:w-[270px] lg:w-[355px] xl:w-[410px]"
+              />
+
+              {/* Right Overhanging Peach Branch */}
+              <img
+                src="/images/newyear-2027/peach-branch-right-rgba.webp"
+                alt=""
+                decoding="async"
+                className="ny2027-branch-sway-right absolute -right-2 -top-2 w-[168px] select-none object-contain opacity-95 drop-shadow-[0_12px_20px_rgba(74,22,34,0.18)] sm:-right-1 sm:-top-1 sm:w-[270px] lg:w-[355px] xl:w-[410px]"
+              />
+
+              {/* Hanging Palace Crimson Silk Lantern — Left */}
+              <div className="ny2027-lantern-sway absolute left-2 top-0 hidden sm:block lg:left-7">
+                <div className="pointer-events-none absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5B952]/30 blur-xl" />
+                <img
+                  src="/images/newyear-2027/red-lantern-tassel-rgba.webp"
+                  alt=""
+                  decoding="async"
+                  className="relative h-[120px] w-auto select-none object-contain drop-shadow-[0_12px_18px_rgba(92,18,28,0.28)] lg:h-[152px]"
+                />
+              </div>
+
+              {/* Hanging Palace Crimson Silk Lantern — Right */}
+              <div className="ny2027-lantern-sway-alt absolute right-2 top-0 hidden sm:block lg:right-7">
+                <div className="pointer-events-none absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5B952]/30 blur-xl" />
+                <img
+                  src="/images/newyear-2027/red-lantern-tassel-rgba.webp"
+                  alt=""
+                  decoding="async"
+                  className="relative h-[112px] w-auto select-none object-contain drop-shadow-[0_12px_18px_rgba(92,18,28,0.28)] lg:h-[144px]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="relative z-20 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
+            {/* Festive Controls: Interactive Fireworks Trigger + Static/Motion Toggle */}
             {ENABLE_NEW_YEAR_2027_THEME && (
-              <div className="mb-4 flex justify-center sm:justify-end">
+              <div className="mb-5 flex justify-center sm:mb-6">
                 <NewYear2027AtmosphereToggle
                   enabled={atmosphereEnabled}
                   reducedMotion={Boolean(prefersReducedMotion)}
                   onToggle={handleToggleAtmosphere}
+                  onTriggerFireworks={() => triggerNewYear2027Fireworks(4)}
                 />
               </div>
             )}
@@ -623,14 +687,14 @@ export const LandingPage: React.FC = () => {
               <div
                 className={`atelier-glass-surface relative rounded-[30px] border p-6 text-center sm:p-9 lg:col-span-6 lg:p-10 lg:text-left ${
                   ENABLE_NEW_YEAR_2027_THEME
-                    ? "border-[#C8A25A]/50 bg-[#FAF6F0]/80"
+                    ? "border-[#C8A25A]/55 bg-[#FFFBF6]/84"
                     : ""
                 }`}
               >
                 {ENABLE_NEW_YEAR_2027_THEME && (
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-[8px] rounded-[23px] border border-[#C8A25A]/24"
+                    className="pointer-events-none absolute inset-[8px] rounded-[23px] border border-[#C8A25A]/28"
                   />
                 )}
 
@@ -646,24 +710,27 @@ export const LandingPage: React.FC = () => {
                     }}
                     className={
                       ENABLE_NEW_YEAR_2027_THEME
-                        ? "inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[#C8A25A]/70 bg-[#FAF6F0]/95 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7A1E2C] shadow-[inset_0_0_0_2px_rgba(200,162,90,0.12)] sm:text-[10.5px] sm:tracking-[0.2em]"
+                        ? "inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[#C8A25A]/75 bg-gradient-to-r from-[#851E2E] via-[#7A1E2C] to-[#8E2233] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#FAF6F0] shadow-[0_10px_24px_-12px_rgba(122,30,44,0.6),inset_0_0_0_1px_rgba(244,214,146,0.28)] sm:text-[10.5px] sm:tracking-[0.18em]"
                         : "inline-flex items-center gap-2 rounded-full border border-[#DFD2BE] bg-white/82 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#8C6A2D] shadow-2xs backdrop-blur-md"
                     }
                   >
                     <svg
-                      viewBox="0 0 16 16"
+                      viewBox="0 0 24 24"
                       fill="none"
                       aria-hidden="true"
-                      className="h-3 w-3 shrink-0"
+                      className="h-3.5 w-3.5 shrink-0"
                     >
                       <path
-                        d="M8 1L9.3 6.7L15 8L9.3 9.3L8 15L6.7 9.3L1 8L6.7 6.7L8 1Z"
-                        fill="#B58E47"
+                        d="M12 2.4C13.8 2.4 14.9 4.5 14 6.5C15.9 5.3 18.2 6.1 18.7 7.8C19.3 9.5 17.8 11.4 15.8 11.6C17.7 12.6 18 15 16.8 16.4C15.6 17.8 13.4 17.4 12.2 15.8C11.1 17.6 8.8 18 7.5 16.6C6.2 15.2 6.6 12.8 8.3 11.7C6.3 11.4 4.8 9.6 5.4 7.8C5.9 6.1 8.2 5.4 10.1 6.5C9.2 4.5 10.2 2.4 12 2.4Z"
+                        fill={ENABLE_NEW_YEAR_2027_THEME ? "#F7B5C8" : "#C8A25A"}
+                        stroke={ENABLE_NEW_YEAR_2027_THEME ? "#F2D492" : "#B58E47"}
+                        strokeWidth="0.9"
                       />
+                      <circle cx="12" cy="11.2" r="1.9" fill="#F6DF9C" />
                     </svg>
                     <span className="leading-[1.35]">
                       {ENABLE_NEW_YEAR_2027_THEME
-                        ? "Happy New Year 2027 · Bộ Sưu Tập Mùa Cưới Mới"
+                        ? "Chúc Mừng Năm Mới 2027 · Xuân Khởi Đầu Mùa Cưới"
                         : "Thiệp 2T · Bridal Wedding Atelier"}
                     </span>
                   </motion.div>
@@ -901,8 +968,24 @@ export const LandingPage: React.FC = () => {
                       );
                     })}
 
+                    {/* REAL PHOTOGRAPHED POTTED VIETNAMESE PEACH BLOSSOM TREE (CÂY ĐÀO THẾ NHẬT TÂN) FLANKING HERO STAGE */}
+                    {ENABLE_NEW_YEAR_2027_THEME && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-4 bottom-2 z-[22] sm:-right-8 sm:bottom-3 lg:-right-10"
+                      >
+                        <div className="pointer-events-none absolute bottom-1 left-1/2 h-4 w-24 -translate-x-1/2 rounded-full bg-[#5A2029]/18 blur-md" />
+                        <img
+                          src="/images/newyear-2027/peach-blossom-tree-rgba.webp"
+                          alt=""
+                          decoding="async"
+                          className="ny2027-tree-breathe relative h-[154px] w-auto select-none object-contain drop-shadow-[0_14px_24px_rgba(68,24,32,0.22)] sm:h-[218px] lg:h-[248px]"
+                        />
+                      </div>
+                    )}
+
                     {/* Floating Clean Editorial Micro-Tag (Top Left) */}
-                    <div className="pointer-events-none absolute left-2 top-6 z-40 hidden items-center gap-2 rounded-full border border-white/85 bg-white/72 px-3.5 py-1.5 text-[11px] font-semibold text-[#231B16] shadow-[0_12px_28px_-12px_rgba(38,30,25,0.25)] backdrop-blur-xl sm:inline-flex">
+                    <div className="pointer-events-none absolute left-2 top-6 z-40 hidden items-center gap-2 rounded-full border border-white/85 bg-white/78 px-3.5 py-1.5 text-[11px] font-semibold text-[#231B16] shadow-[0_12px_28px_-12px_rgba(38,30,25,0.25)] backdrop-blur-xl sm:inline-flex">
                       <span className="h-2 w-2 rounded-full bg-[#C5A059]" />
                       <span>
                         {activeHeroTemplate?.retailPriceVnd
@@ -913,8 +996,14 @@ export const LandingPage: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Floating Clean Feature Tag (Bottom Right) */}
-                    <div className="pointer-events-none absolute bottom-12 right-1 z-40 hidden items-center gap-1.5 rounded-full border border-[#DFC07D]/45 bg-[#1E1815]/82 px-3.5 py-1.5 text-[11px] font-semibold text-[#F5DFA9] shadow-[0_14px_30px_-10px_rgba(30,24,21,0.45)] backdrop-blur-xl sm:inline-flex">
+                    {/* Floating Clean Feature Tag (Moved to Bottom Left when New Year 2027 Peach Tree occupies Bottom Right) */}
+                    <div
+                      className={`pointer-events-none absolute z-40 hidden items-center gap-1.5 rounded-full border border-[#DFC07D]/45 bg-[#1E1815]/84 px-3.5 py-1.5 text-[11px] font-semibold text-[#F5DFA9] shadow-[0_14px_30px_-10px_rgba(30,24,21,0.45)] backdrop-blur-xl sm:inline-flex ${
+                        ENABLE_NEW_YEAR_2027_THEME
+                          ? "bottom-11 left-1"
+                          : "bottom-12 right-1"
+                      }`}
+                    >
                       <Music
                         className="h-3.5 w-3.5 text-[#DFC07D]"
                         aria-hidden="true"

@@ -9,6 +9,8 @@ server/uploads/*
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 *.tsbuildinfo
 backups/
 .DS_Store

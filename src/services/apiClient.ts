@@ -101,6 +101,14 @@ export function setCardUnlockToken(slug: string, token: string) {
   }
 }
 
+export function clearCardUnlockTokens() {
+  try {
+    sessionStorage.removeItem(CARD_UNLOCK_TOKENS_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function getStoredJwt(): string | null {
   try {
     return localStorage.getItem(JWT_STORAGE_KEY);

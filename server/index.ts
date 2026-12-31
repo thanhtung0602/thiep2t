@@ -15,6 +15,7 @@ import {
   verifyPassword,
 } from './auth.ts';
 import {
+  CardUpsertError,
   DB_DRIVER,
   dbAll,
   dbGet,
@@ -53,6 +54,24 @@ const TRUST_PROXY_VALUE: number | string | boolean =
         ? Number(TRUST_PROXY_RAW)
         : TRUST_PROXY_RAW;
 const TRUST_CLOUDFLARE_IP = process.env.CLOUDFLARE_PROXY === 'true';
+const PUBLIC_SITE_ORIGIN = (process.env.PUBLIC_SITE_ORIGIN || 'https://thiep2t.id.vn')
+  .trim()
+  .replace(/\/+$/, '');
+const ALLOWED_PUBLIC_HOSTS = new Set<string>(['thiep2t.id.vn', 'www.thiep2t.id.vn']);
+try {
+  const parsedOrigin = new URL(PUBLIC_SITE_ORIGIN);
+  if (parsedOrigin.host) {
+    ALLOWED_PUBLIC_HOSTS.add(parsedOrigin.host.toLowerCase());
+  }
+} catch {
+  // Keep default allowlist if PUBLIC_SITE_ORIGIN is malformed
+}
+
+if (IS_PRODUCTION && TRUST_CLOUDFLARE_IP) {
+  console.warn(
+    '[Thiep 2T Security] CLOUDFLARE_PROXY=true đang bật (tin cậy CF-Connecting-IP). Đảm bảo origin Render không bị truy cập trực tiếp bỏ qua Cloudflare.'
+  );
+}
 
 app.disable('x-powered-by');
 app.set('trust proxy', TRUST_PROXY_VALUE);
@@ -117,7 +136,14 @@ app.use(
     exposedHeaders: ['X-Card-Edit-Token'],
   })
 );
-const defaultJsonParser = express.json({ limit: '2mb' });
+type RequestWithRawBody = express.Request & { rawBody?: string };
+
+const defaultJsonParser = express.json({
+  limit: '2mb',
+  verify: (req, _res, buf) => {
+    (req as RequestWithRawBody).rawBody = buf.toString('utf8');
+  },
+});
 const uploadJsonParser = express.json({ limit: '15mb' });
 app.use((req, res, next) => {
   if (req.path === '/api/v1/media/upload') {
@@ -210,28 +236,70 @@ function createRateLimiter(options: {
 }) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   const maxKeys = options.maxKeys ?? 5000;
-  let lastPruneAt = Date.now();
 
-  const checkKey = (key: string): boolean => {
-    const now = Date.now();
-    // Periodic O(N) prune at most once every 30s; hard LRU cap prevents unbounded RAM growth
-    if (hits.size >= maxKeys) {
-      if (now - lastPruneAt > 30_000) {
-        lastPruneAt = now;
-        for (const [k, v] of hits.entries()) {
-          if (v.resetAt <= now) hits.delete(k);
-        }
-      }
-      while (hits.size >= maxKeys) {
-        const oldestKey = hits.keys().next().value;
-        if (oldestKey === undefined) break;
-        hits.delete(oldestKey);
+  const pruneAndEvict = (now: number) => {
+    if (hits.size < maxKeys) return;
+    // Always sweep expired entries first so stale keys never force eviction of active limits
+    for (const [k, v] of hits.entries()) {
+      if (v.resetAt <= now) hits.delete(k);
+    }
+    if (hits.size < maxKeys) return;
+    // Prefer evicting non-blocked keys so flooding random keys cannot clear active lockouts
+    for (const [k, v] of hits.entries()) {
+      if (v.count < options.max) {
+        hits.delete(k);
+        if (hits.size < maxKeys) return;
       }
     }
+    // Extreme fallback: if all entries are actively blocked, evict the soonest-expiring key
+    while (hits.size >= maxKeys) {
+      let soonestKey: string | undefined;
+      let soonestReset = Infinity;
+      for (const [k, v] of hits.entries()) {
+        if (v.resetAt < soonestReset) {
+          soonestReset = v.resetAt;
+          soonestKey = k;
+        }
+      }
+      if (soonestKey === undefined) break;
+      hits.delete(soonestKey);
+    }
+  };
 
+  const isBlocked = (key: string): boolean => {
+    const now = Date.now();
+    const current = hits.get(key);
+    if (!current) return false;
+    if (current.resetAt <= now) {
+      hits.delete(key);
+      return false;
+    }
+    return current.count >= options.max;
+  };
+
+  const recordHit = (key: string): boolean => {
+    const now = Date.now();
     const current = hits.get(key);
     if (!current || current.resetAt <= now) {
       hits.delete(key);
+      pruneAndEvict(now);
+      hits.set(key, { count: 1, resetAt: now + options.windowMs });
+      return 1 < options.max;
+    }
+    current.count += 1;
+    return current.count < options.max;
+  };
+
+  const resetKey = (key: string): void => {
+    hits.delete(key);
+  };
+
+  const checkKey = (key: string): boolean => {
+    const now = Date.now();
+    const current = hits.get(key);
+    if (!current || current.resetAt <= now) {
+      hits.delete(key);
+      pruneAndEvict(now);
       hits.set(key, { count: 1, resetAt: now + options.windowMs });
       return true;
     }
@@ -253,7 +321,7 @@ function createRateLimiter(options: {
     next();
   };
 
-  return Object.assign(middleware, { checkKey });
+  return Object.assign(middleware, { checkKey, isBlocked, recordHit, resetKey });
 }
 
 const authLimiter = createRateLimiter({
@@ -261,9 +329,14 @@ const authLimiter = createRateLimiter({
   max: 30,
   message: 'Bạn thao tác đăng nhập/đăng ký quá nhanh. Vui lòng thử lại sau ít phút.',
 });
-const loginAccountLimiter = createRateLimiter({
+const loginAccountIpLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  message: 'Bạn đã nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+const loginAccountLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
   message: 'Tài khoản này nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
 const publicSubmitLimiter = createRateLimiter({
@@ -286,6 +359,15 @@ const pinUnlockLimiter = createRateLimiter({
   max: 10,
   message: 'Bạn đã nhập sai mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
 });
+const pinUnlockSlugGlobalLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  message: 'Thiệp này đang bị thử mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+});
+const pinBackoffBySlug = new Map<
+  string,
+  { consecutiveFails: number; nextAllowedAt: number; updatedAt: number }
+>();
 const contactSubmitLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 8,
@@ -329,7 +411,30 @@ const webhookLimiter = createRateLimiter({
 
 const MAX_INLINE_DATA_URL_CHARS = 180 * 1024; // Cap inline fallback data URLs to prevent DB/RAM exhaustion
 
-function sanitizeCardUrl(raw: unknown, allowInlineDataUrl = true): string {
+const INLINE_IMAGE_MIME_EXT: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+};
+
+const INLINE_AUDIO_MIME_EXT: Record<string, string> = {
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/wav': '.wav',
+  'audio/x-wav': '.wav',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/m4a': '.m4a',
+  'audio/aac': '.m4a',
+  'audio/ogg': '.ogg',
+};
+
+function sanitizeCardUrl(
+  raw: unknown,
+  inlineMode: 'image' | 'audio' | boolean = 'image'
+): string {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
@@ -337,16 +442,22 @@ function sanitizeCardUrl(raw: unknown, allowInlineDataUrl = true): string {
     return trimmed.slice(0, 600);
   }
   if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, 1000);
-  if (
-    allowInlineDataUrl &&
-    trimmed.length <= MAX_INLINE_DATA_URL_CHARS &&
-    /^data:(image\/(png|jpeg|jpg|webp|gif)|audio\/(mpeg|mp3|wav|x-wav|mp4|x-m4a|m4a|aac|ogg));base64,[A-Za-z0-9+/=]+$/i.test(
-      trimmed
-    )
-  ) {
-    return trimmed;
+  if (inlineMode === false || trimmed.length > MAX_INLINE_DATA_URL_CHARS) {
+    return '';
   }
-  return '';
+  const effectiveMode = inlineMode === true ? 'image' : inlineMode;
+  const match = trimmed.match(/^data:([a-zA-Z0-9.+/-]+);base64,([A-Za-z0-9+/=]+)$/);
+  if (!match) return '';
+  const mime = match[1].toLowerCase();
+  const ext =
+    effectiveMode === 'audio' ? INLINE_AUDIO_MIME_EXT[mime] : INLINE_IMAGE_MIME_EXT[mime];
+  if (!ext) return '';
+  // Decode leading bytes and verify actual magic bytes so polyglot/text payloads cannot hide under data:image/*
+  const headBase64 = match[2].slice(0, 44);
+  if (headBase64.length < 8) return '';
+  const headBuf = Buffer.from(headBase64, 'base64');
+  if (!matchesMediaMagicBytes(headBuf, ext)) return '';
+  return trimmed;
 }
 
 function clampStr(raw: unknown, maxLen: number, fallback = ''): string {
@@ -1019,7 +1130,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
   return {
     ...payload,
     templateName: clampStr(payload.templateName, 140, 'Hoa Rum Trắng - Kem Ngà'),
-    themeId: clampStr(payload.themeId, 60, 'modern-ivory'),
+    themeId: clampStr(payload.themeId, 60, 'modern-ivory').toLowerCase(),
     heroPhotoUrl: sanitizeCardUrl(payload.heroPhotoUrl),
     weddingDateDisplay: clampStr(payload.weddingDateDisplay, 100),
     weddingTimeDisplay: clampStr(payload.weddingTimeDisplay, 40, '11:00'),
@@ -1099,7 +1210,7 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
               ? payload.music.embedUrl.trim().slice(0, 260)
               : undefined;
           const validCustomUrl = payload.music.customAudioUrl
-            ? sanitizeCardUrl(payload.music.customAudioUrl) || undefined
+            ? sanitizeCardUrl(payload.music.customAudioUrl, 'audio') || undefined
             : undefined;
           const validStart =
             payload.music.startSeconds !== undefined
@@ -1199,14 +1310,41 @@ interface DbUserRow {
 
 function normalizePhoneKey(rawPhone: string): string {
   const compact = rawPhone.replace(/[\s().-]+/g, '').trim();
-  if (/^\+84\d{9,10}$/.test(compact)) {
+  if (/^\+84\d{8,10}$/.test(compact)) {
     return `0${compact.slice(3)}`;
   }
-  if (/^84\d{9,10}$/.test(compact)) {
+  if (/^84\d{8,10}$/.test(compact)) {
     return `0${compact.slice(2)}`;
   }
   return compact.toLowerCase();
 }
+
+function isValidPhoneInput(rawPhone: string): boolean {
+  const trimmed = rawPhone.trim();
+  if (!trimmed || trimmed.includes('@')) return false;
+  const compact = trimmed.replace(/[\s().-]+/g, '');
+  return /^(\+?84|0)\d{8,10}$/.test(compact) || /^\+\d{9,15}$/.test(compact);
+}
+
+function buildPhoneLookupCandidates(rawPhone: string): string[] {
+  const normalized = normalizePhoneKey(rawPhone);
+  const candidates = new Set<string>();
+  if (normalized) {
+    candidates.add(normalized);
+    if (/^0\d{8,10}$/.test(normalized)) {
+      candidates.add(`84${normalized.slice(1)}`);
+      candidates.add(`+84${normalized.slice(1)}`);
+    }
+  }
+  const compact = rawPhone.replace(/[\s().-]+/g, '').trim().toLowerCase();
+  if (compact) {
+    candidates.add(compact);
+  }
+  return Array.from(candidates);
+}
+
+const SQL_NORMALIZED_PHONE_EXPR =
+  "lower(replace(replace(replace(replace(replace(coalesce(phone, ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', ''))";
 
 function getGoogleClientId(): string {
   return (process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '').trim();
@@ -1541,8 +1679,11 @@ async function tryAutoVerifyOrderFromBankFeed(
       } else if (resp.status === 401 || resp.status === 403) {
         console.warn(`[Thiep 2T Billing] SePay API auth error (${resp.status}). Kiểm tra lại SEPAY_API_TOKEN.`);
       }
-    } catch {
-      // Bank feed temporarily unreachable; continue polling gracefully
+    } catch (err) {
+      console.warn(
+        '[Thiep 2T Billing] SePay bank feed polling error:',
+        err instanceof Error ? err.message : String(err)
+      );
     }
   }
 
@@ -1565,11 +1706,28 @@ async function tryAutoVerifyOrderFromBankFeed(
               when?: string;
               amount?: number | string;
               description?: string;
+              bank_sub_acc_id?: string | number;
+              bankSubAccId?: string | number;
+              subAccId?: string | number;
+              account_number?: string;
+              accountNumber?: string;
             }>;
           };
         };
         const targetCode = order.transfer_content.toUpperCase();
+        const merchantAcc = VIP_MERCHANT_BANK.accountNumber.replace(/\D+/g, '');
         for (const tx of data.data?.records || []) {
+          const rawSubAcc = String(
+            tx.bank_sub_acc_id ??
+              tx.bankSubAccId ??
+              tx.subAccId ??
+              tx.account_number ??
+              tx.accountNumber ??
+              ''
+          ).replace(/\D+/g, '');
+          if (!rawSubAcc || (rawSubAcc !== merchantAcc && !rawSubAcc.endsWith(merchantAcc))) {
+            continue;
+          }
           const amount = parseBankAmountVnd(tx.amount);
           if (amount < order.amount_vnd) continue;
           const desc = String(tx.description || '').toUpperCase();
@@ -1594,8 +1752,11 @@ async function tryAutoVerifyOrderFromBankFeed(
       } else if (resp.status === 401 || resp.status === 403) {
         console.warn(`[Thiep 2T Billing] Casso API auth error (${resp.status}). Kiểm tra lại CASSO_API_KEY.`);
       }
-    } catch {
-      // Bank feed temporarily unreachable
+    } catch (err) {
+      console.warn(
+        '[Thiep 2T Billing] Casso bank feed polling error:',
+        err instanceof Error ? err.message : String(err)
+      );
     }
   }
 
@@ -1647,7 +1808,6 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
   const cleanName = fullName.trim().slice(0, 100);
   const cleanEmail = email.trim().toLowerCase().slice(0, 160);
   const cleanPhone = phone.trim().slice(0, 30);
-  const normalizedPhone = cleanPhone ? normalizePhoneKey(cleanPhone) : '';
 
   if (!cleanName) {
     res.status(400).json({ error: 'Vui lòng nhập họ và tên của bạn.' });
@@ -1657,24 +1817,30 @@ app.post('/api/v1/auth/register', authLimiter, async (req, res) => {
     res.status(400).json({ error: 'Địa chỉ Email chưa hợp lệ.' });
     return;
   }
+  if (cleanPhone && !isValidPhoneInput(cleanPhone)) {
+    res.status(400).json({
+      error: 'Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam hoặc quốc tế hợp lệ.',
+    });
+    return;
+  }
+  const normalizedPhone = cleanPhone ? normalizePhoneKey(cleanPhone) : '';
   if (!password || password.length < 6 || password.length > 128) {
     res.status(400).json({ error: 'Mật khẩu cần từ 6 đến 128 ký tự.' });
     return;
   }
 
-  const existing = normalizedPhone
-    ? await dbGet<{ id: string }>(
-        `SELECT id FROM users
-         WHERE lower(email) = ?
-            OR replace(replace(replace(replace(replace(coalesce(phone, ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') = ?
-         LIMIT 1`,
-        cleanEmail,
-        normalizedPhone
-      )
-    : await dbGet<{ id: string }>(
-        'SELECT id FROM users WHERE lower(email) = ? LIMIT 1',
-        cleanEmail
-      );
+  let existing = await dbGet<{ id: string }>(
+    'SELECT id FROM users WHERE lower(email) = ? LIMIT 1',
+    cleanEmail
+  );
+  if (!existing && normalizedPhone) {
+    const phoneCandidates = buildPhoneLookupCandidates(cleanPhone);
+    const placeholders = phoneCandidates.map(() => '?').join(', ');
+    existing = await dbGet<{ id: string }>(
+      `SELECT id FROM users WHERE ${SQL_NORMALIZED_PHONE_EXPR} IN (${placeholders}) LIMIT 1`,
+      ...phoneCandidates
+    );
+  }
 
   if (existing) {
     res.status(409).json({ error: 'Email hoặc Số điện thoại này đã được đăng ký trước đó.' });
@@ -1716,8 +1882,11 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
   const identifier = typeof body.identifier === 'string' ? body.identifier : '';
   const password = typeof body.password === 'string' ? body.password : '';
   const normalized = identifier.trim().toLowerCase().slice(0, 160);
-  const normalizedPhone = normalizePhoneKey(normalized);
-  const rateLimitKey = normalized.includes('@') ? normalized : normalizedPhone;
+  const isEmailLogin = normalized.includes('@');
+  const normalizedPhone = isEmailLogin ? '' : normalizePhoneKey(normalized);
+  const rateLimitKey = isEmailLogin ? normalized : normalizedPhone;
+  const ipAccountKey = `login:${rateLimitKey}:${getClientIp(req)}`;
+  const globalAccountKey = `login:${rateLimitKey}`;
 
   if (!normalized || !password) {
     res.status(400).json({ error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' });
@@ -1728,29 +1897,35 @@ app.post('/api/v1/auth/login', authLimiter, async (req, res) => {
     return;
   }
 
-  if (!loginAccountLimiter.checkKey(`login:${rateLimitKey}`)) {
+  if (loginAccountIpLimiter.isBlocked(ipAccountKey) || loginAccountLimiter.isBlocked(globalAccountKey)) {
     res.status(429).json({
-      error: 'Tài khoản này thử đăng nhập quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+      error: 'Tài khoản này thử đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.',
     });
     return;
   }
 
-  const row = await dbGet<DbUserRow>(
-    `SELECT * FROM users
-     WHERE lower(email) = ?
-        OR replace(replace(replace(replace(replace(coalesce(phone, ''), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '') = ?
-     LIMIT 1`,
-    normalized,
-    normalizedPhone
-  );
+  let row: DbUserRow | undefined;
+  if (isEmailLogin) {
+    row = await dbGet<DbUserRow>('SELECT * FROM users WHERE lower(email) = ? LIMIT 1', normalized);
+  } else if (isValidPhoneInput(normalized)) {
+    const phoneCandidates = buildPhoneLookupCandidates(normalized);
+    const placeholders = phoneCandidates.map(() => '?').join(', ');
+    row = await dbGet<DbUserRow>(
+      `SELECT * FROM users WHERE ${SQL_NORMALIZED_PHONE_EXPR} IN (${placeholders}) LIMIT 1`,
+      ...phoneCandidates
+    );
+  }
 
   const validPassword = await verifyPassword(password, row?.password_hash);
   if (!row || !row.password_hash || !validPassword) {
+    loginAccountIpLimiter.recordHit(ipAccountKey);
+    loginAccountLimiter.recordHit(globalAccountKey);
     // Unified error message and equalized scrypt timing prevent email/phone account enumeration
     res.status(401).json({ error: 'Email/Số điện thoại hoặc mật khẩu không chính xác.' });
     return;
   }
 
+  loginAccountIpLimiter.resetKey(ipAccountKey);
   const token = signJwt(row.id, row.email, row.token_version ?? 1);
   res.json({ user: await toPublicUserWithPurchases(row), token });
 });
@@ -1910,11 +2085,20 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
   const nextName = rawName.trim().slice(0, 100) || user.full_name;
   const nextPhone = rawPhone.trim().slice(0, 30);
 
-  if (nextPhone) {
-    const normalizedPhone = nextPhone.replace(/\s+/g, '');
+  if (nextPhone && !isValidPhoneInput(nextPhone)) {
+    res.status(400).json({
+      error: 'Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam hoặc quốc tế hợp lệ.',
+    });
+    return;
+  }
+
+  const normalizedPhone = nextPhone ? normalizePhoneKey(nextPhone) : '';
+  if (normalizedPhone) {
+    const phoneCandidates = buildPhoneLookupCandidates(nextPhone);
+    const placeholders = phoneCandidates.map(() => '?').join(', ');
     const conflict = await dbGet<{ id: string }>(
-      "SELECT id FROM users WHERE replace(coalesce(phone, ''), ' ', '') = ? AND id != ? LIMIT 1",
-      normalizedPhone,
+      `SELECT id FROM users WHERE ${SQL_NORMALIZED_PHONE_EXPR} IN (${placeholders}) AND id != ? LIMIT 1`,
+      ...phoneCandidates,
       user.id
     );
     if (conflict) {
@@ -1925,13 +2109,22 @@ app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
 
   const now = new Date().toISOString();
 
-  await dbRun(
-    'UPDATE users SET full_name = ?, phone = ?, updated_at = ? WHERE id = ?',
-    nextName,
-    nextPhone || null,
-    now,
-    user.id
-  );
+  try {
+    await dbRun(
+      'UPDATE users SET full_name = ?, phone = ?, updated_at = ? WHERE id = ?',
+      nextName,
+      normalizedPhone || null,
+      now,
+      user.id
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/unique|duplicate|constraint/i.test(msg)) {
+      res.status(409).json({ error: 'Số điện thoại này đã được sử dụng bởi tài khoản khác.' });
+      return;
+    }
+    throw err;
+  }
   const updated = (await dbGet<DbUserRow>('SELECT * FROM users WHERE id = ?', user.id))!;
   res.json({ user: await toPublicUserWithPurchases(updated) });
 });
@@ -2097,10 +2290,30 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
 
 app.post('/api/v1/cards/public/:slug/unlock', async (req, res) => {
   const slug = String(req.params.slug || '').trim();
-  const limitKey = `${getClientIp(req)}:${slug.toLowerCase()}`;
-  if (!pinUnlockLimiter.checkKey(limitKey)) {
+  const slugKey = slug.toLowerCase();
+  const limitKey = `${getClientIp(req)}:${slugKey}`;
+  const nowMs = Date.now();
+
+  if (pinUnlockLimiter.isBlocked(limitKey)) {
     res.status(429).json({
       error: 'Bạn đã nhập sai mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+    });
+    return;
+  }
+
+  if (pinUnlockSlugGlobalLimiter.isBlocked(`slug:${slugKey}`)) {
+    res.status(429).json({
+      error: 'Thiệp này đang bị thử mã PIN quá nhiều lần. Vui lòng thử lại sau 15 phút.',
+    });
+    return;
+  }
+
+  const backoffEntry = pinBackoffBySlug.get(slugKey);
+  if (backoffEntry && backoffEntry.nextAllowedAt > nowMs) {
+    const waitSec = Math.max(1, Math.ceil((backoffEntry.nextAllowedAt - nowMs) / 1000));
+    res.setHeader('Retry-After', String(waitSec));
+    res.status(429).json({
+      error: `Nhập sai mã PIN liên tiếp. Vui lòng chờ ${waitSec} giây rồi thử lại.`,
     });
     return;
   }
@@ -2125,10 +2338,36 @@ app.post('/api/v1/cards/public/:slug/unlock', async (req, res) => {
   }
 
   if (!tokensEqualConstantTime(pin.toLowerCase(), expectedPin.toLowerCase())) {
+    pinUnlockLimiter.recordHit(limitKey);
+    pinUnlockSlugGlobalLimiter.recordHit(`slug:${slugKey}`);
+    if (pinBackoffBySlug.size > 2000) {
+      for (const [k, v] of pinBackoffBySlug.entries()) {
+        if (nowMs - v.updatedAt > 30 * 60 * 1000) pinBackoffBySlug.delete(k);
+      }
+    }
+    const prevFails =
+      backoffEntry && nowMs - backoffEntry.updatedAt < 15 * 60 * 1000
+        ? backoffEntry.consecutiveFails
+        : 0;
+    const consecutiveFails = prevFails + 1;
+    const delayMs =
+      consecutiveFails >= 3
+        ? Math.min(5 * 60 * 1000, 2000 * 2 ** (consecutiveFails - 3))
+        : 0;
+    pinBackoffBySlug.set(slugKey, {
+      consecutiveFails,
+      nextAllowedAt: nowMs + delayMs,
+      updatedAt: nowMs,
+    });
+    if (delayMs > 0) {
+      res.setHeader('Retry-After', String(Math.ceil(delayMs / 1000)));
+    }
     res.status(403).json({ error: 'Mã PIN không chính xác. Vui lòng hỏi lại cô dâu chú rể nhé!' });
     return;
   }
 
+  pinBackoffBySlug.delete(slugKey);
+  pinUnlockLimiter.resetKey(limitKey);
   const unlockToken = signCardUnlockToken(slug, hashCardPasscode(expectedPin));
   res.setHeader('Cache-Control', 'private, no-store');
   res.json({
@@ -2178,59 +2417,18 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
     return;
   }
 
-  const existingOwner = await dbGet<{
-    id: string;
-    user_id: string | null;
-    edit_secret: string | null;
-  }>('SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = ? LIMIT 1', slug);
+  const providedEditToken = String(req.headers['x-card-edit-token'] || '').trim();
 
-  if (existingOwner) {
-    if (existingOwner.user_id) {
-      if (!user || existingOwner.user_id !== user.id) {
-        res.status(409).json({
-          error:
-            'Đường dẫn thiệp này đã được tài khoản khác sử dụng. Vui lòng chọn tên đường dẫn khác.',
-        });
-        return;
-      }
-    } else if (existingOwner.edit_secret) {
-      const providedToken = String(req.headers['x-card-edit-token'] || '');
-      if (
-        !providedToken ||
-        !tokensEqualConstantTime(providedToken, existingOwner.edit_secret)
-      ) {
-        res.status(409).json({
-          error: 'Đường dẫn thiệp này đã có người sử dụng. Vui lòng chọn tên đường dẫn khác.',
-        });
-        return;
-      }
-    } else {
-      // Seeded/system card with neither user_id nor edit_secret cannot be overwritten
-      res.status(409).json({
-        error: 'Đường dẫn thiệp mẫu hệ thống không thể bị ghi đè. Vui lòng chọn đường dẫn riêng.',
-      });
-      return;
-    }
-  } else if (!user) {
-    if (!anonCardCreateLimiter.checkKey(getClientIp(req))) {
+  // Fast pre-check for anonymous card creation rate limit (authoritative owner + quota checks happen atomically inside upsertFullCard transaction)
+  if (!user) {
+    const existingPreCheck = await dbGet<{ id: string }>(
+      'SELECT id FROM wedding_cards WHERE lower(slug) = ? LIMIT 1',
+      slug
+    );
+    if (!existingPreCheck && !anonCardCreateLimiter.checkKey(getClientIp(req))) {
       res.status(429).json({
         error:
           'Bạn đã tạo quá nhiều thiệp không đăng nhập trong 1 giờ. Vui lòng đăng nhập tài khoản để tiếp tục.',
-      });
-      return;
-    }
-  }
-
-  // Enforce per-account card count limit when creating a new card OR claiming an anonymous card
-  if ((!existingOwner || !existingOwner.user_id) && user) {
-    const countRow = await dbGet<{ cnt: number | string }>(
-      'SELECT COUNT(*) AS cnt FROM wedding_cards WHERE user_id = ?',
-      user.id
-    );
-    const maxCards = user.plan_tier === 'vip' ? 100 : 10;
-    if (Number(countRow?.cnt || 0) >= maxCards) {
-      res.status(403).json({
-        error: `Tài khoản đã đạt giới hạn tối đa ${maxCards} thiệp cưới.`,
       });
       return;
     }
@@ -2323,35 +2521,36 @@ app.put('/api/v1/cards/:slug', cardWriteLimiter, async (req, res) => {
       : [],
   };
 
-  const saved = await upsertFullCard(
-    { ...cleanPayload, slug, isPublished: true },
-    user?.id || null,
-    hasFullCardPrivilege
-  );
-
-  // Only issue edit_secret for anonymous/guest cards; user-owned cards authorize strictly via JWT
-  if (!user) {
-    const editSecret = existingOwner?.edit_secret || crypto.randomBytes(24).toString('hex');
-    await dbRun(
-      'UPDATE wedding_cards SET edit_secret = ? WHERE lower(slug) = lower(?)',
-      editSecret,
-      slug
+  let savedResult: Awaited<ReturnType<typeof upsertFullCard>>;
+  try {
+    savedResult = await upsertFullCard(
+      { ...cleanPayload, slug, isPublished: true },
+      user?.id || null,
+      hasFullCardPrivilege,
+      {
+        providedEditToken,
+        maxCardsForUser: user ? (user.plan_tier === 'vip' ? 100 : 10) : undefined,
+        isSystemSeed: false,
+      }
     );
-    publicCardCache.delete(slug.toLowerCase());
-    missingPublicSlugCache.delete(slug.toLowerCase());
-    res.setHeader('X-Card-Edit-Token', editSecret);
-    res.json({ ...saved, editToken: editSecret });
-    return;
-  }
-
-  // Clear any legacy anonymous edit_secret once claimed by an authenticated user
-  if (existingOwner?.edit_secret) {
-    await dbRun('UPDATE wedding_cards SET edit_secret = NULL WHERE lower(slug) = lower(?)', slug);
+  } catch (err) {
+    if (err instanceof CardUpsertError) {
+      res.status(err.status).json({ error: err.message });
+      return;
+    }
+    throw err;
   }
 
   publicCardCache.delete(slug.toLowerCase());
   missingPublicSlugCache.delete(slug.toLowerCase());
-  res.json(saved);
+
+  if (!user && savedResult.editSecret) {
+    res.setHeader('X-Card-Edit-Token', savedResult.editSecret);
+    res.json({ ...savedResult.card, editToken: savedResult.editSecret });
+    return;
+  }
+
+  res.json(savedResult.card);
 });
 
 // ----------------------------------------------------------------------------
@@ -2950,11 +3149,17 @@ app.post('/api/v1/billing/admin/grant-retail-template', billingLimiter, async (r
     });
     return;
   }
-  const targetUser = await dbGet<DbUserRow>(
-    "SELECT * FROM users WHERE lower(email) = ? OR replace(coalesce(phone, ''), ' ', '') = ? LIMIT 1",
-    cleanId,
-    cleanId.replace(/\s+/g, '')
-  );
+  let targetUser: DbUserRow | undefined;
+  if (cleanId.includes('@')) {
+    targetUser = await dbGet<DbUserRow>('SELECT * FROM users WHERE lower(email) = ? LIMIT 1', cleanId);
+  } else if (isValidPhoneInput(cleanId)) {
+    const phoneCandidates = buildPhoneLookupCandidates(cleanId);
+    const placeholders = phoneCandidates.map(() => '?').join(', ');
+    targetUser = await dbGet<DbUserRow>(
+      `SELECT * FROM users WHERE ${SQL_NORMALIZED_PHONE_EXPR} IN (${placeholders}) LIMIT 1`,
+      ...phoneCandidates
+    );
+  }
   if (!targetUser) {
     res.status(404).json({ error: 'Không tìm thấy tài khoản người dùng này.' });
     return;
@@ -3112,10 +3317,15 @@ app.post(
     const webhookSecret = (process.env.VIETQR_WEBHOOK_SECRET || '').trim();
     const allowInsecureDevWebhook =
       !IS_PRODUCTION && process.env.ALLOW_INSECURE_DEV_WEBHOOK === 'true';
-    if (!webhookSecret && !allowInsecureDevWebhook) {
+    if ((!webhookSecret || (IS_PRODUCTION && webhookSecret.length < 24)) && !allowInsecureDevWebhook) {
+      if (IS_PRODUCTION && webhookSecret.length < 24) {
+        console.error(
+          '[Thiep 2T Billing] VIETQR_WEBHOOK_SECRET thiếu hoặc ngắn hơn 24 ký tự trên môi trường production.'
+        );
+      }
       res.status(503).json({
         success: false,
-        error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET.',
+        error: 'Webhook thanh toán chưa được cấu hình VIETQR_WEBHOOK_SECRET hợp lệ (tối thiểu 24 ký tự trên production).',
       });
       return;
     }
@@ -3128,7 +3338,37 @@ app.post(
         : '';
       const customSecret = String(req.headers['x-webhook-secret'] || '').trim();
       const cassoSecureToken = String(req.headers['secure-token'] || '').trim();
+      const cassoSignature = String(req.headers['x-casso-signature'] || '').trim();
+
+      let matchesCassoHmac = false;
+      if (cassoSignature) {
+        const parts = Object.fromEntries(
+          cassoSignature
+            .split(',')
+            .map((segment) => segment.trim().split('='))
+            .filter((kv): kv is [string, string] => kv.length === 2)
+        );
+        const tsRaw = parts.t || '';
+        const sigV1 = (parts.v1 || '').toLowerCase();
+        const tsNum = Number(tsRaw);
+        const tsMs = tsNum > 1e12 ? tsNum : tsNum * 1000;
+        const rawBody = (req as RequestWithRawBody).rawBody ?? JSON.stringify(req.body ?? {});
+        if (
+          tsRaw &&
+          sigV1 &&
+          Number.isFinite(tsMs) &&
+          Math.abs(Date.now() - tsMs) <= 10 * 60 * 1000
+        ) {
+          const expectedHmac = crypto
+            .createHmac('sha512', webhookSecret)
+            .update(`${tsRaw}.${rawBody}`)
+            .digest('hex');
+          matchesCassoHmac = tokensEqualConstantTime(sigV1, expectedHmac);
+        }
+      }
+
       const matches =
+        matchesCassoHmac ||
         (Boolean(extractedAuthToken) &&
           tokensEqualConstantTime(extractedAuthToken, webhookSecret)) ||
         (Boolean(customSecret) && tokensEqualConstantTime(customSecret, webhookSecret)) ||
@@ -3157,6 +3397,7 @@ app.post(
         record.accountNumber ||
           record.account_number ||
           record.bank_sub_acc_id ||
+          record.bankSubAccId ||
           record.subAccId ||
           ''
       ).replace(/\D+/g, '');
@@ -3195,7 +3436,12 @@ app.post(
       }
       if (amount >= order.amount_vnd) {
         // Align provider + externalTxId key with SePay/Casso polling for cross-channel deduplication
-        const isCassoPayload = Boolean(record.tid || record.when || req.headers['secure-token']);
+        const isCassoPayload = Boolean(
+          record.tid ||
+            record.when ||
+            req.headers['secure-token'] ||
+            req.headers['x-casso-signature']
+        );
         const isSepayPayload = Boolean(
           !isCassoPayload &&
             (record.gateway || record.transferType || record.transferAmount !== undefined)
@@ -3402,11 +3648,22 @@ function matchesMediaMagicBytes(buf: Buffer, ext: string): boolean {
       );
     case '.ogg':
       return buf.subarray(0, 4).toString('ascii') === 'OggS';
-    case '.m4a':
-      return (
-        (buf.length >= 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp') ||
-        (buf[0] === 0xff && (buf[1] & 0xf6) === 0xf0)
-      );
+    case '.m4a': {
+      const isAdts = buf[0] === 0xff && (buf[1] & 0xf6) === 0xf0;
+      if (isAdts) return true;
+      if (buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp') {
+        const majorBrand = buf.subarray(8, 12).toString('ascii');
+        return (
+          majorBrand === 'M4A ' ||
+          majorBrand === 'M4B ' ||
+          majorBrand === 'M4P ' ||
+          majorBrand === 'mp42' ||
+          majorBrand === 'isom' ||
+          majorBrand === 'dash'
+        );
+      }
+      return false;
+    }
     default:
       return false;
   }
@@ -3479,16 +3736,16 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
-  // Reserve storage quota in-flight per user to prevent concurrent TOCTOU quota bypass
-  const pendingBytes = pendingUploadBytesByUser.get(user.id) || 0;
+  // Reserve storage quota in-flight synchronously AFTER DB read to eliminate concurrent TOCTOU quota bypass
   const usageRow = await dbGet<{ total: number | string }>(
     'SELECT COALESCE(SUM(size_bytes), 0) AS total FROM media_uploads WHERE user_id = ?',
     user.id
   );
   const currentUsage = Number(usageRow?.total || 0);
+  const latestPendingBytes = pendingUploadBytesByUser.get(user.id) || 0;
   const quotaBytes =
     user.plan_tier === 'vip' ? VIP_STORAGE_QUOTA_BYTES : FREE_STORAGE_QUOTA_BYTES;
-  if (currentUsage + pendingBytes + buffer.length > quotaBytes) {
+  if (currentUsage + latestPendingBytes + buffer.length > quotaBytes) {
     const quotaMb = Math.round(quotaBytes / (1024 * 1024));
     res.status(413).json({
       error: `Tài khoản đã vượt giới hạn dung lượng lưu trữ (${quotaMb} MB). Vui lòng nâng cấp VIP hoặc chọn ảnh nhẹ hơn.`,
@@ -3496,7 +3753,7 @@ app.post('/api/v1/media/upload', uploadIpLimiter, async (req, res) => {
     return;
   }
 
-  pendingUploadBytesByUser.set(user.id, pendingBytes + buffer.length);
+  pendingUploadBytesByUser.set(user.id, latestPendingBytes + buffer.length);
   try {
     const origExt = path.extname(fileName);
     const safeBase = path
@@ -3824,14 +4081,14 @@ if (fs.existsSync(DIST_DIR)) {
         res.send(templateHtml);
         return;
       }
-      const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').trim();
-      const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+      const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
         .split(',')[0]
-        .trim();
+        .trim()
+        .toLowerCase();
       const siteOrigin =
-        rawHost && !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawHost)
-          ? `${rawProto === 'http' ? 'http' : 'https'}://${rawHost}`
-          : 'https://thiep2t.id.vn';
+        rawHost && ALLOWED_PUBLIC_HOSTS.has(rawHost)
+          ? `https://${rawHost}`
+          : PUBLIC_SITE_ORIGIN;
       const rawGuest =
         (typeof req.query.khach === 'string' && req.query.khach) ||
         (typeof req.query.to === 'string' && req.query.to) ||

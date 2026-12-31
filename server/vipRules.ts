@@ -223,8 +223,14 @@ export function getNonRetailVipTemplateConflict(
   }
 
   const layoutMatchesRetail = !coverLayout || retailSpec.aliases.includes(coverLayout);
-  if (!layoutMatchesRetail && isVipCoverLayout(coverLayout)) {
-    return `bố cục thiệp VIP "${coverLayout}"`;
+  if (!layoutMatchesRetail) {
+    return isVipCoverLayout(coverLayout)
+      ? `bố cục thiệp VIP "${coverLayout}"`
+      : `bố cục thiệp khác "${coverLayout}"`;
+  }
+
+  if (isVipOnlyThemeId(payload.themeId)) {
+    return `phong cách giao diện VIP "${String(payload.themeId).trim()}"`;
   }
 
   return null;
@@ -381,7 +387,7 @@ export function isVipCoverLayout(coverLayout?: string | null): boolean {
 
 export function isVipOnlyThemeId(themeId?: string | null): boolean {
   if (!themeId || typeof themeId !== 'string') return false;
-  return VIP_ONLY_THEME_IDS.has(themeId.trim());
+  return VIP_ONLY_THEME_IDS.has(themeId.trim().toLowerCase());
 }
 
 export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): string | null {
@@ -390,6 +396,8 @@ export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): s
     cd && typeof cd.coverLayout === 'string' ? cd.coverLayout.trim().toLowerCase() : '';
   const normalizedName =
     typeof payload.templateName === 'string' ? payload.templateName.trim().toLowerCase() : '';
+  const normalizedThemeId =
+    typeof payload.themeId === 'string' ? payload.themeId.trim().toLowerCase() : '';
 
   if (isVipTemplateName(payload.templateName)) {
     return `mẫu thiệp VIP "${payload.templateName?.trim()}"`;
@@ -399,11 +407,11 @@ export function getPayloadVipRestriction(payload: Partial<CardRecordPayload>): s
   }
 
   const isFreeExemptRoyal =
-    payload.themeId === 'royal-crimson' &&
+    normalizedThemeId === 'royal-crimson' &&
     FREE_EXEMPT_ROYAL_NAMES.has(normalizedName) &&
-    (!coverLayout || FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout));
+    FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout);
 
-  if (isVipOnlyThemeId(payload.themeId) && !isFreeExemptRoyal) {
+  if (isVipOnlyThemeId(normalizedThemeId) && !isFreeExemptRoyal) {
     return 'phong cách giao diện VIP';
   }
   if (Boolean(payload.isVip)) {

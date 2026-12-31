@@ -4,6 +4,7 @@ import {
   ApiError,
   AuthApiUser,
   clearCardEditTokens,
+  clearCardUnlockTokens,
   getStoredJwt,
   setStoredJwt,
 } from '../services/apiClient';
@@ -121,9 +122,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ok: false, error: 'Vui lòng nhập đầy đủ Email/Số điện thoại và mật khẩu.' };
     }
 
+    const reqVersion = ++sessionVersionRef.current;
     try {
       const res = await apiClient.login(identifier, password);
-      sessionVersionRef.current += 1;
+      if (sessionVersionRef.current !== reqVersion) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi. Vui lòng thử lại.' };
+      }
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -152,9 +156,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ok: false, error: 'Mật khẩu cần tối thiểu 6 ký tự.' };
     }
 
+    const reqVersion = ++sessionVersionRef.current;
     try {
       const res = await apiClient.register(payload);
-      sessionVersionRef.current += 1;
+      if (sessionVersionRef.current !== reqVersion) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi. Vui lòng thử lại.' };
+      }
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -170,9 +177,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const loginWithGoogleCredential = useCallback(async (credential: string): Promise<AuthResult> => {
+    const reqVersion = ++sessionVersionRef.current;
     try {
       const res = await apiClient.googleLogin(credential);
-      sessionVersionRef.current += 1;
+      if (sessionVersionRef.current !== reqVersion) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi. Vui lòng thử lại.' };
+      }
       setStoredJwt(res.token);
       setUser(res.user);
       return { ok: true };
@@ -189,8 +199,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginWithProvider = useCallback(
     async (provider: Exclude<AuthProviderType, 'email'>): Promise<UserAccount> => {
+      const reqVersion = ++sessionVersionRef.current;
       const res = await apiClient.oauthLogin(provider);
-      sessionVersionRef.current += 1;
+      if (sessionVersionRef.current !== reqVersion) {
+        throw new Error('Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
+      }
       setStoredJwt(res.token);
       setUser(res.user);
       return res.user;
@@ -202,6 +215,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionVersionRef.current += 1;
     setStoredJwt(null);
     clearCardEditTokens();
+    clearCardUnlockTokens();
     try {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem('cuoi_online_draft_v2');

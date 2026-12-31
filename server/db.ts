@@ -698,23 +698,52 @@ export async function hydrateCardRowsBatch(
   });
 }
 
+export class CardUpsertError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'CardUpsertError';
+    this.status = status;
+  }
+}
+
+export interface UpsertFullCardOptions {
+  providedEditToken?: string;
+  maxCardsForUser?: number;
+  isSystemSeed?: boolean;
+}
+
+export interface UpsertFullCardResult {
+  card: CardRecordPayload;
+  editSecret?: string;
+}
+
+function tokensEqualConstantTimeDb(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function isUniqueConstraintError(err: unknown): boolean {
+  const pgCode = (err as { code?: string } | null)?.code;
+  if (pgCode === '23505') return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  return /unique|duplicate|constraint/i.test(msg);
+}
+
 export async function upsertFullCard(
   card: CardRecordPayload,
   userId: string | null,
-  enforceVip: boolean
-): Promise<CardRecordPayload> {
+  enforceVip: boolean,
+  options: UpsertFullCardOptions = {}
+): Promise<UpsertFullCardResult> {
   const s = (val: unknown, fallback = ''): string =>
     typeof val === 'string' ? val : val == null ? fallback : String(val);
 
   const now = new Date().toISOString();
   const safeSlug = s(card.slug).trim();
-  const existing = await dbGet<{ id: string; user_id: string | null }>(
-    'SELECT id, user_id FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1',
-    safeSlug
-  );
-
-  const cardId = existing?.id || crypto.randomUUID();
-  const effectiveUserId = existing?.user_id || userId || null;
   const effectiveIsVip = Boolean(enforceVip);
   const effectiveHideBranding = effectiveIsVip ? Boolean(card.hideBranding) : false;
   const effectiveGallery = (effectiveIsVip ? (card.gallery || []) : (card.gallery || []).slice(0, 6))
@@ -736,11 +765,91 @@ export async function upsertFullCard(
   const musicConfigJson =
     Object.keys(musicMetaPayload).length > 0 ? JSON.stringify(musicMetaPayload) : null;
 
+  let issuedEditSecret: string | undefined;
+
   await withTransaction(async (tx) => {
+    const selectExistingSql =
+      DB_DRIVER === 'postgres'
+        ? 'SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1 FOR UPDATE'
+        : 'SELECT id, user_id, edit_secret FROM wedding_cards WHERE lower(slug) = lower(?) LIMIT 1';
+    const existing = await tx.get<{
+      id: string;
+      user_id: string | null;
+      edit_secret: string | null;
+    }>(selectExistingSql, safeSlug);
+
+    if (existing && !options.isSystemSeed) {
+      if (existing.user_id) {
+        if (!userId || existing.user_id !== userId) {
+          throw new CardUpsertError(
+            409,
+            'Đường dẫn thiệp này đã được tài khoản khác sử dụng. Vui lòng chọn tên đường dẫn khác.'
+          );
+        }
+      } else if (existing.edit_secret) {
+        const providedToken = (options.providedEditToken || '').trim();
+        if (!providedToken || !tokensEqualConstantTimeDb(providedToken, existing.edit_secret)) {
+          throw new CardUpsertError(
+            409,
+            'Đường dẫn thiệp này đã có người sử dụng. Vui lòng chọn tên đường dẫn khác.'
+          );
+        }
+      } else {
+        // Seeded/system card with neither user_id nor edit_secret cannot be overwritten
+        throw new CardUpsertError(
+          409,
+          'Đường dẫn thiệp mẫu hệ thống không thể bị ghi đè. Vui lòng chọn đường dẫn riêng.'
+        );
+      }
+    }
+
+    // Enforce per-user card quota atomically inside the same transaction
+    if (
+      userId &&
+      !options.isSystemSeed &&
+      typeof options.maxCardsForUser === 'number' &&
+      (!existing || !existing.user_id)
+    ) {
+      if (DB_DRIVER === 'postgres') {
+        await tx.get('SELECT id FROM users WHERE id = ? FOR UPDATE', userId);
+      }
+      const countRow = await tx.get<{ cnt: number | string }>(
+        'SELECT COUNT(*) AS cnt FROM wedding_cards WHERE user_id = ?',
+        userId
+      );
+      if (Number(countRow?.cnt || 0) >= options.maxCardsForUser) {
+        throw new CardUpsertError(
+          403,
+          `Tài khoản đã đạt giới hạn tối đa ${options.maxCardsForUser} thiệp cưới.`
+        );
+      }
+    }
+
+    const cardId = existing?.id || crypto.randomUUID();
+    const effectiveUserId = existing?.user_id || userId || null;
+    const nextEditSecret = options.isSystemSeed
+      ? null
+      : effectiveUserId
+        ? null
+        : existing?.edit_secret || crypto.randomBytes(24).toString('hex');
+    issuedEditSecret = nextEditSecret || undefined;
+
     if (existing) {
-      await tx.run(
+      let whereClause = 'WHERE id = ?';
+      const whereParams: SqlParam[] = [cardId];
+      if (!options.isSystemSeed) {
+        if (existing.user_id) {
+          whereClause = 'WHERE id = ? AND user_id = ?';
+          whereParams.push(userId);
+        } else {
+          whereClause = 'WHERE id = ? AND user_id IS NULL AND edit_secret = ?';
+          whereParams.push(existing.edit_secret);
+        }
+      }
+
+      const updatedRow = await tx.get<{ id: string }>(
         `UPDATE wedding_cards SET
-          user_id = ?,
+          user_id = ?, edit_secret = ?,
           theme_id = ?, template_name = ?, is_vip = ?, hide_branding = ?, is_published = ?,
           published_at = COALESCE(published_at, ?),
           groom_full_name = ?, groom_short_name = ?, groom_role_title = ?,
@@ -751,8 +860,10 @@ export async function upsertFullCard(
           lunar_date_display = ?, target_iso_date = ?, love_story_title = ?, love_story_text = ?,
           music_enabled = ?, music_track_id = ?, music_track_title = ?,
           custom_audio_url = ?, custom_file_name = ?, music_config_json = ?, custom_design_json = ?, updated_at = ?
-        WHERE id = ?`,
+        ${whereClause}
+        RETURNING id`,
         effectiveUserId,
+        nextEditSecret,
         s(card.themeId, 'modern-ivory'),
         s(card.templateName, 'Hoa Rum Trắng - Kem Ngà'),
         effectiveIsVip ? 1 : 0,
@@ -788,58 +899,76 @@ export async function upsertFullCard(
         musicConfigJson,
         customDesignJson,
         now,
-        cardId
+        ...whereParams
       );
+
+      if (!updatedRow) {
+        throw new CardUpsertError(
+          409,
+          'Đường dẫn thiệp này đã có người sử dụng hoặc quyền chỉnh sửa đã thay đổi. Vui lòng thử lại.'
+        );
+      }
     } else {
-      await tx.run(
-        `INSERT INTO wedding_cards (
-          id, user_id, slug, theme_id, template_name, is_vip, hide_branding, is_published, published_at,
-          groom_full_name, groom_short_name, groom_role_title, groom_father_name, groom_mother_name, groom_family_address, groom_avatar_url,
-          bride_full_name, bride_short_name, bride_role_title, bride_father_name, bride_mother_name, bride_family_address, bride_avatar_url,
-          hero_photo_url, wedding_date_display, wedding_time_display, lunar_date_display, target_iso_date,
-          love_story_title, love_story_text, music_enabled, music_track_id, music_track_title,
-          custom_audio_url, custom_file_name, music_config_json, custom_design_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        cardId,
-        effectiveUserId,
-        safeSlug,
-        s(card.themeId, 'modern-ivory'),
-        s(card.templateName, 'Hoa Rum Trắng - Kem Ngà'),
-        effectiveIsVip ? 1 : 0,
-        effectiveHideBranding ? 1 : 0,
-        card.isPublished ? 1 : 0,
-        card.isPublished ? now : null,
-        s(card.groom?.fullName, 'Chú Rể'),
-        s(card.groom?.shortName, 'Chú Rể'),
-        s(card.groom?.roleTitle, 'Trưởng Nam'),
-        s(card.groom?.fatherName),
-        s(card.groom?.motherName),
-        s(card.groom?.familyAddress),
-        s(card.groom?.avatarUrl),
-        s(card.bride?.fullName, 'Cô Dâu'),
-        s(card.bride?.shortName, 'Cô Dâu'),
-        s(card.bride?.roleTitle, 'Út Nữ'),
-        s(card.bride?.fatherName),
-        s(card.bride?.motherName),
-        s(card.bride?.familyAddress),
-        s(card.bride?.avatarUrl),
-        s(card.heroPhotoUrl),
-        s(card.weddingDateDisplay),
-        s(card.weddingTimeDisplay, '11:00'),
-        s(card.lunarDateDisplay),
-        s(card.targetIsoDate, '2027-02-14T11:00:00+07:00'),
-        s(card.loveStoryTitle, 'Chuyện Tình Của Chúng Mình'),
-        s(card.loveStoryText),
-        music.enabled ? 1 : 0,
-        s(music.trackId, 'canon-ivory'),
-        s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
-        music.customAudioUrl ?? null,
-        music.customFileName ?? null,
-        musicConfigJson,
-        customDesignJson,
-        now,
-        now
-      );
+      try {
+        await tx.run(
+          `INSERT INTO wedding_cards (
+            id, user_id, edit_secret, slug, theme_id, template_name, is_vip, hide_branding, is_published, published_at,
+            groom_full_name, groom_short_name, groom_role_title, groom_father_name, groom_mother_name, groom_family_address, groom_avatar_url,
+            bride_full_name, bride_short_name, bride_role_title, bride_father_name, bride_mother_name, bride_family_address, bride_avatar_url,
+            hero_photo_url, wedding_date_display, wedding_time_display, lunar_date_display, target_iso_date,
+            love_story_title, love_story_text, music_enabled, music_track_id, music_track_title,
+            custom_audio_url, custom_file_name, music_config_json, custom_design_json, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          cardId,
+          effectiveUserId,
+          nextEditSecret,
+          safeSlug,
+          s(card.themeId, 'modern-ivory'),
+          s(card.templateName, 'Hoa Rum Trắng - Kem Ngà'),
+          effectiveIsVip ? 1 : 0,
+          effectiveHideBranding ? 1 : 0,
+          card.isPublished ? 1 : 0,
+          card.isPublished ? now : null,
+          s(card.groom?.fullName, 'Chú Rể'),
+          s(card.groom?.shortName, 'Chú Rể'),
+          s(card.groom?.roleTitle, 'Trưởng Nam'),
+          s(card.groom?.fatherName),
+          s(card.groom?.motherName),
+          s(card.groom?.familyAddress),
+          s(card.groom?.avatarUrl),
+          s(card.bride?.fullName, 'Cô Dâu'),
+          s(card.bride?.shortName, 'Cô Dâu'),
+          s(card.bride?.roleTitle, 'Út Nữ'),
+          s(card.bride?.fatherName),
+          s(card.bride?.motherName),
+          s(card.bride?.familyAddress),
+          s(card.bride?.avatarUrl),
+          s(card.heroPhotoUrl),
+          s(card.weddingDateDisplay),
+          s(card.weddingTimeDisplay, '11:00'),
+          s(card.lunarDateDisplay),
+          s(card.targetIsoDate, '2027-02-14T11:00:00+07:00'),
+          s(card.loveStoryTitle, 'Chuyện Tình Của Chúng Mình'),
+          s(card.loveStoryText),
+          music.enabled ? 1 : 0,
+          s(music.trackId, 'canon-ivory'),
+          s(music.trackTitle, 'Khúc Nhạc Hôn Lễ (Canon in D Piano)'),
+          music.customAudioUrl ?? null,
+          music.customFileName ?? null,
+          musicConfigJson,
+          customDesignJson,
+          now,
+          now
+        );
+      } catch (err) {
+        if (isUniqueConstraintError(err)) {
+          throw new CardUpsertError(
+            409,
+            'Đường dẫn thiệp này đã có người sử dụng. Vui lòng chọn tên đường dẫn khác.'
+          );
+        }
+        throw err;
+      }
     }
 
     await tx.run('DELETE FROM wedding_events WHERE card_id = ?', cardId);
@@ -920,7 +1049,10 @@ export async function upsertFullCard(
   });
 
   const saved = await getFullCardBySlug(safeSlug);
-  return saved!;
+  return {
+    card: saved!,
+    editSecret: issuedEditSecret,
+  };
 }
 
 export async function seedInitialDatabase(): Promise<void> {
@@ -1034,7 +1166,7 @@ export async function seedInitialDatabase(): Promise<void> {
     updatedAt: new Date().toISOString(),
   };
 
-  await upsertFullCard(defaultCard, null, false);
+  await upsertFullCard(defaultCard, null, false, { isSystemSeed: true });
 }
 
 export async function initDatabase(): Promise<void> {
@@ -1055,6 +1187,56 @@ export async function initDatabase(): Promise<void> {
   } catch {
     // Index already exists
   }
+
+  // Check duplicate phones before creating partial unique index (skip NULL / empty strings)
+  try {
+    const dupPhones = await dbAll<{ phone_key: string; cnt: number | string }>(
+      `SELECT lower(replace(replace(replace(replace(replace(trim(phone), ' ', ''), '-', ''), '.', ''), '(', ''), ')', '')) AS phone_key, COUNT(*) AS cnt
+       FROM users
+       WHERE phone IS NOT NULL AND trim(phone) != ''
+       GROUP BY lower(replace(replace(replace(replace(replace(trim(phone), ' ', ''), '-', ''), '.', ''), '(', ''), ')', ''))
+       HAVING COUNT(*) > 1
+       LIMIT 5`
+    );
+    if (dupPhones.length > 0) {
+      console.warn(
+        `[Thiep 2T DB] Phát hiện SĐT trùng trong bảng users (${dupPhones
+          .map((r) => r.phone_key)
+          .join(', ')}). Tạm bỏ qua idx_users_phone_unique — cần làm sạch dữ liệu trùng trước.`
+      );
+    } else {
+      await dbRun(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone_unique ON users(phone) WHERE phone IS NOT NULL AND trim(phone) != ''"
+      );
+    }
+  } catch (err) {
+    console.warn('[Thiep 2T DB] Không thể tạo idx_users_phone_unique:', err);
+  }
+
+  // Check case-insensitive duplicate slugs before creating unique index on lower(slug)
+  try {
+    const dupSlugs = await dbAll<{ lower_slug: string; cnt: number | string }>(
+      `SELECT lower(slug) AS lower_slug, COUNT(*) AS cnt
+       FROM wedding_cards
+       GROUP BY lower(slug)
+       HAVING COUNT(*) > 1
+       LIMIT 5`
+    );
+    if (dupSlugs.length > 0) {
+      console.warn(
+        `[Thiep 2T DB] Phát hiện slug trùng (case-insensitive) trong wedding_cards (${dupSlugs
+          .map((r) => r.lower_slug)
+          .join(', ')}). Tạm bỏ qua idx_cards_lower_slug_unique.`
+      );
+    } else {
+      await dbRun(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_cards_lower_slug_unique ON wedding_cards(lower(slug))'
+      );
+    }
+  } catch (err) {
+    console.warn('[Thiep 2T DB] Không thể tạo idx_cards_lower_slug_unique:', err);
+  }
+
   await seedInitialDatabase();
 
   // Purge legacy demo/sample RSVP & wish rows so only real guest submissions are shown

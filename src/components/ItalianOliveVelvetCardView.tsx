@@ -1686,46 +1686,95 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                   </div>
                 </div>
 
-                {/* Iconic Dual Scalloped Crests (Venetian Burgundy + Italian Moss Olive) Directly on Toile Paper */}
-                <div className="relative z-10 mx-auto mt-8 grid max-w-[324px] grid-cols-2 items-center gap-3.5">
-                  <div className="relative flex min-h-[146px] flex-col items-center justify-center px-5 py-4 text-center text-[#FAF5EB] drop-shadow-[0_12px_22px_rgba(82,12,24,0.26)]">
-                    <ScallopedCrestBackdrop fill="#6F1224" stroke="#E8D2AA" />
-                    <p className="relative z-10 text-[8px] font-semibold uppercase tracking-[0.24em] text-[#EBD6AE]">
-                      SAVE THE DATE
-                    </p>
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="relative z-10 mt-1 text-[23px] leading-tight text-[#FFFDF7]"
-                    >
-                      {groomShort}
-                      <span className="block text-[15px] text-[#E4C998]">&amp;</span>
-                      {brideShort}
-                    </p>
-                  </div>
+                {/* Couture Italian Old Money Arched Letterpress Diptych (Save The Date & Wedding Date) */}
+                <div className="relative z-10 mx-auto mt-8 max-w-[348px] px-1">
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5">
+                    {/* Left: Venetian Burgundy Double-Hairline Arch — Couple Names */}
+                    <div className="relative flex min-h-[164px] flex-col items-center justify-center rounded-t-[82px] rounded-b-[6px] border border-[#6F1224]/45 bg-[#FAF6EE]/78 px-3.5 pb-4 pt-6 text-center shadow-[0_14px_30px_-20px_rgba(68,18,28,0.34)] backdrop-blur-[2px]">
+                      {/* Inner delicate gold hairline arch */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[5px] rounded-t-[77px] rounded-b-[3px] border border-[#C5A362]/55"
+                      />
+                      {/* Top crown diamond dot */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-[4px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#C5A362] bg-[#6F1224]"
+                      />
+                      <p className="relative z-10 text-[8.5px] font-semibold uppercase tracking-[0.26em] text-[#8E6F3A]">
+                        SAVE THE DATE
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 my-1.5 h-px w-10 bg-gradient-to-r from-transparent via-[#C5A362]/75 to-transparent"
+                      />
+                      <p
+                        style={{ fontFamily: scriptFont }}
+                        className="relative z-10 py-0.5 text-[24px] leading-[1.34] text-[#6F1224]"
+                      >
+                        {groomShort}
+                        <span
+                          style={{ fontFamily: serifFont }}
+                          className="my-0.5 block text-[13px] italic leading-none text-[#9B7E46]"
+                        >
+                          &amp;
+                        </span>
+                        {brideShort}
+                      </p>
+                    </div>
 
-                  <div className="relative flex min-h-[146px] flex-col items-center justify-center px-5 py-4 text-center text-[#FAF7EE] drop-shadow-[0_12px_22px_rgba(68,78,44,0.26)]">
-                    <ScallopedCrestBackdrop fill="#6F7A4D" stroke="#F0E6CE" />
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="relative z-10 text-[26px] font-semibold leading-none text-[#FFFDF7]"
-                    >
-                      {dateParts.dayPadded}
-                    </p>
-                    <p
-                      style={{ fontFamily: scriptFont }}
-                      className="relative z-10 mt-0.5 text-[20px] leading-tight text-[#F6EFE0]"
-                    >
-                      {dateParts.monthNameVi}
-                    </p>
-                    <p
-                      style={{ fontFamily: serifFont }}
-                      className="relative z-10 mt-0.5 text-[14px] font-semibold tracking-[0.2em] text-[#E8DFC8]"
-                    >
-                      {dateParts.year}
-                    </p>
-                    <p className="relative z-10 mt-1 text-[8.5px] italic tracking-[0.1em] text-[#EFE7D5]/90">
-                      Ngày chung đôi
-                    </p>
+                    {/* Center Connector: Vertical Hairline + Minimalist Gold Rings */}
+                    <div className="flex flex-col items-center justify-center py-4" aria-hidden="true">
+                      <span className="w-px flex-1 bg-gradient-to-b from-transparent via-[#C5A362]/65 to-[#C5A362]/40" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="my-1.5 h-4 w-4 shrink-0 bg-transparent text-[#9B7E46]"
+                      >
+                        <circle cx="9.5" cy="12" r="4.8" stroke="currentColor" strokeWidth="1.2" />
+                        <circle cx="14.5" cy="12" r="4.8" stroke="currentColor" strokeWidth="1.2" />
+                      </svg>
+                      <span className="w-px flex-1 bg-gradient-to-t from-transparent via-[#C5A362]/65 to-[#C5A362]/40" />
+                    </div>
+
+                    {/* Right: Italian Olive Double-Hairline Arch — Wedding Date */}
+                    <div className="relative flex min-h-[164px] flex-col items-center justify-center rounded-t-[82px] rounded-b-[6px] border border-[#6F7A4D]/50 bg-[#FAF6EE]/78 px-3.5 pb-4 pt-6 text-center shadow-[0_14px_30px_-20px_rgba(56,66,38,0.3)] backdrop-blur-[2px]">
+                      {/* Inner delicate gold hairline arch */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[5px] rounded-t-[77px] rounded-b-[3px] border border-[#C5A362]/55"
+                      />
+                      {/* Top olive diamond dot */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-[4px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border border-[#C5A362] bg-[#6F7A4D]"
+                      />
+                      <p className="relative z-10 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#5D683F]">
+                        Ngày chung đôi
+                      </p>
+                      <div className="relative z-10 mt-1.5 flex items-center justify-center gap-2">
+                        <span aria-hidden="true" className="h-px w-4 bg-[#6F7A4D]/45" />
+                        <p
+                          style={{ fontFamily: serifFont }}
+                          className="text-[31px] font-semibold leading-none tracking-tight text-[#2F2A22]"
+                        >
+                          {dateParts.dayPadded}
+                        </p>
+                        <span aria-hidden="true" className="h-px w-4 bg-[#6F7A4D]/45" />
+                      </div>
+                      <p
+                        style={{ fontFamily: scriptFont }}
+                        className="relative z-10 mt-1 py-0.5 text-[21px] leading-[1.34] text-[#5B663D]"
+                      >
+                        {dateParts.monthNameVi}
+                      </p>
+                      <p
+                        style={{ fontFamily: serifFont }}
+                        className="relative z-10 mt-0.5 text-[12.5px] font-semibold tracking-[0.26em] text-[#6F1224]"
+                      >
+                        {dateParts.year}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </header>

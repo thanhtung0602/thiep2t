@@ -102,43 +102,51 @@
 }
 
 .bridal-foil-text {
-  background: linear-gradient(118deg, #8C1D2C 0%, #C7933E 48%, #9A2233 100%);
+  background: linear-gradient(118deg, #7A1E2C 0%, #B58E47 50%, #8C2333 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-@keyframes nyPetalDrift {
-  0% {
-    transform: translate3d(0, -8vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.78;
-  }
-  84% {
-    opacity: 0.62;
-  }
-  100% {
-    transform: translate3d(var(--ny-dx, 32px), 106vh, 0) rotate(var(--ny-rot, 240deg));
-    opacity: 0;
-  }
+/* Subtle cotton-paper grain overlay for editorial New Year 2027 stationery card */
+.ny2027-cotton-note::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
 }
 
-@keyframes nyGoldTwinkle {
-  0%, 100% {
-    transform: scale(0.75);
-    opacity: 0.22;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 0.88;
-  }
+/* Delicate champagne hover shimmer sweep for Primary CTA (flat luxury, zero neon) */
+.ny2027-cta-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.ny2027-cta-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(246, 224, 174, 0.28) 50%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ny2027-cta-shimmer:hover::after,
+.ny2027-cta-shimmer:focus-visible::after {
+  transform: translateX(125%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ny-ambient-anim {
-    animation: none !important;
+  .ny2027-cta-shimmer::after {
+    display: none !important;
   }
 }
 

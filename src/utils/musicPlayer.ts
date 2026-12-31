@@ -798,7 +798,7 @@ class RomanticMusicPlayer {
         script.remove();
         if (this.ytActive && this.isPlaying) {
           this.ytActive = false;
-          this.startInternal('madly-deeply', undefined, false);
+          this.startInternal("madly-deeply", undefined, false);
         }
       };
       document.head.appendChild(script);
@@ -1147,9 +1147,6 @@ class RomanticMusicPlayer {
     if (!this.isPlaying) return;
 
     const token = this.sessionToken;
-    if (this.ctx && this.ctx.state === 'running') {
-      void this.ctx.suspend().catch(() => {});
-    }
     if (this.audioEl) {
       const audio = this.audioEl;
       audio.loop = start <= 0 && end === null;
@@ -1846,7 +1843,7 @@ class RomanticMusicPlayer {
         // Ignore pause/stop errors while player is initializing
       }
     }
-    if (this.ctx && this.ctx.state === 'running') {
+    if (this.ctx && this.ctx.state === "running") {
       void this.ctx.suspend().catch(() => {});
     }
     if (this.audioEl) {

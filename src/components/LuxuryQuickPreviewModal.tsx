@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-phong-bi-o-liu-giay-kem-editorial':
+      return {
+        envelopeLabel: 'Phong bì giấy xanh ô-liu lì 5 lớp nếp gấp thật đóng dấu sáp vàng đồng dập nổi, lật nắp bản lề rút thiệp phẳng chữ in letterpress',
+        galleryLabel: 'Nền giấy cotton trắng ngà liền mạch không khung, thanh nhạc trên nền giấy, huy hiệu tròn tiệc cưới ô-liu & ảnh Polaroid nghiêng nhẹ',
+      };
     case 'vn-to-duyen-xanh-hoa-rum-lua':
       return {
         envelopeLabel: 'Phong bì giấy cotton xanh ngọc bích nếp gấp thật đóng dấu sáp hoa nổi, mở nắp lộ thiệp can mờ & 2 ảnh cô dâu chú rể trượt nhẹ ra ngoài',

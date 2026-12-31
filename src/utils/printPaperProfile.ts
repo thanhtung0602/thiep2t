@@ -122,6 +122,21 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-phong-bi-o-liu-giay-kem-editorial': {
+    styleLabel: 'Giấy Cotton Trắng Ngà • Phong Bì Ô-Liu & Dấu Sáp Vàng Đồng VIP',
+    isDark: false,
+    paperBg: '#FAF7F2',
+    paperBgSecondary: '#F5F1E9',
+    inkPrimary: '#2C2E24',
+    inkSecondary: '#4A4D3E',
+    inkMuted: '#6E7160',
+    accentColor: '#6E774A',
+    goldFoilColor: '#B89B5E',
+    borderColor: '#CFD2BF',
+    frameStyle: 'olive-botanical',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Olive Paper Editorial',
+  },
   'vn-to-duyen-xanh-hoa-rum-lua': {
     styleLabel: 'Giấy Cotton Kem Sứ • Tơ Duyên Xanh & Hoa Rum Trắng VIP',
     isDark: false,

@@ -1194,6 +1194,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Tơ Duyên Xanh • Hoa Rum Trắng',
     intervalMs: 4300,
   },
+  'vn-phong-bi-o-liu-giay-kem-editorial': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Olive Paper Editorial • Polaroid',
+    intervalMs: 4400,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1247,6 +1255,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-so-tay-ve-tay-lets-get-married': 'polaroid-scrapbook-wall',
   'vn-o-liu-nhung-do-italian-old-money': 'editorial-masonry-grid',
   'vn-to-duyen-xanh-hoa-rum-lua': 'coverflow-3d',
+  'vn-phong-bi-o-liu-giay-kem-editorial': 'polaroid-scrapbook-wall',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

@@ -110,6 +110,7 @@ import { LuaNangRingCardView } from './LuaNangRingCardView';
 import { SketchbookLoveCardView } from './SketchbookLoveCardView';
 import { ItalianOliveVelvetCardView } from './ItalianOliveVelvetCardView';
 import { ToDuyenXanhCardView } from './ToDuyenXanhCardView';
+import { OlivePaperEditorialCardView } from './OlivePaperEditorialCardView';
 
 const DigitalGiftModal = lazy(() =>
   import('./DigitalGiftModal').then((m) => ({ default: m.DigitalGiftModal }))
@@ -2703,6 +2704,13 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((rawPr
     props.card.templateName === 'Thạch Anh & Ngọc Trai — Cẩm Thạch Liền Khối'
   ) {
     return <QuartzAgatePearlCardView {...props} />;
+  }
+
+  if (
+    resolvedLayout === 'vn-phong-bi-o-liu-giay-kem-editorial' ||
+    props.card.templateName === 'Phong Bì Ô-Liu & Giấy Kem — Olive Paper Editorial'
+  ) {
+    return <OlivePaperEditorialCardView {...props} />;
   }
 
   if (

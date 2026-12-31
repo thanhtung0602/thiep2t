@@ -1807,6 +1807,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#283E27',
     footerAccentHex: '#5B7547',
   },
+  'vn-phong-bi-o-liu-giay-kem-editorial': {
+    label: 'Phong Bì Ô-Liu & Giấy Kem — Olive Paper Editorial VIP',
+    texture: 'porcelain-minimal',
+    marginFrame: 'organic-deckle',
+    divider: 'botanical-sprig',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#E5E5DB',
+    sheetGradient: 'linear-gradient(180deg, #FAF7F2 0%, #F7F3EC 52%, #F5F1E9 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 84% 12%, rgba(110,119,74,0.10) 0%, transparent 48%), radial-gradient(circle at 14% 64%, rgba(184,155,94,0.07) 0%, transparent 48%)',
+    patternStrokeHex: '#D3D5C3',
+    accentHex: '#6E774A',
+    softSurfaceBg: 'rgba(250, 247, 242, 0.88)',
+    softBorderHex: 'rgba(110, 119, 74, 0.28)',
+    footerTextHex: '#2C2E24',
+    footerAccentHex: '#6E774A',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

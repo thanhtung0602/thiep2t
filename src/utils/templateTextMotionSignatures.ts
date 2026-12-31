@@ -502,6 +502,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
     'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.0,
   ]),
+  'vn-phong-bi-o-liu-giay-kem-editorial': sig([
+    'editorial-letter-glide', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.0,
+  ]),
 };
 
 /**

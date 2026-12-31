@@ -1016,6 +1016,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Phong Bì Mừng Cưới Hoa Rum & Lụa Xanh',
     ctaLabel: 'Nhấn Để Mở Mã QR Mừng Cưới',
   },
+  'vn-phong-bi-o-liu-giay-kem-editorial': {
+    vessel: 'red-packet-curved',
+    palette: 'sage-botanical',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Ô-Liu & Dấu Sáp Vàng Đồng',
+    ctaLabel: 'Mở Hộp Mừng Cưới VietQR',
+  },
 };
 
 export function resolveTemplateGiftSignature(

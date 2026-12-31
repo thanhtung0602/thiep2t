@@ -116,14 +116,20 @@ export const DEFAULT_FLATLAY_TIMELINE: WeddingTimelineItem[] = [
 export function resolveFlatLayPearlData(card: WeddingCardData): Required<FlatLayPearlBespokeData> {
   const saved = card.customDesign?.bespokeData ?? {};
   const primaryEvent = card.events[0];
-  const fallbackVenueName = primaryEvent?.venueName || 'ROSEWOOD PAVILION — THẢO ĐIỀN';
+  const isSeedDemo =
+    card.slug === 'flatlay-ngoc-trai-haute-couture' ||
+    card.slug === 'minh-khoi-thao-nhi-couture';
+  const fallbackVenueName =
+    primaryEvent?.venueName?.trim() || (isSeedDemo ? 'ROSEWOOD PAVILION — THẢO ĐIỀN' : '');
   const fallbackAddress =
-    primaryEvent?.address || '28 NGUYỄN VĂN HƯỞNG, THẢO ĐIỀN, TP. THỦ ĐỨC, TP. HCM';
+    primaryEvent?.address?.trim() ||
+    (isSeedDemo ? '28 NGUYỄN VĂN HƯỞNG, THẢO ĐIỀN, TP. THỦ ĐỨC, TP. HCM' : '');
+  const mapQuery = `${fallbackVenueName} ${fallbackAddress}`.trim();
   const fallbackMapUrl =
     primaryEvent?.mapUrl ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${fallbackVenueName} ${fallbackAddress}`
-    )}`;
+    (mapQuery
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
+      : '');
 
   // Format clean date line from weddingDateDisplay if not customized
   const cleanDateLine =
@@ -155,10 +161,14 @@ export function resolveFlatLayPearlData(card: WeddingCardData): Required<FlatLay
     polaroidTopUrl:
       saved.polaroidTopUrl ||
       card.gallery[1] ||
+      card.gallery[0] ||
+      card.heroPhotoUrl ||
       '/images/vn-wedding/couple-garden-sunlight.webp',
     polaroidBottomUrl:
       saved.polaroidBottomUrl ||
       card.gallery[2] ||
+      card.gallery[0] ||
+      card.heroPhotoUrl ||
       '/images/vn-wedding/couple-dalat-pine.webp',
 
     topOvalLine1: saved.topOvalLine1 ?? 'BÊN NHAU LÀ',
@@ -230,13 +240,21 @@ export function resolveOliveVinylData(card: WeddingCardData): Required<OliveViny
     ? `${String(validDate.getDate()).padStart(2, '0')}.${String(validDate.getMonth() + 1).padStart(2, '0')}.${validDate.getFullYear()}`
     : '19.07.2026';
 
-  const fallbackVenue = receptionEvent?.venueName || 'Tư Gia Nhà Gái';
-  const fallbackAddr = receptionEvent?.address || card.bride.familyAddress || 'TP. Hà Nội';
+  const isSeedDemo =
+    card.slug === 'olive-dia-than-botanical' ||
+    card.slug === 'minh-khoi-thao-nhi-olive';
+  const fallbackVenue =
+    receptionEvent?.venueName?.trim() || (isSeedDemo ? 'Tư Gia Nhà Gái' : '');
+  const fallbackAddr =
+    receptionEvent?.address?.trim() ||
+    card.bride.familyAddress?.trim() ||
+    (isSeedDemo ? 'TP. Hà Nội' : '');
+  const mapQuery = `${fallbackVenue} ${fallbackAddr}`.trim();
   const fallbackMap =
     receptionEvent?.mapUrl ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${fallbackVenue} ${fallbackAddr}`
-    )}`;
+    (mapQuery
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
+      : '');
 
   return {
     envelopeHintText: saved.envelopeHintText ?? 'CHẠM VÀO DẤU SÁP ĐỂ MỞ THIỆP',

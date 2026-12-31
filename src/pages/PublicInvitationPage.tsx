@@ -269,7 +269,7 @@ export const PublicInvitationPage: React.FC = () => {
 
   if (resolvedCard.locked || resolvedCard.customDesign?.requiresPasscode) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] px-4 py-10 text-center">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 py-10 text-center">
         <div className="w-full max-w-sm rounded-3xl border border-[#E5D3B3] bg-white p-7 shadow-xl">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FAF2E1] text-[#A67C2E]">
             <Lock className="h-5 w-5" />

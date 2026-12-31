@@ -19,6 +19,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -539,11 +540,12 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
     const scriptFont =
       resolveCardFontCss(customScriptFontId) || '"Great Vibes", "Dancing Script", cursive';
 
-    // Couple & Event Data (100% live synced with Studio!)
-    const groomFull = card.groom?.fullName?.trim() || 'Nguyễn Quốc Anh';
-    const brideFull = card.bride?.fullName?.trim() || 'Trần Minh Thư';
-    const groomShort = card.groom?.shortName?.trim() || 'Quốc Anh';
-    const brideShort = card.bride?.shortName?.trim() || 'Minh Thư';
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+    // Couple & Event Data (neutral fallback on customer cards)
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Nguyễn Quốc Anh' : 'Chú Rể');
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Trần Minh Thư' : 'Cô Dâu');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Quốc Anh' : 'Chú Rể');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Minh Thư' : 'Cô Dâu');
     const effectiveGuestName =
       (guestName || '').trim() ||
       (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
@@ -602,9 +604,11 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
 
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '18:00';
     const ceremonyTime = ceremonyEvent?.time || '12:00';
-    const venueName = banquetEvent?.venueName || 'Nhà Hàng Sân Vườn Nature Garden';
+    const venueName =
+      banquetEvent?.venueName?.trim() || (isDemo ? 'Nhà Hàng Sân Vườn Nature Garden' : '');
     const venueAddress =
-      banquetEvent?.address || 'Số 24 Đường Ven Hồ, Phường Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh';
+      banquetEvent?.address?.trim() ||
+      (isDemo ? 'Số 24 Đường Ven Hồ, Phường Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh' : '');
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
@@ -626,8 +630,8 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
       if (userEntries.length > 0) {
         return userEntries;
       }
-      return DEFAULT_SKETCH_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
-    }, [card.gallery]);
+      return isDemo ? DEFAULT_SKETCH_GALLERY.map((url, idx) => ({ url, rawIdx: idx })) : [];
+    }, [card.gallery, isDemo]);
 
     const galleryPhotos = useMemo(
       () => galleryEntries.map((item) => item.url),
@@ -1639,7 +1643,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
 
                   {/* SIGNATURE OUTLINED MONTH + 7-DAY HORIZONTAL WEEK STRIP WITH INK HEART! */}
                   <div className="mt-8 text-center">
-                    <SketchOutlineHeading className="text-[32px] leading-none">
+                    <SketchOutlineHeading className="py-0.5 text-[32px] leading-[1.35]">
                       THÁNG {dateParts.monthPadded}
                     </SketchOutlineHeading>
                     <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8A4E41]">
@@ -1723,7 +1727,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                       <SketchBanquetTableDoodle className="h-44 w-36" />
                     </div>
                     <div className="text-left">
-                      <SketchOutlineHeading className="text-[28px] leading-none">
+                      <SketchOutlineHeading className="py-0.5 text-[28px] leading-[1.35]">
                         ĐỊA ĐIỂM
                       </SketchOutlineHeading>
                       <p className="mt-3 text-[13px] font-bold leading-snug text-[#4E1D15]">
@@ -1766,7 +1770,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
               <SketchReveal disabled={reducedMotion} scrollRootRef={scrollContainerRef}>
                 <section className="relative px-6 py-7">
                   <div className="text-center">
-                    <SketchOutlineHeading className="text-[30px] leading-none">
+                    <SketchOutlineHeading className="py-0.5 text-[30px] leading-[1.35]">
                       LỊCH TRÌNH
                     </SketchOutlineHeading>
                   </div>
@@ -2243,7 +2247,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                 </button>
               )}
 
-              {!card.hideBranding && (
+              {shouldShowWatermark(card) && (
                 <p className="mt-3 text-[10px] tracking-[0.16em] text-[#8E655A]">
                   Thiết kế bởi Thiệp 2T
                 </p>
@@ -2262,7 +2266,9 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
             <div
               data-studio-ignore="true"
               className={`${
-                isMobileFrame ? 'sticky bottom-4' : 'fixed bottom-5'
+                isMobileFrame
+                ? 'sticky bottom-4'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))]'
               } right-4 z-40 ml-auto mr-4 flex w-fit items-center gap-2`}
             >
               <CompactAutoScrollButton
@@ -2307,7 +2313,7 @@ export const SketchbookLoveCardView: React.FC<SketchbookLoveCardViewProps> = Rea
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Đóng ảnh"
-                className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-5 w-5" />
               </button>

@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BookOpen,
   Cake,
@@ -2065,6 +2065,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
   const isY2k = themeId === 'genz-y2k-pop';
   const isMidnight = themeId === 'midnight-velvet';
   const isNoir = themeId === 'monochrome-noir';
+  const prefersReducedMotion = useReducedMotion();
 
   const triggerOpenSequence = () => {
     if (phase !== 'sealed' || openingTriggeredRef.current) return;
@@ -2097,6 +2098,18 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
       // Ignore haptic errors on unsupported browsers
     }
     setTilt({ rx: 0, ry: 0 });
+
+    // Respect prefers-reduced-motion: skip multi-second 3D opening sequence and cross-fade cleanly in ~200ms
+    if (prefersReducedMotion) {
+      setPhase('finishing');
+      onFinishingStart?.();
+      const tDone = window.setTimeout(() => {
+        onOpen();
+      }, 210);
+      timersRef.current = [tDone];
+      return;
+    }
+
     setPhase('unsealing');
 
     // Tactile 3-beat physical stationery rituals glide open smoothly, then seamlessly zoom from envelope photo into full wedding card!
@@ -2506,7 +2519,10 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           transition={
             isFinishing
               ? {
-                  opacity: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
+                  opacity: {
+                    duration: prefersReducedMotion ? 0.2 : 1.35,
+                    ease: [0.22, 1, 0.36, 1],
+                  },
                 }
               : { duration: 0 }
           }
@@ -2520,8 +2536,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
           className={
             contained
               ? 'absolute inset-0 z-40'
-              : `fixed inset-0 z-50 h-[100lvh] overflow-x-hidden sm:h-auto ${
-                  isFullOverlayStyle ? 'overflow-hidden' : 'overflow-y-auto'
+              : `fixed inset-0 z-50 h-[100dvh] overflow-x-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto ${
+                  isFullOverlayStyle ? 'overflow-x-clip' : 'overflow-y-auto'
                 }`
           }
         >
@@ -2534,8 +2550,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               }
               className={
                 contained
-                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
-                  : 'relative h-full w-full overflow-hidden'
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-x-clip'
+                  : 'relative h-full w-full overflow-x-clip'
               }
             >
               <PhysicalEnvelopeRealismLayer
@@ -2587,8 +2603,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               }
               className={
                 contained
-                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
-                  : 'relative h-full w-full overflow-hidden'
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-x-clip'
+                  : 'relative h-full w-full overflow-x-clip'
               }
             >
               <PhysicalEnvelopeRealismLayer
@@ -2632,8 +2648,8 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               }
               className={
                 contained
-                  ? 'sticky top-0 left-0 right-0 w-full overflow-hidden'
-                  : 'relative h-full w-full overflow-hidden'
+                  ? 'sticky top-0 left-0 right-0 w-full overflow-x-clip'
+                  : 'relative h-full w-full overflow-x-clip'
               }
             >
               <PhysicalEnvelopeRealismLayer
@@ -2691,7 +2707,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
             className={
               contained
                 ? 'sticky top-0 left-0 right-0 flex w-full flex-col items-center justify-center overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4'
-                : 'relative flex min-h-full w-full flex-col items-center justify-center overflow-x-hidden px-3 pb-6 pt-16 sm:px-4 sm:py-6'
+                : 'relative flex min-h-full w-full flex-col items-center justify-center overflow-x-hidden px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(4rem,env(safe-area-inset-top))] sm:px-4 sm:py-6'
             }
           >
           {/* Physical Tabletop Paper Grain + Studio Sunlight Vignette + Unseal Warm Interior Bloom */}

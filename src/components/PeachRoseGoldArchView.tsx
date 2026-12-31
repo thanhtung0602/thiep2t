@@ -24,7 +24,8 @@ import { buildGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarExport
 import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
-import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { formatRelativeDateVi, sanitizeExternalUrlOrEmpty } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
@@ -566,8 +567,9 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
   );
 
   const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
-  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Hoàng Minh';
-  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Bảo Anh';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || (isDemo ? 'Hoàng Minh' : 'Chú Rể');
+  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || (isDemo ? 'Bảo Anh' : 'Cô Dâu');
   const monogram = useMemo(() => getInitialsMonogram(groomShort, brideShort), [groomShort, brideShort]);
   const timeFormatted = formatViTimeLabel(
     card.weddingTimeDisplay || primaryEvent?.time || '17:00',
@@ -868,7 +870,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',
@@ -1850,7 +1852,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
 
                 <div className="mt-5 space-y-4">
                   {(card.events || []).map((ev, idx) => {
-                    const safeMapUrl = sanitizeExternalUrl(ev.mapUrl);
+                    const safeMapUrl = sanitizeExternalUrlOrEmpty(ev.mapUrl);
                     return (
                       <JadeBotanicalCard
                         key={ev.id || idx}
@@ -2328,6 +2330,12 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
                 <RotateCcw className="h-3 w-3" />
                 <span>Xem lại nở cánh thiệp</span>
               </button>
+
+              {shouldShowWatermark(card) && (
+                <p className="mt-4 text-[10px] tracking-[0.16em] text-[#3B5E54]/80">
+                  Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                </p>
+              )}
             </JadeBotanicalCard>
           </footer>
         </main>
@@ -2409,7 +2417,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Đóng xem ảnh"
-            className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
+            className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
           >
             <X className="h-5 w-5" />
           </button>

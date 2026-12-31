@@ -19,6 +19,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -550,13 +551,14 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
         ? Math.max(0.85, Math.min(1.25, card.customDesign.fontSizeScale))
         : 1;
 
-    // Live-synced Couple, VIP Guest & Schedule Data
-    const groomFull = card.groom?.fullName?.trim() || 'Nguyễn Gia Hưng';
-    const brideFull = card.bride?.fullName?.trim() || 'Lê Bảo Châu';
-    const groomShort = card.groom?.shortName?.trim() || 'Gia Hưng';
-    const brideShort = card.bride?.shortName?.trim() || 'Bảo Châu';
-    const groomInitial = getInitial(groomShort, 'H');
-    const brideInitial = getInitial(brideShort, 'C');
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+    // Live-synced Couple, VIP Guest & Schedule Data (neutral fallback on customer cards)
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Nguyễn Gia Hưng' : 'Chú Rể');
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Lê Bảo Châu' : 'Cô Dâu');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Gia Hưng' : 'Chú Rể');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Bảo Châu' : 'Cô Dâu');
+    const groomInitial = getInitial(groomShort, 'C');
+    const brideInitial = getInitial(brideShort, 'D');
 
     // VIP personalized guest/group sync — NEVER leaks Studio preview onto published public links!
     const effectiveGuestName =
@@ -627,9 +629,11 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
 
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '17:30';
     const ceremonyTime = ceremonyEvent?.time || '09:30';
-    const venueName = banquetEvent?.venueName || 'VILLA ROSECLIFF — Sảnh Vườn Ô-Liu';
+    const venueName =
+      banquetEvent?.venueName?.trim() || (isDemo ? 'VILLA ROSECLIFF — Sảnh Vườn Ô-Liu' : '');
     const venueAddress =
-      banquetEvent?.address || '28 Thảo Điền, Phường Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh';
+      banquetEvent?.address?.trim() ||
+      (isDemo ? '28 Thảo Điền, Phường Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh' : '');
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
@@ -653,8 +657,8 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
       if (userEntries.length > 0) {
         return userEntries;
       }
-      return DEFAULT_ITALIAN_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
-    }, [card.gallery]);
+      return isDemo ? DEFAULT_ITALIAN_GALLERY.map((url, idx) => ({ url, rawIdx: idx })) : [];
+    }, [card.gallery, isDemo]);
 
     const galleryPhotos = useMemo(
       () => galleryEntries.map((item) => item.url),
@@ -1008,8 +1012,8 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
       [card.customDesign?.hiddenSections]
     );
     const vipVideoEmbed = useMemo(
-      () => parseEmbedVideoUrl(card.customDesign?.vipVideoUrl),
-      [card.customDesign?.vipVideoUrl]
+      () => (card.isVip ? parseEmbedVideoUrl(card.customDesign?.vipVideoUrl) : null),
+      [card.isVip, card.customDesign?.vipVideoUrl]
     );
 
     const renderSection = (key: CardSectionKey, label: string, content: React.ReactNode) => {
@@ -1296,7 +1300,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                       </div>
                       <p
                         style={{ fontFamily: scriptFont }}
-                        className="mt-1.5 truncate text-center text-[15px] leading-none text-[#2F2A22]"
+                        className="mt-1.5 truncate py-1 text-center text-[15px] leading-[1.35] text-[#2F2A22]"
                       >
                         {groomShort}
                       </p>
@@ -1327,7 +1331,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                       </div>
                       <p
                         style={{ fontFamily: scriptFont }}
-                        className="mt-1.5 truncate text-center text-[15px] leading-none text-[#6F1224]"
+                        className="mt-1.5 truncate py-1 text-center text-[15px] leading-[1.35] text-[#6F1224]"
                       >
                         {brideShort}
                       </p>
@@ -2689,7 +2693,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                 </button>
               )}
 
-              {!card.hideBranding && (
+              {shouldShowWatermark(card) && (
                 <p className="mt-4 text-[10px] tracking-[0.16em] text-[#8E8779]">
                   Thiết kế bởi Thiệp 2T
                 </p>
@@ -2702,7 +2706,9 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
             <div
               data-studio-ignore="true"
               className={`${
-                isMobileFrame ? 'sticky bottom-4' : 'fixed bottom-5'
+                isMobileFrame
+                ? 'sticky bottom-4'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))]'
               } right-4 z-40 ml-auto mr-4 flex w-fit items-center gap-2`}
             >
               <CompactAutoScrollButton
@@ -2749,7 +2755,7 @@ export const ItalianOliveVelvetCardView: React.FC<ItalianOliveVelvetCardViewProp
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Đóng ảnh"
-                className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-5 w-5" />
               </button>

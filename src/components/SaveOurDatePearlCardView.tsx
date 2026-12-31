@@ -19,6 +19,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -518,11 +519,12 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
       resolveCardFontCss(customScriptFontId) ||
       '"Great Vibes", "Dancing Script", cursive';
 
-    // Couple & Event Data (100% live-synced to card prop)
-    const brideFull = card.bride?.fullName?.trim() || 'Nguyễn Hồng Liên';
-    const groomFull = card.groom?.fullName?.trim() || 'Trần Minh Đức';
-    const brideShort = card.bride?.shortName?.trim() || 'Hồng Liên';
-    const groomShort = card.groom?.shortName?.trim() || 'Minh Đức';
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+    // Couple & Event Data (neutral fallback on customer cards)
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Nguyễn Hồng Liên' : 'Cô Dâu');
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Trần Minh Đức' : 'Chú Rể');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Hồng Liên' : 'Cô Dâu');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Minh Đức' : 'Chú Rể');
     const effectiveGuestName =
       (guestName || '').trim() ||
       (isPreview ? (card.customDesign?.vipGuestPreviewName || '').trim() : '');
@@ -576,9 +578,12 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
 
     const banquetTime = banquetEvent?.time || card.weddingTimeDisplay || '18:00';
     const ceremonyTime = ceremonyEvent?.time || '09:00';
-    const venueName = banquetEvent?.venueName || 'White Palace Hoàng Văn Thụ — Sảnh Alabaster';
+    const venueName =
+      banquetEvent?.venueName?.trim() ||
+      (isDemo ? 'White Palace Hoàng Văn Thụ — Sảnh Alabaster' : '');
     const venueAddress =
-      banquetEvent?.address || '194 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận, TP. Hồ Chí Minh';
+      banquetEvent?.address?.trim() ||
+      (isDemo ? '194 Hoàng Văn Thụ, Phường 9, Quận Phú Nhuận, TP. Hồ Chí Minh' : '');
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
@@ -596,8 +601,8 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
       if (userEntries.length > 0) {
         return userEntries;
       }
-      return DEFAULT_PEARL_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
-    }, [card.gallery]);
+      return isDemo ? DEFAULT_PEARL_GALLERY.map((url, idx) => ({ url, rawIdx: idx })) : [];
+    }, [card.gallery, isDemo]);
 
     const galleryPhotos = useMemo(
       () => galleryEntries.map((item) => item.url),
@@ -859,8 +864,8 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
       [card.customDesign?.hiddenSections]
     );
     const vipVideoEmbed = useMemo(
-      () => parseEmbedVideoUrl(card.customDesign?.vipVideoUrl),
-      [card.customDesign?.vipVideoUrl]
+      () => (card.isVip ? parseEmbedVideoUrl(card.customDesign?.vipVideoUrl) : null),
+      [card.isVip, card.customDesign?.vipVideoUrl]
     );
 
     const renderSection = (key: CardSectionKey, label: string, content: React.ReactNode) => {
@@ -2108,7 +2113,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
               </button>
             )}
 
-            {!card.hideBranding && (
+            {shouldShowWatermark(card) && (
               <p className="mt-4 text-[10px] tracking-[0.16em] text-[#8E8275]">
                 Thiết kế bởi Thiệp 2T
               </p>
@@ -2121,7 +2126,9 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
           <div
             data-studio-ignore="true"
             className={`${
-              isMobileFrame ? 'sticky bottom-4' : 'fixed bottom-5'
+              isMobileFrame
+                ? 'sticky bottom-4'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))]'
             } right-4 z-40 ml-auto mr-4 flex w-fit items-center gap-2`}
           >
             <CompactAutoScrollButton
@@ -2166,7 +2173,7 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
               type="button"
               onClick={() => setLightboxIdx(null)}
               aria-label="Đóng ảnh"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

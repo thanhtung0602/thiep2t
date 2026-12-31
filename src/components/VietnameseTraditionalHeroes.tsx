@@ -171,7 +171,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 </span>
                 <span
                   style={{ fontFamily: '"Great Vibes", cursive' }}
-                  className="my-0.5 text-lg leading-none text-[#242220] sm:text-xl"
+                  className="my-0.5 py-0.5 text-lg leading-[1.35] text-[#242220] sm:text-xl"
                 >
                   nơi đẹp nhất
                 </span>
@@ -325,7 +325,7 @@ export const VietnameseTraditionalHero: React.FC<VietnameseTraditionalHeroProps>
                 </span>
                 <span
                   style={{ fontFamily: '"Great Vibes", cursive' }}
-                  className="my-1 text-xl leading-none text-[#242220] sm:text-2xl"
+                  className="my-1 py-0.5 text-xl leading-[1.35] text-[#242220] sm:text-2xl"
                 >
                   khởi đầu
                 </span>

@@ -125,7 +125,7 @@ export const PhysicalEnvelopeRealismLayer: React.FC<PhysicalEnvelopeRealismLayer
           perspective: contained ? '1100px' : '1500px',
         } as React.CSSProperties
       }
-      className="relative h-full w-full overflow-hidden"
+      className="relative h-full w-full overflow-x-clip overflow-y-visible"
     >
       {/* 3D Hand-Held Micro-Perspective Wrapper */}
       <div

@@ -9,6 +9,8 @@ export interface CardFontOption {
   cssFamily: string;
   sample: string;
   googleSpec?: string;
+  /** False for decorative Latin fonts lacking full Vietnamese diacritics */
+  vietnameseFull?: boolean;
 }
 
 export const CARD_FONT_CATEGORIES: Array<'Tất cả' | CardFontCategory> = [
@@ -69,11 +71,12 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
   },
   {
     id: 'cinzel',
-    label: 'Cinzel Hoàng Gia',
+    label: 'Cinzel Hoàng Gia (Không dấu VN)',
     category: 'Cổ điển',
     cssFamily: '"Cinzel", "Playfair Display", Georgia, serif',
     sample: 'THE ROYAL WEDDING',
     googleSpec: 'Cinzel:wght@500;700',
+    vietnameseFull: false,
   },
   {
     id: 'libre-baskerville',
@@ -109,11 +112,12 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
   },
   {
     id: 'alex-brush',
-    label: 'Alex Brush',
+    label: 'Alex Brush (Không dấu VN)',
     category: 'Thư pháp',
     cssFamily: '"Alex Brush", "Dancing Script", cursive',
-    sample: 'Duyên Phận Trăm Năm',
+    sample: 'Save The Date',
     googleSpec: 'Alex+Brush',
+    vietnameseFull: false,
   },
   {
     id: 'allura',
@@ -156,35 +160,39 @@ export const CARD_FONT_OPTIONS: CardFontOption[] = [
   },
   {
     id: 'sacramento',
-    label: 'Sacramento Nét Mảnh',
+    label: 'Sacramento Nét Mảnh (Không dấu VN)',
     category: 'Thư pháp',
     cssFamily: '"Sacramento", "Dancing Script", cursive',
     sample: 'Save The Date',
     googleSpec: 'Sacramento',
+    vietnameseFull: false,
   },
   {
     id: 'parisienne',
-    label: 'Parisienne Kiểu Pháp',
+    label: 'Parisienne Kiểu Pháp (Không dấu VN)',
     category: 'Thư pháp',
     cssFamily: '"Parisienne", "Great Vibes", cursive',
-    sample: 'Chuyện Tình Paris',
+    sample: 'Paris Love Story',
     googleSpec: 'Parisienne',
+    vietnameseFull: false,
   },
   {
     id: 'pinyon-script',
-    label: 'Pinyon Script Cổ Điển',
+    label: 'Pinyon Script Cổ Điển (Không dấu VN)',
     category: 'Thư pháp',
     cssFamily: '"Pinyon Script", "Great Vibes", cursive',
     sample: 'Forever Begins Here',
     googleSpec: 'Pinyon+Script',
+    vietnameseFull: false,
   },
   {
     id: 'italianno',
-    label: 'Italianno Nghiêng Mềm',
+    label: 'Italianno Nghiêng Mềm (Không dấu VN)',
     category: 'Thư pháp',
     cssFamily: '"Italianno", "Great Vibes", cursive',
-    sample: 'Trăm Năm Viên Mãn',
+    sample: 'Forever Love',
     googleSpec: 'Italianno',
+    vietnameseFull: false,
   },
 
   // === 3. HIỆN ĐẠI & TỐI GIẢN (8 Modern Minimal Sans) ===

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Cake, Disc3, Heart, Lock, Plane, Scissors } from 'lucide-react';
 import { Envelope3DArchitectureId } from '../utils/templateEnvelopeSignatures';
 import {
@@ -129,11 +129,23 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
   onPointerUp,
   onPointerCancel,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const isStarted = phase !== 'sealed';
   const isFinishing = phase === 'finishing';
   const p = isStarted ? 1 : Math.max(0, Math.min(1, dragProgress));
   const dragTrans = { duration: 0.04, ease: 'linear' as const };
   const cleanGuest = guestName?.trim() || '';
+
+  if (prefersReducedMotion && isStarted) {
+    return (
+      <motion.div
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="relative flex h-full w-full items-center justify-center bg-[#FAF6F0]/90"
+      />
+    );
+  }
 
   const shortGroom = groomName.trim().split(/\s+/).slice(-1)[0] || groomName;
   const shortBride = brideName.trim().split(/\s+/).slice(-1)[0] || brideName;
@@ -461,20 +473,27 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
 
             {/* Top Triangular Flap with Realistic Underside Drop Shadow & Crease Highlight */}
             <motion.div
-              animate={{ rotateX: flapRotate }}
+              animate={{
+                rotateX: flapRotate,
+                zIndex: isStarted || p > 0.5 ? 1 : 4,
+              }}
               transition={
                 isDragging
                   ? dragTrans
-                  : { duration: 1.55, delay: isStarted ? 0.2 : 0, ease: SILK_EASE }
+                  : {
+                      rotateX: { duration: 1.55, delay: isStarted ? 0.2 : 0, ease: SILK_EASE },
+                      zIndex: { delay: isStarted ? 0.78 : 0, duration: 0.01 },
+                    }
               }
               style={{
                 position: 'absolute',
-                zIndex: isStarted || p > 0.45 ? 1 : 4,
                 left: 0,
                 right: 0,
                 top: 0,
                 height: '58.6%',
                 transformOrigin: '50% 0%',
+                backfaceVisibility: 'visible',
+                WebkitBackfaceVisibility: 'visible',
                 filter:
                   'drop-shadow(0 6px 8px rgba(40,30,20,0.28)) drop-shadow(0 2px 3px rgba(40,30,20,0.18))',
                 pointerEvents: 'none',
@@ -731,7 +750,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'left center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background:
                   'linear-gradient(142deg, #254E3E 0%, #1B3B2E 54%, #11271E 100%)',
                 borderRight: '1px solid rgba(212, 176, 102, 0.55)',
@@ -767,7 +786,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'right center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background:
                   'linear-gradient(218deg, #254E3E 0%, #1B3B2E 54%, #11271E 100%)',
                 borderLeft: '1px solid rgba(212, 176, 102, 0.55)',
@@ -1539,7 +1558,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'top center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background:
                   'linear-gradient(148deg, #8F1B2F 0%, #6B0E1F 34%, #4B0714 70%, #2F030B 100%)',
                 border: '1.5px solid #DFB664',
@@ -2348,7 +2367,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'left center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(155deg, #1F51BE 0%, #153B8E 56%, #0D2761 100%)',
                 border: '1px solid rgba(191, 219, 254, 0.35)',
                 boxShadow:
@@ -3048,7 +3067,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'left center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 left: '9px',
                 top: '9px',
                 bottom: '9px',
@@ -3083,7 +3102,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: 'right center',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 right: '9px',
                 top: '9px',
                 bottom: '9px',
@@ -3633,7 +3652,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 0%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 background: 'linear-gradient(180deg, #FFFFFF 0%, #F3F0EA 100%)',
                 filter: 'drop-shadow(0 5px 10px rgba(36, 32, 26, 0.11))',
@@ -4046,7 +4065,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '0% 50%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(0 0, 54% 50%, 0 100%)',
                 background: 'linear-gradient(135deg, #FBF4E2 0%, #EFE2C6 100%)',
                 filter: 'drop-shadow(4px 0 10px rgba(128, 92, 46, 0.22))',
@@ -4068,7 +4087,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '100% 50%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(100% 0, 46% 50%, 100% 100%)',
                 background: 'linear-gradient(225deg, #FBF4E2 0%, #EFE2C6 100%)',
                 filter: 'drop-shadow(-4px 0 10px rgba(128, 92, 46, 0.22))',
@@ -4090,7 +4109,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 100%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(0 100%, 50% 46%, 100% 100%)',
                 background: 'linear-gradient(0deg, #F8EDD6 0%, #EAD9B6 100%)',
                 filter: 'drop-shadow(0 -4px 12px rgba(128, 92, 46, 0.22))',
@@ -4121,7 +4140,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 0%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(0 0, 100% 0, 50% 54%)',
                 background: 'linear-gradient(180deg, #FFFDF6 0%, #F3E4C6 100%)',
                 filter: 'drop-shadow(0 6px 14px rgba(128, 92, 46, 0.24))',
@@ -4384,7 +4403,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 0%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 background: 'linear-gradient(180deg, #F9F6EE 0%, #E7E3D7 100%)',
                 filter: 'drop-shadow(0 6px 12px rgba(44, 62, 56, 0.16))',
@@ -4571,7 +4590,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '0% 50%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(160deg, #F5F0E6 0%, #E7DED0 100%)',
                 border: '2px solid #CFC2AE',
                 borderRight: '1px solid #BBA992',
@@ -4598,7 +4617,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '100% 50%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(200deg, #F5F0E6 0%, #E7DED0 100%)',
                 border: '2px solid #CFC2AE',
                 borderLeft: '1px solid #BBA992',
@@ -4989,7 +5008,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '0% 50%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(160deg, #FAF6ED 0%, #EFE8D9 100%)',
                 border: '1.5px solid #C5A059',
                 boxShadow: '12px 10px 30px rgba(68, 50, 26, 0.22)',
@@ -5235,7 +5254,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 0%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(180deg, #F5EFE1 0%, #EAE1CE 100%)',
                 border: '1px solid #9FB185',
                 borderBottom: '1.5px dashed #8FA472',
@@ -5274,7 +5293,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 100%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(0deg, #F5EFE1 0%, #EAE1CE 100%)',
                 border: '1px solid #9FB185',
                 borderTop: '1.5px dashed #8FA472',
@@ -5578,7 +5597,7 @@ export const CinemaLuxuryOpeningStage: React.FC<CinemaLuxuryOpeningStageProps> =
               }
               style={{
                 transformOrigin: '50% 0%',
-                backfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
                 background: 'linear-gradient(180deg, #FBF2F5 0%, #F4DCE4 58%, #EBC7D4 100%)',
                 border: '2px solid #D995AA',
                 boxShadow: '0 16px 34px rgba(154, 82, 104, 0.28)',

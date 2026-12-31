@@ -21,6 +21,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -683,10 +684,11 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
   };
 
   // Derived Wedding Data
-  const groomFull = card.groom.fullName.trim() || 'Nguyễn Tuấn Anh';
-  const brideFull = card.bride.fullName.trim() || 'Trần Lê Na';
-  const groomShort = card.groom.shortName.trim() || 'Tuấn Anh';
-  const brideShort = card.bride.shortName.trim() || 'Lê Na';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const groomFull = card.groom.fullName.trim() || (isDemo ? 'Nguyễn Tuấn Anh' : 'Chú Rể');
+  const brideFull = card.bride.fullName.trim() || (isDemo ? 'Trần Lê Na' : 'Cô Dâu');
+  const groomShort = card.groom.shortName.trim() || (isDemo ? 'Tuấn Anh' : 'Chú Rể');
+  const brideShort = card.bride.shortName.trim() || (isDemo ? 'Lê Na' : 'Cô Dâu');
   const heroPhoto = card.heroPhotoUrl || DEFAULT_HERO_PHOTO;
   const groomPhoto = card.groom.avatarUrl || DEFAULT_GROOM_PHOTO;
   const bridePhoto = card.bride.avatarUrl || DEFAULT_BRIDE_PHOTO;
@@ -881,7 +883,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',
@@ -2270,6 +2272,12 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
                       <span>Xem lại mở nơ thiệp</span>
                     </button>
                   )}
+
+                  {shouldShowWatermark(card) && (
+                    <p className="mt-4 text-[10px] tracking-[0.16em] text-[#5B6857]/80">
+                      Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                    </p>
+                  )}
                 </div>
               </section>
             </PaperReveal>
@@ -2279,9 +2287,10 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
         {/* FLOATING CONTROLS: AUTO-SCROLL & MUSIC */}
         {isOpen && !isPreview && (
           <div
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
             className={`${
-              isMobileFrame ? 'sticky bottom-3 ml-auto mr-3 w-fit' : 'fixed bottom-5 right-4'
+              isMobileFrame
+                ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] right-4'
             } z-40 flex flex-col items-end gap-2`}
           >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && !isEditing && (
@@ -2344,7 +2353,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
               type="button"
               aria-label="Đóng ảnh"
               onClick={() => setLightboxIdx(null)}
-              className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

@@ -1,5 +1,25 @@
-import { FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
+import { ALL_SEED_CARDS, FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { ThemeId, WeddingCardData } from '../types/wedding';
+
+export function shouldShowWatermark(
+  card: Pick<WeddingCardData, 'isVip' | 'hideBranding'>
+): boolean {
+  return !(Boolean(card.isVip) && Boolean(card.hideBranding));
+}
+
+/**
+ * Returns true only when rendering an official catalog preview / built-in seed card
+ * (NOT a real customer card or edited draft where empty fields must stay blank/neutral).
+ */
+export function isCatalogDemoCard(
+  card: Pick<WeddingCardData, 'slug'>,
+  isCatalogPreview?: boolean,
+  isPreview?: boolean
+): boolean {
+  if (isCatalogPreview) return true;
+  if (isPreview) return false;
+  return Boolean(card.slug && ALL_SEED_CARDS[card.slug]);
+}
 
 export const VIP_ONLY_THEME_IDS = new Set<ThemeId>([
   'royal-crimson',

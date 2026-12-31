@@ -20,6 +20,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -797,13 +798,14 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   });
 
   // Resolved names, events & photos
-  const groomFull = card.groom?.fullName || 'Ngô Duy Long';
-  const groomShort = card.groom?.shortName || 'Duy Long';
-  const brideFull = card.bride?.fullName || 'Đoàn Phương Hân';
-  const brideShort = card.bride?.shortName || 'Phương Hân';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Ngô Duy Long' : 'Chú Rể');
+  const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Duy Long' : 'Chú Rể');
+  const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Đoàn Phương Hân' : 'Cô Dâu');
+  const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Phương Hân' : 'Cô Dâu');
   const heroPhoto = card.heroPhotoUrl || DEFAULT_HERO_PHOTO;
-  const featureSecondPhoto = galleryPhotos[1] || DEFAULT_SECOND_PHOTO;
-  const dresscodeSidePhoto = galleryPhotos[2] || DEFAULT_THIRD_PHOTO;
+  const featureSecondPhoto = galleryPhotos[1] || (isDemo ? DEFAULT_SECOND_PHOTO : heroPhoto);
+  const dresscodeSidePhoto = galleryPhotos[2] || (isDemo ? DEFAULT_THIRD_PHOTO : galleryPhotos[0] || heroPhoto);
 
   const featuredEvent = resolveFeaturedWeddingEvent(card.events);
   const venueNameDisplay = featuredEvent?.venueName || 'PARK HYATT SAIGON';
@@ -965,7 +967,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:py-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:py-6'
             }
           >
             <section
@@ -2324,6 +2326,11 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             <p className="mt-2 text-[10.5px] italic text-[#6E6960]">
               Chân thành cảm ơn sự hiện diện và lời chúc phúc của Quý khách.
             </p>
+            {shouldShowWatermark(card) && (
+              <p className="mt-4 text-[10px] tracking-[0.16em] text-[#6E6960]/85">
+                Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+              </p>
+            )}
           </footer>
         </main>
       </div>
@@ -2382,7 +2389,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Đóng xem ảnh"
-            className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
           >
             <X className="h-5 w-5" />
           </button>

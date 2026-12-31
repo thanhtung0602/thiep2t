@@ -21,6 +21,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -703,10 +704,11 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
       return () => window.clearInterval(iv);
     }, [card.targetIsoDate, isPreview]);
 
-    const groomFull = card.groom?.fullName || 'Nguyễn Anh Khoa';
-    const brideFull = card.bride?.fullName || 'Trần Phương Anh';
-    const groomShort = card.groom?.shortName || 'Anh Khoa';
-    const brideShort = card.bride?.shortName || 'Phương Anh';
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Nguyễn Anh Khoa' : 'Chú Rể');
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Trần Phương Anh' : 'Cô Dâu');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Anh Khoa' : 'Chú Rể');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Phương Anh' : 'Cô Dâu');
     const groomInitial = getInitialLetter(groomShort, 'K');
     const brideInitial = getInitialLetter(brideShort, 'A');
     const groomAvatar = card.groom?.avatarUrl?.trim() || DEFAULT_GROOM_AVATAR;
@@ -754,7 +756,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
 
     const galleryPhotos = useMemo(() => {
       const cleaned = (card.gallery || []).filter((u) => typeof u === 'string' && u.trim().length > 0);
-      return cleaned.length > 0 ? cleaned : DEFAULT_GALLERY_FALLBACK;
+      return cleaned.length > 0 ? cleaned : isDemo ? DEFAULT_GALLERY_FALLBACK : [];
     }, [card.gallery]);
 
     const dressCodeRibbons = useMemo(() => {
@@ -769,8 +771,8 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
     }, [card.customDesign?.vipDressCode?.colors]);
 
     const vipVideoEmbed = useMemo(
-      () => resolveVideoEmbedUrl(card.customDesign?.vipVideoUrl),
-      [card.customDesign?.vipVideoUrl]
+      () => (card.isVip ? resolveVideoEmbedUrl(card.customDesign?.vipVideoUrl) : null),
+      [card.isVip, card.customDesign?.vipVideoUrl]
     );
 
     const handleSaveCalendar = () => {
@@ -935,7 +937,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
           isMobileFrame
             ? 'h-full'
             : !isOpen && !isPreview
-              ? 'h-[100lvh] overflow-hidden'
+              ? 'h-[100dvh] overflow-hidden'
               : 'min-h-[100dvh] sm:py-6'
         }`}
       >
@@ -977,7 +979,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
             aria-label="Kéo dây tua rua lụa rút thiệp cưới ra khỏi bao cắt khuôn"
             onClick={handleExtractInvitation}
             className={`${
-              isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100lvh]'
+              isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100dvh] pb-[env(safe-area-inset-bottom)]'
             } z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden px-4 py-6 select-none`}
             style={{
               backgroundColor: '#291E18',
@@ -2243,7 +2245,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
                 {groomShort} &amp; {brideShort} · {dateDotStamp}
               </p>
 
-              {!card.hideBranding && (
+              {shouldShowWatermark(card) && (
                 <p className="mt-6 text-[10px] tracking-[0.16em] text-[#8E7A6B]">
                   Thiệp cưới điện tử cao cấp ·{' '}
                   <a
@@ -2346,7 +2348,7 @@ export const HeraldicShieldTasselCardView: React.FC<HeraldicShieldTasselCardView
               type="button"
               onClick={() => setLightboxIdx(null)}
               aria-label="Đóng phóng to ảnh"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

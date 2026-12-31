@@ -21,6 +21,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -769,10 +770,11 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
   };
 
   // Derived Wedding Data
-  const brideFull = card.bride.fullName.trim() || 'Nguyễn Huyền Trang';
-  const groomFull = card.groom.fullName.trim() || 'Hà Anh Tuấn';
-  const brideShort = card.bride.shortName.trim() || 'Huyền Trang';
-  const groomShort = card.groom.shortName.trim() || 'Anh Tuấn';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const brideFull = card.bride.fullName.trim() || (isDemo ? 'Nguyễn Huyền Trang' : 'Cô Dâu');
+  const groomFull = card.groom.fullName.trim() || (isDemo ? 'Hà Anh Tuấn' : 'Chú Rể');
+  const brideShort = card.bride.shortName.trim() || (isDemo ? 'Huyền Trang' : 'Cô Dâu');
+  const groomShort = card.groom.shortName.trim() || (isDemo ? 'Anh Tuấn' : 'Chú Rể');
   const heroPhoto = card.heroPhotoUrl || DEFAULT_HERO_PHOTO;
   const groomPhoto = card.groom.avatarUrl || DEFAULT_GROOM_PHOTO;
   const bridePhoto = card.bride.avatarUrl || DEFAULT_BRIDE_PHOTO;
@@ -967,7 +969,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:py-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:py-6'
             }
             style={{
               pointerEvents: isUntying ? 'none' : 'auto',
@@ -2439,6 +2441,12 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
                       <span>Xem lại mở phong bì</span>
                     </button>
                   )}
+
+                  {shouldShowWatermark(card) && (
+                    <p className="mt-4 text-[10px] tracking-[0.16em] text-[#E5BC9B]/75">
+                      Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                    </p>
+                  )}
                 </div>
               </section>
             </BurgundyReveal>
@@ -2448,9 +2456,10 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
         {/* FLOATING CONTROLS: AUTO-SCROLL & MUSIC */}
         {isOpen && !isPreview && (
           <div
-            style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
             className={`${
-              isMobileFrame ? 'sticky bottom-3 ml-auto mr-3 w-fit' : 'fixed bottom-5 right-4'
+              isMobileFrame
+                ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] right-4'
             } z-40 flex flex-col items-end gap-2`}
           >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && !isEditing && (
@@ -2513,7 +2522,7 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
               type="button"
               aria-label="Đóng ảnh"
               onClick={() => setLightboxIdx(null)}
-              className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

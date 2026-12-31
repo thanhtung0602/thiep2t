@@ -24,6 +24,7 @@ import { useCardAutoScroll } from '../../hooks/useCardAutoScroll';
 import { OliveVinylBespokeData, SubElementOverride, WeddingCardData } from '../../types/wedding';
 import { resolveOliveVinylData } from '../../utils/bespokeTemplates';
 import { sanitizeExternalUrl } from '../../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../../utils/vipRules';
 import { extractYmdHmFromIso } from '../../utils/weddingDateSync';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
@@ -947,21 +948,32 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
     }
   };
 
-  const initials = `${card.groom.shortName.trim().charAt(0).toUpperCase() || 'M'}&${
-    card.bride.shortName.trim().charAt(0).toUpperCase() || 'T'
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const initials = `${card.groom.shortName.trim().charAt(0).toUpperCase() || 'C'}&${
+    card.bride.shortName.trim().charAt(0).toUpperCase() || 'D'
   }`;
 
   const photoGroom = card.groom.avatarUrl || '/images/vn-wedding/groom-vest-ivory.webp';
   const photoBride = card.bride.avatarUrl || '/images/vn-wedding/bride-gown-classic.webp';
   const photoHero = card.heroPhotoUrl || '/images/vn-wedding/couple-garden-sunlight.webp';
-  const galleryPhotos = [
-    card.gallery[0] || '/images/vn-wedding/couple-studio-ivory.webp',
-    card.gallery[1] || '/images/vn-wedding/couple-garden-sunlight.webp',
-    card.gallery[2] || '/images/vn-wedding/couple-dalat-pine.webp',
-    card.gallery[3] || '/images/vn-wedding/couple-editorial-bw.webp',
-    card.gallery[4] || '/images/vn-wedding/couple-aodai-ivory.webp',
-    card.gallery[5] || '/images/vn-wedding/couple-aodai-red.webp',
+  const userGallery = (Array.isArray(card.gallery) ? card.gallery : [])
+    .map((u) => (typeof u === 'string' ? u.trim() : ''))
+    .filter(Boolean);
+  const demoGallery = [
+    '/images/vn-wedding/couple-studio-ivory.webp',
+    '/images/vn-wedding/couple-garden-sunlight.webp',
+    '/images/vn-wedding/couple-dalat-pine.webp',
+    '/images/vn-wedding/couple-editorial-bw.webp',
+    '/images/vn-wedding/couple-aodai-ivory.webp',
+    '/images/vn-wedding/couple-aodai-red.webp',
   ];
+  // Never pad a customer's partial album with stock stranger photos; cycle customer's own photos for decorative slots
+  const galleryPhotos =
+    userGallery.length > 0
+      ? userGallery
+      : isDemo
+        ? demoGallery
+        : [photoHero];
 
   const elapsedDisplay = formatTrackSeconds(realTimeSec);
   const totalDurationDisplay =
@@ -1049,7 +1061,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: openPhase !== 'sealed' ? 'none' : 'auto',
@@ -1213,6 +1225,8 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                     style={{
                       transformOrigin: '50% 0%',
                       transformStyle: 'preserve-3d',
+                      backfaceVisibility: 'visible',
+                      WebkitBackfaceVisibility: 'visible',
                       zIndex: flapBehind ? 2 : 25,
                       willChange: 'transform',
                     }}
@@ -2703,6 +2717,11 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                         ariaLabel="Chữ Thank You"
                       />
                     </p>
+                    {shouldShowWatermark(card) && (
+                      <p className="mt-4 text-[10px] tracking-[0.16em] text-[#FAF6EE]/75">
+                        Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                      </p>
+                    )}
                   </div>
                 </div>
               </section>
@@ -2715,21 +2734,25 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               ? !isOpen
                 ? 'absolute inset-x-0 bottom-4 z-[55]'
                 : 'sticky bottom-3 z-40'
-              : 'fixed bottom-5 left-1/2 z-[55] -translate-x-1/2'
+              : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] left-1/2 z-[55] -translate-x-1/2'
           } pointer-events-none flex w-full max-w-[460px] items-center justify-between px-4`}
         >
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-            className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D8CEBC] bg-white/92 text-[#435535] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
-          >
-            {isMusicPlaying ? (
-              <Music className="h-4 w-4 animate-spin" style={{ animationDuration: '5s' }} />
-            ) : (
-              <VolumeX className="h-4 w-4" />
-            )}
-          </button>
+          {card.music?.enabled && musicSpec.source !== 'spotify' ? (
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={isMusicPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D8CEBC] bg-white/92 text-[#435535] shadow-lg backdrop-blur-md transition hover:scale-105 active:scale-95"
+            >
+              {isMusicPlaying ? (
+                <Music className="h-4 w-4 animate-spin" style={{ animationDuration: '5s' }} />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+            </button>
+          ) : (
+            <span />
+          )}
 
           {isOpen && (
             <div className="pointer-events-auto flex items-center gap-2">
@@ -2794,7 +2817,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               type="button"
               onClick={() => setLightboxUrl(null)}
               aria-label="Đóng ảnh"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

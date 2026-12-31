@@ -91,6 +91,7 @@ import { InteractiveBlockControls, InteractiveSectionBlock } from './Interactive
 import { CardTextMotionProvider, KineticTextBlock } from './KineticTextMotion';
 import { resolveCardVisualTokens } from './ThemeTokens';
 import { WeddingGalleryCarousel } from './WeddingGalleryCarousel';
+import { shouldShowWatermark } from '../utils/vipRules';
 import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { reconcileCardData } from '../utils/cardDataIntegrity';
 import { BespokeCardRenderer } from './bespoke/BespokeCardRenderer';
@@ -1069,7 +1070,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       data-wedding-card-root="true"
       className={`relative w-full overflow-x-clip ${
         !isPreview && !isEnvelopeOpen
-          ? 'h-[100lvh] max-h-[100lvh] overflow-hidden sm:h-[100dvh] sm:max-h-[100dvh]'
+          ? 'h-[100dvh] max-h-[100dvh] overflow-hidden'
           : 'min-h-full'
       } ${
         isPurePaperSheet ? '' : 'bg-[#121014]'
@@ -1237,38 +1238,12 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         />
       )}
 
-      {/* Compact Floating Corner Controls Stack (Top-Right: Music for Free cards + Gentle Auto-Scroll) */}
+      {/* Compact Floating Corner Controls Stack (Top-Right: Gentle Auto-Scroll; Music lives cleanly in bottom dock) */}
       {isPostOpenHudReady && !isPreview && (
         <div
           data-studio-ignore="true"
           className="fixed right-3.5 top-[max(0.85rem,env(safe-area-inset-top))] z-40 flex flex-col items-end gap-2 sm:right-5 sm:top-5"
         >
-          {card.music.enabled && !isVipCard && (
-            <button
-              type="button"
-              onTouchEnd={(e) => {
-                e.preventDefault();
-                toggleMusic();
-              }}
-              onClick={toggleMusic}
-              aria-label={isPlayingMusic ? 'Tắt nhạc nền' : 'Mở nhạc nền'}
-              title={isPlayingMusic ? `Đang phát: ${card.music.trackTitle}` : 'Bật nhạc nền'}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#E2C275]/65 bg-[#141414]/88 text-[#F5DFA9] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition active:scale-90 sm:h-11 sm:w-11"
-            >
-              {isPlayingMusic ? (
-                <div className="relative flex items-center justify-center">
-                  <Disc3 className="h-5 w-5 animate-spin-slow text-[#F5DFA9]" />
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  </span>
-                </div>
-              ) : (
-                <VolumeX className="h-4 w-4 text-white/75" />
-              )}
-            </button>
-          )}
-
           <CompactAutoScrollButton
             isAutoScrolling={isAutoScrolling}
             onToggle={toggleAutoScroll}
@@ -1323,7 +1298,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
         >
           {isVipCard ? (
             <div className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-[#C5A059]/45 bg-[#141414]/94 p-1 text-white shadow-2xl sm:gap-1.5 sm:p-1.5 md:bg-[#141414]/90 md:backdrop-blur-md">
-              {card.music.enabled && (
+              {card.music?.enabled && !resolvedSpotifyTrackId && (
                 <button
                   type="button"
                   onClick={toggleMusic}
@@ -1373,7 +1348,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             </div>
           ) : (
             <div className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-[#E6DDD3] bg-white/97 p-1 shadow-lg sm:gap-1.5 md:bg-white/94 md:backdrop-blur-md">
-              {card.music.enabled && (
+              {card.music?.enabled && !resolvedSpotifyTrackId && (
                 <button
                   type="button"
                   onClick={toggleMusic}
@@ -2500,7 +2475,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             ? 'Cảm ơn sự hiện diện và những lời chúc sinh nhật ấm áp từ bạn!'
             : 'Cảm ơn sự hiện diện và lời chúc phúc của Quý khách!'}
         </p>
-        {!(isVipCard && card.hideBranding) && (
+        {shouldShowWatermark({ isVip: isVipCard, hideBranding: card.hideBranding }) && (
           <div
             style={
               seamlessSheet
@@ -2612,7 +2587,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
-              className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
               aria-label="Đóng xem ảnh"
             >
               <X className="h-5 w-5" />
@@ -2661,7 +2636,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-5 flex flex-col items-center gap-2"
+              className="absolute bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] flex flex-col items-center gap-2"
             >
               {card.gallery.length > 1 && card.gallery.length <= 12 && (
                 <div className="flex items-center gap-1.5">

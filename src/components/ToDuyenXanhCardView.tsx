@@ -17,6 +17,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -596,13 +597,14 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
         ? Math.max(0.85, Math.min(1.25, card.customDesign.fontSizeScale))
         : 1;
 
-    // Live-synced Couple, VIP Guest & Schedule Data
-    const groomFull = card.groom?.fullName?.trim() || 'Đặng Hoài Nam';
-    const brideFull = card.bride?.fullName?.trim() || 'Ngô Thanh Trúc';
-    const groomShort = card.groom?.shortName?.trim() || 'Hoài Nam';
-    const brideShort = card.bride?.shortName?.trim() || 'Thanh Trúc';
-    const groomInitial = getInitial(groomShort, 'N');
-    const brideInitial = getInitial(brideShort, 'T');
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+    // Live-synced Couple, VIP Guest & Schedule Data (neutral fallback on customer cards)
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Đặng Hoài Nam' : 'Chú Rể');
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Ngô Thanh Trúc' : 'Cô Dâu');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Hoài Nam' : 'Chú Rể');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Thanh Trúc' : 'Cô Dâu');
+    const groomInitial = getInitial(groomShort, 'C');
+    const brideInitial = getInitial(brideShort, 'D');
 
     // VIP personalized guest/group sync — NEVER leaks Studio preview onto published public links!
     const effectiveGuestName =
@@ -672,9 +674,10 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
     const ceremonyVenueTitle =
       ceremonyEvent?.venueName?.trim() || 'TƯ GIA HAI BÊN GIA ĐÌNH';
     const venueName =
-      banquetEvent?.venueName || 'Nhà Hàng Tiệc Cưới Thảo Nguyên Xanh';
+      banquetEvent?.venueName?.trim() || (isDemo ? 'Nhà Hàng Tiệc Cưới Thảo Nguyên Xanh' : '');
     const venueAddress =
-      banquetEvent?.address || '27 Trần Phú, Phường 3, TP. Đà Lạt, Lâm Đồng';
+      banquetEvent?.address?.trim() ||
+      (isDemo ? '27 Trần Phú, Phường 3, TP. Đà Lạt, Lâm Đồng' : '');
     const venueMapUrl = sanitizeExternalUrl(
       banquetEvent?.mapUrl ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`
@@ -702,8 +705,8 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
       if (userEntries.length > 0) {
         return userEntries;
       }
-      return DEFAULT_TDX_GALLERY.map((url, idx) => ({ url, rawIdx: idx }));
-    }, [card.gallery]);
+      return isDemo ? DEFAULT_TDX_GALLERY.map((url, idx) => ({ url, rawIdx: idx })) : [];
+    }, [card.gallery, isDemo]);
 
     const galleryPhotos = useMemo(
       () => galleryEntries.map((item) => item.url),
@@ -1011,8 +1014,8 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
       [card.customDesign?.hiddenSections]
     );
     const vipVideoEmbed = useMemo(
-      () => parseEmbedVideoUrl(card.customDesign?.vipVideoUrl),
-      [card.customDesign?.vipVideoUrl]
+      () => (card.isVip ? parseEmbedVideoUrl(card.customDesign?.vipVideoUrl) : null),
+      [card.isVip, card.customDesign?.vipVideoUrl]
     );
 
     const orderedSectionKeys = useMemo(() => {
@@ -2209,7 +2212,7 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
                       </div>
                       <p
                         style={{ fontFamily: scriptFont }}
-                        className="mt-1 truncate text-center text-[14.5px] leading-none text-[#283E27]"
+                        className="mt-1 truncate py-1 text-center text-[14.5px] leading-[1.35] text-[#283E27]"
                       >
                         {groomShort}
                       </p>
@@ -2240,7 +2243,7 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
                       </div>
                       <p
                         style={{ fontFamily: scriptFont }}
-                        className="mt-1 truncate text-center text-[14.5px] leading-none text-[#5B7547]"
+                        className="mt-1 truncate py-1 text-center text-[14.5px] leading-[1.35] text-[#5B7547]"
                       >
                         {brideShort}
                       </p>
@@ -2634,7 +2637,7 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
                 </button>
               )}
 
-              {!card.hideBranding && (
+              {shouldShowWatermark(card) && (
                 <p className="mt-3 text-[10px] tracking-[0.16em] text-[#889681]">
                   Thiết kế bởi Thiệp 2T
                 </p>
@@ -2649,7 +2652,9 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
             <div
               data-studio-ignore="true"
               className={`${
-                isMobileFrame ? 'sticky bottom-4' : 'fixed bottom-5'
+                isMobileFrame
+                ? 'sticky bottom-4'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))]'
               } right-4 z-40 ml-auto mr-4 flex w-fit items-center gap-2`}
             >
               <CompactAutoScrollButton
@@ -2696,7 +2701,7 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Đóng ảnh"
-                className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
               >
                 <X className="h-5 w-5" />
               </button>

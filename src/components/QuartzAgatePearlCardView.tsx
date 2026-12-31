@@ -19,7 +19,8 @@ import { downloadIcsFile } from '../utils/calendarExport';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
-import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { formatRelativeDateVi, sanitizeExternalUrlOrEmpty } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   formatViTimeLabel,
@@ -609,8 +610,9 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     [card.events, primaryEvent]
   );
 
-  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Thanh Tùng';
-  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Ngọc Hân';
+  const isDemoCatalog = isCatalogDemoCard(card, undefined, isPreview);
+  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || (isDemoCatalog ? 'Thanh Tùng' : 'Chú Rể');
+  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || (isDemoCatalog ? 'Ngọc Hân' : 'Cô Dâu');
   const groomInitial = useMemo(() => extractInitialChar(groomShort, 'T'), [groomShort]);
   const brideInitial = useMemo(() => extractInitialChar(brideShort, 'H'), [brideShort]);
 
@@ -826,17 +828,20 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
     }
   };
 
-  const venueNameDisplay = banquetEvent?.venueName || 'Ninh Bình Legend Hotel';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const venueNameDisplay = banquetEvent?.venueName?.trim() || (isDemo ? 'Ninh Bình Legend Hotel' : '');
   const venueAddressDisplay =
-    banquetEvent?.address || '177 Đ. Lê Thái Tổ, Khu đô thị Xuân Thành, TP. Ninh Bình';
+    banquetEvent?.address?.trim() ||
+    (isDemo ? '177 Đ. Lê Thái Tổ, Khu đô thị Xuân Thành, TP. Ninh Bình' : '');
+  const mapQueryText = `${venueNameDisplay} ${venueAddressDisplay}`.trim();
   const safeExternalMapUrl =
-    sanitizeExternalUrl(banquetEvent?.mapUrl) ||
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${venueNameDisplay} ${venueAddressDisplay}`
-    )}`;
-  const embedMapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
-    `${venueNameDisplay}, ${venueAddressDisplay}`
-  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    sanitizeExternalUrlOrEmpty(banquetEvent?.mapUrl) ||
+    (mapQueryText
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQueryText)}`
+      : '');
+  const embedMapSrc = mapQueryText
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(mapQueryText)}&t=&z=15&ie=UTF8&iwloc=&output=embed`
+    : '';
 
   const calendarPayload = useMemo(
     () => ({
@@ -974,7 +979,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUnsealing ? 'none' : 'auto',
@@ -2421,6 +2426,12 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
                     <span>Xem lại mở thiệp</span>
                   </button>
                 </div>
+
+                {shouldShowWatermark(card) && (
+                  <p className="mt-4 text-[10px] tracking-[0.16em] text-[#6E7558]/80">
+                    Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                  </p>
+                )}
               </section>
             </QuartzReveal>
           )}
@@ -2503,7 +2514,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Đóng xem ảnh"
-            className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
+            className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
           >
             <X className="h-5 w-5" />
           </button>

@@ -26,6 +26,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
@@ -540,10 +541,11 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
     const [giftInitialTab, setGiftInitialTab] = useState<'groom' | 'bride'>('groom');
     const [inlineMapOpen, setInlineMapOpen] = useState(false);
 
+    const isDemo = isCatalogDemoCard(card, undefined, isPreview);
     const galleryPhotos = useMemo(() => {
       const raw = (card.gallery || []).filter(Boolean);
-      return raw.length > 0 ? raw : DEFAULT_GALLERY_FALLBACK;
-    }, [card.gallery]);
+      return raw.length > 0 ? raw : isDemo ? DEFAULT_GALLERY_FALLBACK : [];
+    }, [card.gallery, isDemo]);
 
     useEffect(() => {
       if (lightboxIdx === null) return;
@@ -587,10 +589,10 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
     }, [card.slug, isPreview, syncCardFeedback]);
 
     // Synced Couple, Dates, Events & Personalized Guest Name
-    const groomFull = card.groom?.fullName?.trim() || 'Huỳnh Minh Tấn';
-    const groomShort = card.groom?.shortName?.trim() || 'Minh Tấn';
-    const brideFull = card.bride?.fullName?.trim() || 'Lê Thị Kim Anh';
-    const brideShort = card.bride?.shortName?.trim() || 'Kim Anh';
+    const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Huỳnh Minh Tấn' : 'Chú Rể');
+    const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Minh Tấn' : 'Chú Rể');
+    const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Lê Thị Kim Anh' : 'Cô Dâu');
+    const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Kim Anh' : 'Cô Dâu');
 
     const groomInitial = getGivenInitial(groomShort, 'T');
     const brideInitial = getGivenInitial(brideShort, 'A');
@@ -688,8 +690,8 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
     };
 
     const vipVideoEmbed = useMemo(
-      () => toSafeYouTubeEmbedUrl(card.customDesign?.vipVideoUrl),
-      [card.customDesign?.vipVideoUrl]
+      () => (card.isVip ? toSafeYouTubeEmbedUrl(card.customDesign?.vipVideoUrl) : null),
+      [card.isVip, card.customDesign?.vipVideoUrl]
     );
 
     const dressCodeSwatches = useMemo(() => {
@@ -836,7 +838,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
           isMobileFrame
             ? 'h-full'
             : !isOpen && !isPreview
-              ? 'h-[100lvh] overflow-hidden'
+              ? 'h-[100dvh] overflow-hidden'
               : 'min-h-[100dvh] sm:py-6'
         }`}
       >
@@ -897,7 +899,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
             aria-label="Mở phong bì thiệp cưới We Say Yes"
             onClick={handleUntieAndOpen}
             className={`${
-              isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100lvh]'
+              isMobileFrame ? 'absolute inset-0' : 'fixed inset-0 h-[100dvh] pb-[env(safe-area-inset-bottom)]'
             } z-50 flex cursor-pointer flex-col items-center justify-between overflow-hidden px-5 pb-8 pt-8 select-none sm:pb-10 sm:pt-10`}
             style={{
               backgroundColor: '#E5D5C5',
@@ -1122,8 +1124,11 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                     transformOrigin: 'top center',
                     transform: isUnflap ? 'rotateX(174deg)' : 'rotateX(0deg)',
                     zIndex: isUnflap ? 15 : 35,
-                    transition: 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    transition: isUnflap
+                      ? 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0ms linear 320ms'
+                      : 'transform 680ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0ms linear 0ms',
                     backfaceVisibility: 'visible',
+                    WebkitBackfaceVisibility: 'visible',
                   }}
                   className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
                 >
@@ -2185,7 +2190,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
                 {groomShort} &amp; {brideShort} · {dayPadded}.{monthPadded}.{yearStr}
               </p>
 
-              {!card.hideBranding && (
+              {shouldShowWatermark(card) && (
                 <p className="mt-6 text-[10px] tracking-[0.16em] text-[#9C7F69]">
                   Thiệp cưới điện tử cao cấp ·{' '}
                   <a
@@ -2288,7 +2293,7 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
               type="button"
               onClick={() => setLightboxIdx(null)}
               aria-label="Đóng ảnh"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

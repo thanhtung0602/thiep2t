@@ -28,6 +28,7 @@ import {
   resolveFlatLayPearlData,
 } from '../../utils/bespokeTemplates';
 import { sanitizeExternalUrl } from '../../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../../utils/vipRules';
 import { ensureCardFontLoaded, resolveCardFontCss } from '../../utils/fontCatalog';
 import { musicPlayer } from '../../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../../utils/officialMusicEmbed';
@@ -783,8 +784,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     ...(fontSizeScale !== 1 ? { fontSize: `${Math.round(fontSizeScale * 100)}%` } : {}),
   };
 
-  const groomName = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Minh Khôi';
-  const brideName = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Thảo Nhi';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const groomName = card.groom.shortName.trim() || card.groom.fullName.trim() || (isDemo ? 'Minh Khôi' : 'Chú Rể');
+  const brideName = card.bride.shortName.trim() || card.bride.fullName.trim() || (isDemo ? 'Thảo Nhi' : 'Cô Dâu');
   const isUnsealing = envelopePhase !== 'sealed';
   const isRising = envelopePhase === 'rising' || envelopePhase === 'dissolve';
   const isDissolving = envelopePhase === 'dissolve';
@@ -820,7 +822,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: isUnsealing ? 'none' : 'auto',
@@ -907,7 +909,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                 />
 
                 {/* Stacked 3-Line Editorial Calligraphy Couple Names (Fluid vh sizing so zero overflow!) */}
-                <div className="flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
+                <div className="flex flex-col items-center leading-[1.3] text-[#1E1C1A]">
                   <InlineFlatLayText
                     as="span"
                     value={groomName}
@@ -1012,6 +1014,8 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     style={{
                       transformOrigin: '50% 0%',
                       transformStyle: 'preserve-3d',
+                      backfaceVisibility: 'visible',
+                      WebkitBackfaceVisibility: 'visible',
                       zIndex: flapBehind ? 4 : 25,
                       willChange: 'transform',
                     }}
@@ -1053,7 +1057,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     </p>
                     <p
                       style={{ fontFamily: SCRIPT_FONT }}
-                      className="mt-1 whitespace-nowrap text-[clamp(17px,4.8vw,22px)] leading-tight text-[#24211E]"
+                      className="mt-1 break-words px-1 text-center text-[clamp(17px,4.8vw,22px)] leading-[1.3] text-[#24211E]"
                     >
                       {groomName} &amp; {brideName}
                     </p>
@@ -1436,7 +1440,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                       </p>
                     )}
 
-                    <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[0.94] text-[#1D1B19]">
+                    <div className="relative z-10 mt-3.5 flex flex-col items-center leading-[1.3] text-[#1D1B19]">
                       <InlineFlatLayText
                         as="span"
                         value={groomName}
@@ -1444,7 +1448,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         onActivate={() => onSelectEditSection?.('envelope')}
                         onCommit={(v) => onInlinePatchCouple?.({ groomName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="whitespace-nowrap text-[clamp(24px,6.8vw,36px)] font-normal"
+                        className="break-words text-center text-[clamp(24px,6.8vw,36px)] font-normal"
                       />
                       <InlineFlatLayText
                         as="span"
@@ -1462,7 +1466,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                         onActivate={() => onSelectEditSection?.('envelope')}
                         onCommit={(v) => onInlinePatchCouple?.({ brideName: v })}
                         style={{ fontFamily: SCRIPT_FONT }}
-                        className="whitespace-nowrap text-[clamp(24px,6.8vw,36px)] font-normal"
+                        className="break-words text-center text-[clamp(24px,6.8vw,36px)] font-normal"
                       />
                     </div>
 
@@ -2073,7 +2077,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                  ===================================================================== */}
               <footer className="mt-14 px-6 pb-8 text-center">
                 <FocusBlurReveal scrollRoot={scrollContainerRef} className="flex flex-col items-center">
-                  <div className="flex flex-col items-center leading-[0.86] text-[#1E1C1A]">
+                  <div className="flex flex-col items-center leading-[1.3] text-[#1E1C1A]">
                     <span
                       style={{ fontFamily: SCRIPT_FONT }}
                       className="text-[44px] font-normal sm:text-[48px]"
@@ -2107,7 +2111,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
                     <span>{bespoke.backToEnvelopeLabel}</span>
                   </button>
 
-                  {!card.hideBranding && (
+                  {shouldShowWatermark(card) && (
                     <p className="mt-5 text-[8px] font-light uppercase tracking-[0.22em] text-[#A29A8F]">
                       {bespoke.envelopeCreditText}
                     </p>
@@ -2120,7 +2124,9 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
         {isOpen && !isPreview && (
           <div
             className={`${
-              isMobileFrame ? 'sticky bottom-3 ml-auto mr-3 w-fit' : 'fixed bottom-5 right-4'
+              isMobileFrame
+                ? 'sticky bottom-3 ml-auto mr-3 w-fit'
+                : 'fixed bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] right-4'
             } z-40 flex flex-col items-end gap-2`}
           >
             {(card.customDesign?.autoScrollSpeed || 'gentle') !== 'off' && (
@@ -2131,7 +2137,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               />
             )}
 
-            {card.music.enabled && (
+            {card.music?.enabled && musicSpec.source !== 'spotify' && (
               <button
                 type="button"
                 onClick={toggleMusic}
@@ -2463,7 +2469,7 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
               type="button"
               onClick={() => setLightboxIndex(null)}
               aria-label="Đóng ảnh"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

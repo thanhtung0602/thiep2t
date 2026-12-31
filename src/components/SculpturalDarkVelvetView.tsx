@@ -33,6 +33,7 @@ import {
   formatRelativeDateVi,
   sanitizeExternalUrl,
 } from '../utils/slugify';
+import { shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   resolveFeaturedWeddingEvent,
@@ -704,7 +705,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:py-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:py-6'
             }
           >
             <div
@@ -1965,6 +1966,14 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
               </VelvetScrollReveal>
             </section>
           )}
+
+          {shouldShowWatermark(card) && (
+            <div className="px-5 pb-6 pt-2 text-center">
+              <p className="text-[10px] tracking-[0.16em] text-[#E8D5B5]/70">
+                Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+              </p>
+            </div>
+          )}
         </main>
 
         {/* UNIVERSAL CLICK-TO-EDIT LAYER (Active ONLY in Studio when isEditing = true!) */}
@@ -2075,7 +2084,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
               type="button"
               aria-label="Đóng ảnh phóng to"
               onClick={() => setLightboxIdx(null)}
-              className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>
@@ -2115,7 +2124,7 @@ export const SculpturalDarkVelvetView: React.FC<SculpturalDarkVelvetViewProps> =
               </button>
             )}
 
-            <div className="pointer-events-none absolute bottom-5 rounded-full bg-white/15 px-4 py-1 text-xs font-medium text-white">
+            <div className="pointer-events-none absolute bottom-[max(1.25rem,calc(0.75rem+env(safe-area-inset-bottom)))] rounded-full bg-white/15 px-4 py-1 text-xs font-medium text-white">
               {lightboxIdx + 1} / {galleryPhotos.length}
             </div>
           </div>

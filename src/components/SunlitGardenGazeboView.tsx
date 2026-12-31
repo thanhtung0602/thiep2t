@@ -25,8 +25,9 @@ import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import {
   formatRelativeDateVi,
-  sanitizeExternalUrl,
+  sanitizeExternalUrlOrEmpty,
 } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import { SmartCoupleNames } from './SmartCoupleNames';
 import {
   extractYmdHmFromIso,
@@ -542,8 +543,9 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
   }, [lightboxIdx, galleryPhotos.length]);
 
   const primaryEvent = useMemo(() => resolveFeaturedWeddingEvent(card.events), [card.events]);
-  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || 'Gia Huy';
-  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || 'Bảo Ngọc';
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
+  const groomShort = card.groom.shortName.trim() || card.groom.fullName.trim() || (isDemo ? 'Gia Huy' : 'Chú Rể');
+  const brideShort = card.bride.shortName.trim() || card.bride.fullName.trim() || (isDemo ? 'Bảo Ngọc' : 'Cô Dâu');
   const timeDisplayFormatted = formatViTimeLabel(
     card.weddingTimeDisplay || primaryEvent?.time || '16:30',
     'h-upper'
@@ -825,7 +827,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:px-4 sm:pt-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:px-4 sm:pt-6'
             }
             style={{
               pointerEvents: veilPhase !== 'sealed' ? 'none' : 'auto',
@@ -1578,7 +1580,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
 
                 <div className="mt-5 space-y-4">
                   {(card.events || []).map((ev, idx) => {
-                    const safeMapUrl = sanitizeExternalUrl(ev.mapUrl);
+                    const safeMapUrl = sanitizeExternalUrlOrEmpty(ev.mapUrl);
                     return (
                       <div
                         key={ev.id || idx}
@@ -2115,6 +2117,12 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
                   <RotateCcw className="h-3 w-3" />
                   <span>Xem lại mở thiệp</span>
                 </button>
+
+                {shouldShowWatermark(card) && (
+                  <p className="mt-3 text-[10px] tracking-[0.16em] text-[#7D6449]/80">
+                    Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+                  </p>
+                )}
               </div>
             </div>
           </footer>
@@ -2197,7 +2205,7 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Đóng xem ảnh"
-            className="absolute right-4 top-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
+            className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/14 text-white transition hover:bg-white/25"
           >
             <X className="h-5 w-5" />
           </button>

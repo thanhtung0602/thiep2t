@@ -368,7 +368,7 @@ export const Envelope3DAtelierStyles: React.FC<Envelope3DAtelierStylesProps> = (
           transition={isDragging ? dragTrans : { duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
           style={{
             transformOrigin: 'left center',
-            backfaceVisibility: 'hidden',
+            backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
             background: palette.envBase,
             borderColor: palette.trimColor,
             boxShadow: `0 22px 54px rgba(0,0,0,0.45), inset 0 0 24px ${palette.ambientGlow}`,
@@ -743,7 +743,7 @@ export const Envelope3DAtelierStyles: React.FC<Envelope3DAtelierStylesProps> = (
           {/* FRONT MONOGRAM PLAQUE */}
           <div
             style={{
-              backfaceVisibility: 'hidden',
+              backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
               background: palette.envBase,
               borderColor: palette.trimColor,
               boxShadow: '0 28px 62px rgba(0,0,0,0.44)',
@@ -780,7 +780,7 @@ export const Envelope3DAtelierStyles: React.FC<Envelope3DAtelierStylesProps> = (
           {/* REVERSE INVITATION FACE (Rotated 180deg on X so it reads upright when flipped!) */}
           <div
             style={{
-              backfaceVisibility: 'hidden',
+              backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
               transform: 'rotateX(180deg)',
               background: palette.cardBg,
               borderColor: palette.cardBorder,

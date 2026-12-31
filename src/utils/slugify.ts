@@ -79,6 +79,12 @@ export function sanitizeExternalUrl(raw?: string | null): string {
   return '#';
 }
 
+/** Same validation as sanitizeExternalUrl, but returns '' instead of '#' for clean empty-URL fallbacks. */
+export function sanitizeExternalUrlOrEmpty(raw?: string | null): string {
+  const cleaned = sanitizeExternalUrl(raw);
+  return cleaned === '#' ? '' : cleaned;
+}
+
 export async function copyTextSafely(text: string): Promise<boolean> {
   if (!text) return false;
   try {

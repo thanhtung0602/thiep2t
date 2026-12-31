@@ -21,6 +21,7 @@ import { ensureCardFontLoaded, resolveCardFontCss } from '../utils/fontCatalog';
 import { musicPlayer } from '../utils/musicPlayer';
 import { resolveMusicPlaybackSpec } from '../utils/officialMusicEmbed';
 import { formatRelativeDateVi, sanitizeExternalUrl } from '../utils/slugify';
+import { isCatalogDemoCard, shouldShowWatermark } from '../utils/vipRules';
 import {
   extractYmdHmFromIso,
   parseVietnameseDateToYmd,
@@ -520,11 +521,12 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   const [albumPaused, setAlbumPaused] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
 
+  const isDemo = isCatalogDemoCard(card, undefined, isPreview);
   const galleryPhotos = useMemo(() => {
     const raw = (card.gallery || []).filter(Boolean);
     if (raw.length > 0) return raw;
-    return DEFAULT_GALLERY_FALLBACK;
-  }, [card.gallery]);
+    return isDemo ? DEFAULT_GALLERY_FALLBACK : [];
+  }, [card.gallery, isDemo]);
 
   useEffect(() => {
     if (!isOpen || isEditing || reducedMotion || albumPaused || galleryPhotos.length <= 1) return;
@@ -636,10 +638,10 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
   });
 
   // Resolved names, events & photos (matching HHY-C9275 defaults)
-  const brideFull = card.bride?.fullName || 'Huỳnh Thị Minh Thy';
-  const brideShort = card.bride?.shortName || 'Minh Thy';
-  const groomFull = card.groom?.fullName || 'Ngô Anh Tuấn';
-  const groomShort = card.groom?.shortName || 'Anh Tuấn';
+  const brideFull = card.bride?.fullName?.trim() || (isDemo ? 'Huỳnh Thị Minh Thy' : 'Cô Dâu');
+  const brideShort = card.bride?.shortName?.trim() || (isDemo ? 'Minh Thy' : 'Cô Dâu');
+  const groomFull = card.groom?.fullName?.trim() || (isDemo ? 'Ngô Anh Tuấn' : 'Chú Rể');
+  const groomShort = card.groom?.shortName?.trim() || (isDemo ? 'Anh Tuấn' : 'Chú Rể');
   const heroPhoto = card.heroPhotoUrl || DEFAULT_HERO_PHOTO;
 
   const featuredEvent = resolveFeaturedWeddingEvent(card.events);
@@ -816,7 +818,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
             className={
               isMobileFrame
                 ? 'absolute inset-0 z-50 h-full w-full overflow-hidden'
-                : 'fixed inset-0 z-50 flex h-[100lvh] items-stretch justify-center overflow-hidden sm:h-auto sm:py-6'
+                : 'fixed inset-0 z-50 flex h-[100dvh] items-stretch justify-center overflow-hidden pb-[env(safe-area-inset-bottom)] sm:h-auto sm:py-6'
             }
           >
             <section
@@ -2277,6 +2279,11 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
             <p className="relative z-10 mx-auto mt-2 max-w-[300px] text-[11px] italic leading-relaxed text-[#7A6158]">
               Sự hiện diện của Quý khách là niềm vinh hạnh lớn lao cho gia đình chúng tôi!
             </p>
+            {shouldShowWatermark(card) && (
+              <p className="relative z-10 mt-4 text-[10px] tracking-[0.16em] text-[#7A6158]/80">
+                Thiết kế bởi Thiệp 2T • thiep2t.id.vn
+              </p>
+            )}
           </footer>
         </main>
 
@@ -2333,7 +2340,7 @@ export const PeachAnemoneHexagonCardView: React.FC<PeachAnemoneHexagonCardViewPr
               type="button"
               onClick={() => setLightboxIdx(null)}
               aria-label="Đóng ảnh phóng to"
-              className="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+              className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
             >
               <X className="h-5 w-5" />
             </button>

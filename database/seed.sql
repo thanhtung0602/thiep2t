@@ -1,4 +1,8 @@
 -- ============================================================================
+-- [DEPRECATED — DO NOT RUN IN PRODUCTION]
+-- Dữ liệu mẫu cũ chỉ dùng tham khảo lịch sử (không khớp schema production mới).
+-- Seed dữ liệu khởi tạo chuẩn được quản lý tự động trong `server/db.ts`.
+-- ============================================================================
 -- Seed Data mẫu tiếng Việt cho Cưới Online
 -- ============================================================================
 

@@ -497,7 +497,6 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const [hoverBox, setHoverBox] = useState<OverlayBox | null>(null);
   const [selectedBox, setSelectedBox] = useState<OverlayBox | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [snappedCenter, setSnappedCenter] = useState(false);
   const [rotatingAngle, setRotatingAngle] = useState<number | null>(null);
   const [resizingWidth, setResizingWidth] = useState<number | null>(null);
   const [inlineDraft, setInlineDraft] = useState('');
@@ -719,7 +718,6 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       const onEnd = () => {
         cleanupGesture();
         setDragging(false);
-        setSnappedCenter(false);
         if (moved) {
           lastHandledDownAtRef.current = Date.now();
           controlsRef.current?.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
@@ -937,7 +935,6 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     const onEnd = () => {
       cleanupGesture();
       setDragging(false);
-      setSnappedCenter(false);
       if (moved) {
         lastHandledDownAtRef.current = Date.now();
         controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
@@ -1264,11 +1261,6 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
           }}
           className="pointer-events-none absolute z-50 rounded-md ring-2 ring-[#7C3AED]"
         >
-          {/* Center-Snap Guide */}
-          {dragging && snappedCenter && (
-            <div className="pointer-events-none absolute -bottom-10 -top-10 left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#7C3AED]" />
-          )}
-
           {/* Live Rotation Angle Pill */}
           {rotatingAngle !== null && (
             <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-white shadow-md">

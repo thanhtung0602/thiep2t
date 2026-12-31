@@ -5115,7 +5115,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                       if (e.key === 'Enter') {
                         e.preventDefault();
                         if (onValidatePin()) {
-                          triggerGestureNudge();
+                          triggerOpenSequence();
                         }
                       }
                     }}
@@ -5131,10 +5131,17 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
               </div>
             )}
 
-            {/* Interactive Tactile Gesture Guide Pill (No 1-tap bypass — guides user to physically tear/pull!) */}
-            <motion.div
+            {/* Interactive Open CTA Button: supports both 1-tap open and tactile envelope drag */}
+            <motion.button
+              type="button"
               key={nudgeCount}
-              onClick={triggerGestureNudge}
+              onClick={() => {
+                if (normalizedPasscode && !onValidatePin()) {
+                  triggerGestureNudge();
+                  return;
+                }
+                triggerOpenSequence();
+              }}
               initial={nudgeCount > 0 ? { x: 0, scale: 1 } : false}
               animate={
                 nudgeCount > 0
@@ -5142,7 +5149,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                   : undefined
               }
               transition={{ duration: 0.45, ease: 'easeInOut' }}
-              className={`luxury-shimmer-surface inline-flex min-h-[46px] w-full select-none items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition sm:text-sm ${palette.btnClass}`}
+              className={`luxury-shimmer-surface inline-flex min-h-[46px] w-full cursor-pointer select-none items-center justify-center gap-2 px-5 py-3 text-xs font-bold tracking-wide shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition active:scale-[0.98] sm:text-sm ${palette.btnClass}`}
             >
               {normalizedPasscode ? (
                 <Lock className="h-4 w-4 shrink-0" />
@@ -5156,7 +5163,7 @@ export const Envelope3DStage: React.FC<Envelope3DStageProps> = ({
                     ? `Nhập mã khóa rồi ${styleMeta.defaultBtn.toLowerCase()}`
                     : styleMeta.defaultBtn}
               </span>
-            </motion.div>
+            </motion.button>
 
             <p
               className={`mt-2.5 text-[11px] font-medium transition ${

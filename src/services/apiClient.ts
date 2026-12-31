@@ -59,13 +59,14 @@ function readCardEditTokens(): Record<string, string> {
 }
 
 export function getCardEditToken(slug: string): string | null {
-  return readCardEditTokens()[slug] || null;
+  const map = readCardEditTokens();
+  return map[slug.toLowerCase()] || map[slug] || null;
 }
 
 export function setCardEditToken(slug: string, token: string) {
   try {
     const map = readCardEditTokens();
-    map[slug] = token;
+    map[slug.toLowerCase()] = token;
     localStorage.setItem(CARD_EDIT_TOKENS_KEY, JSON.stringify(map));
   } catch {
     // Ignore storage errors
@@ -180,16 +181,60 @@ export class RestWeddingApiClient {
     }
   }
 
-  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+  private async request<T>(
+    path: string,
+    init?: RequestInit & { timeoutMs?: number }
+  ): Promise<T> {
     const token = getStoredJwt();
-    const res = await fetch(`${this.baseUrl}${path}`, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(init?.headers || {}),
-      },
-    });
+    const { timeoutMs, signal: externalSignal, ...fetchInit } = init || {};
+    const effectiveTimeoutMs =
+      typeof timeoutMs === 'number'
+        ? timeoutMs
+        : path.startsWith('/uploads')
+          ? 45000
+          : 20000;
+
+    const controller = new AbortController();
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+    const timer =
+      typeof window !== 'undefined'
+        ? window.setTimeout(() => controller.abort(), effectiveTimeoutMs)
+        : null;
+
+    const hasJsonBody =
+      fetchInit.body !== undefined &&
+      fetchInit.body !== null &&
+      !(typeof FormData !== 'undefined' && fetchInit.body instanceof FormData);
+
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseUrl}${path}`, {
+        ...fetchInit,
+        signal: controller.signal,
+        headers: {
+          ...(hasJsonBody ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(fetchInit.headers || {}),
+        },
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new ApiError(408, 'Kết nối máy chủ quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.');
+      }
+      throw err;
+    } finally {
+      if (timer !== null) window.clearTimeout(timer);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
 
     if (!res.ok) {
       let message = `HTTP ${res.status}`;

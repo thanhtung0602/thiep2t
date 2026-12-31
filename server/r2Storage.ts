@@ -44,7 +44,12 @@ function encodeS3Key(key: string): string {
   return key
     .split('/')
     .filter(Boolean)
-    .map((segment) => encodeURIComponent(segment))
+    .map((segment) =>
+      encodeURIComponent(segment).replace(
+        /[!'()*]/g,
+        (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+      )
+    )
     .join('/');
 }
 

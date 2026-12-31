@@ -1940,7 +1940,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-8 flex flex-col items-center justify-center border-t border-[#E7DEC9] pt-6 text-center text-[11px] text-[#6B5B4A]">
             <span>
-              © 2026 Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung
+              © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung
               đôi.
             </span>
           </div>

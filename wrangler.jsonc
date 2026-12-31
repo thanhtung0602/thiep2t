@@ -14,7 +14,17 @@
       "/create",
       "/dashboard",
       "/auth",
-      "/thu-moi-facebook"
+      "/thu-moi-facebook",
+      "/gioi-thieu",
+      "/chinh-sach-bao-mat",
+      "/giai-quyet-khieu-nai",
+      "/chinh-sach-gia",
+      "/chinh-sach-thanh-toan",
+      "/quy-dinh-thanh-toan",
+      "/dieu-kien-han-che-dich-vu",
+      "/chinh-sach-hoan-tien",
+      "/dieu-khoan-su-dung",
+      "/lien-he"
     ]
   }
 }

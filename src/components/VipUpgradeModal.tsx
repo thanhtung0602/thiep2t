@@ -283,6 +283,9 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Nâng cấp gói VIP Thiệp 2T"
             initial={{ scale: 0.94, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.94, opacity: 0, y: 16 }}
@@ -666,12 +669,12 @@ export const VipUpgradeModal: React.FC<VipUpgradeModalProps> = ({
                     <p className="mt-3 text-center text-[10.5px] leading-relaxed text-white/60">
                       Khi thanh toán, bạn đồng ý với{' '}
                       <a
-                        href="/quy-dinh-thanh-toan"
+                        href="/chinh-sach-thanh-toan"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#E8CFA0] underline underline-offset-2 hover:text-white"
                       >
-                        Quy định thanh toán
+                        Chính sách thanh toán
                       </a>
                       ,{' '}
                       <a

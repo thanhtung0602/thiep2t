@@ -32,10 +32,17 @@ function sanitizeHeaderValue(raw: string, maxLen = 200): string {
 
 function extractValidEmail(raw: string): string | undefined {
   const trimmed = sanitizeHeaderValue(raw, 160);
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(trimmed) && trimmed.length <= 160) {
+  if (/^[^\s@,;<>"]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/i.test(trimmed) && trimmed.length <= 160) {
     return trimmed;
   }
   return undefined;
+}
+
+function extractBareEmail(raw: string, fallback: string): string {
+  const cleaned = sanitizeHeaderValue(raw, 200);
+  const angleMatch = cleaned.match(/<([^<>]+)>/);
+  const candidate = angleMatch ? angleMatch[1].trim() : cleaned;
+  return extractValidEmail(candidate) || fallback;
 }
 
 function buildEmailHtml(payload: ContactEmailPayload): string {
@@ -74,11 +81,14 @@ function buildEmailHtml(payload: ContactEmailPayload): string {
 }
 
 function buildEmailText(payload: ContactEmailPayload): string {
+  const timeDisplay = new Date(payload.createdAt).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
   return [
     `[Thiệp 2T] Yêu cầu liên hệ mới: ${payload.topic}`,
     `Họ tên: ${payload.name}`,
     `Email / Zalo: ${payload.contact}`,
-    `Thời gian: ${payload.createdAt}`,
+    `Thời gian: ${timeDisplay}`,
     '',
     'Nội dung:',
     payload.message,
@@ -133,7 +143,7 @@ export async function sendContactNotificationEmail(
   const brevoKey = (process.env.BREVO_API_KEY || '').trim();
   if (brevoKey) {
     try {
-      const senderEmail = (process.env.CONTACT_FROM_EMAIL || toEmail).trim();
+      const senderEmail = extractBareEmail(process.env.CONTACT_FROM_EMAIL || toEmail, toEmail);
       const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         signal: AbortSignal.timeout(5000),

@@ -8,6 +8,9 @@
     "dev:client": "vite",
     "server": "node server/index.ts",
     "build": "tsc -b && vite build",
+    "typecheck:app": "tsc --noEmit -p tsconfig.app.json",
+    "typecheck:server": "tsc --noEmit -p tsconfig.server.json",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "start": "node server/index.ts",
     "backup": "node scripts/backup-db.mjs",
     "preview": "vite preview"

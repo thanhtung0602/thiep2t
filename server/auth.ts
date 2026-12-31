@@ -13,6 +13,11 @@ function resolveJwtSecret(): string {
   const isProduction = process.env.NODE_ENV === 'production';
 
   if (envSecret && envSecret.length >= 16) {
+    if (envSecret.length < 32) {
+      console.warn(
+        '[Thiep 2T Security] Cảnh báo: JWT_SECRET hiện có độ dài dưới 32 ký tự. Khuyến nghị nâng cấp lên tối thiểu 32 ký tự ngẫu nhiên trên môi trường production.'
+      );
+    }
     return envSecret;
   }
 
@@ -168,7 +173,12 @@ export function signCardUnlockToken(slug: string, passcodeHash: string): string 
   return `${payload}.${sig}`;
 }
 
-export function verifyCardUnlockToken(token: string, slug: string, passcodeHash: string): boolean {
+export function verifyCardUnlockToken(
+  token: string,
+  slug: string,
+  passcodeHash: string,
+  legacyPasscodeHash?: string
+): boolean {
   try {
     const parts = token.split('.');
     if (parts.length !== 2) return false;
@@ -187,10 +197,13 @@ export function verifyCardUnlockToken(token: string, slug: string, passcodeHash:
       ph?: string;
       exp?: number;
     };
+    const matchesHash =
+      data.ph === passcodeHash ||
+      (Boolean(legacyPasscodeHash) && data.ph === legacyPasscodeHash);
     if (
       data.scope !== 'card-unlock' ||
       data.slug !== slug.toLowerCase() ||
-      data.ph !== passcodeHash ||
+      !matchesHash ||
       typeof data.exp !== 'number' ||
       data.exp < Math.floor(Date.now() / 1000)
     ) {
@@ -202,8 +215,17 @@ export function verifyCardUnlockToken(token: string, slug: string, passcodeHash:
   }
 }
 
-export function hashCardPasscode(passcode: string): string {
+export function hashCardPasscodeLegacy(passcode: string): string {
   return crypto.createHash('sha256').update(`pin:${passcode.trim()}`).digest('hex').slice(0, 24);
+}
+
+export function hashCardPasscode(passcode: string): string {
+  const mac = crypto
+    .createHmac('sha256', JWT_SECRET)
+    .update(`pin-v2:${passcode.trim()}`)
+    .digest('hex')
+    .slice(0, 32);
+  return `v2:${mac}`;
 }
 
 export function getAuthClaimsFromRequest(req: Request): JwtClaims | null {
@@ -222,7 +244,7 @@ export interface GoogleIdTokenClaims {
   avatarUrl: string | null;
 }
 
-interface GoogleJwk extends JsonWebKey {
+interface GoogleJwk extends crypto.webcrypto.JsonWebKey {
   kid?: string;
   alg?: string;
   use?: string;
@@ -232,11 +254,18 @@ let cachedGoogleJwks: { keys: GoogleJwk[]; expiresAt: number } = {
   keys: [],
   expiresAt: 0,
 };
+let lastJwksForceRefreshAt = 0;
 
 async function fetchGoogleJwks(forceRefresh = false): Promise<GoogleJwk[]> {
   const now = Date.now();
   if (!forceRefresh && cachedGoogleJwks.keys.length > 0 && cachedGoogleJwks.expiresAt > now) {
     return cachedGoogleJwks.keys;
+  }
+  if (forceRefresh && cachedGoogleJwks.keys.length > 0 && now - lastJwksForceRefreshAt < 60_000) {
+    return cachedGoogleJwks.keys;
+  }
+  if (forceRefresh) {
+    lastJwksForceRefreshAt = now;
   }
 
   const resp = await fetch('https://www.googleapis.com/oauth2/v3/certs', {

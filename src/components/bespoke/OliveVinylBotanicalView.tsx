@@ -406,8 +406,17 @@ const InlinePhotoFrame: React.FC<InlinePhotoProps> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const canUpload = Boolean(onUpload) && !disableUpload;
+  const imageAssetAttr =
+    slotKey === 'heroPhotoUrl'
+      ? 'hero'
+      : slotKey === 'groomAvatar'
+        ? 'groom-avatar'
+        : slotKey === 'brideAvatar'
+          ? 'bride-avatar'
+          : slotKey.replace(':', '-');
   return (
     <div
+      data-image-asset={imageAssetAttr}
       onClick={(e) => {
         if (canUpload) {
           e.stopPropagation();
@@ -1298,6 +1307,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   >
                     <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
                       <img
+                        data-image-asset="groom-avatar"
                         src={photoGroom}
                         alt={card.groom.shortName}
                         className="h-full w-full object-cover object-top"
@@ -1318,6 +1328,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
                   >
                     <div className="aspect-[3/3.4] w-full overflow-hidden bg-[#EAE5DC]">
                       <img
+                        data-image-asset="bride-avatar"
                         src={photoBride}
                         alt={card.bride.shortName}
                         className="h-full w-full object-cover object-top"
@@ -2642,6 +2653,7 @@ export const OliveVinylBotanicalView: React.FC<OliveVinylBotanicalViewProps> = (
               >
                 <div className="relative flex min-h-[380px] w-full flex-col items-center justify-end px-5 pb-12 pt-20 text-center">
                   <img
+                    data-image-asset="hero"
                     src={galleryPhotos[3] || photoHero}
                     alt="Khoảnh khắc kết thiệp"
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"

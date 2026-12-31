@@ -6,14 +6,18 @@
 import {
   normalizeOfficialYoutubeVideoId,
   OFFICIAL_YOUTUBE_ID_BY_TRACK_ID,
-} from './officialMusicEmbed';
+} from "./officialMusicEmbed";
 
 interface YTPlayerInstance {
   playVideo: () => void;
   pauseVideo: () => void;
   stopVideo: () => void;
-  loadVideoById: (opts: string | { videoId: string; startSeconds?: number }) => void;
-  cueVideoById: (opts: string | { videoId: string; startSeconds?: number }) => void;
+  loadVideoById: (
+    opts: string | { videoId: string; startSeconds?: number },
+  ) => void;
+  cueVideoById: (
+    opts: string | { videoId: string; startSeconds?: number },
+  ) => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
   getDuration: () => number;
@@ -36,10 +40,13 @@ interface YTNamespace {
       playerVars?: Record<string, string | number>;
       events?: {
         onReady?: (event: { target: YTPlayerInstance }) => void;
-        onStateChange?: (event: { data: number; target: YTPlayerInstance }) => void;
+        onStateChange?: (event: {
+          data: number;
+          target: YTPlayerInstance;
+        }) => void;
         onError?: (event: { data: number }) => void;
       };
-    }
+    },
   ) => YTPlayerInstance;
   PlayerState?: {
     ENDED: number;
@@ -59,43 +66,76 @@ declare global {
 
 const BUILTIN_TRACK_AUDIO_URLS: Record<string, string> = {
   // Real Studio Vocal Love Songs (Có lời hát thật)
-  'madly-deeply': 'https://prod-1.storage.jamendo.com/?trackid=1204668&format=mp32',
-  'your-sweet-love': 'https://prod-1.storage.jamendo.com/?trackid=1442646&format=mp32',
-  'from-here': 'https://prod-1.storage.jamendo.com/?trackid=1358662&format=mp32',
-  'to-the-end-of-the-world': 'https://prod-1.storage.jamendo.com/?trackid=1673916&format=mp32',
-  'you-and-me': 'https://prod-1.storage.jamendo.com/?trackid=398190&format=mp32',
-  'cannot-live-without-love': 'https://prod-1.storage.jamendo.com/?trackid=1169060&format=mp32',
-  'by-your-side': 'https://prod-1.storage.jamendo.com/?trackid=1254633&format=mp32',
-  'forever-in-love': 'https://prod-1.storage.jamendo.com/?trackid=1189578&format=mp32',
-  'good-for-me': 'https://prod-1.storage.jamendo.com/?trackid=1439561&format=mp32',
-  'fit-for-a-king': 'https://prod-1.storage.jamendo.com/?trackid=301969&format=mp32',
-  'lets-keep-looking': 'https://prod-1.storage.jamendo.com/?trackid=398185&format=mp32',
-  'winter-love-song': 'https://prod-1.storage.jamendo.com/?trackid=1227222&format=mp32',
-  'our-wedding-day': 'https://prod-1.storage.jamendo.com/?trackid=825583&format=mp32',
-  'happy-birthday': 'https://prod-1.storage.jamendo.com/?trackid=1083525&format=mp32',
+  "madly-deeply":
+    "https://prod-1.storage.jamendo.com/?trackid=1204668&format=mp32",
+  "your-sweet-love":
+    "https://prod-1.storage.jamendo.com/?trackid=1442646&format=mp32",
+  "from-here":
+    "https://prod-1.storage.jamendo.com/?trackid=1358662&format=mp32",
+  "to-the-end-of-the-world":
+    "https://prod-1.storage.jamendo.com/?trackid=1673916&format=mp32",
+  "you-and-me":
+    "https://prod-1.storage.jamendo.com/?trackid=398190&format=mp32",
+  "cannot-live-without-love":
+    "https://prod-1.storage.jamendo.com/?trackid=1169060&format=mp32",
+  "by-your-side":
+    "https://prod-1.storage.jamendo.com/?trackid=1254633&format=mp32",
+  "forever-in-love":
+    "https://prod-1.storage.jamendo.com/?trackid=1189578&format=mp32",
+  "good-for-me":
+    "https://prod-1.storage.jamendo.com/?trackid=1439561&format=mp32",
+  "fit-for-a-king":
+    "https://prod-1.storage.jamendo.com/?trackid=301969&format=mp32",
+  "lets-keep-looking":
+    "https://prod-1.storage.jamendo.com/?trackid=398185&format=mp32",
+  "winter-love-song":
+    "https://prod-1.storage.jamendo.com/?trackid=1227222&format=mp32",
+  "our-wedding-day":
+    "https://prod-1.storage.jamendo.com/?trackid=825583&format=mp32",
+  "happy-birthday":
+    "https://prod-1.storage.jamendo.com/?trackid=1083525&format=mp32",
 
   // Real Studio Classical & Instrumental Wedding Recordings (Zero wrong notes!)
-  'canon-ivory': 'https://upload.wikimedia.org/wikipedia/commons/c/c6/Canon_in_D_Major_%28ISRC_USUAN1100301%29.mp3',
-  'bridal-chorus': 'https://upload.wikimedia.org/wikipedia/commons/8/80/Wagner_Bridal_Chorus_-_piano_%28ISRC_USUAN1100022%29.mp3',
-  'mendelssohn-march': 'https://prod-1.storage.jamendo.com/?trackid=791494&format=mp32',
-  'wedding-march': 'https://prod-1.storage.jamendo.com/?trackid=791494&format=mp32',
-  'vivaldi-spring': 'https://prod-1.storage.jamendo.com/?trackid=360552&format=mp32',
-  'spring-vivaldi': 'https://prod-1.storage.jamendo.com/?trackid=360552&format=mp32',
-  'clair-de-lune': 'https://prod-1.storage.jamendo.com/?trackid=2327359&format=mp32',
-  'lovers-wedding-march': 'https://prod-1.storage.jamendo.com/?trackid=1085949&format=mp32',
-  'true-love-forever': 'https://prod-1.storage.jamendo.com/?trackid=1556623&format=mp32',
-  'wedding-strings': 'https://prod-1.storage.jamendo.com/?trackid=1356983&format=mp32',
-  'rainbow-piano': 'https://prod-1.storage.jamendo.com/?trackid=1095391&format=mp32',
-  'romantic-piano': 'https://prod-1.storage.jamendo.com/?trackid=1071495&format=mp32',
+  "canon-ivory":
+    "https://upload.wikimedia.org/wikipedia/commons/c/c6/Canon_in_D_Major_%28ISRC_USUAN1100301%29.mp3",
+  "bridal-chorus":
+    "https://upload.wikimedia.org/wikipedia/commons/8/80/Wagner_Bridal_Chorus_-_piano_%28ISRC_USUAN1100022%29.mp3",
+  "mendelssohn-march":
+    "https://prod-1.storage.jamendo.com/?trackid=791494&format=mp32",
+  "wedding-march":
+    "https://prod-1.storage.jamendo.com/?trackid=791494&format=mp32",
+  "vivaldi-spring":
+    "https://prod-1.storage.jamendo.com/?trackid=360552&format=mp32",
+  "spring-vivaldi":
+    "https://prod-1.storage.jamendo.com/?trackid=360552&format=mp32",
+  "clair-de-lune":
+    "https://prod-1.storage.jamendo.com/?trackid=2327359&format=mp32",
+  "lovers-wedding-march":
+    "https://prod-1.storage.jamendo.com/?trackid=1085949&format=mp32",
+  "true-love-forever":
+    "https://prod-1.storage.jamendo.com/?trackid=1556623&format=mp32",
+  "wedding-strings":
+    "https://prod-1.storage.jamendo.com/?trackid=1356983&format=mp32",
+  "rainbow-piano":
+    "https://prod-1.storage.jamendo.com/?trackid=1095391&format=mp32",
+  "romantic-piano":
+    "https://prod-1.storage.jamendo.com/?trackid=1071495&format=mp32",
 
   // Seamless upgrades for legacy saved cards so every existing card also plays real studio audio!
-  'autumn-waltz': 'https://prod-1.storage.jamendo.com/?trackid=1204668&format=mp32',
-  'river-flows': 'https://prod-1.storage.jamendo.com/?trackid=1442646&format=mp32',
-  'garden-serenade': 'https://prod-1.storage.jamendo.com/?trackid=1095391&format=mp32',
-  'eternal-vow': 'https://prod-1.storage.jamendo.com/?trackid=1556623&format=mp32',
-  'qua-cau-gio-bay': 'https://prod-1.storage.jamendo.com/?trackid=1356983&format=mp32',
-  'se-chi-luon-kim': 'https://prod-1.storage.jamendo.com/?trackid=398190&format=mp32',
-  'beo-dat-may-troi': 'https://prod-1.storage.jamendo.com/?trackid=1358662&format=mp32',
+  "autumn-waltz":
+    "https://prod-1.storage.jamendo.com/?trackid=1204668&format=mp32",
+  "river-flows":
+    "https://prod-1.storage.jamendo.com/?trackid=1442646&format=mp32",
+  "garden-serenade":
+    "https://prod-1.storage.jamendo.com/?trackid=1095391&format=mp32",
+  "eternal-vow":
+    "https://prod-1.storage.jamendo.com/?trackid=1556623&format=mp32",
+  "qua-cau-gio-bay":
+    "https://prod-1.storage.jamendo.com/?trackid=1356983&format=mp32",
+  "se-chi-luon-kim":
+    "https://prod-1.storage.jamendo.com/?trackid=398190&format=mp32",
+  "beo-dat-may-troi":
+    "https://prod-1.storage.jamendo.com/?trackid=1358662&format=mp32",
 };
 
 interface MelodyStep {
@@ -105,22 +145,61 @@ interface MelodyStep {
 }
 
 interface TrackArrangement {
-  timbre: 'piano' | 'harp' | 'musicbox' | 'strings' | 'dantranh' | 'flute';
+  timbre: "piano" | "harp" | "musicbox" | "strings" | "dantranh" | "flute";
   steps: MelodyStep[];
 }
 
 // Note frequency reference (Hz)
 const N = {
-  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Ab3: 207.65, Gs3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
-  C4: 261.63, Cs4: 277.18, Db4: 277.18, D4: 293.66, Ds4: 311.13, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Ab4: 415.3, Gs4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
-  C5: 523.25, Cs5: 554.37, Db5: 554.37, D5: 587.33, Ds5: 622.25, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, Gs5: 830.61, A5: 880.0, B5: 987.77,
-  C6: 1046.5, Cs6: 1108.73, D6: 1174.66,
+  C3: 130.81,
+  D3: 146.83,
+  E3: 164.81,
+  F3: 174.61,
+  Fs3: 185.0,
+  G3: 196.0,
+  Ab3: 207.65,
+  Gs3: 207.65,
+  A3: 220.0,
+  Bb3: 233.08,
+  B3: 246.94,
+  C4: 261.63,
+  Cs4: 277.18,
+  Db4: 277.18,
+  D4: 293.66,
+  Ds4: 311.13,
+  Eb4: 311.13,
+  E4: 329.63,
+  F4: 349.23,
+  Fs4: 369.99,
+  G4: 392.0,
+  Ab4: 415.3,
+  Gs4: 415.3,
+  A4: 440.0,
+  Bb4: 466.16,
+  B4: 493.88,
+  C5: 523.25,
+  Cs5: 554.37,
+  Db5: 554.37,
+  D5: 587.33,
+  Ds5: 622.25,
+  Eb5: 622.25,
+  E5: 659.25,
+  F5: 698.46,
+  Fs5: 739.99,
+  G5: 783.99,
+  Ab5: 830.61,
+  Gs5: 830.61,
+  A5: 880.0,
+  B5: 987.77,
+  C6: 1046.5,
+  Cs6: 1108.73,
+  D6: 1174.66,
 };
 
 const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   // 1. Canon in D (Johann Pachelbel - Public Domain)
-  'canon-ivory': {
-    timbre: 'piano',
+  "canon-ivory": {
+    timbre: "piano",
     steps: [
       { melody: N.Fs5, harmony: [N.D3, N.A3, N.D4], duration: 0.9 },
       { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.9 },
@@ -149,8 +228,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 2. Bridal Chorus - Here Comes The Bride (Richard Wagner - Public Domain)
-  'bridal-chorus': {
-    timbre: 'piano',
+  "bridal-chorus": {
+    timbre: "piano",
     steps: [
       { melody: N.G4, harmony: [N.C4, N.E4], duration: 0.7 },
       { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.55 },
@@ -170,8 +249,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 3. Wedding March (Felix Mendelssohn - Public Domain)
-  'mendelssohn-march': {
-    timbre: 'strings',
+  "mendelssohn-march": {
+    timbre: "strings",
     steps: [
       // Iconic triplet fanfare intro
       { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 0.22 },
@@ -202,8 +281,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 3B. Qua Cầu Gió Bay (Dân ca Quan họ Bắc Ninh — Đàn Tranh Rộn Ràng, giọng Sol trưởng G Major)
-  'qua-cau-gio-bay': {
-    timbre: 'dantranh',
+  "qua-cau-gio-bay": {
+    timbre: "dantranh",
     steps: [
       // "Yêu nhau cởi áo ớ ơ cho nhau" (vui tươi, nảy nhịp nhanh)
       { melody: N.G5, harmony: [N.G3, N.D4, N.B4], duration: 0.28 },
@@ -254,8 +333,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 3C. Se Chỉ Luồn Kim (Dân ca Quan họ Bắc Ninh — Sáo Trúc uyển chuyển, giọng Fa trưởng F Major)
-  'se-chi-luon-kim': {
-    timbre: 'flute',
+  "se-chi-luon-kim": {
+    timbre: "flute",
     steps: [
       // "Ngồi buồn mà xe chỉ ấy mấy luồn kim" (nhịp 2/4 duyên dáng, tiếng Sáo Trúc)
       { melody: N.C5, harmony: [N.F3, N.C4], duration: 0.36 },
@@ -297,8 +376,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 3D. Bèo Dạt Mây Trôi (Dân ca Quan họ Bắc Ninh — Hòa tấu Trữ Tình Sâu Lắng, giọng Rê thứ D Minor)
-  'beo-dat-may-troi': {
-    timbre: 'harp',
+  "beo-dat-may-troi": {
+    timbre: "harp",
     steps: [
       // "Bèo dạt mây trôi — chốn xa xôi" (chậm rãi, da diết, âm vực trầm ấm)
       { melody: N.D5, harmony: [N.D3, N.A3, N.F4], duration: 0.68 },
@@ -346,8 +425,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 3E. Spring - The Four Seasons, RV 269 Allegro (Antonio Vivaldi - Public Domain)
-  'vivaldi-spring': {
-    timbre: 'strings',
+  "vivaldi-spring": {
+    timbre: "strings",
     steps: [
       // Phrase 1: Iconic E-major Spring theme
       { melody: N.E5, harmony: [N.E3, N.B3, N.E4], duration: 0.34 },
@@ -398,8 +477,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 4. Clair de Lune Nocturne (Claude Debussy - Public Domain)
-  'clair-de-lune': {
-    timbre: 'harp',
+  "clair-de-lune": {
+    timbre: "harp",
     steps: [
       { melody: N.F5, harmony: [N.Db4, N.Ab4], duration: 0.95 },
       { melody: N.Eb5, harmony: [N.Db4, N.Ab4], duration: 0.75 },
@@ -413,8 +492,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 5. Autumn Waltz (Royalty-Free Studio Acoustic 3/4)
-  'autumn-waltz': {
-    timbre: 'piano',
+  "autumn-waltz": {
+    timbre: "piano",
     steps: [
       { melody: N.E5, harmony: [N.C4, N.G4], duration: 0.55 },
       { melody: N.G5, harmony: [N.E4], duration: 0.55 },
@@ -430,8 +509,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 6. Eternal Vow (Royalty-Free Pentatonic Asian Ballad)
-  'eternal-vow': {
-    timbre: 'harp',
+  "eternal-vow": {
+    timbre: "harp",
     steps: [
       { melody: N.C5, harmony: [N.C4, N.G4], duration: 0.75 },
       { melody: N.D5, duration: 0.55 },
@@ -446,8 +525,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 7. River Flows Soft Ballad (Royalty-Free Piano)
-  'river-flows': {
-    timbre: 'piano',
+  "river-flows": {
+    timbre: "piano",
     steps: [
       { melody: N.A5, harmony: [N.Fs3, N.Cs4, N.Fs4], duration: 0.45 },
       { melody: N.Gs5, duration: 0.45 },
@@ -465,8 +544,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 8. Garden Serenade (Royalty-Free Harp & Music Box)
-  'garden-serenade': {
-    timbre: 'musicbox',
+  "garden-serenade": {
+    timbre: "musicbox",
     steps: [
       { melody: N.G4, harmony: [N.G3, N.D4], duration: 0.55 },
       { melody: N.B4, duration: 0.5 },
@@ -480,8 +559,8 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
   },
 
   // 9. Happy Birthday to You (Public Domain - Warm Celebratory Piano & Music Box)
-  'happy-birthday': {
-    timbre: 'piano',
+  "happy-birthday": {
+    timbre: "piano",
     steps: [
       { melody: N.G4, duration: 0.35 },
       { melody: N.G4, duration: 0.25 },
@@ -542,8 +621,8 @@ class RomanticMusicPlayer {
   private clipEndSec: number | null = null;
   private isPlaying = false;
   private noteIndex = 0;
-  private currentTrackId = 'canon-ivory';
-  private currentPlaybackSignature = '';
+  private currentTrackId = "canon-ivory";
+  private currentPlaybackSignature = "";
   private sessionToken = 0;
   private listeners = new Set<PlaybackListener>();
   private pendingAutoPlay: {
@@ -560,16 +639,27 @@ class RomanticMusicPlayer {
     this.clearPendingAutoPlay();
     if (!pending) return;
     this.unlockAudioContext();
-    this.start(pending.trackId, pending.customAudioUrl, pending.youtubeVideoId, pending.clip);
+    this.start(
+      pending.trackId,
+      pending.customAudioUrl,
+      pending.youtubeVideoId,
+      pending.clip,
+    );
   };
 
   private readonly handleVisibilityChange = () => {
-    if (document.visibilityState === 'visible' && this.isPlaying) {
-      if (this.ctx && this.ctx.state === 'suspended') {
-        void this.ctx.resume().catch(() => {});
+    if (document.visibilityState === "visible" && this.isPlaying) {
+      if (this.ctx && this.ctx.state === "suspended") {
+        void this.ctx.resume().catch(() => {
+          this.isPlaying = false;
+          this.notifyListeners();
+        });
       }
       if (this.audioEl && this.audioEl.paused) {
-        void this.audioEl.play().catch(() => {});
+        void this.audioEl.play().catch(() => {
+          this.isPlaying = false;
+          this.notifyListeners();
+        });
       }
       if (this.ytActive && this.ytPlayer && this.ytReady) {
         try {
@@ -577,7 +667,8 @@ class RomanticMusicPlayer {
             this.ytPlayer.playVideo();
           }
         } catch {
-          // Ignore YT resume errors
+          this.isPlaying = false;
+          this.notifyListeners();
         }
       }
     }
@@ -588,28 +679,28 @@ class RomanticMusicPlayer {
    * pointer-events: none). NEVER uses display:none or 0x0 (which iOS Safari & YouTube reject!).
    */
   private ensureYouTubeHost(): HTMLElement | null {
-    if (typeof document === 'undefined') return null;
-    const hostId = 'thiep2t-yt-official-host';
+    if (typeof document === "undefined") return null;
+    const hostId = "thiep2t-yt-official-host";
     let host = document.getElementById(hostId);
     if (!host) {
-      host = document.createElement('div');
+      host = document.createElement("div");
       host.id = hostId;
-      host.setAttribute('aria-hidden', 'true');
-      host.style.position = 'fixed';
-      host.style.bottom = '0px';
-      host.style.left = '0px';
-      host.style.width = '200px';
-      host.style.height = '200px';
-      host.style.opacity = '0.001';
-      host.style.pointerEvents = 'none';
-      host.style.overflow = 'hidden';
-      host.style.zIndex = '-1';
-      const inner = document.createElement('div');
-      inner.id = 'thiep2t-yt-official-player';
+      host.setAttribute("aria-hidden", "true");
+      host.style.position = "fixed";
+      host.style.bottom = "0px";
+      host.style.left = "0px";
+      host.style.width = "200px";
+      host.style.height = "200px";
+      host.style.opacity = "0.001";
+      host.style.pointerEvents = "none";
+      host.style.overflow = "hidden";
+      host.style.zIndex = "-1";
+      const inner = document.createElement("div");
+      inner.id = "thiep2t-yt-official-player";
       host.appendChild(inner);
       document.body.appendChild(host);
     }
-    return document.getElementById('thiep2t-yt-official-player');
+    return document.getElementById("thiep2t-yt-official-player");
   }
 
   private clearYouTubeWatchdog() {
@@ -626,10 +717,11 @@ class RomanticMusicPlayer {
    */
   private armYouTubeWatchdog(token: number, attempt = 1) {
     this.clearYouTubeWatchdog();
-    const delayMs = attempt === 1 ? 6500 : 6500;
+    const delayMs = 6500;
     this.ytWatchdogTimer = window.setTimeout(() => {
       this.ytWatchdogTimer = null;
-      if (token !== this.sessionToken || !this.ytActive || !this.isPlaying) return;
+      if (token !== this.sessionToken || !this.ytActive || !this.isPlaying)
+        return;
       let state: number | undefined;
       try {
         state = this.ytPlayer?.getPlayerState?.();
@@ -639,7 +731,14 @@ class RomanticMusicPlayer {
       }
       // If YouTube iframe API is still initializing or video is actively buffering/cued on first check,
       // nudge playVideo() and grant a second grace window instead of replacing the user's song!
-      if (attempt === 1 && (!this.ytReady || state === 3 || state === -1 || state === 5 || state === undefined)) {
+      if (
+        attempt === 1 &&
+        (!this.ytReady ||
+          state === 3 ||
+          state === -1 ||
+          state === 5 ||
+          state === undefined)
+      ) {
         if (this.ytReady && this.ytPlayer) {
           try {
             this.ytPlayer.unMute?.();
@@ -662,13 +761,14 @@ class RomanticMusicPlayer {
       }
       this.ytLoadedVideoId = null;
       this.ytLoadedStartSec = 0;
-      this.startInternal('madly-deeply', undefined, false);
+      this.startInternal("madly-deeply", undefined, false);
     }, delayMs);
   }
 
   private loadYouTubeIframeApi(onReady: () => void) {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    if (window.YT && typeof window.YT.Player === 'function') {
+    if (typeof window === "undefined" || typeof document === "undefined")
+      return;
+    if (window.YT && typeof window.YT.Player === "function") {
       onReady();
       return;
     }
@@ -683,12 +783,24 @@ class RomanticMusicPlayer {
       onReady();
     };
 
-    if (!this.ytApiLoading && !document.getElementById('thiep2t-yt-iframe-api')) {
+    if (
+      !this.ytApiLoading &&
+      !document.getElementById("thiep2t-yt-iframe-api")
+    ) {
       this.ytApiLoading = true;
-      const script = document.createElement('script');
-      script.id = 'thiep2t-yt-iframe-api';
-      script.src = 'https://www.youtube.com/iframe_api';
+      const script = document.createElement("script");
+      script.id = "thiep2t-yt-iframe-api";
+      script.src = "https://www.youtube.com/iframe_api";
       script.async = true;
+      script.onerror = () => {
+        this.ytApiLoading = false;
+        this.ytPendingAction = null;
+        script.remove();
+        if (this.ytActive && this.isPlaying) {
+          this.ytActive = false;
+          this.startInternal('madly-deeply', undefined, false);
+        }
+      };
       document.head.appendChild(script);
     }
   }
@@ -700,12 +812,20 @@ class RomanticMusicPlayer {
     }
   }
 
-  private normalizeClipRange(clip?: MusicClipRange): { start: number; end: number | null } {
+  private normalizeClipRange(clip?: MusicClipRange): {
+    start: number;
+    end: number | null;
+  } {
     const rawStart = Number(clip?.startSeconds);
-    const start = Number.isFinite(rawStart) && rawStart > 0 ? Math.min(1800, Math.floor(rawStart)) : 0;
+    const start =
+      Number.isFinite(rawStart) && rawStart > 0
+        ? Math.min(1800, Math.floor(rawStart))
+        : 0;
     const rawEnd = Number(clip?.endSeconds);
     const end =
-      Number.isFinite(rawEnd) && rawEnd >= start + 5 ? Math.min(1800, Math.floor(rawEnd)) : null;
+      Number.isFinite(rawEnd) && rawEnd >= start + 5
+        ? Math.min(1800, Math.floor(rawEnd))
+        : null;
     return { start, end };
   }
 
@@ -748,16 +868,19 @@ class RomanticMusicPlayer {
     videoId: string,
     shouldPlay: boolean,
     token: number,
-    startSeconds = 0
+    startSeconds = 0,
   ) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     // Fast synchronous path inside user click/tap gesture (critical for iOS Safari!)
     if (this.ytPlayer && this.ytReady) {
       try {
         const iframe = this.ytPlayer.getIframe?.();
         if (iframe) {
-          iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+          iframe.setAttribute(
+            "allow",
+            "autoplay; encrypted-media; picture-in-picture",
+          );
         }
         if (shouldPlay) {
           this.ytPlayer.unMute?.();
@@ -768,7 +891,10 @@ class RomanticMusicPlayer {
         const needsReload =
           this.ytLoadedVideoId !== videoId ||
           this.ytLoadedStartSec !== startSeconds ||
-          (shouldPlay && playerState !== 1 && playerState !== 2 && playerState !== 3);
+          (shouldPlay &&
+            playerState !== 1 &&
+            playerState !== 2 &&
+            playerState !== 3);
         if (needsReload) {
           this.ytLoadedVideoId = videoId;
           this.ytLoadedStartSec = startSeconds;
@@ -803,17 +929,20 @@ class RomanticMusicPlayer {
     }
 
     this.loadYouTubeIframeApi(() => {
-      if (!window.YT || typeof window.YT.Player !== 'function') return;
+      if (!window.YT || typeof window.YT.Player !== "function") return;
       if (this.ytPlayer) {
         if (this.ytReady && this.ytPendingAction) {
           const pending = this.ytPendingAction;
           this.ytPendingAction = null;
-          if (pending.token === this.sessionToken && (!pending.play || (this.ytActive && this.isPlaying))) {
+          if (
+            pending.token === this.sessionToken &&
+            (!pending.play || (this.ytActive && this.isPlaying))
+          ) {
             this.createOrUpdateYouTubePlayer(
               pending.videoId,
               pending.play,
               pending.token,
-              pending.startSeconds
+              pending.startSeconds,
             );
           }
         }
@@ -827,15 +956,16 @@ class RomanticMusicPlayer {
       if (!mountEl) return;
 
       const initialVideoId = this.ytPendingAction.videoId || videoId;
-      const initialStart = this.ytPendingAction.startSeconds || startSeconds || 0;
+      const initialStart =
+        this.ytPendingAction.startSeconds || startSeconds || 0;
       const initialAutoPlay = this.ytPendingAction.play ? 1 : 0;
       this.ytLoadedVideoId = initialVideoId;
       this.ytLoadedStartSec = initialStart;
 
       this.ytPlayer = new window.YT.Player(mountEl, {
-        width: '200',
-        height: '200',
-        host: 'https://www.youtube.com',
+        width: "200",
+        height: "200",
+        host: "https://www.youtube.com",
         videoId: initialVideoId,
         playerVars: {
           autoplay: initialAutoPlay,
@@ -856,7 +986,10 @@ class RomanticMusicPlayer {
             try {
               const iframe = ev.target.getIframe?.();
               if (iframe) {
-                iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+                iframe.setAttribute(
+                  "allow",
+                  "autoplay; encrypted-media; picture-in-picture",
+                );
               }
             } catch {
               // Ignore iframe attr error
@@ -873,7 +1006,12 @@ class RomanticMusicPlayer {
               }
               return;
             }
-            if (pending.play && (pending.token !== this.sessionToken || !this.ytActive || !this.isPlaying)) {
+            if (
+              pending.play &&
+              (pending.token !== this.sessionToken ||
+                !this.ytActive ||
+                !this.isPlaying)
+            ) {
               try {
                 ev.target.mute?.();
                 ev.target.pauseVideo?.();
@@ -955,24 +1093,24 @@ class RomanticMusicPlayer {
               }
             }
           },
-          onError: (ev) => {
+          onError: () => {
             // If YouTube owner restricted embedding or video is unavailable, fall back cleanly to built-in romantic audio
             this.clearYouTubeWatchdog();
             if (!this.ytActive) return;
-            if (typeof console !== 'undefined' && console.warn) {
-              console.warn('[Thiep 2T Music] YouTube embed playback error code:', ev?.data);
-            }
             this.ytActive = false;
             this.ytLoadedVideoId = null;
             this.ytLoadedStartSec = 0;
-            this.startInternal('madly-deeply', undefined, false);
+            this.startInternal("madly-deeply", undefined, false);
           },
         },
       });
     });
   }
 
-  private resolveYoutubeVideoId(trackId: string, explicitYoutubeId?: string): string | null {
+  private resolveYoutubeVideoId(
+    trackId: string,
+    explicitYoutubeId?: string,
+  ): string | null {
     if (OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId]) {
       return OFFICIAL_YOUTUBE_ID_BY_TRACK_ID[trackId];
     }
@@ -986,10 +1124,10 @@ class RomanticMusicPlayer {
    * so playerRef.playVideo() runs synchronously inside the tap gesture on iOS Safari & Chrome!
    */
   public prepare(
-    trackId = 'yt-em-dong-y-i-do',
+    trackId = "yt-em-dong-y-i-do",
     _customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ) {
     if (this.isPlaying) return;
     const ytId = this.resolveYoutubeVideoId(trackId, youtubeVideoId);
@@ -1009,6 +1147,9 @@ class RomanticMusicPlayer {
     if (!this.isPlaying) return;
 
     const token = this.sessionToken;
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
     if (this.audioEl) {
       const audio = this.audioEl;
       audio.loop = start <= 0 && end === null;
@@ -1026,7 +1167,10 @@ class RomanticMusicPlayer {
         audio.onended = null;
       }
       try {
-        if (audio.currentTime < start || (end !== null && audio.currentTime >= end)) {
+        if (
+          audio.currentTime < start ||
+          (end !== null && audio.currentTime >= end)
+        ) {
           audio.currentTime = start;
         }
       } catch {
@@ -1036,7 +1180,7 @@ class RomanticMusicPlayer {
       try {
         const cur = this.ytPlayer.getCurrentTime?.();
         if (
-          typeof cur === 'number' &&
+          typeof cur === "number" &&
           Number.isFinite(cur) &&
           (cur < start || (end !== null && cur >= end))
         ) {
@@ -1055,8 +1199,8 @@ class RomanticMusicPlayer {
   }
 
   private bindVisibilityListener() {
-    if (typeof document === 'undefined' || this.visibilityBound) return;
-    document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    if (typeof document === "undefined" || this.visibilityBound) return;
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
     this.visibilityBound = true;
   }
 
@@ -1064,25 +1208,45 @@ class RomanticMusicPlayer {
     trackId: string,
     customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     this.pendingAutoPlay = { trackId, customAudioUrl, youtubeVideoId, clip };
     if (this.gestureListenersBound) return;
-    window.addEventListener('pointerdown', this.handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener('touchstart', this.handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener('click', this.handleFirstGesture, { capture: true, passive: true });
-    window.addEventListener('keydown', this.handleFirstGesture, { capture: true, passive: true });
+    window.addEventListener("pointerdown", this.handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("touchstart", this.handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("click", this.handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", this.handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
     this.gestureListenersBound = true;
   }
 
   private clearPendingAutoPlay() {
     this.pendingAutoPlay = null;
-    if (typeof window === 'undefined' || !this.gestureListenersBound) return;
-    window.removeEventListener('pointerdown', this.handleFirstGesture, { capture: true });
-    window.removeEventListener('touchstart', this.handleFirstGesture, { capture: true });
-    window.removeEventListener('click', this.handleFirstGesture, { capture: true });
-    window.removeEventListener('keydown', this.handleFirstGesture, { capture: true });
+    if (typeof window === "undefined" || !this.gestureListenersBound) return;
+    window.removeEventListener("pointerdown", this.handleFirstGesture, {
+      capture: true,
+    });
+    window.removeEventListener("touchstart", this.handleFirstGesture, {
+      capture: true,
+    });
+    window.removeEventListener("click", this.handleFirstGesture, {
+      capture: true,
+    });
+    window.removeEventListener("keydown", this.handleFirstGesture, {
+      capture: true,
+    });
     this.gestureListenersBound = false;
   }
 
@@ -1092,9 +1256,14 @@ class RomanticMusicPlayer {
    */
   public unlockAudioContext() {
     try {
-      const navWithSession = navigator as Navigator & { audioSession?: { type: string } };
-      if (navWithSession.audioSession && navWithSession.audioSession.type !== 'playback') {
-        navWithSession.audioSession.type = 'playback';
+      const navWithSession = navigator as Navigator & {
+        audioSession?: { type: string };
+      };
+      if (
+        navWithSession.audioSession &&
+        navWithSession.audioSession.type !== "playback"
+      ) {
+        navWithSession.audioSession.type = "playback";
       }
     } catch {
       // Ignore if AudioSession API is unsupported
@@ -1102,7 +1271,7 @@ class RomanticMusicPlayer {
     const graph = this.ensureAudioGraph();
     if (!graph) return;
     try {
-      if (graph.ctx.state === 'suspended') {
+      if (graph.ctx.state === "suspended") {
         void graph.ctx.resume().catch(() => {});
       }
       const silentBuffer = graph.ctx.createBuffer(1, 1, 22050);
@@ -1133,20 +1302,21 @@ class RomanticMusicPlayer {
   }
 
   private ensureAudioGraph(): { ctx: AudioContext; input: GainNode } | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     const AudioCtx =
       window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
     if (!AudioCtx) return null;
 
-    if (!this.ctx || this.ctx.state === 'closed') {
+    if (!this.ctx || this.ctx.state === "closed") {
       const ctx = new AudioCtx();
       const input = ctx.createGain();
       input.gain.value = 0.85;
 
       // Warm low-pass filter to remove harsh digital overtones
       const warmth = ctx.createBiquadFilter();
-      warmth.type = 'lowpass';
+      warmth.type = "lowpass";
       warmth.frequency.value = 2800;
       warmth.Q.value = 0.7;
 
@@ -1154,7 +1324,7 @@ class RomanticMusicPlayer {
       const delay = ctx.createDelay(0.5);
       delay.delayTime.value = 0.24;
       const delayFilter = ctx.createBiquadFilter();
-      delayFilter.type = 'lowpass';
+      delayFilter.type = "lowpass";
       delayFilter.frequency.value = 1500;
       const feedback = ctx.createGain();
       feedback.gain.value = 0.28;
@@ -1197,34 +1367,34 @@ class RomanticMusicPlayer {
     startTime: number,
     duration: number,
     peakGain: number,
-    timbre: TrackArrangement['timbre'],
-    isAccompaniment: boolean
+    timbre: TrackArrangement["timbre"],
+    isAccompaniment: boolean,
   ) {
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const g1 = ctx.createGain();
     const g2 = ctx.createGain();
 
-    if (timbre === 'piano') {
-      osc1.type = 'triangle';
-      osc2.type = 'sine';
+    if (timbre === "piano") {
+      osc1.type = "triangle";
+      osc2.type = "sine";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 2, startTime);
-    } else if (timbre === 'harp') {
-      osc1.type = 'sine';
-      osc2.type = 'triangle';
+    } else if (timbre === "harp") {
+      osc1.type = "sine";
+      osc2.type = "triangle";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 2, startTime);
-    } else if (timbre === 'dantranh') {
+    } else if (timbre === "dantranh") {
       // Vietnamese Đàn Tranh (silk-string zither): crisp plucked fundamental + bright octave shimmer
-      osc1.type = 'triangle';
-      osc2.type = 'sine';
+      osc1.type = "triangle";
+      osc2.type = "sine";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 2, startTime);
-    } else if (timbre === 'flute') {
+    } else if (timbre === "flute") {
       // Vietnamese Sáo Trúc (bamboo flute): airy pure sine fundamental + gentle breathy octave
-      osc1.type = 'sine';
-      osc2.type = 'triangle';
+      osc1.type = "sine";
+      osc2.type = "triangle";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 2, startTime);
       if (!isAccompaniment) {
@@ -1237,37 +1407,37 @@ class RomanticMusicPlayer {
         lfo.start(startTime);
         lfo.stop(startTime + duration * 1.45);
       }
-    } else if (timbre === 'musicbox') {
-      osc1.type = 'sine';
-      osc2.type = 'sine';
+    } else if (timbre === "musicbox") {
+      osc1.type = "sine";
+      osc2.type = "sine";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 3, startTime);
     } else {
       // strings
-      osc1.type = 'sawtooth';
-      osc2.type = 'triangle';
+      osc1.type = "sawtooth";
+      osc2.type = "triangle";
       osc1.frequency.setValueAtTime(freq, startTime);
       osc2.frequency.setValueAtTime(freq * 1.003, startTime); // subtle chorus warmth
     }
 
     const attack =
-      timbre === 'strings'
+      timbre === "strings"
         ? 0.12
-        : timbre === 'flute'
+        : timbre === "flute"
           ? isAccompaniment
             ? 0.04
             : 0.075
-          : timbre === 'dantranh'
+          : timbre === "dantranh"
             ? 0.008
             : isAccompaniment
               ? 0.04
               : 0.02;
     const releaseTail =
-      timbre === 'flute'
+      timbre === "flute"
         ? isAccompaniment
           ? duration * 1.4
           : duration * 1.25
-        : timbre === 'dantranh'
+        : timbre === "dantranh"
           ? isAccompaniment
             ? duration * 1.9
             : duration * 2.1
@@ -1275,13 +1445,13 @@ class RomanticMusicPlayer {
             ? duration * 1.85
             : duration * 1.65;
     const overtoneRatio =
-      timbre === 'strings'
+      timbre === "strings"
         ? 0.35
-        : timbre === 'flute'
+        : timbre === "flute"
           ? isAccompaniment
             ? 0.14
             : 0.18
-          : timbre === 'dantranh'
+          : timbre === "dantranh"
             ? isAccompaniment
               ? 0.22
               : 0.42
@@ -1294,8 +1464,14 @@ class RomanticMusicPlayer {
     g1.gain.exponentialRampToValueAtTime(0.0001, startTime + releaseTail);
 
     g2.gain.setValueAtTime(0.0001, startTime);
-    g2.gain.linearRampToValueAtTime(peakGain * overtoneRatio, startTime + attack);
-    g2.gain.exponentialRampToValueAtTime(0.0001, startTime + releaseTail * 0.78);
+    g2.gain.linearRampToValueAtTime(
+      peakGain * overtoneRatio,
+      startTime + attack,
+    );
+    g2.gain.exponentialRampToValueAtTime(
+      0.0001,
+      startTime + releaseTail * 0.78,
+    );
 
     osc1.connect(g1);
     osc2.connect(g2);
@@ -1315,7 +1491,16 @@ class RomanticMusicPlayer {
 
     const now = ctx.currentTime + 0.015;
     // Right-hand melody
-    this.playVoice(ctx, input, step.melody, now, step.duration, 0.24, arrangement.timbre, false);
+    this.playVoice(
+      ctx,
+      input,
+      step.melody,
+      now,
+      step.duration,
+      0.24,
+      arrangement.timbre,
+      false,
+    );
 
     // Left-hand warm arpeggiated chord accompaniment
     if (step.harmony && step.harmony.length > 0) {
@@ -1329,14 +1514,14 @@ class RomanticMusicPlayer {
           step.duration * 1.15,
           idx === 0 ? 0.13 : 0.09,
           arrangement.timbre,
-          true
+          true,
         );
       });
     }
   }
 
   private startSynthLoop(trackId: string, token: number, autoMode = false) {
-    const resolvedTrack = TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory';
+    const resolvedTrack = TRACK_ARRANGEMENTS[trackId] ? trackId : "canon-ivory";
     this.currentTrackId = resolvedTrack;
     this.bindVisibilityListener();
 
@@ -1349,7 +1534,7 @@ class RomanticMusicPlayer {
 
     const begin = () => {
       if (token !== this.sessionToken) return;
-      if (graph.ctx.state !== 'running') {
+      if (graph.ctx.state !== "running") {
         if (autoMode) {
           this.armPendingAutoPlay(resolvedTrack);
         }
@@ -1365,8 +1550,10 @@ class RomanticMusicPlayer {
       const scheduleNext = () => {
         if (!this.isPlaying || token !== this.sessionToken) return;
         const arrangement =
-          TRACK_ARRANGEMENTS[this.currentTrackId] || TRACK_ARRANGEMENTS['canon-ivory'];
-        const step = arrangement.steps[this.noteIndex % arrangement.steps.length];
+          TRACK_ARRANGEMENTS[this.currentTrackId] ||
+          TRACK_ARRANGEMENTS["canon-ivory"];
+        const step =
+          arrangement.steps[this.noteIndex % arrangement.steps.length];
         this.playStep(step, arrangement);
         this.noteIndex += 1;
         this.timerId = window.setTimeout(scheduleNext, step.duration * 1000);
@@ -1375,7 +1562,7 @@ class RomanticMusicPlayer {
       scheduleNext();
     };
 
-    if (graph.ctx.state === 'suspended') {
+    if (graph.ctx.state === "suspended") {
       if (autoMode) {
         // Arm first-gesture unlocker immediately because Chromium's ctx.resume()
         // can remain pending until the first touch/click when autoplay is restricted.
@@ -1402,18 +1589,19 @@ class RomanticMusicPlayer {
     trackId: string,
     customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ): string {
-    const resolvedYt = this.resolveYoutubeVideoId(trackId, youtubeVideoId) || '';
+    const resolvedYt =
+      this.resolveYoutubeVideoId(trackId, youtubeVideoId) || "";
     const { start, end } = this.normalizeClipRange(clip);
-    return `${trackId}|${resolvedYt}|${customAudioUrl || ''}|${start}|${end ?? ''}`;
+    return `${trackId}|${resolvedYt}|${customAudioUrl || ""}|${start}|${end ?? ""}`;
   }
 
   public matchesActiveTrack(
     trackId: string,
     customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ): boolean {
     if (!this.isPlaying) return false;
     return (
@@ -1423,14 +1611,23 @@ class RomanticMusicPlayer {
   }
 
   private startInternal(
-    trackId = 'canon-ivory',
+    trackId = "canon-ivory",
     customAudioUrl?: string,
     autoMode = false,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ) {
-    const nextSignature = this.buildPlaybackSignature(trackId, customAudioUrl, youtubeVideoId, clip);
-    if (autoMode && this.isPlaying && this.currentPlaybackSignature === nextSignature) {
+    const nextSignature = this.buildPlaybackSignature(
+      trackId,
+      customAudioUrl,
+      youtubeVideoId,
+      clip,
+    );
+    if (
+      autoMode &&
+      this.isPlaying &&
+      this.currentPlaybackSignature === nextSignature
+    ) {
       return;
     }
     this.stop();
@@ -1464,7 +1661,7 @@ class RomanticMusicPlayer {
     }
 
     const resolvedAudioUrl =
-      trackId === 'custom' && customAudioUrl
+      trackId === "custom" && customAudioUrl
         ? customAudioUrl
         : BUILTIN_TRACK_AUDIO_URLS[trackId];
 
@@ -1473,19 +1670,22 @@ class RomanticMusicPlayer {
         const audio = new Audio();
         audio.src = resolvedAudioUrl;
         audio.loop = clipStart <= 0 && clipEnd === null;
-        audio.preload = 'auto';
+        audio.preload = "auto";
         audio.volume = 0.78;
-        (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+        (audio as HTMLAudioElement & { playsInline?: boolean }).playsInline =
+          true;
         this.audioEl = audio;
         this.currentTrackId = trackId;
 
         if (clipStart > 0) {
           audio.addEventListener(
-            'loadedmetadata',
+            "loadedmetadata",
             () => {
               if (token !== this.sessionToken) return;
               try {
-                const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+                const dur = Number.isFinite(audio.duration)
+                  ? audio.duration
+                  : 0;
                 if (dur <= 0 || clipStart < dur - 2) {
                   audio.currentTime = clipStart;
                 }
@@ -1493,7 +1693,7 @@ class RomanticMusicPlayer {
                 // Ignore seek error before buffer
               }
             },
-            { once: true }
+            { once: true },
           );
         }
 
@@ -1517,9 +1717,9 @@ class RomanticMusicPlayer {
           audio.onended = null;
           this.audioEl = null;
           this.startSynthLoop(
-            TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory',
+            TRACK_ARRANGEMENTS[trackId] ? trackId : "canon-ivory",
             token,
-            autoMode
+            autoMode,
           );
         };
 
@@ -1528,14 +1728,14 @@ class RomanticMusicPlayer {
         };
 
         const playPromise = audio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
+        if (playPromise && typeof playPromise.then === "function") {
           void playPromise
             .then(() => {
               if (token !== this.sessionToken || fellBack) {
                 try {
                   audio.pause();
                   audio.currentTime = 0;
-                  audio.src = '';
+                  audio.src = "";
                 } catch {
                   // Ignore late audio cleanup error
                 }
@@ -1543,7 +1743,9 @@ class RomanticMusicPlayer {
               }
               if (clipStart > 0 && audio.currentTime < clipStart - 0.5) {
                 try {
-                  const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+                  const dur = Number.isFinite(audio.duration)
+                    ? audio.duration
+                    : 0;
                   if (dur <= 0 || clipStart < dur - 2) {
                     audio.currentTime = clipStart;
                   }
@@ -1559,16 +1761,21 @@ class RomanticMusicPlayer {
             .catch((err: unknown) => {
               if (token !== this.sessionToken || fellBack) return;
               const errName =
-                err && typeof err === 'object' && 'name' in err
+                err && typeof err === "object" && "name" in err
                   ? String((err as { name?: string }).name)
-                  : '';
-              if (autoMode && errName === 'NotAllowedError') {
+                  : "";
+              if (autoMode && errName === "NotAllowedError") {
                 // Browser blocked initial autoplay; wait for first touch/click anywhere
                 audio.onerror = null;
                 this.audioEl = null;
                 this.isPlaying = false;
                 this.notifyListeners();
-                this.armPendingAutoPlay(trackId, customAudioUrl, undefined, clip);
+                this.armPendingAutoPlay(
+                  trackId,
+                  customAudioUrl,
+                  undefined,
+                  clip,
+                );
                 return;
               }
               // URL invalid or offline -> fall back cleanly ONCE to built-in track
@@ -1593,10 +1800,10 @@ class RomanticMusicPlayer {
    * Synchronously invokes YT.Player.playVideo() inside user gesture to bypass iOS/Chrome autoplay blocks.
    */
   public start(
-    trackId = 'canon-ivory',
+    trackId = "canon-ivory",
     customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ) {
     this.startInternal(trackId, customAudioUrl, false, youtubeVideoId, clip);
   }
@@ -1606,10 +1813,10 @@ class RomanticMusicPlayer {
    * otherwise pre-warms YouTube player and automatically starts on the very first tap/click.
    */
   public startAuto(
-    trackId = 'canon-ivory',
+    trackId = "canon-ivory",
     customAudioUrl?: string,
     youtubeVideoId?: string,
-    clip?: MusicClipRange
+    clip?: MusicClipRange,
   ) {
     this.startInternal(trackId, customAudioUrl, true, youtubeVideoId, clip);
   }
@@ -1621,7 +1828,7 @@ class RomanticMusicPlayer {
     this.sessionToken += 1;
     const wasPlaying = this.isPlaying;
     this.isPlaying = false;
-    this.currentPlaybackSignature = '';
+    this.currentPlaybackSignature = "";
     this.ytActive = false;
     this.ytPendingAction = null;
     this.ytLoadedVideoId = null;
@@ -1639,12 +1846,15 @@ class RomanticMusicPlayer {
         // Ignore pause/stop errors while player is initializing
       }
     }
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
     if (this.audioEl) {
       try {
         this.audioEl.onerror = null;
         this.audioEl.pause();
         this.audioEl.currentTime = 0;
-        this.audioEl.src = '';
+        this.audioEl.src = "";
       } catch {
         // Ignore cleanup errors
       }
@@ -1677,7 +1887,9 @@ class RomanticMusicPlayer {
       }
     }
     if (!this.audioEl) return { currentTime: 0, duration: 0 };
-    const currentTime = Number.isFinite(this.audioEl.currentTime) ? this.audioEl.currentTime : 0;
+    const currentTime = Number.isFinite(this.audioEl.currentTime)
+      ? this.audioEl.currentTime
+      : 0;
     const duration =
       Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0
         ? this.audioEl.duration
@@ -1697,8 +1909,13 @@ class RomanticMusicPlayer {
     }
     if (!this.audioEl) return;
     try {
-      const dur = Number.isFinite(this.audioEl.duration) ? this.audioEl.duration : 0;
-      this.audioEl.currentTime = Math.max(0, dur > 0 ? Math.min(dur, seconds) : seconds);
+      const dur = Number.isFinite(this.audioEl.duration)
+        ? this.audioEl.duration
+        : 0;
+      this.audioEl.currentTime = Math.max(
+        0,
+        dur > 0 ? Math.min(dur, seconds) : seconds,
+      );
     } catch {
       // Ignore seek errors on unbuffered streams
     }

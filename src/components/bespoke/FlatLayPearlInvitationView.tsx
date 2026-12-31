@@ -715,9 +715,16 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
   ) => {
     const isUploading = uploadingPhotoSlot === slot;
     const photoOverride = layerId ? resolvedOverrides[layerId] : undefined;
+    const imageAssetAttr =
+      slot === 'envelopePolaroidUrl'
+        ? 'hero'
+        : slot === 'polaroidTopUrl'
+          ? 'gallery-0'
+          : 'gallery-1';
     if (onDirectUploadPhoto && !layerControls?.enabled) {
       return (
         <label
+          data-image-asset={imageAssetAttr}
           onClick={(e) => {
             e.stopPropagation();
             onSelectEditSection?.('hero');
@@ -756,7 +763,10 @@ export const FlatLayPearlInvitationView: React.FC<FlatLayPearlInvitationViewProp
     }
 
     return (
-      <div className="aspect-[4/3.75] w-full overflow-hidden bg-[#EAE5DD]">
+      <div
+        data-image-asset={imageAssetAttr}
+        className="aspect-[4/3.75] w-full overflow-hidden bg-[#EAE5DD]"
+      >
         <SmartFittedImage src={src} alt={alt} override={photoOverride} className="h-full w-full" />
       </div>
     );

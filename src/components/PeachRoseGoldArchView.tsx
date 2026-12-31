@@ -72,7 +72,7 @@ const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 /** Exclusive Peach-Blush Austin Rose & Dreamy Bridal Bokeh assets for T2T-001 */
 const PEACH_ROSE_CORNER_ART = '/images/vn-wedding/peach-arch-floral-br.jpg';
 const PEACH_SAGE_SPRIG_ART = '/images/vn-wedding/peach-arch-floral-bl.jpg';
-const DEFAULT_HERO_PORTRAIT = '/images/vn-wedding/peach-arch-couple-portrait.jpg';
+const DEFAULT_HERO_PORTRAIT = '/images/vn-wedding/peach-arch-couple-portrait.webp';
 
 /** Ultra-fine celadon-jade & champagne-gold stardust micro texture (static SVG, 0 CPU cost) */
 const JADE_STARDUST_URI =

@@ -1,18 +1,25 @@
 /**
  * Cloudflare Worker for Thiệp 2T (thiep2t.id.vn)
- * Dynamically rewrites Open Graph / Twitter / <title> tags on `/cuoi/:slug`
- * so Messenger, Zalo, Telegram, Viber, iMessage, and Google show an irresistible,
- * personalized wedding/birthday invitation preview card with the couple's real photo.
+ * Dynamically rewrites Open Graph / Twitter / <title> / canonical / robots tags on `/cuoi/:slug`
+ * and strips homepage-only preload/JSON-LD on subpages so Messenger, Zalo, Telegram, Viber,
+ * iMessage, and Google get accurate, HTTPS-only, clean metadata.
  */
 
 const SITE_ORIGIN = 'https://thiep2t.id.vn';
 const DEFAULT_API_ORIGIN = 'https://thiep2t-api.onrender.com';
-const DEFAULT_OG_IMAGE =
-  'https://thiep2t.id.vn/images/vn-wedding/couple-studio-ivory.webp';
+const DEFAULT_OG_IMAGE = 'https://thiep2t.id.vn/images/og-thiep2t-1200x630.jpg';
 
 function cleanText(raw, maxLen = 180) {
   if (typeof raw !== 'string') return '';
   return raw.replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
+function safeDecodeURIComponent(raw) {
+  try {
+    return decodeURIComponent(String(raw || ''));
+  } catch {
+    return String(raw || '');
+  }
 }
 
 function resolveOgImage(rawUrl) {
@@ -20,17 +27,20 @@ function resolveOgImage(rawUrl) {
   if (!cleaned || cleaned.startsWith('data:') || cleaned.startsWith('blob:')) {
     return DEFAULT_OG_IMAGE;
   }
-  if (/^https?:\/\//i.test(cleaned)) {
+  if (/^https:\/\//i.test(cleaned)) {
     return cleaned;
   }
-  if (cleaned.startsWith('/')) {
+  if (/^http:\/\//i.test(cleaned)) {
+    return `https://${cleaned.slice(7)}`;
+  }
+  if (cleaned.startsWith('/') && !cleaned.startsWith('//')) {
     return `${SITE_ORIGIN}${cleaned}`;
   }
   return DEFAULT_OG_IMAGE;
 }
 
-function formatSlugFallbackCouple(slug) {
-  const clean = decodeURIComponent(String(slug || ''))
+function formatSlugFallbackCouple(decodedSlug) {
+  const clean = String(decodedSlug || '')
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-')
@@ -65,11 +75,9 @@ function isCardBirthday(card) {
   );
 }
 
-function buildDynamicMeta(card, slug, guestName, requestUrl) {
+function buildDynamicMeta(card, slug, guestName) {
   const cleanGuest = cleanText(guestName, 64);
-  const canonicalUrl = cleanGuest
-    ? `${SITE_ORIGIN}/cuoi/${encodeURIComponent(slug)}?khach=${encodeURIComponent(cleanGuest)}`
-    : `${SITE_ORIGIN}/cuoi/${encodeURIComponent(slug)}`;
+  const cleanCanonicalUrl = `${SITE_ORIGIN}/cuoi/${encodeURIComponent(slug)}`;
 
   if (!card) {
     const fallbackCouple = formatSlugFallbackCouple(slug);
@@ -77,18 +85,23 @@ function buildDynamicMeta(card, slug, guestName, requestUrl) {
       ? `💌 Kính mời ${cleanGuest} mở thiệp cưới ${fallbackCouple}`
       : `💌 Thiệp Mời Cưới ${fallbackCouple} • Chạm Mở Phong Bì`;
     const description = cleanGuest
-      ? `✨ Chạm bóc phong bì 3D & nghe nhạc cưới! Tấm thiệp mời đặc biệt từ ${fallbackCouple} gửi riêng ${cleanGuest} — Mở ngay để xem thời gian, địa điểm & gửi lời chúc nhé 💕`
-      : `✨ Trân trọng kính mời bạn chạm bóc phong bì 3D & nghe nhạc cưới của ${fallbackCouple}! Xem lịch trình hôn lễ, album ảnh ngọt ngào & gửi lời chúc phúc 💕`;
+      ? `✨ Chạm bóc phong bì & nghe nhạc cưới! Tấm thiệp mời đặc biệt từ ${fallbackCouple} gửi riêng ${cleanGuest} — Mở ngay để xem thời gian, địa điểm & gửi lời chúc nhé 💕`
+      : `✨ Trân trọng kính mời bạn chạm bóc phong bì & nghe nhạc cưới của ${fallbackCouple}! Xem lịch trình hôn lễ, album ảnh ngọt ngào & gửi lời chúc phúc 💕`;
     return {
       title,
       description,
       siteName: 'Thiệp Cưới Online • Thiệp 2T',
       image: DEFAULT_OG_IMAGE,
-      url: requestUrl || canonicalUrl,
+      canonicalUrl: cleanCanonicalUrl,
+      ogUrl: cleanCanonicalUrl,
+      noindex: true,
     };
   }
 
   const isBday = isCardBirthday(card);
+  const isLocked = Boolean(
+    card.locked || card.hasPasscode || card.customDesign?.requiresPasscode
+  );
   const groomShort = cleanText(card.groom?.shortName || card.groom?.fullName || 'Chú Rể', 48);
   const brideShort = cleanText(card.bride?.shortName || card.bride?.fullName || 'Cô Dâu', 48);
   const timeStr = cleanText(card.weddingTimeDisplay || '', 32);
@@ -98,13 +111,21 @@ function buildDynamicMeta(card, slug, guestName, requestUrl) {
   const venue = cleanText(firstEvent?.venueName || firstEvent?.address || '', 80);
   const whenVenue = [when, venue ? `tại ${venue}` : ''].filter(Boolean).join(' ');
 
-  const customTitle = cleanText(card.customDesign?.sharePreviewTitle || '', 110);
-  const customDesc = cleanText(card.customDesign?.sharePreviewDescription || '', 220);
+  const customTitle = isLocked ? '' : cleanText(card.customDesign?.sharePreviewTitle || '', 110);
+  const customDesc = isLocked
+    ? ''
+    : cleanText(card.customDesign?.sharePreviewDescription || '', 220);
 
   let title;
   let description;
 
-  if (cleanGuest) {
+  if (isLocked) {
+    title = isBday
+      ? `🔒 Thiệp Mời Sinh Nhật Riêng Tư — ${groomShort}`
+      : `🔒 Thiệp Mời Cưới Riêng Tư — ${groomShort} & ${brideShort}`;
+    description =
+      'Tấm thiệp này được bảo vệ bằng mã PIN riêng tư. Nhấn mở thiệp và nhập mã PIN để xem chi tiết.';
+  } else if (cleanGuest) {
     if (isBday) {
       title = `🎂 Kính mời ${cleanGuest} mở thiệp sinh nhật ${groomShort}!`;
       description =
@@ -114,7 +135,7 @@ function buildDynamicMeta(card, slug, guestName, requestUrl) {
       title = `💌 Kính mời ${cleanGuest} mở thiệp cưới ${groomShort} & ${brideShort}`;
       description =
         customDesc ||
-        `✨ Chạm bóc phong bì 3D & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Rất mong được đón ${cleanGuest} chung vui cùng hai gia đình 💕`;
+        `✨ Chạm bóc phong bì & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Rất mong được đón ${cleanGuest} chung vui cùng hai gia đình 💕`;
     }
   } else if (isBday) {
     title = customTitle || `🎂 Thiệp Mời Sinh Nhật ${groomShort} • Chạm Mở Quà Ngay!`;
@@ -125,33 +146,45 @@ function buildDynamicMeta(card, slug, guestName, requestUrl) {
     title = customTitle || `💌 Thiệp Mời Cưới ${groomShort} & ${brideShort} • Chạm Mở Phong Bì`;
     description =
       customDesc ||
-      `✨ Chạm bóc phong bì 3D & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Xem album ảnh, bản đồ & gửi lời chúc phúc nhé 💕`;
+      `✨ Chạm bóc phong bì & nghe nhạc cưới! Hôn lễ${whenVenue ? ` ${whenVenue}` : ''} — Xem album ảnh, bản đồ & gửi lời chúc phúc nhé 💕`;
   }
 
-  const siteName = card.hideBranding
-    ? isBday
-      ? 'Thiệp Mời Sinh Nhật'
-      : 'Thiệp Mời Hôn Lễ'
-    : isBday
-      ? 'Thiệp Sinh Nhật Online • Thiệp 2T'
-      : 'Thiệp Cưới Online • Thiệp 2T';
+  const siteName =
+    card.isVip && card.hideBranding
+      ? isBday
+        ? 'Thiệp Mời Sinh Nhật'
+        : 'Thiệp Mời Hôn Lễ'
+      : isBday
+        ? 'Thiệp Sinh Nhật Online • Thiệp 2T'
+        : 'Thiệp Cưới Online • Thiệp 2T';
+
+  const ogUrl =
+    !isLocked && cleanGuest
+      ? `${cleanCanonicalUrl}?khach=${encodeURIComponent(cleanGuest)}`
+      : cleanCanonicalUrl;
 
   return {
     title,
     description,
     siteName,
     image: resolveOgImage(card.heroPhotoUrl),
-    url: canonicalUrl,
+    canonicalUrl: cleanCanonicalUrl,
+    ogUrl,
+    noindex: isLocked,
   };
 }
 
-async function fetchPublicCardWithEdgeCache(slug, apiOrigin, ctx) {
+async function fetchPublicCardWithEdgeCache(slug, apiOrigin, ctx, versionParam = '') {
   const normalizedSlug = slug.toLowerCase();
-  const cacheKeyUrl = `${SITE_ORIGIN}/__og-card-cache/${encodeURIComponent(normalizedSlug)}`;
+  const cleanVer = cleanText(versionParam, 40).replace(/[^a-zA-Z0-9._:-]/g, '');
+  const bypassCache = cleanVer === 'refresh' || cleanVer === 'nocache';
+  const cacheKeyUrl = cleanVer
+    ? `${SITE_ORIGIN}/__og-card-cache/${encodeURIComponent(normalizedSlug)}?v=${encodeURIComponent(cleanVer)}`
+    : `${SITE_ORIGIN}/__og-card-cache/${encodeURIComponent(normalizedSlug)}`;
   const cacheKey = new Request(cacheKeyUrl, { method: 'GET' });
   const cache = typeof caches !== 'undefined' ? caches.default : null;
 
-  if (cache) {
+  if (cache && !bypassCache) {
     try {
       const cachedRes = await cache.match(cacheKey);
       if (cachedRes) {
@@ -172,7 +205,7 @@ async function fetchPublicCardWithEdgeCache(slug, apiOrigin, ctx) {
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'Thiep2T-OG-Worker/1.0',
+          'User-Agent': 'Thiep2T-OG-Worker/1.1',
         },
         signal: controller.signal,
       }
@@ -185,13 +218,16 @@ async function fetchPublicCardWithEdgeCache(slug, apiOrigin, ctx) {
     const card = await res.json();
     if (!card || typeof card !== 'object') return null;
 
-    if (cache && ctx && typeof ctx.waitUntil === 'function') {
-      const cachePayload = new Response(JSON.stringify({ __found: true, card }), {
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'public, max-age=60',
-        },
-      });
+    if (cache && !bypassCache && ctx && typeof ctx.waitUntil === 'function') {
+      const cachePayload = new Response(
+        JSON.stringify({ __found: true, updatedAt: card.updatedAt || '', card }),
+        {
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=20',
+          },
+        }
+      );
       ctx.waitUntil(cache.put(cacheKey, cachePayload).catch(() => undefined));
     }
 
@@ -220,6 +256,26 @@ function withNoStoreHtmlHeaders(assetResponse, extraHeaders) {
     statusText: assetResponse.statusText,
     headers,
   });
+}
+
+function stripHomeOnlyTagsOnSubpage(response, canonicalUrl) {
+  return new HTMLRewriter()
+    .on('[data-home-only="true"]', {
+      element(el) {
+        el.remove();
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute('href', canonicalUrl);
+      },
+    })
+    .on('link[rel="alternate"][hreflang]', {
+      element(el) {
+        el.setAttribute('href', canonicalUrl);
+      },
+    })
+    .transform(response);
 }
 
 export default {
@@ -255,12 +311,17 @@ export default {
         const assetRes = await env.ASSETS.fetch(request);
         const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
         if (ct.includes('text/html')) {
-          return withNoStoreHtmlHeaders(assetRes);
+          const baseHtml = withNoStoreHtmlHeaders(assetRes);
+          if (url.pathname !== '/' && url.pathname !== '/index.html') {
+            const cleanSubUrl = `${SITE_ORIGIN}${url.pathname.replace(/\/+$/, '') || '/'}`;
+            return stripHomeOnlyTagsOnSubpage(baseHtml, cleanSubUrl);
+          }
+          return baseHtml;
         }
         return assetRes;
       }
 
-      const rawSlug = decodeURIComponent(match[1]).trim();
+      const rawSlug = safeDecodeURIComponent(match[1]).trim();
       if (!rawSlug) {
         const assetRes = await env.ASSETS.fetch(request);
         const ct = (assetRes.headers.get('content-type') || '').toLowerCase();
@@ -269,15 +330,19 @@ export default {
 
       const guestName =
         url.searchParams.get('khach') ||
+        url.searchParams.get('nhom') ||
+        url.searchParams.get('group') ||
         url.searchParams.get('to') ||
         url.searchParams.get('guest') ||
         '';
 
+      const versionParam =
+        url.searchParams.get('v') || url.searchParams.get('updatedAt') || '';
       const apiOrigin = (env && env.API_ORIGIN) || DEFAULT_API_ORIGIN;
 
       const [assetResponse, card] = await Promise.all([
         env.ASSETS.fetch(request),
-        fetchPublicCardWithEdgeCache(rawSlug, apiOrigin, ctx),
+        fetchPublicCardWithEdgeCache(rawSlug, apiOrigin, ctx, versionParam),
       ]);
 
       const contentType = assetResponse.headers.get('content-type') || '';
@@ -285,13 +350,19 @@ export default {
         return assetResponse;
       }
 
-      const meta = buildDynamicMeta(card, rawSlug, guestName, url.toString());
+      const meta = buildDynamicMeta(card, rawSlug, guestName);
 
       const baseResponse = withNoStoreHtmlHeaders(assetResponse, {
         'x-og-rewritten': card ? 'card' : 'fallback',
+        ...(card?.updatedAt ? { 'x-og-updated-at': String(card.updatedAt) } : {}),
       });
 
       return new HTMLRewriter()
+        .on('[data-home-only="true"]', {
+          element(el) {
+            el.remove();
+          },
+        })
         .on('title', {
           element(el) {
             el.setInnerContent(meta.title);
@@ -299,7 +370,19 @@ export default {
         })
         .on('link[rel="canonical"]', {
           element(el) {
-            el.setAttribute('href', meta.url);
+            el.setAttribute('href', meta.canonicalUrl);
+          },
+        })
+        .on('link[rel="alternate"][hreflang]', {
+          element(el) {
+            el.setAttribute('href', meta.canonicalUrl);
+          },
+        })
+        .on('meta[name="robots"]', {
+          element(el) {
+            if (meta.noindex) {
+              el.setAttribute('content', 'noindex, nofollow');
+            }
           },
         })
         .on('meta[name="description"]', {
@@ -314,7 +397,7 @@ export default {
         })
         .on('meta[property="og:url"]', {
           element(el) {
-            el.setAttribute('content', meta.url);
+            el.setAttribute('content', meta.ogUrl);
           },
         })
         .on('meta[property="og:title"]', {

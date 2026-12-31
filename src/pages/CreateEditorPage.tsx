@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -56,7 +56,6 @@ import {
   inspectGoogleMapsInput,
   normalizeGoogleMapsInput,
 } from '../utils/googleMapsSmartLink';
-import { formatLunarFromYmd } from '../utils/vietnameseLunar';
 import {
   computeCleanLunarDisplay,
   extractYmdHmFromIso,
@@ -108,12 +107,7 @@ const PrintPaperStudioModal = lazy(() =>
 );
 import { BespokeStudioEditor } from '../components/bespoke/BespokeStudioEditor';
 import { OliveVinylStudioEditor } from '../components/bespoke/OliveVinylStudioEditor';
-import { RetailTemplatePurchaseModal } from '../components/bespoke/RetailTemplatePurchaseModal';
-import {
-  BESPOKE_TEMPLATE_REGISTRY,
-  formatVndPrice,
-  resolveBespokeTemplateId,
-} from '../utils/bespokeTemplates';
+import { resolveBespokeTemplateId } from '../utils/bespokeTemplates';
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import {
@@ -202,15 +196,9 @@ const StandardCreateEditorPage: React.FC = () => {
     uploadMediaFile,
     getRsvpsBySlug,
     getWishesBySlug,
-    hasPurchasedRetailTemplate,
-    refreshPurchasedTemplates,
   } = useWedding();
   const fileUploadInFlightRef = useRef(false);
-  const { user, isAuthenticated, refreshUser } = useAuth();
-  const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
-  const activeRetailId = resolveBespokeTemplateId(draft);
-  const activeRetailMeta = activeRetailId ? BESPOKE_TEMPLATE_REGISTRY[activeRetailId] : null;
-  const ownsActiveRetail = activeRetailMeta ? hasPurchasedRetailTemplate(activeRetailMeta.id) : false;
+  const { user, isAuthenticated } = useAuth();
   const [searchParams] = useSearchParams();
 
   usePageSeo({
@@ -346,6 +334,16 @@ const StandardCreateEditorPage: React.FC = () => {
   const [qrDownloading, setQrDownloading] = useState(false);
   const [qrSavedNote, setQrSavedNote] = useState<string | null>(null);
   const qrWrapRef = useRef<HTMLDivElement | null>(null);
+  const uiTimersRef = useRef<Set<number>>(new Set());
+
+  const scheduleUiTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      uiTimersRef.current.delete(id);
+      fn();
+    }, ms);
+    uiTimersRef.current.add(id);
+    return id;
+  }, []);
 
   const openVipPrompt = (featureName?: string) => {
     setVipHighlight(featureName);
@@ -366,12 +364,15 @@ const StandardCreateEditorPage: React.FC = () => {
     const unsubscribe = musicPlayer.subscribe((playing, trackId) => {
       setPreviewingTrackId(playing ? trackId : null);
     });
+    const timers = uiTimersRef.current;
     return () => {
       unsubscribe();
       musicPlayer.stop();
       if (dragToastTimerRef.current !== null) {
         window.clearTimeout(dragToastTimerRef.current);
       }
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
     };
   }, []);
 
@@ -506,18 +507,9 @@ const StandardCreateEditorPage: React.FC = () => {
   const handlePublish = async (overrideSlug?: string) => {
     if (isPublishing) return;
 
-    if (activeRetailMeta && !ownsActiveRetail) {
-      setPublishError(
-        `Mẫu "${activeRetailMeta.name}" là mẫu bán lẻ độc bản (${formatVndPrice(activeRetailMeta.retailPriceVnd)}, không thuộc Gói VIP 99K). Vui lòng thanh toán mở khóa mẫu này để xuất bản trọn đời.`
-      );
-      setRetailBuyModalOpen(true);
-      return;
-    }
-
-    const currentVipRestriction =
-      !isVip && !ownsActiveRetail
-        ? getCardVipRestriction(draft, { ignoreHideBranding: true })
-        : null;
+    const currentVipRestriction = !isVip
+      ? getCardVipRestriction(draft, { ignoreHideBranding: true })
+      : null;
 
     if (currentVipRestriction) {
       setPublishError(
@@ -592,6 +584,9 @@ const StandardCreateEditorPage: React.FC = () => {
     }
   };
 
+  const qrGroomShort = draft.groom.shortName;
+  const qrBrideShort = draft.bride.shortName;
+  const qrIsBirthday = isBirthdayCard(draft);
   useEffect(() => {
     if (!publishModalOpen || !publishedUrl) {
       setQrPngPreviewUrl(null);
@@ -601,9 +596,9 @@ const StandardCreateEditorPage: React.FC = () => {
     const frame = window.requestAnimationFrame(() => {
       const svg = qrWrapRef.current?.querySelector('svg');
       if (!svg) return;
-      const qrTitle = isBirthdayCard(draft)
-        ? `Sinh nhật ${draft.groom.shortName}`
-        : `${draft.groom.shortName} & ${draft.bride.shortName}`;
+      const qrTitle = qrIsBirthday
+        ? `Sinh nhật ${qrGroomShort}`
+        : `${qrGroomShort} & ${qrBrideShort}`;
       void renderQrSvgToPng(svg, {
         title: qrTitle,
         subtitle: publishedUrl.replace(/^https?:\/\//, ''),
@@ -619,7 +614,7 @@ const StandardCreateEditorPage: React.FC = () => {
       cancelled = true;
       window.cancelAnimationFrame(frame);
     };
-  }, [publishModalOpen, publishedUrl, draft]);
+  }, [publishModalOpen, publishedUrl, qrGroomShort, qrBrideShort, qrIsBirthday]);
 
   const handleDownloadQrPng = async () => {
     const svg = qrWrapRef.current?.querySelector('svg');
@@ -627,7 +622,7 @@ const StandardCreateEditorPage: React.FC = () => {
     setQrDownloading(true);
     setQrSavedNote(null);
     try {
-      const qrTitle = isBirthdayCard(draft)
+      const qrTitle = qrIsBirthday
         ? `Sinh nhật ${draft.groom.shortName}`
         : `${draft.groom.shortName} & ${draft.bride.shortName}`;
       const { blob, dataUrl } = await renderQrSvgToPng(svg, {
@@ -645,10 +640,10 @@ const StandardCreateEditorPage: React.FC = () => {
           ? 'Chọn "Lưu hình ảnh" để lưu vào Thư viện ảnh!'
           : 'Đã tải ảnh QR (.PNG) vào thư mục ảnh!'
       );
-      window.setTimeout(() => setQrSavedNote(null), 4000);
+      scheduleUiTimeout(() => setQrSavedNote(null), 4000);
     } catch {
       setQrSavedNote('Hãy nhấn giữ trực tiếp vào ảnh QR bên trên -> Lưu hình ảnh.');
-      window.setTimeout(() => setQrSavedNote(null), 4500);
+      scheduleUiTimeout(() => setQrSavedNote(null), 4500);
     } finally {
       setQrDownloading(false);
     }
@@ -658,7 +653,7 @@ const StandardCreateEditorPage: React.FC = () => {
     const ok = await copyTextSafely(publishedUrl);
     if (!ok) return;
     setCopiedLink(true);
-    window.setTimeout(() => setCopiedLink(false), 2000);
+    scheduleUiTimeout(() => setCopiedLink(false), 2000);
   };
 
   const handleCopyMessengerZaloMessage = async () => {
@@ -685,7 +680,7 @@ const StandardCreateEditorPage: React.FC = () => {
       document.body.removeChild(textarea);
     }
     setCopiedShareMsg(true);
-    window.setTimeout(() => setCopiedShareMsg(false), 2400);
+    scheduleUiTimeout(() => setCopiedShareMsg(false), 2400);
   };
 
   const handleSaveSharePreviewMeta = async () => {
@@ -701,7 +696,7 @@ const StandardCreateEditorPage: React.FC = () => {
       }
       setPublishedSynced(true);
       setShareMetaSaved(true);
-      window.setTimeout(() => setShareMetaSaved(false), 2600);
+      scheduleUiTimeout(() => setShareMetaSaved(false), 2600);
     } catch (err) {
       const message =
         err instanceof Error && err.message
@@ -730,7 +725,7 @@ const StandardCreateEditorPage: React.FC = () => {
       const msg =
         err instanceof Error ? err.message : 'Không thể tải tệp lên máy chủ. Vui lòng thử lại.';
       setUploadErrorNote(msg);
-      window.setTimeout(() => setUploadErrorNote(null), 6000);
+      scheduleUiTimeout(() => setUploadErrorNote(null), 6000);
     } finally {
       fileUploadInFlightRef.current = false;
     }
@@ -815,12 +810,12 @@ const StandardCreateEditorPage: React.FC = () => {
       setUploadErrorNote(
         `Đã tải ${addedCount}/${filesToUpload.length} ảnh (${failedCount} ảnh lỗi: ${firstErrorMsg})`
       );
-      window.setTimeout(() => setUploadErrorNote(null), 6500);
+      scheduleUiTimeout(() => setUploadErrorNote(null), 6500);
     } else if (skippedByFreeLimit > 0) {
       setUploadErrorNote(
         `Đã thêm ${addedCount} ảnh. Gói Thường tối đa ${FREE_GALLERY_LIMIT} ảnh — nâng cấp VIP để tải không giới hạn!`
       );
-      window.setTimeout(() => setUploadErrorNote(null), 6000);
+      scheduleUiTimeout(() => setUploadErrorNote(null), 6000);
     }
   };
 
@@ -895,12 +890,12 @@ const StandardCreateEditorPage: React.FC = () => {
       setUploadErrorNote(
         `Đã thay ${uploadedUrls.length}/${filesToUpload.length} ảnh (${failedCount} ảnh lỗi: ${firstErrorMsg})`
       );
-      window.setTimeout(() => setUploadErrorNote(null), 6500);
+      scheduleUiTimeout(() => setUploadErrorNote(null), 6500);
     } else if (skippedByFreeLimit > 0) {
       setUploadErrorNote(
         `Đã thay ${uploadedUrls.length} ảnh. Gói Thường tối đa ${FREE_GALLERY_LIMIT} ảnh — nâng cấp VIP để tải không giới hạn!`
       );
-      window.setTimeout(() => setUploadErrorNote(null), 6000);
+      scheduleUiTimeout(() => setUploadErrorNote(null), 6000);
     }
   };
 
@@ -1637,6 +1632,17 @@ const StandardCreateEditorPage: React.FC = () => {
     onSetEditingSlotId: setEditingSlotId,
     onUpdate: (slotId, patch) => {
       if (patch.text !== undefined) {
+        const currentDesign = draftCustomDesignRef.current;
+        const now = Date.now();
+        if (now - lastHistoryPushAtRef.current > 350) {
+          undoStackRef.current = [...undoStackRef.current.slice(-29), currentDesign];
+          setUndoCount(undoStackRef.current.length);
+        }
+        lastHistoryPushAtRef.current = now;
+        if (redoStackRef.current.length > 0) {
+          redoStackRef.current = [];
+          setRedoCount(0);
+        }
         const cachedRole = canonicalSlotRoleRef.current.get(slotId) || null;
         const fallbackOrig =
           selectedSubElement?.slotId === slotId ? selectedSubElement.defaultText : undefined;
@@ -1645,7 +1651,11 @@ const StandardCreateEditorPage: React.FC = () => {
           if (role && !cachedRole) {
             canonicalSlotRoleRef.current.set(slotId, role);
           }
-          return applyCanonicalInlineTextSync(prev, slotId, patch, role);
+          const synced = applyCanonicalInlineTextSync(prev, slotId, patch, role);
+          if (synced.customDesign) {
+            draftCustomDesignRef.current = synced.customDesign;
+          }
+          return synced;
         });
         return;
       }
@@ -3316,7 +3326,7 @@ const StandardCreateEditorPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    const computed = formatLunarFromYmd(draft.targetIsoDate);
+                                    const computed = computeCleanLunarDisplay(draft.targetIsoDate);
                                     if (!computed) return;
                                     updateDraft((prev) => ({
                                       ...prev,
@@ -5384,25 +5394,6 @@ const StandardCreateEditorPage: React.FC = () => {
           setPreviewTierOverride(null);
         }}
       />
-
-      {/* RETAIL EXCLUSIVE PURCHASE MODAL (e.g. T2T-022 Storybook Bear & Bunny 149K) */}
-      {activeRetailMeta && (
-        <RetailTemplatePurchaseModal
-          isOpen={retailBuyModalOpen}
-          onClose={() => setRetailBuyModalOpen(false)}
-          templateId={activeRetailMeta.id}
-          templateName={activeRetailMeta.name}
-          templateCode={activeRetailMeta.code}
-          priceVnd={activeRetailMeta.retailPriceVnd}
-          highlights={activeRetailMeta.highlights}
-          cardSlug={draft.slug}
-          onPurchased={async () => {
-            await refreshUser();
-            await refreshPurchasedTemplates();
-            setPublishError(null);
-          }}
-        />
-      )}
 
       <AuthModal
         isOpen={authModalOpen}

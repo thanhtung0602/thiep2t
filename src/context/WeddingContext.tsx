@@ -75,7 +75,7 @@ function loadFromStorage<T>(key: string, fallback: T): T {
   }
 }
 
-function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardData {
+export function normalizeCardData(raw?: Partial<WeddingCardData> | null): WeddingCardData {
   if (!raw) return DEFAULT_WEDDING_CARD;
   return reconcileCardData({
     ...DEFAULT_WEDDING_CARD,

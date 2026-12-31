@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Crown, Lock, RefreshCw, Wand2, X } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { WeddingCardView } from '../components/WeddingCardView';
-import { useWedding } from '../context/WeddingContext';
+import { normalizeCardData, useWedding } from '../context/WeddingContext';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
 import { ALL_SEED_CARDS, FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient, ApiError } from '../services/apiClient';
@@ -57,6 +57,26 @@ export const PublicInvitationPage: React.FC = () => {
     return ALL_SEED_CARDS[slug];
   }, [slug]);
 
+  const [legacyCatalogCard, setLegacyCatalogCard] = useState<WeddingCardData | undefined>(undefined);
+
+  useEffect(() => {
+    setLegacyCatalogCard(undefined);
+    if (!slug || !isCatalogPreviewMode || builtInCatalogCard) return;
+    let active = true;
+    void import('../data/legacySeedCards')
+      .then((mod) => {
+        if (active) {
+          setLegacyCatalogCard(mod.getLegacySeedCard(slug));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [slug, isCatalogPreviewMode, builtInCatalogCard]);
+
+  const effectiveCatalogCard = builtInCatalogCard || legacyCatalogCard;
+
   useEffect(() => {
     // Always reset stale remoteCard & error when navigating between slugs
     setRemoteCard(undefined);
@@ -99,7 +119,7 @@ export const PublicInvitationPage: React.FC = () => {
   // Wait for loading === false before evaluating fallback; NEVER fall back to unpublished local draft!
   const baseCard = loading
     ? undefined
-    : (isCatalogPreviewMode && builtInCatalogCard) ||
+    : (isCatalogPreviewMode && effectiveCatalogCard) ||
       remoteCard ||
       (!loadError && (!slug || slug === DEFAULT_WEDDING_CARD.slug)
         ? DEFAULT_WEDDING_CARD
@@ -118,7 +138,12 @@ export const PublicInvitationPage: React.FC = () => {
     try {
       const res = await apiClient.unlockPublicCard(slug, cleanPin);
       if (res.card) {
-        setRemoteCard({ ...res.card, locked: false, hasPasscode: false });
+        const normalizedUnlocked = normalizeCardData({
+          ...res.card,
+          locked: false,
+          hasPasscode: false,
+        });
+        setRemoteCard(normalizedUnlocked);
         void syncCardFeedback(slug);
       }
     } catch (err) {
@@ -152,11 +177,11 @@ export const PublicInvitationPage: React.FC = () => {
   // ONLY show the "Sử dụng mẫu thiệp này" bar when explicitly previewing a template from the catalog (?mau=1).
   // Published invitations (opened via QR code, Zalo/Messenger link, or direct /cuoi/:slug) NEVER show it.
   const showUseTemplateBar = useMemo(() => {
-    if (!isCatalogPreviewMode || (!matchedTemplate && !builtInCatalogCard) || !resolvedCard || guestNameParam) {
+    if (!isCatalogPreviewMode || (!matchedTemplate && !effectiveCatalogCard) || !resolvedCard || guestNameParam) {
       return false;
     }
     return true;
-  }, [isCatalogPreviewMode, matchedTemplate, builtInCatalogCard, resolvedCard, guestNameParam]);
+  }, [isCatalogPreviewMode, matchedTemplate, effectiveCatalogCard, resolvedCard, guestNameParam]);
 
   const handleUseThisTemplate = () => {
     if (matchedTemplate) {

@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import { WeddingProvider } from './context/WeddingContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { musicPlayer } from './utils/musicPlayer';
+import { usePageSeo } from './utils/seo';
 
 // Retry lazy-loaded route chunks cleanly AT MOST ONCE per 60s if a new deploy just replaced chunk hashes
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -127,8 +128,14 @@ const PageLoadingFallback: React.FC = () => (
   </div>
 );
 
-const NotFoundPage: React.FC = () => (
-  <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 py-12 text-center">
+const NotFoundPage: React.FC = () => {
+  usePageSeo({
+    title: '404 — Không Tìm Thấy Trang — Thiệp 2T',
+    description: 'Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi trên Thiệp 2T.',
+    noindex: true,
+  });
+  return (
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 py-12 text-center">
     <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#A8833D]">Lỗi 404 • Thiệp 2T</p>
     <h1 className="mt-2 font-serif text-3xl font-semibold text-[#1F1F1F] sm:text-4xl">
       Không Tìm Thấy Trang Này
@@ -151,7 +158,8 @@ const NotFoundPage: React.FC = () => (
       </Link>
     </div>
   </main>
-);
+  );
+};
 
 export const App: React.FC = () => {
   return (

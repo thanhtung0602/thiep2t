@@ -71,7 +71,7 @@ export interface SunlitGardenGazeboViewProps {
 
 const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
-const DEFAULT_HERO_PHOTO = '/images/vn-wedding/sunlit-garden-gazebo-hero.jpg';
+const DEFAULT_HERO_PHOTO = '/images/vn-wedding/sunlit-garden-gazebo-hero.webp';
 
 /** Ultra-subtle 2.5% fine cotton paper grain texture (static SVG data URI — 0 CPU cost) */
 const SUNLIT_PAPER_GRAIN_URI =

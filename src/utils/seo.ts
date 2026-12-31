@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 export const SITE_ORIGIN = 'https://thiep2t.id.vn';
 export const DEFAULT_OG_IMAGE =
-  'https://thiep2t.id.vn/images/vn-wedding/couple-studio-ivory.webp';
+  'https://thiep2t.id.vn/images/og-thiep2t-1200x630.jpg';
 
 export interface PageSeoConfig {
   title: string;
@@ -32,6 +32,12 @@ function upsertCanonical(href: string) {
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
+
+  // Keep hreflang alternates synchronized with canonical URL on subpages
+  const alternates = document.head.querySelectorAll('link[rel="alternate"][hreflang]');
+  alternates.forEach((alt) => {
+    alt.setAttribute('href', href);
+  });
 }
 
 export function applyPageSeo({
@@ -48,11 +54,20 @@ export function applyPageSeo({
   const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
   const canonicalUrl = `${SITE_ORIGIN}${cleanPath}`;
   const resolvedImage =
-    ogImage && /^https?:\/\//i.test(ogImage)
+    ogImage && /^https:\/\//i.test(ogImage)
       ? ogImage
-      : ogImage && ogImage.startsWith('/')
-        ? `${SITE_ORIGIN}${ogImage}`
-        : DEFAULT_OG_IMAGE;
+      : ogImage && /^http:\/\//i.test(ogImage)
+        ? `https://${ogImage.slice(7)}`
+        : ogImage && ogImage.startsWith('/')
+          ? `${SITE_ORIGIN}${ogImage}`
+          : DEFAULT_OG_IMAGE;
+
+  // Scope homepage-only JSON-LD script strictly to `/`
+  if (cleanPath !== '/') {
+    document.head
+      .querySelectorAll('script[type="application/ld+json"][data-home-only="true"]')
+      .forEach((el) => el.remove());
+  }
 
   document.title = title;
   upsertCanonical(canonicalUrl);

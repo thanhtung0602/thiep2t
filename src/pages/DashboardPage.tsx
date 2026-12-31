@@ -80,6 +80,8 @@ export const DashboardPage: React.FC = () => {
   const [vipActivatedAt, setVipActivatedAt] = useState<string | null>(user?.vipActivatedAt || null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedMsgSlug, setCopiedMsgSlug] = useState<string | null>(null);
+  const [cardsLoading, setCardsLoading] = useState(false);
+  const [cardsLoadError, setCardsLoadError] = useState<string | null>(null);
   const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
   const [feedbackModalTab, setFeedbackModalTab] = useState<'rsvp' | 'wishes' | null>(null);
   const [feedbackCardSlug, setFeedbackCardSlug] = useState<string>('all');
@@ -89,7 +91,25 @@ export const DashboardPage: React.FC = () => {
 
   useEffect(() => {
     if (!isAuthenticated || !user) return;
-    void refreshUserCards();
+    let active = true;
+    setCardsLoading(true);
+    setCardsLoadError(null);
+    Promise.resolve(refreshUserCards())
+      .catch((err) => {
+        if (active) {
+          setCardsLoadError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Không thể đồng bộ danh sách thiệp từ máy chủ. Đang hiển thị bản lưu cục bộ.'
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setCardsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [isAuthenticated, user, refreshUserCards]);
 
   useEffect(() => {
@@ -465,6 +485,27 @@ export const DashboardPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {cardsLoading && (
+          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-[#E6DDD3] bg-white px-4 py-2.5 text-xs font-medium text-[#6B645C]">
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#C5A059] border-t-transparent" />
+            <span>Đang đồng bộ danh sách thiệp từ máy chủ...</span>
+          </div>
+        )}
+        {cardsLoadError && (
+          <div
+            role="status"
+            className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800"
+          >
+            <span>{cardsLoadError}</span>
+            <button
+              type="button"
+              onClick={() => setCardsLoadError(null)}
+              className="shrink-0 cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-semibold hover:bg-amber-100"
+            >
+              Đóng
+            </button>
+          </div>
+        )}
         {actionError && (
           <div
             role="alert"
@@ -802,8 +843,14 @@ export const DashboardPage: React.FC = () => {
                 >
                   <div className="relative h-44 overflow-hidden">
                     <img
-                      src={card.heroPhotoUrl}
+                      src={card.heroPhotoUrl || '/images/vn-wedding/couple-studio-ivory.webp'}
                       alt={`${card.groom.shortName} & ${card.bride.shortName}`}
+                      onError={(e) => {
+                        const el = e.currentTarget;
+                        if (el.dataset.fallbackApplied) return;
+                        el.dataset.fallbackApplied = '1';
+                        el.src = '/images/vn-wedding/couple-studio-ivory.webp';
+                      }}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
@@ -871,9 +918,14 @@ export const DashboardPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
+                        disabled={!card.isPublished}
                         onClick={() => handleCopyCardLink(card.slug)}
-                        title="Sao chép đường dẫn thiệp"
-                        className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F]"
+                        title={
+                          card.isPublished
+                            ? 'Sao chép đường dẫn thiệp'
+                            : 'Xuất bản thiệp trước khi chia sẻ'
+                        }
+                        className="inline-flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E6DDD3] bg-white text-[#6B645C] transition hover:border-[#C5A059] hover:text-[#1F1F1F] disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         {isCopied ? (
                           <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -881,20 +933,37 @@ export const DashboardPage: React.FC = () => {
                           <Copy className="h-3.5 w-3.5" />
                         )}
                       </button>
-                      <Link
-                        to={`/cuoi/${card.slug}`}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1F1F1F] py-2 text-xs font-semibold text-white transition hover:bg-[#333333]"
-                      >
-                        <span>Xem thiệp</span>
-                        <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
-                      </Link>
+                      {card.isPublished ? (
+                        <Link
+                          to={`/cuoi/${card.slug}`}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1F1F1F] py-2 text-xs font-semibold text-white transition hover:bg-[#333333]"
+                        >
+                          <span>Xem thiệp</span>
+                          <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          title="Xuất bản thiệp trước khi chia sẻ"
+                          className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-[#1F1F1F]/40 py-2 text-xs font-semibold text-white"
+                        >
+                          <span>Chưa xuất bản</span>
+                        </button>
+                      )}
                     </div>
 
                     <div className="mt-2 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
+                        disabled={!card.isPublished}
+                        title={
+                          card.isPublished
+                            ? 'Chép lời mời gửi Zalo/Messenger'
+                            : 'Xuất bản thiệp trước khi chia sẻ'
+                        }
                         onClick={() => handleCopyCardInviteMessage(card)}
-                        className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border py-1.5 text-[10.5px] font-semibold transition ${
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border py-1.5 text-[10.5px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
                           copiedMsgSlug === card.slug
                             ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                             : 'border-[#0068FF]/25 bg-[#EEF5FF] text-[#0068FF] hover:bg-[#DFECFF]'

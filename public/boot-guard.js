@@ -25,7 +25,7 @@
         '</p>'
       : '';
     root.innerHTML =
-      '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#faf7f2;font-family:\'Be Vietnam Pro\',sans-serif;color:#2c2420;text-align:center;">' +
+      '<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:#faf7f2;font-family:\'Be Vietnam Pro\',sans-serif;color:#2c2420;text-align:center;">' +
       '<div style="max-width:420px;background:rgba(255,255,255,0.92);border:1px solid rgba(197,160,89,0.35);border-radius:24px;padding:28px 24px;box-shadow:0 16px 40px rgba(44,36,32,0.08);">' +
       '<p style="margin:0 0 8px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#a07d3a;font-weight:700;">Thiệp 2T</p>' +
       '<h1 style="margin:0 0 10px;font-size:20px;font-weight:700;">Đang tải phiên bản mới nhất</h1>' +

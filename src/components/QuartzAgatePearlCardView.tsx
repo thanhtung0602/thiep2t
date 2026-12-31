@@ -66,8 +66,8 @@ const WEEKDAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 /** Bespoke high-resolution Alabaster Marble, Sage Agate, Pearl & Photographed Handmade Cotton Envelope assets */
 const ALABASTER_MARBLE_BG = '/images/vn-wedding/alabaster-marble-bg.jpg';
-const AGATE_PEARL_RIGHT_ART = '/images/vn-wedding/agate-pearl-right.png';
-const BROCADE_ENVELOPES_ART = '/images/vn-wedding/brocade-gift-envelopes.png';
+const AGATE_PEARL_RIGHT_ART = '/images/vn-wedding/agate-pearl-right.webp';
+const BROCADE_ENVELOPES_ART = '/images/vn-wedding/brocade-gift-envelopes.webp';
 const WHITE_ROSE_FLATLAY_ART = '/images/covers/couture-white-rose-bouquet.webp';
 const SAGE_ENV_INNER_BACK = '/images/vn-wedding/sage-envelope-inner-back.webp';
 const SAGE_ENV_FRONT_POCKET = '/images/vn-wedding/sage-envelope-front-pocket.webp';

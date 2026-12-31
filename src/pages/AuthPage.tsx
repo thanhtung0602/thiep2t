@@ -81,7 +81,7 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <p className="relative z-10 text-xs text-[#8E8176]">
-            © 2027 Thiệp 2T — Bridal Wedding Atelier Việt Nam
+            © {new Date().getFullYear()} Thiệp 2T — Bridal Wedding Atelier Việt Nam
           </p>
         </div>
 
@@ -121,7 +121,21 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <p className="text-center text-xs text-[#6B645C]">
-            Bằng việc tiếp tục, bạn đồng ý với Điều khoản sử dụng &amp; Chính sách bảo mật của Thiệp 2T.
+            Bằng việc tiếp tục, bạn đồng ý với{' '}
+            <Link
+              to="/dieu-khoan-su-dung"
+              className="font-medium text-[#8A6522] underline underline-offset-2 hover:text-[#1F1F1F]"
+            >
+              Điều khoản sử dụng
+            </Link>{' '}
+            &amp;{' '}
+            <Link
+              to="/chinh-sach-bao-mat"
+              className="font-medium text-[#8A6522] underline underline-offset-2 hover:text-[#1F1F1F]"
+            >
+              Chính sách bảo mật
+            </Link>{' '}
+            của Thiệp 2T.
           </p>
         </div>
       </div>

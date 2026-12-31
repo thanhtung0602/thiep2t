@@ -216,7 +216,7 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
   const matchedCatalogTemplate = FULL_TEMPLATE_CATALOG.find(
     (tpl) => tpl.name === card.templateName || tpl.slug === card.slug
   );
-  const resolvedCoverLayout = matchedCatalogTemplate?.coverLayout;
+  const resolvedCoverLayout = card.customDesign?.coverLayout || matchedCatalogTemplate?.coverLayout;
   const baseTokens = resolveCardVisualTokens(card.themeId, resolvedCoverLayout);
   const canvasMode = resolveCardCanvasMode(card);
   const isPhotoCanvas =

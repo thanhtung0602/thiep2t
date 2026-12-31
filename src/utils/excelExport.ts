@@ -140,10 +140,22 @@ function escapeXml(raw: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function safeUserText(raw: string | undefined | null): string {
+function safeUserText(raw: string | undefined | null, options?: { isPhone?: boolean }): string {
   const str = String(raw ?? '').trim();
+  if (!str) return '';
+  // Allow legitimate international phone numbers (+84...) without prepending an ugly leading apostrophe in inlineStr cells
+  if (options?.isPhone && /^\+[\d\s().-]{6,22}$/.test(str)) {
+    return str;
+  }
   // Prevent Excel formula injection if cell starts with formula trigger characters
   return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+}
+
+function formatExportDate(raw: string | undefined | null): string {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 function colIndexToLetter(index: number): string {
@@ -423,7 +435,7 @@ export function exportGuestListToExcel({
       }
       baseCells.push(
         { value: safeUserText(r.guestName), style: 4, type: 'string' },
-        { value: safeUserText(r.phone), style: 5, type: 'string' },
+        { value: safeUserText(r.phone, { isPhone: true }), style: 5, type: 'string' },
         {
           value: isAttending ? 'Sẽ tham dự' : 'Không tham dự',
           style: isAttending ? 6 : 7,
@@ -441,7 +453,7 @@ export function exportGuestListToExcel({
       baseCells.push(
         { value: safeUserText(r.note), style: 4, type: 'string' },
         {
-          value: safeUserText(new Date(r.createdAt).toLocaleString('vi-VN')),
+          value: safeUserText(formatExportDate(r.createdAt)),
           style: 5,
           type: 'string',
         }
@@ -497,7 +509,8 @@ export function exportGuestListToExcel({
     colWidths: rsvpColWidths,
     rows: rsvpRows,
     merges: [`A1:${rsvpLastCol}1`, `A2:${rsvpLastCol}2`],
-    autoFilterRef: `A3:${rsvpLastCol}3`,
+    // Bound autoFilter to actual RSVP data rows so the "Tổng cộng" summary row is excluded from filtering/sorting
+    autoFilterRef: rsvps.length > 0 ? `A3:${rsvpLastCol}${3 + rsvps.length}` : undefined,
   };
 
   const wishHeaders = [
@@ -547,7 +560,7 @@ export function exportGuestListToExcel({
         { value: safeUserText(w.relationship), style: 5, type: 'string' as const },
         { value: safeUserText(w.message), style: 4, type: 'string' as const },
         {
-          value: safeUserText(new Date(w.createdAt).toLocaleString('vi-VN')),
+          value: safeUserText(formatExportDate(w.createdAt)),
           style: 5,
           type: 'string' as const,
         },
@@ -560,7 +573,7 @@ export function exportGuestListToExcel({
     colWidths: [7, ...(includeCardCol ? [24] : []), 24, 20, 52, 20],
     rows: wishRows,
     merges: [`A1:${wishLastCol}1`, `A2:${wishLastCol}2`],
-    autoFilterRef: `A3:${wishLastCol}3`,
+    autoFilterRef: wishes.length > 0 ? `A3:${wishLastCol}${3 + wishes.length}` : undefined,
   };
 
   const xlsxBytes = buildXlsxBytes([rsvpSheet, wishSheet]);

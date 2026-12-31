@@ -7,6 +7,7 @@ import express from 'express';
 import {
   getAuthClaimsFromRequest,
   hashCardPasscode,
+  hashCardPasscodeLegacy,
   hashPassword,
   signCardUnlockToken,
   signJwt,
@@ -97,8 +98,8 @@ const APP_CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' https://accounts.google.com/gsi/ https://img.vietqr.io",
-  "frame-src 'self' https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com",
+  "connect-src 'self' https://accounts.google.com/gsi/ https://img.vietqr.io https://api.web3forms.com",
+  "frame-src 'self' https://accounts.google.com/gsi/ https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://player.vimeo.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
@@ -944,10 +945,28 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
       out.galleryTransition = rawCustom.galleryTransition;
     }
 
-    // VIP Exclusive Configs
+    // VIP Exclusive Configs (only allow YouTube / Vimeo embed hosts)
     if (typeof rawCustom.vipVideoUrl === 'string' && rawCustom.vipVideoUrl.trim()) {
       const safeVid = sanitizeCardUrl(rawCustom.vipVideoUrl, false);
-      if (safeVid) out.vipVideoUrl = safeVid.slice(0, 300);
+      if (safeVid && /^https?:\/\//i.test(safeVid)) {
+        try {
+          const parsedVid = new URL(safeVid);
+          const host = parsedVid.hostname.toLowerCase();
+          const isAllowedVideoHost =
+            host === 'youtu.be' ||
+            host === 'youtube.com' ||
+            host.endsWith('.youtube.com') ||
+            host === 'youtube-nocookie.com' ||
+            host.endsWith('.youtube-nocookie.com') ||
+            host === 'vimeo.com' ||
+            host.endsWith('.vimeo.com');
+          if (isAllowedVideoHost) {
+            out.vipVideoUrl = safeVid.slice(0, 300);
+          }
+        } catch {
+          // Ignore malformed video URL
+        }
+      }
     }
     if (typeof rawCustom.vipEffect === 'string' && ALLOWED_VIP_EFFECTS.has(rawCustom.vipEffect)) {
       out.vipEffect = rawCustom.vipEffect;
@@ -1168,7 +1187,10 @@ function sanitizeCardPayloadUrls(payload: CardRecordPayload): CardRecordPayload 
           lunarDate: clampStr(ev?.lunarDate, 120),
           venueName: clampStr(ev?.venueName, 200),
           address: clampStr(ev?.address, 360),
-          mapUrl: sanitizeCardUrl(ev?.mapUrl, false) || '',
+          mapUrl: (() => {
+            const candidate = sanitizeCardUrl(ev?.mapUrl, false);
+            return candidate && /^https?:\/\//i.test(candidate) ? candidate : '';
+          })(),
         }))
       : [],
     timeline: Array.isArray(payload.timeline)
@@ -1616,10 +1638,20 @@ const lastBankFeedPollByOrder = new Map<string, number>();
 
 async function tryAutoVerifyOrderFromBankFeed(
   order: DbVipOrderRow,
-  cardSlug?: string
+  cardSlug?: string,
+  options?: { allowExpiredGrace?: boolean }
 ): Promise<boolean> {
   if (order.status === 'paid') return true;
-  if (order.status !== 'pending') return false;
+  if (order.status === 'refunded') return false;
+  if (order.status !== 'pending') {
+    const orderAgeMs = Date.now() - new Date(order.created_at).getTime();
+    const withinGrace =
+      options?.allowExpiredGrace &&
+      order.status === 'expired' &&
+      Number.isFinite(orderAgeMs) &&
+      orderAgeMs < 7 * 24 * 60 * 60 * 1000;
+    if (!withinGrace) return false;
+  }
 
   const now = Date.now();
   const lastPoll = lastBankFeedPollByOrder.get(order.id) || 0;
@@ -1781,6 +1813,14 @@ async function getAuthenticatedUser(req: express.Request): Promise<DbUserRow | n
 // ----------------------------------------------------------------------------
 app.get('/api/v1/health', async (_req, res) => {
   await dbGet('SELECT 1 AS ok');
+  if (IS_PRODUCTION) {
+    res.json({
+      ok: true,
+      service: 'thiep-2t-api',
+      timestamp: new Date().toISOString(),
+    });
+    return;
+  }
   const storageMode = isCloudinaryConfigured()
     ? 'cloudinary'
     : isR2Configured()
@@ -2030,7 +2070,7 @@ app.post('/api/v1/auth/oauth', authLimiter, async (req, res) => {
     return;
   }
 
-  const { provider } = req.body as { provider?: 'google' | 'zalo' };
+  const { provider } = (req.body || {}) as { provider?: 'google' | 'zalo' };
   if (provider !== 'google' && provider !== 'zalo') {
     res.status(400).json({ error: 'Nhà cung cấp đăng nhập không hợp lệ.' });
     return;
@@ -2071,6 +2111,23 @@ app.get('/api/v1/auth/me', async (req, res) => {
     return;
   }
   res.json({ user: await toPublicUserWithPurchases(user) });
+});
+
+app.post('/api/v1/auth/logout-all', authLimiter, async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' });
+    return;
+  }
+  const nextVersion = Math.max(1, Math.floor(Number(user.token_version) || 1)) + 1;
+  const now = new Date().toISOString();
+  await dbRun(
+    'UPDATE users SET token_version = ?, updated_at = ? WHERE id = ?',
+    nextVersion,
+    now,
+    user.id
+  );
+  res.json({ ok: true, revoked: true });
 });
 
 app.patch('/api/v1/auth/me', authLimiter, async (req, res) => {
@@ -2191,8 +2248,6 @@ function buildLockedPublicStub(card: CardRecordPayload) {
       envelopeStyle: cd.envelopeStyle,
       bespokeTemplateId: cd.bespokeTemplateId,
       cardType: cd.cardType,
-      sharePreviewTitle: cd.sharePreviewTitle,
-      sharePreviewDescription: cd.sharePreviewDescription,
       requiresPasscode: true,
     },
     isPublished: true,
@@ -2273,7 +2328,12 @@ app.get('/api/v1/cards/public/:slug', async (req, res) => {
     const isUnlocked =
       isUserOwner ||
       (Boolean(unlockToken) &&
-        verifyCardUnlockToken(unlockToken, slug, hashCardPasscode(passcode)));
+        verifyCardUnlockToken(
+          unlockToken,
+          slug,
+          hashCardPasscode(passcode),
+          hashCardPasscodeLegacy(passcode)
+        ));
 
     res.setHeader('Cache-Control', 'private, no-store');
     if (!isUnlocked) {
@@ -2653,7 +2713,15 @@ async function isRequestAuthorizedForLockedCard(
   if (!passcode) return { hasPasscode: false, allowed: true };
 
   const unlockToken = String(req.headers['x-card-unlock-token'] || '').trim();
-  if (unlockToken && verifyCardUnlockToken(unlockToken, slug, hashCardPasscode(passcode))) {
+  if (
+    unlockToken &&
+    verifyCardUnlockToken(
+      unlockToken,
+      slug,
+      hashCardPasscode(passcode),
+      hashCardPasscodeLegacy(passcode)
+    )
+  ) {
     return { hasPasscode: true, allowed: true };
   }
 
@@ -2757,12 +2825,13 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
       ? Math.max(1, Math.min(50, Math.floor(Number(guestCount) || 1)))
       : 0;
 
+  const normalizedSlug = slug.toLowerCase();
   await dbRun(
     `INSERT INTO rsvp_submissions (id, card_id, slug, guest_name, phone, status, guest_count, side, note, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     cardRow.id,
-    slug,
+    normalizedSlug,
     cleanName,
     cleanPhone,
     status,
@@ -2774,7 +2843,7 @@ app.post('/api/v1/cards/:slug/rsvps', publicSubmitLimiter, async (req, res) => {
 
   res.status(201).json({
     id,
-    slug,
+    slug: normalizedSlug,
     guestName: cleanName,
     phone: cleanPhone,
     status,
@@ -2987,22 +3056,23 @@ app.post('/api/v1/cards/:slug/wishes', publicSubmitLimiter, async (req, res) => 
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
 
+  const normalizedSlug = slug.toLowerCase();
   await dbRun(
     `INSERT INTO guestbook_wishes (id, card_id, slug, author_name, relationship, message, is_approved, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
     id,
     cardRow.id,
-    slug,
+    normalizedSlug,
     cleanAuthor,
     rel,
     cleanMessage,
     createdAt
   );
-  publicWishesCache.delete(slug.toLowerCase());
+  publicWishesCache.delete(normalizedSlug);
 
   res.status(201).json({
     id,
-    slug,
+    slug: normalizedSlug,
     authorName: cleanAuthor,
     relationship: rel,
     message: cleanMessage,
@@ -3036,6 +3106,20 @@ app.get('/api/v1/billing/status', async (req, res) => {
   });
 });
 
+// In-flight mutex per user+kind so concurrent requests never create duplicate pending orders
+const orderCreationLocks = new Map<string, Promise<unknown>>();
+function runWithOrderLock<T>(lockKey: string, task: () => Promise<T>): Promise<T> {
+  const prev = orderCreationLocks.get(lockKey) || Promise.resolve();
+  const next = prev.then(task, task);
+  const cleanup = next.finally(() => {
+    if (orderCreationLocks.get(lockKey) === cleanup) {
+      orderCreationLocks.delete(lockKey);
+    }
+  });
+  orderCreationLocks.set(lockKey, cleanup);
+  return next;
+}
+
 // Create a real VietQR payment order for an individual retail bespoke template (e.g. 349.000đ via MB Bank 0969856119)
 app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
   const user = await getAuthenticatedUser(req);
@@ -3052,77 +3136,82 @@ app.post('/api/v1/billing/retail-orders', billingLimiter, async (req, res) => {
     return;
   }
 
-  const alreadyOwned = await userOwnsRetailTemplate(user.id, spec.id);
-  if (alreadyOwned) {
-    res.status(409).json({
-      error: `Tài khoản của bạn đã sở hữu mẫu "${spec.name}" rồi, bạn có thể xuất bản ngay!`,
-    });
-    return;
-  }
-
-  const cardRow =
-    typeof cardSlug === 'string' && cardSlug.trim()
-      ? await dbGet<{ id: string }>(
-          'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
-          cardSlug.trim(),
-          user.id
-        )
-      : undefined;
-
-  const existingPending = await dbGet<DbVipOrderRow>(
-    "SELECT * FROM vip_orders WHERE user_id = ? AND order_kind = 'retail-template' AND template_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
-    user.id,
-    spec.id
-  );
-
-  if (existingPending) {
-    const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
-    if (
-      Number.isFinite(ageMs) &&
-      ageMs < VIP_ORDER_TTL_MS &&
-      existingPending.amount_vnd === spec.amountVnd
-    ) {
-      res.status(200).json(serializeVipOrder(existingPending));
-      return;
+  const result = await runWithOrderLock(`retail:${user.id}:${spec.id}`, async () => {
+    const alreadyOwned = await userOwnsRetailTemplate(user.id, spec.id);
+    if (alreadyOwned) {
+      return {
+        status: 409 as const,
+        body: {
+          error: `Tài khoản của bạn đã sở hữu mẫu "${spec.name}" rồi, bạn có thể xuất bản ngay!`,
+        },
+      };
     }
-    await dbRun(
-      "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
-      existingPending.id
-    );
-  }
 
-  const createdAt = new Date().toISOString();
-  let createdOrderId = '';
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const id = crypto.randomUUID();
-    const code = `RTL${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    try {
+    const cardRow =
+      typeof cardSlug === 'string' && cardSlug.trim()
+        ? await dbGet<{ id: string }>(
+            'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
+            cardSlug.trim(),
+            user.id
+          )
+        : undefined;
+
+    const existingPending = await dbGet<DbVipOrderRow>(
+      "SELECT * FROM vip_orders WHERE user_id = ? AND order_kind = 'retail-template' AND template_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
+      user.id,
+      spec.id
+    );
+
+    if (existingPending) {
+      const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
+      if (
+        Number.isFinite(ageMs) &&
+        ageMs < VIP_ORDER_TTL_MS &&
+        existingPending.amount_vnd === spec.amountVnd
+      ) {
+        return { status: 200 as const, body: serializeVipOrder(existingPending) };
+      }
       await dbRun(
-        `INSERT INTO vip_orders (id, user_id, card_id, order_kind, template_id, amount_vnd, transfer_content, status, created_at)
-         VALUES (?, ?, ?, 'retail-template', ?, ?, ?, 'pending', ?)`,
-        id,
-        user.id,
-        cardRow?.id || null,
-        spec.id,
-        spec.amountVnd,
-        code,
-        createdAt
+        "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+        existingPending.id
       );
-      createdOrderId = id;
-      break;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
-        throw err;
+    }
+
+    const createdAt = new Date().toISOString();
+    let createdOrderId = '';
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const id = crypto.randomUUID();
+      const code = `RTL${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      try {
+        await dbRun(
+          `INSERT INTO vip_orders (id, user_id, card_id, order_kind, template_id, amount_vnd, transfer_content, status, created_at)
+           VALUES (?, ?, ?, 'retail-template', ?, ?, ?, 'pending', ?)`,
+          id,
+          user.id,
+          cardRow?.id || null,
+          spec.id,
+          spec.amountVnd,
+          code,
+          createdAt
+        );
+        createdOrderId = id;
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
+          throw err;
+        }
       }
     }
-  }
 
-  const created = (await dbGet<DbVipOrderRow>(
-    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
-    createdOrderId
-  ))!;
-  res.status(201).json(serializeVipOrder(created));
+    const created = (await dbGet<DbVipOrderRow>(
+      'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+      createdOrderId
+    ))!;
+    return { status: 201 as const, body: serializeVipOrder(created) };
+  });
+
+  res.status(result.status).json(result.body);
 });
 
 // Admin manual retail template unlock endpoint (protected by dedicated ADMIN_API_SECRET, NOT webhook secret)
@@ -3192,67 +3281,70 @@ app.post('/api/v1/billing/vip-orders', billingLimiter, async (req, res) => {
   }
 
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
-  const cardRow =
-    typeof cardSlug === 'string' && cardSlug.trim()
-      ? await dbGet<{ id: string }>(
-          'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
-          cardSlug.trim(),
-          user.id
-        )
-      : undefined;
+  const result = await runWithOrderLock(`vip:${user.id}`, async () => {
+    const cardRow =
+      typeof cardSlug === 'string' && cardSlug.trim()
+        ? await dbGet<{ id: string }>(
+            'SELECT id FROM wedding_cards WHERE lower(slug) = lower(?) AND user_id = ? LIMIT 1',
+            cardSlug.trim(),
+            user.id
+          )
+        : undefined;
 
-  const existingPending = await dbGet<DbVipOrderRow>(
-    "SELECT * FROM vip_orders WHERE user_id = ? AND coalesce(order_kind, 'vip') = 'vip' AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
-    user.id
-  );
-
-  if (existingPending) {
-    const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
-    if (
-      Number.isFinite(ageMs) &&
-      ageMs < VIP_ORDER_TTL_MS &&
-      existingPending.amount_vnd === VIP_MERCHANT_BANK.amountVnd
-    ) {
-      res.status(200).json(serializeVipOrder(existingPending));
-      return;
-    }
-    await dbRun(
-      "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
-      existingPending.id
+    const existingPending = await dbGet<DbVipOrderRow>(
+      "SELECT * FROM vip_orders WHERE user_id = ? AND coalesce(order_kind, 'vip') = 'vip' AND status = 'pending' ORDER BY created_at DESC LIMIT 1",
+      user.id
     );
-  }
 
-  const createdAt = new Date().toISOString();
-  let createdOrderId = '';
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const id = crypto.randomUUID();
-    const code = `VIP${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    try {
+    if (existingPending) {
+      const ageMs = Date.now() - new Date(existingPending.created_at).getTime();
+      if (
+        Number.isFinite(ageMs) &&
+        ageMs < VIP_ORDER_TTL_MS &&
+        existingPending.amount_vnd === VIP_MERCHANT_BANK.amountVnd
+      ) {
+        return { status: 200 as const, body: serializeVipOrder(existingPending) };
+      }
       await dbRun(
-        `INSERT INTO vip_orders (id, user_id, card_id, amount_vnd, transfer_content, status, created_at)
-         VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
-        id,
-        user.id,
-        cardRow?.id || null,
-        VIP_MERCHANT_BANK.amountVnd,
-        code,
-        createdAt
+        "UPDATE vip_orders SET status = 'expired' WHERE id = ? AND status = 'pending'",
+        existingPending.id
       );
-      createdOrderId = id;
-      break;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
-        throw err;
+    }
+
+    const createdAt = new Date().toISOString();
+    let createdOrderId = '';
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const id = crypto.randomUUID();
+      const code = `VIP${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      try {
+        await dbRun(
+          `INSERT INTO vip_orders (id, user_id, card_id, amount_vnd, transfer_content, status, created_at)
+           VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+          id,
+          user.id,
+          cardRow?.id || null,
+          VIP_MERCHANT_BANK.amountVnd,
+          code,
+          createdAt
+        );
+        createdOrderId = id;
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/unique|duplicate|constraint/i.test(msg) || attempt === 2) {
+          throw err;
+        }
       }
     }
-  }
 
-  const created = (await dbGet<DbVipOrderRow>(
-    'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
-    createdOrderId
-  ))!;
-  res.status(201).json(serializeVipOrder(created));
+    const created = (await dbGet<DbVipOrderRow>(
+      'SELECT * FROM vip_orders WHERE id = ? LIMIT 1',
+      createdOrderId
+    ))!;
+    return { status: 201 as const, body: serializeVipOrder(created) };
+  });
+
+  res.status(result.status).json(result.body);
 });
 
 app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, async (req, res) => {
@@ -3290,6 +3382,9 @@ app.get('/api/v1/billing/vip-orders/:orderId/status', billingStatusLimiter, asyn
     } else {
       await tryAutoVerifyOrderFromBankFeed(order, cardSlug);
     }
+  } else if (order.status === 'expired') {
+    // Allow 7-day grace window bank reconciliation matching webhook behavior (never unlocks refunded orders)
+    await tryAutoVerifyOrderFromBankFeed(order, cardSlug, { allowExpiredGrace: true });
   }
 
   const freshOrder = (await dbGet<DbVipOrderRow>(
@@ -3492,9 +3587,9 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
     return;
   }
 
-  if (order.status === 'expired') {
-    res.status(410).json({
-      error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
+  if (order.status === 'refunded') {
+    res.status(409).json({
+      error: 'Đơn hàng thanh toán này đã được hoàn tiền nên không thể kích hoạt lại.',
     });
     return;
   }
@@ -3502,6 +3597,19 @@ app.post('/api/v1/billing/vip-orders/:orderId/confirm', billingLimiter, async (r
   const { cardSlug } = (req.body || {}) as { cardSlug?: string };
   const hasBankApi = Boolean(process.env.SEPAY_API_TOKEN || process.env.CASSO_API_KEY);
   const allowDemoConfirm = !IS_PRODUCTION && process.env.ALLOW_DEMO_BILLING_CONFIRM === 'true';
+
+  if (order.status === 'expired') {
+    const recoveredInGrace = hasBankApi
+      ? await tryAutoVerifyOrderFromBankFeed(order, cardSlug, { allowExpiredGrace: true })
+      : false;
+    if (!recoveredInGrace) {
+      res.status(410).json({
+        error: 'Mã đơn thanh toán VIP đã hết hạn (quá 15 phút). Vui lòng tạo mã VietQR mới.',
+      });
+      return;
+    }
+    order.status = 'paid';
+  }
 
   const orderAgeMs = Date.now() - new Date(order.created_at).getTime();
   if (order.status === 'pending' && Number.isFinite(orderAgeMs) && orderAgeMs >= VIP_ORDER_TTL_MS) {
@@ -3869,27 +3977,37 @@ app.post('/api/v1/contact', contactSubmitLimiter, async (req, res) => {
     createdAt
   );
 
-  const mailResult = await sendContactNotificationEmail({
+  // Dispatch notification email asynchronously after saving to DB so HTTP does not block up to 35s
+  void sendContactNotificationEmail({
     id,
     name,
     contact,
     topic,
     message,
     createdAt,
-  });
-
-  if (mailResult.delivered) {
-    await dbRun(
-      `UPDATE contact_messages SET email_sent = 1, email_provider = ? WHERE id = ?`,
-      mailResult.provider,
-      id
-    ).catch(() => undefined);
-  }
+  })
+    .then(async (mailResult) => {
+      if (mailResult.delivered) {
+        await dbRun(
+          `UPDATE contact_messages SET email_sent = 1, email_provider = ? WHERE id = ?`,
+          mailResult.provider,
+          id
+        ).catch((err) => {
+          console.error('[Thiep2T Contact] Failed to update email_sent status:', err);
+        });
+      } else {
+        console.warn('[Thiep2T Contact] Async email not delivered:', id, mailResult.error || mailResult.provider);
+      }
+    })
+    .catch((err) => {
+      console.error('[Thiep2T Contact] Async email dispatch error:', id, err);
+    });
 
   res.status(201).json({
     id,
     saved: true,
-    emailDelivered: mailResult.delivered,
+    emailQueued: true,
+    emailDelivered: false,
     createdAt,
   });
 });

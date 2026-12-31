@@ -456,7 +456,12 @@ export const SaveOurDatePearlCardView: React.FC<SaveOurDatePearlCardViewProps> =
     scrollContainerRef,
     onSelectImageAsset,
   }) => {
-    const { submitRsvp, submitWish, getWishesBySlug } = useWedding();
+    const { submitRsvp, submitWish, getWishesBySlug, syncCardFeedback } = useWedding();
+    useEffect(() => {
+      if (!isPreview && card.slug) {
+        void syncCardFeedback(card.slug);
+      }
+    }, [isPreview, card.slug, syncCardFeedback]);
     const rootRef = useRef<HTMLDivElement | null>(null);
     const rsvpSectionRef = useRef<HTMLElement | null>(null);
 

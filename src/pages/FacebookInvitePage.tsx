@@ -36,14 +36,14 @@ import {
 } from '../data/facebookInviteTemplates';
 import { WeddingCardData } from '../types/wedding';
 import { usePageSeo } from '../utils/seo';
+import { extractYmdHmFromIso } from '../utils/weddingDateSync';
 
 function formatIsoToVietnameseDate(isoDate?: string, fallbackDisplay?: string): string {
-  if (isoDate) {
-    const parsed = new Date(isoDate);
-    if (!Number.isNaN(parsed.getTime())) {
-      const dd = String(parsed.getDate()).padStart(2, '0');
-      const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-      return `${dd}/${mm}/${parsed.getFullYear()}`;
+  if (isoDate && isoDate.trim()) {
+    const { ymd } = extractYmdHmFromIso(isoDate, '', '');
+    if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+      const [yyyy, mm, dd] = ymd.split('-');
+      return `${dd}/${mm}/${yyyy}`;
     }
   }
   return fallbackDisplay || '20/12/2026';

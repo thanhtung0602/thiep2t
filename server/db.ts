@@ -373,9 +373,13 @@ const CORE_SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_wishes_slug_created ON guestbook_wishes(slug, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_wishes_card_created ON guestbook_wishes(card_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_events_card ON wedding_events(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_events_card_sort ON wedding_events(card_id, sort_order)`,
   `CREATE INDEX IF NOT EXISTS idx_timeline_card ON wedding_timeline_items(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_timeline_card_sort ON wedding_timeline_items(card_id, sort_order)`,
   `CREATE INDEX IF NOT EXISTS idx_photos_card ON wedding_photos(card_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_photos_card_sort ON wedding_photos(card_id, sort_order)`,
   `CREATE INDEX IF NOT EXISTS idx_vip_orders_user_created ON vip_orders(user_id, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_vip_orders_upper_transfer ON vip_orders(upper(transfer_content))`,
   `CREATE INDEX IF NOT EXISTS idx_contact_messages_created ON contact_messages(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_media_uploads_user ON media_uploads(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_user_template_purchases_user ON user_template_purchases(user_id)`,
@@ -1176,16 +1180,50 @@ export async function initDatabase(): Promise<void> {
   for (const alter of MIGRATION_ALTERS) {
     try {
       await dbRun(alter);
-    } catch {
-      // Column already exists
+    } catch (err) {
+      const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
+      const msg = err instanceof Error ? err.message : String(err);
+      if (code === '42701' || /duplicate column|already exists/i.test(msg)) {
+        // Column already exists — safe to skip
+      } else {
+        console.error(`[Thiep 2T DB] Migration ALTER failed (${alter}):`, err);
+      }
     }
   }
   try {
     await dbRun(
       'CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL'
     );
-  } catch {
-    // Index already exists
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!/already exists/i.test(msg)) {
+      console.warn('[Thiep 2T DB] Không thể tạo idx_users_google_sub:', err);
+    }
+  }
+
+  // Check case-insensitive duplicate emails before creating unique index on lower(email)
+  try {
+    const dupEmails = await dbAll<{ lower_email: string; cnt: number | string }>(
+      `SELECT lower(email) AS lower_email, COUNT(*) AS cnt
+       FROM users
+       WHERE email IS NOT NULL AND trim(email) != ''
+       GROUP BY lower(email)
+       HAVING COUNT(*) > 1
+       LIMIT 5`
+    );
+    if (dupEmails.length > 0) {
+      console.warn(
+        `[Thiep 2T DB] Phát hiện email trùng (case-insensitive) trong bảng users (${dupEmails
+          .map((r) => r.lower_email)
+          .join(', ')}). Tạm bỏ qua idx_users_lower_email_unique.`
+      );
+    } else {
+      await dbRun(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_lower_email_unique ON users(lower(email)) WHERE email IS NOT NULL AND trim(email) != ''"
+      );
+    }
+  } catch (err) {
+    console.warn('[Thiep 2T DB] Không thể tạo idx_users_lower_email_unique:', err);
   }
 
   // Check duplicate phones before creating partial unique index (skip NULL / empty strings)

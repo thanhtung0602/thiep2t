@@ -41,11 +41,15 @@ export function resolveEventDateRange(payload: CalendarExportPayload): {
   const extracted = extractYmdHmFromIso(payload.targetIsoDate, '2027-06-15', '11:00');
   let hm = extracted.hm;
 
-  // Override hour/minute if a specific event time (e.g. "09:00", "17:30", "11h30") is provided
+  // Override hour/minute if a specific event time (e.g. "09:00", "17:30", "18h00", "7:00 PM") is provided
   if (payload.eventTime) {
-    const match = payload.eventTime.match(/(\d{1,2})\s*[:hH]\s*(\d{2})?/);
+    const match = payload.eventTime.match(/(\d{1,2})\s*[:hH]\s*(\d{2})?(?:\s*(AM|PM))?/i);
     if (match) {
-      const hour = Math.min(23, Math.max(0, Number(match[1])));
+      let hour = Number(match[1]);
+      const meridiem = (match[3] || '').toUpperCase();
+      if (meridiem === 'PM' && hour < 12) hour += 12;
+      if (meridiem === 'AM' && hour === 12) hour = 0;
+      hour = Math.min(23, Math.max(0, hour));
       const minute = Math.min(59, Math.max(0, Number(match[2] || 0)));
       hm = `${pad2(hour)}:${pad2(minute)}`;
     }
@@ -90,7 +94,11 @@ export function downloadIcsFile(payload: CalendarExportPayload, filenameSlug = '
   const description =
     payload.description ||
     `Trân trọng kính mời Quý khách tới chung vui! Địa điểm: ${location}`;
-  const uid = `${filenameSlug}-${start.getTime()}@thiep2t.id.vn`;
+  const safeUidSlug = (filenameSlug || 'su-kien-cuoi')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase() || 'su-kien-cuoi';
+  const uid = `${safeUidSlug}-${start.getTime()}@thiep2t.id.vn`;
 
   const lines = [
     'BEGIN:VCALENDAR',

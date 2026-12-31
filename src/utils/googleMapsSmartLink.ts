@@ -10,11 +10,34 @@ export interface SmartMapInspection {
 }
 
 const KNOWN_MAPS_HOST_RE =
-  /(?:https?:\/\/)?((?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|www\.google\.[a-z.]+\/maps|google\.[a-z.]+\/maps)[^\s"'<>]*)/i;
+  /(?:https?:\/\/)?((?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.(?:com(?:\.[a-z]{2})?|vn)|(?:www\.)?google\.(?:com(?:\.[a-z]{2})?|vn)\/maps)(?:[/?#][^\s"'<>]*)?)/i;
 
 const GENERIC_HTTP_URL_RE = /(https?:\/\/[^\s"'<>]+)/i;
 
 const COORDS_RE = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+
+function isValidGoogleMapsHost(urlStr: string): boolean {
+  try {
+    const parsed = new URL(urlStr);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'maps.app.goo.gl') return true;
+    if (host === 'goo.gl') return parsed.pathname.startsWith('/maps');
+    if (/^maps\.google\.(?:com(?:\.[a-z]{2})?|vn)$/.test(host)) return true;
+    if (/^(?:www\.)?google\.(?:com(?:\.[a-z]{2})?|vn)$/.test(host)) {
+      return parsed.pathname.startsWith('/maps');
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function isValidLatLng(latRaw: string, lngRaw: string): boolean {
+  const lat = Number(latRaw);
+  const lng = Number(lngRaw);
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+}
 
 /**
  * Extracts and normalizes any user-pasted Google Maps input into a valid https:// URL.
@@ -28,18 +51,29 @@ export function normalizeGoogleMapsInput(raw?: string | null): string {
   const mapsMatch = trimmed.match(KNOWN_MAPS_HOST_RE);
   if (mapsMatch) {
     const extracted = mapsMatch[0].replace(/[),.;]+$/, '');
-    return /^https?:\/\//i.test(extracted) ? extracted : `https://${extracted}`;
+    const candidate = /^https?:\/\//i.test(extracted) ? extracted : `https://${extracted}`;
+    if (isValidGoogleMapsHost(candidate)) {
+      return candidate;
+    }
   }
 
   // 2. Any other valid http(s) URL pasted directly
   const genericUrlMatch = trimmed.match(GENERIC_HTTP_URL_RE);
   if (genericUrlMatch) {
-    return genericUrlMatch[1].replace(/[),.;]+$/, '');
+    const candidate = genericUrlMatch[1].replace(/[),.;]+$/, '');
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return candidate;
+      }
+    } catch {
+      // Fall through to address query
+    }
   }
 
-  // 3. Raw GPS coordinates like "21.0285, 105.8542"
+  // 3. Raw GPS coordinates like "21.0285, 105.8542" (validated bounds |lat|<=90, |lng|<=180)
   const coordMatch = trimmed.match(COORDS_RE);
-  if (coordMatch) {
+  if (coordMatch && isValidLatLng(coordMatch[1], coordMatch[2])) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
       `${coordMatch[1]},${coordMatch[2]}`
     )}`;
@@ -68,15 +102,23 @@ export function inspectGoogleMapsInput(raw?: string | null): SmartMapInspection 
   const trimmed = raw.trim();
   const normalizedUrl = normalizeGoogleMapsInput(trimmed);
 
-  if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(normalizedUrl)) {
-    return {
-      kind: 'short-share',
-      normalizedUrl,
-      badge: '✓ Link chia sẻ rút gọn Google Maps hợp lệ',
-    };
-  }
-  if (/google\.[a-z.]+\/maps|maps\.google\./i.test(normalizedUrl)) {
-    if (COORDS_RE.test(trimmed)) {
+  if (isValidGoogleMapsHost(normalizedUrl)) {
+    const parsedHost = (() => {
+      try {
+        return new URL(normalizedUrl).hostname.toLowerCase();
+      } catch {
+        return '';
+      }
+    })();
+    if (parsedHost === 'maps.app.goo.gl' || parsedHost === 'goo.gl') {
+      return {
+        kind: 'short-share',
+        normalizedUrl,
+        badge: '✓ Link chia sẻ rút gọn Google Maps hợp lệ',
+      };
+    }
+    const coordMatch = trimmed.match(COORDS_RE);
+    if (coordMatch && isValidLatLng(coordMatch[1], coordMatch[2])) {
       return {
         kind: 'coordinates',
         normalizedUrl,

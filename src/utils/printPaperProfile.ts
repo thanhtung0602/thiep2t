@@ -648,9 +648,16 @@ export function extractPrintWeddingDetails(
 
   const banquetTime = banquetEvent?.time?.trim() || card.weddingTimeDisplay?.trim() || hm || '11:30';
   const welcomeTime = (() => {
-    const match = banquetTime.match(/(\d{1,2}):(\d{2})/);
+    const match = banquetTime.match(/(\d{1,2})\s*[:hH]\s*(\d{2})?(?:\s*(AM|PM))?/i);
     if (!match) return '11:00';
-    const total = Math.max(0, Number(match[1]) * 60 + Number(match[2]) - 30);
+    let hour = Number(match[1]);
+    const minute = Number(match[2] || 0);
+    const meridiem = (match[3] || '').toUpperCase();
+    if (meridiem === 'PM' && hour < 12) hour += 12;
+    if (meridiem === 'AM' && hour === 12) hour = 0;
+    hour = Math.min(23, Math.max(0, hour));
+    const safeMin = Math.min(59, Math.max(0, minute));
+    const total = Math.max(0, hour * 60 + safeMin - 30);
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   })();
 

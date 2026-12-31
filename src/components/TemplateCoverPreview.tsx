@@ -3645,7 +3645,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           <img
             loading="lazy"
             decoding="async"
-            src={template.previewImage || '/images/vn-wedding/sunlit-garden-gazebo-hero.jpg'}
+            src={template.previewImage || '/images/vn-wedding/sunlit-garden-gazebo-hero.webp'}
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
@@ -3810,7 +3810,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
           <img
             loading="lazy"
             decoding="async"
-            src="/images/vn-wedding/agate-pearl-right.png"
+            src="/images/vn-wedding/agate-pearl-right.webp"
             alt=""
             className="pointer-events-none absolute -right-2 top-0 z-10 w-28"
           />
@@ -4677,7 +4677,7 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
             <img
               loading="lazy"
               decoding="async"
-              src={template.previewImage || '/images/vn-wedding/peach-arch-couple-portrait.jpg'}
+              src={template.previewImage || '/images/vn-wedding/peach-arch-couple-portrait.webp'}
               alt=""
               className="h-full w-full object-cover object-center"
             />

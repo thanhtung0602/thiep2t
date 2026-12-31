@@ -90,6 +90,86 @@ const EDITORIAL_SERIF_STYLE = {
   fontFamily: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
 } as const;
 
+const NEW_YEAR_PETALS = [
+  { left: "4%", size: 13, dur: 15.5, delay: 0.2, dx: "36px", rot: "210deg", color: "#F2C85B" },
+  { left: "11%", size: 11, dur: 18.2, delay: 3.6, dx: "-24px", rot: "-190deg", color: "#F3B6BE" },
+  { left: "18%", size: 10, dur: 16.8, delay: 7.4, dx: "28px", rot: "240deg", color: "#F6D472" },
+  { left: "82%", size: 12, dur: 17.4, delay: 1.8, dx: "-32px", rot: "-220deg", color: "#F4B8C1" },
+  { left: "90%", size: 13, dur: 15.0, delay: 5.1, dx: "-22px", rot: "195deg", color: "#F2C85B" },
+  { left: "95%", size: 10, dur: 19.0, delay: 8.8, dx: "-38px", rot: "-260deg", color: "#F7C4CC" },
+];
+
+const NEW_YEAR_SPARKS = [
+  { left: "8%", top: "14%", size: 11, dur: 3.6, delay: 0.3 },
+  { left: "21%", top: "9%", size: 8, dur: 4.4, delay: 1.4 },
+  { left: "68%", top: "11%", size: 12, dur: 3.8, delay: 0.7 },
+  { left: "77%", top: "16%", size: 9, dur: 4.6, delay: 2.1 },
+  { left: "91%", top: "24%", size: 11, dur: 4.1, delay: 1.1 },
+  { left: "13%", top: "46%", size: 8, dur: 4.9, delay: 2.6 },
+  { left: "88%", top: "54%", size: 9, dur: 4.3, delay: 1.8 },
+];
+
+const NewYearAmbientOverlay: React.FC<{ reducedMotion: boolean }> = React.memo(
+  ({ reducedMotion }) => {
+    if (reducedMotion) return null;
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[2] overflow-hidden"
+      >
+        {/* Subtle Twinkling Golden Firework Stardust */}
+        {NEW_YEAR_SPARKS.map((s, idx) => (
+          <svg
+            key={`sp-${idx}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            style={{
+              left: s.left,
+              top: s.top,
+              width: `${s.size}px`,
+              height: `${s.size}px`,
+              animation: `nyGoldTwinkle ${s.dur}s ease-in-out ${s.delay}s infinite`,
+            }}
+            className="ny-ambient-anim absolute drop-shadow-[0_0_6px_rgba(240,196,96,0.75)]"
+          >
+            <path
+              d="M12 2L13.8 9.2L21 11L13.8 12.8L12 20L10.2 12.8L3 11L10.2 9.2L12 2Z"
+              fill="#F3CD74"
+            />
+          </svg>
+        ))}
+
+        {/* Delicate Drifting Hoa Mai (Apricot Gold) & Hoa Đào (Blush Peach) Petals Along Viewport Edges */}
+        {NEW_YEAR_PETALS.map((p, idx) => (
+          <svg
+            key={`pt-${idx}`}
+            viewBox="0 0 20 20"
+            fill="none"
+            style={
+              {
+                left: p.left,
+                top: "-24px",
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                "--ny-dx": p.dx,
+                "--ny-rot": p.rot,
+                animation: `nyPetalDrift ${p.dur}s linear ${p.delay}s infinite`,
+              } as React.CSSProperties
+            }
+            className="ny-ambient-anim absolute opacity-75"
+          >
+            <path
+              d="M10 2C13.5 4.2 16 8.2 14.2 12.8C12.8 16.4 9.5 18 10 18C10.5 18 7.2 16.4 5.8 12.8C4 8.2 6.5 4.2 10 2Z"
+              fill={p.color}
+              fillOpacity="0.86"
+            />
+          </svg>
+        ))}
+      </div>
+    );
+  },
+);
+
 interface TestimonialItem {
   monogram: string;
   couple: string;
@@ -296,26 +376,67 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-x-clip text-[#231B16]">
-      {/* FULL-VIEWPORT FIXED SCENIC WEDDING BACKDROP PHOTO (Luminous Editorial Veil for Frosted Glass UI) */}
+      {/* FULL-VIEWPORT FIXED NEW YEAR 2027 SCENIC BACKDROP (Hoa Mai, Hoa Đào, Đèn Lồng & Pháo Hoa Ánh Vàng) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         style={{ transform: "translateZ(0)" }}
       >
         <img
-          src="/images/landing-wedding-venue-bg.webp"
+          src="/images/landing-newyear-2027-bg.webp"
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full scale-[1.04] object-cover object-center brightness-[1.03] saturate-[1.06]"
+          className="h-full w-full scale-[1.03] object-cover object-center brightness-[1.02] saturate-[1.08]"
         />
-        {/* Soft Pearl-Champagne Translucent Veil — preserves venue arch, flowers & chandeliers clearly while keeping text razor-sharp */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/58 via-[#FAF6EE]/48 to-[#F4ECE0]/64" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_22%_18%,rgba(255,253,249,0.52)_0%,transparent_58%),radial-gradient(ellipse_at_82%_32%,rgba(214,180,108,0.18)_0%,transparent_55%)]" />
+        {/* Luminous Warm Champagne-Ivory & Festive Lantern-Gold Translucent Veil — preserves hoa mai, hoa đào, lanterns & fireworks while keeping frosted-glass text razor-sharp */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFBF4]/54 via-[#FDF6EC]/46 to-[#F8EBDD]/60" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_14%,rgba(232,178,78,0.18)_0%,transparent_54%),radial-gradient(ellipse_at_84%_18%,rgba(196,52,70,0.11)_0%,transparent_52%)]" />
+      </div>
+
+      {/* SUBTLE NEW YEAR AMBIENT GOLDEN FIREWORK SPARKLES & BLOSSOM PETALS */}
+      <NewYearAmbientOverlay reducedMotion={Boolean(prefersReducedMotion)} />
+
+      {/* SLIM FESTIVE NEW YEAR 2027 ROYAL CRIMSON & CHAMPAGNE GOLD ANNOUNCEMENT RIBBON */}
+      <div className="relative z-40 border-b border-[#E8C882]/45 bg-gradient-to-r from-[#7B1826] via-[#962030] to-[#7B1826] px-4 py-2 text-center text-[#FDF3DC]">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-medium tracking-[0.06em] sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#F8DF9E]">
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+              className="h-3.5 w-3.5 shrink-0"
+            >
+              <path
+                d="M10 2V4M6.5 5.5C6.5 4.4 8 4 10 4C12 4 13.5 4.4 13.5 5.5C15.2 6.8 15.8 9.8 14.5 12.6C13.6 14.4 12 15.2 10 15.2C8 15.2 6.4 14.4 5.5 12.6C4.2 9.8 4.8 6.8 6.5 5.5Z"
+                stroke="#F8DF9E"
+                strokeWidth="1.35"
+              />
+              <path
+                d="M10 15.2V18.2M8.2 17.5L10 16.5L11.8 17.5"
+                stroke="#F8DF9E"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>CHÀO XUÂN 2027</span>
+          </span>
+          <span className="text-[#FDF3DC]/90">
+            Chúc Mừng Năm Mới An Khang — Hạnh Phúc Trăm Năm
+          </span>
+          <a
+            href="#mau-thiep"
+            onClick={(e) => scrollToSection("mau-thiep", e)}
+            className="inline-flex items-center gap-1 rounded-full border border-[#F8DF9E]/45 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#FBE7B2] transition hover:bg-white/20"
+          >
+            <span>Bộ sưu tập Mùa Cưới 2027</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       {/* 1. LUMINOUS FROSTED GLASS NAVIGATION HEADER */}
-      <header className="sticky top-0 z-40 border-b border-white/75 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_30px_-14px_rgba(38,30,25,0.2)] backdrop-blur-2xl">
+      <header className="sticky top-0 z-40 border-b border-[#F2DFBA]/80 bg-[#FFFDF8]/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_10px_30px_-14px_rgba(74,28,22,0.2)] backdrop-blur-2xl">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <BrandLogo />
 
@@ -408,11 +529,11 @@ export const LandingPage: React.FC = () => {
             <Link
               to="/create"
               onMouseEnter={prefetchStudioRoute}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1E1815]/92 px-4 py-2 text-xs font-semibold text-[#F5DFA9] shadow-[0_10px_24px_-10px_rgba(30,24,21,0.55)] backdrop-blur-md transition hover:bg-[#312823] active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#8C1D2C]/94 px-4 py-2 text-xs font-semibold text-[#FBE7B2] shadow-[0_10px_24px_-10px_rgba(124,24,38,0.55)] backdrop-blur-md transition hover:bg-[#731623] active:scale-[0.98]"
             >
               <span>Tạo thiệp miễn phí</span>
               <ArrowUpRight
-                className="h-3.5 w-3.5 text-[#DFC07D]"
+                className="h-3.5 w-3.5 text-[#F6D68B]"
                 aria-hidden="true"
               />
             </Link>
@@ -421,9 +542,9 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center gap-2 md:hidden">
             <Link
               to="/create"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1E1815]/92 px-4 py-2 text-xs font-semibold text-[#F5DFA9] shadow-xs"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#8C1D2C]/94 px-4 py-2 text-xs font-semibold text-[#FBE7B2] shadow-xs"
             >
-              <Wand2 className="h-3.5 w-3.5 text-[#DFC07D]" aria-hidden="true" />
+              <Wand2 className="h-3.5 w-3.5 text-[#F6D68B]" aria-hidden="true" />
               <span>Tạo thiệp</span>
             </Link>
             <button
@@ -559,13 +680,13 @@ export const LandingPage: React.FC = () => {
                     duration: prefersReducedMotion ? 0 : 0.5,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/70 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#846022] shadow-2xs backdrop-blur-md"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#E5C17B]/85 bg-[#FFF9EE]/82 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#8C1D2C] shadow-2xs backdrop-blur-md"
                 >
                   <Sparkles
-                    className="h-3.5 w-3.5 text-[#C5A059]"
+                    className="h-3.5 w-3.5 text-[#C59035]"
                     aria-hidden="true"
                   />
-                  <span>THIỆP 2T · ATELIER THIỆP CƯỚI ĐIỆN TỬ</span>
+                  <span>CHÀO XUÂN 2027 · THIỆP 2T ATELIER</span>
                 </motion.div>
 
                 <motion.h1
@@ -621,11 +742,11 @@ export const LandingPage: React.FC = () => {
                   <a
                     href="#mau-thiep"
                     onClick={(e) => scrollToSection("mau-thiep", e)}
-                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#1E1815]/94 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFFFFF] shadow-[0_16px_34px_-12px_rgba(30,24,21,0.52)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#312823] active:scale-[0.98] sm:text-[13px]"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#8C1D2C]/95 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#FFF9EE] shadow-[0_16px_34px_-12px_rgba(124,24,38,0.52)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#731623] active:scale-[0.98] sm:text-[13px]"
                   >
                     <span>Khám phá bộ sưu tập</span>
                     <ArrowRight
-                      className="h-4 w-4 text-[#DFC07D] transition-transform duration-300 group-hover:translate-x-1"
+                      className="h-4 w-4 text-[#F6D68B] transition-transform duration-300 group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </a>
@@ -1759,8 +1880,8 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#E7DEC9] pt-6 text-[11px] text-[#6B5B4A] sm:flex-row">
             <span>
-              © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Gửi trọn
-              yêu thương ngày chung đôi.
+              © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Chúc Mừng
+              Năm Mới 2027 · Gửi trọn yêu thương ngày chung đôi.
             </span>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
               <Link

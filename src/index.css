@@ -71,41 +71,75 @@
   }
 }
 
-/* Signature Frosted Glass Surfaces for Atelier Glassmorphism UI */
+/* Signature Frosted Glass Surfaces for Atelier Glassmorphism UI (New Year 2027 Warm Champagne-Gold Rim) */
 .atelier-glass-surface {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border-color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 252, 246, 0.68);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border-color: rgba(244, 224, 184, 0.85);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 20px 50px -26px rgba(38, 30, 25, 0.22);
+    inset 0 1px 0 rgba(255, 253, 248, 0.94),
+    0 20px 50px -26px rgba(74, 28, 22, 0.22);
 }
 
 .atelier-glass-subtle {
-  background: rgba(255, 255, 255, 0.46);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 251, 244, 0.52);
+  backdrop-filter: blur(18px) saturate(138%);
+  -webkit-backdrop-filter: blur(18px) saturate(138%);
+  border-color: rgba(242, 222, 182, 0.75);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    0 16px 40px -24px rgba(38, 30, 25, 0.18);
+    inset 0 1px 0 rgba(255, 252, 246, 0.86),
+    0 16px 40px -24px rgba(74, 28, 22, 0.18);
 }
 
 .atelier-glass-dark {
-  background: rgba(30, 24, 21, 0.80);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  background: rgba(42, 18, 20, 0.86);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(242, 217, 155, 0.22),
-    0 26px 64px -22px rgba(20, 15, 12, 0.56);
+    inset 0 1px 0 rgba(246, 214, 146, 0.28),
+    0 26px 64px -22px rgba(32, 10, 12, 0.56);
 }
 
 .bridal-foil-text {
-  background: linear-gradient(120deg, #9C7430 0%, #C8A252 46%, #8F6828 100%);
+  background: linear-gradient(118deg, #8C1D2C 0%, #C7933E 48%, #9A2233 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@keyframes nyPetalDrift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  84% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(var(--ny-dx, 32px), 106vh, 0) rotate(var(--ny-rot, 240deg));
+    opacity: 0;
+  }
+}
+
+@keyframes nyGoldTwinkle {
+  0%, 100% {
+    transform: scale(0.75);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.88;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-ambient-anim {
+    animation: none !important;
+  }
 }
 
 .bridal-envelope-mat {

@@ -662,7 +662,8 @@ export type TemplateCoverLayout =
   | 'vn-o-liu-nhung-do-italian-old-money'
   | 'vn-to-duyen-xanh-hoa-rum-lua'
   | 'vn-phong-bi-o-liu-giay-kem-editorial'
-  | 'vn-vuon-suong-hong-tranh-khac-reu';
+  | 'vn-vuon-suong-hong-tranh-khac-reu'
+  | 'vn-lua-hong-phan-dau-sap-ruou-vang';
 
 export interface TemplateItem {
   id: string;

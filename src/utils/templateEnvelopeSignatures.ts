@@ -625,6 +625,13 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },
+  'vn-lua-hong-phan-dau-sap-ruou-vang': {
+    architecture: 'fullscreen-silk-veil',
+    cameraEntry: 'dolly-tilt-up',
+    particleTheme: 'rose-petals',
+    sealShape: 'wax-round',
+    revealTransition: 'rise-float',
+  },
   'vn-kraft-day-day-we-say-yes': {
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',

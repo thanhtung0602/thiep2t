@@ -60,6 +60,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'duc-minh-ngoc-anh-vuon-suong-hong',
   'duc-thinh-minh-chau-xanh-su',
   'duy-long-phuong-han-the-wedding-post',
+  'gia-bao-khanh-ngoc-lua-hong-rococo',
   'gia-bao-thanh-ngoc-luc-bao',
   'gia-bao-thanh-truc',
   'gia-hung-bao-chau-italian-old-money',
@@ -303,6 +304,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-nang-som-champagne',
   'vn-o-liu-nhung-do-italian-old-money',
   'vn-phong-bi-o-liu-giay-kem-editorial',
+  'vn-lua-hong-phan-dau-sap-ruou-vang',
   'vn-to-duyen-xanh-hoa-rum-lua',
   'vn-vuon-hong-nang-mai',
   'vn-nhung-do-hop-nhan-3d',
@@ -315,6 +317,7 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
     // Active Curated Storefront VIP templates
+    'Lụa Hồng Phấn & Dấu Sáp Rượu Vang — Blush Silk Rococo',
     'Phong Bì Ô-Liu & Giấy Kem — Olive Paper Editorial',
     'Tơ Duyên Xanh — Lụa Ngọc Bích & Hoa Rum Trắng',
     'Hương Lụa Ô-Liu & Dấu Sáp Đỏ Rượu — Italian Old Money',

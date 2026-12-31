@@ -5334,6 +5334,79 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Lụa Hồng Phấn & Dấu Sáp Rượu Vang — Blush Silk Rococo (VIP Flat-Lay Pleated Blush Silk Envelope + Swan Wax Seal) */}
+      {layout === 'vn-lua-hong-phan-dau-sap-ruou-vang' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
+          style={{
+            backgroundColor: '#F8ECEE',
+            backgroundImage:
+              'linear-gradient(180deg, rgba(248,236,238,0.42) 0%, rgba(245,228,232,0.52) 100%), url(/images/blush-silk-rococo/blush-toile-wallpaper.webp)',
+            backgroundSize: 'auto, 210px 210px',
+          }}
+        >
+          {/* Top Blush Toile Couple Header */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[4.8px] font-semibold uppercase tracking-[0.26em] text-[#7C8C68]">
+              WE&apos;RE GETTING MARRIED
+            </p>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`mt-0.5 leading-[1.32] text-[#421728] ${compact ? 'text-[13px]' : 'text-[17px]'}`}
+            >
+              {groomName} <span className="text-[#6E1938]">&amp;</span> {brideName}
+            </p>
+          </div>
+
+          {/* Centerpiece: Real Photographed Pleated Blush Silk Envelope + Deep Wine Swan Wax Seal */}
+          <div className="relative z-10 my-auto w-[88%]">
+            <div className="relative aspect-[760/568] w-full">
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/blush-silk-rococo/blush-env-closed-rgba.webp"
+                alt="Phong bì lụa hồng gấp nếp"
+                className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(74,24,42,0.28)]"
+              />
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/blush-silk-rococo/wine-swan-wax-seal-rgba.webp"
+                alt="Dấu sáp đôi thiên nga"
+                className={`pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_4px_8px_rgba(58,12,28,0.4)] ${
+                  compact ? 'h-7 w-7' : 'h-10 w-10'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Twin Swans SVG & VIP Pill */}
+          <div className="relative z-10 flex w-full flex-col items-center gap-1 pb-0.5">
+            <svg
+              viewBox="0 0 88 46"
+              fill="none"
+              aria-hidden="true"
+              className="h-3.5 w-7 bg-transparent text-[#6E1938]"
+            >
+              <path
+                d="M44 19C41.5 11.5 34.5 7 29.5 10.5C25.5 13.3 27.5 19.5 31 23.5C24.5 23 16 25 11 31.5C14.5 37 24.5 39 36.5 37.5M44 19C46.5 11.5 53.5 7 58.5 10.5C62.5 13.3 60.5 19.5 57 23.5C63.5 23 72 25 77 31.5C73.5 37 63.5 39 51.5 37.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span
+              className={`inline-flex rounded-full bg-[#6E1938] px-2.5 py-0.5 font-semibold tracking-[0.14em] text-[#FAF2F4] shadow-xs ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              LỤA HỒNG PHẤN · VIP
+            </span>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

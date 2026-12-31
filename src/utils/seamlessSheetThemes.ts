@@ -1843,6 +1843,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#2E3326',
     footerAccentHex: '#536337',
   },
+  'vn-lua-hong-phan-dau-sap-ruou-vang': {
+    label: 'Lụa Hồng Phấn & Dấu Sáp Rượu Vang — Blush Silk Rococo VIP',
+    texture: 'pastel-watercolor',
+    marginFrame: 'organic-deckle',
+    divider: 'heart-filigree',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#EEDCE0',
+    sheetGradient: 'linear-gradient(180deg, #F8ECEE 0%, #F6E6E9 52%, #F3DFE4 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 84% 12%, rgba(231,183,196,0.18) 0%, transparent 48%), radial-gradient(circle at 14% 64%, rgba(110,25,56,0.08) 0%, transparent 48%)',
+    patternStrokeHex: '#D8B1BE',
+    accentHex: '#6E1938',
+    softSurfaceBg: 'rgba(248, 236, 238, 0.88)',
+    softBorderHex: 'rgba(110, 25, 56, 0.25)',
+    footerTextHex: '#421728',
+    footerAccentHex: '#6E1938',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

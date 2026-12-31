@@ -1032,6 +1032,14 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Vườn Sương Hồng & Dấu Sáp Rêu',
     ctaLabel: 'Mở Mã QR Mừng Cưới',
   },
+  'vn-lua-hong-phan-dau-sap-ruou-vang': {
+    vessel: 'red-packet-curved',
+    palette: 'blush-peony',
+    motif: 'botanical-sprig',
+    emblem: 'heart',
+    titleLabel: 'Phong Bì Lụa Hồng & Dấu Sáp Thiên Nga',
+    ctaLabel: 'Mở Hộp Mừng Cưới VietQR',
+  },
 };
 
 export function resolveTemplateGiftSignature(

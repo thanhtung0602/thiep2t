@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-lua-hong-phan-dau-sap-ruou-vang':
+      return {
+        envelopeLabel: 'Phong bì lụa hồng phấn gấp nếp đóng dấu sáp đỏ rượu đôi thiên nga, mở 2D êm ái lộ lớp lót Toile Pháp cùng 2 ảnh cô dâu chú rể trồi mượt từ túi',
+        galleryLabel: 'Nền giấy Toile hồng phấn liền mạch không khung, dải đếm ngược nhung đỏ rượu, lịch trình nét đứt & bộ icon đôi thiên nga thuần SVG',
+      };
     case 'vn-vuon-suong-hong-tranh-khac-reu':
       return {
         envelopeLabel: 'Bìa giấy cotton kem mở cánh đôi 2D chân thật đóng dấu sáp xanh rêu thủ công, hé lộ lớp lót tranh khắc Toile de Jouy & 2 ảnh cô dâu chú rể',

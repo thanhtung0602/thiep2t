@@ -740,6 +740,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'editorial-bento',
     countdownLayout: 'pill-ribbon',
   },
+  'vn-lua-hong-phan-dau-sap-ruou-vang': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'timeline-rail',
+    galleryLayout: 'polaroid-scatter',
+    countdownLayout: 'luxury-boxes',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

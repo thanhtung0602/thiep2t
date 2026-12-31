@@ -510,6 +510,10 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'romantic-bloom-float', 'calligraphy-brush', 'ribbon-drift', 'wave-words',
     'silk-sway', 'breath-bloom', 'orbital-glide', 'pendulum-tilt', 5.1,
   ]),
+  'vn-lua-hong-phan-dau-sap-ruou-vang': sig([
+    'romantic-bloom-float', 'calligraphy-brush', 'silk-sway', 'wave-words',
+    'breath-bloom', 'ribbon-drift', 'orbital-glide', 'gold-shimmer', 5.0,
+  ]),
 };
 
 /**

@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-lua-hong-phan-dau-sap-ruou-vang': {
+    styleLabel: 'Giấy Toile Hồng Phấn • Lụa Hồng & Dấu Sáp Thiên Nga VIP',
+    isDark: false,
+    paperBg: '#F8ECEE',
+    paperBgSecondary: '#F4E3E7',
+    paperBgImageUrl: '/images/blush-silk-rococo/blush-toile-wallpaper.webp',
+    inkPrimary: '#421728',
+    inkSecondary: '#5E2D40',
+    inkMuted: '#88606E',
+    accentColor: '#6E1938',
+    goldFoilColor: '#C996A6',
+    borderColor: '#D6A9B7',
+    frameStyle: 'couture-arch',
+    emblemType: 'monogram',
+    saveTheDateHeading: "We're Getting Married",
+  },
   'vn-vuon-suong-hong-tranh-khac-reu': {
     styleLabel: 'Giấy Cotton Kem Ngà • Tranh Khắc Toile Rêu & Hồng Sương',
     isDark: false,

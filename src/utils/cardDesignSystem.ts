@@ -181,6 +181,7 @@ const COVER_LAYOUT_TO_STYLE: Record<TemplateCoverLayout, CardVisualStyle> = {
   'vn-to-duyen-xanh-hoa-rum-lua': 'botanical-garden',
   'vn-phong-bi-o-liu-giay-kem-editorial': 'botanical-garden',
   'vn-vuon-suong-hong-tranh-khac-reu': 'botanical-garden',
+  'vn-lua-hong-phan-dau-sap-ruou-vang': 'botanical-garden',
 };
 
 const THEME_FALLBACK_STYLE: Record<ThemeId, CardVisualStyle> = {

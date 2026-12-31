@@ -5,6 +5,7 @@ import { MusicConfig } from '../types/wedding';
 import { musicPlayer } from '../utils/musicPlayer';
 import {
   formatSecondsToMmSs,
+  isShortSpotifyLink,
   parseOfficialMusicInput,
   resolveMusicPlaybackSpec,
 } from '../utils/officialMusicEmbed';
@@ -166,6 +167,13 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
 
   const handleApplyOfficialLink = (rawOverride?: string) => {
     const raw = rawOverride ?? linkInput;
+    if (isShortSpotifyLink(raw)) {
+      setLinkError(
+        'Link rút gọn spotify.link / spoti.fi chưa nhúng trực tiếp được — hãy mở link trên trình duyệt để lấy đường dẫn đầy đủ dạng https://open.spotify.com/track/... rồi dán lại nhé!'
+      );
+      setLinkSuccess(null);
+      return;
+    }
     const parsed = parseOfficialMusicInput(raw);
     if (!parsed) {
       setLinkError('Gắn link thất bại — Vui lòng dán link YouTube hoặc Spotify hợp lệ');
@@ -179,9 +187,15 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
     setLinkInput(nextVal);
     setLinkError(null);
     const trimmed = nextVal.trim();
-    // Auto-apply complete pasted URLs so users never forget to press "Gắn nhạc" before publishing!
+    if (isShortSpotifyLink(trimmed)) {
+      setLinkError(
+        'Link rút gọn spotify.link / spoti.fi chưa nhúng trực tiếp được — hãy mở link trên trình duyệt để lấy đường dẫn đầy đủ dạng https://open.spotify.com/track/... rồi dán lại nhé!'
+      );
+      return;
+    }
+    // Auto-apply complete pasted URLs (including mobile share text containing a URL) so users never forget to press "Gắn nhạc"!
     const looksLikeFullUrl =
-      /^(?:https?:\/\/|spotify:track:|(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|open\.spotify\.com)\/)/i.test(
+      /(?:https?:\/\/|spotify:track:|(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|open\.spotify\.com)\/)/i.test(
         trimmed
       );
     if (!looksLikeFullUrl) return;
@@ -239,6 +253,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
       startSeconds: safeStart > 0 ? safeStart : undefined,
       endSeconds: safeEnd,
     });
+    musicPlayer.updateClipRange({ startSeconds: safeStart, endSeconds: safeEnd });
   };
 
   const handlePreviewSelectedSegment = () => {
@@ -431,6 +446,7 @@ export const OfficialMusicPickerPanel: React.FC<OfficialMusicPickerPanelProps> =
                   </button>
                 </div>
                 <iframe
+                  key={activeSpec.spotifyTrackId}
                   title="Xem trước nguồn Spotify"
                   src={`https://open.spotify.com/embed/track/${activeSpec.spotifyTrackId}?utm_source=generator&theme=0`}
                   width="100%"

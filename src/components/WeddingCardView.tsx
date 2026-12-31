@@ -711,28 +711,13 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
     const unsubscribe = musicPlayer.subscribe((playing) => {
       setIsPlayingMusic(playing);
     });
-    if (!isPreview && card.music.enabled && !userMutedRef.current && !resolvedSpotifyTrackId) {
-      musicPlayer.startAuto(resolvedTrackId, resolvedCustomAudioUrl, resolvedYoutubeVideoId, {
-        startSeconds: resolvedClipStart,
-        endSeconds: resolvedClipEnd,
-      });
-    }
     return () => {
       unsubscribe();
       if (!isPreview) {
         musicPlayer.stop();
       }
     };
-  }, [
-    isPreview,
-    card.music.enabled,
-    resolvedTrackId,
-    resolvedCustomAudioUrl,
-    resolvedYoutubeVideoId,
-    resolvedSpotifyTrackId,
-    resolvedClipStart,
-    resolvedClipEnd,
-  ]);
+  }, [isPreview]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;

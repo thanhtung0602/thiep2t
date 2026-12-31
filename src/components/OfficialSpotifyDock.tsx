@@ -48,6 +48,7 @@ export const OfficialSpotifyDock: React.FC<OfficialSpotifyDockProps> = ({
             </button>
           </div>
           <iframe
+            key={spotifyTrackId}
             title={trackTitle || 'Trình phát nhúng nguồn Spotify'}
             src={`https://open.spotify.com/embed/track/${spotifyTrackId}?utm_source=generator&theme=0`}
             width="100%"

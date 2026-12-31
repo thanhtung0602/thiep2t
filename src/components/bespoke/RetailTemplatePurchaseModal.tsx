@@ -10,7 +10,7 @@ import {
   Download,
   Loader2,
   LogIn,
-  MessageCircle,
+  Mail,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -29,7 +29,7 @@ const RETAIL_MERCHANT_BANK = {
   bankName: 'MB Bank (Ngân hàng Quân Đội)',
   accountNumber: '0969856119',
   accountHolder: 'LE THANH TUNG',
-  zaloPhone: '0969856119',
+  supportEmail: 'lienhe@thiep2t.id.vn',
 };
 
 function formatCountdown(seconds: number): string {
@@ -73,6 +73,7 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   const [errorNote, setErrorNote] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [qrImgError, setQrImgError] = useState(false);
   const [downloadingQr, setDownloadingQr] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(15 * 60);
 
@@ -300,6 +301,10 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
   const isExpired = order ? order.status === 'expired' || (order.status === 'pending' && secondsLeft <= 0) : false;
 
   useEffect(() => {
+    setQrImgError(false);
+  }, [activeQrUrl]);
+
+  useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -495,17 +500,31 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[175px_1fr]">
                         <div className="flex flex-col items-center">
                           <div className="overflow-hidden rounded-xl border border-[#EFE7DC] bg-white p-1.5 shadow-xs">
-                            <img
-                              src={activeQrUrl}
-                              alt={`Mã VietQR thanh toán ${formatVndPrice(finalAmount)}`}
-                              className="h-42 w-42 object-contain"
-                            />
+                            {qrImgError ? (
+                              <div className="flex h-42 w-42 flex-col items-center justify-center rounded-lg bg-[#FAF8F4] px-3 text-center">
+                                <AlertCircle className="h-6 w-6 text-[#B89042]" />
+                                <p className="mt-2 text-[11px] font-semibold text-[#3C332B]">
+                                  Tạm thời chưa tải được ảnh QR
+                                </p>
+                                <p className="mt-1 text-[10px] leading-relaxed text-[#7A7065]">
+                                  Bạn vui lòng sao chép STK, số tiền và nội dung chuyển khoản bên cạnh nhé.
+                                </p>
+                              </div>
+                            ) : (
+                              <img
+                                src={activeQrUrl}
+                                alt={`Mã VietQR thanh toán ${formatVndPrice(finalAmount)}`}
+                                onLoad={() => setQrImgError(false)}
+                                onError={() => setQrImgError(true)}
+                                className="h-42 w-42 object-contain"
+                              />
+                            )}
                           </div>
                           <button
                             type="button"
                             onClick={() => void handleDownloadQr()}
-                            disabled={downloadingQr}
-                            className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-1 text-[10.5px] font-semibold text-[#3C332B] hover:border-[#C5A059]"
+                            disabled={downloadingQr || qrImgError}
+                            className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2D9CC] bg-[#FAF8F4] px-3 py-1 text-[10.5px] font-semibold text-[#3C332B] hover:border-[#C5A059] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {downloadingQr ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -622,28 +641,70 @@ export const RetailTemplatePurchaseModal: React.FC<RetailTemplatePurchaseModalPr
                     )}
 
                     {backendRoutePendingDeploy && !order && (
-                      <a
-                        href={`https://zalo.me/${RETAIL_MERCHANT_BANK.zaloPhone}?text=${encodeURIComponent(
-                          `Chào Thiệp 2T, mình vừa chuyển khoản ${formatVndPrice(finalAmount)} mua mẫu ${templateName} (${templateCode}) cho tài khoản ${user?.email || ''}. Nội dung: ${activeTransferMemo}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#24211E] px-5 py-3 text-xs font-bold text-[#F4D993] shadow-md transition hover:bg-[#3A3530]"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        <span>Gửi bill Zalo kích hoạt ngay (24/7)</span>
-                      </a>
+                      <div className="mt-4 space-y-2 rounded-2xl border border-[#E8D5AE] bg-[#FBF6EA] p-3">
+                        <a
+                          href={`mailto:${RETAIL_MERCHANT_BANK.supportEmail}?subject=${encodeURIComponent(
+                            `[Thiệp 2T] Hỗ trợ kích hoạt mẫu ${templateName} (${templateCode}) - ${activeTransferMemo}`
+                          )}&body=${encodeURIComponent(
+                            `Chào Thiệp 2T,\n\nMình vừa chuyển khoản ${formatVndPrice(finalAmount)} mua mẫu ${templateName} (${templateCode}) cho tài khoản ${user?.email || ''}.\nNội dung chuyển khoản: ${activeTransferMemo}\n\nNhờ Thiệp 2T đối soát và kích hoạt giúp mình nhé.`
+                          )}`}
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#24211E] px-5 py-3 text-xs font-bold text-[#F4D993] shadow-md transition hover:bg-[#3A3530]"
+                        >
+                          <Mail className="h-4 w-4" />
+                          <span>Gửi email đối soát ({RETAIL_MERCHANT_BANK.supportEmail})</span>
+                        </a>
+                        <div className="flex items-center justify-between gap-2 rounded-xl bg-white/90 px-3 py-2 text-[11px]">
+                          <span className="truncate font-mono font-semibold text-[#24211E]">
+                            {RETAIL_MERCHANT_BANK.supportEmail}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => copyText('support-email', RETAIL_MERCHANT_BANK.supportEmail)}
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#E2D9CC] bg-[#FAF8F4] px-2.5 py-1 text-[10.5px] font-semibold text-[#24211E] hover:border-[#C5A059]"
+                          >
+                            {copiedKey === 'support-email' ? (
+                              <Check className="h-3 w-3 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                            <span>
+                              {copiedKey === 'support-email' ? 'Đã sao chép' : 'Sao chép email'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
                 ) : null}
 
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[10.5px] text-[#7A7065]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#B89042]" />
-                  <span>
-                    Hệ thống tự động nhận diện giao dịch MB Bank 0969856119 trong 5–15 giây và mở khóa
-                    vĩnh viễn cho tài khoản của bạn.
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[10.5px] text-[#7A7065]">
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#B89042]" />
+                    <span>
+                      Hệ thống tự động đối soát MB Bank 0969856119 trong 5–15 giây. Cần hỗ trợ gửi email:
+                    </span>
                   </span>
-                </p>
+                  <a
+                    href={`mailto:${RETAIL_MERCHANT_BANK.supportEmail}?subject=${encodeURIComponent(
+                      `[Thiệp 2T] Hỗ trợ đơn mua mẫu ${templateName} (${templateCode}) - ${activeTransferMemo}`
+                    )}`}
+                    className="font-semibold text-[#8A6522] underline underline-offset-2 hover:text-[#24211E]"
+                  >
+                    {RETAIL_MERCHANT_BANK.supportEmail}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => copyText('footer-email', RETAIL_MERCHANT_BANK.supportEmail)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E2D9CC] bg-[#FAF8F4] px-2 py-0.5 text-[10px] font-semibold text-[#3C332B] hover:border-[#C5A059]"
+                  >
+                    {copiedKey === 'footer-email' ? (
+                      <Check className="h-2.5 w-2.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-2.5 w-2.5" />
+                    )}
+                    <span>{copiedKey === 'footer-email' ? 'Đã chép' : 'Sao chép email'}</span>
+                  </button>
+                </div>
               </>
             )}
           </motion.div>

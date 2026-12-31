@@ -38,8 +38,8 @@ const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
 );
 
 export function isVipOnlyTheme(themeId?: ThemeId | string | null): boolean {
-  if (!themeId) return false;
-  return VIP_ONLY_THEME_IDS.has(themeId as ThemeId);
+  if (!themeId || typeof themeId !== 'string') return false;
+  return VIP_ONLY_THEME_IDS.has(themeId.trim().toLowerCase() as ThemeId);
 }
 
 export function isVipTemplateName(templateName?: string | null): boolean {
@@ -56,25 +56,23 @@ export function getCardVipRestriction(
     WeddingCardData,
     'templateName' | 'themeId' | 'hideBranding' | 'music' | 'gallery' | 'customDesign'
   >,
-  options?: { previewVip?: boolean }
+  options?: { ignoreHideBranding?: boolean }
 ): string | null {
   if (isVipTemplateName(card.templateName)) {
     return `mẫu thiệp VIP "${card.templateName.trim()}"`;
   }
   const coverLayout = card.customDesign?.coverLayout?.trim().toLowerCase() || '';
   const normalizedName = card.templateName?.trim().toLowerCase() || '';
+  const normalizedThemeId = (card.themeId || '').trim().toLowerCase();
   const isFreeExemptRoyal =
-    card.themeId === 'royal-crimson' &&
+    normalizedThemeId === 'royal-crimson' &&
     (FREE_EXEMPT_ROYAL_NAMES.has(normalizedName) ||
       (Boolean(coverLayout) && FREE_EXEMPT_ROYAL_LAYOUTS.has(coverLayout)));
 
-  if (isVipOnlyTheme(card.themeId) && !isFreeExemptRoyal) {
+  if (isVipOnlyTheme(normalizedThemeId) && !isFreeExemptRoyal) {
     return 'phong cách màu VIP';
   }
-  if (options?.previewVip) {
-    return 'chế độ giao diện VIP Độc Bản';
-  }
-  if (Boolean(card.hideBranding)) {
+  if (!options?.ignoreHideBranding && Boolean(card.hideBranding)) {
     return 'tính năng xóa logo thương hiệu';
   }
   if (Boolean(card.music?.customAudioUrl) || card.music?.trackId === 'custom') {

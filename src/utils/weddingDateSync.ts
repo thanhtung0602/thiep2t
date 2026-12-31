@@ -34,9 +34,57 @@ export interface ParsedWeddingDateTime {
   weekdayUpper: string; // "THỨ BẢY"
 }
 
+function extractPartsInVietnamTz(date: Date): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+} | null {
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const getNum = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((p) => p.type === type)?.value);
+    const year = getNum('year');
+    const month = getNum('month');
+    const day = getNum('day');
+    const hour = getNum('hour');
+    const minute = getNum('minute');
+    if (
+      Number.isFinite(year) &&
+      Number.isFinite(month) &&
+      Number.isFinite(day) &&
+      Number.isFinite(hour) &&
+      Number.isFinite(minute)
+    ) {
+      return { year, month, day, hour: hour === 24 ? 0 : hour, minute };
+    }
+  } catch {
+    // Fallback to UTC+7 offset arithmetic if Intl timeZone is unavailable
+    const vnDate = new Date(date.getTime() + 7 * 60 * 60 * 1000);
+    return {
+      year: vnDate.getUTCFullYear(),
+      month: vnDate.getUTCMonth() + 1,
+      day: vnDate.getUTCDate(),
+      hour: vnDate.getUTCHours(),
+      minute: vnDate.getUTCMinutes(),
+    };
+  }
+  return null;
+}
+
 /**
  * Timezone-safe extractor for YYYY-MM-DD and HH:mm from ISO strings like
- * "2026-10-24T16:30:00+07:00" without shifting days in non-VN browser timezones.
+ * "2026-10-24T16:30:00+07:00" or UTC "2026-10-24T18:00:00.000Z" (converted to Asia/Ho_Chi_Minh).
  */
 export function extractYmdHmFromIso(
   iso?: string | null,
@@ -44,6 +92,9 @@ export function extractYmdHmFromIso(
   fallbackHm = '16:30'
 ): ParsedWeddingDateTime {
   const raw = (iso || '').trim();
+  const tzMatch = raw.match(/(Z|[+-]\d{2}:?\d{2})$/i);
+  const tzToken = tzMatch ? tzMatch[1].toUpperCase() : '';
+  const hasNonVnOffset = Boolean(tzToken && tzToken !== '+07:00' && tzToken !== '+0700');
   const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
 
   let year: number;
@@ -52,7 +103,25 @@ export function extractYmdHmFromIso(
   let hour: number;
   let minute: number;
 
-  if (m) {
+  if (hasNonVnOffset) {
+    const parsed = new Date(raw);
+    const vnParts = extractPartsInVietnamTz(parsed);
+    if (vnParts) {
+      year = vnParts.year;
+      month = vnParts.month;
+      day = vnParts.day;
+      hour = vnParts.hour;
+      minute = vnParts.minute;
+    } else {
+      const [fy, fm, fd] = fallbackYmd.split('-').map(Number);
+      const [fh, fmin] = fallbackHm.split(':').map(Number);
+      year = fy || 2026;
+      month = fm || 10;
+      day = fd || 24;
+      hour = Number.isFinite(fh) ? fh : 16;
+      minute = Number.isFinite(fmin) ? fmin : 30;
+    }
+  } else if (m) {
     year = Number(m[1]);
     month = Number(m[2]);
     day = Number(m[3]);
@@ -60,12 +129,13 @@ export function extractYmdHmFromIso(
     minute = m[5] !== undefined ? Number(m[5]) : Number(fallbackHm.slice(3, 5)) || 30;
   } else {
     const parsed = raw ? new Date(raw) : null;
-    if (parsed && !Number.isNaN(parsed.getTime())) {
-      year = parsed.getFullYear();
-      month = parsed.getMonth() + 1;
-      day = parsed.getDate();
-      hour = parsed.getHours();
-      minute = parsed.getMinutes();
+    const vnParts = parsed ? extractPartsInVietnamTz(parsed) : null;
+    if (vnParts) {
+      year = vnParts.year;
+      month = vnParts.month;
+      day = vnParts.day;
+      hour = vnParts.hour;
+      minute = vnParts.minute;
     } else {
       const [fy, fm, fd] = fallbackYmd.split('-').map(Number);
       const [fh, fmin] = fallbackHm.split(':').map(Number);
@@ -77,13 +147,16 @@ export function extractYmdHmFromIso(
     }
   }
 
+  if (!Number.isFinite(year) || year < 1900 || year > 2199) {
+    year = Number(fallbackYmd.slice(0, 4)) || 2026;
+  }
   month = Math.max(1, Math.min(12, month || 1));
-  const maxDay = new Date(year, month, 0).getDate();
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   day = Math.max(1, Math.min(maxDay, day || 1));
-  hour = Math.max(0, Math.min(23, hour || 0));
-  minute = Math.max(0, Math.min(59, minute || 0));
+  hour = Math.max(0, Math.min(23, Number.isFinite(hour) ? hour : 0));
+  minute = Math.max(0, Math.min(59, Number.isFinite(minute) ? minute : 0));
 
-  const weekdayIndex = new Date(year, month - 1, day).getDay();
+  const weekdayIndex = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   const ymd = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const hm = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 

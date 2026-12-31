@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Crown, Lock, Wand2, X } from 'lucide-react';
+import { ArrowLeft, Crown, Lock, RefreshCw, Wand2, X } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { WeddingCardView } from '../components/WeddingCardView';
 import { useWedding } from '../context/WeddingContext';
@@ -29,9 +29,11 @@ export const PublicInvitationPage: React.FC = () => {
     '';
   const guestNameParam = rawGuestParam.trim().slice(0, 64);
 
-  const { getCardBySlug, loadPublicCard, applyTemplateToDraft, syncCardFeedback, draft } = useWedding();
+  const { loadPublicCard, applyTemplateToDraft, syncCardFeedback } = useWedding();
   const [remoteCard, setRemoteCard] = useState<WeddingCardData | undefined>(undefined);
   const [loading, setLoading] = useState(Boolean(slug));
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [barCollapsed, setBarCollapsed] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
@@ -56,8 +58,9 @@ export const PublicInvitationPage: React.FC = () => {
   }, [slug]);
 
   useEffect(() => {
-    // Always reset stale remoteCard when navigating between slugs
+    // Always reset stale remoteCard & error when navigating between slugs
     setRemoteCard(undefined);
+    setLoadError(null);
     if (!slug) {
       setLoading(false);
       return;
@@ -69,10 +72,19 @@ export const PublicInvitationPage: React.FC = () => {
     }
     let active = true;
     setLoading(true);
-    loadPublicCard(slug)
+    loadPublicCard(slug, { throwOnError: true })
       .then((card) => {
         if (active) {
           setRemoteCard(card);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'Không thể kết nối máy chủ để tải thiệp cưới. Vui lòng kiểm tra mạng và thử lại.'
+          );
         }
       })
       .finally(() => {
@@ -82,14 +94,16 @@ export const PublicInvitationPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [slug, isCatalogPreviewMode, builtInCatalogCard, loadPublicCard]);
+  }, [slug, isCatalogPreviewMode, builtInCatalogCard, loadPublicCard, reloadNonce]);
 
-  const baseCard =
-    (isCatalogPreviewMode && builtInCatalogCard) ||
-    remoteCard ||
-    (slug && getCardBySlug(slug)) ||
-    (slug && draft.slug === slug ? draft : undefined) ||
-    (!slug || slug === DEFAULT_WEDDING_CARD.slug ? DEFAULT_WEDDING_CARD : undefined);
+  // Wait for loading === false before evaluating fallback; NEVER fall back to unpublished local draft!
+  const baseCard = loading
+    ? undefined
+    : (isCatalogPreviewMode && builtInCatalogCard) ||
+      remoteCard ||
+      (!loadError && (!slug || slug === DEFAULT_WEDDING_CARD.slug)
+        ? DEFAULT_WEDDING_CARD
+        : undefined);
 
   const handleUnlockPinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,18 +195,49 @@ export const PublicInvitationPage: React.FC = () => {
     }
   }, [resolvedCard, loading, slug, guestNameParam]);
 
-  if (!resolvedCard && loading) {
+  if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#C5A059] border-t-transparent" />
         <p className="mt-4 text-xs font-medium text-[#6B645C]">Đang tải thiệp cưới...</p>
       </div>
     );
   }
 
+  if (!resolvedCard && loadError) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C5A059]">
+          Thiệp 2T
+        </p>
+        <h1 className="mt-2 font-serif text-3xl font-semibold text-[#1F1F1F]">
+          Tạm Thời Không Tải Được Thiệp
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-[#6B645C]">{loadError}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setReloadNonce((n) => n + 1)}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#1F1F1F] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#333333]"
+          >
+            <RefreshCw className="h-4 w-4 text-[#C5A059]" />
+            <span>Tải lại</span>
+          </button>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-full border border-[#E6DDD3] bg-white px-5 py-2.5 text-sm font-semibold text-[#1F1F1F] hover:border-[#C5A059]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Về trang chủ</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!resolvedCard) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#FAF8F5] px-4 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C5A059]">
           Thiệp 2T
         </p>
@@ -339,7 +384,10 @@ export const PublicInvitationPage: React.FC = () => {
         card={resolvedCard}
         isPreview={false}
         guestName={
-          resolvedCard.isVip || Boolean(resolveBespokeTemplateId(resolvedCard))
+          resolvedCard.isVip ||
+          Boolean(resolveBespokeTemplateId(resolvedCard)) ||
+          Boolean(matchedTemplate?.retailPriceVnd) ||
+          Boolean(resolvedCard.customDesign?.coverLayout)
             ? guestNameParam
             : undefined
         }

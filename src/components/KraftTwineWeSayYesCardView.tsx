@@ -714,42 +714,61 @@ export const KraftTwineWeSayYesCardView: React.FC<KraftTwineWeSayYesCardViewProp
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitSuccess, setSubmitSuccess] = useState(false);
 
+    const seededGuestNameRef = useRef(effectiveGuestName);
+    const hasSubmittedRsvpRef = useRef(false);
+    const lastSubmitAtRef = useRef(0);
+
     useEffect(() => {
-      if (effectiveGuestName && !rsvpName) {
+      if (effectiveGuestName && seededGuestNameRef.current !== effectiveGuestName) {
+        seededGuestNameRef.current = effectiveGuestName;
         setRsvpName(effectiveGuestName);
       }
-    }, [effectiveGuestName, rsvpName]);
+    }, [effectiveGuestName]);
 
     const wishes = getWishesBySlug(card.slug);
 
     const handleSubmitRsvpAndWish = async (e: React.FormEvent) => {
       e.preventDefault();
       if (submitting) return;
+      const nowMs = Date.now();
+      if (nowMs - lastSubmitAtRef.current < 5000) {
+        setSubmitError('Bạn vừa gửi xác nhận rồi. Vui lòng đợi 5 giây trước khi gửi tiếp nhé.');
+        return;
+      }
       const cleanName = rsvpName.trim();
+      const cleanWish = rsvpWish.trim();
       if (!cleanName) {
         setSubmitError('Vui lòng nhập họ tên của bạn nhé.');
+        return;
+      }
+      if (hasSubmittedRsvpRef.current && !cleanWish) {
+        setSubmitError('Xác nhận tham dự của bạn đã được ghi nhận. Bạn có thể nhập thêm lời chúc mới nếu muốn nhé.');
         return;
       }
       setSubmitting(true);
       setSubmitError(null);
       try {
-        await submitRsvp({
-          slug: card.slug,
-          guestName: cleanName,
-          phone: rsvpPhone.trim() || 'Chưa cung cấp',
-          status: rsvpStatus,
-          guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
-          side: rsvpSide,
-          note: rsvpWish.trim(),
-        });
-        if (rsvpWish.trim()) {
+        if (!hasSubmittedRsvpRef.current) {
+          await submitRsvp({
+            slug: card.slug,
+            guestName: cleanName,
+            phone: rsvpPhone.trim() || 'Chưa cung cấp',
+            status: rsvpStatus,
+            guestCount: rsvpStatus === 'attending' ? rsvpCount : 0,
+            side: rsvpSide,
+            note: cleanWish,
+          });
+          hasSubmittedRsvpRef.current = true;
+        }
+        if (cleanWish) {
           await submitWish({
             slug: card.slug,
             authorName: cleanName,
             relationship: rsvpSide === 'groom' ? 'Khách Nhà Trai' : 'Khách Nhà Gái',
-            message: rsvpWish.trim(),
+            message: cleanWish,
           });
         }
+        lastSubmitAtRef.current = Date.now();
         setSubmitSuccess(true);
         setRsvpWish('');
       } catch (err) {

@@ -117,6 +117,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useWedding } from '../context/WeddingContext';
 import {
+  DEFAULT_WEDDING_CARD,
   DEFAULT_WEDDING_TIMELINE,
   EVENING_WEDDING_TIMELINE,
   VIETNAM_BANKS,
@@ -153,6 +154,20 @@ function formatDateTimeLocalToViDate(dateTimeLocal: string): string | null {
   return formatYmdToViDateDisplay(dateTimeLocal);
 }
 
+/** Reject dangerous schemes (javascript:, vbscript:, data:image/svg+xml, data:text/html) in manual image URL inputs */
+function sanitizeImageUrlInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^(?:javascript|vbscript|file):/i.test(trimmed)) return '';
+  if (/^data:/i.test(trimmed)) {
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+  return raw;
+}
+
 const BIRTHDAY_PARTY_TIMELINE = [
   { id: 'bt1', time: '17:30', title: 'Đón khách & Chụp ảnh lưu niệm check-in', icon: 'camera' as const },
   { id: 'bt2', time: '18:30', title: 'Hát chúc mừng sinh nhật, thổi nến & cắt bánh kem', icon: 'cake' as const },
@@ -181,6 +196,8 @@ const StandardCreateEditorPage: React.FC = () => {
     updateDraft,
     applyTemplateToDraft,
     publishDraft,
+    storageWarning,
+    clearStorageWarning,
     syncCardFeedback,
     uploadMediaFile,
     getRsvpsBySlug,
@@ -188,6 +205,7 @@ const StandardCreateEditorPage: React.FC = () => {
     hasPurchasedRetailTemplate,
     refreshPurchasedTemplates,
   } = useWedding();
+  const fileUploadInFlightRef = useRef(false);
   const { user, isAuthenticated, refreshUser } = useAuth();
   const [retailBuyModalOpen, setRetailBuyModalOpen] = useState(false);
   const activeRetailId = resolveBespokeTemplateId(draft);
@@ -374,14 +392,24 @@ const StandardCreateEditorPage: React.FC = () => {
       return;
     }
     if (studioMusicMutedRef.current) return;
-    // If user just clicked a song or "Gắn nhạc", keep that exact live playback running without calling stop()!
+    // If user just clicked a song or "Gắn nhạc", keep that exact live playback running and sync clip range live!
     if (
       musicPlayer.matchesActiveTrack(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
         startSeconds: studioClipStart,
         endSeconds: studioClipEnd,
       })
     ) {
+      musicPlayer.updateClipRange({
+        startSeconds: studioClipStart,
+        endSeconds: studioClipEnd,
+      });
       return;
+    }
+    if (musicPlayer.getPlayingState()) {
+      musicPlayer.updateClipRange({
+        startSeconds: studioClipStart,
+        endSeconds: studioClipEnd,
+      });
     }
     musicPlayer.prepare(studioTrackId, studioCustomAudioUrl, studioYoutubeVideoId, {
       startSeconds: studioClipStart,
@@ -488,7 +516,7 @@ const StandardCreateEditorPage: React.FC = () => {
 
     const currentVipRestriction =
       !isVip && !ownsActiveRetail
-        ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
+        ? getCardVipRestriction(draft, { ignoreHideBranding: true })
         : null;
 
     if (currentVipRestriction) {
@@ -509,9 +537,15 @@ const StandardCreateEditorPage: React.FC = () => {
           ? overrideSlug.trim()
           : undefined;
       const result = await publishDraft(targetSlug, targetSlug ? { strictSlug: true } : undefined);
+      if (!result.savedToServer) {
+        setPublishError(
+          'Chưa thể lưu thiệp lên máy chủ do kết nối mạng không ổn định. Dữ liệu nháp vẫn an toàn — vui lòng bấm Thử lại.'
+        );
+        return;
+      }
       const url = `${window.location.origin}/cuoi/${result.slug}`;
       setPublishedSlug(result.slug);
-      setPublishedSynced(Boolean(result.savedToServer));
+      setPublishedSynced(true);
       setModalSlugInput(result.slug);
       setPublishedUrl(url);
       setPublishModalOpen(true);
@@ -527,6 +561,7 @@ const StandardCreateEditorPage: React.FC = () => {
   };
 
   const handleUpdatePublishedSlug = async () => {
+    if (slugSaving) return;
     const cleaned = slugifyVietnamese(modalSlugInput);
     if (!cleaned) {
       setPublishError('Đường dẫn thiệp không hợp lệ. Vui lòng chỉ nhập chữ cái hoặc số.');
@@ -537,9 +572,13 @@ const StandardCreateEditorPage: React.FC = () => {
     setSlugSaving(true);
     try {
       const result = await publishDraft(cleaned, { strictSlug: true });
+      if (!result.savedToServer) {
+        setPublishError('Không thể cập nhật đường dẫn do lỗi kết nối. Vui lòng thử lại.');
+        return;
+      }
       const url = `${window.location.origin}/cuoi/${result.slug}`;
       setPublishedSlug(result.slug);
-      setPublishedSynced(Boolean(result.savedToServer));
+      setPublishedSynced(true);
       setModalSlugInput(result.slug);
       setPublishedUrl(url);
     } catch (err) {
@@ -650,13 +689,17 @@ const StandardCreateEditorPage: React.FC = () => {
   };
 
   const handleSaveSharePreviewMeta = async () => {
-    if (!publishedSlug) return;
+    if (!publishedSlug || shareMetaSaving) return;
     setShareMetaSaving(true);
     setShareMetaSaved(false);
     setPublishError(null);
     try {
       const result = await publishDraft(publishedSlug, { strictSlug: true });
-      setPublishedSynced(Boolean(result.savedToServer));
+      if (!result.savedToServer) {
+        setPublishError('Không thể lưu chữ hiển thị do lỗi kết nối. Vui lòng thử lại.');
+        return;
+      }
+      setPublishedSynced(true);
       setShareMetaSaved(true);
       window.setTimeout(() => setShareMetaSaved(false), 2600);
     } catch (err) {
@@ -677,6 +720,8 @@ const StandardCreateEditorPage: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
+    if (fileUploadInFlightRef.current) return;
+    fileUploadInFlightRef.current = true;
     setUploadErrorNote(null);
     try {
       const uploadedUrl = await uploadMediaFile(file);
@@ -686,6 +731,8 @@ const StandardCreateEditorPage: React.FC = () => {
         err instanceof Error ? err.message : 'Không thể tải tệp lên máy chủ. Vui lòng thử lại.';
       setUploadErrorNote(msg);
       window.setTimeout(() => setUploadErrorNote(null), 6000);
+    } finally {
+      fileUploadInFlightRef.current = false;
     }
   };
 
@@ -1105,7 +1152,7 @@ const StandardCreateEditorPage: React.FC = () => {
 
   const selectedTemplateObj = FULL_TEMPLATE_CATALOG.find((t) => t.name === draft.templateName);
   const vipPublishReason = !isVip
-    ? getCardVipRestriction(draft, { previewVip: previewTierOverride === 'vip' })
+    ? getCardVipRestriction(draft, { ignoreHideBranding: true })
     : null;
   const usingVipTemplateOnFree = !isVip && (Boolean(selectedTemplateObj?.isVip) || Boolean(vipPublishReason));
 
@@ -2002,20 +2049,47 @@ const StandardCreateEditorPage: React.FC = () => {
         </div>
       </header>
 
+      {storageWarning && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{storageWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={clearStorageWarning}
+            className="cursor-pointer rounded-full p-1 hover:bg-amber-100"
+            aria-label="Đóng cảnh báo dung lượng"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {publishError && !publishModalOpen && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-700">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{publishError}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setPublishError(null)}
-            className="cursor-pointer rounded-full p-1 hover:bg-rose-100"
-            aria-label="Đóng thông báo lỗi"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              disabled={isPublishing}
+              onClick={() => void handlePublish()}
+              className="cursor-pointer rounded-full bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+            >
+              {isPublishing ? 'Đang thử...' : 'Thử lại'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPublishError(null)}
+              className="cursor-pointer rounded-full p-1 hover:bg-rose-100"
+              aria-label="Đóng thông báo lỗi"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -2381,7 +2455,48 @@ const StandardCreateEditorPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  updateCustomDesign((prev) => ({ ...prev, cardType: 'wedding' }))
+                                  updateDraft((prev) => {
+                                    const prevAge = (prev.customDesign?.birthdayAge || '').trim();
+                                    const { birthdayAge: _dropAge, ...restDesign } =
+                                      prev.customDesign || {};
+                                    const needsBrideRestore =
+                                      !prev.bride.shortName.trim() ||
+                                      prev.bride.shortName.trim() === prevAge ||
+                                      prev.bride.fullName.trim() === prev.groom.fullName.trim();
+                                    const hasBirthdayEvents = prev.events.some((ev) =>
+                                      /sinh nhật/i.test(ev.title)
+                                    );
+                                    const hasBirthdayTimeline = (prev.timeline || []).some((t) =>
+                                      /sinh nhật|thổi nến/i.test(t.title)
+                                    );
+                                    return {
+                                      ...prev,
+                                      groom: {
+                                        ...prev.groom,
+                                        roleTitle:
+                                          prev.groom.roleTitle.trim() === prevAge || !prev.groom.roleTitle.trim()
+                                            ? DEFAULT_WEDDING_CARD.groom.roleTitle
+                                            : prev.groom.roleTitle,
+                                      },
+                                      bride: needsBrideRestore
+                                        ? { ...DEFAULT_WEDDING_CARD.bride }
+                                        : prev.bride,
+                                      events: hasBirthdayEvents
+                                        ? DEFAULT_WEDDING_CARD.events
+                                        : prev.events,
+                                      timeline: hasBirthdayTimeline
+                                        ? DEFAULT_WEDDING_TIMELINE
+                                        : prev.timeline,
+                                      music:
+                                        prev.music.trackId === 'happy-birthday'
+                                          ? DEFAULT_WEDDING_CARD.music
+                                          : prev.music,
+                                      customDesign: {
+                                        ...restDesign,
+                                        cardType: 'wedding',
+                                      },
+                                    };
+                                  })
                                 }
                                 className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                                   !isDraftBirthday
@@ -2484,13 +2599,14 @@ const StandardCreateEditorPage: React.FC = () => {
                                     <input
                                       type="url"
                                       value={draft.groom.avatarUrl}
-                                      onChange={(e) =>
+                                      onChange={(e) => {
+                                        const safe = sanitizeImageUrlInput(e.target.value);
                                         updateDraft((prev) => ({
                                           ...prev,
-                                          groom: { ...prev.groom, avatarUrl: e.target.value },
-                                          bride: { ...prev.bride, avatarUrl: e.target.value },
-                                        }))
-                                      }
+                                          groom: { ...prev.groom, avatarUrl: safe },
+                                          bride: { ...prev.bride, avatarUrl: safe },
+                                        }));
+                                      }}
                                       placeholder="Dán link ảnh nhân vật chính..."
                                       className={inputClass}
                                     />
@@ -2678,7 +2794,10 @@ const StandardCreateEditorPage: React.FC = () => {
                                     onChange={(e) =>
                                       updateDraft((prev) => ({
                                         ...prev,
-                                        groom: { ...prev.groom, avatarUrl: e.target.value },
+                                        groom: {
+                                          ...prev.groom,
+                                          avatarUrl: sanitizeImageUrlInput(e.target.value),
+                                        },
                                       }))
                                     }
                                     placeholder="Dán link ảnh đại diện chú rể..."
@@ -2882,7 +3001,10 @@ const StandardCreateEditorPage: React.FC = () => {
                                     onChange={(e) =>
                                       updateDraft((prev) => ({
                                         ...prev,
-                                        bride: { ...prev.bride, avatarUrl: e.target.value },
+                                        bride: {
+                                          ...prev.bride,
+                                          avatarUrl: sanitizeImageUrlInput(e.target.value),
+                                        },
                                       }))
                                     }
                                     placeholder="Dán link ảnh đại diện cô dâu..."
@@ -3568,7 +3690,11 @@ const StandardCreateEditorPage: React.FC = () => {
                               <input
                                 type="url"
                                 value={draft.heroPhotoUrl}
-                                onChange={(e) => updateDraft({ heroPhotoUrl: e.target.value })}
+                                onChange={(e) =>
+                                  updateDraft({
+                                    heroPhotoUrl: sanitizeImageUrlInput(e.target.value),
+                                  })
+                                }
                                 className={inputClass}
                               />
                               <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#C5A059] bg-[#FAF8F5] px-3 py-2 text-[11px] font-semibold text-[#8F6E2C] hover:bg-[#F3ECE7]">
@@ -5989,7 +6115,9 @@ const StandardCreateEditorPage: React.FC = () => {
                         <input
                           type="text"
                           value={currentImageUrl}
-                          onChange={(e) => applyDirectImageUrl(e.target.value)}
+                          onChange={(e) =>
+                            applyDirectImageUrl(sanitizeImageUrlInput(e.target.value))
+                          }
                           placeholder="https://..."
                           className="w-full rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 text-xs text-[#1F1F1F] focus:border-[#C5A059] focus:bg-white focus:outline-none"
                         />

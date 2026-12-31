@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { DEFAULT_WEDDING_CARD } from '../data/sampleData';
-import { ALL_SEED_CARDS } from '../data/templateCatalog';
+import { ALL_SEED_CARDS, FULL_TEMPLATE_CATALOG } from '../data/templateCatalog';
 import { apiClient, ApiError, getStoredJwt } from '../services/apiClient';
 import {
   GuestbookWish,
@@ -155,7 +155,12 @@ interface WeddingContextValue {
     options?: { strictSlug?: boolean }
   ) => Promise<PublishDraftResult>;
   getCardBySlug: (slug: string) => WeddingCardData | undefined;
-  loadPublicCard: (slug: string) => Promise<WeddingCardData | undefined>;
+  loadPublicCard: (
+    slug: string,
+    options?: { throwOnError?: boolean }
+  ) => Promise<WeddingCardData | undefined>;
+  storageWarning: string | null;
+  clearStorageWarning: () => void;
   syncCardFeedback: (slug: string) => Promise<void>;
   uploadMediaFile: (file: File) => Promise<string>;
   submitRsvp: (payload: Omit<RsvpSubmission, 'id' | 'createdAt'>) => Promise<RsvpSubmission>;
@@ -189,6 +194,15 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return { ...SEED_CARDS, ...stored };
   });
 
+  // Separate in-memory cache for viewed public invitations (NEVER saved into userCards / localStorage)
+  const [publicCardCache, setPublicCardCache] = useState<Record<string, WeddingCardData>>({});
+  const publicCardCacheRef = useRef(publicCardCache);
+  publicCardCacheRef.current = publicCardCache;
+
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
+  const clearStorageWarning = useCallback(() => setStorageWarning(null), []);
+  const activateVipInFlightRef = useRef(false);
+
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
 
@@ -213,9 +227,14 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!isAuthenticated || !user) {
       setPlanTier('free');
       setPurchasedTemplates([]);
+      setDraft((prev) => (prev.hideBranding ? { ...prev, hideBranding: false } : prev));
       return;
     }
-    setPlanTier(user.planTier === 'vip' ? 'vip' : 'free');
+    const nextTier = user.planTier === 'vip' ? 'vip' : 'free';
+    setPlanTier(nextTier);
+    if (nextTier !== 'vip') {
+      setDraft((prev) => (prev.hideBranding ? { ...prev, hideBranding: false } : prev));
+    }
     if (Array.isArray(user.purchasedTemplates)) {
       setPurchasedTemplates(user.purchasedTemplates);
     }
@@ -324,7 +343,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       localStorage.setItem(STORAGE_KEYS.CARDS, JSON.stringify(userCustomCards));
     } catch {
-      // Ignore quota errors
+      setStorageWarning(
+        'Bộ nhớ trình duyệt đã đầy (thường do ảnh/GIF/MP3 dung lượng lớn khi chưa đăng nhập). Vui lòng đăng nhập để lưu lên máy chủ hoặc giảm bớt ảnh.'
+      );
     }
   }, [cards]);
 
@@ -333,7 +354,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
       } catch {
-        // Ignore quota errors
+        setStorageWarning(
+          'Bộ nhớ trình duyệt đã đầy — bản nháp mới nhất chưa thể tự lưu cục bộ. Vui lòng đăng nhập tài khoản để lưu ảnh lên máy chủ hoặc dùng ảnh nhẹ hơn.'
+        );
       }
     }, 250);
     return () => window.clearTimeout(timer);
@@ -360,28 +383,35 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!isAuthenticated || !user) {
         throw new Error('Vui lòng đăng nhập tài khoản trước khi nâng cấp Gói VIP.');
       }
-
-      let activatedTimestamp = verifiedPaidAt || new Date().toISOString();
-      if (!verifiedPaidAt) {
-        const order = await apiClient.createVipOrder(draft.slug);
-        const confirmed = await apiClient.confirmVipOrder(order.id, draft.slug);
-        if (confirmed.status !== 'paid' && confirmed.planTier !== 'vip') {
-          throw new Error(
-            confirmed.message ||
-              'Hệ thống chưa nhận được giao dịch chuyển khoản. Vui lòng hoàn tất chuyển khoản trước khi xác nhận.'
-          );
-        }
-        activatedTimestamp = confirmed.vipActivatedAt || confirmed.paidAt || activatedTimestamp;
+      if (activateVipInFlightRef.current) {
+        return;
       }
+      activateVipInFlightRef.current = true;
+      try {
+        let activatedTimestamp = verifiedPaidAt || new Date().toISOString();
+        if (!verifiedPaidAt) {
+          const order = await apiClient.createVipOrder(draft.slug);
+          const confirmed = await apiClient.confirmVipOrder(order.id, draft.slug);
+          if (confirmed.status !== 'paid' && confirmed.planTier !== 'vip') {
+            throw new Error(
+              confirmed.message ||
+                'Hệ thống chưa nhận được giao dịch chuyển khoản. Vui lòng hoàn tất chuyển khoản trước khi xác nhận.'
+            );
+          }
+          activatedTimestamp = confirmed.vipActivatedAt || confirmed.paidAt || activatedTimestamp;
+        }
 
-      setPlanTier('vip');
-      setUserPlanTier('vip', activatedTimestamp);
-      setDraft((prev) => ({
-        ...prev,
-        isVip: true,
-        hideBranding: true,
-        updatedAt: new Date().toISOString(),
-      }));
+        setPlanTier('vip');
+        setUserPlanTier('vip', activatedTimestamp);
+        setDraft((prev) => ({
+          ...prev,
+          isVip: true,
+          hideBranding: true,
+          updatedAt: new Date().toISOString(),
+        }));
+      } finally {
+        activateVipInFlightRef.current = false;
+      }
     },
     [isAuthenticated, user, draft.slug, setUserPlanTier]
   );
@@ -437,28 +467,298 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     (template: TemplateItem) => {
       const accountIsVip = Boolean(isAuthenticated && planTier === 'vip');
       setDraft((prev) => {
-        const groomShort = template.preset.groom?.shortName || prev.groom.shortName;
-        const brideShort = template.preset.bride?.shortName || prev.bride.shortName;
-        const nextSlug = template.preset.slug || slugifyVietnamese(`${groomShort}-${brideShort}`);
-        const tplIsVip = Boolean(template.isVip) || accountIsVip;
+        const prevTemplateSeed =
+          FULL_TEMPLATE_CATALOG.find((t) => t.name === prev.templateName)?.preset ||
+          SEED_CARDS[prev.slug];
+        const prevSeed = prevTemplateSeed || DEFAULT_WEDDING_CARD;
+        const wasBirthday = prev.customDesign?.cardType === 'birthday';
         const isBdayTpl = template.category === 'birthday';
+
+        const isCustomizedStr = (
+          val: string | undefined,
+          seedVal: string | undefined,
+          defaultVal: string | undefined
+        ): boolean => {
+          const clean = (val || '').trim();
+          if (!clean) return false;
+          return clean !== (seedVal || '').trim() && clean !== (defaultVal || '').trim();
+        };
+
+        const pickStr = (
+          prevVal: string | undefined,
+          prevSeedVal: string | undefined,
+          defaultVal: string,
+          nextPresetVal: string | undefined
+        ): string => {
+          if (isCustomizedStr(prevVal, prevSeedVal, defaultVal)) {
+            return prevVal!;
+          }
+          return nextPresetVal ?? defaultVal;
+        };
+
+        const nextGroom = {
+          fullName: pickStr(
+            prev.groom.fullName,
+            prevSeed.groom?.fullName,
+            DEFAULT_WEDDING_CARD.groom.fullName,
+            template.preset.groom?.fullName
+          ),
+          shortName: pickStr(
+            prev.groom.shortName,
+            prevSeed.groom?.shortName,
+            DEFAULT_WEDDING_CARD.groom.shortName,
+            template.preset.groom?.shortName
+          ),
+          roleTitle:
+            wasBirthday && !isBdayTpl
+              ? template.preset.groom?.roleTitle || DEFAULT_WEDDING_CARD.groom.roleTitle
+              : pickStr(
+                  prev.groom.roleTitle,
+                  prevSeed.groom?.roleTitle,
+                  DEFAULT_WEDDING_CARD.groom.roleTitle,
+                  template.preset.groom?.roleTitle
+                ),
+          fatherName: pickStr(
+            prev.groom.fatherName,
+            prevSeed.groom?.fatherName,
+            DEFAULT_WEDDING_CARD.groom.fatherName,
+            template.preset.groom?.fatherName
+          ),
+          motherName: pickStr(
+            prev.groom.motherName,
+            prevSeed.groom?.motherName,
+            DEFAULT_WEDDING_CARD.groom.motherName,
+            template.preset.groom?.motherName
+          ),
+          familyAddress: pickStr(
+            prev.groom.familyAddress,
+            prevSeed.groom?.familyAddress,
+            DEFAULT_WEDDING_CARD.groom.familyAddress,
+            template.preset.groom?.familyAddress
+          ),
+          avatarUrl: pickStr(
+            prev.groom.avatarUrl,
+            prevSeed.groom?.avatarUrl,
+            DEFAULT_WEDDING_CARD.groom.avatarUrl,
+            template.preset.groom?.avatarUrl
+          ),
+        };
+
+        const prevBirthdayAge = (prev.customDesign?.birthdayAge || '').trim();
+        const brideContaminatedByBirthday =
+          wasBirthday &&
+          !isBdayTpl &&
+          (prev.bride.shortName.trim() === prevBirthdayAge ||
+            prev.bride.fullName.trim() === prev.groom.fullName.trim() ||
+            prev.bride.avatarUrl === prev.groom.avatarUrl);
+
+        const nextBride = brideContaminatedByBirthday
+          ? {
+              ...DEFAULT_WEDDING_CARD.bride,
+              ...(template.preset.bride || {}),
+            }
+          : {
+              fullName: pickStr(
+                prev.bride.fullName,
+                prevSeed.bride?.fullName,
+                DEFAULT_WEDDING_CARD.bride.fullName,
+                template.preset.bride?.fullName
+              ),
+              shortName: pickStr(
+                prev.bride.shortName,
+                prevSeed.bride?.shortName,
+                DEFAULT_WEDDING_CARD.bride.shortName,
+                template.preset.bride?.shortName
+              ),
+              roleTitle: pickStr(
+                prev.bride.roleTitle,
+                prevSeed.bride?.roleTitle,
+                DEFAULT_WEDDING_CARD.bride.roleTitle,
+                template.preset.bride?.roleTitle
+              ),
+              fatherName: pickStr(
+                prev.bride.fatherName,
+                prevSeed.bride?.fatherName,
+                DEFAULT_WEDDING_CARD.bride.fatherName,
+                template.preset.bride?.fatherName
+              ),
+              motherName: pickStr(
+                prev.bride.motherName,
+                prevSeed.bride?.motherName,
+                DEFAULT_WEDDING_CARD.bride.motherName,
+                template.preset.bride?.motherName
+              ),
+              familyAddress: pickStr(
+                prev.bride.familyAddress,
+                prevSeed.bride?.familyAddress,
+                DEFAULT_WEDDING_CARD.bride.familyAddress,
+                template.preset.bride?.familyAddress
+              ),
+              avatarUrl: pickStr(
+                prev.bride.avatarUrl,
+                prevSeed.bride?.avatarUrl,
+                DEFAULT_WEDDING_CARD.bride.avatarUrl,
+                template.preset.bride?.avatarUrl
+              ),
+            };
+
+        const hasCustomSlug =
+          Boolean(prev.slug) &&
+          !SEED_CARDS[prev.slug] &&
+          prev.slug !== DEFAULT_WEDDING_CARD.slug &&
+          prev.slug !== prevSeed.slug;
+        const nextSlug = hasCustomSlug
+          ? prev.slug
+          : template.preset.slug ||
+            slugifyVietnamese(`${nextGroom.shortName}-${nextBride.shortName}`);
+
+        const hasCustomEvents =
+          JSON.stringify(prev.events) !== JSON.stringify(prevSeed.events || DEFAULT_WEDDING_CARD.events) &&
+          JSON.stringify(prev.events) !== JSON.stringify(DEFAULT_WEDDING_CARD.events) &&
+          !(wasBirthday && !isBdayTpl);
+        const nextEvents = hasCustomEvents
+          ? prev.events
+          : template.preset.events || DEFAULT_WEDDING_CARD.events;
+
+        const hasCustomTimeline =
+          JSON.stringify(prev.timeline || []) !==
+            JSON.stringify(prevSeed.timeline || DEFAULT_WEDDING_CARD.timeline) &&
+          JSON.stringify(prev.timeline || []) !== JSON.stringify(DEFAULT_WEDDING_CARD.timeline) &&
+          !(wasBirthday && !isBdayTpl);
+        const nextTimeline = hasCustomTimeline
+          ? prev.timeline
+          : template.preset.timeline || DEFAULT_WEDDING_CARD.timeline;
+
+        const hasCustomGallery =
+          JSON.stringify(prev.gallery) !== JSON.stringify(prevSeed.gallery || DEFAULT_WEDDING_CARD.gallery) &&
+          JSON.stringify(prev.gallery) !== JSON.stringify(DEFAULT_WEDDING_CARD.gallery);
+        const nextGallery = hasCustomGallery
+          ? prev.gallery
+          : template.preset.gallery || DEFAULT_WEDDING_CARD.gallery;
+
+        const hasCustomBankGroom =
+          Boolean(prev.bankGroom?.accountNumber) &&
+          prev.bankGroom.accountNumber !== (prevSeed.bankGroom?.accountNumber || '') &&
+          prev.bankGroom.accountNumber !== DEFAULT_WEDDING_CARD.bankGroom.accountNumber;
+        const hasCustomBankBride =
+          Boolean(prev.bankBride?.accountNumber) &&
+          prev.bankBride.accountNumber !== (prevSeed.bankBride?.accountNumber || '') &&
+          prev.bankBride.accountNumber !== DEFAULT_WEDDING_CARD.bankBride.accountNumber;
+
+        const hasCustomMusic =
+          Boolean(prev.music?.trackId) &&
+          prev.music.trackId !== (prevSeed.music?.trackId || '') &&
+          prev.music.trackId !== DEFAULT_WEDDING_CARD.music.trackId &&
+          !(wasBirthday && !isBdayTpl && prev.music.trackId === 'happy-birthday');
+
+        const tplIsVip = Boolean(template.isVip) || accountIsVip;
+        // Preserve cross-template user VIP settings while resetting template-specific customDesign & birthdayAge
+        const preservedCrossTemplateDesign: Record<string, unknown> = {};
+        if (prev.customDesign?.vipPasscode) {
+          preservedCrossTemplateDesign.vipPasscode = prev.customDesign.vipPasscode;
+        }
+        if (prev.customDesign?.vipVideoUrl) {
+          preservedCrossTemplateDesign.vipVideoUrl = prev.customDesign.vipVideoUrl;
+        }
+        if (prev.customDesign?.vipDressCode) {
+          preservedCrossTemplateDesign.vipDressCode = prev.customDesign.vipDressCode;
+        }
+        if (prev.customDesign?.sharePreviewTitle) {
+          preservedCrossTemplateDesign.sharePreviewTitle = prev.customDesign.sharePreviewTitle;
+        }
+        if (prev.customDesign?.sharePreviewDescription) {
+          preservedCrossTemplateDesign.sharePreviewDescription =
+            prev.customDesign.sharePreviewDescription;
+        }
+
         const nextCustomDesign = {
+          ...preservedCrossTemplateDesign,
           ...(template.preset.customDesign || {}),
           coverLayout: template.coverLayout,
           cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
+          ...(isBdayTpl ? {} : { birthdayAge: undefined }),
         };
-        const nextMusic = template.preset.music
-          ? normalizeMusicConfig(template.preset.music)
-          : normalizeMusicConfig(prev.music);
+        if (!isBdayTpl) {
+          delete nextCustomDesign.birthdayAge;
+        }
+
+        const nextMusic = hasCustomMusic
+          ? normalizeMusicConfig(prev.music)
+          : template.preset.music
+            ? normalizeMusicConfig(template.preset.music)
+            : normalizeMusicConfig(prev.music);
+
         return {
-          ...prev,
+          ...DEFAULT_WEDDING_CARD,
           ...template.preset,
+          groom: nextGroom,
+          bride: nextBride,
+          heroPhotoUrl: pickStr(
+            prev.heroPhotoUrl,
+            prevSeed.heroPhotoUrl,
+            DEFAULT_WEDDING_CARD.heroPhotoUrl,
+            template.preset.heroPhotoUrl
+          ),
+          weddingDateDisplay: pickStr(
+            prev.weddingDateDisplay,
+            prevSeed.weddingDateDisplay,
+            DEFAULT_WEDDING_CARD.weddingDateDisplay,
+            template.preset.weddingDateDisplay
+          ),
+          weddingTimeDisplay: pickStr(
+            prev.weddingTimeDisplay,
+            prevSeed.weddingTimeDisplay,
+            DEFAULT_WEDDING_CARD.weddingTimeDisplay,
+            template.preset.weddingTimeDisplay
+          ),
+          lunarDateDisplay:
+            wasBirthday && !isBdayTpl
+              ? template.preset.lunarDateDisplay || DEFAULT_WEDDING_CARD.lunarDateDisplay
+              : pickStr(
+                  prev.lunarDateDisplay,
+                  prevSeed.lunarDateDisplay,
+                  DEFAULT_WEDDING_CARD.lunarDateDisplay,
+                  template.preset.lunarDateDisplay
+                ),
+          targetIsoDate: pickStr(
+            prev.targetIsoDate,
+            prevSeed.targetIsoDate,
+            DEFAULT_WEDDING_CARD.targetIsoDate,
+            template.preset.targetIsoDate
+          ),
+          loveStoryTitle:
+            wasBirthday && !isBdayTpl
+              ? template.preset.loveStoryTitle || DEFAULT_WEDDING_CARD.loveStoryTitle
+              : pickStr(
+                  prev.loveStoryTitle,
+                  prevSeed.loveStoryTitle,
+                  DEFAULT_WEDDING_CARD.loveStoryTitle,
+                  template.preset.loveStoryTitle
+                ),
+          loveStoryText:
+            wasBirthday && !isBdayTpl
+              ? template.preset.loveStoryText || DEFAULT_WEDDING_CARD.loveStoryText
+              : pickStr(
+                  prev.loveStoryText,
+                  prevSeed.loveStoryText,
+                  DEFAULT_WEDDING_CARD.loveStoryText,
+                  template.preset.loveStoryText
+                ),
+          events: nextEvents,
+          timeline: nextTimeline,
+          gallery: nextGallery,
+          bankGroom: hasCustomBankGroom
+            ? prev.bankGroom
+            : template.preset.bankGroom || DEFAULT_WEDDING_CARD.bankGroom,
+          bankBride: hasCustomBankBride
+            ? prev.bankBride
+            : template.preset.bankBride || DEFAULT_WEDDING_CARD.bankBride,
           music: nextMusic,
           customDesign: nextCustomDesign,
           themeId: template.themeId,
           templateName: template.name,
           isVip: tplIsVip,
-          hideBranding: tplIsVip ? Boolean(template.preset.hideBranding ?? true) : false,
+          hideBranding: accountIsVip ? Boolean(prev.hideBranding ?? template.preset.hideBranding ?? true) : false,
           isPublished: false,
           locked: undefined,
           hasPasscode: undefined,
@@ -517,7 +817,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
 
       if (!ownsRetailTemplate) {
-        const vipRestriction = getCardVipRestriction(normalizedDraft);
+        const vipRestriction = getCardVipRestriction(normalizedDraft, {
+          ignoreHideBranding: !isVipUser,
+        });
         if (vipRestriction && !isVipUser) {
           throw new Error(
             isAuthenticated
@@ -529,8 +831,16 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const hasFullPrivilege = isVipUser || ownsRetailTemplate;
 
+      const cleanedCustomDesign = normalizedDraft.customDesign
+        ? (() => {
+            const { vipGuestPreviewName: _previewOnly, ...rest } = normalizedDraft.customDesign;
+            return rest;
+          })()
+        : undefined;
+
       const buildPayload = (slugValue: string): WeddingCardData => ({
         ...normalizedDraft,
+        customDesign: cleanedCustomDesign,
         slug: slugValue,
         isVip: hasFullPrivilege,
         hideBranding: hasFullPrivilege ? Boolean(normalizedDraft.hideBranding ?? true) : false,
@@ -539,11 +849,11 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updatedAt: new Date().toISOString(),
       });
 
-      let publishedCard = buildPayload(baseSlug);
+      let publishedCard: WeddingCardData | null = null;
       let savedToServer = false;
 
       try {
-        publishedCard = await apiClient.upsertCard(publishedCard);
+        publishedCard = await apiClient.upsertCard(buildPayload(baseSlug));
         savedToServer = true;
       } catch (err) {
         if (err instanceof ApiError && err.status === 409 && !options?.strictSlug) {
@@ -555,37 +865,42 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             if (retryErr instanceof ApiError && retryErr.status >= 400 && retryErr.status < 500) {
               throw new Error(retryErr.message);
             }
+            throw new Error(
+              'Không thể lưu thiệp lên máy chủ sau khi đổi đường dẫn tự động do lỗi kết nối. Dữ liệu nháp vẫn được giữ nguyên — vui lòng bấm Thử lại.'
+            );
           }
         } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
           throw new Error(err.message);
-        }
-        // Retail-exclusive templates MUST be verified & saved by the server — never fake-publish locally!
-        if (requiresRetailPurchase && !savedToServer) {
+        } else {
           throw new Error(
-            err instanceof Error
-              ? err.message
-              : 'Không thể xác thực quyền sở hữu mẫu thiệp bán lẻ với máy chủ. Vui lòng thử lại sau ít giây.'
+            requiresRetailPurchase
+              ? 'Không thể xác thực quyền sở hữu mẫu thiệp bán lẻ với máy chủ. Vui lòng thử lại sau ít giây.'
+              : 'Không thể kết nối máy chủ để xuất bản thiệp. Dữ liệu nháp vẫn an toàn trên thiết bị — vui lòng kiểm tra mạng và bấm Thử lại.'
           );
         }
       }
 
-      publishedCard = normalizeCardData(publishedCard);
-      setDraft(publishedCard);
+      if (!savedToServer || !publishedCard) {
+        throw new Error('Xuất bản chưa hoàn tất trên máy chủ. Vui lòng thử lại.');
+      }
+
+      const normalizedPublished = normalizeCardData(publishedCard);
+      setDraft(normalizedPublished);
       setCards((prev) => ({
         ...prev,
-        [publishedCard.slug]: publishedCard,
+        [normalizedPublished.slug]: normalizedPublished,
       }));
 
-      return { ...publishedCard, savedToServer };
+      return { ...normalizedPublished, savedToServer: true };
     },
     [draft, isAuthenticated, planTier, hasPurchasedRetailTemplate]
   );
 
   const getCardBySlug = useCallback(
     (slug: string): WeddingCardData | undefined => {
-      return cards[slug];
+      return cards[slug] || publicCardCache[slug];
     },
-    [cards]
+    [cards, publicCardCache]
   );
 
   const syncCardFeedback = useCallback(async (slug: string): Promise<void> => {
@@ -616,40 +931,66 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  const loadPublicCard = useCallback(async (slug: string): Promise<WeddingCardData | undefined> => {
-    try {
-      const [remoteCard, remoteRsvps, remoteWishes] = await Promise.all([
-        apiClient.getPublicCardBySlug(slug).catch(() => null),
-        apiClient.listRsvpsForCard(slug).catch(() => null),
-        apiClient.listWishesForCard(slug).catch(() => null),
-      ]);
+  const loadPublicCard = useCallback(
+    async (
+      slug: string,
+      options?: { throwOnError?: boolean }
+    ): Promise<WeddingCardData | undefined> => {
+      try {
+        const [cardResult, remoteRsvps, remoteWishes] = await Promise.all([
+          apiClient.getPublicCardBySlug(slug).then(
+            (card) => ({ ok: true as const, card }),
+            (err) => ({ ok: false as const, err })
+          ),
+          apiClient.listRsvpsForCard(slug).catch(() => null),
+          apiClient.listWishesForCard(slug).catch(() => null),
+        ]);
 
-      if (Array.isArray(remoteRsvps)) {
-        const cleanRsvps = remoteRsvps.filter((r) => !isLegacyMockRsvp(r));
-        setRsvps((prev) => {
-          const others = prev.filter((r) => r.slug !== slug);
-          return [...cleanRsvps, ...others];
-        });
-      }
+        if (Array.isArray(remoteRsvps)) {
+          const cleanRsvps = remoteRsvps.filter((r) => !isLegacyMockRsvp(r));
+          setRsvps((prev) => {
+            const others = prev.filter((r) => r.slug !== slug);
+            return [...cleanRsvps, ...others];
+          });
+        }
 
-      if (Array.isArray(remoteWishes)) {
-        const cleanWishes = remoteWishes.filter((w) => !isLegacyMockWish(w));
-        setWishes((prev) => {
-          const others = prev.filter((w) => w.slug !== slug);
-          return [...cleanWishes, ...others];
-        });
-      }
+        if (Array.isArray(remoteWishes)) {
+          const cleanWishes = remoteWishes.filter((w) => !isLegacyMockWish(w));
+          setWishes((prev) => {
+            const others = prev.filter((w) => w.slug !== slug);
+            return [...cleanWishes, ...others];
+          });
+        }
 
-      if (remoteCard) {
-        const normalizedRemote = normalizeCardData(remoteCard);
-        setCards((prev) => ({ ...prev, [slug]: normalizedRemote }));
-        return normalizedRemote;
+        if (cardResult.ok && cardResult.card) {
+          const normalizedRemote = normalizeCardData(cardResult.card);
+          // Store in isolated public cache ONLY — never pollute userCards / localStorage
+          setPublicCardCache((prev) => ({ ...prev, [slug]: normalizedRemote }));
+          return normalizedRemote;
+        }
+
+        if (!cardResult.ok) {
+          const err = cardResult.err;
+          if (err instanceof ApiError && err.status === 404) {
+            return undefined;
+          }
+          if (options?.throwOnError) {
+            throw err instanceof Error
+              ? err
+              : new Error('Không thể kết nối máy chủ để tải thiệp cưới.');
+          }
+        }
+      } catch (err) {
+        if (options?.throwOnError) {
+          throw err instanceof Error
+            ? err
+            : new Error('Không thể kết nối máy chủ để tải thiệp cưới.');
+        }
       }
-    } catch {
-      // Fallback to local state
-    }
-    return cardsRef.current[slug];
-  }, []);
+      return publicCardCacheRef.current[slug] || cardsRef.current[slug];
+    },
+    []
+  );
 
   const optimizeImageForUpload = useCallback(
     (
@@ -743,7 +1084,17 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (!file.type.startsWith('image/')) {
           throw new Error('Vui lòng đăng nhập tài khoản trước khi tải nhạc nền lên máy chủ.');
         }
-        const guestOptimized = await optimizeImageForUpload(file, { maxDim: 1200, quality: 0.82 });
+        if (file.type === 'image/gif' && file.size > 1.5 * 1024 * 1024) {
+          throw new Error(
+            'Ảnh động GIF vượt quá 1.5 MB khi chưa đăng nhập (dễ làm đầy bộ nhớ trình duyệt). Vui lòng đăng nhập tài khoản hoặc chọn ảnh nhẹ hơn.'
+          );
+        }
+        const guestOptimized = await optimizeImageForUpload(file, { maxDim: 1000, quality: 0.78 });
+        if (guestOptimized.dataUrl.length > 1.4 * 1024 * 1024) {
+          throw new Error(
+            'Ảnh sau khi nén vẫn còn lớn khi chưa đăng nhập. Vui lòng đăng nhập tài khoản để tải ảnh lên máy chủ miễn phí.'
+          );
+        }
         return guestOptimized.dataUrl;
       }
 
@@ -755,6 +1106,9 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         preparedName = optimized.fileName;
         preparedDataUrl = optimized.dataUrl;
       } else {
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error('Tệp nhạc vượt quá giới hạn tối đa 10 MB.');
+        }
         preparedDataUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -864,6 +1218,8 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         publishDraft,
         getCardBySlug,
         loadPublicCard,
+        storageWarning,
+        clearStorageWarning,
         syncCardFeedback,
         uploadMediaFile,
         submitRsvp,

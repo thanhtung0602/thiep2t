@@ -160,6 +160,26 @@ export const DashboardPage: React.FC = () => {
     return map;
   }, [cardList]);
 
+  const safeDateTimeMs = (raw?: string | null): number => {
+    if (!raw) return 0;
+    const ms = new Date(raw).getTime();
+    return Number.isNaN(ms) ? 0 : ms;
+  };
+
+  const formatViDateSafe = (raw?: string | null): string => {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  };
+
+  const formatViDateTimeSafe = (raw?: string | null): string => {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+  };
+
   const allCardRsvps = useMemo(() => {
     const seen = new Set<string>();
     const combined = cardList.flatMap((c) => getRsvpsBySlug(c.slug));
@@ -169,7 +189,7 @@ export const DashboardPage: React.FC = () => {
         seen.add(r.id);
         return true;
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort((a, b) => safeDateTimeMs(b.createdAt) - safeDateTimeMs(a.createdAt));
   }, [cardList, getRsvpsBySlug]);
 
   const allCardWishes = useMemo(() => {
@@ -181,7 +201,7 @@ export const DashboardPage: React.FC = () => {
         seen.add(w.id);
         return true;
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort((a, b) => safeDateTimeMs(b.createdAt) - safeDateTimeMs(a.createdAt));
   }, [cardList, getWishesBySlug]);
 
   const scopedRsvps = useMemo(() => {
@@ -234,6 +254,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   const handleRefreshFeedback = async () => {
+    if (isRefreshingFeedback) return;
     setIsRefreshingFeedback(true);
     try {
       await refreshUserCards();
@@ -495,9 +516,9 @@ export const DashboardPage: React.FC = () => {
                     {user.email} • {user.phone}
                   </p>
                   <p className="mt-1 text-[11px] text-[#8E847A]">
-                    Ngày tham gia: {new Date(user.createdAt).toLocaleDateString('vi-VN')}
+                    Ngày tham gia: {formatViDateSafe(user.createdAt)}
                     {isVip && vipActivatedAt
-                      ? ` • Kích hoạt VIP: ${new Date(vipActivatedAt).toLocaleString('vi-VN')}`
+                      ? ` • Kích hoạt VIP: ${formatViDateTimeSafe(vipActivatedAt)}`
                       : ''}
                   </p>
                 </div>
@@ -545,9 +566,10 @@ export const DashboardPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#333333]"
+                  disabled={savingProfile}
+                  className="cursor-pointer rounded-xl bg-[#1F1F1F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#333333] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Lưu thay đổi
+                  {savingProfile ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>
               </form>
             )}
@@ -1152,22 +1174,30 @@ export const DashboardPage: React.FC = () => {
                                 </span>
                               </div>
                               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#6B645C]">
-                                {r.phone && (
-                                  <a
-                                    href={`tel:${r.phone}`}
-                                    className="inline-flex items-center gap-1 font-medium text-[#1F1F1F] hover:text-[#C5A059]"
-                                  >
-                                    <Phone className="h-3 w-3 text-[#C5A059]" />
-                                    {r.phone}
-                                  </a>
-                                )}
+                                {r.phone && (() => {
+                                  const safeTel = r.phone.replace(/[^\d+*#-]/g, '');
+                                  return safeTel ? (
+                                    <a
+                                      href={`tel:${safeTel}`}
+                                      className="inline-flex items-center gap-1 font-medium text-[#1F1F1F] hover:text-[#C5A059]"
+                                    >
+                                      <Phone className="h-3 w-3 text-[#C5A059]" />
+                                      {r.phone}
+                                    </a>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 font-medium text-[#6B645C]">
+                                      <Phone className="h-3 w-3 text-[#C5A059]" />
+                                      {r.phone}
+                                    </span>
+                                  );
+                                })()}
                                 {feedbackCardSlug === 'all' && cardTitleBySlug[r.slug] && (
                                   <span className="rounded bg-[#F3ECE7] px-2 py-0.5 text-[10px] font-medium text-[#6B645C]">
                                     Thiệp: {cardTitleBySlug[r.slug]}
                                   </span>
                                 )}
                                 <span className="text-[#8E847A]">
-                                  {new Date(r.createdAt).toLocaleString('vi-VN')}
+                                  {formatViDateTimeSafe(r.createdAt)}
                                 </span>
                               </div>
                             </div>
@@ -1224,7 +1254,7 @@ export const DashboardPage: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-[11px] text-[#8E847A]">
-                            {new Date(w.createdAt).toLocaleString('vi-VN')}
+                            {formatViDateTimeSafe(w.createdAt)}
                           </span>
                           <button
                             type="button"

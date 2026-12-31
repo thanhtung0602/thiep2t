@@ -8,7 +8,10 @@ export function slugifyVietnamese(input: string): string {
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/g, '');
 }
 
 export function buildVietQrUrl(
@@ -18,7 +21,7 @@ export function buildVietQrUrl(
   amount?: number,
   addInfo?: string
 ): string {
-  const cleanAcc = accountNumber.replace(/\s+/g, '');
+  const cleanAcc = accountNumber.replace(/[^a-zA-Z0-9]/g, '');
   const base = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(cleanAcc)}-compact2.png`;
   const params = new URLSearchParams();
   if (amount && amount > 0) {
@@ -34,7 +37,11 @@ export function buildVietQrUrl(
 export function formatRelativeDateVi(isoString: string): string {
   try {
     const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) {
+      return 'Vừa xong';
+    }
     return date.toLocaleDateString('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

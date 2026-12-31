@@ -103,13 +103,29 @@ export function findAutoTextTarget(
   return null;
 }
 
+function escapeCssAttrValue(raw: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(raw);
+  }
+  return raw.replace(/["\\]/g, '\\$&');
+}
+
 function getScopedCandidates(
   root: HTMLElement,
   secEl: HTMLElement | null,
   tag: string
 ): HTMLElement[] {
+  const safeTag = tag.trim().toLowerCase();
+  if (!safeTag || !ALLOWED_TEXT_TAGS.has(safeTag.toUpperCase())) {
+    return [];
+  }
   const scope = secEl && root.contains(secEl) ? secEl : root;
-  const raw = Array.from(scope.querySelectorAll(tag)) as HTMLElement[];
+  let raw: HTMLElement[] = [];
+  try {
+    raw = Array.from(scope.querySelectorAll(safeTag)) as HTMLElement[];
+  } catch {
+    return [];
+  }
   return raw.filter((cand) => {
     if (!isEligibleAutoTextElement(cand)) return false;
     const candSec = cand.closest('[data-card-section]') as HTMLElement | null;
@@ -129,23 +145,44 @@ export function computeAutoTextSlotId(root: HTMLElement, el: HTMLElement): strin
   return `auto:${secKey}:${tag}:${idx}`;
 }
 
-export function resolveAutoTextElement(root: HTMLElement, slotId: string): HTMLElement | null {
-  if (!slotId.startsWith('auto:')) return null;
+export function resolveAutoTextElements(root: HTMLElement, slotId: string): HTMLElement[] {
+  if (!slotId.startsWith('auto:')) return [];
   const parts = slotId.split(':');
-  if (parts.length < 4) return null;
+  if (parts.length !== 4) return [];
   const secKey = parts[1];
-  const tag = parts[2];
+  const tag = parts[2].trim().toLowerCase();
   const idx = Number(parts[3]);
-  if (!Number.isInteger(idx) || idx < 0) return null;
+  if (!secKey || !ALLOWED_TEXT_TAGS.has(tag.toUpperCase()) || !Number.isInteger(idx) || idx < 0) {
+    return [];
+  }
 
-  const secEl =
-    secKey === 'root'
-      ? null
-      : (root.querySelector(`[data-card-section="${secKey}"]`) as HTMLElement | null);
-  if (secKey !== 'root' && !secEl) return null;
+  if (secKey === 'root') {
+    const candidates = getScopedCandidates(root, null, tag);
+    return candidates[idx] ? [candidates[idx]] : [];
+  }
 
-  const candidates = getScopedCandidates(root, secEl, tag);
-  return candidates[idx] || null;
+  let sections: HTMLElement[] = [];
+  try {
+    sections = Array.from(
+      root.querySelectorAll(`[data-card-section="${escapeCssAttrValue(secKey)}"]`)
+    ) as HTMLElement[];
+  } catch {
+    return [];
+  }
+  if (sections.length === 0) return [];
+
+  const matched: HTMLElement[] = [];
+  for (const secEl of sections) {
+    const candidates = getScopedCandidates(root, secEl, tag);
+    if (candidates[idx]) {
+      matched.push(candidates[idx]);
+    }
+  }
+  return matched;
+}
+
+export function resolveAutoTextElement(root: HTMLElement, slotId: string): HTMLElement | null {
+  return resolveAutoTextElements(root, slotId)[0] || null;
 }
 
 function resetAutoElementDom(el: HTMLElement, restoreText = true) {
@@ -377,11 +414,11 @@ export function useAutoTextSync(
       }
     }
 
-    // Apply all current `auto:*` overrides
+    // Apply all current `auto:*` overrides across all matching sections
     for (const [slotId, ov] of Object.entries(map)) {
       if (!slotId.startsWith('auto:') || !ov) continue;
-      const el = resolveAutoTextElement(root, slotId);
-      if (el) {
+      const els = resolveAutoTextElements(root, slotId);
+      for (const el of els) {
         applyAutoOverrideToDom(el, slotId, ov, syncKeyChanged);
       }
     }
@@ -470,6 +507,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
   const hoveredElRef = useRef<HTMLElement | null>(null);
   const lastHandledDownAtRef = useRef<number>(0);
   const tapCleanupRef = useRef<(() => void) | null>(null);
+  const activeGestureCleanupRef = useRef<(() => void) | null>(null);
   const controlsRef = useRef(controls);
   controlsRef.current = controls;
 
@@ -477,6 +515,8 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
     return () => {
       tapCleanupRef.current?.();
       tapCleanupRef.current = null;
+      activeGestureCleanupRef.current?.();
+      activeGestureCleanupRef.current = null;
     };
   }, []);
 
@@ -664,16 +704,22 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         autoScroller.updatePointer(mv.clientX, mv.clientY);
         applyPointer(mv.clientX, mv.clientY);
       };
-      const onEnd = () => {
+      const cleanupGesture = () => {
         autoScroller.stop();
         if (rafId !== null) window.cancelAnimationFrame(rafId);
         targetEl.style.willChange = '';
         if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
-        setDragging(false);
-        setSnappedCenter(false);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
+        if (activeGestureCleanupRef.current === cleanupGesture) {
+          activeGestureCleanupRef.current = null;
+        }
+      };
+      const onEnd = () => {
+        cleanupGesture();
+        setDragging(false);
+        setSnappedCenter(false);
         if (moved) {
           lastHandledDownAtRef.current = Date.now();
           controlsRef.current?.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
@@ -682,6 +728,8 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
         }
       };
 
+      activeGestureCleanupRef.current?.();
+      activeGestureCleanupRef.current = cleanupGesture;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onEnd);
       window.addEventListener('pointercancel', onEnd);
@@ -863,7 +911,7 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       applyPointer(mv.clientX, mv.clientY);
     };
 
-    const onEnd = () => {
+    const cleanupGesture = () => {
       autoScroller.stop();
       if (options?.captureTarget && options.pointerId !== undefined) {
         try {
@@ -877,12 +925,19 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetEl) targetEl.style.willChange = '';
       if (selectedBoxRef.current) selectedBoxRef.current.style.transform = '';
-      setDragging(false);
-      setSnappedCenter(false);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (activeGestureCleanupRef.current === cleanupGesture) {
+        activeGestureCleanupRef.current = null;
+      }
+    };
+
+    const onEnd = () => {
+      cleanupGesture();
+      setDragging(false);
+      setSnappedCenter(false);
       if (moved) {
         lastHandledDownAtRef.current = Date.now();
         controls.onUpdate(slotId, { offsetX: liveX, offsetY: liveY });
@@ -891,6 +946,8 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       }
     };
 
+    activeGestureCleanupRef.current?.();
+    activeGestureCleanupRef.current = cleanupGesture;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     window.addEventListener('pointercancel', onEnd);
@@ -1002,18 +1059,27 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (rafId === null) rafId = window.requestAnimationFrame(flushScale);
     };
 
-    const onEnd = () => {
+    const cleanupGesture = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetEl) targetEl.style.willChange = '';
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (activeGestureCleanupRef.current === cleanupGesture) {
+        activeGestureCleanupRef.current = null;
+      }
+    };
+
+    const onEnd = () => {
+      cleanupGesture();
       if (liveScale !== baseScale) {
         controls.onUpdate(selectedSlotId, { scale: liveScale });
       }
     };
 
+    activeGestureCleanupRef.current?.();
+    activeGestureCleanupRef.current = cleanupGesture;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     window.addEventListener('pointercancel', onEnd);
@@ -1072,18 +1138,27 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (rafId === null) rafId = window.requestAnimationFrame(flushWidth);
     };
 
-    const onEnd = () => {
+    const cleanupGesture = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      setResizingWidth(null);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (activeGestureCleanupRef.current === cleanupGesture) {
+        activeGestureCleanupRef.current = null;
+      }
+    };
+
+    const onEnd = () => {
+      cleanupGesture();
+      setResizingWidth(null);
       lastHandledDownAtRef.current = Date.now();
       controls.onUpdate(slotId, { widthPx: liveWidth, singleLine: false });
       window.requestAnimationFrame(() => refreshSelectedBox());
     };
 
+    activeGestureCleanupRef.current?.();
+    activeGestureCleanupRef.current = cleanupGesture;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     window.addEventListener('pointercancel', onEnd);
@@ -1128,19 +1203,28 @@ export const UniversalTextEditLayer: React.FC<UniversalTextEditLayerProps> = ({
       if (rafId === null) rafId = window.requestAnimationFrame(flushRot);
     };
 
-    const onEnd = () => {
+    const cleanupGesture = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (targetEl) targetEl.style.willChange = '';
-      setRotatingAngle(null);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('touchmove', preventTouchScroll);
+      if (activeGestureCleanupRef.current === cleanupGesture) {
+        activeGestureCleanupRef.current = null;
+      }
+    };
+
+    const onEnd = () => {
+      cleanupGesture();
+      setRotatingAngle(null);
       if (liveAngle !== baseRotation) {
         controls.onUpdate(selectedSlotId, { rotation: liveAngle });
       }
     };
 
+    activeGestureCleanupRef.current?.();
+    activeGestureCleanupRef.current = cleanupGesture;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     window.addEventListener('pointercancel', onEnd);

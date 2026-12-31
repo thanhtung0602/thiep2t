@@ -1395,7 +1395,7 @@ export const ContactPage: React.FC = () => {
   usePageSeo({
     title: 'Liên Hệ & Hỗ Trợ Khách Hàng — Thiệp 2T',
     description:
-      'Liên hệ chủ sở hữu Thiệp 2T (thiep2t.id.vn) qua email lienhe@thiep2t.id.vn hoặc điện thoại/Zalo 0902185697 để được hỗ trợ thiết kế thiệp cưới online, kích hoạt VIP và giải đáp thắc mắc.',
+      'Liên hệ chủ sở hữu Thiệp 2T (thiep2t.id.vn) qua email lienhe@thiep2t.id.vn hoặc điện thoại 0902185697 để được hỗ trợ thiết kế thiệp cưới online, kích hoạt VIP và giải đáp thắc mắc.',
     canonicalPath: '/lien-he',
   });
 
@@ -1489,7 +1489,7 @@ export const ContactPage: React.FC = () => {
         <div className="rounded-2xl border border-[#E8D9BF]/75 bg-white/75 p-4">
           <div className="flex items-center gap-2 text-[#8A6522]">
             <Phone className="h-4 w-4" />
-            <span className="text-[11px] font-bold uppercase tracking-wider">Điện thoại / Zalo</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider">Điện thoại</span>
           </div>
           <p className="mt-2 font-semibold text-[#1E1713]">
             <a href={`tel:${OWNER_INFO.phone}`} className="hover:text-[#8A6522]">
@@ -1550,7 +1550,7 @@ export const ContactPage: React.FC = () => {
           </label>
 
           <label className="block space-y-1">
-            <span className="text-xs font-semibold text-[#3E342E]">Email hoặc số Zalo liên hệ *</span>
+            <span className="text-xs font-semibold text-[#3E342E]">Email hoặc số điện thoại liên hệ *</span>
             <input
               type="text"
               required

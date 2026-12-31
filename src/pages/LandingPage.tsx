@@ -199,7 +199,7 @@ const COUPLE_TESTIMONIALS: TestimonialItem[] = [
     monogram: "Đ·N",
     couple: "Đức Anh & Ngọc Hân",
     eventMeta: "Lễ Vu Quy · Hà Nội",
-    templateTag: "Mẫu Miễn Phí T2T-001",
+    templateTag: "Mẫu Miễn Phí",
     quote:
       "Bất ngờ vì ngay cả các mẫu miễn phí cũng được trau chuốt rất tinh tế, có sẵn lì xì VietQR tách riêng hai họ và nút lưu ngày cưới vào lịch. Bạn bè ở xa gửi lời chúc phúc trên thiệp đọc rất ấm lòng.",
   },
@@ -1450,7 +1450,11 @@ export const LandingPage: React.FC = () => {
                     Bắt đầu miễn phí
                   </Link>
                   <Link
-                    to={`/cuoi/${FULL_TEMPLATE_CATALOG[0]?.slug || "hoang-nam-minh-anh"}?tier=free&mau=1`}
+                    to={`/cuoi/${
+                      FULL_TEMPLATE_CATALOG.find(
+                        (tpl) => !tpl.isVip && !(tpl.retailPriceVnd && tpl.retailPriceVnd > 0)
+                      )?.slug || "hoang-nam-minh-anh"
+                    }?tier=free&mau=1`}
                     className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-xs font-semibold text-[#4B3D32] underline-offset-4 hover:text-[#211914] hover:underline"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />

@@ -78,12 +78,12 @@ export function splitCouplePairText(rawText: string): [string, string] | null {
     .replace(/\s*[•·|]\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!cleaned || cleaned.length > 88) return null;
+  if (!cleaned || cleaned.length > 130) return null;
 
   const parts = cleaned.split(COUPLE_SEP_REGEX).map((p) => p.trim()).filter(Boolean);
-  if (parts.length === 2 && parts[0].length <= 42 && parts[1].length <= 42) {
-    // Reject obvious non-name strings (sentences, URLs, phone numbers, dates)
-    if (/\d{4}|https?:|@|\./.test(parts[0]) || /\d{4}|https?:|@|\./.test(parts[1])) {
+  if (parts.length === 2 && parts[0].length <= 60 && parts[1].length <= 60) {
+    // Reject obvious non-name strings (4-digit years, URLs, emails) while allowing abbreviation dots ("Mr. Nam", "T. Anh")
+    if (/\d{4}|https?:|@/.test(parts[0]) || /\d{4}|https?:|@/.test(parts[1])) {
       return null;
     }
     return [parts[0], parts[1]];

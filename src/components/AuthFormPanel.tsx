@@ -247,7 +247,7 @@ export const AuthFormPanel: React.FC<AuthFormPanelProps> = ({
                 type="button"
                 onClick={() =>
                   setInfoMsg(
-                    'Vui lòng liên hệ hỗ trợ Zalo hoặc chuyển sang tab Đăng ký miễn phí để tạo tài khoản mới.'
+                    'Vui lòng liên hệ hỗ trợ qua email lienhe@thiep2t.id.vn hoặc chuyển sang tab Đăng ký miễn phí để tạo tài khoản mới.'
                   )
                 }
                 className="cursor-pointer text-[11px] font-medium text-[#8F6E2C] hover:underline"

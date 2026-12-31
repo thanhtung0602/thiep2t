@@ -75,7 +75,11 @@ export const DigitalGiftModal: React.FC<DigitalGiftModalProps> = ({
       ? buildVietQrUrl(
           currentBank.bankId,
           currentBank.accountNumber,
-          currentBank.accountHolder
+          currentBank.accountHolder,
+          undefined,
+          isBirthday
+            ? `Chuc mung sinh nhat ${groomShortName || ''}`.trim()
+            : 'Mung cuoi tram nam hanh phuc'
         )
       : '';
 

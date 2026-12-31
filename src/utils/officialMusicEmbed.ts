@@ -24,10 +24,10 @@ export function formatSecondsToMmSs(sec: number): string {
 /** Parses YouTube timestamp strings like "52", "52s", "1m15s", "1h2m3s" into seconds. */
 function parseYouTubeTimestampParam(raw?: string | null): number | undefined {
   if (!raw) return undefined;
-  const trimmed = raw.trim().toLowerCase();
+  const trimmed = raw.trim().toLowerCase().replace(/^t=/, '');
   if (/^\d+$/.test(trimmed)) {
     const val = Number(trimmed);
-    return val > 0 && val <= 1800 ? val : undefined;
+    return val > 0 && val <= 3600 ? val : undefined;
   }
   const match = trimmed.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
   if (!match) return undefined;
@@ -35,11 +35,37 @@ function parseYouTubeTimestampParam(raw?: string | null): number | undefined {
   const m = Number(match[2] || 0);
   const s = Number(match[3] || 0);
   const total = h * 3600 + m * 60 + s;
-  return total > 0 && total <= 1800 ? total : undefined;
+  return total > 0 && total <= 3600 ? total : undefined;
+}
+
+/** Extracts an embedded http(s) URL or spotify:track URI from mobile share text (e.g. "Em Đồng Ý https://youtu.be/..."). */
+function extractCandidateMusicUrl(rawInput: string): string {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return '';
+  const spotifyUri = trimmed.match(/spotify:track:[A-Za-z0-9]{22}(?=\s|$)/i);
+  if (spotifyUri) return spotifyUri[0];
+  const urlMatch = trimmed.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/i);
+  if (urlMatch) {
+    return urlMatch[0].replace(/[),.;!?]+$/, '');
+  }
+  const bareHostMatch = trimmed.match(
+    /(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|open\.spotify\.com|play\.spotify\.com|spotify\.link|spoti\.fi)\/[^\s<>"{}|\\^`[\]]+/i
+  );
+  if (bareHostMatch) {
+    return bareHostMatch[0].replace(/[),.;!?]+$/, '');
+  }
+  return trimmed;
+}
+
+/** Detects mobile shortened Spotify share links (spotify.link / spoti.fi) that require browser expansion. */
+export function isShortSpotifyLink(rawInput: string): boolean {
+  const candidate = extractCandidateMusicUrl(rawInput);
+  return /(?:^|\/\/)(?:www\.)?(?:spotify\.link|spoti\.fi)\//i.test(candidate);
 }
 
 /**
- * Parses an official YouTube or Spotify URL (or raw YouTube video ID) into a validated embed descriptor.
+ * Parses an official YouTube or Spotify URL (including mobile share text containing a URL)
+ * into a validated embed descriptor.
  * Accepts:
  *  - https://www.youtube.com/watch?v=VIDEO_ID
  *  - https://youtu.be/VIDEO_ID
@@ -51,21 +77,11 @@ function parseYouTubeTimestampParam(raw?: string | null): number | undefined {
  *  - spotify:track:TRACK_ID
  */
 export function parseOfficialMusicInput(rawInput: string): ParsedOfficialMusicEmbed | null {
-  const trimmed = rawInput.trim();
-  if (!trimmed) return null;
-
-  // Raw 11-char YouTube ID
-  if (YOUTUBE_ID_RE.test(trimmed)) {
-    return {
-      source: 'youtube',
-      youtubeVideoId: trimmed,
-      embedUrl: `https://www.youtube.com/embed/${trimmed}`,
-      canonicalUrl: `https://www.youtube.com/watch?v=${trimmed}`,
-    };
-  }
+  const candidate = extractCandidateMusicUrl(rawInput);
+  if (!candidate) return null;
 
   // spotify:track:ID URI
-  const spotifyUriMatch = trimmed.match(/^spotify:track:([A-Za-z0-9]{22})$/i);
+  const spotifyUriMatch = candidate.match(/^spotify:track:([A-Za-z0-9]{22})$/i);
   if (spotifyUriMatch) {
     const id = spotifyUriMatch[1];
     return {
@@ -76,9 +92,14 @@ export function parseOfficialMusicInput(rawInput: string): ParsedOfficialMusicEm
     };
   }
 
+  // Require an actual URL structure (reject bare 11-char words like "invalidlink" / "wedding2027")
+  if (!/^https?:\/\//i.test(candidate) && !candidate.includes('.') && !candidate.includes('/')) {
+    return null;
+  }
+
   let parsedUrl: URL | null = null;
   try {
-    parsedUrl = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+    parsedUrl = new URL(/^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`);
   } catch {
     return null;
   }
@@ -111,8 +132,11 @@ export function parseOfficialMusicInput(rawInput: string): ParsedOfficialMusicEm
       }
     }
     if (YOUTUBE_ID_RE.test(vid)) {
+      const hashT = parsedUrl.hash
+        ? parsedUrl.hash.replace(/^#/, '').match(/(?:^|&)t=([^&]+)/i)?.[1]
+        : undefined;
       const startSeconds = parseYouTubeTimestampParam(
-        parsedUrl.searchParams.get('t') || parsedUrl.searchParams.get('start')
+        parsedUrl.searchParams.get('t') || parsedUrl.searchParams.get('start') || hashT
       );
       return {
         source: 'youtube',
@@ -127,7 +151,9 @@ export function parseOfficialMusicInput(rawInput: string): ParsedOfficialMusicEm
 
   // Spotify hosts (open.spotify.com/track/... or open.spotify.com/intl-xx/track/... or /embed/track/...)
   if (host === 'open.spotify.com' || host === 'play.spotify.com') {
-    const match = parsedUrl.pathname.match(/\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})/i);
+    const match = parsedUrl.pathname.match(
+      /\/(?:intl-[a-z-]+\/)?(?:embed\/)?track\/([A-Za-z0-9]{22})(?=[/?#]|$)/i
+    );
     if (match && SPOTIFY_TRACK_ID_RE.test(match[1])) {
       const id = match[1];
       return {

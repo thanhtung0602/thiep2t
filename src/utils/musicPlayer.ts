@@ -22,6 +22,7 @@ interface YTPlayerInstance {
   mute?: () => void;
   unMute: () => void;
   setVolume: (vol: number) => void;
+  destroy?: () => void;
 }
 
 interface YTNamespace {
@@ -783,7 +784,16 @@ class RomanticMusicPlayer {
         }
         return;
       } catch {
-        // Fall through to re-init if player frame became detached
+        // Reset broken/detached player state before re-initializing to prevent infinite sync recursion
+        try {
+          this.ytPlayer?.destroy?.();
+        } catch {
+          // Ignore destroy error
+        }
+        this.ytPlayer = null;
+        this.ytReady = false;
+        this.ytLoadedVideoId = null;
+        this.ytLoadedStartSec = 0;
       }
     }
 
@@ -986,6 +996,61 @@ class RomanticMusicPlayer {
     if (ytId) {
       const { start } = this.normalizeClipRange(clip);
       this.createOrUpdateYouTubePlayer(ytId, false, this.sessionToken, start);
+    }
+  }
+
+  /**
+   * Updates clip start/end loop points live while a track is already playing.
+   */
+  public updateClipRange(clip?: MusicClipRange) {
+    const { start, end } = this.normalizeClipRange(clip);
+    this.clipStartSec = start;
+    this.clipEndSec = end;
+    if (!this.isPlaying) return;
+
+    const token = this.sessionToken;
+    if (this.audioEl) {
+      const audio = this.audioEl;
+      audio.loop = start <= 0 && end === null;
+      if (start > 0 || end !== null) {
+        audio.onended = () => {
+          if (token !== this.sessionToken || !this.isPlaying) return;
+          try {
+            audio.currentTime = this.clipStartSec;
+            void audio.play().catch(() => {});
+          } catch {
+            // Ignore loop replay error
+          }
+        };
+      } else {
+        audio.onended = null;
+      }
+      try {
+        if (audio.currentTime < start || (end !== null && audio.currentTime >= end)) {
+          audio.currentTime = start;
+        }
+      } catch {
+        // Ignore seek errors
+      }
+    } else if (this.ytActive && this.ytPlayer && this.ytReady) {
+      try {
+        const cur = this.ytPlayer.getCurrentTime?.();
+        if (
+          typeof cur === 'number' &&
+          Number.isFinite(cur) &&
+          (cur < start || (end !== null && cur >= end))
+        ) {
+          this.ytPlayer.seekTo(start, true);
+        }
+      } catch {
+        // Ignore YT seek error
+      }
+    }
+
+    if (end !== null) {
+      this.armClipLoopWatcher(token);
+    } else {
+      this.clearClipWatcher();
     }
   }
 
@@ -1430,10 +1495,13 @@ class RomanticMusicPlayer {
             },
             { once: true }
           );
+        }
+
+        if (clipStart > 0 || clipEnd !== null) {
           audio.onended = () => {
             if (token !== this.sessionToken || !this.isPlaying) return;
             try {
-              audio.currentTime = clipStart;
+              audio.currentTime = this.clipStartSec;
               void audio.play().catch(() => {});
             } catch {
               // Ignore loop replay error
@@ -1441,9 +1509,12 @@ class RomanticMusicPlayer {
           };
         }
 
-        audio.onerror = () => {
-          if (token !== this.sessionToken) return;
-          // Offline/network fallback to built-in wedding piano if MP3 fails to load
+        let fellBack = false;
+        const triggerSynthFallback = () => {
+          if (fellBack || token !== this.sessionToken) return;
+          fellBack = true;
+          audio.onerror = null;
+          audio.onended = null;
           this.audioEl = null;
           this.startSynthLoop(
             TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory',
@@ -1452,11 +1523,15 @@ class RomanticMusicPlayer {
           );
         };
 
+        audio.onerror = () => {
+          triggerSynthFallback();
+        };
+
         const playPromise = audio.play();
         if (playPromise && typeof playPromise.then === 'function') {
           void playPromise
             .then(() => {
-              if (token !== this.sessionToken) {
+              if (token !== this.sessionToken || fellBack) {
                 try {
                   audio.pause();
                   audio.currentTime = 0;
@@ -1482,26 +1557,22 @@ class RomanticMusicPlayer {
               this.notifyListeners();
             })
             .catch((err: unknown) => {
-              if (token !== this.sessionToken) return;
+              if (token !== this.sessionToken || fellBack) return;
               const errName =
                 err && typeof err === 'object' && 'name' in err
                   ? String((err as { name?: string }).name)
                   : '';
               if (autoMode && errName === 'NotAllowedError') {
                 // Browser blocked initial autoplay; wait for first touch/click anywhere
+                audio.onerror = null;
                 this.audioEl = null;
                 this.isPlaying = false;
                 this.notifyListeners();
                 this.armPendingAutoPlay(trackId, customAudioUrl, undefined, clip);
                 return;
               }
-              // URL invalid or offline -> fall back cleanly to built-in track
-              this.audioEl = null;
-              this.startSynthLoop(
-                TRACK_ARRANGEMENTS[trackId] ? trackId : 'canon-ivory',
-                token,
-                autoMode
-              );
+              // URL invalid or offline -> fall back cleanly ONCE to built-in track
+              triggerSynthFallback();
             });
         } else {
           this.isPlaying = true;

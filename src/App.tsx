@@ -60,8 +60,17 @@ const AboutPage = lazyWithRetry(() =>
 const PrivacyPolicyPage = lazyWithRetry(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.PrivacyPolicyPage }))
 );
+const ComplaintPolicyPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.ComplaintPolicyPage }))
+);
+const PricingPolicyPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.PricingPolicyPage }))
+);
 const PaymentPolicyPage = lazyWithRetry(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.PaymentPolicyPage }))
+);
+const ServiceLimitationsPage = lazyWithRetry(() =>
+  import('./pages/InfoPages').then((m) => ({ default: m.ServiceLimitationsPage }))
 );
 const RefundPolicyPage = lazyWithRetry(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.RefundPolicyPage }))
@@ -161,7 +170,10 @@ export const App: React.FC = () => {
                 <Route path="/cuoi/:slug" element={<PublicInvitationPage />} />
                 <Route path="/gioi-thieu" element={<AboutPage />} />
                 <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
-                <Route path="/quy-dinh-thanh-toan" element={<PaymentPolicyPage />} />
+                <Route path="/giai-quyet-khieu-nai" element={<ComplaintPolicyPage />} />
+                <Route path="/chinh-sach-gia" element={<PricingPolicyPage />} />
+                <Route path="/chinh-sach-thanh-toan" element={<PaymentPolicyPage />} />
+                <Route path="/dieu-kien-han-che-dich-vu" element={<ServiceLimitationsPage />} />
                 <Route path="/chinh-sach-hoan-tien" element={<RefundPolicyPage />} />
                 <Route path="/dieu-khoan-su-dung" element={<TermsOfServicePage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
@@ -169,8 +181,17 @@ export const App: React.FC = () => {
                 <Route path="/privacy-policy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
                 <Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
                 <Route path="/bao-mat-thong-tin" element={<Navigate to="/chinh-sach-bao-mat" replace />} />
-                <Route path="/payment-policy" element={<Navigate to="/quy-dinh-thanh-toan" replace />} />
-                <Route path="/thanh-toan" element={<Navigate to="/quy-dinh-thanh-toan" replace />} />
+                <Route path="/khieu-nai" element={<Navigate to="/giai-quyet-khieu-nai" replace />} />
+                <Route path="/phan-anh-khieu-nai" element={<Navigate to="/giai-quyet-khieu-nai" replace />} />
+                <Route path="/chinh-sach-khieu-nai" element={<Navigate to="/giai-quyet-khieu-nai" replace />} />
+                <Route path="/bang-gia-dich-vu" element={<Navigate to="/chinh-sach-gia" replace />} />
+                <Route path="/pricing-policy" element={<Navigate to="/chinh-sach-gia" replace />} />
+                <Route path="/quy-dinh-thanh-toan" element={<Navigate to="/chinh-sach-thanh-toan" replace />} />
+                <Route path="/payment-policy" element={<Navigate to="/chinh-sach-thanh-toan" replace />} />
+                <Route path="/thanh-toan" element={<Navigate to="/chinh-sach-thanh-toan" replace />} />
+                <Route path="/han-che-dich-vu" element={<Navigate to="/dieu-kien-han-che-dich-vu" replace />} />
+                <Route path="/dieu-kien-cung-cap-dich-vu" element={<Navigate to="/dieu-kien-han-che-dich-vu" replace />} />
+                <Route path="/cung-cap-dich-vu-va-hoan-tien" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
                 <Route path="/refund-policy" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
                 <Route path="/hoan-tien" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />
                 <Route path="/huy-dich-vu" element={<Navigate to="/chinh-sach-hoan-tien" replace />} />

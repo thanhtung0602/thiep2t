@@ -1756,6 +1756,38 @@ export const LandingPage: React.FC = () => {
                 {FULL_TEMPLATE_CATALOG.length} mẫu thiệp tinh tuyển, 50+ kiểu mở
                 thiệp nghệ thuật &amp; 30 kiểu Album ảnh cưới 3D.
               </p>
+
+              {/* Khối thông tin định danh chủ sở hữu website theo quy định TMĐT */}
+              <div className="mx-auto mt-4 max-w-md space-y-1 border-t border-[#E5DACB]/80 pt-3.5 text-[11.5px] leading-relaxed text-[#4B3F35] sm:mx-0">
+                <p>
+                  <span className="font-semibold text-[#231B16]">Chủ sở hữu:</span>{" "}
+                  Lê Thanh Tùng
+                </p>
+                <p>
+                  <span className="font-semibold text-[#231B16]">Địa chỉ:</span>{" "}
+                  Khu 7, thị trấn Mường Tè, Mường Tè, Lai Châu
+                </p>
+                <p>
+                  <span className="font-semibold text-[#231B16]">Điện thoại:</span>{" "}
+                  <a
+                    href="tel:0902185697"
+                    className="transition hover:text-[#8C6A2D]"
+                  >
+                    0902185697
+                  </a>
+                </p>
+                <p>
+                  <span className="font-semibold text-[#231B16]">Email:</span>{" "}
+                  <a
+                    href="mailto:lienhe@thiep2t.id.vn"
+                    className="transition hover:text-[#8C6A2D]"
+                  >
+                    lienhe@thiep2t.id.vn
+                  </a>
+                </p>
+                {/* [BỘ CÔNG THƯƠNG] Gắn mã nhúng logo "Đã thông báo Bộ Công Thương" từ online.gov.vn tại đây sau khi hồ sơ được duyệt */}
+              </div>
+
               <div className="mt-4 flex items-center justify-center gap-2 sm:justify-start">
                 <Link
                   to="/lien-he"
@@ -1770,7 +1802,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <nav aria-label="Khám phá Thiệp 2T" className="lg:col-span-4">
+            <nav aria-label="Khám phá Thiệp 2T" className="lg:col-span-3">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#8C6A2D]">
                 Khám phá
               </p>
@@ -1821,7 +1853,7 @@ export const LandingPage: React.FC = () => {
               </ul>
             </nav>
 
-            <nav aria-label="Thông tin và chính sách" className="lg:col-span-3">
+            <nav aria-label="Thông tin và chính sách" className="lg:col-span-4">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#8C6A2D]">
                 Thông tin &amp; Chính sách
               </p>
@@ -1839,15 +1871,39 @@ export const LandingPage: React.FC = () => {
                     to="/chinh-sach-bao-mat"
                     className="transition hover:text-[#8C6A2D]"
                   >
-                    Bảo mật thông tin
+                    Chính sách bảo mật
                   </Link>
                 </li>
                 <li>
                   <Link
-                    to="/quy-dinh-thanh-toan"
+                    to="/giai-quyet-khieu-nai"
                     className="transition hover:text-[#8C6A2D]"
                   >
-                    Quy định thanh toán
+                    Giải quyết phản ánh &amp; khiếu nại
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/chinh-sach-gia"
+                    className="transition hover:text-[#8C6A2D]"
+                  >
+                    Chính sách giá
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/chinh-sach-thanh-toan"
+                    className="transition hover:text-[#8C6A2D]"
+                  >
+                    Chính sách thanh toán
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/dieu-kien-han-che-dich-vu"
+                    className="transition hover:text-[#8C6A2D]"
+                  >
+                    Điều kiện &amp; hạn chế dịch vụ
                   </Link>
                 </li>
                 <li>
@@ -1855,7 +1911,7 @@ export const LandingPage: React.FC = () => {
                     to="/chinh-sach-hoan-tien"
                     className="transition hover:text-[#8C6A2D]"
                   >
-                    Hoàn tiền &amp; Hủy dịch vụ
+                    Cung cấp, chấm dứt dịch vụ &amp; hoàn tiền
                   </Link>
                 </li>
                 <li>
@@ -1878,40 +1934,11 @@ export const LandingPage: React.FC = () => {
             </nav>
           </div>
 
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#E7DEC9] pt-6 text-[11px] text-[#6B5B4A] sm:flex-row">
+          <div className="mt-8 flex flex-col items-center justify-center border-t border-[#E7DEC9] pt-6 text-center text-[11px] text-[#6B5B4A]">
             <span>
-              © {new Date().getFullYear()} Thiệp 2T (thiep2t.id.vn) — Chúc Mừng
-              Năm Mới 2027 · Gửi trọn yêu thương ngày chung đôi.
+              © 2026 Thiệp 2T (thiep2t.id.vn) — Gửi trọn yêu thương ngày chung
+              đôi.
             </span>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-              <Link
-                to="/chinh-sach-bao-mat"
-                className="transition hover:text-[#8C6A2D]"
-              >
-                Bảo mật thông tin
-              </Link>
-              <Link
-                to="/quy-dinh-thanh-toan"
-                className="transition hover:text-[#8C6A2D]"
-              >
-                Quy định thanh toán
-              </Link>
-              <Link
-                to="/chinh-sach-hoan-tien"
-                className="transition hover:text-[#8C6A2D]"
-              >
-                Hoàn tiền &amp; Hủy dịch vụ
-              </Link>
-              <Link
-                to="/dieu-khoan-su-dung"
-                className="transition hover:text-[#8C6A2D]"
-              >
-                Điều khoản sử dụng
-              </Link>
-              <Link to="/lien-he" className="transition hover:text-[#8C6A2D]">
-                Liên hệ
-              </Link>
-            </div>
           </div>
         </div>
       </footer>

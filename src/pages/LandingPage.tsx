@@ -36,7 +36,6 @@ import {
   NewYear2027GreetingCard,
 } from "../components/NewYear2027Banner";
 import {
-  NewYear2027AmbientPetals,
   NewYear2027AtmosphereToggle,
   NewYear2027MusicButton,
   NewYear2027Overlay,
@@ -103,6 +102,7 @@ const EDITORIAL_SERIF_STYLE = {
 } as const;
 
 const NY2027_ATMOSPHERE_PREF_KEY = "thiep2t_ny2027_atmosphere_static";
+const NY2027_FW_SOUND_PREF_KEY = "thiep2t_ny2027_fw_sound_muted";
 
 interface TestimonialItem {
   monogram: string;
@@ -162,12 +162,40 @@ export const LandingPage: React.FC = () => {
       return true;
     }
   });
+  const [fireworkSoundEnabled, setFireworkSoundEnabled] = useState<boolean>(
+    () => {
+      if (typeof window === "undefined") return true;
+      try {
+        return window.sessionStorage.getItem(NY2027_FW_SOUND_PREF_KEY) !== "1";
+      } catch {
+        return true;
+      }
+    },
+  );
 
   const handleToggleAtmosphere = () => {
     setAtmosphereEnabled((prev) => {
       const next = !prev;
       try {
-        window.sessionStorage.setItem(NY2027_ATMOSPHERE_PREF_KEY, next ? "0" : "1");
+        window.sessionStorage.setItem(
+          NY2027_ATMOSPHERE_PREF_KEY,
+          next ? "0" : "1",
+        );
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+  };
+
+  const handleToggleFireworkSound = () => {
+    setFireworkSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.sessionStorage.setItem(
+          NY2027_FW_SOUND_PREF_KEY,
+          next ? "0" : "1",
+        );
       } catch {
         // Ignore storage error
       }
@@ -360,10 +388,11 @@ export const LandingPage: React.FC = () => {
         )}
       </div>
 
-      {/* GENTLE VIEWPORT-EDGE FALLING PEACH BLOSSOM PETALS (Non-obstructive, toggleable & reduced-motion aware) */}
+      {/* FULL-VIEWPORT REALISTIC 2027 FIREWORKS + FALLING PEACH PETALS + AUDIO ENGINE */}
       {ENABLE_NEW_YEAR_2027_THEME && (
-        <NewYear2027AmbientPetals
+        <NewYear2027Overlay
           enabled={atmosphereEnabled}
+          soundEnabled={fireworkSoundEnabled}
           reducedMotion={Boolean(prefersReducedMotion)}
         />
       )}
@@ -620,14 +649,6 @@ export const LandingPage: React.FC = () => {
       <main className="relative z-10">
         {/* 2. EDITORIAL SPLIT-STAGE FROSTED GLASS HERO OVER SCENIC BACKDROP (100dvh-aware) */}
         <section className="relative flex min-h-[calc(100dvh-5.5rem)] items-center overflow-hidden bg-transparent pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
-          {/* Hero-Scoped Realistic Peach Petals + Celebratory 2027 Fireworks Canvas */}
-          {ENABLE_NEW_YEAR_2027_THEME && (
-            <NewYear2027Overlay
-              enabled={atmosphereEnabled}
-              reducedMotion={Boolean(prefersReducedMotion)}
-            />
-          )}
-
           {/* REAL PHOTOGRAPHED OVERHANGING NHẬT TÂN PEACH BLOSSOM BRANCHES & SILK LANTERNS (Top Canopy Frame) */}
           {ENABLE_NEW_YEAR_2027_THEME && (
             <div
@@ -676,14 +697,16 @@ export const LandingPage: React.FC = () => {
           )}
 
           <div className="relative z-20 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
-            {/* Festive Controls: Interactive Fireworks Trigger + Static/Motion Toggle */}
+            {/* Festive Controls: Interactive Fireworks Trigger + Sound Toggle + Static/Motion Toggle */}
             {ENABLE_NEW_YEAR_2027_THEME && (
               <div className="mb-5 flex justify-center sm:mb-6">
                 <NewYear2027AtmosphereToggle
                   enabled={atmosphereEnabled}
+                  soundEnabled={fireworkSoundEnabled}
                   reducedMotion={Boolean(prefersReducedMotion)}
                   onToggle={handleToggleAtmosphere}
-                  onTriggerFireworks={() => triggerNewYear2027Fireworks(4)}
+                  onToggleSound={handleToggleFireworkSound}
+                  onTriggerFireworks={() => triggerNewYear2027Fireworks(7)}
                 />
               </div>
             )}

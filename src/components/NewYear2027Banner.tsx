@@ -259,7 +259,7 @@ export const NewYear2027GreetingCard: React.FC<NewYear2027GreetingCardProps> =
 
     const handleDrawBlessing = () => {
       setBlessingIdx((prev) => (prev + 1) % SPRING_BLESSINGS_2027.length);
-      triggerNewYear2027Fireworks(4);
+      triggerNewYear2027Fireworks(7);
     };
 
     return (

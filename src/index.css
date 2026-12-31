@@ -152,9 +152,46 @@
   .ny2027-branch-sway-right,
   .ny2027-lantern-sway,
   .ny2027-lantern-sway-alt,
-  .ny2027-tree-breathe {
+  .ny2027-tree-breathe,
+  .ny2027-disc-spin,
+  .ny2027-eq-bar {
     animation: none !important;
   }
+}
+
+@keyframes ny2027DiscSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ny2027EqPulse {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+.ny2027-disc-spin {
+  animation: ny2027DiscSpin 6s linear infinite;
+}
+
+.ny2027-eq-bar {
+  height: 6px;
+  animation: ny2027EqPulse 0.9s ease-in-out infinite;
+}
+
+.ny2027-eq-bar-2 {
+  animation-delay: 0.25s;
+}
+
+.ny2027-eq-bar-3 {
+  animation-delay: 0.5s;
 }
 
 /* Organic spring breeze motion for realistic photographed Vietnamese peach branches, tree & silk lanterns */

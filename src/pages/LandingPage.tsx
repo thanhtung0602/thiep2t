@@ -38,6 +38,7 @@ import {
 import {
   NewYear2027AmbientPetals,
   NewYear2027AtmosphereToggle,
+  NewYear2027MusicButton,
   NewYear2027Overlay,
   triggerNewYear2027Fireworks,
 } from "../components/NewYear2027Overlay";
@@ -365,6 +366,11 @@ export const LandingPage: React.FC = () => {
           enabled={atmosphereEnabled}
           reducedMotion={Boolean(prefersReducedMotion)}
         />
+      )}
+
+      {/* COMPACT FLOATING "HAPPY NEW YEAR" MUSIC TOGGLE BUTTON (Bottom-left, iOS/Zalo-safe) */}
+      {ENABLE_NEW_YEAR_2027_THEME && (
+        <NewYear2027MusicButton reducedMotion={Boolean(prefersReducedMotion)} />
       )}
 
       {/* SMART VIETNAM-TIME NEW YEAR 2027 ANNOUNCEMENT / COUNTDOWN BAR (Dismissible -> sessionStorage) */}

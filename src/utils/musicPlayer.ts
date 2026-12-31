@@ -589,6 +589,48 @@ const TRACK_ARRANGEMENTS: Record<string, TrackArrangement> = {
       { melody: N.C5, harmony: [N.C4, N.E4, N.G4], duration: 1.1 },
     ],
   },
+
+  // Happy New Year — Warm Concert Piano Fallback (A Major) for New Year 2027 Homepage
+  "ny-happy-new-year": {
+    timbre: "piano",
+    steps: [
+      // Gentle arpeggiated intro
+      { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.48 },
+      { melody: N.Cs5, duration: 0.48 },
+      { melody: N.A4, duration: 0.48 },
+      { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.48 },
+      { melody: N.Cs5, duration: 0.48 },
+      { melody: N.A4, duration: 0.48 },
+      // "Happy New Year, Happy New Year"
+      { melody: N.A4, harmony: [N.A3, N.Cs4, N.E4], duration: 0.42 },
+      { melody: N.Cs5, duration: 0.42 },
+      { melody: N.E5, duration: 0.46 },
+      { melody: N.A5, harmony: [N.A3, N.E4, N.A4], duration: 0.96 },
+      { melody: N.Gs5, harmony: [N.E3, N.B3, N.E4], duration: 0.44 },
+      { melody: N.Fs5, duration: 0.44 },
+      { melody: N.E5, duration: 0.46 },
+      { melody: N.D5, harmony: [N.D3, N.A3, N.D4], duration: 0.96 },
+      // "May we all have a vision now and then"
+      { melody: N.D5, harmony: [N.D3, N.A3, N.Fs4], duration: 0.42 },
+      { melody: N.E5, duration: 0.42 },
+      { melody: N.Fs5, duration: 0.46 },
+      { melody: N.E5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.68 },
+      { melody: N.Cs5, duration: 0.46 },
+      { melody: N.B4, harmony: [N.E3, N.B3, N.Gs4], duration: 0.46 },
+      { melody: N.Cs5, duration: 0.46 },
+      { melody: N.D5, harmony: [N.B3, N.D4, N.Fs4], duration: 0.56 },
+      { melody: N.Cs5, harmony: [N.E3, N.B3, N.E4], duration: 0.56 },
+      { melody: N.B4, duration: 0.92 },
+      // Resolution phrase
+      { melody: N.A4, harmony: [N.A3, N.Cs4, N.E4], duration: 0.44 },
+      { melody: N.Cs5, duration: 0.44 },
+      { melody: N.E5, duration: 0.48 },
+      { melody: N.Fs5, harmony: [N.D3, N.A3, N.D4], duration: 0.72 },
+      { melody: N.E5, harmony: [N.E3, N.B3, N.Gs4], duration: 0.62 },
+      { melody: N.Cs5, harmony: [N.A3, N.Cs4, N.E4], duration: 0.52 },
+      { melody: N.A4, harmony: [N.A3, N.Cs4, N.E4], duration: 1.25 },
+    ],
+  },
 };
 
 export interface MusicClipRange {
@@ -710,6 +752,24 @@ class RomanticMusicPlayer {
     }
   }
 
+  private fallbackFromYouTubeError(failedVideoId?: string | null) {
+    const failedTrack = this.currentTrackId;
+    this.ytActive = false;
+    this.ytLoadedVideoId = null;
+    this.ytLoadedStartSec = 0;
+    if (failedTrack === "ny-happy-new-year") {
+      // Primary ABBA Official Video (3Uo0JAUWijM) -> try Official Lyric Video (6eLnnZnXcX8) once -> then built-in Happy New Year piano
+      if (failedVideoId === "3Uo0JAUWijM") {
+        this.startInternal("ny-happy-new-year", undefined, false, "6eLnnZnXcX8");
+        return;
+      }
+      const token = ++this.sessionToken;
+      this.startSynthLoop("ny-happy-new-year", token, false);
+      return;
+    }
+    this.startInternal("madly-deeply", undefined, false);
+  }
+
   /**
    * If YouTube fails to enter PLAYING state (e.g., restricted VEVO embed, AdBlock filter,
    * or network drop), gracefully retries once during buffering/init before falling back
@@ -751,7 +811,7 @@ class RomanticMusicPlayer {
         this.armYouTubeWatchdog(token, 2);
         return;
       }
-      this.ytActive = false;
+      const failedVid = this.ytLoadedVideoId;
       try {
         this.ytPlayer?.mute?.();
         this.ytPlayer?.pauseVideo?.();
@@ -759,9 +819,7 @@ class RomanticMusicPlayer {
       } catch {
         // Ignore cleanup
       }
-      this.ytLoadedVideoId = null;
-      this.ytLoadedStartSec = 0;
-      this.startInternal("madly-deeply", undefined, false);
+      this.fallbackFromYouTubeError(failedVid);
     }, delayMs);
   }
 
@@ -797,8 +855,7 @@ class RomanticMusicPlayer {
         this.ytPendingAction = null;
         script.remove();
         if (this.ytActive && this.isPlaying) {
-          this.ytActive = false;
-          this.startInternal("madly-deeply", undefined, false);
+          this.fallbackFromYouTubeError(null);
         }
       };
       document.head.appendChild(script);
@@ -1094,13 +1151,11 @@ class RomanticMusicPlayer {
             }
           },
           onError: () => {
-            // If YouTube owner restricted embedding or video is unavailable, fall back cleanly to built-in romantic audio
+            // If YouTube owner restricted embedding or video is unavailable, fall back cleanly
             this.clearYouTubeWatchdog();
             if (!this.ytActive) return;
-            this.ytActive = false;
-            this.ytLoadedVideoId = null;
-            this.ytLoadedStartSec = 0;
-            this.startInternal("madly-deeply", undefined, false);
+            const failedVid = this.ytLoadedVideoId;
+            this.fallbackFromYouTubeError(failedVid);
           },
         },
       });

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from "react";
-import { Pause, Sparkles } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Music2, Pause, Sparkles, VolumeX } from "lucide-react";
+import { musicPlayer } from "../utils/musicPlayer";
 
 const FIREWORK_EVENT_NAME = "thiep2t:ny2027-fireworks";
 
@@ -720,5 +721,180 @@ export const NewYear2027AtmosphereToggle: React.FC<NewYear2027AtmosphereTogglePr
           <span>{enabled ? "Hiệu ứng Xuân: Bật" : "Hiệu ứng Xuân: Tĩnh"}</span>
         </button>
       </div>
+    );
+  });
+
+const NY2027_MUSIC_TRACK_ID = "ny-happy-new-year";
+const NY2027_MUSIC_PRIMARY_YT_ID = "3Uo0JAUWijM"; // ABBA - Happy New Year (Official Video)
+const NY2027_MUSIC_MUTED_KEY = "thiep2t_ny2027_music_muted";
+
+/**
+ * Nút bật/tắt nhạc nền "Happy New Year" nhỏ gọn ở góc trái dưới trang chủ:
+ * - Tự động pre-warm YouTube Player để chạm phát mượt trên iOS Safari & Zalo Webview
+ * - Bắt đầu phát nhẹ ở thao tác chạm/click đầu tiên (trừ khi khách đã chủ động tắt)
+ * - Dừng sạch khi rời khỏi trang chủ để không xung đột với nhạc trong thiệp cưới
+ */
+export const NewYear2027MusicButton: React.FC<{ reducedMotion?: boolean }> =
+  React.memo(({ reducedMotion = false }) => {
+    const [isPlaying, setIsPlaying] = useState<boolean>(
+      () =>
+        musicPlayer.getPlayingState() &&
+        musicPlayer.getCurrentTrackId() === NY2027_MUSIC_TRACK_ID,
+    );
+    const userMutedRef = useRef<boolean>(false);
+
+    useEffect(() => {
+      try {
+        userMutedRef.current =
+          window.sessionStorage.getItem(NY2027_MUSIC_MUTED_KEY) === "1";
+      } catch {
+        userMutedRef.current = false;
+      }
+
+      // Sync React button state with global musicPlayer
+      const unsubscribe = musicPlayer.subscribe((playing, trackId) => {
+        setIsPlaying(playing && trackId === NY2027_MUSIC_TRACK_ID);
+      });
+
+      // Pre-warm official YouTube player silently so first tap / click starts synchronously on iOS
+      if (!userMutedRef.current) {
+        musicPlayer.prepare(
+          NY2027_MUSIC_TRACK_ID,
+          undefined,
+          NY2027_MUSIC_PRIMARY_YT_ID,
+        );
+      }
+
+      const handleFirstInteraction = (ev: Event) => {
+        if (userMutedRef.current) {
+          removeGestureListeners();
+          return;
+        }
+        const target = ev.target as HTMLElement | null;
+        // Let the music button's own onClick handle toggle directly without double-firing
+        if (target?.closest?.("[data-ny-music-toggle='true']")) {
+          removeGestureListeners();
+          return;
+        }
+        removeGestureListeners();
+        if (!musicPlayer.getPlayingState()) {
+          musicPlayer.start(
+            NY2027_MUSIC_TRACK_ID,
+            undefined,
+            NY2027_MUSIC_PRIMARY_YT_ID,
+          );
+        }
+      };
+
+      const removeGestureListeners = () => {
+        window.removeEventListener("pointerdown", handleFirstInteraction, {
+          capture: true,
+        });
+        window.removeEventListener("keydown", handleFirstInteraction, {
+          capture: true,
+        });
+      };
+
+      if (!userMutedRef.current) {
+        window.addEventListener("pointerdown", handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener("keydown", handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+      }
+
+      return () => {
+        removeGestureListeners();
+        unsubscribe();
+        // Stop homepage New Year music cleanly when navigating to Studio or an invitation card
+        if (musicPlayer.getCurrentTrackId() === NY2027_MUSIC_TRACK_ID) {
+          musicPlayer.stop();
+        }
+      };
+    }, []);
+
+    const handleToggleMusic = () => {
+      if (isPlaying) {
+        userMutedRef.current = true;
+        try {
+          window.sessionStorage.setItem(NY2027_MUSIC_MUTED_KEY, "1");
+        } catch {
+          // Ignore storage error
+        }
+        musicPlayer.stop();
+        setIsPlaying(false);
+      } else {
+        userMutedRef.current = false;
+        try {
+          window.sessionStorage.setItem(NY2027_MUSIC_MUTED_KEY, "0");
+        } catch {
+          // Ignore storage error
+        }
+        musicPlayer.start(
+          NY2027_MUSIC_TRACK_ID,
+          undefined,
+          NY2027_MUSIC_PRIMARY_YT_ID,
+        );
+        setIsPlaying(true);
+      }
+    };
+
+    return (
+      <button
+        type="button"
+        data-ny-music-toggle="true"
+        onClick={handleToggleMusic}
+        aria-pressed={isPlaying}
+        aria-label={
+          isPlaying
+            ? "Tắt nhạc nền Happy New Year"
+            : "Bật nhạc nền Happy New Year"
+        }
+        title={
+          isPlaying
+            ? "Đang phát: Happy New Year — Nhấn để tắt"
+            : "Bật nhạc nền Happy New Year"
+        }
+        className={`fixed bottom-[max(1.1rem,env(safe-area-inset-bottom))] left-3.5 z-40 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold shadow-[0_12px_28px_-10px_rgba(74,20,28,0.34)] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] sm:bottom-5 sm:left-5 sm:px-3 ${
+          isPlaying
+            ? "border-[#D8B467]/75 bg-[#7A1E2C]/92 text-[#FAF6F0] hover:bg-[#641622]"
+            : "border-[#C8A25A]/55 bg-[#FAF6F0]/86 text-[#5B4738] hover:border-[#B58E47] hover:bg-white hover:text-[#231B16]"
+        }`}
+      >
+        <span
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+            isPlaying
+              ? "bg-[#FAF6F0]/15 text-[#F5DA95]"
+              : "bg-[#7A1E2C]/10 text-[#7A1E2C]"
+          }`}
+        >
+          {isPlaying ? (
+            <Music2
+              className={`h-3 w-3 ${reducedMotion ? "" : "ny2027-disc-spin"}`}
+              aria-hidden="true"
+            />
+          ) : (
+            <VolumeX className="h-3 w-3" aria-hidden="true" />
+          )}
+        </span>
+
+        {isPlaying && !reducedMotion && (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-3 items-end gap-[2px]"
+          >
+            <span className="ny2027-eq-bar w-[2px] rounded-full bg-[#F5DA95]" />
+            <span className="ny2027-eq-bar ny2027-eq-bar-2 w-[2px] rounded-full bg-[#F5DA95]" />
+            <span className="ny2027-eq-bar ny2027-eq-bar-3 w-[2px] rounded-full bg-[#F5DA95]" />
+          </span>
+        )}
+
+        <span className="hidden max-w-[112px] truncate sm:inline">
+          {isPlaying ? "Happy New Year" : "Nhạc Xuân"}
+        </span>
+      </button>
     );
   });

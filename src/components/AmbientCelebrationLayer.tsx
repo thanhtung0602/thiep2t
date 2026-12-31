@@ -99,29 +99,12 @@ function getPaletteForStyle(
   }
 
   // Bespoke layout-specific atmospheres for richer variety across all 67 templates!
-  // Rich-saturation Metallic Gold Luxury Suites
-  if (coverLayout === 'vn-hoang-gia-do-ruou') {
-    return {
-      primary: 'gold',
-      secondary: 'petal',
-      colors: ['#FBE6A6', '#E5B852', '#FFF4CE', '#FDA4AF', '#D4A03C'],
-      bokehColor: 'rgba(242, 204, 114, 0.44)',
-    };
-  }
   if (coverLayout === 'vn-luc-bao-vang-dong') {
     return {
       primary: 'star',
       secondary: 'leaf',
       colors: ['#F6DF9F', '#DDA95B', '#6EE7B7', '#FFF5D6', '#B9843B'],
       bokehColor: 'rgba(221, 169, 91, 0.4)',
-    };
-  }
-  if (coverLayout === 'vn-hong-dao-anh-nhu') {
-    return {
-      primary: 'petal',
-      secondary: 'gold',
-      colors: ['#F47292', '#FBE2C6', '#F8A5B8', '#E9B59E', '#FFF2E6'],
-      bokehColor: 'rgba(235, 134, 154, 0.38)',
     };
   }
   if (coverLayout === 'vn-hien-dai-ky-uc-film') {
@@ -156,14 +139,6 @@ function getPaletteForStyle(
       bokehColor: 'rgba(220, 196, 148, 0.28)',
     };
   }
-  if (coverLayout === 'vn-kinh-mo-rung-thong') {
-    return {
-      primary: 'leaf',
-      secondary: 'gold',
-      colors: ['#A7C9B5', '#D4E8DC', '#7EA890', '#E6D3A3', '#FFFFFF'],
-      bokehColor: 'rgba(126, 168, 144, 0.28)',
-    };
-  }
   if (coverLayout === 'vn-kinh-mo-hoang-hon') {
     return {
       primary: 'gold',
@@ -178,14 +153,6 @@ function getPaletteForStyle(
       secondary: 'gold',
       colors: ['#FFF9F0', '#F0C8CC', '#DFC085', '#F7E7CE', '#FFFFFF'],
       bokehColor: 'rgba(212, 176, 114, 0.3)',
-    };
-  }
-  if (coverLayout === 'vn-lua-trang-hoa-bi') {
-    return {
-      primary: 'gold',
-      secondary: 'petal',
-      colors: ['#FFFDF8', '#E6CA8E', '#F4EBDA', '#C5A059', '#FFFFFF'],
-      bokehColor: 'rgba(197, 160, 89, 0.28)',
     };
   }
   if (coverLayout === 'vn-thiep-giay-lua-ngoc-trai') {

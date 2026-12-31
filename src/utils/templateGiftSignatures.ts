@@ -680,14 +680,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Thanh Âm Xanh Sứ',
     ctaLabel: 'Mở Hộp Quà Xanh Sứ',
   },
-  'vn-hoang-gia-do-ruou': {
-    vessel: 'red-packet-curved',
-    palette: 'imperial-crimson',
-    motif: 'cloud-filigree',
-    emblem: 'song-hy',
-    titleLabel: 'Hộp Quà Hoàng Gia Đỏ Rượu Vang',
-    ctaLabel: 'Mở Hộp Quà Hoàng Kim',
-  },
   'vn-luc-bao-vang-dong': {
     vessel: 'double-gate-keepsake',
     palette: 'emerald-velvet',
@@ -695,14 +687,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     emblem: 'crown',
     titleLabel: 'Hộp Quà Ngọc Lục Bảo Vàng Đồng',
     ctaLabel: 'Mở Hộp Quà Lục Bảo',
-  },
-  'vn-hong-dao-anh-nhu': {
-    vessel: 'cylindrical-hatbox',
-    palette: 'blush-peony',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Hộp Quà Hồng Đào Ánh Nhũ',
-    ctaLabel: 'Mở Hộp Quà Hồng Đào',
   },
   'vn-hien-dai-ky-uc-film': {
     vessel: 'sliding-drawer-box',
@@ -768,14 +752,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     titleLabel: 'Hộp Quà Tròn Tinh Khôi',
     ctaLabel: 'Mở Hộp Quà Tinh Khôi',
   },
-  'vn-kinh-mo-rung-thong': {
-    vessel: 'cylindrical-hatbox',
-    palette: 'sage-botanical',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Hộp Quà Tròn Rừng Thông',
-    ctaLabel: 'Mở Hộp Quà Rừng Thông',
-  },
   'vn-kinh-mo-hoang-hon': {
     vessel: 'cylindrical-hatbox',
     palette: 'peach-champagne',
@@ -791,14 +767,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     emblem: 'crown',
     titleLabel: 'Hộp Quà Hoàng Gia Thiên Nga',
     ctaLabel: 'Mở Hộp Quà Thiên Nga',
-  },
-  'vn-lua-trang-hoa-bi': {
-    vessel: 'cylindrical-hatbox',
-    palette: 'ivory-champagne',
-    motif: 'botanical-sprig',
-    emblem: 'crown',
-    titleLabel: 'Hộp Quà Lụa Trắng Sáp Vàng',
-    ctaLabel: 'Mở Hộp Quà Sáp Vàng',
   },
   'vn-thiep-giay-lua-ngoc-trai': {
     vessel: 'double-gate-keepsake',
@@ -854,14 +822,6 @@ export const TEMPLATE_GIFT_SIGNATURES: Record<TemplateCoverLayout, TemplateGiftS
     motif: 'botanical-sprig',
     emblem: 'heart',
     titleLabel: 'Phong Bao Hồng Đào Hoa Anemone',
-    ctaLabel: 'Mở Phong Bao Mừng Cưới',
-  },
-  'vn-hong-phan-co-dau-mau-nuoc': {
-    vessel: 'red-packet-diamond',
-    palette: 'blush-peony',
-    motif: 'botanical-sprig',
-    emblem: 'heart',
-    titleLabel: 'Phong Bao Hồng Phấn Màu Nước',
     ctaLabel: 'Mở Phong Bao Mừng Cưới',
   },
   'vn-bao-cuoi-the-wedding-post': {

@@ -15,7 +15,7 @@ export interface ServerRetailTemplateSpec {
 export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> = {
   'flatlay-pearl-couture': {
     id: 'flatlay-pearl-couture',
-    code: 'T2T-023',
+    code: 'T2T-020',
     name: 'Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng',
     amountVnd: 349000,
     aliases: [
@@ -28,7 +28,7 @@ export const RETAIL_TEMPLATE_CATALOG: Record<string, ServerRetailTemplateSpec> =
   },
   'olive-vinyl-botanical': {
     id: 'olive-vinyl-botanical',
-    code: 'T2T-024',
+    code: 'T2T-021',
     name: 'Phong Bì Ô-Liu & Đĩa Than — Botanical Vinyl',
     amountVnd: 139000,
     aliases: [
@@ -50,11 +50,9 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'anh-khoa-phuong-anh-khien-hoang-gia',
   'anh-trang-phep-thuat-no-do',
   'bao-long-tuong-vy-co-do-hue',
-  'bao-tram-trung-thanh-hong-phan-mau-nuoc',
   'cap-doi-dien-quang-sieu-cung',
   'dang-phuc-minh-anh-duyen-tram-nam',
   'dinh-toan-bich-tram',
-  'duc-anh-minh-thu-do-ruou-vang',
   'duc-anh-phuong-linh-playlist',
   'duc-anh-thao-vy',
   'duc-manh-phuong-anh-bach-hop',
@@ -63,6 +61,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'duy-long-phuong-han-the-wedding-post',
   'gia-bao-thanh-ngoc-luc-bao',
   'gia-bao-thanh-truc',
+  'gia-hung-bao-chau-italian-old-money',
   'gia-hung-thanh-truc-suong-tim',
   'gia-huy-bao-ngoc-bo-bien-xanh',
   'gia-huy-bao-ngoc-vuon-hong-nang-mai',
@@ -73,6 +72,7 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'hai-dang-thien-an',
   'hai-tac-mu-rom-kho-bau-tinh-yeu',
   'het-e-roi-may-ni-hoa-don-chot-don',
+  'hoai-nam-thanh-truc-to-duyen-xanh',
   'hoang-bach-khanh-chi-khuynh-diep',
   'hoang-long-minh-chau-hoang-hon',
   'hoang-minh-bao-anh-vom-hoa-hong-dao',
@@ -89,7 +89,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'khu-rung-than-tien-chiec-o-doi',
   'meo-may-canh-cua-hanh-phuc',
   'minh-duc-phuong-anh-hoi-an',
-  'minh-khanh-tuong-vy-hong-dao',
   'minh-khoi-ha-vy-suong-reu',
   'minh-khoi-khanh-linh',
   'minh-khoi-thao-nhi-giay-lua-ngoc-trai',
@@ -102,7 +101,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'minh-thy-anh-tuan-hong-dao-anemone',
   'minh-tri-ha-an-webtoon',
   'minh-triet-ngoc-mai-sen-hong',
-  'minh-triet-nha-uyen-lua-trang-hoa-bi',
   'nhat-hoang-thanh-ha-cuon-thu',
   'nhat-minh-anh-thu-olive-dia-than',
   'nhat-minh-hong-nhung',
@@ -131,7 +129,6 @@ export const RESERVED_DEMO_SLUGS = new Set<string>([
   'tuan-anh-le-na-no-lua-trang-toi-gian',
   'tuan-anh-ngoc-mai',
   'tuan-anh-ngoc-mai-hong-nhung',
-  'tuan-kiet-bao-tram-rung-thong',
   'tuan-kiet-nhu-quynh-story',
   'tuan-kiet-thanh-van-ao-dai',
   'tuan-kiet-thu-ha-cam-thach',
@@ -245,7 +242,6 @@ export const VIP_ONLY_THEME_IDS = new Set<string>([
  * exempted from theme-only VIP blocking so free users are never falsely rejected with 403.
  */
 export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
-  'vn-hoang-gia-do-ruou',
   'vn-do-hong-gap-ba',
   'vn-vu-quy-hoa-hong',
   'vn-ao-dai-do-son',
@@ -255,7 +251,6 @@ export const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
 
 export const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
   [
-    'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
     'Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn',
     'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
     'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',
@@ -294,12 +289,12 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
   'vn-hien-dai-bo-bien-xanh',
   'vn-khuynh-diep-suong-mai',
   'vn-kinh-mo-hoang-hon',
-  'vn-kinh-mo-rung-thong',
   'vn-kraft-day-day-we-say-yes',
   'vn-long-phung-son-mai',
-  'vn-lua-trang-hoa-bi',
   'vn-luc-bao-vang-dong',
   'vn-nang-som-champagne',
+  'vn-o-liu-nhung-do-italian-old-money',
+  'vn-to-duyen-xanh-hoa-rum-lua',
   'vn-vuon-hong-nang-mai',
   'vn-nhung-do-hop-nhan-3d',
   'vn-thanh-am-xanh-su',
@@ -311,6 +306,8 @@ export const VIP_COVER_LAYOUTS = new Set<string>([
 export const VIP_TEMPLATE_NAMES = new Set<string>(
   [
     // Active Curated Storefront VIP templates
+    'Tơ Duyên Xanh — Lụa Ngọc Bích & Hoa Rum Trắng',
+    'Hương Lụa Ô-Liu & Dấu Sáp Đỏ Rượu — Italian Old Money',
     'Giấy Kraft & Dây Đay — We Say Yes',
     'Vườn Hồng Nắng Mai — Sunlit Garden Gazebo',
     'Hộp Nhẫn Nhung Đỏ — Sculptural Dark Velvet',
@@ -318,8 +315,6 @@ export const VIP_TEMPLATE_NAMES = new Set<string>(
     'Phong Cách Cổ Điển 02',
     'Ngọc Lục Bảo — Vàng Đồng Hoàng Kim',
     'Hiện Đại 02 — Bờ Biển Xanh Mát',
-    'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
-    'Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim',
     // Additional Vietnamese Traditional VIP templates
     'Thanh Âm Xanh Sứ — Khung Cửa Sổ Cổ Điển',
     'Hoàng Hôn Áo Dài — Cửa Sổ Kép Vàng Nắng',

@@ -858,14 +858,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Thanh Âm Xanh Sứ',
     intervalMs: 3800,
   },
-  'vn-hoang-gia-do-ruou': {
-    transition: 'book-page-turn',
-    frame: 'imperial-lacquer',
-    kenBurns: 'zoom-in',
-    indicator: 'gold-capsules',
-    captionLabel: 'Hoàng Gia Đỏ Rượu Vang',
-    intervalMs: 3600,
-  },
   'vn-luc-bao-vang-dong': {
     transition: 'curtain-split',
     frame: 'champagne-mirror-frame',
@@ -873,14 +865,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     indicator: 'gold-capsules',
     captionLabel: 'Ngọc Lục Bảo Vàng Đồng',
     intervalMs: 3700,
-  },
-  'vn-hong-dao-anh-nhu': {
-    transition: 'iris-circle-bloom',
-    frame: 'cathedral-arch',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Hồng Đào Kem Ánh Nhũ',
-    intervalMs: 3600,
   },
   'vn-hien-dai-ky-uc-film': {
     transition: 'cinema-glide',
@@ -946,14 +930,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Cánh Lượn Tinh Khôi',
     intervalMs: 4400,
   },
-  'vn-kinh-mo-rung-thong': {
-    transition: 'cinema-glide',
-    frame: 'editorial-gold-thin',
-    kenBurns: 'pan-left',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Cánh Lượn Rừng Thông',
-    intervalMs: 4200,
-  },
   'vn-kinh-mo-hoang-hon': {
     transition: 'silk-crossfade',
     frame: 'champagne-mirror-frame',
@@ -969,14 +945,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     indicator: 'minimal-fraction',
     captionLabel: 'Vườn Hồng Đôi Thiên Nga',
     intervalMs: 4200,
-  },
-  'vn-lua-trang-hoa-bi': {
-    transition: 'diamond-unfold',
-    frame: 'bridal-gold-mat',
-    kenBurns: 'breathe-soft',
-    indicator: 'minimal-fraction',
-    captionLabel: 'Lụa Trắng Hoa Bi & Sáp Vàng',
-    intervalMs: 4300,
   },
   'vn-thiep-giay-lua-ngoc-trai': {
     transition: 'polaroid-toss',
@@ -1056,14 +1024,6 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     kenBurns: 'breathe-soft',
     indicator: 'gold-capsules',
     captionLabel: 'Khoảnh Khắc Hồng Đào & Anemone',
-    intervalMs: 4200,
-  },
-  'vn-hong-phan-co-dau-mau-nuoc': {
-    transition: 'iris-circle-bloom',
-    frame: 'cathedral-arch',
-    kenBurns: 'breathe-soft',
-    indicator: 'gold-capsules',
-    captionLabel: 'Khoảnh Khắc Hồng Phấn Màu Nước',
     intervalMs: 4200,
   },
   'vn-bao-cuoi-the-wedding-post': {
@@ -1270,7 +1230,6 @@ const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
 ];
 
 const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3DStageMode>> = {
-  'vn-lua-trang-hoa-bi': 'split-showcase-grid',
   'vn-thiep-giay-lua-ngoc-trai': 'polaroid-scrapbook-wall',
   'vn-thiep-olive-dia-than': 'polaroid-scrapbook-wall',
   'vn-nhung-do-hop-nhan-3d': 'arch-gallery-colonade',
@@ -1280,7 +1239,6 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-do-ruou-khung-da-giac-hoa-hong': 'diamond-carousel-3d',
   'vn-no-lua-trang-co-hoa-toi-gian': 'diamond-carousel-3d',
   'vn-bao-cuoi-the-wedding-post': 'editorial-split-duo',
-  'vn-hong-phan-co-dau-mau-nuoc': 'arch-gallery-colonade',
   'vn-hong-dao-hoa-anemone-luc-giac': 'arch-gallery-colonade',
   'vn-kraft-day-day-we-say-yes': 'editorial-split-duo',
   'vn-khien-hoang-gia-tua-rua-lua': 'arch-gallery-colonade',

@@ -431,7 +431,6 @@ export function resolveSyncedCardCouple(card: WeddingCardData): WeddingCardData 
         const layout = card.customDesign?.coverLayout || '';
         const isBrideFirst =
           layout === 'vn-hong-dao-hoa-anemone-luc-giac' ||
-          layout === 'vn-hong-phan-co-dau-mau-nuoc' ||
           layout === 'vn-do-ruou-khung-da-giac-hoa-hong';
         const [gVal, bVal] = isBrideFirst ? [pair[1], pair[0]] : [pair[0], pair[1]];
         groomShort = gVal;

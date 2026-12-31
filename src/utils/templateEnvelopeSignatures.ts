@@ -450,26 +450,12 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'curtain-lift',
   },
-  'vn-hoang-gia-do-ruou': {
-    architecture: 'cinema-velvet-doors',
-    cameraEntry: 'hero-zoom-forward',
-    particleTheme: 'gold-sparks',
-    sealShape: 'imperial-octagon',
-    revealTransition: 'curtain-lift',
-  },
   'vn-luc-bao-vang-dong': {
     architecture: 'cinema-botanical-iris',
     cameraEntry: 'orbital-sweep-left',
     particleTheme: 'emerald-leaves',
     sealShape: 'diamond-gem',
     revealTransition: 'zoom-portal',
-  },
-  'vn-hong-dao-anh-nhu': {
-    architecture: 'cinema-silk-ribbon-unveil',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'rose-petals',
-    sealShape: 'heart-locket',
-    revealTransition: 'spin-bloom',
   },
   'vn-hien-dai-ky-uc-film': {
     architecture: 'cinema-film-cassette',
@@ -527,13 +513,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     sealShape: 'monogram-crest',
     revealTransition: 'rise-float',
   },
-  'vn-kinh-mo-rung-thong': {
-    architecture: 'cinema-atelier-window',
-    cameraEntry: 'orbital-sweep-left',
-    particleTheme: 'emerald-leaves',
-    sealShape: 'wax-round',
-    revealTransition: 'zoom-portal',
-  },
   'vn-kinh-mo-hoang-hon': {
     architecture: 'cinema-fan-unfold',
     cameraEntry: 'hero-zoom-forward',
@@ -547,13 +526,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     particleTheme: 'gold-sparks',
     sealShape: 'diamond-gem',
     revealTransition: 'spin-bloom',
-  },
-  'vn-lua-trang-hoa-bi': {
-    architecture: 'cinema-silk-chiffon-wax',
-    cameraEntry: 'hero-zoom-forward',
-    particleTheme: 'gold-sparks',
-    sealShape: 'wax-round',
-    revealTransition: 'rise-float',
   },
   'vn-thiep-giay-lua-ngoc-trai': {
     architecture: 'cinema-flatlay-pearl-envelope',
@@ -650,13 +622,6 @@ export const TEMPLATE_ENVELOPE_SIGNATURES: Record<TemplateCoverLayout, TemplateE
     architecture: 'fullscreen-silk-veil',
     cameraEntry: 'dolly-tilt-up',
     particleTheme: 'rose-petals',
-    sealShape: 'wax-round',
-    revealTransition: 'rise-float',
-  },
-  'vn-hong-phan-co-dau-mau-nuoc': {
-    architecture: 'fullscreen-silk-veil',
-    cameraEntry: 'dolly-tilt-up',
-    particleTheme: 'sakura-blossoms',
     sealShape: 'wax-round',
     revealTransition: 'rise-float',
   },

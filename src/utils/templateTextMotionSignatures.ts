@@ -410,17 +410,9 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'editorial-letter-glide', 'ribbon-drift', 'gold-shimmer', 'wave-float',
     'breath-bloom', 'orbital-glide', 'silk-sway', 'wave-words', 4.8,
   ]),
-  'vn-hoang-gia-do-ruou': sig([
-    'gold-shimmer-rise', 'gold-shimmer', 'breath-bloom', 'silk-sway',
-    'wave-words', 'ribbon-drift', 'orbital-glide', 'wave-float', 4.7,
-  ]),
   'vn-luc-bao-vang-dong': sig([
     'arch-feather-settle', 'gold-shimmer', 'orbital-glide', 'breath-bloom',
     'ribbon-drift', 'silk-sway', 'wave-words', 'wave-float', 4.9,
-  ]),
-  'vn-hong-dao-anh-nhu': sig([
-    'silk-ribbon-unfurl', 'breath-bloom', 'silk-sway', 'gold-shimmer',
-    'wave-float', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
   ]),
   'vn-hien-dai-ky-uc-film': sig([
     'editorial-letter-glide', 'wave-float', 'silk-sway', 'breath-bloom',
@@ -434,20 +426,12 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
     'cinema-spotlight-glow', 'ribbon-drift', 'silk-sway', 'breath-bloom',
     'wave-float', 'orbital-glide', 'wave-words', 'gold-shimmer', 4.7,
   ]),
-  'vn-kinh-mo-rung-thong': sig([
-    'arch-feather-settle', 'silk-sway', 'orbital-glide', 'breath-bloom',
-    'ribbon-drift', 'wave-words', 'wave-float', 'gold-shimmer', 4.9,
-  ]),
   'vn-kinh-mo-hoang-hon': sig([
     'gold-shimmer-rise', 'gold-shimmer', 'wave-float', 'breath-bloom',
     'silk-sway', 'ribbon-drift', 'wave-words', 'orbital-glide', 4.8,
   ]),
   'vn-doi-thien-nga-rococo': sig([
     'arch-feather-settle', 'gold-shimmer', 'silk-sway', 'breath-bloom',
-    'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
-  ]),
-  'vn-lua-trang-hoa-bi': sig([
-    'gold-shimmer-rise', 'gold-shimmer', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-words', 'wave-float', 'orbital-glide', 5.0,
   ]),
   'vn-thiep-giay-lua-ngoc-trai': sig([
@@ -485,10 +469,6 @@ export const TEMPLATE_TEXT_MOTION_SIGNATURES: Record<
   'vn-bao-cuoi-the-wedding-post': sig([
     'editorial-letter-glide', 'wave-words', 'silk-sway', 'breath-bloom',
     'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.1,
-  ]),
-  'vn-hong-phan-co-dau-mau-nuoc': sig([
-    'romantic-bloom-float', 'breath-bloom', 'silk-sway', 'wave-words',
-    'ribbon-drift', 'wave-float', 'orbital-glide', 'gold-shimmer', 5.2,
   ]),
   'vn-hong-dao-hoa-anemone-luc-giac': sig([
     'romantic-bloom-float', 'breath-bloom', 'silk-sway', 'wave-words',

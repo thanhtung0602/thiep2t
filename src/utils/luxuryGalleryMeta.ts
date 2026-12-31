@@ -233,17 +233,13 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.categoryLabel === 'Phong cách hiện đại' ||
     tpl.categoryLabel === 'Kính mờ tinh khôi' ||
     tpl.categoryLabel === 'Tranh minh họa cổ tích' ||
-    tpl.coverLayout === 'vn-hoang-gia-do-ruou' ||
     tpl.coverLayout === 'vn-luc-bao-vang-dong' ||
-    tpl.coverLayout === 'vn-hong-dao-anh-nhu' ||
     tpl.coverLayout === 'vn-hien-dai-ky-uc-film' ||
     tpl.coverLayout === 'vn-hien-dai-bo-bien-xanh' ||
     tpl.coverLayout === 'vn-hien-dai-dia-than-tinh-yeu' ||
     tpl.coverLayout === 'vn-canh-luon-tinh-khoi' ||
-    tpl.coverLayout === 'vn-kinh-mo-rung-thong' ||
     tpl.coverLayout === 'vn-kinh-mo-hoang-hon' ||
     tpl.coverLayout === 'vn-doi-thien-nga-rococo' ||
-    tpl.coverLayout === 'vn-lua-trang-hoa-bi' ||
     tpl.coverLayout === 'vn-thiep-giay-lua-ngoc-trai' ||
     tpl.coverLayout === 'vn-thiep-olive-dia-than' ||
     tpl.coverLayout === 'vn-nhung-do-hop-nhan-3d' ||
@@ -253,7 +249,6 @@ FULL_TEMPLATE_CATALOG.forEach((tpl, idx) => {
     tpl.coverLayout === 'vn-do-ruou-khung-da-giac-hoa-hong' ||
     tpl.coverLayout === 'vn-no-lua-trang-co-hoa-toi-gian' ||
     tpl.coverLayout === 'vn-bao-cuoi-the-wedding-post' ||
-    tpl.coverLayout === 'vn-hong-phan-co-dau-mau-nuoc' ||
     tpl.coverLayout === 'vn-hong-dao-hoa-anemone-luc-giac' ||
     tpl.coverLayout === 'vn-kraft-day-day-we-say-yes' ||
     tpl.coverLayout === 'vn-khien-hoang-gia-tua-rua-lua' ||

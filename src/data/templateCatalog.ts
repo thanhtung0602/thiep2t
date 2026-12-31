@@ -247,7 +247,6 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-do-ruou-khung-da-giac-hoa-hong',
   'vn-no-lua-trang-co-hoa-toi-gian',
   'vn-bao-cuoi-the-wedding-post',
-  'vn-hong-phan-co-dau-mau-nuoc',
   'vn-hong-dao-hoa-anemone-luc-giac',
   'vn-kraft-day-day-we-say-yes',
   'vn-khien-hoang-gia-tua-rua-lua',
@@ -261,13 +260,9 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [
   'vn-khuynh-diep-suong-mai',
   'vn-nang-som-champagne',
-  'vn-hoang-gia-do-ruou',
-  'vn-hong-dao-anh-nhu',
   'vn-hien-dai-bo-bien-xanh',
   'vn-hien-dai-dia-than-tinh-yeu',
   'vn-canh-luon-tinh-khoi',
-  'vn-kinh-mo-rung-thong',
-  'vn-lua-trang-hoa-bi',
   'vn-thiep-giay-lua-ngoc-trai',
   'vn-thiep-olive-dia-than',
 ];

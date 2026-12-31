@@ -571,30 +571,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
   }),
 
   // ==================== 3 RICH-SATURATION METALLIC GOLD LUXURY SHEETS ====================
-  // M1. Hoàng Gia Đỏ Rượu Vang & Vàng Kim (Deep Bordeaux Wine Velvet + Metallic Gold)
-  'vn-hoang-gia-do-ruou': {
-    label: 'Hoàng Gia Đỏ Rượu Vang & Vàng Kim',
-    isDark: true,
-    purePaperSheet: true,
-    texture: 'silk-brocade',
-    marginFrame: 'double-hairline',
-    divider: 'imperial-knot',
-    outerBackdropHex: '#33050D',
-    sheetGradient:
-      'linear-gradient(180deg, #620F1D 0%, #4E0A16 48%, #3B0610 100%)',
-    ambientAuraCss:
-      'radial-gradient(ellipse 88% 380px at 50% 8%, rgba(242,209,122,0.22) 0%, transparent 66%), radial-gradient(ellipse 80% 320px at 86% 68%, rgba(216,162,74,0.14) 0%, transparent 64%)',
-    patternStrokeHex: '#E6C26E',
-    accentHex: '#E8C46A',
-    softSurfaceBg: 'rgba(84, 12, 24, 0.65)',
-    softBorderHex: 'rgba(232, 196, 106, 0.42)',
-    footerTextHex: '#F5DFA9',
-    footerAccentHex: '#F8E3A3',
-    floralWatermarks: {
-      primaryUrl: '/images/covers/floral-champagne-rose.webp',
-      opacity: 0.22,
-    },
-  },
 
   // M2. Ngọc Lục Bảo & Vàng Đồng Hoàng Kim (Deep Velvet Emerald + Metallic Bronze-Gold)
   'vn-luc-bao-vang-dong': {
@@ -621,30 +597,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     },
   },
 
-  // M3. Hồng Đào Đậm & Kem Ánh Nhũ (Deep Coral-Peach + Shimmering Champagne Cream)
-  'vn-hong-dao-anh-nhu': {
-    label: 'Hồng Đào Đậm & Kem Ánh Nhũ',
-    isDark: false,
-    purePaperSheet: true,
-    texture: 'pastel-watercolor',
-    marginFrame: 'organic-deckle',
-    divider: 'heart-filigree',
-    outerBackdropHex: '#F1D7DC',
-    sheetGradient:
-      'linear-gradient(180deg, #FFFBF8 0%, #FFF2EB 48%, #FCE3E5 100%)',
-    ambientAuraCss:
-      'radial-gradient(ellipse 88% 360px at 84% 10%, rgba(214,82,108,0.16) 0%, transparent 65%), radial-gradient(ellipse 80% 340px at 16% 62%, rgba(235,172,118,0.16) 0%, transparent 64%)',
-    patternStrokeHex: '#DE9AA8',
-    accentHex: '#B53852',
-    softSurfaceBg: 'rgba(255, 248, 244, 0.84)',
-    softBorderHex: 'rgba(196, 86, 108, 0.36)',
-    footerTextHex: '#7A1E34',
-    footerAccentHex: '#B53852',
-    floralWatermarks: {
-      primaryUrl: '/images/covers/floral-blush-peony.webp',
-      opacity: 0.28,
-    },
-  },
 
   // Y1. Hiện Đại 01 — Ký Ức Phim Nhựa 35mm
   'vn-hien-dai-ky-uc-film': {
@@ -706,25 +658,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerAccentHex: '#6B5CA5',
   },
 
-  // FG-2. Rừng Thông Đà Lạt — Dark Smoked Pine-Emerald Cinema Glass
-  'vn-kinh-mo-rung-thong': {
-    label: 'Rừng Thông Đà Lạt — Kính Khói Điện Ảnh',
-    isDark: true,
-    purePaperSheet: false,
-    texture: 'botanical-parchment',
-    marginFrame: 'corner-brackets',
-    divider: 'bamboo-joint',
-    outerBackdropHex: '#0D2118',
-    sheetGradient: 'linear-gradient(180deg, rgba(12,30,22,0.58) 0%, rgba(10,26,19,0.48) 60%, rgba(12,30,22,0.62) 100%)',
-    ambientAuraCss:
-      'radial-gradient(ellipse 80% 260px at 50% 0%, rgba(230,206,151,0.12) 0%, transparent 64%)',
-    patternStrokeHex: '#5B8772',
-    accentHex: '#E6CE97',
-    softSurfaceBg: 'rgba(15, 36, 26, 0.56)',
-    softBorderHex: 'rgba(230, 206, 151, 0.24)',
-    footerTextHex: '#EDF5F0',
-    footerAccentHex: '#E6CE97',
-  },
 
   // FG-3. Hoàng Hôn Áo Dài — Warm Sunlit Champagne Twin-Window Glass
   'vn-kinh-mo-hoang-hon': {
@@ -765,24 +698,6 @@ export const MODERN_30_WHITE_SHEETS: Partial<Record<TemplateCoverLayout, Seamles
     footerAccentHex: '#9E7940',
   },
 
-  // ART-9. Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim
-  'vn-lua-trang-hoa-bi': {
-    label: 'Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim',
-    isDark: false,
-    purePaperSheet: true,
-    texture: 'porcelain-minimal',
-    marginFrame: 'organic-deckle',
-    divider: 'heart-filigree',
-    outerBackdropHex: '#ECE5D7',
-    sheetGradient: 'linear-gradient(180deg, transparent 0%, transparent 100%)',
-    ambientAuraCss: 'none',
-    patternStrokeHex: '#DAC9A6',
-    accentHex: '#8B6A37',
-    softSurfaceBg: 'rgba(252, 249, 241, 0.82)',
-    softBorderHex: 'rgba(176, 142, 82, 0.42)',
-    footerTextHex: '#3A2E23',
-    footerAccentHex: '#8B6A37',
-  },
 
   // FLAT-LAY COUTURE. Thiệp Giấy Lụa Ngọc Trai — Flat-Lay Hoa Trắng & Xe Cưới Cổ Điển
   'vn-thiep-giay-lua-ngoc-trai': {

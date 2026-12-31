@@ -36,17 +36,6 @@ export const ILLUSTRATED_SCROLL_SPECS: Partial<Record<TemplateCoverLayout, Illus
     innerPadClass: 'px-[9.5%] pt-[32%] pb-[30%] sm:px-[10%]',
     compactSingleCol: true,
   },
-  'vn-lua-trang-hoa-bi': {
-    variant: 'silk-wax-seal',
-    fullUrl: '/images/backgrounds/bg-silk-wax-seal.jpg',
-    topUrl: '/images/backgrounds/bg-silk-wax-seal-top.jpg',
-    midUrl: '/images/backgrounds/bg-silk-wax-seal-mid.jpg',
-    botUrl: '/images/backgrounds/bg-silk-wax-seal-bot.jpg',
-    outerBgHex: '#ECE5D7',
-    sheetMaxWidthClass: 'max-w-[760px]',
-    innerPadClass: 'pl-[21%] pr-[9.5%] pt-[13%] pb-[18%] sm:pl-[22%] sm:pr-[10%]',
-    compactSingleCol: true,
-  },
 };
 
 export function resolveIllustratedScrollSpec(

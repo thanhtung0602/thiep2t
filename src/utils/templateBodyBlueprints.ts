@@ -524,14 +524,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'museum-frames',
     countdownLayout: 'luxury-boxes',
   },
-  'vn-hoang-gia-do-ruou': {
-    sectionOrder: ORDER_COUPLE_FIRST,
-    coupleLayout: 'twin-arch',
-    storyLayout: 'pullquote-card',
-    eventsLayout: 'ceremonial-plaques',
-    galleryLayout: 'museum-frames',
-    countdownLayout: 'luxury-boxes',
-  },
   'vn-luc-bao-vang-dong': {
     sectionOrder: ORDER_EDITORIAL,
     coupleLayout: 'magazine-monogram',
@@ -539,14 +531,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     eventsLayout: 'editorial-rows',
     galleryLayout: 'museum-frames',
     countdownLayout: 'luxury-boxes',
-  },
-  'vn-hong-dao-anh-nhu': {
-    sectionOrder: ORDER_STORY_FIRST,
-    coupleLayout: 'twin-arch',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'ceremonial-plaques',
-    galleryLayout: 'museum-frames',
-    countdownLayout: 'minimal-hairline',
   },
   'vn-hien-dai-ky-uc-film': {
     sectionOrder: ORDER_EDITORIAL,
@@ -612,14 +596,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'arch-arcade',
     countdownLayout: 'minimal-hairline',
   },
-  'vn-kinh-mo-rung-thong': {
-    sectionOrder: ORDER_COUPLE_FIRST,
-    coupleLayout: 'twin-arch',
-    storyLayout: 'photo-split',
-    eventsLayout: 'timeline-rail',
-    galleryLayout: 'editorial-bento',
-    countdownLayout: 'pill-ribbon',
-  },
   'vn-kinh-mo-hoang-hon': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'circular-medallions',
@@ -634,14 +610,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     storyLayout: 'stationery-letter',
     eventsLayout: 'ceremonial-plaques',
     galleryLayout: 'arch-arcade',
-    countdownLayout: 'minimal-hairline',
-  },
-  'vn-lua-trang-hoa-bi': {
-    sectionOrder: ORDER_COUPLE_FIRST,
-    coupleLayout: 'magazine-monogram',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'timeline-rail',
-    galleryLayout: 'museum-frames',
     countdownLayout: 'minimal-hairline',
   },
   'vn-thiep-giay-lua-ngoc-trai': {
@@ -693,14 +661,6 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     countdownLayout: 'minimal-hairline',
   },
   'vn-hong-dao-hoa-anemone-luc-giac': {
-    sectionOrder: ORDER_COUPLE_FIRST,
-    coupleLayout: 'twin-arch',
-    storyLayout: 'stationery-letter',
-    eventsLayout: 'editorial-rows',
-    galleryLayout: 'arch-arcade',
-    countdownLayout: 'minimal-hairline',
-  },
-  'vn-hong-phan-co-dau-mau-nuoc': {
     sectionOrder: ORDER_COUPLE_FIRST,
     coupleLayout: 'twin-arch',
     storyLayout: 'stationery-letter',

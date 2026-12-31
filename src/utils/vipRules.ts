@@ -20,7 +20,6 @@ const LEGACY_VIP_TEMPLATE_NAMES = new Set<string>(
 );
 
 const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
-  'vn-hoang-gia-do-ruou',
   'vn-do-hong-gap-ba',
   'vn-vu-quy-hoa-hong',
   'vn-ao-dai-do-son',
@@ -30,7 +29,6 @@ const FREE_EXEMPT_ROYAL_LAYOUTS = new Set<string>([
 
 const FREE_EXEMPT_ROYAL_NAMES = new Set<string>(
   [
-    'Hoàng Gia Đỏ Rượu Vang — Ánh Kim',
     'Hồng Nhung Gập Ba - Hạnh Phúc Viên Mãn',
     'Vu Quy Hoa Hồng Đỏ - Thiệp Gập Song Hỷ',
     'Áo Dài Đỏ Son - Bố Cục Hai Cột Cổ Điển',

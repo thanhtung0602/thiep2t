@@ -101,7 +101,6 @@ import { QuartzAgatePearlCardView } from './QuartzAgatePearlCardView';
 import { BurgundyPolygonFloralCardView } from './BurgundyPolygonFloralCardView';
 import { IvoryOrganzaBowCardView } from './IvoryOrganzaBowCardView';
 import { NewspaperWeddingPostCardView } from './NewspaperWeddingPostCardView';
-import { BlushWatercolorBrideCardView } from './BlushWatercolorBrideCardView';
 import { PeachAnemoneHexagonCardView } from './PeachAnemoneHexagonCardView';
 import { KraftTwineWeSayYesCardView } from './KraftTwineWeSayYesCardView';
 import { HeraldicShieldTasselCardView } from './HeraldicShieldTasselCardView';
@@ -883,7 +882,6 @@ const StandardWeddingCardView: React.FC<WeddingCardViewProps> = React.memo(({
       : 'px-4 py-7 sm:py-9';
   const isCrystalGlassSheet =
     resolvedCoverLayout === 'vn-canh-luon-tinh-khoi' ||
-    resolvedCoverLayout === 'vn-kinh-mo-rung-thong' ||
     resolvedCoverLayout === 'vn-kinh-mo-hoang-hon';
   const isPurePaperSheet = Boolean(seamlessSheet?.purePaperSheet) && !isCrystalGlassSheet;
   const fieldClass = isPurePaperSheet
@@ -2801,14 +2799,6 @@ export const WeddingCardView: React.FC<WeddingCardViewProps> = React.memo((rawPr
     props.card.templateName === 'Hồng Đào Hoa Anemone — Khung Lục Giác & Lụa Đào'
   ) {
     return <PeachAnemoneHexagonCardView {...props} />;
-  }
-
-  if (
-    resolvedLayout === 'vn-hong-phan-co-dau-mau-nuoc' ||
-    props.card.templateName === 'Hồng Phấn Cô Dâu Màu Nước — Khung Vòm Hoa Đào' ||
-    props.card.templateName === 'Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước'
-  ) {
-    return <BlushWatercolorBrideCardView {...props} />;
   }
 
   if (

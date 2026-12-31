@@ -2273,63 +2273,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-012: Rừng Thông Đà Lạt — Kính Khói Lục Sâu Điện Ảnh Widescreen */}
-      {layout === 'vn-kinh-mo-rung-thong' && (
-        <div
-          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-2.5 pt-3 ${bottomSafe || 'pb-3'} text-left text-[#F2F7F3]`}
-        >
-          <img
-            loading="lazy"
-            decoding="async"
-            src={photo}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover blur-[1.5px] brightness-[0.82]"
-          />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#081610]/38" />
-          <div className="relative z-10 flex w-full flex-1 flex-col justify-between overflow-hidden rounded-[15px] border border-[#E6CE97]/28 bg-[#0C1F17]/62 p-2.5 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] backdrop-blur-[4px]">
-            <div className="relative aspect-[16/10.8] w-full overflow-hidden rounded-[9px] shadow-md">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={photo}
-                alt={template.name}
-                className="wedding-photo-vivid h-full w-full object-cover object-center"
-              />
-              <span className="absolute bottom-1 left-1.5 text-[4.5px] font-bold uppercase tracking-[0.24em] text-[#E6CE97]">
-                DALAT · 2027
-              </span>
-            </div>
-            <div className="mt-2 flex items-end justify-between gap-1.5 border-b border-[#E6CE97]/25 pb-1.5">
-              <div>
-                <p
-                  style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                  className="text-[19px] font-light leading-none text-[#E6CE97]"
-                >
-                  02/05
-                </p>
-                <p className="mt-0.5 text-[4.5px] font-semibold uppercase tracking-[0.18em] text-[#C8DFCE]/80">
-                  16:30 · CN
-                </p>
-              </div>
-              <div className="text-right">
-                <p
-                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                  className={`font-medium leading-tight text-[#F7FBF8] ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}
-                >
-                  {groomName}
-                </p>
-                <p
-                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                  className={`font-medium leading-tight text-[#F7FBF8] ${compact ? 'text-[10.5px]' : 'text-[12px]'}`}
-                >
-                  <span className="italic text-[#E6CE97]">&amp;</span> {brideName}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* T2T-013: Hoàng Hôn Áo Dài — Cửa Sổ Ảnh Kép So Le Không Khung */}
       {layout === 'vn-kinh-mo-hoang-hon' && (
@@ -2935,60 +2878,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* M1: Hoàng Gia Đỏ Rượu Vang & Vàng Kim (Metallic Gold Gradient + Layered Florals) */}
-      {layout === 'vn-hoang-gia-do-ruou' && (
-        <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#640E1D] via-[#4C0915] to-[#34050E] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#FAE8C4]`}
-        >
-          <div className="relative z-10 flex flex-col items-center">
-            <span className="metallic-gold-frame flex h-6 w-6 items-center justify-center rounded-full p-[1px]">
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#4A0814] font-serif text-[10px] font-bold text-[#FBE6A6]">
-                囍
-              </span>
-            </span>
-            <p className="mt-1 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#F2D382]">
-              ĐỎ RƯỢU VANG • ÁNH KIM
-            </p>
-          </div>
-
-          <div className="relative z-10 my-1.5 w-[76%] flex-1 overflow-visible">
-            <div className="metallic-gold-frame colored-shadow-wine h-full w-full rounded-t-[82px] rounded-b-lg p-[2px]">
-              <div className="h-full w-full overflow-hidden rounded-t-[80px] rounded-b-[6px] bg-[#3B0610] p-0.5">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={photo}
-                  alt={template.name}
-                  className="wedding-photo-vivid h-full w-full rounded-t-[76px] rounded-b object-cover"
-                />
-              </div>
-            </div>
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/covers/floral-champagne-rose.webp"
-              alt=""
-              className="pointer-events-none absolute -left-4 top-3 z-20 w-12 select-none object-contain"
-            />
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/covers/floral-blush-peony.webp"
-              alt=""
-              className="pointer-events-none absolute -bottom-2 -right-2.5 z-20 w-12 rotate-[178deg] select-none object-contain"
-            />
-          </div>
-
-          <div className="relative z-30">
-            <p className={`metallic-gold-text-light font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
-              {groomName} &amp; {brideName}
-            </p>
-            <p className="mt-0.5 text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#E8C46A]">
-              18 · 10 · 2026
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* M2: Ngọc Lục Bảo & Vàng Đồng Hoàng Kim */}
       {layout === 'vn-luc-bao-vang-dong' && (
@@ -3040,53 +2929,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* M3: Hồng Đào Đậm & Kem Ánh Nhũ */}
-      {layout === 'vn-hong-dao-anh-nhu' && (
-        <div
-          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#FFFBF8] via-[#FFF1EA] to-[#FCE0E4] px-3 pt-3 ${bottomSafe || 'pb-3'} text-center text-[#6B1D31]`}
-        >
-          <p className="relative z-30 text-[5.5px] font-bold uppercase tracking-[0.26em] text-[#B53852]">
-            HỒNG ĐÀO • KEM ÁNH NHŨ
-          </p>
-
-          <div className="relative z-10 my-1.5 w-[74%] flex-1 overflow-visible">
-            <div className="metallic-rosegold-frame colored-shadow-peach h-full w-full rounded-[90px] p-[2px]">
-              <div className="h-full w-full overflow-hidden rounded-[88px] bg-[#FFF8F4] p-0.5">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={photo}
-                  alt={template.name}
-                  className="wedding-photo-vivid h-full w-full rounded-[84px] object-cover"
-                />
-              </div>
-            </div>
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/covers/floral-blush-peony.webp"
-              alt=""
-              className="pointer-events-none absolute -bottom-2 -left-2.5 z-20 w-12 -rotate-90 select-none object-contain"
-            />
-            <img
-              loading="lazy"
-              decoding="async"
-              src="/images/covers/floral-champagne-rose.webp"
-              alt=""
-              className="pointer-events-none absolute -right-2.5 top-2.5 z-20 w-11 rotate-[90deg] select-none object-contain"
-            />
-          </div>
-
-          <div className="relative z-30">
-            <p className={`metallic-rosegold-text font-serif font-semibold leading-tight ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
-              {groomName} &amp; {brideName}
-            </p>
-            <p className="mt-0.5 text-[5.5px] font-semibold uppercase tracking-[0.22em] text-[#B53852]">
-              06 · 12 · 2026
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Y1: Hiện Đại 01 — Ký Ức Phim Nhựa 35mm (Modern Youth Editorial) */}
       {layout === 'vn-hien-dai-ky-uc-film' && (
@@ -3329,42 +3171,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* ART-9: Lụa Trắng Hoa Bi — Dấu Sáp Hoàng Kim */}
-      {layout === 'vn-lua-trang-hoa-bi' && (
-        <div className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden ${bottomSafe || ''}`}>
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/backgrounds/bg-silk-wax-seal.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-fill"
-          />
-          <div className="relative z-10 flex h-full w-full flex-col items-center justify-center pl-[25%] pr-[12%] py-[16%] text-center text-[#3A2E23]">
-            <span className="text-[4.6px] font-bold uppercase tracking-[0.22em] text-[#8B6A37]">
-              TRÂN TRỌNG KÍNH MỜI
-            </span>
-            <div className="my-1.5 aspect-[3/3.8] w-[72%] overflow-hidden rounded-[3px] border border-[#C5A059] bg-[#FFFDF8]/90 p-0.5 shadow-sm">
-              <img
-                loading="lazy"
-                decoding="async"
-                src={photo}
-                alt={template.name}
-                className="wedding-photo-vivid h-full w-full rounded-[1.5px] object-cover object-top"
-              />
-            </div>
-            <p
-              style={{ fontFamily: '"Great Vibes", cursive' }}
-              className={`leading-tight text-[#3A2E23] ${compact ? 'text-[14px]' : 'text-[17px]'}`}
-            >
-              {groomName} &amp; {brideName}
-            </p>
-            <p className="mt-0.5 font-serif text-[8px] font-semibold tracking-[0.14em] text-[#8B6A37]">
-              08 · 01 · 2028
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* FLAT-LAY COUTURE: Thiệp Giấy Lụa Ngọc Trai — Exact Proportional Flat-Lay Miniature (Zero Edge Clipping) */}
       {layout === 'vn-thiep-giay-lua-ngoc-trai' && (
@@ -4507,120 +4313,6 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
-      {/* T2T-001 MỚI NHẤT (MIỄN PHÍ): Hồng Phấn Ánh Ngọc Trai — Nơ Lụa Satin & Cô Dâu Màu Nước */}
-      {layout === 'vn-hong-phan-co-dau-mau-nuoc' && (
-        <div
-          style={{
-            backgroundColor: '#E5D0C6',
-            backgroundImage: 'url("/images/vn-wedding/blush-pearl-champagne-bg-v2.webp")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'top center',
-          }}
-          className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-3 py-3 text-center text-[#5B2230]"
-        >
-          {/* Soft Pearl Arch Inner Outline Letting Natural Pearlescent Embossed Shell Paper Shine Through */}
-          <div className="pointer-events-none absolute inset-x-3 inset-y-3 z-10 rounded-[999px] border border-[#BFA095]/85 bg-[#FFF9F6]/14" />
-
-          {/* Top-Center Couture Blush Satin Silk Bow & Magnolia Pearl Bud */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/vn-wedding/blush-pearl-satin-bow.webp"
-            alt=""
-            className={`pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 object-contain drop-shadow-[0_3px_6px_rgba(91,34,48,0.16)] ${
-              compact ? 'w-7' : 'w-10'
-            }`}
-          />
-
-          {/* Top-Right Airy Champagne-Gold Butterflies & Slender Lily Sprig */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/vn-wedding/blush-butterfly-lily.webp"
-            alt=""
-            className={`pointer-events-none absolute -right-1 top-2 z-20 object-contain opacity-90 ${
-              compact ? 'w-11' : 'w-16'
-            }`}
-          />
-
-          {/* Top "THE WEDDING OF" + "THIỆP MỜI" + Script Couple Names + Date */}
-          <div className={`relative z-30 flex flex-col items-center ${compact ? 'mt-5' : 'mt-7'}`}>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-semibold uppercase tracking-[0.22em] text-[#A26578] ${
-                compact ? 'text-[4.8px]' : 'text-[6.2px]'
-              }`}
-            >
-              THE WEDDING OF
-            </p>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-0.5 font-bold uppercase tracking-[0.18em] text-[#C86B82] ${
-                compact ? 'text-[8px]' : 'text-[11px]'
-              }`}
-            >
-              THIỆP MỜI
-            </p>
-            <p
-              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
-              className={`mt-1.5 leading-[1.1] text-[#5B2230] ${
-                compact ? 'text-[13.5px]' : 'text-[19px]'
-              }`}
-            >
-              {brideName}
-            </p>
-            <span
-              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
-              className={`leading-none text-[#C5768C] ${compact ? 'text-[9px]' : 'text-[12.5px]'}`}
-            >
-              &amp;
-            </span>
-            <p
-              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
-              className={`leading-[1.1] text-[#5B2230] ${
-                compact ? 'text-[13.5px]' : 'text-[19px]'
-              }`}
-            >
-              {groomName}
-            </p>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`mt-1 font-bold tracking-[0.18em] text-[#8E3449] ${
-                compact ? 'text-[6px]' : 'text-[8.5px]'
-              }`}
-            >
-              18.05.2027
-            </p>
-          </div>
-
-          {/* Signature Watercolor Bride in Billowing Blush Gown & Groom at Bottom-Right */}
-          <img
-            loading="lazy"
-            decoding="async"
-            src="/images/vn-wedding/blush-watercolor-couple.webp"
-            alt=""
-            className={`pointer-events-none absolute -bottom-1 right-0 z-30 object-contain ${
-              compact ? 'w-[86px]' : 'w-[120px]'
-            }`}
-          />
-
-          {/* Bottom-Left Filled "Kính mời" Greeting (Never Empty!) */}
-          <div className="relative z-30 mb-3 self-start pl-3.5 text-left">
-            <p className={`text-[#7E525E] ${compact ? 'text-[4.8px]' : 'text-[6.2px]'}`}>
-              Kính mời:
-            </p>
-            <p
-              style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-              className={`font-bold leading-tight text-[#5B2230] ${
-                compact ? 'text-[5.5px]' : 'text-[7.5px]'
-              }`}
-            >
-              Quý Khách &amp; Gia Đình
-            </p>
-            <div className={`mt-0.5 border-b border-dotted border-[#C08295] ${compact ? 'w-14' : 'w-20'}`} />
-          </div>
-        </div>
-      )}
 
       {/* T2T-001 (NEWEST FREE): Save Our Date — Giấy Ngọc Trai Ánh Nắng (Exact Angled Pearl Stationery Stack from Image 1!) */}
       {layout === 'vn-ngoc-trai-anh-nang-save-our-date' && (

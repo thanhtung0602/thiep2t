@@ -70,11 +70,6 @@ export function resolveBespokeFeatureLabels(
         envelopeLabel: 'Phong bì hồng đào nắp V buộc dải lụa đào, dấu cụm hoa anemone & rẽ mở dọc 2D mượt mà',
         galleryLabel: 'Nền giấy hồng đào liền mạch không khung & Album ảnh cưới',
       };
-    case 'vn-hong-phan-co-dau-mau-nuoc':
-      return {
-        envelopeLabel: 'Phong bì nắp V hồng phấn màu nước đóng dấu sáp ngọc trai & rẽ mở 1:1 siêu mượt',
-        galleryLabel: 'Nền giấy hồng phấn liền mạch không khung & Album ảnh cưới',
-      };
     case 'vn-bao-cuoi-the-wedding-post':
       return {
         envelopeLabel: 'Áo thư bưu thiếp 2 cánh giấy cotton đóng dấu đỏ đất & rẽ mở 1:1 siêu mượt',

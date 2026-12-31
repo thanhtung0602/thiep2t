@@ -33,6 +33,7 @@ const NEW_TEMPLATES_CHRONOLOGICAL: TemplateCoverLayout[] = [
   'vn-o-liu-nhung-do-italian-old-money',
   'vn-to-duyen-xanh-hoa-rum-lua',
   'vn-phong-bi-o-liu-giay-kem-editorial',
+  'vn-vuon-suong-hong-tranh-khac-reu',
 ];
 
 const LEGACY_CURATED_LAYOUT_ORDER: TemplateCoverLayout[] = [

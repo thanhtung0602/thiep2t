@@ -1825,6 +1825,24 @@ export const SEAMLESS_SHEET_CONFIGS: Record<TemplateCoverLayout, SeamlessSheetCo
     footerTextHex: '#2C2E24',
     footerAccentHex: '#6E774A',
   },
+  'vn-vuon-suong-hong-tranh-khac-reu': {
+    label: 'Vườn Sương Hồng & Tranh Khắc Rêu — Blush Toile Pastoral',
+    texture: 'porcelain-minimal',
+    marginFrame: 'organic-deckle',
+    divider: 'botanical-sprig',
+    isDark: false,
+    purePaperSheet: true,
+    outerBackdropHex: '#E9E4D8',
+    sheetGradient: 'linear-gradient(180deg, #FAF6EE 0%, #F7F1E5 52%, #F4ECE0 100%)',
+    ambientAuraCss:
+      'radial-gradient(circle at 84% 12%, rgba(197,147,161,0.12) 0%, transparent 48%), radial-gradient(circle at 14% 64%, rgba(83,99,55,0.09) 0%, transparent 48%)',
+    patternStrokeHex: '#D6CCBC',
+    accentHex: '#536337',
+    softSurfaceBg: 'rgba(250, 246, 238, 0.90)',
+    softBorderHex: 'rgba(83, 99, 55, 0.26)',
+    footerTextHex: '#2E3326',
+    footerAccentHex: '#536337',
+  },
 };
 
 export const SEAMLESS_SHEET_LAYOUT_COUNT = Object.keys(SEAMLESS_SHEET_CONFIGS).length;

@@ -732,6 +732,14 @@ export const TEMPLATE_BODY_BLUEPRINTS: Record<TemplateCoverLayout, TemplateBodyB
     galleryLayout: 'polaroid-scatter',
     countdownLayout: 'minimal-hairline',
   },
+  'vn-vuon-suong-hong-tranh-khac-reu': {
+    sectionOrder: ORDER_COUPLE_FIRST,
+    coupleLayout: 'overlapping-polaroids',
+    storyLayout: 'stationery-letter',
+    eventsLayout: 'editorial-rows',
+    galleryLayout: 'editorial-bento',
+    countdownLayout: 'pill-ribbon',
+  },
   'vn-hoa-mau-don-vuon-xuan': {
     sectionOrder: ORDER_STORY_FIRST,
     coupleLayout: 'overlapping-polaroids',

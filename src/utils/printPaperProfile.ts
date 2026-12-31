@@ -122,6 +122,22 @@ const DEFAULT_SCRIPT_FONT = '"Great Vibes", "Dancing Script", cursive';
 const DEFAULT_BODY_FONT = '"Be Vietnam Pro", "Montserrat", sans-serif';
 
 const LAYOUT_PROFILES: Partial<Record<TemplateCoverLayout, Omit<PrintPaperProfile, 'layoutKey' | 'headingFont' | 'scriptFont' | 'bodyFont'>>> = {
+  'vn-vuon-suong-hong-tranh-khac-reu': {
+    styleLabel: 'Giấy Cotton Kem Ngà • Tranh Khắc Toile Rêu & Hồng Sương',
+    isDark: false,
+    paperBg: '#FAF6EE',
+    paperBgSecondary: '#F5EFE3',
+    paperBgImageUrl: '/images/blush-toile/ivory-cotton-paper.webp',
+    inkPrimary: '#2E3326',
+    inkSecondary: '#484D3E',
+    inkMuted: '#737864',
+    accentColor: '#536337',
+    goldFoilColor: '#C593A1',
+    borderColor: '#D6CCBC',
+    frameStyle: 'olive-botanical',
+    emblemType: 'monogram',
+    saveTheDateHeading: 'Wedding Day',
+  },
   'vn-phong-bi-o-liu-giay-kem-editorial': {
     styleLabel: 'Giấy Cotton Trắng Ngà • Phong Bì Ô-Liu & Dấu Sáp Vàng Đồng VIP',
     isDark: false,

@@ -5227,6 +5227,113 @@ export const TemplateCoverPreview: React.FC<TemplateCoverPreviewProps> = React.m
         </div>
       )}
 
+      {/* Vườn Sương Hồng & Tranh Khắc Rêu — Blush Toile Pastoral (FREE Flat-Lay Cotton Gatefold + Moss Wax Seal Preview) */}
+      {layout === 'vn-vuon-suong-hong-tranh-khac-reu' && (
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2.5 pt-3 text-center ${bottomSafe || 'pb-3'}`}
+          style={{
+            backgroundColor: '#FAF6EE',
+            backgroundImage: 'url(/images/blush-toile/ivory-cotton-paper.webp)',
+            backgroundSize: '260px 260px',
+          }}
+        >
+          {/* Subtle upper hairline & vintage Toile pastoral strip at the bottom */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] opacity-85"
+            style={{
+              backgroundImage: 'url(/images/blush-toile/pastoral-toile-landscape.webp)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center top',
+              maskImage: 'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.88) 28%, #000 100%)',
+              WebkitMaskImage:
+                'linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.88) 28%, #000 100%)',
+            }}
+          />
+
+          {/* Top Blush Script Header */}
+          <div className="relative z-10 flex flex-col items-center">
+            <p className="text-[5px] font-semibold uppercase tracking-[0.26em] text-[#536337]">
+              BLUSH TOILE PASTORAL · 17.06.2027
+            </p>
+            <p
+              style={{ fontFamily: '"Great Vibes", "Dancing Script", cursive' }}
+              className={`mt-0.5 leading-[1.35] text-[#C593A1] ${compact ? 'text-[13px]' : 'text-[17px]'}`}
+            >
+              {groomName} &amp; {brideName}
+            </p>
+          </div>
+
+          {/* Centerpiece: Flat-Lay Cotton Gatefold + Dusty-Rose Silk Ribbon SVG Swirls (Zero Flowers) + Real Macro Moss Wax Seal */}
+          <div className="relative z-10 my-auto flex w-[86%] flex-col items-center">
+            <div className="relative flex w-full flex-col items-center overflow-hidden rounded-[6px] border border-[#D8CEBE]/80 bg-[#FAF6EE]/92 px-2 py-3 shadow-[0_10px_22px_-12px_rgba(48,54,32,0.28)]">
+              {/* Vertical center cotton gatefold seam */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#536337]/25 to-transparent"
+              />
+              {/* Fine dusty-rose silk ribbon calligraphic flourish — pure inline SVG, zero flowers */}
+              <svg
+                viewBox="0 0 180 76"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full bg-transparent text-[#C593A1]"
+              >
+                <path
+                  d="M20 14C46 4 72 20 90 12C108 20 134 4 160 14"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                  opacity="0.72"
+                />
+                <path
+                  d="M28 62C52 72 74 56 90 64C106 56 128 72 152 62"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                  opacity="0.72"
+                />
+                <circle cx="84" cy="12" r="4" stroke="#536337" strokeWidth="0.85" opacity="0.65" />
+                <circle cx="96" cy="12" r="4" stroke="#536337" strokeWidth="0.85" opacity="0.65" />
+              </svg>
+
+              {/* Arched couple vignette peeking cleanly behind seal */}
+              <div className="relative z-10 h-14 w-12 overflow-hidden rounded-t-full border border-[#D8CEBE]/70 bg-[#F3ECE0] shadow-xs">
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  src={photo || '/images/vn-wedding/couple-studio-ivory.webp'}
+                  alt={`${groomName} & ${brideName}`}
+                  className="h-full w-full object-cover object-top opacity-92"
+                />
+              </div>
+
+              {/* Real photographed moss-olive wax seal resting cleanly on seam */}
+              <img
+                loading="lazy"
+                decoding="async"
+                src="/images/blush-toile/moss-olive-wax-seal-rgba.webp"
+                alt="Dấu sáp xanh rêu"
+                className={`relative z-20 -mt-5 object-contain drop-shadow-[0_6px_10px_rgba(38,48,22,0.34)] ${
+                  compact ? 'h-9 w-9' : 'h-12 w-12'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Free Pill over subtle Toile de Jouy pastoral edge */}
+          <div className="relative z-10 flex w-full flex-col items-center pb-0.5">
+            <span
+              className={`inline-flex rounded-full bg-[#536337] px-2.5 py-0.5 font-semibold tracking-[0.14em] text-[#FAF6EE] shadow-xs ${
+                compact ? 'text-[4.5px]' : 'text-[5.5px]'
+              }`}
+            >
+              VƯỜN SƯƠNG HỒNG · MIỄN PHÍ
+            </span>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 });

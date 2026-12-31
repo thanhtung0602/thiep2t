@@ -1202,6 +1202,14 @@ export const TEMPLATE_GALLERY_SIGNATURES: Record<
     captionLabel: 'Olive Paper Editorial • Polaroid',
     intervalMs: 4400,
   },
+  'vn-vuon-suong-hong-tranh-khac-reu': {
+    transition: 'silk-crossfade',
+    frame: 'editorial-gold-thin',
+    kenBurns: 'breathe-soft',
+    indicator: 'gold-capsules',
+    captionLabel: 'Vườn Sương Hồng • Blush Toile Pastoral',
+    intervalMs: 4400,
+  },
 };
 
 const ALL_22_STAGE_MODES: Gallery3DStageMode[] = [
@@ -1256,6 +1264,7 @@ const CURATED_NEW_STAGE_OVERRIDES: Partial<Record<TemplateCoverLayout, Gallery3D
   'vn-o-liu-nhung-do-italian-old-money': 'editorial-masonry-grid',
   'vn-to-duyen-xanh-hoa-rum-lua': 'coverflow-3d',
   'vn-phong-bi-o-liu-giay-kem-editorial': 'polaroid-scrapbook-wall',
+  'vn-vuon-suong-hong-tranh-khac-reu': 'editorial-masonry-grid',
 
   // === 6 BRAND-NEW ULTRA-MODERN LUXURY EDITORIAL ARCHITECTURES ===
   'ribbon-champagne': 'luxury-spotlight-stage',

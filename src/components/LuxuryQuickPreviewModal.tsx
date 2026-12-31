@@ -30,6 +30,11 @@ export function resolveBespokeFeatureLabels(
   fallbackGallery: string
 ): { envelopeLabel: string; galleryLabel: string } {
   switch (coverLayout) {
+    case 'vn-vuon-suong-hong-tranh-khac-reu':
+      return {
+        envelopeLabel: 'Bìa giấy cotton kem mở cánh đôi 2D chân thật đóng dấu sáp xanh rêu thủ công, hé lộ lớp lót tranh khắc Toile de Jouy & 2 ảnh cô dâu chú rể',
+        galleryLabel: 'Nền giấy cotton kem & dải tranh khắc Toile rêu xé mép liền mạch không khung, chữ viết tay hồng sương, Dress Code 2 hàng & đồng hồ viên thuốc mảnh',
+      };
     case 'vn-phong-bi-o-liu-giay-kem-editorial':
       return {
         envelopeLabel: 'Phong bì giấy xanh ô-liu lì 5 lớp nếp gấp thật đóng dấu sáp vàng đồng dập nổi, lật nắp bản lề rút thiệp phẳng chữ in letterpress',

@@ -835,6 +835,7 @@ export const IvoryOrganzaBowCardView: React.FC<IvoryOrganzaBowCardViewProps> = (
          ======================================================================== */}
       <div
         ref={cardRootRef}
+        data-studio-card-root="true"
         onClickCapture={(e) => {
           if (!isPreview || !onSelectImageAsset) return;
           const targetEl = e.target instanceof Element ? e.target : null;

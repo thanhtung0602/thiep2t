@@ -692,12 +692,14 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
       return `https://maps.google.com/maps?q=${q}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
     }, [venueName, venueAddress]);
 
-    // Live-synced Photos (ZERO ghost demo padding when user has photos, ZERO 6-photo VIP cap!)
-    const heroPhoto = card.heroPhotoUrl?.trim() || DEFAULT_TDX_GALLERY[0];
+    // Live-synced Photos (ZERO ghost demo padding when user clears photos on real cards!)
+    const heroPhoto = card.heroPhotoUrl?.trim() || (isDemo ? DEFAULT_TDX_GALLERY[0] : '');
     const groomAvatar =
-      card.groom?.avatarUrl?.trim() || '/images/vn-wedding/groom-vest-ivory.webp';
+      card.groom?.avatarUrl?.trim() ||
+      (isDemo ? '/images/vn-wedding/groom-vest-ivory.webp' : heroPhoto);
     const brideAvatar =
-      card.bride?.avatarUrl?.trim() || '/images/vn-wedding/bride-gown-classic.webp';
+      card.bride?.avatarUrl?.trim() ||
+      (isDemo ? '/images/vn-wedding/bride-gown-classic.webp' : heroPhoto);
 
     const galleryEntries = useMemo(() => {
       const raw = Array.isArray(card.gallery) ? card.gallery : [];
@@ -721,13 +723,18 @@ export const ToDuyenXanhCardView: React.FC<ToDuyenXanhCardViewProps> = React.mem
     // Secondary overlapping duo photo in Hero (distinct from heroPhoto when gallery has multiple images)
     const secondHeroEntry = useMemo(() => {
       const distinct = galleryEntries.find((item) => item.url !== heroPhoto);
-      return distinct || galleryEntries[0] || { url: DEFAULT_TDX_GALLERY[1], rawIdx: 0 };
-    }, [galleryEntries, heroPhoto]);
+      return (
+        distinct ||
+        galleryEntries[0] ||
+        (isDemo ? { url: DEFAULT_TDX_GALLERY[1], rawIdx: 0 } : { url: heroPhoto, rawIdx: 0 })
+      );
+    }, [galleryEntries, heroPhoto, isDemo]);
 
     const lightboxPhotos = useMemo(() => {
-      const list = [heroPhoto];
+      const list: string[] = [];
+      if (heroPhoto) list.push(heroPhoto);
       for (const url of galleryPhotos) {
-        if (!list.includes(url)) list.push(url);
+        if (url && !list.includes(url)) list.push(url);
       }
       return list;
     }, [heroPhoto, galleryPhotos]);

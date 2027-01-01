@@ -817,6 +817,7 @@ export const PeachRoseGoldArchView: React.FC<PeachRoseGoldArchViewProps> = ({
       {/* MAIN BOTANICAL CELADON-JADE & PEACH-ROSE EDITORIAL SHEET (Distinct from ivory website!) */}
       <div
         ref={cardRootRef}
+        data-studio-card-root="true"
         onClickCapture={(e) => {
           if (!isPreview || !onSelectImageAsset) return;
           const targetEl = e.target instanceof Element ? e.target : null;

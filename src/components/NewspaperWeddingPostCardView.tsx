@@ -883,6 +883,7 @@ export const NewspaperWeddingPostCardView: React.FC<NewspaperWeddingPostCardView
   return (
     <div
       ref={cardRootRef}
+      data-studio-card-root="true"
       onClickCapture={(e) => {
         if (!isPreview || !onSelectImageAsset) return;
         const targetEl = e.target instanceof Element ? e.target : null;

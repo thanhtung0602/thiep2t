@@ -775,8 +775,9 @@ export const SunlitGardenGazeboView: React.FC<SunlitGardenGazeboViewProps> = ({
       {/* MAIN SUNLIT IVORY EDITORIAL COLUMN (ALWAYS stable natural height on desktop = 0px jolt!) */}
       <div
         ref={cardRootRef}
+        data-studio-card-root="true"
         onClickCapture={(e) => {
-          if (!isEditing || !onSelectImageAsset) return;
+          if (!isPreview || !onSelectImageAsset) return;
           const targetEl = e.target instanceof Element ? e.target : null;
           if (!targetEl) return;
           const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;

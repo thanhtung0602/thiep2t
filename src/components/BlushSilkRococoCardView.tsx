@@ -1859,6 +1859,27 @@ export const BlushSilkRococoCardView: React.FC<BlushSilkRococoCardViewProps> = R
     return (
       <div
         ref={rootRef}
+        data-studio-card-root="true"
+        onClickCapture={(e) => {
+          if (!isPreview || !onSelectImageAsset) return;
+          const targetEl = e.target instanceof Element ? e.target : null;
+          if (!targetEl) return;
+          const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+          if (!explicitAssetEl) return;
+          const rawAsset = explicitAssetEl.dataset.imageAsset;
+          if (
+            rawAsset === 'hero' ||
+            rawAsset === 'groom-avatar' ||
+            rawAsset === 'bride-avatar' ||
+            (rawAsset && rawAsset.startsWith('gallery:'))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectImageAsset(
+              rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+            );
+          }
+        }}
         className={`relative mx-auto w-full ${
           isMobileFrame ? 'min-h-full max-w-full' : 'min-h-[100dvh] max-w-[460px]'
         } overflow-x-clip shadow-[0_24px_70px_-24px_rgba(66,23,40,0.34)]`}

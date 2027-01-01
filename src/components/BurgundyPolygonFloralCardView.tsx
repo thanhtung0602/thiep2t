@@ -921,8 +921,9 @@ export const BurgundyPolygonFloralCardView: React.FC<BurgundyPolygonFloralCardVi
          ======================================================================== */}
       <div
         ref={cardRootRef}
+        data-studio-card-root="true"
         onClickCapture={(e) => {
-          if (!isEditing || !onSelectImageAsset) return;
+          if (!isPreview || !onSelectImageAsset) return;
           const targetEl = e.target instanceof Element ? e.target : null;
           if (!targetEl) return;
           const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;

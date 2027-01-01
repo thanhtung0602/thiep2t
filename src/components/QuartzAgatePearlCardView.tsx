@@ -923,6 +923,7 @@ export const QuartzAgatePearlCardView: React.FC<QuartzAgatePearlCardViewProps> =
       {/* ONE UNBROKEN CONTINUOUS ALABASTER-PEARL MARBLE FLAT-LAY CANVAS */}
       <div
         ref={cardRootRef}
+        data-studio-card-root="true"
         onClickCapture={(e) => {
           if (!isPreview || !onSelectImageAsset) return;
           const targetEl = e.target instanceof Element ? e.target : null;

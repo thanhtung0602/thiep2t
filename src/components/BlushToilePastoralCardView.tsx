@@ -739,13 +739,33 @@ export const BlushToilePastoralCardView: React.FC<BlushToilePastoralCardViewProp
 
     const galleryPhotos = useMemo(() => galleryEntries.map((e) => e.url), [galleryEntries]);
 
+    const rawGroomAvatar = card.groom?.avatarUrl?.trim() || '';
+    const rawBrideAvatar = card.bride?.avatarUrl?.trim() || '';
+    const isStockGroomAvatar =
+      !rawGroomAvatar ||
+      rawGroomAvatar === '/images/vn-wedding/groom-vest-ivory.webp' ||
+      rawGroomAvatar === '/images/vn-wedding/groom-vest-classic.webp';
+    const isStockBrideAvatar =
+      !rawBrideAvatar || rawBrideAvatar === '/images/vn-wedding/bride-gown-classic.webp';
+    const hasCustomHeroPhoto = Boolean(heroPhoto && !DEMO_GALLERY.includes(heroPhoto));
+    const customGalleryPhotos = galleryPhotos.filter((u) => !DEMO_GALLERY.includes(u));
+    const hasCustomPhotos = hasCustomHeroPhoto || customGalleryPhotos.length > 0;
+
     const envelopeGroomPhoto =
-      card.groom?.avatarUrl?.trim() ||
+      (!isStockGroomAvatar ? rawGroomAvatar : '') ||
+      (hasCustomPhotos ? heroPhoto || customGalleryPhotos[0] : '') ||
+      rawGroomAvatar ||
       heroPhoto ||
       galleryPhotos[0] ||
       (isDemo ? '/images/vn-wedding/groom-vest-ivory.webp' : '');
     const envelopeBridePhoto =
-      card.bride?.avatarUrl?.trim() ||
+      (!isStockBrideAvatar ? rawBrideAvatar : '') ||
+      (hasCustomPhotos
+        ? customGalleryPhotos.find((u) => u !== envelopeGroomPhoto) ||
+          customGalleryPhotos[0] ||
+          heroPhoto
+        : '') ||
+      rawBrideAvatar ||
       galleryPhotos[1] ||
       galleryPhotos[0] ||
       heroPhoto ||
@@ -1944,6 +1964,27 @@ export const BlushToilePastoralCardView: React.FC<BlushToilePastoralCardViewProp
            ==================================================================== */}
         <div
           ref={rootRef}
+          data-studio-card-root="true"
+          onClickCapture={(e) => {
+            if (!isPreview || !onSelectImageAsset) return;
+            const targetEl = e.target instanceof Element ? e.target : null;
+            if (!targetEl) return;
+            const explicitAssetEl = targetEl.closest('[data-image-asset]') as HTMLElement | null;
+            if (!explicitAssetEl) return;
+            const rawAsset = explicitAssetEl.dataset.imageAsset;
+            if (
+              rawAsset === 'hero' ||
+              rawAsset === 'groom-avatar' ||
+              rawAsset === 'bride-avatar' ||
+              (rawAsset && rawAsset.startsWith('gallery:'))
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectImageAsset(
+                rawAsset as 'hero' | 'groom-avatar' | 'bride-avatar' | `gallery:${number}`
+              );
+            }
+          }}
           style={{
             ...seamlessCottonStyle,
             fontSize: `${fontScale * 100}%`,

@@ -473,6 +473,7 @@ const StandardCreateEditorPage: React.FC = () => {
     setSelectedCanvasId(null);
     setSelectedBlockId(null);
     setSelectedDirectImage(null);
+    setEditingGalleryImageIndex(null);
     setInlineStyleEditorOpen(false);
     setQuickAddSheetOpen(false);
     setPreviewEnvelopeOpen(true);
@@ -3825,7 +3826,7 @@ const StandardCreateEditorPage: React.FC = () => {
                             <div className="grid grid-cols-3 gap-2">
                               {draft.gallery.map((url, idx) => (
                                 <div
-                                  key={`${url.slice(0, 24)}-${idx}`}
+                                  key={`${idx}-${url.length}-${url.slice(-16)}`}
                                   className="group relative aspect-square overflow-hidden rounded-xl border border-[#E6DDD3]"
                                 >
                                   <img

@@ -31,10 +31,71 @@ import { useAuth } from './AuthContext';
 const STORAGE_KEYS = {
   CARDS: 'cuoi_online_cards_v2',
   DRAFT: 'cuoi_online_draft_v2',
+  TEMPLATE_PHOTOS: 'cuoi_online_template_photos_v1',
   RSVPS: 'cuoi_online_rsvps_v2',
   WISHES: 'cuoi_online_wishes_v2',
   PLAN: 'cuoi_online_plan_v2',
 };
+
+interface TemplatePhotoSnapshot {
+  heroPhotoUrl: string;
+  groomAvatarUrl: string;
+  brideAvatarUrl: string;
+  gallery: string[];
+  heroImageFocalPoint?: { x: number; y: number };
+  galleryImageFocalPoints?: Record<string, { x: number; y: number }>;
+}
+
+function resolveCardLayoutKey(card: Partial<WeddingCardData>): string {
+  const layout = card.customDesign?.coverLayout?.trim();
+  if (layout) return layout;
+  const matched = FULL_TEMPLATE_CATALOG.find(
+    (t) =>
+      (card.templateName && t.name === card.templateName) ||
+      (card.slug && t.slug === card.slug)
+  );
+  return matched?.coverLayout || card.templateName || card.slug || 'default';
+}
+
+function extractPhotoSnapshot(card: WeddingCardData): TemplatePhotoSnapshot {
+  return {
+    heroPhotoUrl: card.heroPhotoUrl || '',
+    groomAvatarUrl: card.groom?.avatarUrl || '',
+    brideAvatarUrl: card.bride?.avatarUrl || '',
+    gallery: Array.isArray(card.gallery) ? [...card.gallery] : [],
+    heroImageFocalPoint: card.customDesign?.heroImageFocalPoint
+      ? { ...card.customDesign.heroImageFocalPoint }
+      : undefined,
+    galleryImageFocalPoints: card.customDesign?.galleryImageFocalPoints
+      ? { ...card.customDesign.galleryImageFocalPoints }
+      : undefined,
+  };
+}
+
+function persistTemplatePhotosMap(map: Record<string, TemplatePhotoSnapshot>): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.TEMPLATE_PHOTOS, JSON.stringify(map));
+  } catch {
+    // Fallback: keep lightweight URL-only snapshots if base64 uploads exceed quota
+    try {
+      const compact: Record<string, TemplatePhotoSnapshot> = {};
+      for (const [k, snap] of Object.entries(map)) {
+        const isSmall = (u: string) => !u.startsWith('data:') || u.length < 32_000;
+        compact[k] = {
+          heroPhotoUrl: isSmall(snap.heroPhotoUrl) ? snap.heroPhotoUrl : '',
+          groomAvatarUrl: isSmall(snap.groomAvatarUrl) ? snap.groomAvatarUrl : '',
+          brideAvatarUrl: isSmall(snap.brideAvatarUrl) ? snap.brideAvatarUrl : '',
+          gallery: snap.gallery.filter(isSmall),
+          heroImageFocalPoint: snap.heroImageFocalPoint,
+          galleryImageFocalPoints: snap.galleryImageFocalPoints,
+        };
+      }
+      localStorage.setItem(STORAGE_KEYS.TEMPLATE_PHOTOS, JSON.stringify(compact));
+    } catch {
+      // Ignore storage quota errors; in-memory ref still keeps session snapshots
+    }
+  }
+}
 
 const SEED_CARDS: Record<string, WeddingCardData> = ALL_SEED_CARDS;
 
@@ -210,6 +271,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     normalizeCardData(loadFromStorage<WeddingCardData>(STORAGE_KEYS.DRAFT, DEFAULT_WEDDING_CARD))
   );
 
+  // Per-template photo isolation map keyed by coverLayout so editing photos in one template (e.g. 004)
+  // NEVER bleeds into another template (e.g. 003), while keeping each template's own edited photos intact.
+  const templatePhotosRef = useRef<Record<string, TemplatePhotoSnapshot>>(
+    loadFromStorage<Record<string, TemplatePhotoSnapshot>>(STORAGE_KEYS.TEMPLATE_PHOTOS, {})
+  );
+
   const [rsvps, setRsvps] = useState<RsvpSubmission[]>(() =>
     loadFromStorage<RsvpSubmission[]>(STORAGE_KEYS.RSVPS, []).filter((r) => !isLegacyMockRsvp(r))
   );
@@ -290,6 +357,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setRsvps([]);
         setWishes([]);
         setDraft(DEFAULT_WEDDING_CARD);
+        templatePhotosRef.current = {};
+        try {
+          localStorage.removeItem(STORAGE_KEYS.TEMPLATE_PHOTOS);
+        } catch {
+          // Ignore
+        }
       }
       return;
     }
@@ -455,6 +528,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const replaceDraft = useCallback((card: WeddingCardData) => {
     const clean = normalizeCardData(card);
+    const layoutKey = resolveCardLayoutKey(clean);
+    templatePhotosRef.current = {
+      ...templatePhotosRef.current,
+      [layoutKey]: extractPhotoSnapshot(clean),
+    };
+    persistTemplatePhotosMap(templatePhotosRef.current);
     setDraft({
       ...clean,
       locked: undefined,
@@ -467,12 +546,54 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     (template: TemplateItem) => {
       const accountIsVip = Boolean(isAuthenticated && planTier === 'vip');
       setDraft((prev) => {
+        const prevLayoutKey = resolveCardLayoutKey(prev);
+        const nextLayoutKey = template.coverLayout;
+
+        // Snapshot current template's photo state under its own layout key before switching
+        const updatedPhotoMap: Record<string, TemplatePhotoSnapshot> = {
+          ...templatePhotosRef.current,
+          [prevLayoutKey]: extractPhotoSnapshot(prev),
+        };
+        templatePhotosRef.current = updatedPhotoMap;
+        persistTemplatePhotosMap(updatedPhotoMap);
+
         const prevTemplateSeed =
-          FULL_TEMPLATE_CATALOG.find((t) => t.name === prev.templateName)?.preset ||
-          SEED_CARDS[prev.slug];
+          FULL_TEMPLATE_CATALOG.find(
+            (t) =>
+              (prev.customDesign?.coverLayout &&
+                t.coverLayout === prev.customDesign.coverLayout) ||
+              t.name === prev.templateName
+          )?.preset || SEED_CARDS[prev.slug];
         const prevSeed = prevTemplateSeed || DEFAULT_WEDDING_CARD;
         const wasBirthday = prev.customDesign?.cardType === 'birthday';
         const isBdayTpl = template.category === 'birthday';
+
+        // STRICT PER-TEMPLATE PHOTO ISOLATION:
+        // - Staying on the same template keeps prev's current photos.
+        // - Switching to a different template restores ONLY that target template's own saved photos
+        //   (if user edited that template earlier), otherwise uses the target template's fresh preset photos.
+        //   NEVER copy heroPhotoUrl / avatarUrl / gallery / focalPoints from another template!
+        const savedTargetPhotos =
+          prevLayoutKey === nextLayoutKey
+            ? extractPhotoSnapshot(prev)
+            : updatedPhotoMap[nextLayoutKey];
+
+        const nextHeroPhotoUrl =
+          savedTargetPhotos?.heroPhotoUrl?.trim() ||
+          template.preset.heroPhotoUrl ||
+          DEFAULT_WEDDING_CARD.heroPhotoUrl;
+        const nextGroomAvatarUrl =
+          savedTargetPhotos?.groomAvatarUrl?.trim() ||
+          template.preset.groom?.avatarUrl ||
+          DEFAULT_WEDDING_CARD.groom.avatarUrl;
+        const nextBrideAvatarUrl =
+          savedTargetPhotos?.brideAvatarUrl?.trim() ||
+          template.preset.bride?.avatarUrl ||
+          DEFAULT_WEDDING_CARD.bride.avatarUrl;
+        const nextGallery =
+          savedTargetPhotos && savedTargetPhotos.gallery.length > 0
+            ? [...savedTargetPhotos.gallery]
+            : template.preset.gallery || DEFAULT_WEDDING_CARD.gallery;
 
         const isCustomizedStr = (
           val: string | undefined,
@@ -536,12 +657,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             DEFAULT_WEDDING_CARD.groom.familyAddress,
             template.preset.groom?.familyAddress
           ),
-          avatarUrl: pickStr(
-            prev.groom.avatarUrl,
-            prevSeed.groom?.avatarUrl,
-            DEFAULT_WEDDING_CARD.groom.avatarUrl,
-            template.preset.groom?.avatarUrl
-          ),
+          avatarUrl: nextGroomAvatarUrl,
         };
 
         const prevBirthdayAge = (prev.customDesign?.birthdayAge || '').trim();
@@ -556,6 +672,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ? {
               ...DEFAULT_WEDDING_CARD.bride,
               ...(template.preset.bride || {}),
+              avatarUrl: nextBrideAvatarUrl,
             }
           : {
               fullName: pickStr(
@@ -594,12 +711,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 DEFAULT_WEDDING_CARD.bride.familyAddress,
                 template.preset.bride?.familyAddress
               ),
-              avatarUrl: pickStr(
-                prev.bride.avatarUrl,
-                prevSeed.bride?.avatarUrl,
-                DEFAULT_WEDDING_CARD.bride.avatarUrl,
-                template.preset.bride?.avatarUrl
-              ),
+              avatarUrl: nextBrideAvatarUrl,
             };
 
         const hasCustomSlug =
@@ -628,13 +740,6 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const nextTimeline = hasCustomTimeline
           ? prev.timeline
           : template.preset.timeline || DEFAULT_WEDDING_CARD.timeline;
-
-        const hasCustomGallery =
-          JSON.stringify(prev.gallery) !== JSON.stringify(prevSeed.gallery || DEFAULT_WEDDING_CARD.gallery) &&
-          JSON.stringify(prev.gallery) !== JSON.stringify(DEFAULT_WEDDING_CARD.gallery);
-        const nextGallery = hasCustomGallery
-          ? prev.gallery
-          : template.preset.gallery || DEFAULT_WEDDING_CARD.gallery;
 
         const hasCustomBankGroom =
           Boolean(prev.bankGroom?.accountNumber) &&
@@ -674,6 +779,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const nextCustomDesign = {
           ...preservedCrossTemplateDesign,
           ...(template.preset.customDesign || {}),
+          ...(savedTargetPhotos?.heroImageFocalPoint
+            ? { heroImageFocalPoint: savedTargetPhotos.heroImageFocalPoint }
+            : {}),
+          ...(savedTargetPhotos?.galleryImageFocalPoints
+            ? { galleryImageFocalPoints: savedTargetPhotos.galleryImageFocalPoints }
+            : {}),
           coverLayout: template.coverLayout,
           cardType: isBdayTpl ? ('birthday' as const) : ('wedding' as const),
           ...(isBdayTpl ? {} : { birthdayAge: undefined }),
@@ -693,12 +804,7 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...template.preset,
           groom: nextGroom,
           bride: nextBride,
-          heroPhotoUrl: pickStr(
-            prev.heroPhotoUrl,
-            prevSeed.heroPhotoUrl,
-            DEFAULT_WEDDING_CARD.heroPhotoUrl,
-            template.preset.heroPhotoUrl
-          ),
+          heroPhotoUrl: nextHeroPhotoUrl,
           weddingDateDisplay: pickStr(
             prev.weddingDateDisplay,
             prevSeed.weddingDateDisplay,
@@ -771,6 +877,12 @@ export const WeddingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const resetDraft = useCallback(() => {
+    templatePhotosRef.current = {};
+    try {
+      localStorage.removeItem(STORAGE_KEYS.TEMPLATE_PHOTOS);
+    } catch {
+      // Ignore
+    }
     setDraft(DEFAULT_WEDDING_CARD);
   }, []);
 
